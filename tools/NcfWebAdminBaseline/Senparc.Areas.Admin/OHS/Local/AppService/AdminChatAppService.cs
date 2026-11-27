@@ -822,6 +822,7 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
                     : (titleSource.Length > 50 ? titleSource.Substring(0, 50) + "..." : titleSource);
 
                 var workspaceId = request.WorkspaceId?.Trim();
+                var temporaryWorkspaceCreated = false;
                 if (!string.IsNullOrWhiteSpace(workspaceId))
                 {
                     if (!IsCurrentAdminSuperAdmin())
@@ -843,16 +844,49 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
                         throw new NcfExceptionBase("Workspace 不存在或不可用。");
                     }
                 }
+                else if (_workspaceStorage != null)
+                {
+                    // Every AdminChat session gets an owner-scoped temporary
+                    // Workspace so uploads and Workspace-aware reads work before
+                    // the first message. The OwnerType marks it for deletion
+                    // when the session is permanently deleted; archiving keeps it.
+                    var temporaryWorkspace = await _workspaceStorage.CreateAsync(
+                        new WorkspaceCreateRequest(
+                            userId,
+                            "AdminChat 临时 Workspace",
+                            "AdminChatSession")).ConfigureAwait(false);
+                    workspaceId = temporaryWorkspace.Id;
+                    temporaryWorkspaceCreated = true;
+                }
 
                 var memory = ServiceProvider.GetRequiredService<AdminChatMemoryService>();
                 var memoryMode = request.MemoryMode ?? (request.UseMemory ? AdminChatMemoryMode.Learn : AdminChatMemoryMode.Off);
                 await memory.PrepareModeAsync(memoryMode);
-                var session = await _sessionService.CreateSessionAsync(
-                    title,
-                    userId,
-                    workspaceId,
-                    request.WorkspaceWriteEnabled,
-                    request.WorkspaceCliEnabled);
+                AdminChatSession session;
+                try
+                {
+                    session = await _sessionService.CreateSessionAsync(
+                        title,
+                        userId,
+                        workspaceId,
+                        temporaryWorkspaceCreated || request.WorkspaceWriteEnabled,
+                        request.WorkspaceCliEnabled);
+                }
+                catch
+                {
+                    if (temporaryWorkspaceCreated && !string.IsNullOrWhiteSpace(workspaceId))
+                    {
+                        try
+                        {
+                            await _workspaceStorage.DeleteAsync(workspaceId).ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            // Preserve the original session-creation exception.
+                        }
+                    }
+                    throw;
+                }
                 if (memoryMode != AdminChatMemoryMode.Off)
                 {
                     var profile = await memory.GetAsync(userId, session.Id);
@@ -1287,12 +1321,22 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
             }
 
             var ownerId = GetCurrentAdminUserInfoId();
+            var descriptors = await _workspaceStorage.ListWorkspacesAsync().ConfigureAwait(false);
             var names = WorkspaceOwnership.SelectOwned(
-                    await _workspaceStorage.ListWorkspacesAsync().ConfigureAwait(false),
+                    descriptors,
                     ownerId)
                 .ToDictionary(workspace => workspace.Id, workspace => workspace.Name, StringComparer.OrdinalIgnoreCase);
+            var descriptorById = descriptors.ToDictionary(item => item.Id, StringComparer.OrdinalIgnoreCase);
             foreach (var session in items)
             {
+                if (descriptorById.TryGetValue(session.WorkspaceId, out var descriptor)
+                    && string.Equals(descriptor.OwnerType, "AdminChatSession", StringComparison.Ordinal))
+                {
+                    session.IsTemporaryWorkspace = true;
+                    session.WorkspaceName = string.Empty;
+                    continue;
+                }
+
                 if (names.TryGetValue(session.WorkspaceId, out var name))
                 {
                     session.WorkspaceName = name;
@@ -1351,7 +1395,8 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
                 string modelIdentifier;
                 AdminChatHarnessResult harness = null;
 
-                if (mode != AdminChatMode.Simple)
+                var hasVisionAttachments = attachments.Any(attachment => attachment.UseVision);
+                if (mode != AdminChatMode.Simple && !hasVisionAttachments)
                 {
                     (aiResponse, modelIdentifier, harness) = await _chatAiService.GenerateNativeHarnessResponseAsync(
                         request.SessionId,

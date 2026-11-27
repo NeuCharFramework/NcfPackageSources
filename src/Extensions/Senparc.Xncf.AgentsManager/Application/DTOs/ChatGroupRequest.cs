@@ -66,11 +66,11 @@ namespace Senparc.Xncf.AgentsManager.Application.Dtos
     public class ChatGroup_ChatToolRunRequest : FunctionAppRequestBase
     {
         [Required]
-        public int ChatGroupId { get; set; }
+        public int Group { get; set; }
 
         [Required]
         [MaxLength(500)]
-        public string Command { get; set; }
+        public string Task { get; set; }
     }
 
     /// <summary>Requests a bounded search for enabled Agent groups.</summary>

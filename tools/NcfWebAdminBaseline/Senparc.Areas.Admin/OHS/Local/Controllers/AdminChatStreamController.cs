@@ -51,6 +51,7 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
@@ -210,9 +211,15 @@ public sealed class AdminChatStreamController : ControllerBase
             AllowSynchronousContinuations = false
         });
 
-        var requiresHarness = request.Mode != AdminChatMode.Simple
-            || ChatToolRegistry.Match(content).Count > 0
-            || !string.IsNullOrWhiteSpace(session.WorkspaceId);
+        // A Workspace is available to every new session, but its presence must
+        // not silently upgrade a normal Chat request into a Harness task. The
+        // current Harness path is text-first; keep explicitly authorized vision
+        // requests on the native multimodal ChatAgent path so image content is
+        // preserved for providers such as GPT-5.6-luna.
+        var hasVisionAttachments = attachments.Any(attachment => attachment.UseVision);
+        var requiresHarness = !hasVisionAttachments
+            && (request.Mode != AdminChatMode.Simple
+                || ChatToolRegistry.Match(content).Count > 0);
         var generationTask = requiresHarness
             ? GenerateHarnessResponseAsync(
                 request.SessionId,

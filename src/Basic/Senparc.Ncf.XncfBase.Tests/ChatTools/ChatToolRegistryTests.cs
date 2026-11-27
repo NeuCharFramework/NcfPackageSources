@@ -101,6 +101,37 @@ public class ChatToolRegistryTests
         Assert.AreEqual("Function group", actions[0].Name);
     }
 
+    [TestMethod]
+    public void ExtractAsyncActionsReadsTimestampedAppServiceLogs()
+    {
+        var log = "[2026/11/27 12:00:00 +08:00]\t"
+            + JsonSerializer.Serialize(new
+            {
+                kind = "admin-chat-action",
+                actions = new[]
+                {
+                    new
+                    {
+                        type = "workflow-run",
+                        task = new
+                        {
+                            WorkflowId = 5,
+                            WorkflowName = "Daily workflow",
+                            RunId = "019ffb89-23ee-75bc-a795-4ec35718a4cc",
+                            Status = "started"
+                        }
+                    }
+                }
+            });
+
+        var actions = ChatToolRegistry.ExtractAsyncActions(log);
+
+        Assert.AreEqual(1, actions.Count);
+        Assert.AreEqual("workflow-run", actions[0].ActionType);
+        Assert.AreEqual("019ffb89-23ee-75bc-a795-4ec35718a4cc", actions[0].Target);
+        Assert.AreEqual(5, actions[0].OwnerId);
+    }
+
     private static TestChatToolProvider CreateProvider()
     {
         return new TestChatToolProvider(new[]

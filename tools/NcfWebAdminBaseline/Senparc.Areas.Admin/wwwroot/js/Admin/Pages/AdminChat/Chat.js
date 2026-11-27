@@ -613,10 +613,13 @@ var chatApp = new Vue({
         || (this.isSending && Number(this.runningSessionId) > 0);
     },
     canUploadWorkspaceFiles() {
-      return this.isSuperAdmin && !!(this.currentSessionId ? this.currentSessionWorkspaceId : this.selectedWorkspaceId);
+      // New sessions receive an owner-scoped temporary Workspace server-side,
+      // so the launcher can accept files before the first message creates the
+      // session. Existing sessions still require their Workspace association.
+      return !!(this.currentSessionId ? this.currentSessionWorkspaceId : true);
     },
     attachmentUploadHint() {
-      if (!this.canUploadWorkspaceFiles) return '先选择或创建 Workspace，再上传资料';
+      if (!this.canUploadWorkspaceFiles) return '当前会话没有可用 Workspace';
       const size = this.workspaceUploadCapabilities
         ? ` · 单文件最大 ${this.formatWorkspaceFileSize(this.workspaceUploadCapabilities.maxFileBytes)}` : '';
       const parseLimit = this.workspaceUploadCapabilities
@@ -728,7 +731,9 @@ var chatApp = new Vue({
       const groups = [];
       const groupMap = new Map();
       (this.sessionList || []).forEach((session) => {
-        const key = session.workspaceId || '__no_workspace__';
+        const key = session.isTemporaryWorkspace || !session.workspaceId
+          ? '__no_workspace__'
+          : session.workspaceId;
         if (!groupMap.has(key)) {
           const group = {
             key,
@@ -1620,7 +1625,21 @@ var chatApp = new Vue({
     },
 
     handleWorkspacePaste(event) {
-      const files = Array.from((event.clipboardData && event.clipboardData.files) || []);
+      const clipboard = event.clipboardData;
+      const files = Array.from((clipboard && clipboard.files) || []);
+      if (!files.length && clipboard && clipboard.items) {
+        Array.from(clipboard.items).some(item => {
+          if (item.kind !== 'file' || !item.type || !item.type.startsWith('image/')) return false;
+          const file = item.getAsFile && item.getAsFile();
+          if (!file) return false;
+          files.push(new File(
+            [file],
+            `clipboard-${Date.now()}.${file.type.split('/')[1] || 'png'}`,
+            { type: file.type, lastModified: Date.now() }
+          ));
+          return true;
+        });
+      }
       if (!files.length) return;
       event.preventDefault();
       this.stageWorkspaceFiles(files);
@@ -2236,6 +2255,12 @@ var chatApp = new Vue({
     messageRegularAttachments(message) {
       return ((message && message.attachments) || [])
         .filter(attachment => !attachment.actionType && !this.isWorkspaceArtifact(attachment));
+    },
+
+    isWorkspacePreviewableAttachment(attachment) {
+      if (!attachment) return false;
+      return attachment.previewKind === '3d'
+        || String(attachment.contentType || '').toLowerCase().startsWith('image/');
     },
 
     messageWorkspaceArtifacts(message) {

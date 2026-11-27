@@ -1737,43 +1737,33 @@ namespace Senparc.Areas.Admin.Domain.Services
                     continue;
                 }
 
-                ChatToolAsyncActionState previous = null;
-                while (true)
+                // Async Agent/Workflow tasks must not block the parent AdminChat
+                // response. Publish the initial state and let the task preview or
+                // its status endpoint observe the background run independently.
+                var state = await monitor.GetStateAsync(action, cancellationToken).ConfigureAwait(false);
+                onLiveEvent?.Invoke(new AdminChatLiveEvent
                 {
-                    var state = await monitor.GetStateAsync(action, cancellationToken).ConfigureAwait(false);
-                    if (previous == null
-                        || !string.Equals(previous.Status, state.Status, StringComparison.Ordinal)
-                        || previous.PendingHumanCount != state.PendingHumanCount)
+                    TrajectoryId = trajectory.Id,
+                    Kind = "async-action",
+                    Text = state.Message,
+                    Action = action,
+                    ActionState = state,
+                    PendingApprovals = Array.Empty<AdminChatApprovalRequestDto>()
+                });
+                if (state.IsTerminal)
+                {
+                    completions.Add(new
                     {
-                        onLiveEvent?.Invoke(new AdminChatLiveEvent
-                        {
-                            TrajectoryId = trajectory.Id,
-                            Kind = "async-action",
-                            Text = state.Message,
-                            Action = action,
-                            ActionState = state,
-                            PendingApprovals = Array.Empty<AdminChatApprovalRequestDto>()
-                        });
-                    }
-                    previous = state;
-                    if (state.IsTerminal)
-                    {
-                        completions.Add(new
-                        {
-                            action.ActionType,
-                            action.Target,
-                            action.OwnerId,
-                            action.Name,
-                            state.Status,
-                            state.Message,
-                            state.Result,
-                            state.PendingHumanCount,
-                            Completed = true
-                        });
-                        break;
-                    }
-
-                    await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
+                        action.ActionType,
+                        action.Target,
+                        action.OwnerId,
+                        action.Name,
+                        state.Status,
+                        state.Message,
+                        state.Result,
+                        state.PendingHumanCount,
+                        Completed = true
+                    });
                 }
             }
 

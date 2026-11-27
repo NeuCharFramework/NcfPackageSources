@@ -1,5 +1,4 @@
 using Senparc.AI;
-using Senparc.AI.Entities;
 using Senparc.Xncf.AIKernel.Domain.Models;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.Xncf.AIKernel.OHS.Local.PL;

@@ -235,7 +235,8 @@
             const uid = resizeUrl().uid;
             const res = await service.get(`/Admin/XncfModule/Start?handler=Detail&uid=${uid}`);
             this.data = res.data.data;
-            this.data.xncfRegister.interfaces = this.data.xncfRegister.interfaces.splice(1);
+            this.data.xncfRegister.interfaces = this.data.xncfRegister.interfaces || [];
+            this.data.xncfRegister.interfaces = this.data.xncfRegister.interfaces.slice(1);
             window.document.title = this.data.xncfModule.menuName;
             await Promise.all([this.loadPivot(), this.loadAiModels()]);
             await this.loadCapabilities();

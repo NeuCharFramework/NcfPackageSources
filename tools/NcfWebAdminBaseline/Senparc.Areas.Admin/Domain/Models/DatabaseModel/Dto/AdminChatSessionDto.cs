@@ -70,6 +70,12 @@ namespace Senparc.Areas.Admin.Domain.Models.DatabaseModel.Dto
 
         public string WorkspaceName { get; set; }
 
+        /// <summary>
+        /// Gets or sets whether the Workspace was created automatically for this
+        /// session and should be grouped with sessions without a user-selected Workspace.
+        /// </summary>
+        public bool IsTemporaryWorkspace { get; set; }
+
         public bool WorkspaceWriteEnabled { get; set; }
 
         public bool WorkspaceCliEnabled { get; set; }

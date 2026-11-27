@@ -96,6 +96,7 @@ Answer the user's question only with evidence retrieved from an existing indexed
 4. Cite the returned source name or source link for every substantive answer.
 5. If no useful passages are returned, say so and do not invent an answer.
 6. Do not create, update, embed, or delete knowledge bases in this command.
+7. Use the exact RecallKnowledgeBase argument keys `id`, `question`, and optional `topK`. For `/search-knowledge-base --id=5 text`, pass `id=5` and pass the exact text after the option as `question`.
 """
             }
         };

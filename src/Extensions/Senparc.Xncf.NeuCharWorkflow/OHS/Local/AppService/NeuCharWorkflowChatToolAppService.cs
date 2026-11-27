@@ -95,13 +95,13 @@ public sealed class NeuCharWorkflowChatToolAppService(
     {
         return this.GetStringResponseAsync(async (_, logger) =>
         {
-            if (request?.WorkflowId <= 0)
+            if (request?.Id <= 0)
             {
-                return "WorkflowId must be greater than 0.";
+                return "id must be greater than 0.";
             }
 
             var userId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
-            var workflow = await _workflowAppService.GetDetailAsync(request.WorkflowId, userId)
+            var workflow = await _workflowAppService.GetDetailAsync(request.Id, userId)
                 .ConfigureAwait(false)
                 ?? throw new WorkflowNotFoundException();
             var runId = await _workflowAppService.StartRunAsync(
@@ -145,13 +145,13 @@ public sealed class NeuCharWorkflowChatToolAppService(
     {
         return this.GetStringResponseAsync(async (_, logger) =>
         {
-            if (request?.WorkflowId <= 0)
+            if (request?.Id <= 0)
             {
-                return "WorkflowId must be greater than 0.";
+                return "id must be greater than 0.";
             }
 
             var userId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
-            var workflow = await _workflowAppService.GetDetailAsync(request.WorkflowId, userId)
+            var workflow = await _workflowAppService.GetDetailAsync(request.Id, userId)
                 .ConfigureAwait(false)
                 ?? throw new WorkflowNotFoundException();
             var graph = workflow.GraphJson ?? string.Empty;
@@ -193,26 +193,26 @@ public sealed class NeuCharWorkflowChatToolAppService(
     {
         return this.GetStringResponseAsync(async (_, logger) =>
         {
-            if (request?.WorkflowId <= 0)
+            if (request?.Id <= 0)
             {
-                return "WorkflowId must be greater than 0.";
+                return "id must be greater than 0.";
             }
-            if (string.IsNullOrWhiteSpace(request.GraphJson))
+            if (string.IsNullOrWhiteSpace(request.Change))
             {
-                return "GraphJson is required.";
+                return "change is required.";
             }
-            if (request.ExpectedRevision <= 0)
+            if (request.Revision <= 0)
             {
-                return "ExpectedRevision must come from InspectWorkflow.";
+                return "revision must come from InspectWorkflow.";
             }
 
             var userId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
-            var workflow = await _workflowAppService.GetDetailAsync(request.WorkflowId, userId)
+            var workflow = await _workflowAppService.GetDetailAsync(request.Id, userId)
                 .ConfigureAwait(false)
                 ?? throw new WorkflowNotFoundException();
-            if (workflow.Revision != request.ExpectedRevision)
+            if (workflow.Revision != request.Revision)
             {
-                return $"Revision conflict: expected {request.ExpectedRevision}, current {workflow.Revision}. Inspect the latest graph and retry.";
+                return $"Revision conflict: expected {request.Revision}, current {workflow.Revision}. Inspect the latest graph and retry.";
             }
 
             var saved = await _workflowAppService.SaveAsync(
@@ -220,12 +220,12 @@ public sealed class NeuCharWorkflowChatToolAppService(
                         workflow.Id,
                         workflow.Name,
                         workflow.Description,
-                        request.GraphJson,
+                        request.Change,
                         workflow.Enabled,
                         workflow.TriggerType,
                         workflow.TriggerConfigJson,
                         workflow.AutoSaveMinutes,
-                        request.ExpectedRevision,
+                        request.Revision,
                         "admin-chat-ai"),
                     userId)
                 .ConfigureAwait(false);
@@ -249,19 +249,24 @@ public sealed class WorkflowChatSearchRequest
 
 public sealed class WorkflowChatStartRequest
 {
-    public int WorkflowId { get; set; }
+    /// <summary>The explicit workflow ID supplied by the /run-workflow command.</summary>
+    public int Id { get; set; }
     public string? Input { get; set; }
 }
 
 public sealed class WorkflowChatInspectRequest
 {
-    public int WorkflowId { get; set; }
+    /// <summary>The explicit workflow ID supplied by the /edit-workflow command.</summary>
+    public int Id { get; set; }
     public int MaxCharacters { get; set; } = 20_000;
 }
 
 public sealed class WorkflowChatApplyEditRequest
 {
-    public int WorkflowId { get; set; }
-    public string? GraphJson { get; set; }
-    public int ExpectedRevision { get; set; }
+    /// <summary>The explicit workflow ID supplied by the /edit-workflow command.</summary>
+    public int Id { get; set; }
+    /// <summary>The replacement graph JSON requested by the /edit-workflow command.</summary>
+    public string? Change { get; set; }
+    /// <summary>The revision returned by InspectWorkflow.</summary>
+    public int Revision { get; set; }
 }

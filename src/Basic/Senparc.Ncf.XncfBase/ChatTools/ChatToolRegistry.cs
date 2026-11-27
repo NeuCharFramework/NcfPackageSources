@@ -202,15 +202,44 @@ namespace Senparc.Ncf.XncfBase.ChatTools
                 var json = result is string text
                     ? text
                     : JsonSerializer.Serialize(result);
-                using var document = JsonDocument.Parse(json);
-                ExtractAsyncActions(document.RootElement, actions);
-                if (actions.Count == 0 && document.RootElement.ValueKind == JsonValueKind.String)
+                var candidates = new List<string> { json };
+                foreach (var line in json.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var nested = document.RootElement.GetString();
-                    if (!string.IsNullOrWhiteSpace(nested))
+                    var candidate = line;
+                    var tab = candidate.IndexOf('\t');
+                    if (tab >= 0 && tab + 1 < candidate.Length)
                     {
-                        using var nestedDocument = JsonDocument.Parse(nested);
-                        ExtractAsyncActions(nestedDocument.RootElement, actions);
+                        candidate = candidate[(tab + 1)..];
+                    }
+
+                    var objectStart = candidate.IndexOf('{');
+                    if (objectStart > 0)
+                    {
+                        candidate = candidate[objectStart..];
+                    }
+
+                    candidates.Add(candidate);
+                }
+
+                foreach (var candidate in candidates)
+                {
+                    try
+                    {
+                        using var document = JsonDocument.Parse(candidate);
+                        ExtractAsyncActions(document.RootElement, actions);
+                        if (document.RootElement.ValueKind == JsonValueKind.String)
+                        {
+                            var nested = document.RootElement.GetString();
+                            if (!string.IsNullOrWhiteSpace(nested))
+                            {
+                                using var nestedDocument = JsonDocument.Parse(nested);
+                                ExtractAsyncActions(nestedDocument.RootElement, actions);
+                            }
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                        // AppServiceLogger prefixes JSON payloads with a timestamp.
                     }
                 }
             }

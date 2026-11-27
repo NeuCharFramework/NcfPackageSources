@@ -760,7 +760,33 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
             IXncfRegister xncfRegister = XncfRegisterManager.RegisterList.FirstOrDefault(z => z.Uid == uid);
             if (xncfRegister == null)
             {
-                throw new Exception(_localizer["Xncf.ModuleMissingOrNotLoaded", XncfRegisterManager.RegisterList.Count]);
+                // Keep stale database rows inspectable and removable after a module
+                // has been removed from the current deployment.
+                return Ok(new
+                {
+                    mustUpdate = true,
+                    missingRegister = true,
+                    missingRegisterMessage = _localizer[
+                        "Xncf.ModuleMissingOrNotLoaded",
+                        XncfRegisterManager.RegisterList.Count].Value,
+                    xncfModule,
+                    xncfModuleUpdateLog,
+                    functionParameterInfoCollection = new Dictionary<
+                        (string key, string name, string description),
+                        List<FunctionParameterInfo>>(),
+                    xncfRegister = new
+                    {
+                        AreaHomeUrl = (string)null,
+                        MenuName = xncfModule.MenuName ?? xncfModule.Name ?? uid,
+                        Icon = "fa fa-chain-broken",
+                        Version = "",
+                        Uid = uid,
+                        areaPageMenuItems = Array.Empty<object>(),
+                        Interfaces = Array.Empty<string>(),
+                        FunctionCount = 0,
+                        registeredThreadInfo = Array.Empty<object>()
+                    }
+                });
             }
 
             IDictionary<(string key, string name, string description), List<FunctionParameterInfo>> functionParameterInfoCollection = new Dictionary<(string key, string name, string description), List<FunctionParameterInfo>>();

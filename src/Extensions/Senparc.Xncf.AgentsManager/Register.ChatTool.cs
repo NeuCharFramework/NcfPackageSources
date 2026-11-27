@@ -94,6 +94,7 @@ The user asked to run an existing AgentsManager ChatGroup. Do not create, edit, 
 3. Pass the remaining user text as Command. Even a short phrase such as "执行任务" is a valid command and must not be rejected as missing.
 4. StartChatToolTask returns after a real ChatTask is created. Treat the ChatTask as running asynchronously and show its preview/action metadata; do not describe it as completed.
 5. If the function response has Success=false, quote its ErrorMessage exactly. Never replace a concrete startup error with a generic failure statement.
+6. Use the exact StartChatToolTask argument keys `group` and `task`. For `/run-agent-group --group=6012 text`, pass `group=6012` and pass the exact text after the option as `task`.
 """
             }
         };

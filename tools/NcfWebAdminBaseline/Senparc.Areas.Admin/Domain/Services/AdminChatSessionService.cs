@@ -34,10 +34,14 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Senparc.Areas.Admin.ACL;
 using Senparc.Areas.Admin.Domain.Models;
 using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 using Senparc.Ncf.Service;
+using Senparc.Xncf.Workspace.Abstractions;
 using Senparc.Ncf.Core.Exceptions;
 using System;
 using System.Collections.Generic;
@@ -51,11 +55,33 @@ namespace Senparc.Areas.Admin.Domain.Services
     /// </summary>
     public class AdminChatSessionService : BaseClientService<AdminChatSession>
     {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly ILogger<AdminChatSessionService> _logger;
+
         /// <summary>
         /// constructor
         /// </summary>
-        public AdminChatSessionService(IAdminChatSessionRepository repository, IServiceProvider serviceProvider) 
+        public AdminChatSessionService(
+            IAdminChatSessionRepository repository,
+            IServiceProvider serviceProvider,
+            ILogger<AdminChatSessionService> logger)
             : base(repository, serviceProvider)
+        {
+            _serviceProvider = serviceProvider;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Compatibility constructor for direct callers that do not use dependency injection.
+        /// </summary>
+        public AdminChatSessionService(
+            IAdminChatSessionRepository repository,
+            IServiceProvider serviceProvider)
+            : this(
+                repository,
+                serviceProvider,
+                serviceProvider.GetService<ILogger<AdminChatSessionService>>()
+                    ?? NullLogger<AdminChatSessionService>.Instance)
         {
         }
 
@@ -275,9 +301,62 @@ namespace Senparc.Areas.Admin.Domain.Services
             var session = await GetSessionByIdAsync(sessionId, userId);
             if (session == null) return false;
 
+            var temporaryWorkspaceId = await GetTemporaryWorkspaceIdAsync(session).ConfigureAwait(false);
             session.Delete();
             await base.SaveObjectAsync(session);
+            if (!string.IsNullOrWhiteSpace(temporaryWorkspaceId))
+            {
+                try
+                {
+                    var storage = _serviceProvider.GetService<IWorkspaceStorage>();
+                    if (storage != null)
+                    {
+                        await storage.DeleteAsync(temporaryWorkspaceId).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogError(
+                        exception,
+                        "AdminChat temporary Workspace cleanup failed after session deletion. SessionId={SessionId}, WorkspaceId={WorkspaceId}",
+                        sessionId,
+                        temporaryWorkspaceId);
+                }
+            }
             return true;
+        }
+
+        private async Task<string> GetTemporaryWorkspaceIdAsync(AdminChatSession session)
+        {
+            if (string.IsNullOrWhiteSpace(session.WorkspaceId))
+            {
+                return string.Empty;
+            }
+
+            var storage = _serviceProvider.GetService<IWorkspaceStorage>();
+            if (storage == null)
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var workspace = await storage.GetAsync(session.WorkspaceId).ConfigureAwait(false);
+                return workspace != null
+                    && workspace.OwnerId == session.UserId
+                    && string.Equals(workspace.OwnerType, "AdminChatSession", StringComparison.Ordinal)
+                    ? workspace.Id
+                    : string.Empty;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogWarning(
+                    exception,
+                    "AdminChat temporary Workspace lookup failed; preserving session deletion. SessionId={SessionId}, WorkspaceId={WorkspaceId}",
+                    session.Id,
+                    session.WorkspaceId);
+                return string.Empty;
+            }
         }
 
         /// <summary>

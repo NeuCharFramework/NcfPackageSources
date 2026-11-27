@@ -548,34 +548,34 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         {
             return this.GetStringResponseAsync(async (response, logger) =>
             {
-                if (request == null || request.ChatGroupId <= 0)
+                if (request == null || request.Group <= 0)
                 {
                     response.Success = false;
-                    response.ErrorMessage = "ChatGroupId must be greater than 0.";
+                    response.ErrorMessage = "group must be greater than 0.";
                     return null;
                 }
-                if (string.IsNullOrWhiteSpace(request.Command))
+                if (string.IsNullOrWhiteSpace(request.Task))
                 {
                     response.Success = false;
-                    response.ErrorMessage = "Command is required.";
+                    response.ErrorMessage = "task is required.";
                     return null;
                 }
 
                 var group = await _chatGroupService.GetObjectAsync(item =>
-                    item.Id == request.ChatGroupId && item.Enable);
+                    item.Id == request.Group && item.Enable);
                 if (group == null)
                 {
                     response.Success = false;
-                    response.ErrorMessage = $"Enabled ChatGroup was not found: {request.ChatGroupId}.";
+                    response.ErrorMessage = $"Enabled ChatGroup was not found: {request.Group}.";
                     return null;
                 }
 
                 var started = await _chatGroupService.StartChatGroupInThreadAsync(new ChatGroupRunCommand
                 {
-                    Name = $"AdminChat-{request.ChatGroupId}-{DateTime.Now:yyyyMMddHHmmss}",
-                    ChatGroupId = request.ChatGroupId,
+                    Name = $"AdminChat-{request.Group}-{DateTime.Now:yyyyMMddHHmmss}",
+                    ChatGroupId = request.Group,
                     AiModelId = 0,
-                    PromptCommand = request.Command.Trim(),
+                    PromptCommand = request.Task.Trim(),
                     Description = "Started by AdminChat slash command",
                     Personality = true,
                     RequireHumanApproval = false,

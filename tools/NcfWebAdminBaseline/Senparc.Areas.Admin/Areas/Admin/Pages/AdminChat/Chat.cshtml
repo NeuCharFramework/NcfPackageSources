@@ -530,8 +530,8 @@
                         <div v-if="messageRegularAttachments(message).length" class="chat-message-attachments">
                             <button v-for="attachment in messageRegularAttachments(message)" :key="attachment.relativePath"
                                 type="button"
-                                :title="attachment.previewKind === '3d' ? ncfT('AdminChat.WorkspaceArtifact.Preview', attachment.name) : ncfT('AdminChat.WorkspaceArtifact.Download', attachment.name)"
-                                @@click="attachment.previewKind === '3d' ? openWorkspaceArtifact(attachment) : downloadWorkspaceEntry(attachment.relativePath)">
+                                :title="isWorkspacePreviewableAttachment(attachment) ? ncfT('AdminChat.WorkspaceArtifact.Preview', attachment.name) : ncfT('AdminChat.WorkspaceArtifact.Download', attachment.name)"
+                                @@click="isWorkspacePreviewableAttachment(attachment) ? openWorkspaceArtifact(attachment) : downloadWorkspaceEntry(attachment.relativePath)">
                                 <i :class="attachment.previewKind === '3d' ? 'fa fa-cube' : workspaceFileIcon(attachment.relativePath)"></i>
                                 <span>{{ attachment.name }}</span>
                                 <small v-if="attachment.useVision">视觉</small>

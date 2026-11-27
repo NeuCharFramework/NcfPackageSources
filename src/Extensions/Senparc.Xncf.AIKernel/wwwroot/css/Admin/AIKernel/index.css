@@ -20,3 +20,87 @@
 .usage-zero {
     color: #C0C4CC;
 }
+
+html.aikernel-page .admin-content {
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+html.aikernel-page .admin-content > .ifram-wrapper {
+    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: auto;
+}
+
+html.aikernel-page .el-table__body-wrapper {
+    overflow-x: hidden !important;
+    overflow-x: clip !important;
+}
+
+.ai-capability-editor {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid #dcdfe6;
+    background: #fafafa;
+}
+
+.ai-capability-group {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.ai-capability-label {
+    flex: 0 0 42px;
+    color: #606266;
+    font-size: 13px;
+    line-height: 26px;
+}
+
+.ai-capability-group .el-checkbox-group {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.ai-capability-group .el-checkbox {
+    margin-right: 0;
+}
+
+.ai-capability-limits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 2px 54px;
+}
+
+.ai-capability-limit {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    box-sizing: border-box;
+    width: 170px;
+    max-width: 100%;
+    color: #606266;
+    font-size: 12px;
+}
+
+.ai-capability-limit .el-input {
+    width: 100%;
+}
+
+.ai-capability-limit.is-context-window {
+    width: 250px;
+}
+
+.ai-capability-editor > small {
+    display: block;
+    margin-left: 54px;
+    color: #909399;
+}
