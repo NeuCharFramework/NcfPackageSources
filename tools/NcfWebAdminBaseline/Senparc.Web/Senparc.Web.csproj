@@ -182,6 +182,7 @@
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuCharWorkflow\Senparc.Xncf.NeuCharWorkflow.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.FirmwareUpdate\Senparc.Xncf.FirmwareUpdate.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.PromptRange\Senparc.Xncf.PromptRange.csproj" />
+			<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuChar\Senparc.Xncf.NeuChar.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Sandbox\Senparc.Xncf.Sandbox.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Swagger\Senparc.Xncf.Swagger.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Terminal\Senparc.Xncf.Terminal.csproj" />

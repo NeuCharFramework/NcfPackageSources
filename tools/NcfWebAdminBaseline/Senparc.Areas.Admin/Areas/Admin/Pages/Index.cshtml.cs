@@ -333,14 +333,14 @@ namespace Senparc.Areas.Admin.Pages
                     dest.Any(child => child.ParentId == z.Id && string.Equals(child.MenuName, "管理员管理", StringComparison.OrdinalIgnoreCase)));
 
             var adminChatParentId = systemManagementMenu?.Id;
-            var hasAdminChatMenu = dest.Any(z => string.Equals(z.Url, "/Admin/AdminChat/Chat", StringComparison.OrdinalIgnoreCase));
+            var hasNeuCharMenu = dest.Any(z => string.Equals(z.Url, "/Admin/NeuChar/Chat", StringComparison.OrdinalIgnoreCase));
 
-            if (!hasAdminChatMenu)
+            if (!hasNeuCharMenu)
             {
                 dest.Insert(0,new SysMenuDto()
                 {
                     MenuName = "AI 智能助手",
-                    Url = "/Admin/AdminChat/Chat",
+                    Url = "/Admin/NeuChar/Chat",
                     Icon = "fa fa-comments-o",
                     Id = (index++).ToString(),
                     ParentId = adminChatParentId
@@ -361,9 +361,9 @@ namespace Senparc.Areas.Admin.Pages
                     Id = (index++).ToString(),
                     ParentId = adminChatParentId
                 };
-                var adminChatIndex = dest.FindIndex(z =>
-                    string.Equals(z.Url, "/Admin/AdminChat/Chat", StringComparison.OrdinalIgnoreCase));
-                dest.Insert(adminChatIndex >= 0 ? adminChatIndex + 1 : 0, pivotMenu);
+                var neuCharIndex = dest.FindIndex(z =>
+                    string.Equals(z.Url, "/Admin/NeuChar/Chat", StringComparison.OrdinalIgnoreCase));
+                dest.Insert(neuCharIndex >= 0 ? neuCharIndex + 1 : 0, pivotMenu);
             }
 
             if (!dest.Any(z => string.Equals(z.Url, "/Admin/NeuCharPivot/Aggregate", StringComparison.OrdinalIgnoreCase)))

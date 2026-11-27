@@ -29,6 +29,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Senparc.Areas.Admin.ACL;
 using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
+using Senparc.Xncf.NeuChar.Domain.Services;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.XncfBase;
 using System;
@@ -66,8 +67,8 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     };
 
     private readonly NeuCharPivotFunctionService _functionService;
-    private readonly AdminChatAiService _aiService;
-    private readonly AdminChatSessionService _sessionService;
+    private readonly NeuCharAiService _aiService;
+    private readonly NeuCharSessionService _sessionService;
 
     /// <summary>
     /// Initializes board persistence, Function catalog, AI generation, and session services.
@@ -81,8 +82,8 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         INeuCharPivotBoardRepository repository,
         IServiceProvider serviceProvider,
         NeuCharPivotFunctionService functionService,
-        AdminChatAiService aiService,
-        AdminChatSessionService sessionService)
+        NeuCharAiService aiService,
+        NeuCharSessionService sessionService)
         : base(repository, serviceProvider)
     {
         _functionService = functionService;
@@ -385,7 +386,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
                     instruction,
                     0,
                     null,
-                    new AdminChatGenerationOptions
+                    new NeuCharGenerationOptions
                     {
                         SystemInstructions = systemInstruction,
                         AllowFunctionInvocation = false,

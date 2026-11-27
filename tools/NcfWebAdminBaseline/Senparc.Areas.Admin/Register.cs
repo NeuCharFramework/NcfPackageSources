@@ -282,41 +282,13 @@ namespace Senparc.Areas.Admin
             services.AddScoped<IAdminAuthConfigRepository, AdminAuthConfigRepository>();
             services.AddScoped<InstallerService>();
             services.AddScoped<AdminAuthConfigService>();
+            services.AddScoped<Senparc.Xncf.NeuChar.Domain.Services.INeuCharUserDirectory,
+                AdminNeuCharUserDirectory>();
             services.AddScoped<AdminMenuLocalizationService>();
             //Legacy comment translated to English.
             services.AddScoped<LoginCaptchaService>();
             services.AddScoped<IDesktopAdminAuthTokenIssuer, DesktopAdminAuthTokenIssuer>();
 
-            //Legacy comment translated to English.
-            services.AddScoped<IAdminChatSessionRepository, AdminChatSessionRepository>();
-            services.AddScoped<IAdminChatMessageRepository, AdminChatMessageRepository>();
-            services.AddScoped<IAdminChatSessionModuleRepository, AdminChatSessionModuleRepository>();
-            services.AddScoped<IAdminChatSessionWorkflowRepository, AdminChatSessionWorkflowRepository>();
-            services.AddScoped<IAdminChatTrajectoryRepository, AdminChatTrajectoryRepository>();
-            services.AddScoped<IAdminChatTrajectoryEventRepository, AdminChatTrajectoryEventRepository>();
-            services.AddScoped<AdminChatSessionService>();
-            services.AddScoped<AdminChatMessageService>();
-            services.AddScoped<AdminChatSessionModuleService>();
-            services.AddScoped<AdminChatSessionWorkflowService>();
-            services.AddScoped<AdminChatTrajectoryService>();
-            services.AddScoped<AdminChatTrajectoryEventService>();
-            services.AddScoped<AdminChatAiService>();
-            services.AddSingleton<OllamaModelCapabilityService>();
-            services.AddHttpClient(OllamaModelCapabilityService.HttpClientName, client =>
-                client.Timeout = TimeSpan.FromSeconds(5));
-            services.AddSingleton<AdminChatRunRegistry>();
-            services.AddSingleton<AdminChatMemoryStore>();
-            services.AddScoped<IAdminChatMemoryStore>(provider => new AdminChatMemoryDatabaseStore(
-                provider.GetRequiredService<Senparc.Ncf.Core.Models.INcfDbData>().BaseDataContext,
-                provider.GetRequiredService<AdminChatMemoryStore>(),
-                provider.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()));
-            services.AddScoped<AdminChatMemoryService>();
-            services.AddScoped<AdminChatWorkspaceAssetService>();
-            services.AddSingleton<WorkspaceAssetPreviewBuilder>();
-            services.AddSingleton<WorkspaceAssetShareStore>();
-            services.AddSingleton<WorkspaceAssetCapabilityStore>();
-            services.AddSingleton<WorkspaceDocumentReader>();
-            services.AddScoped<AdminChatAttachmentService>();
             services.AddScoped<IWeixinClawAdminBindingRepository, WeixinClawAdminBindingRepository>();
             services.AddScoped<WeixinClawAdminBindingService>();
             services.AddScoped<AdminWeixinClawMessageHandler>();
@@ -621,7 +593,6 @@ namespace Senparc.Areas.Admin
 
 
                 options.Conventions.AuthorizePage("/", NcfAuthorizationPolicyNames.AdminOnly);//Legacy comment translated to English.
-                options.Conventions.AuthorizePage("/AdminChat/Chat", NcfAuthorizationPolicyNames.AdminOnly);//Legacy comment translated to English.
                 options.Conventions.AuthorizePage("/NeuCharPivot/Aggregate", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AuthorizePage("/NeuCharPivot/Access", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AllowAnonymousToPage("/Login");//Legacy comment translated to English.

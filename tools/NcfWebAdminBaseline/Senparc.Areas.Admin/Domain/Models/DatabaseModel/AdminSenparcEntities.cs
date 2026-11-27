@@ -78,34 +78,6 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// <summary>
         ///Legacy comment translated to English.
         /// </summary>
-        public DbSet<AdminChatSession> AdminChatSessions { get; set; }
-        public DbSet<AdminChatMemoryState> AdminChatMemoryStates { get; set; }
-
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
-        public DbSet<AdminChatMessage> AdminChatMessages { get; set; }
-
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
-        public DbSet<AdminChatSessionModule> AdminChatSessionModules { get; set; }
-
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
-        public DbSet<AdminChatSessionWorkflow> AdminChatSessionWorkflows { get; set; }
-
-        /// <summary>
-        /// Admin Chat Harness trajectories.
-        /// </summary>
-        public DbSet<AdminChatTrajectory> AdminChatTrajectories { get; set; }
-
-        /// <summary>
-        /// Append-only Admin Chat Harness trajectory events.
-        /// </summary>
-        public DbSet<AdminChatTrajectoryEvent> AdminChatTrajectoryEvents { get; set; }
-
         /// <summary>
         ///Legacy comment translated to English.
         /// </summary>
@@ -178,14 +150,6 @@ namespace Senparc.Areas.Admin.Domain.Models
                 .HasIndex(z => z.CorrelationId);
             modelBuilder.Entity<NeuCharExecutionLog>()
                 .HasIndex(z => new { z.SourceType, z.SourceId });
-            modelBuilder.Entity<AdminChatSessionWorkflow>()
-                .HasIndex(z => new { z.SessionId, z.WorkflowId })
-                .IsUnique();
-            modelBuilder.Entity<AdminChatTrajectory>()
-                .HasIndex(z => new { z.SessionId, z.UserId, z.AddTime });
-            modelBuilder.Entity<AdminChatTrajectoryEvent>()
-                .HasIndex(z => new { z.TrajectoryId, z.Sequence })
-                .IsUnique();
             modelBuilder.Entity<NeuCharPivotBoard>()
                 .HasIndex(z => z.PageKey);
             modelBuilder.Entity<NeuBellWebHook>()
@@ -205,9 +169,6 @@ namespace Senparc.Areas.Admin.Domain.Models
                 .IsUnique();
 
             var providerName = Database.ProviderName ?? string.Empty;
-            if (providerName.Contains("Oracle", StringComparison.OrdinalIgnoreCase)
-                || providerName.Contains("Dm", StringComparison.OrdinalIgnoreCase))
-                modelBuilder.Entity<AdminChatMemoryState>().Property(row => row.Payload).HasColumnType("BLOB");
             var largeTextType = providerName.Contains("Oracle", StringComparison.OrdinalIgnoreCase)
                 ? "NCLOB"
                 : providerName.Contains("Dm", StringComparison.OrdinalIgnoreCase)
@@ -235,12 +196,6 @@ namespace Senparc.Areas.Admin.Domain.Models
             SetLargeText<NeuCharPivotBoard>(modelBuilder, largeTextType,
                 nameof(NeuCharPivotBoard.Description),
                 nameof(NeuCharPivotBoard.BlocksJson));
-            SetLargeText<AdminChatTrajectory>(modelBuilder, largeTextType,
-                nameof(AdminChatTrajectory.SessionStateJson),
-                nameof(AdminChatTrajectory.LastError));
-            SetLargeText<AdminChatTrajectoryEvent>(modelBuilder, largeTextType,
-                nameof(AdminChatTrajectoryEvent.Content),
-                nameof(AdminChatTrajectoryEvent.PayloadJson));
             SetLargeText<NeuBellWebHook>(modelBuilder, largeTextType,
                 nameof(NeuBellWebHook.BodyTemplate));
             SetLargeText<NeuBellWebHookLog>(modelBuilder, largeTextType,

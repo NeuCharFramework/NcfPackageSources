@@ -123,7 +123,11 @@ namespace Senparc.Web
 
 
             //Legacy comment translated to English.
-            var logMsg = builder.StartWebEngine(new[] { "Senparc.Areas.Admin"});
+            var logMsg = builder.StartWebEngine(new[]
+            {
+                "Senparc.Areas.Admin",
+                "Senparc.Xncf.NeuChar"
+            });
 
             //Legacy comment translated to English.
 
