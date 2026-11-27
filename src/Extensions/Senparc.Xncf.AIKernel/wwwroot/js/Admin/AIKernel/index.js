@@ -36,6 +36,7 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
             },
             neuCharForm: { //Legacy comment translated to English.
@@ -54,6 +55,7 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
                 "show": true
             },
@@ -289,6 +291,7 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
             }
         },
@@ -310,6 +313,7 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
                 "show": true
             }

@@ -449,6 +449,10 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Migrations.PostgreSQL
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("CapabilityProfileJson")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
                     b.Property<int>("ConfigModelType")
                         .HasColumnType("integer");
 

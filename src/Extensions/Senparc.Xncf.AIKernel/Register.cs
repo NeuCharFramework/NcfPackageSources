@@ -157,6 +157,9 @@ namespace Senparc.Xncf.AIKernel
             //services.AddScoped<ISenparcAiSetting, SenparcAiSetting>();
             //Console.WriteLine("======================services.AddScoped<ISenparcAiSetting, SenparcAiSetting>();================");
             services.AddScoped<AgentAiHandler>();
+            services.AddScoped<AIModelRouter>();
+            services.AddScoped<IAIModelRouter>(serviceProvider =>
+                serviceProvider.GetRequiredService<AIModelRouter>());
 
             //Legacy comment translated to English.
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenMonitorService>();

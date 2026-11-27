@@ -228,6 +228,10 @@
             <el-form-item label="@XR["Vector.Note"]" prop="note">
                 <el-input v-model="addForm.note"></el-input>
             </el-form-item>
+            <el-form-item label="CapabilityProfileJson" prop="capabilityProfileJson">
+                <el-input v-model="addForm.capabilityProfileJson" type="textarea" :rows="4"
+                          placeholder='{"inputModalities":["Text"],"outputModalities":["Text"],"features":["Streaming"]}'></el-input>
+            </el-form-item>
     @* <el-form-item label="Display"> *@
             @*     $1$ use switch #1# *@
             @*     <el-switch v-model="addForm.show"></el-switch> *@
@@ -315,6 +319,10 @@
                 </el-form-item>
             <el-form-item label="@XR["Vector.Note"]" prop="note">
                     <el-input v-model="editForm.note"></el-input>
+                </el-form-item>
+                <el-form-item label="CapabilityProfileJson" prop="capabilityProfileJson">
+                    <el-input v-model="editForm.capabilityProfileJson" type="textarea" :rows="4"
+                              placeholder='{"inputModalities":["Text"],"outputModalities":["Text"],"features":["Streaming"]}'></el-input>
                 </el-form-item>
                <el-form-item label="@XR["Vector.Display"]" prop="show">
                     @* use switch *@

@@ -65,6 +65,11 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public ConfigModelType ConfigModelType { get; set; }
 
+        /// <summary>
+        /// Gets or sets the JSON capability profile used by capability-aware routing.
+        /// </summary>
+        public string CapabilityProfileJson { get; set; }
+
 
         /// <summary>
         /// Gets or sets the provider organization identifier.
@@ -127,6 +132,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             Endpoint = aIModel.Endpoint;
             AiPlatform = aIModel.AiPlatform;
             ConfigModelType = aIModel.ConfigModelType;
+            CapabilityProfileJson = aIModel.CapabilityProfileJson;
             OrganizationId = aIModel.OrganizationId;
             ApiKey = aIModel.ApiKey;
             ApiVersion = aIModel.ApiVersion;

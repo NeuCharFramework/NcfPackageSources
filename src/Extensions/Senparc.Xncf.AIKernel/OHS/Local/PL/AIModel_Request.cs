@@ -143,6 +143,11 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
         public ConfigModelType ConfigModelType { get; set; }
 
         /// <summary>
+        /// Gets or sets the provider-neutral JSON capability profile.
+        /// </summary>
+        public string CapabilityProfileJson { get; set; }
+
+        /// <summary>
         /// Gets or sets the provider organization identifier.
         /// </summary>
         public string OrganizationId { get; set; } = "";

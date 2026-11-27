@@ -82,6 +82,13 @@ namespace Senparc.Xncf.AIKernel.Models
         public ConfigModelType ConfigModelType { get; private set; }
 
         /// <summary>
+        /// Gets or sets the provider-neutral capability profile used by capability-aware
+        /// model routing. An empty value preserves legacy type-based inference.
+        /// </summary>
+        [MaxLength(8000)]
+        public string CapabilityProfileJson { get; private set; }
+
+        /// <summary>
         /// Gets the provider organization or tenant identifier, when required.
         /// </summary>
         [MaxLength(200)]
@@ -164,6 +171,7 @@ namespace Senparc.Xncf.AIKernel.Models
             orEditRequest.AiPlatform, orEditRequest.OrganizationId, orEditRequest.ApiKey, orEditRequest.ApiVersion, orEditRequest.Note,
             orEditRequest.MaxToken, orEditRequest.Alias, orEditRequest.ModelId,orEditRequest.ConfigModelType)
         {
+            CapabilityProfileJson = orEditRequest.CapabilityProfileJson;
         }
 
         /// <summary>
@@ -187,6 +195,7 @@ namespace Senparc.Xncf.AIKernel.Models
         {
             ModelId = request.ModelId;
             ConfigModelType = request.ConfigModelType;
+            CapabilityProfileJson = request.CapabilityProfileJson;
             DeploymentName = request.DeploymentName;
             Endpoint = request.Endpoint;
             AiPlatform = request.AiPlatform;

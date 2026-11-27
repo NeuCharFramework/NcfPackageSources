@@ -430,6 +430,10 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Migrations.Sqlite
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CapabilityProfileJson")
+                        .HasMaxLength(8000)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ConfigModelType")
                         .HasColumnType("INTEGER");
 
