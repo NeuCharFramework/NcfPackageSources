@@ -975,7 +975,7 @@ var chatApp = new Vue({
       this.promptShottingLoading = true;
       try {
         const response = await service.get(
-          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetPromptShottingRangesAsync');
+          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetPromptShottingRangesAsync');
         if (!(response.data && response.data.success)) {
           throw new Error((response.data && (response.data.msg || response.data.errorMessage))
             || ncfT('NeuChar.PromptShotting.LoadFailed'));
@@ -1009,7 +1009,7 @@ var chatApp = new Vue({
       this.promptShottingResult = null;
       try {
         const response = await service.post(
-          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SavePromptShotAsync',
+          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SavePromptShotAsync',
           {
             shotting: {
               rangeId: newRangeName ? null : Number(this.promptShottingRangeId),
@@ -1258,7 +1258,7 @@ var chatApp = new Vue({
       const session = (this.sessionList || []).find(item => item.id === id);
       if (session) session.hasUnread = unread;
       console.info('NeuChar persist unread:', id, unread);
-      return service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SetSessionUnreadAsync', {
+      return service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SetSessionUnreadAsync', {
         sessionId: id,
         unread: unread
       }).then(response => {
@@ -1323,7 +1323,7 @@ var chatApp = new Vue({
       if (this.savingSessionOrder) return;
       this.savingSessionOrder = true;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.ReorderSessionAsync',
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.ReorderSessionAsync',
           { sessionId, targetSessionId, insertAfter });
         if (!response.data || !response.data.success || !Array.isArray(response.data.data)) {
           throw new Error(response.data && response.data.errorMessage || ncfT('NeuChar.Sidebar.SortFailed'));
@@ -1340,7 +1340,7 @@ var chatApp = new Vue({
       }
     },
     async memoryRequest(method, body, get = false) {
-      const base = '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.';
+      const base = '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.';
       const response = get ? await service.get(base + method) : await service.post(base + method, body);
       if (!response.data || !response.data.success || !response.data.data) {
         throw new Error((response.data && response.data.errorMessage) || ncfT('NeuChar.Memory.Failed'));
@@ -1470,7 +1470,7 @@ var chatApp = new Vue({
     async openSystemMessagePromptRange() {
       try {
         const response = await service.get(
-          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.EnsureNeuCharSystemMessagePromptAsync',
+          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.EnsureNeuCharSystemMessagePromptAsync',
           { customAlert: true });
         if (!response.data || !response.data.success) {
           throw new Error(response.data && response.data.errorMessage || 'PromptRange 初始化失败。');
@@ -1648,7 +1648,7 @@ var chatApp = new Vue({
     async ensureAttachmentSession() {
       if (this.currentSessionId) return;
       const promptReferences = this.capturePromptReferences('promptLauncherInput');
-      const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.CreateSessionAsync',
+      const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.CreateSessionAsync',
         this.launcherSessionRequest((this.chatInputText || '').trim().slice(0, 60) || '附件对话'));
       if (!response.data || !response.data.success || !response.data.data || !response.data.data.sessionId) {
         throw new Error((response.data && (response.data.msg || response.data.errorMessage)) || '创建附件会话失败。');
@@ -1951,7 +1951,7 @@ var chatApp = new Vue({
       const path = this.normalizeWorkspacePath(relativePath);
       this.workspaceEntriesLoading = true;
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetWorkspaceEntriesAsync', {
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceEntriesAsync', {
           params: { sessionId: this.currentSessionId, relativePath: path }
         });
         if (!response.data || !response.data.success || !response.data.data) {
@@ -2152,7 +2152,7 @@ var chatApp = new Vue({
       const line = Math.max(1, Number(startLine) || 1);
       this.workspacePreviewWindowLoading = true;
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetWorkspaceTextWindowAsync', {
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceTextWindowAsync', {
           params: { sessionId: this.currentSessionId, relativePath: this.workspacePreviewFilePath, startLine: line }
         });
         if (!response.data || !response.data.success || !response.data.data) {
@@ -2190,7 +2190,7 @@ var chatApp = new Vue({
       if (!this.workspacePreviewDirty) return;
       this.workspacePreviewSaving = true;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SaveWorkspaceFileAsync', {
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SaveWorkspaceFileAsync', {
           sessionId: this.currentSessionId,
           relativePath: this.workspacePreviewFilePath,
           content: this.workspacePreviewDraft,
@@ -2232,7 +2232,7 @@ var chatApp = new Vue({
       this.workspacePreviewData = null;
       this.workspacePreviewSrcdoc = '';
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetWorkspaceFilePreviewAsync', {
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceFilePreviewAsync', {
           params: { sessionId: this.currentSessionId, relativePath: entry.relativePath }
         });
         if (!response.data || !response.data.success || !response.data.data) {
@@ -2688,7 +2688,7 @@ var chatApp = new Vue({
     },
 
     async loadWorkspacePreviewAsset(relativePath) {
-      const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetWorkspaceFilePreviewAsync', {
+      const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceFilePreviewAsync', {
         params: { sessionId: this.currentSessionId, relativePath: this.normalizeWorkspacePath(relativePath) }
       });
       if (!response.data || !response.data.success || !response.data.data) {
@@ -2794,7 +2794,7 @@ var chatApp = new Vue({
     async loadUserStats() {
       this.userStatsLoading = true;
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetUserSessionStatsAsync');
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetUserSessionStatsAsync');
         if (response.data && response.data.success && response.data.data) {
           this.userStatsList = response.data.data.stats || [];
         } else {
@@ -2811,7 +2811,7 @@ var chatApp = new Vue({
     async loadAiModelOptions() {
       this.loadingAiModelOptions = true;
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetAiModelOptionsAsync');
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetAiModelOptionsAsync');
 
         if (response.data && response.data.success && response.data.data) {
           this.aiKernelAvailable = !!response.data.data.aiKernelAvailable;
@@ -2922,7 +2922,7 @@ var chatApp = new Vue({
       const sequence = ++this.trajectoryListSequence;
       this.trajectoryLoading = true;
       try {
-        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetSessionTrajectoriesAsync?sessionId=${sessionId}`);
+        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetSessionTrajectoriesAsync?sessionId=${sessionId}`);
         if (sessionId !== this.currentSessionId || sequence !== this.trajectoryListSequence) return;
         if (response.data && response.data.success && response.data.data) {
           this.trajectoryList = response.data.data.trajectories || [];
@@ -2947,7 +2947,7 @@ var chatApp = new Vue({
       this.trajectoryDetailLoading = true;
       try {
         const query = this.trajectorySearchText ? `&query=${encodeURIComponent(this.trajectorySearchText)}` : '';
-        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetTrajectoryAsync?trajectoryId=${trajectoryId}${query}`);
+        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetTrajectoryAsync?trajectoryId=${trajectoryId}${query}`);
         if (sessionId !== this.currentSessionId || sequence !== this.trajectoryDetailSequence) return;
         if (response.data && response.data.success && response.data.data) {
           this.selectedTrajectory = response.data.data.trajectory;
@@ -2972,7 +2972,7 @@ var chatApp = new Vue({
       const sequence = ++this.trajectoryListSequence;
       this.trajectoryLoading = true;
       try {
-        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SearchTrajectoriesAsync?query=${encodeURIComponent(this.trajectorySearchText.trim())}`);
+        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SearchTrajectoriesAsync?query=${encodeURIComponent(this.trajectorySearchText.trim())}`);
         if (sessionId !== this.currentSessionId || sequence !== this.trajectoryListSequence) return;
         if (response.data && response.data.success && response.data.data) {
           this.trajectoryList = response.data.data.trajectories || [];
@@ -3072,7 +3072,7 @@ var chatApp = new Vue({
       this.isAIResponding = true;
       try {
         const method = action === 'fork' ? 'ForkTrajectoryAsync' : 'ResumeTrajectoryAsync';
-        const response = await service.post(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.${method}`, payload);
+        const response = await service.post(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.${method}`, payload);
         if (!(response.data && response.data.success && response.data.data)) {
           throw new Error(response.data && response.data.errorMessage ? response.data.errorMessage : '任务执行失败');
         }
@@ -3123,7 +3123,7 @@ var chatApp = new Vue({
       this.isSending = true;
       this.isAIResponding = true;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.RespondTrajectoryApprovalAsync', {
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.RespondTrajectoryApprovalAsync', {
           trajectoryId,
           requestId: approval.requestId,
           toolCallId: approval.toolCallId,
@@ -3345,7 +3345,7 @@ var chatApp = new Vue({
       this.chatCommandOptionsTimer = setTimeout(async () => {
         try {
           const response = await service.get(
-            '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetChatToolParameterOptionsAsync',
+            '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetChatToolParameterOptionsAsync',
             {
               params: {
                 command: context.definition.command,
@@ -3733,7 +3733,7 @@ var chatApp = new Vue({
         if (this.currentSessionId) params.sessionId = this.currentSessionId;
         else params.workspaceId = this.selectedWorkspaceId;
         const response = await service.get(
-          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SuggestWorkspacePathsAsync',
+          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SuggestWorkspacePathsAsync',
           { params: params, customAlert: true });
         if (sequence !== this.workspaceMention.sequence || !this.workspaceMention.open) return;
         const body = response && response.data;
@@ -3890,7 +3890,7 @@ var chatApp = new Vue({
       this.loadingSessions = true;
       try {
         const sessions = await this.collectSessionPagesWithRetry(
-          page => `/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetSessionListAsync?pageIndex=${page}&pageSize=100`);
+          page => `/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetSessionListAsync?pageIndex=${page}&pageSize=100`);
         this.sessionList = sessions;
         this.applyPersistedUnread(this.sessionList);
         logNeuChar('info', 'NeuChar session list loaded:', sessions.length);
@@ -3923,7 +3923,7 @@ var chatApp = new Vue({
     async performArchivedSessionListLoad() {
       try {
         const sessions = await this.collectSessionPagesWithRetry(
-          page => `/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetArchivedSessionListAsync?pageIndex=${page}&pageSize=100`);
+          page => `/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetArchivedSessionListAsync?pageIndex=${page}&pageSize=100`);
         this.archivedSessionList = sessions;
         logNeuChar('info', 'NeuChar archived session list loaded:', sessions.length);
       } catch (error) {
@@ -3936,7 +3936,7 @@ var chatApp = new Vue({
       if (!session || this.isSessionRunning(session) || this.archivingSessionId) return;
       this.archivingSessionId = session.id;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.ArchiveSessionAsync', {
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.ArchiveSessionAsync', {
           sessionId: session.id
         });
         if (!(response.data && response.data.success)) {
@@ -3976,7 +3976,7 @@ var chatApp = new Vue({
       if (!session || this.restoringSessionId) return;
       this.restoringSessionId = session.id;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.RestoreSessionAsync', {
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.RestoreSessionAsync', {
           sessionId: session.id
         });
         if (!(response.data && response.data.success)) {
@@ -4008,7 +4008,7 @@ var chatApp = new Vue({
       const runningMessages = preserveRunningMessages && this.isCurrentSessionRunning ? this.runningMessages : null;
       this.loadingMessages = true;
       try {
-        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetSessionDetailAsync?sessionId=${sessionId}`);
+        const response = await service.get(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetSessionDetailAsync?sessionId=${sessionId}`);
         if (sessionId !== this.currentSessionId || sequence !== this.sessionDetailSequence) return;
         
         if (response.data && response.data.success && response.data.data) {
@@ -4252,7 +4252,7 @@ var chatApp = new Vue({
     async generateSessionTitleAsync(sessionId = this.currentSessionId, aiModelId = this.currentSessionAiModelId) {
       if (!sessionId) return;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GenerateSessionTitleAsync', {
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GenerateSessionTitleAsync', {
           sessionId,
           aiModelId: this.normalizeAiModelId(aiModelId)
         });
@@ -4759,7 +4759,7 @@ var chatApp = new Vue({
       if (!next || next.roleType !== 1) return undefined;
       return async promptItemId => {
         const response = await service.post(
-          '/api/Senparc.Xncf.NeuChar/NeuCharPromptReferenceAppService/Areas.Admin_NeuCharPromptReferenceAppService.ScoreWithAIAsync',
+          '/api/Senparc.Xncf.NeuChar/NeuCharPromptReferenceAppService/Xncf.NeuChar_NeuCharPromptReferenceAppService.ScoreWithAIAsync',
           { messageId: message.id, promptItemId }, { customAlert: true });
         if (!response.data || !response.data.success || !response.data.data) {
           throw new Error(response.data && response.data.errorMessage || ncfT('PromptReference.Unavailable'));
@@ -4770,7 +4770,7 @@ var chatApp = new Vue({
 
     async setFeedback(messageId, feedbackType) {
       try {
-        const response = await service.put(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SetMessageFeedbackAsync?messageId=${messageId}&feedback=${feedbackType}`);
+        const response = await service.put(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SetMessageFeedbackAsync?messageId=${messageId}&feedback=${feedbackType}`);
         
         if (response.data && response.data.success) {
           const message = this.messageList.find(m => m.id === messageId);
@@ -5095,7 +5095,7 @@ var chatApp = new Vue({
       }
 
       try {
-        const response = await service.delete(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.DeleteMessagesAsync?sessionId=${this.currentSessionId}&messageIds=${selectedIds.join(',')}`);
+        const response = await service.delete(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.DeleteMessagesAsync?sessionId=${this.currentSessionId}&messageIds=${selectedIds.join(',')}`);
 
         if (response.data && response.data.success) {
           const selectedSet = new Set(selectedIds.map((id) => String(id)));
@@ -5124,7 +5124,7 @@ var chatApp = new Vue({
           type: 'warning'
         }).then(async () => {
           try {
-            const response = await service.delete(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.DeleteSessionAsync?sessionId=${command.id}`);
+            const response = await service.delete(`/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.DeleteSessionAsync?sessionId=${command.id}`);
             
             if (response.data && response.data.success) {
               this.$message.success(ncfT('NeuChar.DeleteSessionSuccess'));
@@ -5337,7 +5337,7 @@ var chatApp = new Vue({
       this.historySearchLoading = true;
       try {
         const response = await service.get(
-          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.SearchHistoryAsync',
+          '/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.SearchHistoryAsync',
           { params: { keyword, limit: 10, scope }, customAlert: true });
         if (sequence !== this.historySearchSequence) return;
         if (!(response.data && response.data.success && response.data.data)) {

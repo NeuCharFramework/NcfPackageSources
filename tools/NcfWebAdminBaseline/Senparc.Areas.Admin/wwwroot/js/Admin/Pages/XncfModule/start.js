@@ -372,7 +372,7 @@
         },
         async loadAiModels() {
             try {
-                const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetAiModelOptionsAsync');
+                const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetAiModelOptionsAsync');
                 const payload = this.unwrapResponse(response) || {};
                 this.pivot.aiModels = payload.models || [{ id: 0, name: '系统默认模型' }];
                 if (!this.pivot.aiModels.some(model => Number(model.id) === Number(this.pivot.aiModelId))) {

@@ -422,7 +422,7 @@ window.ChatLauncherMixin = {
       try {
         const [moduleResult, workflowResult] = await Promise.all([
           service.get('/Admin/Index?handler=XncfOpening'),
-          service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetAvailableWorkflowsAsync')
+          service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetAvailableWorkflowsAsync')
         ]);
         const moduleList = (moduleResult.data && moduleResult.data.data) ? moduleResult.data.data : [];
         this.availableModules = moduleList.map((item) => this.normalizeModuleItem(item));
@@ -450,7 +450,7 @@ window.ChatLauncherMixin = {
 
       this.loadingWorkspaceOptions = true;
       try {
-        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.GetWorkspaceOptionsAsync');
+        const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceOptionsAsync');
         this.availableWorkspaces = response.data && response.data.success && response.data.data
           ? response.data.data.workspaces || []
           : [];
@@ -479,7 +479,7 @@ window.ChatLauncherMixin = {
 
       this.creatingWorkspace = true;
       try {
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.CreateWorkspaceAsync', { name: this.createWorkspaceName.trim() });
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.CreateWorkspaceAsync', { name: this.createWorkspaceName.trim() });
         if (response.data && response.data.success && response.data.data) {
           this.availableWorkspaces.unshift(response.data.data);
           this.selectedWorkspaceId = response.data.data.id;
@@ -613,7 +613,7 @@ window.ChatLauncherMixin = {
         const initialMessage = references.length ? this.chatInputText : this.chatInputText.trim();
         const requestData = this.launcherSessionRequest(initialMessage);
 
-        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Areas.Admin_NeuCharAppService.CreateSessionAsync', requestData);
+        const response = await service.post('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.CreateSessionAsync', requestData);
         if (response.data && response.data.success && response.data.data) {
           const sessionId = response.data.data.sessionId;
           const responseMode = response.data.data.mode;
