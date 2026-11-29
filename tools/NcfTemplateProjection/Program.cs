@@ -633,7 +633,8 @@ sealed class TemplateProjection
         if (normalized.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".sln", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".user", StringComparison.OrdinalIgnoreCase)
-            || normalized.EndsWith(".DS_Store", StringComparison.OrdinalIgnoreCase))
+            || normalized.EndsWith(".DS_Store", StringComparison.OrdinalIgnoreCase)
+            || normalized.EndsWith("Thumbs.db", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
@@ -1451,6 +1452,7 @@ sealed class TemplateProjection
 
         if (normalized.EndsWith(".user", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".DS_Store", StringComparison.OrdinalIgnoreCase)
+            || normalized.EndsWith("Thumbs.db", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".Development.config", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".Development.json", StringComparison.OrdinalIgnoreCase))
         {
