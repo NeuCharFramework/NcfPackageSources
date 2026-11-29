@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.42.0.0</Version>
+    <Version>1.0.0-preivew.1</Version>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Senparc.Xncf.XncfBuilder</AssemblyName>
     <RootNamespace>Senparc.Xncf.XncfBuilder</RootNamespace>
@@ -171,6 +171,10 @@
         [2026-11-27] v0.42.0.0 add MCP endpoint gateway and tool invocation contracts
         1. add MCP endpoint gateway and tool invocation contracts.
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-11-29] v1.0.0-preivew.1 Applied standardized copyright headers, XML documentation, and localization metadata across touched sources
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        2. add MCP endpoint gateway and tool invocation contracts.
+        3. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

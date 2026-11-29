@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.0</Version>
+    <Version>1.0.0-preivew.1</Version>
     <AssemblyName>Senparc.Xncf.NeuChar</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuChar</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -21,6 +21,11 @@
       1. Moved the AdminChat runtime, UI, streaming APIs, Workspace tools, Memory and Harness services into a publishable XNCF module.
       2. Added independent NEUCHAR_ database migrations for SQLite, SQL Server, MySQL, PostgreSQL, Oracle and DM.
       3. Added legacy ADMIN_AdminChat* data migration and optional Admin user-directory integration.
+      [2026-11-29] v1.0.0-preivew.1 enhance workspace runtime capabilities in NeuChar
+      1. enhance workspace runtime capabilities in NeuChar.
+      2. fix: align NeuChar dynamic API routes.
+      3. refactor: extract AdminChat into NeuChar XNCF module.
+      4. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
     </PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>..\..\BuildOutPut\Senparc.Xncf.NeuChar.XML</DocumentationFile>

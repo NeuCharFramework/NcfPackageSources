@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: NeuCharAppServiceBase.cs
+    File description: Senparc.Xncf.NeuChar.OHS.Local.AppService related implementation
+
+    Created by: Senparc - 20261128
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 enhance workspace runtime capabilities in NeuChar
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.Core.AppServices;

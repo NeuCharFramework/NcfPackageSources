@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>0.6.0.1</Version>
+		<Version>1.0.0-preivew.1</Version>
 		<PackageId>Senparc.Xncf.Installer</PackageId>
 		<AssemblyName>Senparc.Xncf.Installer</AssemblyName>
 		<RootNamespace>Senparc.Xncf.Installer</RootNamespace>
@@ -23,7 +23,12 @@
         [2026-11-26] v0.6.0.1 Dependency compatibility and NuGet packaging update for affected Senparc modules.
         1. Aligned dependent package metadata with the current Senparc module versions.
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
-        3. Enabled NuGet package generation for the Web SDK module.</PackageReleaseNotes>
+        3. Enabled NuGet package generation for the Web SDK module.
+        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        2. Removed unused project references and aligned dependent module integration.
+        3. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+    </PackageReleaseNotes>
 		<RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
 		<Configurations>Debug;Release;Test;TemplateRelease;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>

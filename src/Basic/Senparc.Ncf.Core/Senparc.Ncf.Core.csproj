@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <Version>0.31.1.2-preview13</Version>
+    <Version>1.0.0-preivew.1</Version>
     <AssemblyName>Senparc.Ncf.Core</AssemblyName>
     <RootNamespace>Senparc.Ncf.Core</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -99,6 +99,8 @@
         1. Updated functional behavior and package metadata for the current module changes.
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
         [2026-11-27] v0.31.1.2-preview13 Improve source documentation, headers, and module metadata consistency.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>

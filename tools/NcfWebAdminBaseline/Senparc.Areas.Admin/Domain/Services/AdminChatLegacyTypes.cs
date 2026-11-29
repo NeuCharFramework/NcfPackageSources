@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: AdminChatLegacyTypes.cs
+    File description: Senparc.Areas.Admin.Domain.Services related implementation
+
+    Created by: Senparc - 20261128
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 fix: align NeuChar dynamic API routes
+
+----------------------------------------------------------------*/
+
 using System;
 
 namespace Senparc.Areas.Admin.Domain.Services;

@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.2.4 Improved Workspace Agent runtime diagnostics and packaging
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;

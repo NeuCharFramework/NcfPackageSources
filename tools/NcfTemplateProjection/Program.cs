@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Program.cs
+    File description: Program.cs implementation
+
+    Created by: Senparc - 20261129
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
+----------------------------------------------------------------*/
+
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -337,7 +351,7 @@ sealed class TemplateVersionConfig
 
 sealed class ProjectionResult
 {
-    public required string Summary { get; init; }
+    public required string Summary { get; set; }
     public List<string> Warnings { get; } = [];
     public List<string> Errors { get; } = [];
 }
@@ -478,7 +492,16 @@ sealed class TemplateProjection
             Directory.CreateDirectory(_targetRoot);
         }
 
-        var targetStatus = GitStatus.GetDirtyPaths(_targetRepositoryRoot);
+        var markerRelativePath = Path.GetRelativePath(
+                _targetRepositoryRoot,
+                Path.Combine(_targetRoot, _manifest.GeneratedMarkerFile))
+            .Replace('\\', '/');
+        var targetStatus = GitStatus.GetDirtyPaths(_targetRepositoryRoot)
+            .Where(path => !string.Equals(
+                path.Replace('\\', '/'),
+                markerRelativePath,
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
         if (!_arguments.AllowDirtyTarget && targetStatus.Count > 0)
         {
             result.Errors.Add(
@@ -542,7 +565,6 @@ sealed class TemplateProjection
         {
             toolVersion = ProjectionToolInfo.ToolVersion,
             schemaVersion = _manifest.SchemaVersion,
-            generatedAtUtc = DateTime.UtcNow.ToString("O"),
             sourceRoot = Path.GetRelativePath(_repoRoot, _sourceRoot),
             targetRoot = Path.GetRelativePath(_repoRoot, _targetRoot),
             sourceRevision = GitStatus.GetHeadRevision(_repoRoot),
@@ -579,6 +601,7 @@ sealed class TemplateProjection
             projects,
             result,
             localPackageFeed);
+        result.Summary += " completed successfully.";
 
         return result;
     }

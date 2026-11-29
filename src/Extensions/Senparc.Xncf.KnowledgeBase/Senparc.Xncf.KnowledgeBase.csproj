@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.8.4.2</Version>
+    <Version>1.0.0-preivew.1</Version>
     <AssemblyName>Senparc.Xncf.KnowledgeBase</AssemblyName>
     <RootNamespace>Senparc.Xncf.KnowledgeBase</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -108,6 +108,11 @@
         [2026-11-27] v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
         1. Removed unused project references and aligned dependent module integration.
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-11-29] v1.0.0-preivew.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+        1. fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction.
+        2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        3. Removed unused project references and aligned dependent module integration.
+        4. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

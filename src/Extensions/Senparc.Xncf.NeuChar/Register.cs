@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.cs
+    File description: Senparc.Xncf.NeuChar related implementation
+
+    Created by: Senparc - 20261128
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 enhance workspace runtime capabilities in NeuChar
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,7 +46,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Name => "Senparc.Xncf.NeuChar";
     public override string Uid => "6A9C0A2B-AB1F-4C7D-9B0A-9E0C4A8F1B21";
-    public override string Version => "0.1.0";
+    public override string Version => "1.0.0-preivew.1";
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-comments";
     public override string Description => RegisterText.Description;

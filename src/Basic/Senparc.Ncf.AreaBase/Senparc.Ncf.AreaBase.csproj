@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.23.12.2</Version>
+    <Version>1.0.0-preivew.1</Version>
     <AssemblyName>Senparc.Ncf.AreaBase</AssemblyName>
     <RootNamespace>Senparc.Ncf.AreaBase</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -84,7 +84,11 @@
         [2026-11-24] v0.23.12 Dependency compatibility update for affected Senparc modules.
         1. Aligned dependent package metadata with the current Senparc module versions.
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
-        [2026-11-26] v0.23.12.2 Removed the unused Senparc.Ncf.Mvc.UI dependency.</PackageReleaseNotes>
+        [2026-11-26] v0.23.12.2 Removed the unused Senparc.Ncf.Mvc.UI dependency.
+        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        2. Removed unused project references and aligned dependent module integration.
+    </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

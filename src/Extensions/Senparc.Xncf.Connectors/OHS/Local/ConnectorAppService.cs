@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.1.1.4 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Extend MCP connector management and localization coverage.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;

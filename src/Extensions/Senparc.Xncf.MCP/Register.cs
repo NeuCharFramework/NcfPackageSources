@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.5.14.2 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -82,7 +85,7 @@ namespace Senparc.Xncf.MCP
 
         public override string Uid => "149d8021-1783-4fc9-97a8-f1a1ba60245b";//Legacy comment translated to English.
 
-        public override string Version => "0.5.8";//the version number is required
+        public override string Version => "1.0.0-preivew.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

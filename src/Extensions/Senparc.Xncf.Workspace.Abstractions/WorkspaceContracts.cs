@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.3.1 Localized workspace management and runtime surfaces
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Workspace.Abstractions;

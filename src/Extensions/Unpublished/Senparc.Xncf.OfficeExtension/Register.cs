@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.12.16.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -47,7 +50,7 @@ namespace Senparc.Xncf.OfficeExtension
 
         public override string Uid => "60F17139-9074-411C-91D6-D4B239026434";//Legacy comment translated to English.
 
-        public override string Version => "0.12.16.2";//the version number is required
+        public override string Version => "1.0.0-preivew.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

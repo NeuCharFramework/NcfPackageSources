@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>0.25.1.2</Version>
+    <Version>1.0.0-preivew.1</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -159,7 +159,12 @@
         [2026-11-24] v0.25.1 Integrated localization, tooling, and runtime improvements across the module.
         1. Updated functional behavior and package metadata for the current module changes.
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
-        [2026-11-26] v0.25.1.2 Removed the unused Senparc.Ncf.Mvc.UI dependency.</PackageReleaseNotes>
+        [2026-11-26] v0.25.1.2 Removed the unused Senparc.Ncf.Mvc.UI dependency.
+        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        2. Removed unused project references and aligned dependent module integration.
+        3. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+    </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
     <RunPostBuildEvent>OnOutputUpdated</RunPostBuildEvent>

@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.5.0.0 Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authorization;

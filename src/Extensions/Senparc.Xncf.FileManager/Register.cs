@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.8.5.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -71,7 +74,7 @@ namespace Senparc.Xncf.FileManager
 
         public override string Uid => "BC7769FE-E094-4EAF-9B1F-D82670D1D691";//Legacy comment translated to English.
 
-        public override string Version => "0.8.5.2";//the version number is required
+        public override string Version => "1.0.0-preivew.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

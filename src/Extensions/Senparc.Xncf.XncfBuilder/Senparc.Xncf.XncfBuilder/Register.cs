@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261127
     Change description: v0.42.0.0 add MCP endpoint gateway and tool invocation contracts
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -83,7 +86,7 @@ namespace Senparc.Xncf.XncfBuilder
 
         public override string Uid => "C2E1F87F-2DCE-4921-87CE-36923ED0D6EA";//Legacy comment translated to English.
 
-        public override string Version => "0.42.0.0";//the version number is required
+        public override string Version => "1.0.0-preivew.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

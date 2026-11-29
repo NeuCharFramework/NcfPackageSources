@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.2.2</Version>
+    <Version>1.0.0-preivew.1</Version>
     <AssemblyName>Senparc.Xncf.MCP.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Xncf.MCP.Abstractions</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -28,7 +28,11 @@
         [2026-11-24] v0.1.2 Integrated localization, tooling, and runtime improvements across the module.
         1. Updated functional behavior and package metadata for the current module changes.
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
-        [2026-11-26] v0.1.2.2 add decoupled endpoint discovery, save, test, and tool-call contracts.</PackageReleaseNotes>
+        [2026-11-26] v0.1.2.2 add decoupled endpoint discovery, save, test, and tool-call contracts.
+        [2026-11-29] v1.0.0-preivew.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        2. add MCP endpoint gateway and tool invocation contracts.
+    </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>
