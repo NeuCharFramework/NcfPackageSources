@@ -1,0 +1,95 @@
+# NCF Template 投影工具
+
+`NcfTemplateProjection` 用于把可运行的 `NcfWebAdminBaseline` 投影为可发布的
+NCF 后端 Template 内容。
+
+旧的 `NcfWebAdminSyncTool` 仍然保留，作为兼容入口。新的修改应优先使用这个
+确定性工具链。
+
+## 命令
+
+在 `NcfPackageSources` 仓库根目录执行：
+
+```bash
+tools/NcfTemplateProjection/run-template-projection.sh plan
+tools/NcfTemplateProjection/run-template-projection.sh check
+tools/NcfTemplateProjection/run-template-projection.sh generate
+```
+
+默认目标为同级仓库：
+
+```text
+../NCF/src/back-end
+```
+
+可以使用 `--target-root` 投影到临时目录。若目标使用当前源码通过私有本地
+NuGet feed 构建的包，请使用：
+
+```bash
+tools/NcfTemplateProjection/run-template-projection.sh generate \
+  --package-version-mode source
+```
+
+如果需要在投影前先生成当前源码对应的本地 NuGet 包：
+
+```bash
+tools/NcfTemplateProjection/run-template-projection.sh generate \
+  --package-version-mode source \
+  --pack-local-packages
+```
+
+生成的包会写入 `tools/NcfTemplateProjection/local-feed/`。
+
+## 安全行为
+
+- `plan` 只输出计划，不修改文件。
+- `check` 只检查差异，发现投影漂移时返回失败。
+- `generate` 默认拒绝覆盖存在未提交修改的目标仓库。
+- `--allow-dirty-target` 是显式的强制选项，使用前必须先检查目标差异。
+- `generate` 默认会删除投影所有权范围内、但源目录已经不存在的文件。
+  如需保留这些文件，可使用 `--no-prune`。
+- 生成结果包含 `.ncf-template-projection.json`，记录源码提交号和工具版本。
+
+项目文件使用 XML 解析，不使用字符串替换。除非清单明确保留或跳过，源码项目
+引用会转换为 NuGet 包引用。默认保留目标项目当前的包版本；只有使用
+`--package-version-mode source` 时才使用源码项目版本。
+
+版本递增必须显式指定：
+
+```bash
+# 只查看下一个补丁版本，不写入文件。
+tools/NcfTemplateProjection/run-template-projection.sh plan \
+  --version-bump patch
+
+# 生成并更新配置中的 Template 版本。
+tools/NcfTemplateProjection/run-template-projection.sh generate \
+  --version-bump patch
+```
+
+版本权威配置为：
+
+```text
+tools/NcfTemplateProjection/template-version.json
+```
+
+当 NCF 仓库存在且目标工作区干净时，生成流程还会更新
+`src/NCF.Template.csproj`。每次成功生成都会在
+`tools/NcfTemplateProjection/logs/` 下写入本地 JSON 日志。
+
+本地 XNCF 项目可以在 `template-projection.json` 中声明：
+
+```json
+{
+  "localProjects": [
+    {
+      "source": "src/Extensions/Example.Xncf.Module",
+      "target": "Example.Xncf.Module",
+      "projectFile": "Example.Xncf.Module.csproj",
+      "solutionFolder": "XncfModules"
+    }
+  ]
+}
+```
+
+工具会把该项目目录复制到 Template，生成项目文件，并在项目尚未加入时自动
+加入 `NCF.sln`。

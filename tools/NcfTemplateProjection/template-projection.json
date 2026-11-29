@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "sourceRoot": "tools/NcfWebAdminBaseline",
+  "targetRoot": "../NCF/src/back-end",
+  "targetRepositoryRoot": "../NCF",
+  "generatedMarkerFile": ".ncf-template-projection.json",
+  "versionConfigPath": "tools/NcfTemplateProjection/template-version.json",
+  "templateProjectPath": "src/NCF.Template.csproj",
+  "solutionPath": "src/back-end/NCF.sln",
+  "logDirectory": "tools/NcfTemplateProjection/logs",
+  "localPackageFeedPath": "tools/NcfTemplateProjection/local-feed",
+  "ignoredRelativePaths": [
+    "Senparc.Web/App_Data/SenparcTraceLog/**",
+    "Senparc.Web/App_Data/Database/**",
+    "Senparc.Web/wwwroot/NcfPackages/**",
+    "Senparc.Web/App_Data/Senparc.Xncf.AIKernel/**",
+    "Senparc.Web/App_Data/Senparc.Xncf.Installer/**",
+    "Senparc.Web/App_Data/OpenAiImageTemp/**",
+    "Senparc.Web/App_Data/AIWorkspaces/**",
+    "Senparc.Web/App_Data/PromptRange/**",
+    "**/App_Data/Files/**",
+    "**/App_Data/ApiDocXml/**",
+    "**/App_Data/WeChat_OfficialAccount/**",
+    "**/App_Data/Database/**",
+    "**/.playwright-cli/**",
+    "**/appsettings.Development.json",
+    "**/*.Development.config",
+    "TestResults/**",
+    "TobeRemoveProjects/**"
+  ],
+  "ownedPrefixes": [
+    ""
+  ],
+  "preservedTargetPaths": [
+    "NCF.sln",
+    ".template.config/**",
+    ".dockerignore",
+    ".editorconfig",
+    ".idea/**",
+    ".vs/**"
+  ],
+  "localProjects": [],
+  "projects": [
+    {
+      "source": "Senparc.Web/Senparc.Web.csproj",
+      "target": "Senparc.Web/Senparc.Web.csproj",
+      "preserveProjectReferences": [
+        "../Senparc.Aspire.ServiceDefaults/*.csproj",
+        "../Senparc.Areas.Admin/*.csproj"
+      ],
+      "skipProjectReferences": [
+        "../Senparc.Xncf.Accounts/*.csproj",
+        "../Template_OrgName.Xncf.Template_XncfName/*.csproj"
+      ]
+    },
+    {
+      "source": "Senparc.Areas.Admin/Senparc.Areas.Admin.csproj",
+      "target": "Senparc.Areas.Admin/Senparc.Areas.Admin.csproj"
+    },
+    {
+      "source": "Senparc.Xncf.Accounts/Senparc.Xncf.Accounts.csproj",
+      "target": "Senparc.Xncf.Accounts/Senparc.Xncf.Accounts.csproj",
+      "preserveProjectReferences": [
+        "../Senparc.Aspire.ServiceDefaults/*.csproj"
+      ]
+    },
+    {
+      "source": "Senparc.Aspire.AppHost/Senparc.Aspire.AppHost.csproj",
+      "target": "Senparc.Aspire.AppHost/Senparc.Aspire.AppHost.csproj",
+      "preserveProjectReferences": [
+        "../Senparc.Web/*.csproj",
+        "../Senparc.Xncf.Accounts/*.csproj"
+      ],
+      "skipProjectReferences": [
+        "../../src/Extensions/System/Senparc.Xncf.Installer/*.csproj"
+      ]
+    },
+    {
+      "source": "Senparc.Aspire.ServiceDefaults/Senparc.Aspire.ServiceDefaults.csproj",
+      "target": "Senparc.Aspire.ServiceDefaults/Senparc.Aspire.ServiceDefaults.csproj"
+    },
+    {
+      "source": "Senparc.Web.DatabasePlant/Senparc.Web.DatabasePlant.csproj",
+      "target": "Senparc.Web.DatabasePlant/Senparc.Web.DatabasePlant.csproj",
+      "preserveProjectReferences": [
+        "../Senparc.Areas.Admin/*.csproj"
+      ]
+    },
+    {
+      "source": "Senparc.Web.FirefoxDriverTest/Senparc.Web.FirefoxDriverTest.csproj",
+      "target": "Senparc.Web.FirefoxDriverTest/Senparc.Web.FirefoxDriverTest.csproj"
+    },
+    {
+      "source": "Tests/Senparc.Areas.Admin.Tests/Senparc.Areas.Admin.Tests.csproj",
+      "target": "Tests/Senparc.Areas.Admin.Tests/Senparc.Areas.Admin.Tests.csproj",
+      "preserveProjectReferences": [
+        "../../Senparc.Areas.Admin/*.csproj"
+      ]
+    }
+  ]
+}

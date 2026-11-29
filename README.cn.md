@@ -92,6 +92,7 @@ src/NcfPackageSources_Include_NcfWebAdminBaseline.sln
 | `src/DevelopmentTools/` | 集成示例和开发辅助工具 |
 | `tools/NcfWebAdminBaseline/` | 可运行的 NCF Web/Admin 基线，用于集成和权威源码开发 |
 | `tools/NcfWebAdminSyncTool/` | 将基线内容同步到模板和打包项目 |
+| `tools/NcfTemplateProjection/` | 以确定性流程生成 NCF Template 后端内容，并将源码项目引用转换为包引用 |
 | `tools/BuildXncfBuilderTemplate/` | 准备 `Senparc.Xncf.XncfBuilder.Template` 的占位符 |
 | `docs/` | 架构说明、实现指南、迁移记录和故障排查文档 |
 | `skills/` | 用于创建、维护、打包和升级 XNCF 模块的仓库工作流 |

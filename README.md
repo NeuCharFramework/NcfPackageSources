@@ -92,6 +92,7 @@ Use the first solution for package development and the second when a change must
 | `src/DevelopmentTools/` | Integration samples and development helpers |
 | `tools/NcfWebAdminBaseline/` | Runnable NCF Web/Admin baseline used for integration and source-of-truth development |
 | `tools/NcfWebAdminSyncTool/` | Synchronizes baseline content into template/package projects |
+| `tools/NcfTemplateProjection/` | Deterministically materializes the NCF Template backend and transforms source references into package references |
 | `tools/BuildXncfBuilderTemplate/` | Prepares `Senparc.Xncf.XncfBuilder.Template` placeholders |
 | `docs/` | Architecture notes, implementation guides, migration notes, and troubleshooting documents |
 | `skills/` | Repository-maintained workflows for creating, maintaining, packaging, and upgrading XNCF modules |
