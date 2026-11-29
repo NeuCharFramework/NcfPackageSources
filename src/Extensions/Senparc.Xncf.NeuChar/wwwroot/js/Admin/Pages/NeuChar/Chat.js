@@ -337,6 +337,7 @@ var chatApp = new Vue({
       currentSessionWorkspaceName: '',
       currentSessionWorkspaceWriteEnabled: false,
       currentSessionWorkspaceCliEnabled: false,
+      currentSessionWorkspaceRuntimeExecutionEnabled: false,
       currentSessionAiModelId: 0,
       chatMode: 'plan',
       chatMaxOutputTokens: 2000,
@@ -4023,6 +4024,8 @@ var chatApp = new Vue({
           this.currentSessionWorkspaceName = session.workspaceName || '';
           this.currentSessionWorkspaceWriteEnabled = !!session.workspaceWriteEnabled;
           this.currentSessionWorkspaceCliEnabled = !!session.workspaceCliEnabled;
+          this.currentSessionWorkspaceRuntimeExecutionEnabled = !!session.workspaceRuntimeExecutionEnabled;
+          this.workspaceRuntimeExecutionEnabled = this.currentSessionWorkspaceRuntimeExecutionEnabled;
           if (session.hasUnread && sessionId === this.currentSessionId) {
             this.unreadSessionIds = this.unreadSessionIds.filter(item => item !== sessionId);
             this.persistSessionUnread(sessionId, false);
@@ -4849,6 +4852,7 @@ var chatApp = new Vue({
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;
       this.currentSessionWorkspaceCliEnabled = false;
+      this.currentSessionWorkspaceRuntimeExecutionEnabled = false;
       if (!this.hasRunningSession) this.clearRecentTasks();
       this.latestUsage = this.sessionUsage[sessionId] || null;
       this.restoreSessionDraft(sessionId);
@@ -4918,7 +4922,8 @@ var chatApp = new Vue({
       this.workspaceWriteEnabled = !!this.selectedWorkspaceId
         && !!this.currentSessionWorkspaceWriteEnabled;
       this.workspaceCliEnabled = !!this.selectedWorkspaceId
-        && !!this.currentSessionWorkspaceCliEnabled;
+        && !!this.currentSessionWorkspaceCliEnabled
+        && !!this.workspaceRuntimeExecutionEnabled;
 
       // These controls are shared by the active session and the launcher. Keep
       // the assignment explicit so future session-scoped controls are not lost.
@@ -4954,6 +4959,7 @@ var chatApp = new Vue({
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;
       this.currentSessionWorkspaceCliEnabled = false;
+      this.currentSessionWorkspaceRuntimeExecutionEnabled = false;
       if (!this.hasRunningSession) this.clearRecentTasks();
       this.latestUsage = null;
       this.messageList = [];

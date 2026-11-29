@@ -279,7 +279,14 @@
                             <span :title="currentSessionWorkspaceId">Workspace：{{ currentSessionWorkspaceName || currentSessionWorkspaceId }}</span>
                             <el-tag size="mini" type="info">当前会话</el-tag>
                             <el-tag v-if="currentSessionWorkspaceWriteEnabled" size="mini" type="warning">可写入</el-tag>
-                            <el-tag v-if="currentSessionWorkspaceCliEnabled" size="mini" type="danger">可执行 CLI</el-tag>
+                            <el-tag
+                                v-if="currentSessionWorkspaceCliEnabled && currentSessionWorkspaceRuntimeExecutionEnabled"
+                                size="mini"
+                                type="danger">可执行 Python</el-tag>
+                            <el-tag
+                                v-else-if="currentSessionWorkspaceCliEnabled"
+                                size="mini"
+                                type="warning">已授权，运行时未启用</el-tag>
                         </div>
                     </div>
                     <div class="chat-modules chat-context-references" v-if="sessionContextReferences.length > 0">
@@ -1167,11 +1174,18 @@
                                         </el-select>
                                         <div class="launcher-popover-options">
                                             <el-checkbox v-model="workspaceWriteEnabled" :disabled="!isSuperAdmin || !selectedWorkspaceId">允许 AI 写入文件</el-checkbox>
-                                            <el-checkbox v-model="workspaceCliEnabled" :disabled="!isSuperAdmin || !selectedWorkspaceId || !workspaceWriteEnabled">允许 AI 执行 Python</el-checkbox>
+                                            <el-checkbox
+                                                v-model="workspaceCliEnabled"
+                                                :disabled="!isSuperAdmin || !selectedWorkspaceId || !workspaceWriteEnabled || !workspaceRuntimeExecutionEnabled">
+                                                允许 AI 执行 Python
+                                            </el-checkbox>
                                             <ncf-doc-help topic="workspace.permissions"></ncf-doc-help>
                                         </div>
                                         <div class="launcher-workspace-help">
                                             Python 仅能执行 Workspace 内的 .py 文件，并优先使用 Workspace 内的 .venv。
+                                        </div>
+                                        <div v-if="selectedWorkspaceId && !workspaceRuntimeExecutionEnabled" class="launcher-workspace-help">
+                                            当前 Workspace 运行时未启用 Python 执行，请先在服务器配置中开启 NativeAgent 或 Docker。
                                         </div>
                                     </div>
                                     <button slot="reference" type="button" class="launcher-toolbar-button" :disabled="!isSuperAdmin">
@@ -1966,6 +1980,7 @@
 </div>
 
 @section scripts {
+    @await Html.PartialAsync("_NeuCharLocalizationScripts")
     <script src="~/js/Admin/Pages/NeuChar/ChatLauncherMixin.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Pages/NeuChar/WorkspaceMentions.js" asp-append-version="true"></script>
     <script src="~/js/Admin/lib/marked.min.js"></script>

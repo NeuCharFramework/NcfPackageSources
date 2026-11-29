@@ -101,6 +101,7 @@ using Senparc.Xncf.PromptRange.Abstractions.Shotting;
 using Senparc.Xncf.PromptRange.Abstractions.References;
 using Senparc.Xncf.PromptRange.Abstractions.SystemMessages;
 using Senparc.Ncf.XncfBase.ChatTools;
+using Senparc.Xncf.Workspace;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -401,10 +402,14 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 var owned = WorkspaceOwnership.SelectOwned(
                     await _workspaceStorage.ListWorkspacesAsync().ConfigureAwait(false),
                     ownerId);
+                var runtime = ServiceProvider.GetService<WorkspaceAgentProcessFactory>()?.Status;
                 logger.Append($"Workspace 选项按所有者返回: OwnerId={ownerId}, Count={owned.Count}");
                 return new GetWorkspaceOptionsResponse
                 {
-                    Workspaces = owned.Select(WorkspaceOptionDto.CreateFromDescriptor).ToList()
+                    Workspaces = owned.Select(WorkspaceOptionDto.CreateFromDescriptor).ToList(),
+                    RuntimeExecutionEnabled = runtime?.ExecutionEnabled == true,
+                    RuntimeProvider = runtime?.Provider,
+                    RuntimeIsolationLevel = runtime?.IsolationLevel
                 };
             });
         }
@@ -970,6 +975,7 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 var (sessions, totalCount) = await _sessionService.GetUserActiveSessionsAsync(userId, pageIndex, pageSize);
                 var sessionDtos = sessions.Select(NeuCharSessionDto.CreateFromEntity).ToList();
                 await AttachWorkspaceNamesAsync(sessionDtos);
+                AttachWorkspaceRuntimeStatus(sessionDtos);
 
                 return new GetSessionListResponse
                 {
@@ -1086,6 +1092,7 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
 
                 var sessionDto = NeuCharSessionDto.CreateFromEntity(session);
                 await AttachWorkspaceNamesAsync(new[] { sessionDto });
+                AttachWorkspaceRuntimeStatus(new[] { sessionDto });
                 sessionDto.Messages = messages.Select(NeuCharMessageDto.CreateFromEntity).ToList();
                 sessionDto.Modules = modules.Select(z => MapModuleDtoWithRegisterInfo(NeuCharSessionModuleDto.CreateFromEntity(z))).ToList();
                 sessionDto.Workflows = await MapWorkflowDtosAsync(workflows, userId).ConfigureAwait(false);
@@ -1231,6 +1238,7 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 var (sessions, totalCount) = await _sessionService.GetUserArchivedSessionsAsync(userId, pageIndex, pageSize);
                 var sessionDtos = sessions.Select(NeuCharSessionDto.CreateFromEntity).ToList();
                 await AttachWorkspaceNamesAsync(sessionDtos);
+                AttachWorkspaceRuntimeStatus(sessionDtos);
 
                 return new GetSessionListResponse
                 {
@@ -1341,6 +1349,23 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 {
                     session.WorkspaceName = name;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Adds the effective Workspace runtime capability to session DTOs.
+        /// Session-level CLI permission alone does not mean that a Python tool
+        /// can be exposed; the global runtime must also allow execution.
+        /// </summary>
+        private void AttachWorkspaceRuntimeStatus(IEnumerable<NeuCharSessionDto> sessions)
+        {
+            var status = ServiceProvider.GetService<WorkspaceAgentProcessFactory>()?.Status;
+            foreach (var session in sessions ?? Array.Empty<NeuCharSessionDto>())
+            {
+                if (session == null) continue;
+                session.WorkspaceRuntimeExecutionEnabled = status?.ExecutionEnabled == true;
+                session.WorkspaceRuntimeProvider = status?.Provider;
+                session.WorkspaceRuntimeIsolationLevel = status?.IsolationLevel;
             }
         }
 
@@ -2392,6 +2417,17 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
     {
         /// <summary>Gets or sets the available Workspaces.</summary>
         public IReadOnlyList<WorkspaceOptionDto> Workspaces { get; set; } = Array.Empty<WorkspaceOptionDto>();
+
+        /// <summary>
+        /// Gets or sets whether the configured runtime can execute Python.
+        /// </summary>
+        public bool RuntimeExecutionEnabled { get; set; }
+
+        /// <summary>Gets or sets the configured runtime provider.</summary>
+        public string RuntimeProvider { get; set; }
+
+        /// <summary>Gets or sets the configured runtime isolation level.</summary>
+        public string RuntimeIsolationLevel { get; set; }
     }
 
     /// <summary>Requests creation of a Workspace with a display name.</summary>

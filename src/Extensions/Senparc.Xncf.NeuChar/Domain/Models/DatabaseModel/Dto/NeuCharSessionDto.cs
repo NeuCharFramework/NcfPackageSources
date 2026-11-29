@@ -80,6 +80,22 @@ namespace Senparc.Xncf.NeuChar.Domain.Models.DatabaseModel.Dto
 
         public bool WorkspaceCliEnabled { get; set; }
 
+        /// <summary>
+        /// Gets or sets whether the configured Workspace runtime can execute
+        /// Python for this session.
+        /// </summary>
+        public bool WorkspaceRuntimeExecutionEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets the configured Workspace runtime provider.
+        /// </summary>
+        public string WorkspaceRuntimeProvider { get; set; }
+
+        /// <summary>
+        /// Gets or sets the configured Workspace runtime isolation level.
+        /// </summary>
+        public string WorkspaceRuntimeIsolationLevel { get; set; }
+
         public int? SortOrder { get; set; }
 
         public bool HasUnread { get; set; }

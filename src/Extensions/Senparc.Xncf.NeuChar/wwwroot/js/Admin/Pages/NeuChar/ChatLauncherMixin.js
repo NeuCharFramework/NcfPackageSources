@@ -45,6 +45,9 @@ window.ChatLauncherMixin = {
       selectedWorkspaceId: '',
       workspaceWriteEnabled: false,
       workspaceCliEnabled: false,
+      workspaceRuntimeExecutionEnabled: false,
+      workspaceRuntimeProvider: '',
+      workspaceRuntimeIsolationLevel: '',
       loadingWorkspaceOptions: false,
       createWorkspaceDialogVisible: false,
       createWorkspaceName: '',
@@ -451,9 +454,13 @@ window.ChatLauncherMixin = {
       this.loadingWorkspaceOptions = true;
       try {
         const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetWorkspaceOptionsAsync');
-        this.availableWorkspaces = response.data && response.data.success && response.data.data
-          ? response.data.data.workspaces || []
-          : [];
+        const workspaceData = response.data && response.data.success && response.data.data
+          ? response.data.data
+          : {};
+        this.availableWorkspaces = workspaceData.workspaces || [];
+        this.workspaceRuntimeExecutionEnabled = !!workspaceData.runtimeExecutionEnabled;
+        this.workspaceRuntimeProvider = workspaceData.runtimeProvider || '';
+        this.workspaceRuntimeIsolationLevel = workspaceData.runtimeIsolationLevel || '';
       } catch (error) {
         console.error('加载 Workspace 列表失败:', error);
         this.$message.error('加载 Workspace 列表失败。');
@@ -594,7 +601,8 @@ window.ChatLauncherMixin = {
         memoryMode: this.launcherMemoryMode,
         workspaceId: this.isSuperAdmin ? this.selectedWorkspaceId || null : null,
         workspaceWriteEnabled: this.isSuperAdmin && !!this.selectedWorkspaceId && this.workspaceWriteEnabled,
-        workspaceCliEnabled: this.isSuperAdmin && !!this.selectedWorkspaceId && this.workspaceCliEnabled
+        workspaceCliEnabled: this.isSuperAdmin && !!this.selectedWorkspaceId
+          && !!this.workspaceRuntimeExecutionEnabled && this.workspaceCliEnabled
       };
     },
 
