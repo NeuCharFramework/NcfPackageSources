@@ -203,6 +203,9 @@ namespace Template_OrgName.Xncf.Template_XncfName.Models
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -384,6 +387,9 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Models.DatabaseModel.Dt
 
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -685,6 +691,9 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
 
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
