@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.0.0-preivew.1</Version>
+		<Version>1.0.0-preview.1</Version>
 		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -180,7 +180,7 @@
         3. add MCP endpoint gateway and tool invocation contracts.
         4. Removed unused project references and aligned dependent module integration.
         5. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
-        [2026-11-29] v1.0.0-preivew.1 fix: align NeuChar dynamic API routes
+        [2026-11-29] v1.0.0-preview.1 fix: align NeuChar dynamic API routes
         1. fix: align NeuChar dynamic API routes.
         2. refactor: extract AdminChat into NeuChar XNCF module.
         3. fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction.

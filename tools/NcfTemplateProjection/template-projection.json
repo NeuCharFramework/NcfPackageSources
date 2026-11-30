@@ -9,6 +9,8 @@
   "solutionPath": "src/back-end/NCF.sln",
   "logDirectory": "tools/NcfTemplateProjection/logs",
   "localPackageFeedPath": "tools/NcfTemplateProjection/local-feed",
+  "stateDirectory": "tools/NcfTemplateProjection/state",
+  "stateFileName": "last-projection.json",
   "ignoredRelativePaths": [
     "Senparc.Web/App_Data/SenparcTraceLog/**",
     "Senparc.Web/App_Data/Database/**",

@@ -48,7 +48,8 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 - `--allow-dirty-target` 是显式的强制选项，使用前必须先检查目标差异。
 - `generate` 默认会删除投影所有权范围内、但源目录已经不存在的文件。
   如需保留这些文件，可使用 `--no-prune`。
-- 生成结果包含 `.ncf-template-projection.json`，记录源码提交号和工具版本。
+- 投影状态写入 Template 之外的 `tools/NcfTemplateProjection/state/`；
+  NCF Template 不再包含内部投影元数据。
 
 项目文件使用 XML 解析，不使用字符串替换。除非清单明确保留或跳过，源码项目
 引用会转换为 NuGet 包引用。默认保留目标项目当前的包版本；只有使用

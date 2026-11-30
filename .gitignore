@@ -137,4 +137,5 @@ tools/NcfWebAdminBaseline/Senparc.Web/App_Data/Senparc.Xncf.AIKernel/*
 local-nuget/*
 tools/NcfTemplateProjection/logs/*
 tools/NcfTemplateProjection/local-feed/*
+tools/NcfTemplateProjection/state/*
 .cursor/steps/*

@@ -8,7 +8,7 @@
     Created by: Senparc - 20261129
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -293,6 +293,8 @@ sealed class ProjectionManifest
     public string SolutionPath { get; init; } = "src/back-end/NCF.sln";
     public string LogDirectory { get; init; } = "tools/NcfTemplateProjection/logs";
     public string LocalPackageFeedPath { get; init; } = "tools/NcfTemplateProjection/local-feed";
+    public string StateDirectory { get; init; } = "tools/NcfTemplateProjection/state";
+    public string StateFileName { get; init; } = "last-projection.json";
     public List<string> IgnoredRelativePaths { get; init; } = [];
     public List<string> PreservedTargetPaths { get; init; } = [];
     public List<string> OwnedPrefixes { get; init; } = [];
@@ -457,10 +459,11 @@ sealed class TemplateProjection
             }
         }
 
-        var markerPath = Path.Combine(_targetRoot, _manifest.GeneratedMarkerFile);
-        if (!File.Exists(markerPath))
+        var legacyMarkerPath = Path.Combine(_targetRoot, _manifest.GeneratedMarkerFile);
+        if (File.Exists(legacyMarkerPath))
         {
-            result.Errors.Add($"Missing projection marker: {_manifest.GeneratedMarkerFile}");
+            result.Warnings.Add(
+                $"Legacy target marker should be removed: {_manifest.GeneratedMarkerFile}");
         }
 
         CheckTemplateProject(version, result);
@@ -561,27 +564,13 @@ sealed class TemplateProjection
             }
         }
 
-        var marker = new
-        {
-            toolVersion = ProjectionToolInfo.ToolVersion,
-            schemaVersion = _manifest.SchemaVersion,
-            sourceRoot = Path.GetRelativePath(_repoRoot, _sourceRoot),
-            targetRoot = Path.GetRelativePath(_repoRoot, _targetRoot),
-            sourceRevision = GitStatus.GetHeadRevision(_repoRoot),
-            templateVersion = newVersion
-        };
-        WriteFile(
-            Path.Combine(_targetRoot, _manifest.GeneratedMarkerFile),
-            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(marker, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            }) + Environment.NewLine));
-
         if (_arguments.Prune)
         {
             PruneOwnedFiles(result, files);
         }
 
+        RemoveLegacyTargetMarker();
+        WriteProjectionState(newVersion);
         UpdateTemplateProject(versionConfig, newVersion, result);
         UpdateSolution(result);
         if (result.Errors.Count > 0)
@@ -1466,8 +1455,7 @@ sealed class TemplateProjection
     private bool ShouldIgnoreForOwnership(string relativePath)
     {
         var normalized = relativePath.Replace('\\', '/');
-        if (normalized.Equals(_manifest.GeneratedMarkerFile, StringComparison.OrdinalIgnoreCase)
-            || _manifest.PreservedTargetPaths.Any(pattern =>
+        if (_manifest.PreservedTargetPaths.Any(pattern =>
                 PathPattern.IsMatch(normalized, pattern)))
         {
             return true;
@@ -1490,6 +1478,37 @@ sealed class TemplateProjection
 
         return _manifest.IgnoredRelativePaths.Any(pattern =>
             PathPattern.IsMatch(normalized, pattern));
+    }
+
+    private void RemoveLegacyTargetMarker()
+    {
+        var path = Path.Combine(_targetRoot, _manifest.GeneratedMarkerFile);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+    }
+
+    private void WriteProjectionState(string templateVersion)
+    {
+        var directory = ResolveRepositoryPath(_manifest.StateDirectory);
+        Directory.CreateDirectory(directory);
+        var state = new
+        {
+            toolVersion = ProjectionToolInfo.ToolVersion,
+            schemaVersion = _manifest.SchemaVersion,
+            generatedAtUtc = DateTime.UtcNow.ToString("O"),
+            sourceRoot = Path.GetRelativePath(_repoRoot, _sourceRoot),
+            targetRoot = Path.GetRelativePath(_repoRoot, _targetRoot),
+            sourceRevision = GitStatus.GetHeadRevision(_repoRoot),
+            templateVersion
+        };
+        WriteFile(
+            Path.Combine(directory, _manifest.StateFileName),
+            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(state, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            }) + Environment.NewLine));
     }
 
     private static bool MatchesAny(string value, IEnumerable<string> patterns) =>

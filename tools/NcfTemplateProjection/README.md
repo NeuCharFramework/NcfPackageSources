@@ -85,8 +85,9 @@ and it is added to `NCF.sln` when it is not already present.
   after reviewing the target diff.
 - `generate` removes owned target files absent from the source. Use `--no-prune`
   to keep them for an exceptional local test.
-- Generated output contains `.ncf-template-projection.json` with the source
-  revision and tool version.
+- Projection state is written outside the Template under
+  `tools/NcfTemplateProjection/state/`; the NCF Template does not contain
+  internal projection metadata.
 
 Project files are parsed as XML. Source project references are converted to
 package references unless the manifest explicitly preserves or skips them.
