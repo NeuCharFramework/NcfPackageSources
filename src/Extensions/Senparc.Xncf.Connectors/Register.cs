@@ -17,7 +17,7 @@
     Change description: v0.1.1.4 Extend MCP connector management and localization coverage.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Extend MCP connector management and localization coverage.
+    Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
 ----------------------------------------------------------------*/
 
@@ -49,7 +49,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "C4E8A1D2-7B63-4F05-9A18-2D6E0B5C7F41";
 
-    public override string Version => "1.0.0-preivew.1";
+    public override string Version => "1.0.0-preview.1";
 
     public override string MenuName => RegisterText.MenuName;
 

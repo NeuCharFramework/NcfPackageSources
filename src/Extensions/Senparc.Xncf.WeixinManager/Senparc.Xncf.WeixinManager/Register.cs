@@ -29,7 +29,7 @@
     Change description: v0.25.1.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -94,7 +94,7 @@ namespace Senparc.Xncf.WeixinManager
         public override string Uid => "EB84CB21-AC22-406E-0001-000000000001";
 
 
-        public override string Version => "1.0.0-preivew.1";
+        public override string Version => "1.0.0-preview.1";
 
 
         public override string MenuName => RegisterText.MenuName;

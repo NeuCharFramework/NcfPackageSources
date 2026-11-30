@@ -6,7 +6,7 @@
     File description: Capability-aware AI model selection.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
 ----------------------------------------------------------------*/
 

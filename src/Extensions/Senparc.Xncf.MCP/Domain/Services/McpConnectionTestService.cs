@@ -24,7 +24,7 @@
     Change description: v0.5.14.2 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+    Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
 ----------------------------------------------------------------*/
 

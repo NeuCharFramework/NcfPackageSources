@@ -56,7 +56,7 @@
     Change description: v0.20.0.0 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+    Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
 ----------------------------------------------------------------*/
 
@@ -112,7 +112,7 @@ namespace Senparc.Xncf.AgentsManager
 
         public override string Uid => ModuleUid;//Legacy comment translated to English.
 
-        public override string Version => "1.0.0-preivew.1";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

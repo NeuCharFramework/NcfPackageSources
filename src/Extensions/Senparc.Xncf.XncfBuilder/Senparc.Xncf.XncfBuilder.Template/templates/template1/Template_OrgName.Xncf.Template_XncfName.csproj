@@ -78,7 +78,7 @@
         [2026-11-27] v1.1.16 Improve source documentation, headers, and module metadata consistency.
         1. Removed unused project references and aligned dependent module integration.
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
-        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+        [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         2. Removed unused project references and aligned dependent module integration.
     </PackageReleaseNotes>

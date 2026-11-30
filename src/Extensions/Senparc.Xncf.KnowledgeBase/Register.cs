@@ -29,7 +29,7 @@
     Change description: v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
 ----------------------------------------------------------------*/
 
@@ -68,7 +68,7 @@ namespace Senparc.Xncf.KnowledgeBase
 
         public override string Uid => "CEAFC442-EE03-42EA-AD54-E607AD0C03A9";//Legacy comment translated to English.
 
-        public override string Version => "1.0.0-preivew.1";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

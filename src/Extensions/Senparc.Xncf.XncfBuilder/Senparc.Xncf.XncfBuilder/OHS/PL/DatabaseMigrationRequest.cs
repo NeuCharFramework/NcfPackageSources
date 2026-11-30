@@ -20,7 +20,7 @@
     Change description: v0.42.0.0 add MCP endpoint gateway and tool invocation contracts
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
+    Change description: v1.0.0-preview.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
 
 ----------------------------------------------------------------*/
 using Microsoft.Extensions.DependencyInjection;

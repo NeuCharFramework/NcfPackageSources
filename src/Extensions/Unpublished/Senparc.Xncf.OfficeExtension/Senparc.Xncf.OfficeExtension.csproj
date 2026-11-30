@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>1.0.0-preivew.1</Version>
+    <Version>1.0.0-preview.1</Version>
     <AssemblyName>Senparc.Xncf.OfficeExtension</AssemblyName>
     <RootNamespace>Senparc.Xncf.OfficeExtension</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -56,7 +56,7 @@
         2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
         [2026-11-27] v0.12.16.2 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
-        [2026-11-29] v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+        [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>

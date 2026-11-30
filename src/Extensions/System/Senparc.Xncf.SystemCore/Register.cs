@@ -23,7 +23,7 @@
     Change description: v0.14.14.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -74,7 +74,7 @@ namespace Senparc.Xncf.SystemCore
 
         public override string Uid => SiteConfig.SYSTEM_XNCF_MODULE_SYSTEM_CORE_UID;// "00000000-0000-0000-0001-000000000001";
 
-        public override string Version => "1.0.0-preivew.1";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

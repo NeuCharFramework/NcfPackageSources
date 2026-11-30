@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preivew.1</Version>
+    <Version>1.0.0-preview.1</Version>
     <PackageReleaseNotes>[2026-08-13] v0.1.0-preview1 enhanceworkfloworchestration. replay. Webhook parallelexecutioncapabilities
         1. Updated module behavior and related support.
         2. Updated module behavior and related support.
@@ -72,7 +72,7 @@
         1. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.
         2. add MCP connector features and improve admin chat functionality.
         3. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
-        [2026-11-29] v1.0.0-preivew.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+        [2026-11-29] v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
         1. fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction.
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         3. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.

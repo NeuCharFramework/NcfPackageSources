@@ -20,7 +20,7 @@
     Change description: v0.12.16.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -51,7 +51,7 @@ namespace Senparc.Xncf.SmsExtension
 
         public override string Uid => "7917897C-796E-B02A-B329-5CA9007A9217";//Legacy comment translated to English.
 
-        public override string Version => "1.0.0-preivew.1";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

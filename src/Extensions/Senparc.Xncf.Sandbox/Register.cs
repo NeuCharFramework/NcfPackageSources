@@ -41,7 +41,7 @@
     Change description: v0.4.4.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Improve source documentation, headers, and module metadata consistency.
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -79,7 +79,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "BDF12490-AA0B-41B4-ADB3-63155ED95A93";
 
-    public override string Version => "1.0.0-preivew.1";
+    public override string Version => "1.0.0-preview.1";
 
     public override string MenuName => RegisterText.MenuName;
 

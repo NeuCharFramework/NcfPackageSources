@@ -50,7 +50,7 @@
     Change description: v0.20.0.0 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preivew.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+    Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
 ----------------------------------------------------------------*/
 
