@@ -1526,7 +1526,9 @@ var AgentsAppMethodsTask = {
       // Keep Enter available for multiline HIL responses, matching AdminChat.
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault()
-        this.submitHumanReply()
+        if (!this.humanReplySubmitting) {
+          this.submitHumanReply()
+        }
       }
     },
     async submitHumanReply() {
