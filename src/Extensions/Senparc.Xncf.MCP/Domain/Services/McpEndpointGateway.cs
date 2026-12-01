@@ -25,6 +25,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Senparc.Xncf.MCP.Abstractions;
 using Senparc.Xncf.MCP.Models.DatabaseModel;
+using Senparc.Ncf.Shared.Abstractions.Security;
 
 namespace Senparc.Xncf.MCP.Domain.Services;
 
@@ -33,17 +34,23 @@ public sealed class McpEndpointGateway : IMcpEndpointGateway
     private readonly MCPEndpointService _endpoints;
     private readonly McpConnectionTestService _transport;
     private readonly McpEndpointSecretProtector _secrets;
+    private readonly McpEndpointUrlPolicy _urlPolicy;
+    private readonly McpCapabilityPolicyEvaluator _capabilityPolicy;
     private readonly ILogger<McpEndpointGateway> _logger;
 
     public McpEndpointGateway(
         MCPEndpointService endpoints,
         McpConnectionTestService transport,
         McpEndpointSecretProtector secrets,
-        ILogger<McpEndpointGateway> logger)
+        ILogger<McpEndpointGateway> logger,
+        McpEndpointUrlPolicy? urlPolicy = null,
+        McpCapabilityPolicyEvaluator? capabilityPolicy = null)
     {
         _endpoints = endpoints;
         _transport = transport;
         _secrets = secrets;
+        _urlPolicy = urlPolicy ?? new McpEndpointUrlPolicy();
+        _capabilityPolicy = capabilityPolicy ?? new McpCapabilityPolicyEvaluator();
         _logger = logger;
     }
 
@@ -74,10 +81,13 @@ public sealed class McpEndpointGateway : IMcpEndpointGateway
             return new McpEndpointSaveResult(false, "MCP name and endpoint are required.", 0);
         }
 
-        if (!Uri.TryCreate(request.Endpoint, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        var validation = _urlPolicy.ValidateSyntax(request.Endpoint);
+        if (!validation.Allowed)
         {
-            return new McpEndpointSaveResult(false, "The MCP endpoint must be a valid HTTP or HTTPS URL.", 0);
+            return new McpEndpointSaveResult(
+                false,
+                validation.ErrorMessage ?? "The MCP endpoint address is not allowed.",
+                0);
         }
 
         var duplicate = await _endpoints.GetObjectAsync(
@@ -146,6 +156,28 @@ public sealed class McpEndpointGateway : IMcpEndpointGateway
         if (endpoint == null || !endpoint.Enabled)
         {
             return new McpToolCallResult(false, string.Empty, "The MCP endpoint does not exist or is disabled.");
+        }
+
+        var decision = await _capabilityPolicy.EvaluateAsync(
+            CapabilityContext.Create(
+                tenantId: endpoint.TenantId,
+                tenantKey: null,
+                actorType: CapabilityActorType.System,
+                actorId: null,
+                ownerId: 0,
+                sessionId: null,
+                workspaceId: null,
+                moduleUid: "Senparc.Xncf.MCP",
+                pivotUid: null,
+                capabilityKey: McpCapabilityPolicyEvaluator.InvokeCapability,
+                action: CapabilityAction.Execute,
+                channel: CapabilityChannel.Mcp,
+                objectId: endpoint.Id.ToString(),
+                riskClass: CapabilityRiskClass.R3),
+            cancellationToken).ConfigureAwait(false);
+        if (!decision.Allowed)
+        {
+            return new McpToolCallResult(false, string.Empty, decision.DenyReason);
         }
 
         var result = await _transport.CallToolAsync(

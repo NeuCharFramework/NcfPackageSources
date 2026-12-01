@@ -107,6 +107,16 @@ namespace Senparc.Areas.Admin.Domain.Models
         public DbSet<NeuCharPivotBoard> NeuCharPivotBoards { get; set; }
 
         /// <summary>
+        /// Gets the persisted safe Pivot page identities.
+        /// </summary>
+        public DbSet<NeuCharPivotPage> NeuCharPivotPages { get; set; }
+
+        /// <summary>
+        /// Gets the immutable safe Pivot page revisions.
+        /// </summary>
+        public DbSet<NeuCharPivotPageRevision> NeuCharPivotPageRevisions { get; set; }
+
+        /// <summary>
         ///Legacy comment translated to English.
         /// </summary>
         public DbSet<NeuBellWebHook> NeuBellWebHooks { get; set; }
@@ -125,6 +135,15 @@ namespace Senparc.Areas.Admin.Domain.Models
         ///Legacy comment translated to English.
         /// </summary>
         public DbSet<NeuCharFunctionProvitAccess> NeuCharFunctionProvitAccesses { get; set; }
+
+        /// <summary>Gets the existing AdminChat persistence entities retained by this database context.</summary>
+        public DbSet<AdminChatSession> AdminChatSessions { get; set; }
+        public DbSet<AdminChatMessage> AdminChatMessages { get; set; }
+        public DbSet<AdminChatSessionModule> AdminChatSessionModules { get; set; }
+        public DbSet<AdminChatSessionWorkflow> AdminChatSessionWorkflows { get; set; }
+        public DbSet<AdminChatTrajectory> AdminChatTrajectories { get; set; }
+        public DbSet<AdminChatTrajectoryEvent> AdminChatTrajectoryEvents { get; set; }
+        public DbSet<AdminChatMemoryState> AdminChatMemoryStates { get; set; }
 
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
 
@@ -155,6 +174,12 @@ namespace Senparc.Areas.Admin.Domain.Models
                 .HasIndex(z => new { z.SourceType, z.SourceId });
             modelBuilder.Entity<NeuCharPivotBoard>()
                 .HasIndex(z => z.PageKey);
+            modelBuilder.Entity<NeuCharPivotPage>()
+                .HasIndex(z => new { z.PageKey, z.AdminUserId })
+                .IsUnique();
+            modelBuilder.Entity<NeuCharPivotPageRevision>()
+                .HasIndex(z => new { z.PageId, z.Revision })
+                .IsUnique();
             modelBuilder.Entity<NeuBellWebHook>()
                 .HasIndex(z => z.ProviderFilter);
             modelBuilder.Entity<NeuBellWebHook>()
@@ -169,6 +194,17 @@ namespace Senparc.Areas.Admin.Domain.Models
                 .HasIndex(z => new { z.Enabled, z.EnableNeuBell });
             modelBuilder.Entity<NeuCharFunctionProvitAccess>()
                 .HasIndex(z => new { z.ModuleUid, z.FunctionKey })
+                .IsUnique();
+
+            // Preserve historical AdminChat indexes so new migrations remain scoped
+            // to the requested feature instead of rewriting existing query contracts.
+            modelBuilder.Entity<AdminChatSessionWorkflow>()
+                .HasIndex(z => new { z.SessionId, z.WorkflowId })
+                .IsUnique();
+            modelBuilder.Entity<AdminChatTrajectory>()
+                .HasIndex(z => new { z.SessionId, z.UserId, z.AddTime });
+            modelBuilder.Entity<AdminChatTrajectoryEvent>()
+                .HasIndex(z => new { z.TrajectoryId, z.Sequence })
                 .IsUnique();
 
             var providerName = Database.ProviderName ?? string.Empty;
@@ -199,6 +235,10 @@ namespace Senparc.Areas.Admin.Domain.Models
             SetLargeText<NeuCharPivotBoard>(modelBuilder, largeTextType,
                 nameof(NeuCharPivotBoard.Description),
                 nameof(NeuCharPivotBoard.BlocksJson));
+            SetLargeText<NeuCharPivotPage>(modelBuilder, largeTextType,
+                nameof(NeuCharPivotPage.Description));
+            SetLargeText<NeuCharPivotPageRevision>(modelBuilder, largeTextType,
+                nameof(NeuCharPivotPageRevision.DefinitionJson));
             SetLargeText<NeuBellWebHook>(modelBuilder, largeTextType,
                 nameof(NeuBellWebHook.BodyTemplate));
             SetLargeText<NeuBellWebHookLog>(modelBuilder, largeTextType,

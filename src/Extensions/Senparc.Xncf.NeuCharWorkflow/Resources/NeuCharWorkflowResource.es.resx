@@ -933,7 +933,7 @@
   <data name="AdminChat.Function.InspectWorkflow" xml:space="preserve"><value>Inspeccionar contexto de edición</value></data>
   <data name="AdminChat.Function.InspectWorkflowDescription" xml:space="preserve"><value>Lee el grafo enmascarado, la revisión y los nodos sin guardar cambios.</value></data>
   <data name="AdminChat.Function.ApplyWorkflowEdit" xml:space="preserve"><value>Aplicar edición del flujo</value></data>
-  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>Guarda una edición mínima explícita con la revisión inspeccionada y conserva secretos, desencadenador y estado.</value></data>
+  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>Crea una propuesta de ChangeSet con una revisión inspeccionada; el Workflow no se publica hasta la aprobación y promoción.</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.Id" xml:space="preserve"><value>Workflow</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.IdHint" xml:space="preserve"><value>Selecciona un Workflow del administrador actual</value></data>
   <data name="AdminChat.Command.RunWorkflow.Parameter.Input" xml:space="preserve"><value>Entrada del Workflow</value></data>
@@ -944,4 +944,5 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.Change" xml:space="preserve"><value>Cambio solicitado</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>Describe el cambio mínimo que se debe aplicar</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>Describe el cambio solicitado</value></data>
+  <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>La ejecución del Workflow está limitada temporalmente. Inténtalo de nuevo más tarde.</value></data>
 </root>

@@ -55,6 +55,13 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel
         [Required]
         public int AiModelId { get; private set; }
 
+        /// <summary>
+        /// Gets the administrator who started this task. Zero represents a legacy
+        /// task whose owner predates owner-aware task persistence.
+        /// </summary>
+        [Required]
+        public int AdminUserId { get; private set; }
+
         public ChatTask_Status Status { get; private set; }
         [Required]
         public string PromptCommand { get; private set; }
@@ -138,6 +145,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel
             Name = chatTaskDto.Name;
             ChatGroupId = chatTaskDto.ChatGroupId;
             AiModelId = chatTaskDto.AiModelId;
+            AdminUserId = chatTaskDto.AdminUserId;
             Status = chatTaskDto.Status;
             PromptCommand = chatTaskDto.PromptCommand;
             Description = chatTaskDto.Description;

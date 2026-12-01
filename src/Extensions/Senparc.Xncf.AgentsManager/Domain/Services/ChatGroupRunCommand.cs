@@ -50,6 +50,11 @@ public sealed class ChatGroupRunCommand
     /// <summary>Gets or sets the AI model identifier.</summary>
     public int AiModelId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the administrator who initiated the run.
+    /// </summary>
+    public int AdminUserId { get; set; }
+
     /// <summary>Gets or sets the command or prompt submitted to the group.</summary>
     public string PromptCommand { get; set; }
 

@@ -981,6 +981,15 @@ var AgentsAppMethodsTask = {
       try {
         const response = await serviceAM.post(serviceURL, serviceForm)
         if (response.data.success) {
+          const pendingChangeSetId = response.data?.data?.pendingChangeSetId
+          if (pendingChangeSetId && ['drawerAgent', 'dialogGroupAgent'].includes(saveType)) {
+            this.$message({
+              message: `${ncfST('Frontend.AgentsManager.AgentChangeAwaitingApproval')} ${pendingChangeSetId}`,
+              type: 'warning',
+              duration: 8 * 1000
+            })
+            return
+          }
           let refName = '', formName = ''
           // agent
           if (['drawerAgent', 'dialogGroupAgent'].includes(saveType)) {

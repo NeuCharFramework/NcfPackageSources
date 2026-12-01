@@ -188,6 +188,19 @@
         5. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         6. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.
         7. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+        [2026-12-01] v1.0.0-preview.1 Enforce NeuCharPivot Board owner scope for all mutations.
+        1. Prevent cross-admin Board updates, deletes, block changes, and AI layout changes.
+        2. Preserve Function catalog availability and global Function authorization checks.
+        3. Restore tenant scopes and owner binding during NeuCharPivot LoopTask background execution.
+        [2026-12-01] v1.0.0-preview.1 Add tenant and owner scoped NeuCharPivot page revisions.
+        1. Add immutable page and revision persistence models.
+        2. Generate SQLite, MySQL, Oracle, PostgreSQL, SQL Server, and Dm migrations with dotnet ef.
+        [2026-12-01] v1.0.0-preview.1 Add draft-only NeuCharPivot page API with synchronized resources.
+        1. Validate restricted page JSON against server tenant, owner, and Function capabilities.
+        2. Persist only immutable Draft revisions; publication remains gated for a later ChangeSet step.
+        [2026-12-01] v1.0.0-preview.1 Associate NeuCharPivot Draft revisions with server-created ChangeSets.
+        1. Create a tenant and owner scoped PivotPage ChangeSet before saving a draft revision.
+        2. Include the revision ChangeSetId in the six-provider Add_NeuCharPivotPage migrations generated with dotnet ef.
     </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

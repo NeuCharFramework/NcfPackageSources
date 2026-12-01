@@ -1788,4 +1788,5 @@
   <data name="AdminChat.Command.RunAgentGroup.Parameter.Task" xml:space="preserve"><value>Tâche</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskHint" xml:space="preserve"><value>Décrivez la tâche à exécuter</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskPlaceholder" xml:space="preserve"><value>Saisissez la description de la tâche</value></data>
+  <data name="Frontend.AgentsManager.AgentChangeAwaitingApproval" xml:space="preserve"><value>La modification de l’Agent attend approbation et promotion :</value></data>
 </root>

@@ -578,6 +578,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     Name = $"AdminChat-{request.Group}-{DateTime.Now:yyyyMMddHHmmss}",
                     ChatGroupId = request.Group,
                     AiModelId = 0,
+                    AdminUserId = int.TryParse(GetCurrentAdminUserId(), out var adminUserId)
+                        ? adminUserId
+                        : 0,
                     PromptCommand = request.Task.Trim(),
                     Description = "Started by AdminChat slash command",
                     Personality = true,
@@ -644,6 +647,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         Name = $"ChatGroup-{chatGroupId}-{DateTime.Now:yyyyMMddHHmmss}",
                         ChatGroupId = chatGroupId,
                         AiModelId = aiModelId,
+                        AdminUserId = int.TryParse(GetCurrentAdminUserId(), out var adminUserId)
+                            ? adminUserId
+                            : 0,
                         PromptCommand = request.Command,
                         Description = "由 FunctionRender 启动",
                         Personality = request.Individuation,
@@ -1335,6 +1341,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 Name = request.Name,
                 ChatGroupId = request.ChatGroupId,
                 AiModelId = request.AiModelId,
+                AdminUserId = int.TryParse(request.HumanRecipientUserId, out var adminUserId)
+                    ? adminUserId
+                    : 0,
                 PromptCommand = request.PromptCommand,
                 Description = request.Description,
                 Personality = request.Personality,

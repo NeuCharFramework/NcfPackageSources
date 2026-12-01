@@ -1326,6 +1326,8 @@ sealed class TemplateProjection
             packageVersionMode = _arguments.PackageVersionMode,
             localPackageFeed,
             sourceRevision = GitStatus.GetHeadRevision(_repoRoot),
+            targetRevision = GitStatus.GetHeadRevision(_targetRepositoryRoot),
+            targetDirtyPaths = GitStatus.GetDirtyPaths(_targetRepositoryRoot),
             targetRepositoryRoot = _targetRepositoryRoot,
             targetRoot = _targetRoot,
             sourceFiles = files.Count,
@@ -1501,6 +1503,8 @@ sealed class TemplateProjection
             sourceRoot = Path.GetRelativePath(_repoRoot, _sourceRoot),
             targetRoot = Path.GetRelativePath(_repoRoot, _targetRoot),
             sourceRevision = GitStatus.GetHeadRevision(_repoRoot),
+            targetRevision = GitStatus.GetHeadRevision(_targetRepositoryRoot),
+            targetDirtyPaths = GitStatus.GetDirtyPaths(_targetRepositoryRoot),
             templateVersion
         };
         WriteFile(

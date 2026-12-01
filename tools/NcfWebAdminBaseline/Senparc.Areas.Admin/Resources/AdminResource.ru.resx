@@ -1645,4 +1645,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>Просмотр {0}: {1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>Открыть {0}: {1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>Просмотр {0}: {1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>DSL страницы не прошёл проверку безопасности.</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>Страница не найдена или не принадлежит текущему администратору.</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Тенант или владелец страницы не соответствует текущему контексту.</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Черновик страницы создан и ещё не опубликован.</value></data>
 </root>

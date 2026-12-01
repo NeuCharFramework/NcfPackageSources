@@ -34,12 +34,14 @@ namespace Senparc.Xncf.PromptRange.Abstractions.Events
     /// <param name="PromptContent">The current prompt content.</param>
     /// <param name="UserRequirement">The requested improvement goal.</param>
     /// <param name="Context">The current model and automatic-evaluation settings.</param>
+    /// <param name="AdminUserId">The administrator who initiated the optimization, when available.</param>
     public record PromptOptimizationRequestEvent(
         string RequestId,
         string PromptCode,
         string PromptContent,
         string UserRequirement,
-        OptimizationContext Context
+        OptimizationContext Context,
+        int AdminUserId = 0
     ) : IntegrationEvent
     {
         public override string GetEventSummary()

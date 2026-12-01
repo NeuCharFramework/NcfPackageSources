@@ -47,6 +47,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
         private readonly PromptItemService _promptItemService;
         private readonly PromptRangeService _promptRangeService;
         private readonly PromptResultService _promptResultService;
+        private readonly PromptProposalService _promptProposalService;
 
         /// <summary>Initializes the prompt-optimization plugin.</summary>
         /// <param name="bridge">The request-correlation and result bridge.</param>
@@ -59,6 +60,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
             _promptItemService = serviceProvider.GetRequiredService<PromptItemService>();
             _promptRangeService = serviceProvider.GetRequiredService<PromptRangeService>();
             _promptResultService = serviceProvider.GetRequiredService<PromptResultService>();
+            _promptProposalService = serviceProvider.GetRequiredService<PromptProposalService>();
         }
 
         /// <summary>
@@ -254,7 +256,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
                         IsNewTactic = false,
                         IsNewSubTactic = false,
                         IsNewAiming = true,
-                        IsDraft = false,
+                        IsDraft = true,
                         Note = "🤖AI-Agent-Generated",
                         ExpectedResultsJson = originalItem.ExpectedResultsJson ?? string.Empty,
                         Prefix = originalItem.Prefix ?? string.Empty,
@@ -264,6 +266,24 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
                     };
 
                     var newPromptItem = await _promptItemService.AddPromptItemAsync(newPromptItemRequest).ConfigureAwait(false);
+                    var proposalItem = await _promptItemService
+                        .GetBestPromptAsync(newPromptItem.FullVersion, isAvg: true)
+                        .ConfigureAwait(false);
+                    var ownerId = PromptOptimizationAgentBridge.TryGetActiveAdminUserId();
+                    if (ownerId <= 0)
+                    {
+                        await _promptItemService.DeleteObjectAsync(proposalItem).ConfigureAwait(false);
+                        return "Error: the optimization request has no trusted administrator owner.";
+                    }
+
+                    var proposal = await _promptProposalService
+                        .CreateAsync(
+                            proposalItem,
+                            basePromptCode,
+                            basePromptCode,
+                            ownerId,
+                            "Optimize Prompt content and model parameters")
+                        .ConfigureAwait(false);
 
                     _bridge.RecordCreatedPrompt(
                         rid,
@@ -275,8 +295,11 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
                         frequencyPenalty,
                         presencePenalty,
                         improvementSummary);
-                    _logger.LogInformation("CreateOptimizedPrompt: persisted {FullVersion}", newPromptItem.FullVersion);
-                    return $"Success! New prompt created: {newPromptItem.FullVersion}. The UI will refresh; do not call shoot/grade tools — the page runs them.";
+                    _logger.LogInformation(
+                        "CreateOptimizedPrompt: proposal created {FullVersion}, ChangeSetId={ChangeSetId}",
+                        newPromptItem.FullVersion,
+                        proposal.ChangeSetId);
+                    return $"Proposal created: {newPromptItem.FullVersion}, ChangeSetId={proposal.ChangeSetId}. Approval and promotion are required before publication.";
                 }
                 catch (Exception)
                 {

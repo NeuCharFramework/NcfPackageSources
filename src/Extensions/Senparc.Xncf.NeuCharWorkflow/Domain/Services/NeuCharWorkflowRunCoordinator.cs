@@ -39,7 +39,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Ncf.Shared.Abstractions.Looping;
+using Senparc.Xncf.SystemManager.Domain.Services;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -119,6 +122,7 @@ public sealed record NeuCharWorkflowActiveRun(
 public sealed class NeuCharWorkflowRunCoordinator
 {
     private const int MaxLiveRunEvents = 5_000;
+    private static readonly TimeSpan AdmissionWindow = TimeSpan.FromMinutes(1);
 
     private sealed class RunState
     {
@@ -330,8 +334,10 @@ public sealed class NeuCharWorkflowRunCoordinator
 
     private readonly ConcurrentDictionary<Guid, RunState> _runs = new();
     private readonly object _startGate = new();
+    private readonly Dictionary<string, Queue<DateTimeOffset>> _startWindows = new(StringComparer.Ordinal);
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IHostApplicationLifetime _applicationLifetime;
+    private readonly NeuCharWorkflowExecutionOptions _executionOptions;
     private readonly ILogger<NeuCharWorkflowRunCoordinator> _logger;
 
     /// <summary>
@@ -343,10 +349,12 @@ public sealed class NeuCharWorkflowRunCoordinator
     public NeuCharWorkflowRunCoordinator(
         IServiceScopeFactory scopeFactory,
         IHostApplicationLifetime applicationLifetime,
+        IOptions<NeuCharWorkflowExecutionOptions> executionOptions,
         ILogger<NeuCharWorkflowRunCoordinator> logger)
     {
         _scopeFactory = scopeFactory;
         _applicationLifetime = applicationLifetime;
+        _executionOptions = (executionOptions?.Value ?? new NeuCharWorkflowExecutionOptions()).Normalize();
         _logger = logger;
     }
 
@@ -373,13 +381,25 @@ public sealed class NeuCharWorkflowRunCoordinator
         lock (_startGate)
         {
             Cleanup();
+            var normalizedSource = NormalizeSource(source);
+            if (!TryAdmitStart(
+                    workflowId,
+                    adminUserId,
+                    normalizedSource,
+                    DateTimeOffset.UtcNow,
+                    out error))
+            {
+                runId = Guid.Empty;
+                return false;
+            }
+
             runId = Guid.NewGuid();
             var state = RunState.Create(
                 runId,
                 workflowId,
                 adminUserId,
                 input ?? string.Empty,
-                NormalizeSource(source),
+                normalizedSource,
                 tenant);
             _runs[runId] = state;
             _ = ExecuteAsync(state);
@@ -511,6 +531,11 @@ public sealed class NeuCharWorkflowRunCoordinator
             }
             if (validationError != null)
             {
+                await RecordRuntimeFailureAsync(
+                    scope.ServiceProvider,
+                    workflow,
+                    validationError,
+                    state.RunId).ConfigureAwait(false);
                 state.Complete(false, null, validationError);
                 return;
             }
@@ -535,6 +560,14 @@ public sealed class NeuCharWorkflowRunCoordinator
                 state.GetManualAbortResult).ConfigureAwait(false);
             workflow.MarkCompleted(result.Success, result.ErrorMessage);
             await workflowService.SaveRuntimeCompletedAsync(workflow).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                await RecordRuntimeFailureAsync(
+                    scope.ServiceProvider,
+                    workflow,
+                    result.ErrorMessage,
+                    state.RunId).ConfigureAwait(false);
+            }
             state.Complete(result.Success, result.Output, result.ErrorMessage);
         }
         catch (OperationCanceledException)
@@ -577,6 +610,42 @@ public sealed class NeuCharWorkflowRunCoordinator
     }
 
     /// <summary>
+    /// Persists a safe runtime feedback signal without allowing feedback storage
+    /// failures to change the Workflow execution result.
+    /// </summary>
+    private async Task RecordRuntimeFailureAsync(
+        IServiceProvider serviceProvider,
+        WorkflowEntity workflow,
+        string? error,
+        Guid runId)
+    {
+        var feedbackService = serviceProvider.GetService<LoopFeedbackService>();
+        var record = NeuCharWorkflowRuntimeFeedback.CreateFailure(
+            workflow.TenantId,
+            workflow.AdminUserId,
+            workflow.Id,
+            runId,
+            error);
+        if (feedbackService == null || record == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await feedbackService.CreateAsync(record).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Workflow runtime feedback could not be persisted: WorkflowId={WorkflowId}, RunId={RunId}",
+                workflow.Id,
+                runId);
+        }
+    }
+
+    /// <summary>
     /// Removes completed runs outside the retention window and caps the in-memory run registry.
     /// </summary>
     private void Cleanup()
@@ -598,6 +667,88 @@ public sealed class NeuCharWorkflowRunCoordinator
             _runs.TryRemove(item.RunId, out _);
         }
     }
+
+    /// <summary>
+    /// Applies owner/workflow concurrency and non-scheduled rolling-window limits.
+    /// </summary>
+    private bool TryAdmitStart(
+        int workflowId,
+        int adminUserId,
+        string source,
+        DateTimeOffset now,
+        out string? error)
+    {
+        var activeWorkflowCount = _runs.Values.Count(z =>
+            z.Running &&
+            z.WorkflowId == workflowId &&
+            z.AdminUserId == adminUserId);
+        if (activeWorkflowCount >= _executionOptions.MaxConcurrentRunsPerWorkflow)
+        {
+            error = ExecutionLimitMessage();
+            return false;
+        }
+
+        var activeOwnerCount = _runs.Values.Count(z =>
+            z.Running &&
+            z.AdminUserId == adminUserId);
+        if (activeOwnerCount >= _executionOptions.MaxConcurrentRunsPerOwner)
+        {
+            error = ExecutionLimitMessage();
+            return false;
+        }
+
+        if (string.Equals(source, "interval", StringComparison.Ordinal))
+        {
+            error = null;
+            return true;
+        }
+
+        if (!TryConsumeStartWindow(
+                $"workflow:{workflowId}",
+                _executionOptions.MaxStartsPerWorkflowPerMinute,
+                now)
+            || !TryConsumeStartWindow(
+                $"owner:{adminUserId}",
+                _executionOptions.MaxStartsPerOwnerPerMinute,
+                now))
+        {
+            error = ExecutionLimitMessage();
+            return false;
+        }
+
+        error = null;
+        return true;
+    }
+
+    /// <summary>
+    /// Records one start in a rolling one-minute window.
+    /// </summary>
+    private bool TryConsumeStartWindow(string key, int limit, DateTimeOffset now)
+    {
+        if (!_startWindows.TryGetValue(key, out var window))
+        {
+            window = new Queue<DateTimeOffset>();
+            _startWindows[key] = window;
+        }
+
+        while (window.Count > 0 && now - window.Peek() >= AdmissionWindow)
+        {
+            window.Dequeue();
+        }
+
+        if (window.Count >= limit)
+        {
+            return false;
+        }
+
+        window.Enqueue(now);
+        return true;
+    }
+
+    private static string ExecutionLimitMessage() =>
+        NeuCharWorkflowResource.Get(
+            "Runtime.ExecutionLimitReached",
+            "Workflow execution is temporarily limited. Please try again later.");
 
     /// <summary>
     /// Maps an external trigger label to one of the coordinator's supported source values.

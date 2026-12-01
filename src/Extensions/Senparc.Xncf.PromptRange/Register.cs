@@ -49,6 +49,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Senparc.Xncf.PromptRange.Models;
 using Senparc.Ncf.Core.Models;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Ncf.XncfBase.Database;
 using Senparc.Xncf.PromptRange.Models.DatabaseModel.Dto;
 using Senparc.Xncf.PromptRange.Domain.Services;
@@ -156,6 +157,12 @@ namespace Senparc.Xncf.PromptRange
             services.AddScoped<PromptService>();
             services.AddScoped<PromptRangeService>();
             services.AddScoped<PromptItemService>();
+            services.AddScoped<PromptProposalService>();
+            services.AddScoped<PromptChangeSetTargetHandler>();
+            services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
+                serviceProvider.GetRequiredService<PromptChangeSetTargetHandler>());
+            services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
+                serviceProvider.GetRequiredService<PromptChangeSetTargetHandler>());
             services.AddScoped<Senparc.Xncf.PromptRange.Abstractions.References.IPromptReferenceService, PromptReferenceService>();
             services.AddScoped<Senparc.Xncf.PromptRange.Abstractions.Memory.IMemoryPromptProvider, MemoryPromptProvider>();
             services.AddScoped<Senparc.Xncf.PromptRange.Abstractions.SystemMessages.IAdminChatSystemMessageProvider, AdminChatSystemMessagePromptProvider>();

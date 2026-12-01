@@ -4,6 +4,7 @@ using Senparc.Areas.Admin.Domain.Services;
 using Senparc.Ncf.Core.Authorization;
 using Senparc.Ncf.Core.WorkContext;
 using Senparc.Ncf.Core.WorkContext.Provider;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using System;
 
 namespace Senparc.Areas.Admin.Tests.Domain.Services;
@@ -87,6 +88,15 @@ public class NeuCharPivotGlobalFunctionAccessTests
         Assert.IsTrue(NeuCharPivotGlobalFunctionService.MatchesFunctionKey(descriptor, descriptor.FunctionKey));
         Assert.IsTrue(NeuCharPivotGlobalFunctionService.MatchesFunctionKey(descriptor, descriptor.Name));
         Assert.IsFalse(NeuCharPivotGlobalFunctionService.MatchesFunctionKey(descriptor, "Unknown"));
+    }
+
+    [TestMethod]
+    public void PageFunctionScope_ShouldBeExplicitlyTenantScoped()
+    {
+        Assert.IsFalse(NeuCharPivotGlobalFunctionService.IsTenantScopedPageFunction(
+            CreateDescriptor()));
+        Assert.IsTrue(NeuCharPivotGlobalFunctionService.IsTenantScopedPageFunction(
+            CreateDescriptor(pageScope: PivotPageScope.Tenant | PivotPageScope.Owner)));
     }
 
 
@@ -289,7 +299,8 @@ public class NeuCharPivotGlobalFunctionAccessTests
 
     private static NeuCharFunctionDescriptor CreateDescriptor(
         IReadOnlyList<string> roles = null,
-        IReadOnlyList<string> permissions = null) =>
+        IReadOnlyList<string> permissions = null,
+        PivotPageScope pageScope = PivotPageScope.None) =>
         new(
             "sandbox",
             "Sandbox",
@@ -302,5 +313,6 @@ public class NeuCharPivotGlobalFunctionAccessTests
             AllowGlobalPivot: true,
             GlobalPivotRoleCodes: roles,
             GlobalPivotPermissionCodes: permissions,
-            MethodName: "Create");
+            MethodName: "Create",
+            PivotPageScope: pageScope);
 }

@@ -246,4 +246,6 @@
   <data name="Frontend.Mcp.InputSchema" xml:space="preserve"><value>Input Schema</value></data>
   <data name="Frontend.Mcp.NoJSONSchemaInformation" xml:space="preserve"><value>(no JSON Schema information)</value></data>
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>Saved; leave blank to keep the existing credential</value></data>
+  <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>The MCP endpoint must not target loopback, private-network, or cloud metadata addresses.</value></data>
+  <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>The MCP endpoint must be a valid HTTP/HTTPS URL.</value></data>
 </root>

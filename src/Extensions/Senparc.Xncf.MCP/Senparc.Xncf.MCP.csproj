@@ -114,6 +114,11 @@
         3. add MCP endpoint gateway and tool invocation contracts.
         4. Removed unused project references and aligned dependent module integration.
         5. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+        [2026-12-01] v1.0.0-preview.1 Add outbound MCP endpoint URL safety policy.
+        1. Reject loopback, private-network, metadata, and embedded-credential endpoint addresses by default.
+        2. Apply the policy to endpoint discovery tests and Connector tool invocation.
+        3. Synchronize outbound-address error messages across MCP locales.
+        4. Gate Connector MCP tool invocation through the shared CapabilityContext/PolicyDecision contract.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

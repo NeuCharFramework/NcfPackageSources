@@ -502,6 +502,11 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 null)
             {
                 ExecutionPolicyCaptured = true,
+                AdminUserId = request.AdminUserId > 0
+                    ? request.AdminUserId
+                    : int.TryParse(request.HumanRecipientUserId, out var ownerAdminUserId)
+                        ? ownerAdminUserId
+                        : 0,
                 RequireHumanApproval = request.RequireHumanApproval,
                 HumanInTheLoopLevel = effectiveHumanPolicy.Level,
                 PluginToolPermission = effectiveHumanPolicy.PluginTools,

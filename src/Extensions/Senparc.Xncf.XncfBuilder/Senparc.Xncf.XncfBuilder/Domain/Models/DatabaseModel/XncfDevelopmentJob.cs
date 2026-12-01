@@ -43,6 +43,9 @@ namespace Senparc.Xncf.XncfBuilder
         [Required, MaxLength(64)]
         public string JobId { get; private set; }
 
+        [Required, MaxLength(64)]
+        public string ChangeSetId { get; private set; }
+
         /// <summary>Admin user that initiated the sandbox workload and receives its quota.</summary>
         public int OwnerAdminUserId { get; private set; }
 
@@ -81,6 +84,12 @@ namespace Senparc.Xncf.XncfBuilder
         public string ValidationSummary { get; private set; }
 
         public string DiffSummary { get; private set; }
+
+        [MaxLength(4000)]
+        public string DiffArtifactJson { get; private set; }
+
+        [MaxLength(4000)]
+        public string ReviewArtifactJson { get; private set; }
 
         [MaxLength(128)]
         public string PreviewSessionId { get; private set; }
@@ -127,6 +136,7 @@ namespace Senparc.Xncf.XncfBuilder
         internal void Apply(XncfDevelopmentJobSnapshot snapshot)
         {
             Mode = snapshot.Mode;
+            ChangeSetId = snapshot.ChangeSetId;
             OwnerAdminUserId = snapshot.OwnerAdminUserId;
             ModuleProjectName = snapshot.ModuleProjectName;
             TargetSolutionFilePath = snapshot.TargetSolutionFilePath;
@@ -140,6 +150,8 @@ namespace Senparc.Xncf.XncfBuilder
             WorkspaceModuleFingerprint = snapshot.WorkspaceModuleFingerprint;
             ValidationSummary = snapshot.ValidationSummary;
             DiffSummary = snapshot.DiffSummary;
+            DiffArtifactJson = snapshot.DiffArtifactJson;
+            ReviewArtifactJson = snapshot.ReviewArtifactJson;
             PreviewSessionId = snapshot.PreviewSessionId;
             SandboxSessionId = snapshot.SandboxSessionId;
             PreviewUrl = snapshot.PreviewUrl;

@@ -41,6 +41,15 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-01] v1.0.0-preview.1 Add shared capability context and deny-by-default policy contracts.
+        1. Add immutable server-derived capability context fields for tenant, owner, object, channel, and risk scope.
+        2. Add structured policy decisions and an explicit deny-by-default evaluator.
+        3. Add auditable Proposal/ChangeSet descriptors and guarded lifecycle transitions.
+        4. Add target revision and rollback handler contracts for concrete modules.
+        5. Add a safe NeuCharPivot page DSL contract with deterministic tenant, owner, Function, and binding validation.
+        6. Add a restricted JSON codec for server-bound Pivot page draft input.
+        7. Add an explicit target-promotion contract for gated ChangeSet publication.
+        8. Add auditable Template projection provenance for source/target revisions and package maps.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

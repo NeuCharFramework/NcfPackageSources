@@ -32,6 +32,7 @@ using Senparc.Xncf.AgentsManager.Domain.Services;
 using System.Linq; 
 using Senparc.Ncf.Core.Exceptions;
 using Senparc.Ncf.Service;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Microsoft.Extensions.Logging;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models;
@@ -45,6 +46,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         private readonly AgentsTemplateService _agentsTemplateService;
         private readonly ChatGroupService _chatGroupService;
         private readonly ChatGroupMemberService _chatGroupMemberService;
+        private readonly IAdminWorkContextProvider _adminWorkContextProvider;
         private readonly ILogger<PromptOptimizationService> _logger;
         
         //Legacy comment translated to English.
@@ -81,18 +83,21 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         /// <param name="agentsTemplateService">The Agent template service.</param>
         /// <param name="chatGroupService">The ChatGroup execution service.</param>
         /// <param name="chatGroupMemberService">The ChatGroup membership service.</param>
+        /// <param name="adminWorkContextProvider">The current administrator context provider.</param>
         /// <param name="logger">The optimization service logger.</param>
         public PromptOptimizationService(
             IEventBus eventBus, 
             AgentsTemplateService agentsTemplateService,
             ChatGroupService chatGroupService,
             ChatGroupMemberService chatGroupMemberService,
+            IAdminWorkContextProvider adminWorkContextProvider,
             ILogger<PromptOptimizationService> logger)
         {
             _eventBus = eventBus;
             _agentsTemplateService = agentsTemplateService;
             _chatGroupService = chatGroupService;
             _chatGroupMemberService = chatGroupMemberService;
+            _adminWorkContextProvider = adminWorkContextProvider;
             _logger = logger;
         }
 
@@ -331,7 +336,8 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                         promptCode, 
                         promptContent,
                         userRequirement,
-                        context);
+                        context,
+                        _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0);
                     await _eventBus.PublishAsync(requestEvent);
 
                     //Legacy comment translated to English.

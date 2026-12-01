@@ -34,6 +34,7 @@
 ----------------------------------------------------------------*/
 
 using System;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using Senparc.Ncf.Core.Localization;
 
 namespace Senparc.Ncf.Core.AppServices
@@ -95,6 +96,12 @@ namespace Senparc.Ncf.Core.AppServices
         /// NeuCharPivot floating invocation surface.
         /// </summary>
         public bool AllowGlobalPivot { get; set; }
+
+        /// <summary>
+        /// Gets or sets the minimum scope declared by a Function when it is used
+        /// by the safe NeuCharPivot page DSL. The default is deny-by-default.
+        /// </summary>
+        public PivotPageScope PivotPageScope { get; set; } = PivotPageScope.None;
 
         /// <summary>
         /// Comma-separated role codes allowed to open the global Pivot mapping.

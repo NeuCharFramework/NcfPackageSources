@@ -31,15 +31,15 @@ using Senparc.Xncf.AgentsManager.Domain.Services;
 using Senparc.Xncf.PromptRange.Abstractions.Events;
 using Microsoft.Extensions.Logging;
 using Senparc.Ncf.Core.Exceptions;
+using Senparc.Ncf.Core.Authorization;
 using Senparc.Xncf.AreaBase.Admin.Filters;
 
 namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
 {
     /// <summary>
-    /// Prompt optimize AppService
-    /// TODO: permission validation is required
+    /// Provides administrator-only Prompt optimization operations.
     /// </summary>
-    [ApiAuthorize]
+    [ApiAuthorize(NcfAuthorizationPolicyNames.AdminOnly)]
     public class PromptOptimizationAppService : AppServiceBase
     {
         private readonly PromptOptimizationService _promptOptimizationService;

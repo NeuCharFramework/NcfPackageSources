@@ -233,6 +233,9 @@
                     </el-table-column>
                     <el-table-column :label="ncfST('Frontend.XncfBuilder.Actions')" width="180" fixed="right" class-name="ncf-table-actions-column">
                         <template slot-scope="scope">
+                            <el-button v-if="scope.row.reviewArtifactJson" type="text" size="mini" icon="el-icon-document" @@click="showReviewArtifact(scope.row)">
+                                {{ ncfST('Frontend.XncfBuilder.ReviewArtifact') }}
+                            </el-button>
                             <el-button v-if="isAwaitingApproval(scope.row)" type="success" size="mini" icon="el-icon-check" @@click="applyDevelopment(scope.row)">{{ ncfST('Frontend.XncfBuilder.MergeManually') }}</el-button>
                             <el-button v-if="!scope.row.isTerminal" type="danger" size="mini" icon="el-icon-delete" @@click="discardDevelopment(scope.row)">{{ ncfST('Frontend.XncfBuilder.DiscardAlternate') }}</el-button>
                         </template>
@@ -247,6 +250,12 @@
                 show-icon
                 :closable="false">
             </el-alert>
+            <el-dialog
+                :title="ncfST('Frontend.XncfBuilder.ReviewArtifact')"
+                :visible.sync="reviewArtifactVisible"
+                width="720px">
+                <pre style="max-height:480px;overflow:auto;white-space:pre-wrap;word-break:break-word;">{{ reviewArtifactJson }}</pre>
+            </el-dialog>
         </el-main>
     </el-container>
 </div>
@@ -266,6 +275,8 @@
                     persistenceStatus: null,
                     developmentJobs: [],
                     developmentStatus: null,
+                    reviewArtifactVisible: false,
+                    reviewArtifactJson: "",
                     outputBySession: {},
                     expandedSessionIds: [],
                     updatedAt: null,
@@ -320,6 +331,14 @@
                 this.disposeMonitor();
             },
             methods: {
+                showReviewArtifact: function (row) {
+                    try {
+                        this.reviewArtifactJson = JSON.stringify(JSON.parse(row.reviewArtifactJson), null, 2);
+                    } catch (_) {
+                        this.reviewArtifactJson = row.reviewArtifactJson || "";
+                    }
+                    this.reviewArtifactVisible = true;
+                },
                 scheduleNextRefresh: function (delay) {
                     // Schedule the next poll only after the previous request ends.
                     if (this.pageDisposed || this.pagePaused) return;

@@ -1645,4 +1645,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>Vista previa de {0}: {1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>Abrir {0}: {1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>Vista en vivo de {0}: {1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>El DSL de la página no superó la validación de seguridad.</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>No se encontró la página o no pertenece al administrador actual.</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>El tenant o propietario de la página no coincide con el contexto actual.</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Se creó el borrador de la página y aún no se ha publicado.</value></data>
 </root>

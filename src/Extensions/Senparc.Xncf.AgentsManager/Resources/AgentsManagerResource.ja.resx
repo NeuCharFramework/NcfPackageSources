@@ -1788,4 +1788,5 @@
   <data name="AdminChat.Command.RunAgentGroup.Parameter.Task" xml:space="preserve"><value>タスク</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskHint" xml:space="preserve"><value>実行するタスクを説明</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskPlaceholder" xml:space="preserve"><value>タスク内容を入力</value></data>
+  <data name="Frontend.AgentsManager.AgentChangeAwaitingApproval" xml:space="preserve"><value>Agent の変更は承認と昇格を待機中です：</value></data>
 </root>

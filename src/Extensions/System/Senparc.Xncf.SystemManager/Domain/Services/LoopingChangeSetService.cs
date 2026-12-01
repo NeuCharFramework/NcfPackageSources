@@ -1,0 +1,186 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: LoopingChangeSetService.cs
+    File description: Looping ChangeSet persistence service
+
+    Created by: Senparc - 20261201
+
+----------------------------------------------------------------*/
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Senparc.Ncf.Service;
+using Senparc.Ncf.Shared.Abstractions.Looping;
+using Senparc.Xncf.SystemManager.ACL.Repository;
+using Senparc.Xncf.SystemManager.Domain.DatabaseModel;
+
+namespace Senparc.Xncf.SystemManager.Domain.Services;
+
+/// <summary>
+/// Provides tenant-filtered persistence operations for Looping ChangeSets.
+/// </summary>
+public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
+{
+    private readonly LoopingChangeSetEvidenceService _evidence;
+    private readonly IReadOnlyList<IChangeSetTargetHandler> _targetHandlers;
+    private readonly IReadOnlyList<IChangeSetTargetPromoter> _promoters;
+
+    public LoopingChangeSetService(
+        ILoopingChangeSetRepository repository,
+        LoopingChangeSetEvidenceService evidence,
+        IEnumerable<IChangeSetTargetHandler> targetHandlers,
+        IEnumerable<IChangeSetTargetPromoter> promoters,
+        IServiceProvider serviceProvider)
+        : base(repository, serviceProvider)
+    {
+        _evidence = evidence;
+        _targetHandlers = targetHandlers?.ToList() ?? new List<IChangeSetTargetHandler>();
+        _promoters = promoters?.ToList() ?? new List<IChangeSetTargetPromoter>();
+    }
+
+    /// <summary>Creates and persists a trusted draft descriptor.</summary>
+    public async Task<LoopingChangeSet> CreateDraftAsync(ChangeSetDescriptor descriptor)
+    {
+        var entity = new LoopingChangeSet(descriptor);
+        await SaveObjectAsync(entity).ConfigureAwait(false);
+        return entity;
+    }
+
+    /// <summary>
+    /// Loads one ChangeSet within the current tenant and owner scope.
+    /// </summary>
+    public Task<LoopingChangeSet> GetOwnedAsync(Guid changeSetId, int ownerId) =>
+        GetObjectAsync(item => item.ChangeSetId == changeSetId.ToString("D")
+            && item.OwnerId == ownerId);
+
+    /// <summary>
+    /// Loads a ChangeSet in the current tenant for approval. Approval itself
+    /// enforces that higher-risk changes cannot be approved by the owner.
+    /// </summary>
+    public Task<LoopingChangeSet> GetForApprovalAsync(Guid changeSetId) =>
+        GetObjectAsync(item => item.ChangeSetId == changeSetId.ToString("D"));
+
+    /// <summary>Applies a guarded lifecycle transition and persists it.</summary>
+    public async Task TransitionAsync(LoopingChangeSet changeSet, ChangeSetStatus status)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        if (status == ChangeSetStatus.ReadyToPromote)
+        {
+            var targetHandler = FindTargetHandler(changeSet.TargetType);
+            if (targetHandler != null)
+            {
+                if (string.IsNullOrWhiteSpace(changeSet.BaseRevision))
+                {
+                    throw new ChangeSetTargetConflictException(
+                        "A base revision is required before promotion.");
+                }
+
+                var current = await targetHandler.GetCurrentAsync(
+                    changeSet.TenantId,
+                    changeSet.OwnerId,
+                    changeSet.TargetId).ConfigureAwait(false);
+                if (current == null
+                    || !string.Equals(
+                        current.CurrentRevision,
+                        changeSet.BaseRevision,
+                        StringComparison.Ordinal))
+                {
+                    throw new ChangeSetTargetConflictException(
+                        "The ChangeSet base revision is stale.");
+                }
+            }
+
+            var evidence = await _evidence
+                .GetForChangeSetAsync(changeSet.ChangeSetId)
+                .ConfigureAwait(false);
+            if (!LoopingChangeSetEvidenceService.HasPassedValidation(evidence))
+            {
+                throw new InvalidOperationException(
+                    "A passing validation evidence record is required before promotion.");
+            }
+        }
+        changeSet.SetStatus(status);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Approves an awaiting ChangeSet using the server-derived approver id.
+    /// </summary>
+    public async Task ApproveAsync(LoopingChangeSet changeSet, int approverId)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        changeSet.Approve(approverId);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+    }
+
+    /// <summary>Rolls back a promoted ChangeSet and records its rollback reference.</summary>
+    public async Task RollbackAsync(LoopingChangeSet changeSet, string rollbackRef)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        var targetHandler = FindTargetHandler(changeSet.TargetType)
+            ?? throw new InvalidOperationException(
+                "No target handler is registered for this ChangeSet type.");
+        var result = await targetHandler.RollbackAsync(
+            changeSet.TenantId,
+            changeSet.OwnerId,
+            changeSet.TargetId,
+            rollbackRef).ConfigureAwait(false);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(
+                result.ErrorMessage ?? "The target rollback operation failed.");
+        }
+        changeSet.Rollback(rollbackRef);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Promotes a ChangeSet through a target-specific handler only after the
+    /// generic validation-evidence gate has accepted the ReadyToPromote state.
+    /// </summary>
+    public async Task PromoteAsync(LoopingChangeSet changeSet)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        if (changeSet.Status != ChangeSetStatus.ReadyToPromote)
+        {
+            throw new InvalidOperationException(
+                $"ChangeSet cannot be promoted from {changeSet.Status}.");
+        }
+
+        var promoter = _promoters
+            .FirstOrDefault(handler => handler.TargetType == changeSet.TargetType);
+        if (promoter == null)
+        {
+            throw new InvalidOperationException(
+                "No target promoter is registered for this ChangeSet type.");
+        }
+
+        var result = await promoter.PromoteAsync(
+                changeSet.TenantId,
+                changeSet.OwnerId,
+                changeSet.TargetId,
+                changeSet.ProposedRevision ?? string.Empty,
+                changeSet.ChangeSetId)
+            .ConfigureAwait(false);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(
+                result.ErrorMessage ?? "The target promotion operation failed.");
+        }
+
+        changeSet.SetStatus(ChangeSetStatus.Promoted);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+    }
+
+    private IChangeSetTargetHandler? FindTargetHandler(ChangeSetTargetType targetType) =>
+        _targetHandlers.FirstOrDefault(handler => handler.TargetType == targetType);
+}
+
+public sealed class ChangeSetTargetConflictException : InvalidOperationException
+{
+    public ChangeSetTargetConflictException(string message) : base(message) { }
+}

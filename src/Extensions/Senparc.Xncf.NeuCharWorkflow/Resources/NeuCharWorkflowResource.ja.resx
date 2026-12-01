@@ -933,7 +933,7 @@
   <data name="AdminChat.Function.InspectWorkflow" xml:space="preserve"><value>編集コンテキストを確認</value></data>
   <data name="AdminChat.Function.InspectWorkflowDescription" xml:space="preserve"><value>変更を保存せず、マスク済みグラフ、リビジョン、ノード情報を読み取ります。</value></data>
   <data name="AdminChat.Function.ApplyWorkflowEdit" xml:space="preserve"><value>Workflow の編集を適用</value></data>
-  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>確認済みリビジョンで明示的な最小変更を保存し、シークレット、トリガー、有効状態を保持します。</value></data>
+  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>確認済みリビジョンで ChangeSet 提案を作成します。承認と昇格までは Workflow を公開しません。</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.Id" xml:space="preserve"><value>Workflow</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.IdHint" xml:space="preserve"><value>現在の管理者が所有する Workflow を選択</value></data>
   <data name="AdminChat.Command.RunWorkflow.Parameter.Input" xml:space="preserve"><value>Workflow 入力</value></data>
@@ -944,4 +944,5 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.Change" xml:space="preserve"><value>変更内容</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>適用する最小限の変更を説明</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>具体的な変更内容を入力</value></data>
+  <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>Workflow の実行は一時的に制限されています。後でもう一度お試しください。</value></data>
 </root>

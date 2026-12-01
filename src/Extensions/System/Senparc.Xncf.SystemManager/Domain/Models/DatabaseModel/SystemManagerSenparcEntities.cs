@@ -44,6 +44,15 @@ namespace Senparc.Xncf.SystemManager.Domain.DatabaseModel
         /// <summary>Gets or sets persisted feedback records.</summary>
         public DbSet<FeedBack> FeedBacks { get; set; }
 
+        /// <summary>Gets or sets persistent Looping Engineering ChangeSets.</summary>
+        public DbSet<LoopingChangeSet> LoopingChangeSets { get; set; }
+
+        /// <summary>Gets or sets bounded validation evidence for Looping ChangeSets.</summary>
+        public DbSet<LoopingChangeSetEvidence> LoopingChangeSetEvidence { get; set; }
+
+        /// <summary>Gets bounded runtime/user feedback signals for Loop proposals.</summary>
+        public DbSet<LoopFeedback> LoopFeedbacks { get; set; }
+
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
         //ex. public DbSet<Color> Colors { get; set; }
 

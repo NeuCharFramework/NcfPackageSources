@@ -102,6 +102,9 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-01] v1.0.0-preview.1 Add explicit tenant-scoped NeuCharPivot page Function metadata.
+        1. Keep PivotPageScope deny-by-default for existing FunctionRender methods.
+        2. Expose only server-resolved tenant-scoped Functions to the safe page capability path.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

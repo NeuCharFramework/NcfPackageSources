@@ -90,7 +90,7 @@ namespace Senparc.Xncf.AgentsManager.Application.EventHandlers
             _logger.LogInformation("========== PromptOptimizationChatTaskHandler（Agent 主路径）==========");
             _logger.LogInformation("  RequestId: {RequestId}", @event.RequestId);
 
-            _bridge.BeginRequest(@event.RequestId);
+            _bridge.BeginRequest(@event.RequestId, @event.AdminUserId);
 
             async Task PublishFailureAsync(string error)
             {
@@ -132,6 +132,7 @@ namespace Senparc.Xncf.AgentsManager.Application.EventHandlers
                 {
                     ChatGroupId = chatGroup.Id,
                     AiModelId = aiModelId,
+                    AdminUserId = @event.AdminUserId,
                     PromptCommand = agentCommand,
                     Name = $"Prompt优化-{@event.RequestId}",
                     Description = $"优化 Prompt: {@event.PromptCode}",

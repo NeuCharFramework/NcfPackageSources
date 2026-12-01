@@ -1,0 +1,175 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: McpEndpointUrlPolicy.cs
+    File description: MCP outbound URL safety policy
+
+    Created by: Senparc - 20261201
+
+----------------------------------------------------------------*/
+
+using System;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
+using Senparc.Xncf.MCP;
+
+namespace Senparc.Xncf.MCP.Domain.Services;
+
+/// <summary>
+/// Configures the MCP outbound URL policy.
+/// </summary>
+public sealed class McpEndpointUrlPolicyOptions
+{
+    /// <summary>
+    /// Allows loopback and private addresses for local development only.
+    /// Production deployments must keep this disabled.
+    /// </summary>
+    public bool AllowLoopback { get; set; }
+}
+
+/// <summary>
+/// Validates MCP endpoint URLs before any outbound connection is attempted.
+/// </summary>
+/// <remarks>
+/// DNS is resolved immediately before the transport is created. This is a
+/// defense-in-depth check; a multi-instance deployment still needs an outbound
+/// proxy or connect-time IP pinning to fully prevent DNS rebinding.
+/// </remarks>
+public sealed class McpEndpointUrlPolicy
+{
+    private readonly McpEndpointUrlPolicyOptions _options;
+
+    public McpEndpointUrlPolicy()
+        : this(new McpEndpointUrlPolicyOptions())
+    {
+    }
+
+    public McpEndpointUrlPolicy(McpEndpointUrlPolicyOptions options)
+    {
+        _options = options ?? new McpEndpointUrlPolicyOptions();
+    }
+
+    public McpEndpointUrlPolicy(IOptions<McpEndpointUrlPolicyOptions> options)
+        : this(options?.Value ?? new McpEndpointUrlPolicyOptions())
+    {
+    }
+
+    /// <summary>
+    /// Validates syntax and literal host safety without performing DNS resolution.
+    /// </summary>
+    public McpEndpointUrlValidationResult ValidateSyntax(string? endpointUrl)
+    {
+        if (!Uri.TryCreate(endpointUrl, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            || string.IsNullOrWhiteSpace(uri.Host))
+        {
+            return Denied("MCP.Endpoint.InvalidAddress", "The MCP endpoint must be a valid HTTP or HTTPS URL.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(uri.UserInfo))
+        {
+            return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint URL must not contain embedded credentials.");
+        }
+
+        if (!_options.AllowLoopback && IsBlockedHostName(uri.Host))
+        {
+            return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
+        }
+
+        if (IPAddress.TryParse(uri.Host, out var address)
+            && !_options.AllowLoopback
+            && IsBlockedAddress(address))
+        {
+            return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
+        }
+
+        return new McpEndpointUrlValidationResult(true, uri, null);
+    }
+
+    /// <summary>
+    /// Validates syntax and resolves the host before opening an outbound connection.
+    /// </summary>
+    public async Task<McpEndpointUrlValidationResult> ValidateAsync(
+        string? endpointUrl,
+        CancellationToken cancellationToken = default)
+    {
+        var syntax = ValidateSyntax(endpointUrl);
+        if (!syntax.Allowed || syntax.Uri == null)
+        {
+            return syntax;
+        }
+
+        if (_options.AllowLoopback || IPAddress.TryParse(syntax.Uri.Host, out _))
+        {
+            return syntax;
+        }
+
+        IPAddress[] addresses;
+        try
+        {
+            addresses = await Dns.GetHostAddressesAsync(
+                syntax.Uri.DnsSafeHost,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (SocketException)
+        {
+            return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint host could not be resolved safely.");
+        }
+
+        if (addresses.Length == 0 || addresses.Any(IsBlockedAddress))
+        {
+            return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
+        }
+
+        return syntax;
+    }
+
+    private static bool IsBlockedHostName(string host) =>
+        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
+        || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("metadata.google.internal", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("metadata", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsBlockedAddress(IPAddress address)
+    {
+        if (IPAddress.IsLoopback(address)
+            || address.IsIPv6LinkLocal
+            || address.IsIPv6SiteLocal
+            || address.IsIPv6Multicast)
+        {
+            return true;
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var bytes = address.GetAddressBytes();
+            return bytes[0] == 0
+                || bytes[0] == 10
+                || bytes[0] == 127
+                || (bytes[0] == 169 && bytes[1] == 254)
+                || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31)
+                || (bytes[0] == 192 && bytes[1] == 168);
+        }
+
+        var ipv6 = address.GetAddressBytes();
+        return (ipv6[0] & 0xfe) == 0xfc;
+    }
+
+    private static McpEndpointUrlValidationResult Denied(string key, string fallback) =>
+        new(false, null, McpResource.Get(key, fallback));
+}
+
+public sealed record McpEndpointUrlValidationResult(
+    bool Allowed,
+    Uri? Uri,
+    string? ErrorMessage);

@@ -933,7 +933,7 @@
   <data name="AdminChat.Function.InspectWorkflow" xml:space="preserve"><value>Проверить контекст редактирования</value></data>
   <data name="AdminChat.Function.InspectWorkflowDescription" xml:space="preserve"><value>Читает замаскированный граф, ревизию и узлы без сохранения изменений.</value></data>
   <data name="AdminChat.Function.ApplyWorkflowEdit" xml:space="preserve"><value>Применить изменение процесса</value></data>
-  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>Сохраняет одно явное минимальное изменение с проверенной ревизией, сохраняя секреты, триггер и состояние.</value></data>
+  <data name="AdminChat.Function.ApplyWorkflowEditDescription" xml:space="preserve"><value>Создаёт предложение ChangeSet с проверенной ревизией; Workflow не публикуется до одобрения и продвижения.</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.Id" xml:space="preserve"><value>Рабочий процесс</value></data>
   <data name="AdminChat.Command.Workflow.Parameter.IdHint" xml:space="preserve"><value>Выберите процесс текущего администратора</value></data>
   <data name="AdminChat.Command.RunWorkflow.Parameter.Input" xml:space="preserve"><value>Вход процесса</value></data>
@@ -944,4 +944,5 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.Change" xml:space="preserve"><value>Требуемое изменение</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>Опишите минимальное изменение для применения</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>Опишите требуемое изменение</value></data>
+  <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>Выполнение Workflow временно ограничено. Повторите попытку позже.</value></data>
 </root>

@@ -29,6 +29,7 @@ using Senparc.AI;
 using Senparc.Ncf.Core.Models;
 using Senparc.Xncf.AIKernel.Models;
 using Senparc.Xncf.AIKernel.Domain.Models.Usage;
+using System.Text.Json.Serialization;
 
 namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
 {
@@ -80,9 +81,15 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         public string OrganizationId { get; set; }
 
         /// <summary>
-        /// Gets or sets the provider credential.
+        /// Gets or sets the provider credential for internal server-side execution.
         /// </summary>
+        [JsonIgnore]
         public string ApiKey { get; set; }
+
+        /// <summary>
+        /// Gets whether a provider credential is configured without exposing the credential.
+        /// </summary>
+        public bool ApiKeyConfigured { get; set; }
 
         /// <summary>
         /// Gets or sets the provider API version.
@@ -138,6 +145,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             CapabilityProfileJson = aIModel.CapabilityProfileJson;
             OrganizationId = aIModel.OrganizationId;
             ApiKey = aIModel.ApiKey;
+            ApiKeyConfigured = !string.IsNullOrWhiteSpace(aIModel.ApiKey);
             ApiVersion = aIModel.ApiVersion;
             Note = aIModel.Note;
             MaxToken = aIModel.MaxToken;

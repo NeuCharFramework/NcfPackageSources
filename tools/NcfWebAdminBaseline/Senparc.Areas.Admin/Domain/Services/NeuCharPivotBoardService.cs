@@ -101,10 +101,14 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     /// </summary>
     /// <param name="pageKey">The page key to resolve.</param>
     /// <returns>The enabled board, or <see langword="null"/>.</returns>
-    public async Task<NeuCharPivotBoard> GetEnabledBoardByPageKeyAsync(string pageKey)
+    public async Task<NeuCharPivotBoard> GetEnabledBoardByPageKeyAsync(
+        string pageKey,
+        int adminUserId)
     {
         var board = await GetObjectAsync(
-            z => z.PageKey == NeuCharPivotBoard.NormalizePageKey(pageKey) && z.IsEnabled)
+            z => z.PageKey == NeuCharPivotBoard.NormalizePageKey(pageKey)
+                && z.IsEnabled
+                && z.AdminUserId == adminUserId)
             .ConfigureAwait(false);
         return board;
     }
@@ -147,9 +151,11 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         string pageKey,
         string description,
         int columns,
-        bool isEnabled)
+        bool isEnabled,
+        int adminUserId)
     {
-        var board = await GetObjectAsync(z => z.Id == boardId).ConfigureAwait(false);
+        var board = await GetObjectAsync(
+            z => z.Id == boardId && z.AdminUserId == adminUserId).ConfigureAwait(false);
         if (board == null)
         {
             return null;
@@ -162,6 +168,10 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         await SaveObjectAsync(board).ConfigureAwait(false);
         return board;
     }
+
+    /// <summary>Soft-deletes a board only when it belongs to the current administrator.</summary>
+    public Task DeleteOwnedAsync(int boardId, int adminUserId) =>
+        DeleteObjectAsync(z => z.Id == boardId && z.AdminUserId == adminUserId);
 
     #endregion
 
@@ -257,9 +267,11 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     /// </summary>
     public async Task<(bool success, string message, NeuCharPivotBoard board)> SetBlocksAsync(
         int boardId,
-        List<NeuCharPivotBoardBlock> blocks)
+        List<NeuCharPivotBoardBlock> blocks,
+        int adminUserId)
     {
-        var board = await GetObjectAsync(z => z.Id == boardId).ConfigureAwait(false);
+        var board = await GetObjectAsync(
+            z => z.Id == boardId && z.AdminUserId == adminUserId).ConfigureAwait(false);
         if (board == null)
         {
             return (false, "面板不存在", null);
@@ -369,7 +381,8 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
             return (false, "请输入面板需求描述", string.Empty, null);
         }
 
-        var board = await GetObjectAsync(z => z.Id == boardId).ConfigureAwait(false);
+        var board = await GetObjectAsync(
+            z => z.Id == boardId && z.AdminUserId == adminUserId).ConfigureAwait(false);
         if (board == null)
         {
             return (false, "面板不存在", string.Empty, null);
@@ -405,7 +418,8 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 
             var (success, message, updated) = await SetBlocksAsync(
                 board.Id,
-                parsed.Blocks).ConfigureAwait(false);
+                parsed.Blocks,
+                adminUserId).ConfigureAwait(false);
             if (!success)
             {
                 return (false, $"AI 生成的块未通过校验：{message}", response, board);
@@ -421,8 +435,10 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
                     null,
                     parsed.Description ?? board.Description,
                     parsed.Columns,
-                    board.IsEnabled).ConfigureAwait(false);
-                updated = await GetObjectAsync(z => z.Id == board.Id).ConfigureAwait(false);
+                    board.IsEnabled,
+                    adminUserId).ConfigureAwait(false);
+                updated = await GetObjectAsync(
+                    z => z.Id == board.Id && z.AdminUserId == adminUserId).ConfigureAwait(false);
             }
 
             return (true, "ok", response, updated ?? board);

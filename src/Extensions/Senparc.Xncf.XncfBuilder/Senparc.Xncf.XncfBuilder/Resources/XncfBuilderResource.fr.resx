@@ -571,4 +571,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Fige les différences de l’espace isolé et demande l’approbation de l’administrateur. Le code cible n’est pas écrit.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Abandonner la tâche de développement XNCF isolée</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Arrête l’aperçu Sandbox associé et récupère l’espace isolé sans modifier le code cible.</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Artifact de revue</value></data>
 </root>

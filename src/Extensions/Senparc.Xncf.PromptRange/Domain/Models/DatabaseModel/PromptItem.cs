@@ -231,6 +231,12 @@ public class PromptItem : EntityBase<int>
 
     public bool IsDraft { get; private set; }
 
+    /// <summary>
+    /// Identifies the ChangeSet that owns an unpublished prompt proposal.
+    /// </summary>
+    [MaxLength(64)]
+    public string ChangeSetId { get; private set; }
+
     #region Legacy section
 
     /// <summary>
@@ -517,6 +523,33 @@ public class PromptItem : EntityBase<int>
     {
         this.IsDraft = isDraft;
 
+        return this;
+    }
+
+    /// <summary>
+    /// Binds this prompt proposal to a server-created ChangeSet.
+    /// </summary>
+    /// <param name="changeSetId">The ChangeSet identifier.</param>
+    /// <returns>This item for fluent updates.</returns>
+    public PromptItem BindChangeSet(string changeSetId)
+    {
+        if (string.IsNullOrWhiteSpace(changeSetId))
+        {
+            throw new ArgumentException("A ChangeSet id is required.", nameof(changeSetId));
+        }
+
+        ChangeSetId = changeSetId.Trim();
+        return this;
+    }
+
+    /// <summary>
+    /// Publishes this prompt proposal after the owning ChangeSet is promoted.
+    /// </summary>
+    /// <returns>This item for fluent updates.</returns>
+    public PromptItem PublishProposal()
+    {
+        IsDraft = false;
+        SetUpdateTime();
         return this;
     }
 

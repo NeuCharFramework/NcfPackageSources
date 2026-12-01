@@ -28,6 +28,7 @@ using Senparc.AI;
 using Senparc.Ncf.Core.Models;
 using Senparc.Xncf.AIKernel.Models;
 using Senparc.AI.Interfaces;
+using System.Text.Json.Serialization;
 
 namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
 {
@@ -55,9 +56,15 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         public string Name { get; set; }
 
         /// <summary>
-        /// Gets or sets the vector provider connection string.
+        /// Gets or sets the vector provider connection string for internal server-side execution.
         /// </summary>
+        [JsonIgnore]
         public string ConnectionString { get; set; }
+
+        /// <summary>
+        /// Gets whether a vector connection string is configured without exposing it.
+        /// </summary>
+        public bool ConnectionStringConfigured { get; set; }
 
         /// <summary>
         /// Gets or sets the vector database provider type.
@@ -99,6 +106,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             VectorId = aIVector.VectorId;
             Name = aIVector.Name;
             ConnectionString = aIVector.ConnectionString;
+            ConnectionStringConfigured = !string.IsNullOrWhiteSpace(aIVector.ConnectionString);
             VectorDBType = aIVector.VectorDBType;
             Note = aIVector.Note;
             IsShared = aIVector.IsShared;

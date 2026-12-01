@@ -145,6 +145,10 @@ namespace Senparc.Xncf.MCP
                 services.AddDataProtection();
             services.AddScoped<MCPEndpointAppService>();
             services.AddScoped<MCPEndpointService>();
+            services.Configure<McpEndpointUrlPolicyOptions>(
+                configuration.GetSection("Mcp:Outbound"));
+            services.AddScoped<McpEndpointUrlPolicy>();
+            services.AddScoped<McpCapabilityPolicyEvaluator>();
             services.AddScoped<McpConnectionTestService>();
                 services.AddScoped<McpEndpointSecretProtector>();
                 services.AddScoped<IMcpEndpointGateway, McpEndpointGateway>();

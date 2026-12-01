@@ -57,6 +57,11 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Dto
         [Required]
         public int AiModelId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the administrator who owns the task execution.
+        /// </summary>
+        public int AdminUserId { get; set; }
+
         public ChatTask_Status Status { get; set; }
         [Required]
         public string PromptCommand { get; set; }
@@ -148,6 +153,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Dto
             Name = chatTask.Name;
             ChatGroupId = chatTask.ChatGroupId;
             AiModelId = chatTask.AiModelId;
+            AdminUserId = chatTask.AdminUserId;
             Status = chatTask.Status;
             PromptCommand = chatTask.PromptCommand;
             Description = chatTask.Description;

@@ -25,6 +25,7 @@
 ----------------------------------------------------------------*/
 
 using Senparc.Xncf.XncfBuilder.Domain.Services.Preview;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -44,7 +45,9 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Workspace
 
     internal sealed record XncfDevelopmentWorkspaceDiff(
         string Summary,
-        string WorkspaceModuleFingerprint);
+        string WorkspaceModuleFingerprint,
+        IReadOnlyList<SourceLoopChangedFile> ChangedFiles,
+        long ChangedBytes);
 
     /// <summary>
     /// Copies a source tree before any template generation or AI edit. The target checkout is
@@ -144,9 +147,17 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Workspace
             if (isNewModule)
             {
                 var createdCount = EnumerateTrackedFiles(workspaceModule).Count();
+                var newWorkspaceFiles = CreateFileHashMap(workspaceModule);
                 return new XncfDevelopmentWorkspaceDiff(
                     $"新模块快照：{createdCount} 个受控文件，模块 SHA-256：{workspaceFingerprint}",
-                    workspaceFingerprint);
+                    workspaceFingerprint,
+                    newWorkspaceFiles.Select(item => SourceLoopChangedFile.Create(
+                        item.Key,
+                        SourceLoopChangeKind.Added,
+                        newSha256: item.Value,
+                        additions: 0,
+                        deletions: 0)).ToArray(),
+                    GetTotalBytes(workspaceModule));
             }
 
             var targetModule = XncfWorkspaceFileService.ResolveModuleDirectory(
@@ -158,9 +169,32 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Workspace
             var changed = workspaceFiles.Count(item => sourceFiles.TryGetValue(item.Key, out var hash)
                                                   && !string.Equals(hash, item.Value, StringComparison.OrdinalIgnoreCase));
             var removed = sourceFiles.Keys.Except(workspaceFiles.Keys, StringComparer.OrdinalIgnoreCase).Count();
+            var changedFiles = workspaceFiles.Keys
+                .Union(sourceFiles.Keys, StringComparer.OrdinalIgnoreCase)
+                .Where(path => !sourceFiles.TryGetValue(path, out var oldHash)
+                    || !workspaceFiles.TryGetValue(path, out var newHash)
+                    || !string.Equals(oldHash, newHash, StringComparison.OrdinalIgnoreCase))
+                .Select(path =>
+                {
+                    var hasOld = sourceFiles.TryGetValue(path, out var oldHash);
+                    var hasNew = workspaceFiles.TryGetValue(path, out var newHash);
+                    var kind = !hasOld
+                        ? SourceLoopChangeKind.Added
+                        : !hasNew
+                            ? SourceLoopChangeKind.Deleted
+                            : SourceLoopChangeKind.Modified;
+                    return SourceLoopChangedFile.Create(
+                        path,
+                        kind,
+                        hasOld ? oldHash : null,
+                        hasNew ? newHash : null);
+                })
+                .ToArray();
             return new XncfDevelopmentWorkspaceDiff(
                 $"模块差异：新增 {added}，修改 {changed}，删除 {removed}（隔离工具不提供删除操作），模块 SHA-256：{workspaceFingerprint}",
-                workspaceFingerprint);
+                workspaceFingerprint,
+                changedFiles,
+                GetTotalBytes(workspaceModule) + GetTotalBytes(targetModule));
         }
 
         /// <summary>
@@ -394,6 +428,11 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Workspace
                 XncfWorkspaceFileService.ComputeFileSha256,
                 StringComparer.OrdinalIgnoreCase);
         }
+
+        private static long GetTotalBytes(string root) =>
+            EnumerateTrackedFiles(root)
+                .Select(path => new FileInfo(path).Length)
+                .Sum();
 
         /// <summary>
         /// Enumerates non-excluded, non-reparse files under a workspace root.

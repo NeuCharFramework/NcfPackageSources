@@ -46,6 +46,9 @@ using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Exceptions;
 using Senparc.Xncf.SystemCore.Domain.Database;
+using Senparc.Xncf.SystemManager.ACL.Repository;
+using Senparc.Xncf.SystemManager.Domain.Services;
+using Senparc.Xncf.SystemManager.OHS.Local.AppService;
 using Microsoft.EntityFrameworkCore;
 using Senparc.Ncf.XncfBase.Database;
 using Microsoft.Extensions.Hosting;
@@ -102,6 +105,14 @@ namespace Senparc.Xncf.SystemManager
     /// <inheritdoc/>
     public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
+            services.AddScoped<ILoopingChangeSetRepository, LoopingChangeSetRepository>();
+            services.AddScoped<ILoopingChangeSetEvidenceRepository, LoopingChangeSetEvidenceRepository>();
+            services.AddScoped<ILoopFeedbackRepository, LoopFeedbackRepository>();
+            services.AddScoped<LoopingChangeSetService>();
+            services.AddScoped<LoopingChangeSetEvidenceService>();
+            services.AddScoped<LoopFeedbackService>();
+            services.AddSingleton<LoopProposalService>();
+            services.AddScoped<LoopingChangeSetAppService>();
             return base.AddXncfModule(services, configuration, env);
         }
     }

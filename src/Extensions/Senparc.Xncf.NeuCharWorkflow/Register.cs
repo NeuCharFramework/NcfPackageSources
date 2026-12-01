@@ -56,6 +56,7 @@ using Microsoft.Extensions.Hosting;
 using Senparc.CO2NET.RegisterServices;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.Models;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
 using Senparc.Ncf.XncfBase;
 using Senparc.Ncf.XncfBase.Database;
@@ -136,6 +137,11 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<NeuCharWorkflowHumanInputService>();
         services.AddSingleton<NeuCharWorkflowChatSessionService>();
         services.AddScoped<NeuCharWorkflowEngine>();
+        services.AddScoped<IChangeSetTargetHandler, NeuCharWorkflowChangeSetTargetHandler>();
+        services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
+            serviceProvider.GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>());
+        services.Configure<NeuCharWorkflowExecutionOptions>(
+            configuration.GetSection("NeuCharWorkflow:Execution"));
         services.AddSingleton<NeuCharWorkflowRunCoordinator>();
         // Register the null bridge only when no external execution module provides one.
         // AgentsManager must become the final HIL implementation regardless of registration order.

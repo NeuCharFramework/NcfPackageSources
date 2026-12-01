@@ -183,10 +183,11 @@ public sealed class NeuCharWorkflowChatToolAppService(
     }
 
     /// <summary>
-    /// Applies a revision-checked graph edit to an owner-scoped workflow.
+    /// Creates a revision-checked Workflow ChangeSet proposal. The live
+    /// Workflow is not changed until a separate approval/promotion operation.
     /// </summary>
     /// <param name="request">The workflow identifier, expected revision, and replacement graph JSON.</param>
-    /// <returns>A function response containing the persisted revision and save status.</returns>
+    /// <returns>A function response containing the pending ChangeSet id.</returns>
     [FunctionRender(
         typeof(NeuCharWorkflowResource),
         "AdminChat.Function.ApplyWorkflowEdit",
@@ -218,7 +219,7 @@ public sealed class NeuCharWorkflowChatToolAppService(
                 return $"Revision conflict: expected {request.Revision}, current {workflow.Revision}. Inspect the latest graph and retry.";
             }
 
-            var saved = await _workflowAppService.SaveAsync(
+            var proposal = await _workflowAppService.ProposeAsync(
                     new SaveWorkflowCommand(
                         workflow.Id,
                         workflow.Name,
@@ -234,11 +235,13 @@ public sealed class NeuCharWorkflowChatToolAppService(
                 .ConfigureAwait(false);
             logger.Append(JsonSerializer.Serialize(new
             {
-                saved.Id,
-                saved.Name,
-                saved.Revision,
-                Status = "saved",
-                Instruction = "Reload the Workflow editor before making any further page edits."
+                proposal.WorkflowId,
+                proposal.ChangeSetId,
+                proposal.BaseRevision,
+                proposal.ProposedRevision,
+                Status = "awaiting-approval",
+                HumanApprovalRequired = proposal.HumanApprovalRequired,
+                Instruction = "The Workflow is unchanged until the ChangeSet is approved and promoted."
             }));
             return logger.GetLogs();
         });

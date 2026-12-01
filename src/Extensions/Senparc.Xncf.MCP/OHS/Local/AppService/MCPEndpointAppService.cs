@@ -51,6 +51,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace Senparc.Xncf.MCP.OHS.Local.AppService
 {
@@ -176,10 +177,14 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                     endpoint = new MCPEndpoint();
                 }
 
+                var nextExtraConfig = request.Id > 0 && string.IsNullOrWhiteSpace(request.ExtraConfig)
+                    ? endpoint.ExtraConfig
+                    : request.ExtraConfig;
+
                 if (endpoint.Endpoint != request.Endpoint
                     || endpoint.EndpointType != request.EndpointType
                     || (!string.IsNullOrWhiteSpace(request.AuthConfig) && endpoint.AuthConfig != request.AuthConfig)
-                    || endpoint.ExtraConfig != request.ExtraConfig)
+                    || endpoint.ExtraConfig != nextExtraConfig)
                 {
                     endpoint.LastTestedTime = null;
                     endpoint.LastTestResult = null;
@@ -198,7 +203,8 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                 endpoint.AuthConfig = string.IsNullOrWhiteSpace(request.AuthConfig)
                     ? endpoint.AuthConfig
                     : protector.Protect(request.AuthConfig);
-                endpoint.ExtraConfig = request.ExtraConfig;
+                // Keep existing endpoint metadata when the redacted client response is submitted unchanged.
+                endpoint.ExtraConfig = nextExtraConfig;
 
                 await _mcpEndpointService.SaveObjectAsync(endpoint);
                 logger.Append(McpResource.Format(
@@ -342,6 +348,15 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
         public bool? LastTestResult { get; set; }
         public int? LastToolCount { get; set; }
         public bool AuthConfigured { get; set; }
+        /// <summary>
+        /// Gets whether extra endpoint configuration exists without exposing its contents.
+        /// </summary>
+        public bool ExtraConfigConfigured { get; set; }
+
+        /// <summary>
+        /// Keeps endpoint metadata internal to the server-side gateway.
+        /// </summary>
+        [JsonIgnore]
         public string? ExtraConfig { get; set; }
 
         public static MCPEndpointDto FromEntity(MCPEndpoint entity)
@@ -359,6 +374,7 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                 LastTestResult = entity.LastTestResult,
                 LastToolCount = entity.LastToolCount,
                 AuthConfigured = !string.IsNullOrWhiteSpace(entity.AuthConfig),
+                ExtraConfigConfigured = !string.IsNullOrWhiteSpace(entity.ExtraConfig),
                 ExtraConfig = entity.ExtraConfig
             };
         }

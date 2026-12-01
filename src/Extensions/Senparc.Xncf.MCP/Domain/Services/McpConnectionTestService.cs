@@ -103,6 +103,17 @@ namespace Senparc.Xncf.MCP.Domain.Services
     /// </summary>
     public class McpConnectionTestService
     {
+        private readonly McpEndpointUrlPolicy _urlPolicy;
+
+        /// <summary>
+        /// Initializes the MCP connection tester with the outbound URL policy.
+        /// </summary>
+        /// <param name="urlPolicy">The policy used before creating a transport.</param>
+        public McpConnectionTestService(McpEndpointUrlPolicy? urlPolicy = null)
+        {
+            _urlPolicy = urlPolicy ?? new McpEndpointUrlPolicy();
+        }
+
         /// <summary>
         /// Connects to an MCP endpoint, lists its tools, and converts transport or protocol failures
         /// into a structured result rather than propagating them.
@@ -128,11 +139,13 @@ namespace Senparc.Xncf.MCP.Domain.Services
 
             try
             {
-                if (!Uri.TryCreate(endpointUrl, UriKind.Absolute, out var uri)
-                    || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                var validation = await _urlPolicy.ValidateAsync(endpointUrl, timeout.Token)
+                    .ConfigureAwait(false);
+                if (!validation.Allowed || validation.Uri == null)
                 {
-                    return Fail(400, $"端点地址必须是有效的 HTTP/HTTPS URL：{endpointUrl}");
+                    return Fail(400, validation.ErrorMessage ?? "MCP endpoint address is not allowed.");
                 }
+                var uri = validation.Uri;
 
                 var mode = endpointType?.Trim().ToLowerInvariant() switch
                 {
@@ -195,11 +208,13 @@ namespace Senparc.Xncf.MCP.Domain.Services
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
 
-                if (!Uri.TryCreate(endpointUrl, UriKind.Absolute, out var uri)
-                    || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                var validation = await _urlPolicy.ValidateAsync(endpointUrl, timeout.Token)
+                    .ConfigureAwait(false);
+                if (!validation.Allowed || validation.Uri == null)
                 {
-                    return (false, string.Empty, $"MCP endpoint must use HTTP or HTTPS: {endpointUrl}");
+                    return (false, string.Empty, validation.ErrorMessage ?? "MCP endpoint address is not allowed.");
                 }
+                var uri = validation.Uri;
 
                 var mode = ResolveTransportMode(endpointType);
                 if (mode == null)

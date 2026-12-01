@@ -1647,4 +1647,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>Preview {0}: {1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>Open {0}: {1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>{0} live preview: {1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>The page DSL did not pass security validation.</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>The page was not found or is not owned by the current administrator.</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>The page tenant or owner does not match the current context.</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>The page draft was created and has not been published.</value></data>
 </root>
