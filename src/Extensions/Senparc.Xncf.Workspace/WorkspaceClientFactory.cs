@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.2.9 Localized workspace management and runtime surfaces
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Xncf.Workspace.Abstractions;
@@ -138,6 +141,15 @@ public sealed class WorkspaceClientFactory : IWorkspaceClientFactory
         {
             EnsureWrite();
             return _storage.MoveEntryAsync(WorkspaceId, request, cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public Task CopyEntryAsync(
+            WorkspaceCopyEntryRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            EnsureWrite();
+            return _storage.CopyEntryAsync(WorkspaceId, request, cancellationToken);
         }
 
         /// <inheritdoc />

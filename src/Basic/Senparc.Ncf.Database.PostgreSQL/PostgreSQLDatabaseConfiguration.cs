@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.13.14 Updated database integration support and related localization metadata
 
+    Modified by: Senparc - 20261127
+    Change description: v0.13.14.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -33,10 +39,12 @@ using System.Diagnostics;
 namespace Senparc.Ncf.Database.PostgreSQL
 {
     /// <summary>
-    /// PostgreSQL databaseconfiguration
+    /// Configures PostgreSQL EF Core options, retry behavior, backup command
+    /// generation, and table-drop SQL.
     /// </summary>
     public class PostgreSQLDatabaseConfiguration : DatabaseConfigurationBase<NpgsqlDbContextOptionsBuilder, NpgsqlOptionsExtension>
     {
+        /// <summary>Initializes the PostgreSQL database configuration.</summary>
         public PostgreSQLDatabaseConfiguration() { }
 
         public override MultipleDatabaseType MultipleDatabaseType => MultipleDatabaseType.PostgreSQL;
@@ -45,7 +53,6 @@ namespace Senparc.Ncf.Database.PostgreSQL
         {
             var typedBuilder = optionsBuilder as NpgsqlDbContextOptionsBuilder;
 
-            //Legacy comment translated to English.
             AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
             typedBuilder.EnableRetryOnFailure(

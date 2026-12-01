@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.4.7 Localized Workflow designer and runtime surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.5.0.0 Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -27,6 +33,10 @@ public static class SenparcDbContextFactoryConfig
 
     public static string RootDirectoryPath => _rootDirectoryPath ??= ResolveRootDirectoryPath();
 
+    /// <summary>
+    /// Searches the application base and current directory ancestry for the host web root.
+    /// </summary>
+    /// <returns>The discovered host directory, or the current directory as fallback.</returns>
     private static string ResolveRootDirectoryPath()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

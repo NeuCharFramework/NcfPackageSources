@@ -449,6 +449,10 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Migrations.SqlServer
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("CapabilityProfileJson")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ConfigModelType")
                         .HasColumnType("int");
 

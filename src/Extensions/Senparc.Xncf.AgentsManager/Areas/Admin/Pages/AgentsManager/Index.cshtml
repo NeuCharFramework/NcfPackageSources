@@ -2084,7 +2084,7 @@
                         <div class="form-help-text">{{ ncfST('Frontend.AgentsManager.RemoteMembersReceiveOnlyTaskInstructionsAndTheCurrentTurnSText') }}</div>
                     </div>
                 </el-form-item>
-                <el-form-item label="Context sharing">
+                <el-form-item :label="ncfST('Frontend.AgentsManager.ContextSharing')">
                     <el-select v-model="groupForm.contextSharingMode" clearable :placeholder="ncfST('Frontend.AgentsManager.RemoteMemberDefaultInstructionsKeyConclusions')" style="width:100%;">
                         <el-option :label="ncfST('Frontend.AgentsManager.LegacyGroupCompatibilityFullHistoryOnlyWithoutRemoteMembers')" :value="0"></el-option>
                         <el-option :label="ncfST('Frontend.AgentsManager.TaskInstructionsKeyConclusionFromTheCurrentTurn')" :value="1"></el-option>
@@ -2153,20 +2153,20 @@
                     </el-select>
                     <div class="form-help-text">{{ ncfST('Frontend.AgentsManager.WhenAGroupHasHumanMembersItPausesForATextReply') }}</div>
                 </el-form-item>
-                <el-form-item label="Plugin tool permissions" prop="pluginToolPermission">
+                <el-form-item :label="ncfST('Frontend.AgentsManager.PluginToolPermissions')" prop="pluginToolPermission">
                     <el-select v-model="groupStartForm.pluginToolPermission" style="width:100%;">
-                        <el-option label="Inherit HIL level" :value="0"></el-option>
-                        <el-option label="Automatic execution" :value="1"></el-option>
-                        <el-option label="Approval before execution" :value="2"></el-option>
-                        <el-option label="Prohibited" :value="3"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.InheritHILLevel')" :value="0"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.AutomaticExecution')" :value="1"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.ApproveBeforeExecution')" :value="2"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.Prohibited')" :value="3"></el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item :label="ncfST('Frontend.AgentsManager.MCPToolPermissions')" prop="mcpToolPermission">
                     <el-select v-model="groupStartForm.mcpToolPermission" style="width:100%;">
-                        <el-option label="Inherit HIL level" :value="0"></el-option>
-                        <el-option label="Automatic execution" :value="1"></el-option>
-                        <el-option label="Approval before execution" :value="2"></el-option>
-                        <el-option label="Prohibited" :value="3"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.InheritHILLevel')" :value="0"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.AutomaticExecution')" :value="1"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.ApproveBeforeExecution')" :value="2"></el-option>
+                        <el-option :label="ncfST('Frontend.AgentsManager.Prohibited')" :value="3"></el-option>
                     </el-select>
                 </el-form-item>
                 <el-form-item v-if="groupStartParticipants.some(participant => participant.agentKind === 'Human')"
@@ -2178,7 +2178,7 @@
                                :active-text="ncfST('Frontend.AgentsManager.AddAHumanTextParticipant')"
                                :inactive-text="ncfST('Frontend.AgentsManager.LoadingGroupConfiguration')"></el-switch>
                 </el-form-item>
-                <el-form-item label="Maximum conversation rounds" prop="chatMaxRound">
+                <el-form-item :label="ncfST('Frontend.AgentsManager.MaximumChatRounds')" prop="chatMaxRound">
                     <el-input-number v-model="groupStartForm.chatMaxRound"
                                      :min="1"
                                      :max="50"
@@ -2594,18 +2594,18 @@
         <dl>
             <dt>{{ ncfST('Frontend.AgentsManager.HILLevel') }}</dt>
             <dd>{{taskHumanInTheLoopLevelText(taskDescriptionDetails.humanInTheLoopLevel)}}</dd>
-            <dt>Plugin tool permissions</dt>
+            <dt>{{ ncfST('Frontend.AgentsManager.PluginToolPermissions') }}</dt>
             <dd>{{taskToolPermissionText(taskDescriptionDetails.pluginToolPermission)}}</dd>
             <dt>{{ ncfST('Frontend.AgentsManager.MCPToolPermissions') }}</dt>
             <dd>{{taskToolPermissionText(taskDescriptionDetails.mcpToolPermission)}}</dd>
             <dt>{{ ncfST('Frontend.AgentsManager.HumanParticipant') }}</dt>
-            <dd>{{taskDescriptionDetails.includeHumanParticipant ? 'Included' : 'Skipped'}}</dd>
-            <dt>Maximum conversation rounds</dt>
+            <dd>{{taskDescriptionDetails.includeHumanParticipant ? ncfST('Frontend.AgentsManager.IncludedInThisTask') : ncfST('Frontend.AgentsManager.NotEnabledForThisTask')}}</dd>
+            <dt>{{ ncfST('Frontend.AgentsManager.MaximumChatRounds') }}</dt>
             <dd>{{taskDescriptionDetails.chatMaxRound}}</dd>
-            <dt>Personalized parameters</dt>
-            <dd>{{taskDescriptionDetails.isPersonality ? ncfST('Frontend.AgentsManager.Enabled') : 'Disabled'}}</dd>
-            <dt>Legacy forced approval</dt>
-            <dd>{{taskDescriptionDetails.requireHumanApproval ? ncfST('Frontend.AgentsManager.Enabled') : 'Disabled'}}</dd>
+            <dt>{{ ncfST('Frontend.AgentsManager.PersonalizedParameters') }}</dt>
+            <dd>{{taskDescriptionDetails.isPersonality ? ncfST('Frontend.AgentsManager.Enabled') : ncfST('Frontend.AgentsManager.Disabled')}}</dd>
+            <dt>{{ ncfST('Frontend.AgentsManager.CompatibleForcedApproval') }}</dt>
+            <dd>{{taskDescriptionDetails.requireHumanApproval ? ncfST('Frontend.AgentsManager.Enabled') : ncfST('Frontend.AgentsManager.Disabled')}}</dd>
         </dl>
     </div>
     <el-alert v-else-if="taskDescriptionDetails"
@@ -2697,7 +2697,8 @@
         {{ humanReplyRequest ? (humanReplyRequest.text || humanReplyRequest.prompt || ncfST('Frontend.AgentsManager.EnterTheHumanReply')) : '' }}
     </div>
     <el-input v-model="humanReplyText" type="textarea" :rows="7" maxlength="10000" show-word-limit
-        :placeholder="ncfST('Frontend.AgentsManager.EnterTextTheTaskContinuesAfterSubmission')"></el-input>
+        :placeholder="ncfST('Frontend.AgentsManager.EnterTextTheTaskContinuesAfterSubmission')"
+        @@keydown.native="handleHumanReplyKeydown"></el-input>
     <div slot="footer" class="dialog-footer">
         <el-button @@click="closeHumanReplyDialog" :disabled="humanReplySubmitting">{{ ncfST('Frontend.AgentsManager.HandleLater') }}</el-button>
         <el-button type="primary" @@click="submitHumanReply" :loading="humanReplySubmitting">{{ ncfST('Frontend.AgentsManager.SubmitHumanResponse') }}</el-button>

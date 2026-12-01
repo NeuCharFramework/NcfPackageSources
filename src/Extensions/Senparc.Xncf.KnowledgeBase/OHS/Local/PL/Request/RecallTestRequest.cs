@@ -16,6 +16,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.8.4 Localized knowledge base management and runtime surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -28,23 +34,24 @@ namespace Senparc.Xncf.KnowledgeBase.OHS.Local.PL.Request
 {
     public class RecallTestRequest
     {
+        /// <summary>Gets or sets the knowledge-base identifier to query.</summary>
         public int Id { get; set; }
         /// <summary>
-        /// content
+        /// The query text used for retrieval.
         /// </summary>
         public string Content { get; set; }
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the maximum number of candidates returned before reranking.
         /// </summary>
         public int TopK { get; set; } = 5;
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the reranking mode requested by the caller.
         /// </summary>
         public string RerankMode { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the candidate pool size used by the retrieval pipeline.
         /// </summary>
         public int CandidateCount { get; set; }
     }

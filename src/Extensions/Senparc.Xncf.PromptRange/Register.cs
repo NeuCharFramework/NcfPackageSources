@@ -31,6 +31,12 @@
     Modified by: Senparc - 20261124
     Change description: v0.20.17 Improved PromptRange localization consistency and prompt tooling behavior.
 
+    Modified by: Senparc - 20261127
+    Change description: v0.20.17.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -73,7 +79,7 @@ namespace Senparc.Xncf.PromptRange
 
         public override string Uid => "C6175B8E-9F79-4053-9523-F8E4AC0C3E18"; //Legacy comment translated to English.
 
-        public override string Version => "0.15.4"; //the version number is required
+        public override string Version => "1.0.0-preview.1"; //the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -81,6 +87,7 @@ namespace Senparc.Xncf.PromptRange
 
         public override string Description => RegisterText.Description;
 
+        /// <inheritdoc />
         public override async Task InstallOrUpdateAsync(IServiceProvider serviceProvider,
             InstallOrUpdate installOrUpdate)
         {
@@ -106,6 +113,7 @@ namespace Senparc.Xncf.PromptRange
             }
         }
 
+        /// <inheritdoc />
         public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
         {
             #region Legacy section
@@ -128,6 +136,7 @@ namespace Senparc.Xncf.PromptRange
         #endregion
 
 
+        /// <inheritdoc />
         public override IApplicationBuilder UseXncfModule(IApplicationBuilder app, IRegisterService registerService)
         {
             app.UseStaticFiles(new StaticFileOptions
@@ -137,6 +146,7 @@ namespace Senparc.Xncf.PromptRange
             return base.UseXncfModule(app, registerService);
         }
 
+        /// <inheritdoc />
         public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration,
             IHostEnvironment env)
         {

@@ -15,7 +15,7 @@ namespace Senparc.IntegrationSample.AreaTests
 
         public override string Uid => "10000001-1001-1001-1001-100000000001";
 
-        public override string Version => "0.1.0";
+        public override string Version => "1.0.0-preview.1";
 
         public override string MenuName => "NCF Area 集成测试";
 

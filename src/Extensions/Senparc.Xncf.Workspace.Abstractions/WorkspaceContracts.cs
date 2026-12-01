@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.3.1 Localized workspace management and runtime surfaces
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Workspace.Abstractions;
@@ -130,6 +133,13 @@ public sealed record WorkspaceDeleteEntryRequest(
 
 /// <summary>Specifies a workspace entry move and its overwrite/ETag rules.</summary>
 public sealed record WorkspaceMoveEntryRequest(
+    string SourceRelativePath,
+    string TargetRelativePath,
+    bool Overwrite = false,
+    string ExpectedETag = "");
+
+/// <summary>Specifies a workspace entry copy and its overwrite/ETag rules.</summary>
+public sealed record WorkspaceCopyEntryRequest(
     string SourceRelativePath,
     string TargetRelativePath,
     bool Overwrite = false,
@@ -304,6 +314,15 @@ public interface IWorkspaceClient : IAsyncDisposable
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     Task MoveEntryAsync(
         WorkspaceMoveEntryRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Copies a workspace entry to a new workspace-relative path.
+    /// </summary>
+    /// <param name="request">The copy source, target, overwrite, and concurrency options.</param>
+    /// <param name="cancellationToken">Token used to cancel the copy.</param>
+    Task CopyEntryAsync(
+        WorkspaceCopyEntryRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -538,6 +557,17 @@ public interface IWorkspaceStorage
     Task MoveEntryAsync(
         string workspaceId,
         WorkspaceMoveEntryRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Copies a workspace entry according to the supplied overwrite and entity-tag rules.
+    /// </summary>
+    /// <param name="workspaceId">The workspace identifier.</param>
+    /// <param name="request">The source, target, overwrite, and concurrency options.</param>
+    /// <param name="cancellationToken">Token used to cancel the copy.</param>
+    Task CopyEntryAsync(
+        string workspaceId,
+        WorkspaceCopyEntryRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>

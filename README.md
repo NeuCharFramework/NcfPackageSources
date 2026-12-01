@@ -92,6 +92,7 @@ Use the first solution for package development and the second when a change must
 | `src/DevelopmentTools/` | Integration samples and development helpers |
 | `tools/NcfWebAdminBaseline/` | Runnable NCF Web/Admin baseline used for integration and source-of-truth development |
 | `tools/NcfWebAdminSyncTool/` | Synchronizes baseline content into template/package projects |
+| `tools/NcfTemplateProjection/` | Deterministically materializes the NCF Template backend and transforms source references into package references |
 | `tools/BuildXncfBuilderTemplate/` | Prepares `Senparc.Xncf.XncfBuilder.Template` placeholders |
 | `docs/` | Architecture notes, implementation guides, migration notes, and troubleshooting documents |
 | `skills/` | Repository-maintained workflows for creating, maintaining, packaging, and upgrading XNCF modules |
@@ -189,7 +190,6 @@ The package name follows the project namespace. Basic libraries start with `Senp
 | `Senparc.Ncf.Repository` | Repository-layer support |
 | `Senparc.Ncf.Service` | Service-layer support |
 | `Senparc.Ncf.Log` | Logging integration |
-| `Senparc.Ncf.Mvc.UI` | MVC UI components |
 | `Senparc.Ncf.Utility` | Shared utilities |
 | `Senparc.Ncf.SMS` | SMS support |
 | `Senparc.Ncf.UnitTestExtension` | Unit-test helpers |
@@ -205,7 +205,7 @@ Major extension packages include:
 - Integration: `Senparc.Xncf.Connectors`, `Senparc.Xncf.MCP`, `Senparc.Xncf.Dapr`, `Senparc.Xncf.FileManager`, and `Senparc.Xncf.DesktopBridge`
 - Orchestration and runtime: `Senparc.Xncf.NeuCharWorkflow`, `Senparc.Xncf.Sandbox`, `Senparc.Xncf.Workspace`, and `Senparc.Xncf.WorkspaceAgent`
 - Data and administration: `Senparc.Xncf.DynamicData`, `Senparc.Xncf.DatabaseToolkit`, `Senparc.Xncf.FirmwareUpdate`, `Senparc.Xncf.WeixinManager`, and `Senparc.Xncf.SenMapic`
-- Developer tooling: `Senparc.Xncf.XncfBuilder`, `Senparc.Xncf.XncfBuilder.Template`, `Senparc.Xncf.ChangeNamespace`, `Senparc.Xncf.Terminal`, and `Senparc.Xncf.Swagger`
+- Developer tooling: `Senparc.Xncf.XncfBuilder`, `Senparc.Xncf.XncfBuilder.Template`, `Senparc.Xncf.Terminal`, and `Senparc.Xncf.Swagger`
 
 System packages include `Senparc.Xncf.Installer`, `Senparc.Xncf.Installer.Interface`, `Senparc.Xncf.AreasBase`, `Senparc.Xncf.Menu`, `Senparc.Xncf.SystemCore`, `Senparc.Xncf.SystemManager`, `Senparc.Xncf.SystemPermission`, `Senparc.Xncf.Tenant`, `Senparc.Xncf.Tenant.Interface`, and `Senparc.Xncf.XncfModuleManager`.
 

@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.2.9 Localized workspace management and runtime surfaces
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Net;
@@ -377,6 +380,33 @@ public sealed class WorkspaceGatewayController : ControllerBase
             await EnsureOwnedWorkspaceAsync(workspaceId, actorId, cancellationToken).ConfigureAwait(false);
             await using var client = CreateClient(workspaceId, actorId, allowWrite: true);
             await client.MoveEntryAsync(request, cancellationToken).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Copies a workspace entry to a new relative path.
+    /// </summary>
+    /// <param name="workspaceId">The workspace identifier.</param>
+    /// <param name="request">The source, target, overwrite, and ETag options.</param>
+    /// <param name="cancellationToken">Token used to cancel the copy.</param>
+    [HttpPost("workspaces/{workspaceId}/copy")]
+    [RequestSizeLimit(4096)]
+    public async Task<IActionResult> CopyEntry(
+        string workspaceId,
+        [FromBody] WorkspaceCopyEntryRequest request,
+        CancellationToken cancellationToken)
+    {
+        var authorizationFailure = AuthorizeGateway(out var actorId);
+        if (authorizationFailure != null)
+        {
+            return authorizationFailure;
+        }
+
+        return await ExecuteNoContentAsync(async () =>
+        {
+            await EnsureOwnedWorkspaceAsync(workspaceId, actorId, cancellationToken).ConfigureAwait(false);
+            await using var client = CreateClient(workspaceId, actorId, allowWrite: true);
+            await client.CopyEntryAsync(request, cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
     }
 

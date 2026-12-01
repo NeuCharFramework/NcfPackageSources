@@ -16,6 +16,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.17.4 Localized AI fine-tuning and monitoring surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.17.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -54,7 +60,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         public string Endpoint { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the AI platform provider.
         /// </summary>
         public AiPlatform AiPlatform { get; set; }
         /// <summary>
@@ -62,19 +68,24 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public ConfigModelType ConfigModelType { get; set; }
 
+        /// <summary>
+        /// Gets or sets the JSON capability profile used by capability-aware routing.
+        /// </summary>
+        public string CapabilityProfileJson { get; set; }
+
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the provider organization identifier.
         /// </summary>
         public string OrganizationId { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the provider credential.
         /// </summary>
         public string ApiKey { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the provider API version.
         /// </summary>
         public string ApiVersion { get; set; }
 
@@ -84,7 +95,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         public string Note { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the model token limit.
         /// </summary>
         public int MaxToken { get; set; }
 
@@ -103,10 +114,18 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public AITokenModelUsage Usage { get; set; }
 
+        /// <summary>
+        /// Initializes an empty AI model DTO for binding.
+        /// </summary>
         public AIModelDto()
         {
         }
 
+        /// <summary>
+        /// Projects an AI model entity into a transport DTO, including metadata and usage fields.
+        /// </summary>
+        /// <param name="aIModel">The model entity to project.</param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="aIModel"/> is null.</exception>
         public AIModelDto(AIModel aIModel)
         {
             Id = aIModel.Id;
@@ -116,6 +135,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             Endpoint = aIModel.Endpoint;
             AiPlatform = aIModel.AiPlatform;
             ConfigModelType = aIModel.ConfigModelType;
+            CapabilityProfileJson = aIModel.CapabilityProfileJson;
             OrganizationId = aIModel.OrganizationId;
             ApiKey = aIModel.ApiKey;
             ApiVersion = aIModel.ApiVersion;

@@ -22,6 +22,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.8.4 Localized knowledge base management and runtime surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using Senparc.CO2NET.Trace;
@@ -64,16 +70,21 @@ namespace Senparc.Xncf.KnowledgeBase.OHS.Local.AppService
         }
 
         /// <summary>
-        /// upload
+        /// Uploads a KnowledgeBase source file through the FileManager service.
         /// </summary>
-        /// <param name="file"></param>
-        /// <returns></returns>
+        /// <param name="file">The multipart form file supplied by the administrator.</param>
+        /// <returns>
+        /// A response envelope containing the persisted file identifier as text.
+        /// </returns>
+        /// <remarks>
+        /// File-service failures are converted into a failed application response and
+        /// receive the user-facing message configured by this service.
+        /// </remarks>
         [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
         public async Task<AppResponseBase<string>> UploadAsync(IFormFile file)
         {
             return await this.GetResponseAsync<AppResponseBase<string>, string>(async (response, logger) =>
             {
-                //Legacy comment translated to English.
                 var result = await ncfFileService.UploadFileAsync(file, NcfFileResourceScope.KnowledgeBase);
                 return result.Id.ToString();
             }, exceptionHandler: (_, response, _) =>

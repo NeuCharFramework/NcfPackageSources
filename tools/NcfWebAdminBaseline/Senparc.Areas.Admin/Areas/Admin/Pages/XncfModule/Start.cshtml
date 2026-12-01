@@ -40,6 +40,19 @@
                 <el-button v-else size="mini" type="danger" plain @@click="updataState('0')">@AR["Xncf.Close"]</el-button>
             </div>
         </section>
+        <el-alert v-if="data.missingRegister"
+                  type="error"
+                  show-icon
+                  :closable="false"
+                  :title="data.missingRegisterMessage || '当前数据库记录对应的模块未加载'">
+            <p>当前部署中没有这个模块程序集，不能进入模块功能页。数据库记录会保留，不会自动删除。</p>
+            <el-popconfirm
+                title="仅删除数据库中的模块记录，不会删除模块文件。确认继续吗？"
+                @@on-confirm="handleDelete">
+                <el-button slot="reference" size="mini" type="danger">手动删除数据库记录</el-button>
+            </el-popconfirm>
+            <el-button size="mini" @@click="window.location.href='/Admin/XncfModule/Index'">返回模块管理</el-button>
+        </el-alert>
         <el-main class="module-main">
             <el-tabs v-model="activeModuleTab" class="module-mode-tabs">
                 <el-tab-pane label="@AR["Xncf.Function"]" name="function">

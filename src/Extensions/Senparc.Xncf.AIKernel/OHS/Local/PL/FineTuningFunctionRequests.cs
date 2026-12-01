@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.17.4 Localized AI fine-tuning and monitoring surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.17.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 #nullable enable
@@ -48,6 +54,10 @@ public class FineTuningWorkerFunctionRequest : FunctionAppRequestBase
     [JsonIgnore]
     public SelectionList WorkerOptions { get; set; } = new(SelectionType.DropDownList);
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// This implementation also loads the enabled fine-tuning Worker choices used by the function UI.
+    /// </remarks>
     public override async Task LoadData(IServiceProvider serviceProvider)
     {
         try
@@ -188,6 +198,10 @@ public sealed class FineTuningStartJobFunctionRequest : FineTuningWorkerFunction
     [LocalizedDescription(typeof(AIKernelResource), "FineTuning.Parameter.maxDurationMinutes", "FineTuning.Tip.maxDurationMinutes")]
     public int MaxDurationMinutes { get; set; } = 60;
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// This implementation loads Worker, model, training-dataset, and optional validation-dataset choices.
+    /// </remarks>
     public override async Task LoadData(IServiceProvider serviceProvider)
     {
         try

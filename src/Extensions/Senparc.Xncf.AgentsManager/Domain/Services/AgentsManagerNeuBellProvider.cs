@@ -20,6 +20,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.19.4 Localized agent management and task surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.20.0.0 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
@@ -38,6 +44,9 @@ public sealed class AgentsManagerNeuBellProvider : INeuBellProvider, INeuBellCon
     private readonly object _syncRoot = new();
     private readonly List<Notification> _notifications = new();
 
+    /// <summary>
+    /// Stores one in-memory notification and its recipient/detail metadata.
+    /// </summary>
     private sealed record Notification(
         string Id,
         string RecipientUserId,

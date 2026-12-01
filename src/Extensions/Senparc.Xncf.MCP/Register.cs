@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.5.14 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261127
+    Change description: v0.5.14.2 Expand MCP endpoint gateway, credentials, and tool invocation support.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -61,6 +67,7 @@ using Microsoft.Extensions.AI;
 using Senparc.CO2NET.Extensions;
 using Senparc.CO2NET.Helpers;
 using ModelContextProtocol.Protocol;
+using Senparc.Xncf.MCP.Abstractions;
 
 namespace Senparc.Xncf.MCP
 {
@@ -78,7 +85,7 @@ namespace Senparc.Xncf.MCP
 
         public override string Uid => "149d8021-1783-4fc9-97a8-f1a1ba60245b";//Legacy comment translated to English.
 
-        public override string Version => "0.5.8";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -88,7 +95,8 @@ namespace Senparc.Xncf.MCP
 
         public override bool EnableMcpServer => true;
 
-        public override async Task InstallOrUpdateAsync(IServiceProvider serviceProvider, InstallOrUpdate installOrUpdate)
+    /// <inheritdoc/>
+    public override async Task InstallOrUpdateAsync(IServiceProvider serviceProvider, InstallOrUpdate installOrUpdate)
         {
             //update the database when installing or upgrading a version
             await XncfDatabaseDbContext.MigrateOnInstallAsync(serviceProvider, this);
@@ -107,7 +115,8 @@ namespace Senparc.Xncf.MCP
             }
         }
 
-        public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
+    /// <inheritdoc/>
+    public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
         {
             #region Legacy section
 
@@ -129,12 +138,16 @@ namespace Senparc.Xncf.MCP
 
         public List<string> McpFunctionMetaInfo { get; set; }
 
-        public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
+    /// <inheritdoc/>
+    public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
             services.AddHttpContextAccessor();
+                services.AddDataProtection();
             services.AddScoped<MCPEndpointAppService>();
             services.AddScoped<MCPEndpointService>();
             services.AddScoped<McpConnectionTestService>();
+                services.AddScoped<McpEndpointSecretProtector>();
+                services.AddScoped<IMcpEndpointGateway, McpEndpointGateway>();
             services.AddScoped<PublishedMcpServerService>(provider => new PublishedMcpServerService(
                 XncfRegisterManager.McpServerInfoCollection, provider.GetRequiredService<EndpointDataSource>()));
 
@@ -142,7 +155,8 @@ namespace Senparc.Xncf.MCP
         }
 
 
-        public override IApplicationBuilder UseXncfModule(IApplicationBuilder app, IRegisterService registerService)
+    /// <inheritdoc/>
+    public override IApplicationBuilder UseXncfModule(IApplicationBuilder app, IRegisterService registerService)
         {
             // var ncfMcpServerService = new McpServerService();
             // ncfMcpServerService.Start();
@@ -158,7 +172,8 @@ namespace Senparc.Xncf.MCP
                 // var routePattern = "mcp";
                 // endpoints.MapMcp(routePattern);
 
-                ///Legacy comment translated to English.
+                // The route-group experiment remains disabled until MCP endpoint
+                // registration is delegated to the shared XncfRegisterBase hook.
                 //var routeGroup = endpoints.MapGroup(routePattern);
                 //var routeEndpoints  = endpoints.DataSources.SelectMany(z=>z.Endpoints)
                 //    .OfType<RouteEndpoint>()

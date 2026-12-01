@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.27.13 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -52,7 +55,7 @@ namespace Senparc.Xncf.DatabaseToolkit
         public override string Name => "Senparc.Xncf.DatabaseToolkit";
 
         public override string Uid => "3019CCBE-0739-43D5-9DED-027A0B26745E";//Legacy comment translated to English.
-        public override string Version => "0.7.1";//the version number is required
+        public override string Version => "1.0.0-preview.1";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
         public override string Icon => "fa fa-database";

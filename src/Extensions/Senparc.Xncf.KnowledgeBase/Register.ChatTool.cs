@@ -6,6 +6,12 @@
 
     Created by: Senparc - 20261125
 
+    Modified by: Senparc - 20261127
+    Change description: v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +24,10 @@ namespace Senparc.Xncf.KnowledgeBase;
 
 public partial class Register : IChatTool
 {
+    /// <summary>
+    /// Returns the AdminChat command definition for indexed knowledge-base search and recall.
+    /// </summary>
+    /// <returns>The registered chat tool definitions.</returns>
     public IReadOnlyCollection<ChatToolDefinition> GetChatTools()
     {
         return new[]
@@ -89,11 +99,16 @@ Answer the user's question only with evidence retrieved from an existing indexed
 4. Cite the returned source name or source link for every substantive answer.
 5. If no useful passages are returned, say so and do not invent an answer.
 6. Do not create, update, embed, or delete knowledge bases in this command.
+7. Use the exact RecallKnowledgeBase argument keys `id`, `question`, and optional `topK`. For `/search-knowledge-base --id=5 text`, pass `id=5` and pass the exact text after the option as `question`.
 """
             }
         };
     }
 
+    /// <summary>
+    /// Registers services used by the knowledge-base chat-tool parameter providers.
+    /// </summary>
+    /// <param name="services">The application service collection.</param>
     private static void AddChatToolServices(IServiceCollection services)
     {
         services.AddScoped<KnowledgeBaseChatToolParameterOptionsProvider>();

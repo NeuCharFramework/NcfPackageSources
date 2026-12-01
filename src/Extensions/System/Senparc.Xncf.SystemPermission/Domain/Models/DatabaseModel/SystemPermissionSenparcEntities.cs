@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.15.14 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261127
+    Change description: v0.15.14.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +29,7 @@ using Senparc.Ncf.Core.Models.DataBaseModel;
 
 namespace Senparc.Xncf.SystemPermission.Models
 {
+    /// <summary>EF Core context for role, role-assignment, and permission entities.</summary>
     public class SystemPermissionSenparcEntities : XncfDatabaseDbContext
     {
         public SystemPermissionSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
@@ -30,19 +37,13 @@ namespace Senparc.Xncf.SystemPermission.Models
         }
 
 
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
+        /// <summary>Gets or sets role-permission associations.</summary>
         public DbSet<SysRolePermission> SysRolePermissions { get; set; }
 
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
+        /// <summary>Gets or sets system roles.</summary>
         public DbSet<SysRole> SysRoles { get; set; }
 
-        /// <summary>
-        ///Legacy comment translated to English.
-        /// </summary>
+        /// <summary>Gets or sets role-to-administrator associations.</summary>
         public DbSet<SysRoleAdminUserInfo> SysRoleAdminUserInfos { get; set; }
 
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point

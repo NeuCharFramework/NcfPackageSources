@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.2.4 Improved Workspace Agent runtime diagnostics and packaging
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
@@ -161,6 +164,10 @@ public static class WorkspaceAgentHost
                 engine,
                 request,
                 cancellationToken).ConfigureAwait(false),
+            WorkspaceAgentOperations.Copy => await CopyAsync(
+                engine,
+                request,
+                cancellationToken).ConfigureAwait(false),
             WorkspaceAgentOperations.Search => await engine.SearchAsync(
                 Deserialize<WorkspaceSearchRequest>(request),
                 cancellationToken).ConfigureAwait(false),
@@ -232,6 +239,19 @@ public static class WorkspaceAgentHost
     {
         await engine.MoveEntryAsync(
             Deserialize<WorkspaceMoveEntryRequest>(request),
+            cancellationToken).ConfigureAwait(false);
+        return null;
+    }
+
+    /// <summary>Copies a workspace entry using the request's overwrite/ETag policy.</summary>
+    /// <param name="engine">The workspace engine.</param><param name="request">The agent request.</param><param name="cancellationToken">Cancellation token.</param>
+    private static async Task<object?> CopyAsync(
+        WorkspaceFileSystemEngine engine,
+        WorkspaceAgentRequest request,
+        CancellationToken cancellationToken)
+    {
+        await engine.CopyEntryAsync(
+            Deserialize<WorkspaceCopyEntryRequest>(request),
             cancellationToken).ConfigureAwait(false);
         return null;
     }

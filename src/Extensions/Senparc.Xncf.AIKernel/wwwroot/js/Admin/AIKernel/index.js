@@ -1,3 +1,17 @@
+document.documentElement.classList.add('aikernel-page');
+
+function emptyCapabilityProfile() {
+    return {
+        inputModalities: [],
+        outputModalities: [],
+        features: [],
+        maxInputBytes: null,
+        maxAudioSeconds: null,
+        contextWindowTokens: null,
+        languages: []
+    };
+}
+
 var app = new Vue({
     el: "#app",
     data() {
@@ -23,6 +37,30 @@ var app = new Vue({
                 "deepseek-chat",
                 "deepseek-coder"
             ],
+            capabilityInputOptions: [
+                { value: 'Text', label: '文本' },
+                { value: 'Image', label: '图片' },
+                { value: 'Audio', label: '音频' },
+                { value: 'Video', label: '视频' },
+                { value: 'File', label: '文件' }
+            ],
+            capabilityOutputOptions: [
+                { value: 'Text', label: '文本' },
+                { value: 'Image', label: '图片' },
+                { value: 'Audio', label: '音频' },
+                { value: 'Embedding', label: '向量' },
+                { value: 'StructuredData', label: '结构化数据' }
+            ],
+            capabilityFeatureOptions: [
+                { value: 'Streaming', label: '流式输出' },
+                { value: 'ToolCalling', label: '工具调用' },
+                { value: 'StructuredOutput', label: '结构化输出' },
+                { value: 'AudioTranscription', label: '音频转写' },
+                { value: 'Timestamps', label: '时间戳' },
+                { value: 'SpeakerDiarization', label: '说话人识别' },
+                { value: 'LongContext', label: '长上下文' },
+                { value: 'BatchProcessing', label: '批处理' }
+            ],
             addFormDialogVisible: false,
             neuCharFormDialogVisible: false, //Legacy comment translated to English.
             addForm: {
@@ -36,8 +74,10 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
             },
+            addCapabilityProfile: emptyCapabilityProfile(),
             neuCharForm: { //Legacy comment translated to English.
                 developerId: "",
                 apiKey: ""
@@ -54,9 +94,11 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
                 "show": true
             },
+            editCapabilityProfile: emptyCapabilityProfile(),
             total: 0,
             addRules: {
                 alias: [
@@ -226,6 +268,7 @@ var app = new Vue({
         async addModelSubmit() {
             this.$refs.addForm.validate(async (valid) => {
                 if (valid) {
+                    this.addForm.capabilityProfileJson = this.serializeCapabilityProfile(this.addCapabilityProfile)
                     this.addForm.aiPlatform = parseInt(this.addForm.aiPlatform)
                     this.addForm.configModelType = parseInt(this.addForm.configModelType)
                     this.addForm.maxToken = parseInt(this.addForm.maxToken)
@@ -289,8 +332,10 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
             }
+            this.addCapabilityProfile = emptyCapabilityProfile()
         },
         clearNeuCharForm() { //Legacy comment translated to English.
             this.neuCharForm = {
@@ -310,13 +355,16 @@ var app = new Vue({
                 "apiKey": "",
                 "apiVersion": "",
                 "note": "",
+                "capabilityProfileJson": "",
                 "maxToken": 0,
                 "show": true
             }
+            this.editCapabilityProfile = emptyCapabilityProfile()
         },
         async editModelSubmit() {
             this.$refs.editForm.validate(async (valid) => {
                 if (valid) {
+                    this.editForm.capabilityProfileJson = this.serializeCapabilityProfile(this.editCapabilityProfile)
                     this.editForm.aiPlatform = parseInt(this.editForm.aiPlatform)
                     this.editForm.configModelType = parseInt(this.editForm.configModelType)
                     this.editForm.maxToken = parseInt(this.editForm.maxToken)
@@ -359,6 +407,44 @@ var app = new Vue({
                 aiPlatform: row.aiPlatform.toString(),
                 configModelType: row.configModelType.toString()
             };
+            this.editCapabilityProfile = this.parseCapabilityProfile(row.capabilityProfileJson);
+        },
+        parseCapabilityProfile(raw) {
+            const profile = emptyCapabilityProfile();
+            if (!raw) return profile;
+            try {
+                const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                profile.inputModalities = Array.isArray(value.inputModalities) ? value.inputModalities : [];
+                profile.outputModalities = Array.isArray(value.outputModalities) ? value.outputModalities : [];
+                profile.features = Array.isArray(value.features) ? value.features : [];
+                profile.maxInputBytes = Number.isFinite(Number(value.maxInputBytes)) ? Number(value.maxInputBytes) : null;
+                profile.maxAudioSeconds = Number.isFinite(Number(value.maxAudioSeconds)) ? Number(value.maxAudioSeconds) : null;
+                profile.contextWindowTokens = Number.isFinite(Number(value.contextWindowTokens)) ? Number(value.contextWindowTokens) : null;
+                profile.languages = Array.isArray(value.languages) ? value.languages : [];
+            } catch (error) {
+                console.warn('CapabilityProfileJson 解析失败，将使用空配置。', error);
+            }
+            return profile;
+        },
+        serializeCapabilityProfile(profile) {
+            const value = profile || emptyCapabilityProfile();
+            const hasValues = value.inputModalities.length
+                || value.outputModalities.length
+                || value.features.length
+                || value.languages.length
+                || value.maxInputBytes
+                || value.maxAudioSeconds
+                || value.contextWindowTokens;
+            if (!hasValues) return '';
+            return JSON.stringify({
+                inputModalities: value.inputModalities,
+                outputModalities: value.outputModalities,
+                features: value.features,
+                maxInputBytes: value.maxInputBytes || null,
+                maxAudioSeconds: value.maxAudioSeconds || null,
+                contextWindowTokens: value.contextWindowTokens || null,
+                languages: value.languages
+            });
         },
         deleteModel(row) {
             this.$confirm(ncfT('AIKernel.Vector.DeleteConfirm', row.alias), ncfT('AIKernel.Vector.DeleteConfirmTitle'), {

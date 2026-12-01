@@ -1,0 +1,15 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Localization
+@using Senparc.Xncf.NeuChar
+@inject IStringLocalizer<NeuCharResource> XR
+@{
+    var translations = XR.GetAllStrings(includeParentCultures: true)
+        .GroupBy(item => item.Name)
+        .ToDictionary(group => group.Key, group => group.First().Value);
+}
+<script>
+    window.ncfI18n = Object.assign(window.ncfI18n || {}, @Html.Raw(JsonSerializer.Serialize(translations)));
+    if (window.Vue && window.Vue.prototype && typeof window.ncfT === 'function') {
+        window.Vue.prototype.ncfT = window.ncfT;
+    }
+</script>

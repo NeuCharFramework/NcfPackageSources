@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
-		<Version>0.39.9</Version>
+		<Version>1.0.0-preview.1</Version>
 		<PackageReleaseNotes>[2026-07-01] v0.21.5 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
 		    [2026-07-02] v0.21.5 Updated module behavior and related support.
 		    1. Updated module behavior and related support.
@@ -118,7 +118,16 @@
 		    2. Kept runtime behavior and module integration aligned with the affected service and registration changes.
         [2026-11-24] v0.39.9 Dependency compatibility update for affected Senparc modules.
         1. Aligned dependent package metadata with the current Senparc module versions.
-        2. Preserved existing public APIs and runtime integration while incorporating the related improvements.</PackageReleaseNotes>
+        2. Preserved existing public APIs and runtime integration while incorporating the related improvements.
+        [2026-11-27] v0.39.10 Improve source documentation, headers, and module metadata consistency.
+        1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-11-29] v1.0.0-preview.1 enhance workspace runtime capabilities in NeuChar
+        1. enhance workspace runtime capabilities in NeuChar.
+        2. refactor: extract AdminChat into NeuChar XNCF module.
+        3. update Senparc.AI version and add capability profile JSON support.
+        4. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        5. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+    </PackageReleaseNotes>
 		<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 		<TypeScriptToolsVersion>4.1</TypeScriptToolsVersion>
 		<UserSecretsId>d2144151-af7a-4d50-896d-4a306e594f7b</UserSecretsId>
@@ -179,6 +188,7 @@
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuCharWorkflow\Senparc.Xncf.NeuCharWorkflow.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.FirmwareUpdate\Senparc.Xncf.FirmwareUpdate.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.PromptRange\Senparc.Xncf.PromptRange.csproj" />
+			<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuChar\Senparc.Xncf.NeuChar.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Sandbox\Senparc.Xncf.Sandbox.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Swagger\Senparc.Xncf.Swagger.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Terminal\Senparc.Xncf.Terminal.csproj" />

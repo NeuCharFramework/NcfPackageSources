@@ -22,6 +22,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.4.12 Localized DesktopBridge pairing and runtime surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.4.12.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
@@ -373,11 +379,20 @@ public sealed class DesktopBridgeController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Authorizes the current request using the desktop bridge token.
+    /// </summary>
+    /// <returns>An HTTP error result when unauthorized; otherwise <see langword="null"/>.</returns>
     private ActionResult? AuthorizeDesktopSession()
     {
         return AuthorizeDesktopSession(out _);
     }
 
+    /// <summary>
+    /// Authorizes the current request and exposes the matched session revocation token.
+    /// </summary>
+    /// <param name="sessionRevoked">Receives cancellation for the matched session, when applicable.</param>
+    /// <returns>An HTTP error result when unauthorized; otherwise <see langword="null"/>.</returns>
     private ActionResult? AuthorizeDesktopSession(out CancellationToken sessionRevoked)
     {
         sessionRevoked = CancellationToken.None;
@@ -397,12 +412,20 @@ public sealed class DesktopBridgeController : ControllerBase
         return _tokenValidator.TryAuthorize(suppliedToken, out sessionRevoked) ? null : Unauthorized();
     }
 
+    /// <summary>
+    /// Checks whether the current request carries an authorized desktop session token.
+    /// </summary>
+    /// <returns><see langword="true"/> when the token is currently valid.</returns>
     private bool HasAuthorizedDesktopSession()
     {
         var suppliedToken = Request.Headers[DesktopBridgeTokenValidator.TokenHeaderName].FirstOrDefault();
         return _tokenValidator.IsAuthorized(suppliedToken);
     }
 
+    /// <summary>
+    /// Rejects remote HTTP requests for desktop authentication handoff operations.
+    /// </summary>
+    /// <returns>An HTTP error result when transport is unsafe; otherwise <see langword="null"/>.</returns>
     private ActionResult? ValidateSecureTransport()
     {
         var remoteAddress = HttpContext.Connection.RemoteIpAddress;
@@ -421,6 +444,9 @@ public sealed class DesktopBridgeController : ControllerBase
             });
     }
 
+    /// <summary>
+    /// Applies no-store headers to sensitive desktop bridge responses.
+    /// </summary>
     private void SetNoStoreHeaders()
     {
         Response.Headers.CacheControl = "no-store, no-cache";

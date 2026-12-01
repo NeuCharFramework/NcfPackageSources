@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261119
     Change description: v0.8.4 Localized knowledge base management and runtime surfaces
 
+    Modified by: Senparc - 20261127
+    Change description: v0.8.4.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
 ----------------------------------------------------------------*/
 
 using Senparc.Xncf.FileManager.Domain.Models.DatabaseModel;
@@ -32,11 +38,20 @@ public sealed class KnowledgeBaseFileDeletionGuard : INcfFileDeletionGuard
 {
     private readonly KnowledgeBaseItemService _knowledgeBaseItemService;
 
+    /// <summary>
+    /// Initializes the file-deletion guard.
+    /// </summary>
+    /// <param name="knowledgeBaseItemService">The service used to find file references.</param>
     public KnowledgeBaseFileDeletionGuard(KnowledgeBaseItemService knowledgeBaseItemService)
     {
         _knowledgeBaseItemService = knowledgeBaseItemService;
     }
 
+    /// <summary>
+    /// Prevents deletion of a KnowledgeBase-scoped file while any chunk still references it.
+    /// </summary>
+    /// <param name="file">The FileManager file being deleted.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the file is still attached to one or more knowledge bases.</exception>
     public async Task EnsureCanDeleteAsync(NcfFile file)
     {
         if (file.ResourceScope != NcfFileResourceScope.KnowledgeBase)

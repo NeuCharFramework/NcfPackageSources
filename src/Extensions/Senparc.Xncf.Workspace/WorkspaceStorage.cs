@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.2.9 Localized workspace management and runtime surfaces
 
+    Modified by: Senparc - 20261129
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Collections.Concurrent;
@@ -561,6 +564,30 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
             request.SourceRelativePath);
         _logger.LogInformation(
             "Workspace entry moved through Agent: {WorkspaceId}, Source={Source}, Target={Target}",
+            workspaceId,
+            request.SourceRelativePath,
+            request.TargetRelativePath);
+    }
+
+    /// <inheritdoc />
+    public async Task CopyEntryAsync(
+        string workspaceId,
+        WorkspaceCopyEntryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var workspaceRoot = GetWorkspaceRoot(workspaceId);
+        EnsureWorkspaceExists(workspaceRoot);
+        await _agentPool
+            .InvokeAsync<WorkspaceCopyEntryRequest, WorkspaceAgentEmptyResult>(
+                workspaceId,
+                workspaceRoot,
+                WorkspaceAgentOperations.Copy,
+                request,
+                cancellationToken)
+            .ConfigureAwait(false);
+        _changeHub.Publish(workspaceId, request.TargetRelativePath, "created");
+        _logger.LogInformation(
+            "Workspace entry copied through Agent: {WorkspaceId}, Source={Source}, Target={Target}",
             workspaceId,
             request.SourceRelativePath,
             request.TargetRelativePath);

@@ -92,6 +92,7 @@ src/NcfPackageSources_Include_NcfWebAdminBaseline.sln
 | `src/DevelopmentTools/` | 集成示例和开发辅助工具 |
 | `tools/NcfWebAdminBaseline/` | 可运行的 NCF Web/Admin 基线，用于集成和权威源码开发 |
 | `tools/NcfWebAdminSyncTool/` | 将基线内容同步到模板和打包项目 |
+| `tools/NcfTemplateProjection/` | 以确定性流程生成 NCF Template 后端内容，并将源码项目引用转换为包引用 |
 | `tools/BuildXncfBuilderTemplate/` | 准备 `Senparc.Xncf.XncfBuilder.Template` 的占位符 |
 | `docs/` | 架构说明、实现指南、迁移记录和故障排查文档 |
 | `skills/` | 用于创建、维护、打包和升级 XNCF 模块的仓库工作流 |
@@ -189,7 +190,6 @@ Workspace NativeAgent 默认禁止执行。Docker 是受支持的隔离执行方
 | `Senparc.Ncf.Repository` | 仓储层支持 |
 | `Senparc.Ncf.Service` | 服务层支持 |
 | `Senparc.Ncf.Log` | 日志集成 |
-| `Senparc.Ncf.Mvc.UI` | MVC UI 组件 |
 | `Senparc.Ncf.Utility` | 共享工具类 |
 | `Senparc.Ncf.SMS` | 短信支持 |
 | `Senparc.Ncf.UnitTestExtension` | 单元测试辅助工具 |
@@ -205,7 +205,7 @@ Workspace NativeAgent 默认禁止执行。Docker 是受支持的隔离执行方
 - 集成能力：`Senparc.Xncf.Connectors`、`Senparc.Xncf.MCP`、`Senparc.Xncf.Dapr`、`Senparc.Xncf.FileManager`、`Senparc.Xncf.DesktopBridge`
 - 编排与运行时：`Senparc.Xncf.NeuCharWorkflow`、`Senparc.Xncf.Sandbox`、`Senparc.Xncf.Workspace`、`Senparc.Xncf.WorkspaceAgent`
 - 数据与管理：`Senparc.Xncf.DynamicData`、`Senparc.Xncf.DatabaseToolkit`、`Senparc.Xncf.FirmwareUpdate`、`Senparc.Xncf.WeixinManager`、`Senparc.Xncf.SenMapic`
-- 开发工具：`Senparc.Xncf.XncfBuilder`、`Senparc.Xncf.XncfBuilder.Template`、`Senparc.Xncf.ChangeNamespace`、`Senparc.Xncf.Terminal`、`Senparc.Xncf.Swagger`
+- 开发工具：`Senparc.Xncf.XncfBuilder`、`Senparc.Xncf.XncfBuilder.Template`、`Senparc.Xncf.Terminal`、`Senparc.Xncf.Swagger`
 
 系统包包括 `Senparc.Xncf.Installer`、`Senparc.Xncf.Installer.Interface`、`Senparc.Xncf.AreasBase`、`Senparc.Xncf.Menu`、`Senparc.Xncf.SystemCore`、`Senparc.Xncf.SystemManager`、`Senparc.Xncf.SystemPermission`、`Senparc.Xncf.Tenant`、`Senparc.Xncf.Tenant.Interface` 和 `Senparc.Xncf.XncfModuleManager`。
 

@@ -139,7 +139,7 @@
             </template>
         </el-table-column>
         @* Actions *@
-        <el-table-column label="@XR["Vector.Actions"]" width="auto" class-name="ncf-table-actions-column">
+        <el-table-column label="@XR["Vector.Actions"]" width="180" fixed="right" class-name="ncf-table-actions-column">
             <template slot-scope="scope">
                 <el-button type="primary" icon="el-icon-edit" size="mini" @@click="editModel(scope.row)">@XR["Vector.Edit"]</el-button>
                 <el-button type="danger" icon="el-icon-delete" size="mini" @@click="deleteModel(scope.row)">@XR["Vector.Delete"]</el-button>
@@ -228,6 +228,49 @@
             <el-form-item label="@XR["Vector.Note"]" prop="note">
                 <el-input v-model="addForm.note"></el-input>
             </el-form-item>
+            <el-form-item label="模型能力">
+                <div class="ai-capability-editor">
+                    <div class="ai-capability-group">
+                        <span class="ai-capability-label">输入</span>
+                        <el-checkbox-group v-model="addCapabilityProfile.inputModalities">
+                            <el-checkbox v-for="item in capabilityInputOptions" :key="'add-input-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                        </el-checkbox-group>
+                    </div>
+                    <div class="ai-capability-group">
+                        <span class="ai-capability-label">输出</span>
+                        <el-checkbox-group v-model="addCapabilityProfile.outputModalities">
+                            <el-checkbox v-for="item in capabilityOutputOptions" :key="'add-output-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                        </el-checkbox-group>
+                    </div>
+                    <div class="ai-capability-group">
+                        <span class="ai-capability-label">特性</span>
+                        <el-checkbox-group v-model="addCapabilityProfile.features">
+                            <el-checkbox v-for="item in capabilityFeatureOptions" :key="'add-feature-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                        </el-checkbox-group>
+                    </div>
+                    <div class="ai-capability-limits">
+                        <label class="ai-capability-limit">
+                            <span>最大输入</span>
+                            <el-input v-model.number="addCapabilityProfile.maxInputBytes" type="number" min="1" clearable placeholder="不限">
+                                <template slot="append">字节</template>
+                            </el-input>
+                        </label>
+                        <label class="ai-capability-limit">
+                            <span>最大音频</span>
+                            <el-input v-model.number="addCapabilityProfile.maxAudioSeconds" type="number" min="1" clearable placeholder="不限">
+                                <template slot="append">秒</template>
+                            </el-input>
+                        </label>
+                        <label class="ai-capability-limit is-context-window">
+                            <span>上下文窗口</span>
+                            <el-input v-model.number="addCapabilityProfile.contextWindowTokens" type="number" min="1" clearable placeholder="不限">
+                                <template slot="append">Token</template>
+                            </el-input>
+                        </label>
+                    </div>
+                    <small>留空表示使用系统默认能力推断。</small>
+                </div>
+            </el-form-item>
     @* <el-form-item label="Display"> *@
             @*     $1$ use switch #1# *@
             @*     <el-switch v-model="addForm.show"></el-switch> *@
@@ -315,6 +358,49 @@
                 </el-form-item>
             <el-form-item label="@XR["Vector.Note"]" prop="note">
                     <el-input v-model="editForm.note"></el-input>
+                </el-form-item>
+                <el-form-item label="模型能力">
+                    <div class="ai-capability-editor">
+                        <div class="ai-capability-group">
+                            <span class="ai-capability-label">输入</span>
+                            <el-checkbox-group v-model="editCapabilityProfile.inputModalities">
+                                <el-checkbox v-for="item in capabilityInputOptions" :key="'edit-input-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                            </el-checkbox-group>
+                        </div>
+                        <div class="ai-capability-group">
+                            <span class="ai-capability-label">输出</span>
+                            <el-checkbox-group v-model="editCapabilityProfile.outputModalities">
+                                <el-checkbox v-for="item in capabilityOutputOptions" :key="'edit-output-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                            </el-checkbox-group>
+                        </div>
+                        <div class="ai-capability-group">
+                            <span class="ai-capability-label">特性</span>
+                            <el-checkbox-group v-model="editCapabilityProfile.features">
+                                <el-checkbox v-for="item in capabilityFeatureOptions" :key="'edit-feature-' + item.value" :label="item.value">{{item.label}}</el-checkbox>
+                            </el-checkbox-group>
+                        </div>
+                        <div class="ai-capability-limits">
+                            <label class="ai-capability-limit">
+                                <span>最大输入</span>
+                                <el-input v-model.number="editCapabilityProfile.maxInputBytes" type="number" min="1" clearable placeholder="不限">
+                                    <template slot="append">字节</template>
+                                </el-input>
+                            </label>
+                            <label class="ai-capability-limit">
+                                <span>最大音频</span>
+                                <el-input v-model.number="editCapabilityProfile.maxAudioSeconds" type="number" min="1" clearable placeholder="不限">
+                                    <template slot="append">秒</template>
+                                </el-input>
+                            </label>
+                            <label class="ai-capability-limit is-context-window">
+                                <span>上下文窗口</span>
+                                <el-input v-model.number="editCapabilityProfile.contextWindowTokens" type="number" min="1" clearable placeholder="不限">
+                                    <template slot="append">Token</template>
+                                </el-input>
+                            </label>
+                        </div>
+                        <small>留空表示使用系统默认能力推断。</small>
+                    </div>
                 </el-form-item>
                <el-form-item label="@XR["Vector.Display"]" prop="show">
                     @* use switch *@
