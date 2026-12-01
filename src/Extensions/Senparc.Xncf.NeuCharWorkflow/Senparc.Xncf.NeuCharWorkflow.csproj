@@ -92,12 +92,17 @@
         1. Store validated unpublished Workflow revisions with ChangeSetId before approval.
         2. Promote Workflow changes only through the explicit ChangeSet target promoter.
         3. Keep the existing trusted designer and initialization write paths documented as remaining scope.
+        [2026-12-02] v1.0.0-preview.1 Fix Workflow ChangeSet target handler DI registration.
+        1. Register one scoped NeuCharWorkflowChangeSetTargetHandler for both ChangeSet handler contracts.
+        2. Prevent runtime promoter resolution failure after database upgrade.
     </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.NeuCharWorkflow</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharWorkflow</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'TemplateRelease'">true</GeneratePackageOnBuild>
+    <OutputPath Condition="'$(Configuration)' == 'Release' OR '$(Configuration)' == 'TemplateRelease'">..\..\BuildOutPut\</OutputPath>
     <Description>NeuChar Workflow - secure, server-side XNCF workflow orchestration.</Description>
     <PackageTags>Senparc,NeuCharFramework,NCF,NeuCharWorkflow,Workflow</PackageTags>
     <Authors>Senparc</Authors>

@@ -1,3 +1,7 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Moq;
 using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Xncf.NeuCharWorkflow.Domain.Models.DatabaseModel;
 using Senparc.Xncf.NeuCharWorkflow.Domain.Services;
@@ -38,5 +42,31 @@ public class NeuCharWorkflowChangeSetProposalTests
             .IsAssignableFrom(typeof(NeuCharWorkflowChangeSetTargetHandler)));
         var handler = new NeuCharWorkflowChangeSetTargetHandler(null!, null!);
         Assert.AreEqual(ChangeSetTargetType.Workflow, handler.TargetType);
+    }
+
+    [TestMethod]
+    public void WorkflowModuleRegistration_ResolvesOneHandlerForBothChangeSetContracts()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<Senparc.Ncf.Core.Models.INcfDbData>(_ =>
+            Mock.Of<Senparc.Ncf.Core.Models.INcfDbData>());
+        new Senparc.Xncf.NeuCharWorkflow.Register().AddXncfModule(
+            services,
+            new ConfigurationBuilder().Build(),
+            Mock.Of<IHostEnvironment>());
+        services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowRepository>(_ =>
+            Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowRepository>());
+        services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowVersionRepository>(_ =>
+            Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowVersionRepository>());
+
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var concrete = scope.ServiceProvider
+            .GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>();
+        var handler = scope.ServiceProvider.GetRequiredService<IChangeSetTargetHandler>();
+        var promoter = scope.ServiceProvider.GetRequiredService<IChangeSetTargetPromoter>();
+
+        Assert.AreSame(concrete, handler);
+        Assert.AreSame(concrete, promoter);
     }
 }

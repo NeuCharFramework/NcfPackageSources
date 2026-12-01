@@ -7,6 +7,8 @@
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'TemplateRelease'">true</GeneratePackageOnBuild>
+    <OutputPath Condition="'$(Configuration)' == 'Release' OR '$(Configuration)' == 'TemplateRelease'">..\..\BuildOutPut\</OutputPath>
     <Description>NeuChar AI conversation module for NCF administration.</Description>
     <Copyright>Senparc</Copyright>
     <PackageTags>Senparc,NeuCharFramework,NCF,NeuChar,AI,conversation</PackageTags>
