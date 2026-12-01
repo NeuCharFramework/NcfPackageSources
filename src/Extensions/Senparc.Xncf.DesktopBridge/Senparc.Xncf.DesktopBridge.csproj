@@ -9,6 +9,7 @@
     <RootNamespace>Senparc.Xncf.DesktopBridge</RootNamespace>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'TemplateRelease'">true</GeneratePackageOnBuild>
+    <OutputPath Condition="'$(Configuration)' == 'Release' OR '$(Configuration)' == 'TemplateRelease'">..\..\BuildOutPut\</OutputPath>
     <Description>Provides secure local state discovery and event-stream bridging for NCF desktop applications.</Description>
     <Title>NCF DesktopBridge local-state bridge module</Title>
     <Authors>NeuCharFramework</Authors>

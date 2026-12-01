@@ -137,7 +137,9 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<NeuCharWorkflowHumanInputService>();
         services.AddSingleton<NeuCharWorkflowChatSessionService>();
         services.AddScoped<NeuCharWorkflowEngine>();
-        services.AddScoped<IChangeSetTargetHandler, NeuCharWorkflowChangeSetTargetHandler>();
+        services.AddScoped<NeuCharWorkflowChangeSetTargetHandler>();
+        services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
+            serviceProvider.GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>());
         services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
             serviceProvider.GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>());
         services.Configure<NeuCharWorkflowExecutionOptions>(
