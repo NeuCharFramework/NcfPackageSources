@@ -14,6 +14,7 @@ var app = new Vue({
         "vectorId": "",
         "name": "",
         "connectionString": "",
+        "connectionStringConfigured": false,
         "vectorDBType": '0',
         "note": "",
       },
@@ -71,7 +72,7 @@ var app = new Vue({
       const code = Number(vectorTypeRaw);
       return code === 0 || code === 17;
     },
-    ensureConnectionStringRequirement(formData) {
+    ensureConnectionStringRequirement(formData, allowExistingConfiguredValue) {
       if (!formData) {
         return false;
       }
@@ -83,7 +84,7 @@ var app = new Vue({
         return true;
       }
 
-      if (!connectionString) {
+      if (!connectionString && !(allowExistingConfiguredValue && formData.connectionStringConfigured)) {
         this.$message.warning(ncfT('AIKernel.Vector.ConnectionRequired'));
         return false;
       }
@@ -203,7 +204,7 @@ var app = new Vue({
       this.$refs.editForm.validate(async (valid) => {
         if (valid) {
           this.editForm.vectorDBType = parseInt(this.editForm.vectorDBType)
-          if (!this.ensureConnectionStringRequirement(this.editForm)) {
+          if (!this.ensureConnectionStringRequirement(this.editForm, true)) {
             return false;
           }
           // clear empty value  

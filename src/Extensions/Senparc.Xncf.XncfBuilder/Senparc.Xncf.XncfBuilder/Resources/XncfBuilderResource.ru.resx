@@ -571,4 +571,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Замораживает текущие различия изолированного пространства и запрашивает одобрение администратора. Целевой код не изменяется.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Отбросить изолированную задачу разработки XNCF</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Останавливает связанный предпросмотр Sandbox и освобождает изолированное пространство без изменения целевого кода.</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Артефакт проверки</value></data>
 </root>

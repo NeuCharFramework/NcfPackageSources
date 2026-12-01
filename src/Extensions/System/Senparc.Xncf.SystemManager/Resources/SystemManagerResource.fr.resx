@@ -40,4 +40,13 @@
     <value>Interroge un journal encore valide avec le RequestTempId renvoyé par AppService</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>La cible du ChangeSet est obligatoire.</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>L’intention du ChangeSet est obligatoire.</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>Le ChangeSet est introuvable ou n’appartient pas à l’administrateur actuel.</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>Un administrateur authentifié est requis.</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>Ce ChangeSet nécessite un approbateur distinct ou n’est pas en attente d’approbation.</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>Une preuve de validation réussie est requise avant la promotion.</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Seul un ChangeSet promu peut être annulé et une référence d’annulation est requise.</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>La révision cible du ChangeSet est absente ou obsolète.</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>La cible n'a pas pu être publiée.</value></data>
 </root>

@@ -1689,4 +1689,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>预览{0}：{1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>在独立页面打开{0}：{1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>{0}实时预览：{1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>页面 DSL 未通过安全校验。</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>页面不存在或不属于当前管理员。</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>页面租户或所有者与当前上下文不一致。</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>页面草稿已创建，尚未发布。</value></data>
 </root>

@@ -55,7 +55,7 @@ public class FineTuningFunctionRequestTests
 
         Assert.AreEqual(ParameterType.DropDownList, model.ParameterType);
         Assert.IsTrue(model.IsRequired);
-        Assert.AreEqual("本地模型", model.Title);
+        Assert.AreEqual("基础模型", model.Title);
         Assert.AreEqual(ParameterType.DropDownList, dataset.ParameterType);
         Assert.AreEqual(ParameterType.DropDownList, backend.ParameterType);
         Assert.AreEqual("cpu", backend.Value);

@@ -29,6 +29,9 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Ncf.Shared.Abstractions.Looping;
+using Senparc.Ncf.Shared.Abstractions.Security;
+using Senparc.Xncf.SystemManager.Domain.Services;
 using Senparc.Xncf.Sandbox.Abstractions;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Preview;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Workspace;
@@ -39,6 +42,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -53,6 +57,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     {
         private readonly IXncfDevelopmentJobStateStore _stateStore;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly ConcurrentDictionary<string, SemaphoreSlim> _jobLocks = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
@@ -62,10 +67,12 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         /// <param name="serviceProvider">Provider used for optional Sandbox and tenant services.</param>
         public XncfDevelopmentJobService(
             IXncfDevelopmentJobStateStore stateStore,
-            IServiceProvider serviceProvider)
+            IServiceProvider serviceProvider,
+            IServiceScopeFactory scopeFactory)
         {
             _stateStore = stateStore;
             _serviceProvider = serviceProvider;
+            _scopeFactory = scopeFactory;
         }
 
         /// <summary>
@@ -87,9 +94,18 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             var targetSolution = ValidateSolutionPath(options.SolutionFilePath);
             var moduleName = ResolveModuleProjectName(options);
             var now = DateTimeOffset.UtcNow;
+            var jobId = "xncfdev-" + Guid.NewGuid().ToString("N");
+            var changeSetId = await CreateChangeSetAsync(
+                    jobId,
+                    options,
+                    moduleName,
+                    ambientTenant,
+                    cancellationToken)
+                .ConfigureAwait(false);
             var snapshot = new XncfDevelopmentJobSnapshot
             {
-                JobId = "xncfdev-" + Guid.NewGuid().ToString("N"),
+                JobId = jobId,
+                ChangeSetId = changeSetId,
                 //Legacy comment translated to English.
                 TenantId = ambientTenant?.MatchSuccess == true ? ambientTenant.Id : 0,
                 OwnerAdminUserId = Math.Max(options.OwnerAdminUserId, 0),
@@ -262,6 +278,14 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                         "结构校验通过：隔离 Senparc.Web 直接引用当前模块源码。完整还原、编译和运行将仅在受控 Sandbox 预览中执行。";
                     snapshot.Stage = XncfDevelopmentJobStage.ReadyForReview;
                     snapshot.StatusMessage = "结构校验完成，已可启动 Sandbox 预览或查看差异。";
+                    await AddChangeSetEvidenceAsync(
+                        snapshot,
+                        "validation",
+                        "passed",
+                        snapshot.ValidationSummary,
+                        snapshot.WorkspaceModuleFingerprint,
+                        "XncfDevelopmentJob.Validate",
+                        cancellationToken).ConfigureAwait(false);
                     await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
                     return ToInfo(snapshot);
                 }
@@ -343,6 +367,14 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     snapshot.Stage = XncfDevelopmentJobStage.ReadyForReview;
                     snapshot.ValidationSummary = "Sandbox 已接受隔离工作区并完成受控预览启动。";
                     snapshot.StatusMessage = preview.StatusMessage ?? "Sandbox 预览已启动；请在代理地址中验证模块功能。";
+                    await AddChangeSetEvidenceAsync(
+                        snapshot,
+                        "preview",
+                        "passed",
+                        snapshot.ValidationSummary,
+                        snapshot.WorkspaceModuleFingerprint,
+                        "XncfDevelopmentJob.SandboxPreview",
+                        cancellationToken).ConfigureAwait(false);
                     await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
                     return ToInfo(snapshot);
                 }
@@ -374,9 +406,14 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 }
 
                 await RefreshDiffAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                snapshot.ReviewArtifactJson = BuildReviewArtifactJson(snapshot);
                 snapshot.Stage = XncfDevelopmentJobStage.AwaitingHumanApproval;
                 snapshot.MergeRequestedAt = DateTimeOffset.UtcNow;
                 snapshot.StatusMessage = "等待管理员在预览监控页查看差异并输入确认短语后合入目标源码。";
+                await TransitionChangeSetAsync(snapshot, ChangeSetStatus.Planned, cancellationToken)
+                    .ConfigureAwait(false);
+                await TransitionChangeSetAsync(snapshot, ChangeSetStatus.AwaitingApproval, cancellationToken)
+                    .ConfigureAwait(false);
                 await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
                 return ToInfo(snapshot);
             }, cancellationToken).ConfigureAwait(false);
@@ -395,7 +432,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             string jobId,
             string confirmationPhrase,
             CancellationToken cancellationToken = default,
-            RequestTenantInfo? ambientTenant = null)
+            RequestTenantInfo? ambientTenant = null,
+            int approverAdminUserId = 0)
         {
             return await RunLockedAsync(jobId, ambientTenant, async snapshot =>
             {
@@ -410,6 +448,10 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     throw new InvalidOperationException($"确认短语不匹配。请输入：{expectedConfirmation}");
                 }
 
+                await ApproveChangeSetAsync(snapshot, approverAdminUserId, cancellationToken)
+                    .ConfigureAwait(false);
+                await TransitionChangeSetAsync(snapshot, ChangeSetStatus.Applying, cancellationToken)
+                    .ConfigureAwait(false);
                 EnsureWorkspaceAvailable(snapshot);
                 try
                 {
@@ -420,6 +462,19 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     snapshot.StatusMessage = "管理员确认后已将受控模块差异合入目标源码；请在正常开发流程中审查并提交版本控制。";
                     snapshot.ErrorMessage = null;
                     await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                    await AddChangeSetEvidenceAsync(
+                        snapshot,
+                        "apply",
+                        "passed",
+                        "The approved isolated workspace diff was applied to the target source.",
+                        snapshot.WorkspaceModuleFingerprint,
+                        "XncfDevelopmentJob.Apply",
+                        cancellationToken).ConfigureAwait(false);
+                    await TransitionChangeSetAsync(snapshot, ChangeSetStatus.Validating, cancellationToken)
+                        .ConfigureAwait(false);
+                    await TransitionChangeSetAsync(snapshot, ChangeSetStatus.ReadyToPromote, cancellationToken)
+                        .ConfigureAwait(false);
+                    await PromoteChangeSetAsync(snapshot, cancellationToken).ConfigureAwait(false);
                     return ToInfo(snapshot);
                 }
                 catch (Exception ex)
@@ -888,6 +943,22 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 snapshot.Mode == XncfDevelopmentJobMode.CreateNew);
             snapshot.WorkspaceModuleFingerprint = diff.WorkspaceModuleFingerprint;
             snapshot.DiffSummary = diff.Summary;
+            if (Guid.TryParse(snapshot.ChangeSetId, out var changeSetId))
+            {
+                var artifact = SourceLoopDiffArtifact.Create(
+                    changeSetId,
+                    snapshot.TargetModuleFingerprint ?? "target",
+                    diff.WorkspaceModuleFingerprint,
+                    diff.ChangedFiles,
+                    changedBytes: diff.ChangedBytes);
+                var artifactJson = JsonSerializer.Serialize(artifact);
+                if (artifactJson.Length > 3800)
+                {
+                    throw new InvalidOperationException(
+                        "The bounded source diff artifact is too large to persist safely.");
+                }
+                snapshot.DiffArtifactJson = artifactJson;
+            }
         }
 
     /// <summary>
@@ -1051,6 +1122,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             return new XncfDevelopmentJobInfo
             {
                 JobId = snapshot.JobId,
+                ChangeSetId = snapshot.ChangeSetId,
                 OwnerAdminUserId = snapshot.OwnerAdminUserId,
                 Mode = snapshot.Mode,
                 ModuleProjectName = snapshot.ModuleProjectName,
@@ -1065,6 +1137,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 WorkspaceModuleFingerprint = snapshot.WorkspaceModuleFingerprint,
                 ValidationSummary = snapshot.ValidationSummary,
                 DiffSummary = snapshot.DiffSummary,
+                DiffArtifactJson = snapshot.DiffArtifactJson,
+                ReviewArtifactJson = snapshot.ReviewArtifactJson,
                 PreviewSessionId = snapshot.PreviewSessionId,
                 SandboxSessionId = snapshot.SandboxSessionId,
                 PreviewUrl = snapshot.PreviewUrl,
@@ -1074,6 +1148,172 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 MergeRequestedAt = snapshot.MergeRequestedAt,
                 AppliedAt = snapshot.AppliedAt
             };
+        }
+
+        private async Task<string> CreateChangeSetAsync(
+            string jobId,
+            XncfDevelopmentCreateOptions options,
+            string moduleName,
+            RequestTenantInfo? ambientTenant,
+            CancellationToken cancellationToken)
+        {
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var tenant = scope.ServiceProvider.GetRequiredService<RequestTenantInfo>();
+            if (ambientTenant?.MatchSuccess == true)
+            {
+                tenant.Id = ambientTenant.Id;
+                tenant.Name = ambientTenant.Name;
+                tenant.TenantKey = ambientTenant.TenantKey;
+                tenant.TryMatch(true);
+            }
+
+            var changeSets = scope.ServiceProvider.GetService<LoopingChangeSetService>()
+                ?? throw new InvalidOperationException(
+                    "The Looping ChangeSet service is unavailable; the isolated source job was not created.");
+            var descriptor = ChangeSetDescriptor.CreateDraft(
+                tenant.Id,
+                options.OwnerAdminUserId,
+                options.OwnerAdminUserId.ToString(),
+                ChangeSetTargetType.Source,
+                jobId,
+                options.Requirement ?? $"Iterate XNCF module {moduleName}.",
+                CapabilityRiskClass.R3,
+                filesOrObjects: new[] { moduleName },
+                baseRevision: options.Mode == XncfDevelopmentJobMode.CreateNew ? "empty" : "target",
+                validationPlan: "XncfDevelopmentJob isolated validation and Sandbox preview");
+            var changeSet = await changeSets.CreateDraftAsync(descriptor).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            return changeSet.ChangeSetId;
+        }
+
+        private async Task AddChangeSetEvidenceAsync(
+            XncfDevelopmentJobSnapshot snapshot,
+            string evidenceType,
+            string status,
+            string summary,
+            string fingerprint,
+            string testName,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(snapshot.ChangeSetId))
+            {
+                // Legacy jobs predate ChangeSet persistence and must not receive fabricated audit records.
+                return;
+            }
+
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var tenant = scope.ServiceProvider.GetRequiredService<RequestTenantInfo>();
+            tenant.Id = snapshot.TenantId;
+            tenant.TryMatch(snapshot.TenantId > 0);
+            var evidence = scope.ServiceProvider.GetRequiredService<LoopingChangeSetEvidenceService>();
+            await evidence.AddAsync(
+                    snapshot.ChangeSetId,
+                    evidenceType,
+                    status,
+                    summary ?? string.Empty,
+                    fingerprint,
+                    snapshot.OwnerAdminUserId.ToString(),
+                    testName,
+                    snapshot.WorkspaceModuleFingerprint)
+                .ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        private async Task TransitionChangeSetAsync(
+            XncfDevelopmentJobSnapshot snapshot,
+            ChangeSetStatus status,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(snapshot.ChangeSetId))
+            {
+                return;
+            }
+
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var tenant = scope.ServiceProvider.GetRequiredService<RequestTenantInfo>();
+            tenant.Id = snapshot.TenantId;
+            tenant.TryMatch(snapshot.TenantId > 0);
+            var changeSets = scope.ServiceProvider.GetRequiredService<LoopingChangeSetService>();
+            var changeSet = await changeSets.GetOwnedAsync(
+                    Guid.Parse(snapshot.ChangeSetId),
+                    snapshot.OwnerAdminUserId)
+                .ConfigureAwait(false)
+                ?? throw new InvalidOperationException("The source Loop ChangeSet was not found.");
+            await changeSets.TransitionAsync(changeSet, status).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        private async Task ApproveChangeSetAsync(
+            XncfDevelopmentJobSnapshot snapshot,
+            int approverAdminUserId,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(snapshot.ChangeSetId))
+            {
+                return;
+            }
+            if (approverAdminUserId <= 0)
+            {
+                throw new InvalidOperationException(
+                    "A separate administrator approval is required before source merge.");
+            }
+
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var tenant = scope.ServiceProvider.GetRequiredService<RequestTenantInfo>();
+            tenant.Id = snapshot.TenantId;
+            tenant.TryMatch(snapshot.TenantId > 0);
+            var changeSets = scope.ServiceProvider.GetRequiredService<LoopingChangeSetService>();
+            var changeSet = await changeSets.GetOwnedAsync(
+                    Guid.Parse(snapshot.ChangeSetId),
+                    snapshot.OwnerAdminUserId)
+                .ConfigureAwait(false)
+                ?? throw new InvalidOperationException("The source Loop ChangeSet was not found.");
+            await changeSets.ApproveAsync(changeSet, approverAdminUserId).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        private async Task PromoteChangeSetAsync(
+            XncfDevelopmentJobSnapshot snapshot,
+            CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(snapshot.ChangeSetId))
+            {
+                return;
+            }
+
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var tenant = scope.ServiceProvider.GetRequiredService<RequestTenantInfo>();
+            tenant.Id = snapshot.TenantId;
+            tenant.TryMatch(snapshot.TenantId > 0);
+            var changeSets = scope.ServiceProvider.GetRequiredService<LoopingChangeSetService>();
+            var changeSet = await changeSets.GetOwnedAsync(
+                    Guid.Parse(snapshot.ChangeSetId),
+                    snapshot.OwnerAdminUserId)
+                .ConfigureAwait(false)
+                ?? throw new InvalidOperationException("The source Loop ChangeSet was not found.");
+            await changeSets.PromoteAsync(changeSet).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        private static string? BuildReviewArtifactJson(XncfDevelopmentJobSnapshot snapshot)
+        {
+            if (!Guid.TryParse(snapshot.ChangeSetId, out var changeSetId)
+                || string.IsNullOrWhiteSpace(snapshot.WorkspaceModuleFingerprint))
+            {
+                return null;
+            }
+
+            var artifact = SourceLoopReviewArtifact.Create(
+                changeSetId,
+                SourceLoopReviewArtifactKind.LocalDiff,
+                snapshot.JobId,
+                snapshot.TargetModuleFingerprint ?? "target",
+                snapshot.WorkspaceModuleFingerprint);
+            var json = JsonSerializer.Serialize(artifact);
+            return json.Length <= 3800
+                ? json
+                : throw new InvalidOperationException(
+                    "The bounded source review artifact is too large to persist safely.");
         }
 
         /// <summary>

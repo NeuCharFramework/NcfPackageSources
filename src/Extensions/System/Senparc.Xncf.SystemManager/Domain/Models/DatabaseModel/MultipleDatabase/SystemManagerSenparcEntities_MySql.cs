@@ -28,7 +28,9 @@ namespace Senparc.Xncf.SystemManager.Domain.DatabaseModel
         protected override Action<IApplicationBuilder> AppAction => app =>
         {
             //specify another database
-            app.UseNcfDatabase("Senparc.Ncf.Database.MySql", "Senparc.Ncf.Database.MySql", "MySqlDatabaseConfiguration");
+            // Use a fixed server version during design-time migration generation so
+            // EF does not connect to the configured MySQL server just to build a model.
+            app.UseNcfDatabase("Senparc.Ncf.Database.MySql", "Senparc.Ncf.Database.MySql", "MySqlDesignTimeDatabaseConfiguration");
         };
 
         public SenparcDbContextFactory_MySql() : base(SenparcDbContextFactoryConfig.RootDictionaryPath)

@@ -139,7 +139,11 @@ namespace Senparc.Xncf.AIKernel.Models
         {
             VectorId = request.VectorId;
             Name = request.Name;
-            ConnectionString = request.ConnectionString;
+            // Keep the stored secret when an edit response intentionally omits it.
+            if (!string.IsNullOrWhiteSpace(request.ConnectionString))
+            {
+                ConnectionString = request.ConnectionString;
+            }
             VectorDBType = request.VectorDBType;
             Note = request.Note;
             Alias = request.Alias;

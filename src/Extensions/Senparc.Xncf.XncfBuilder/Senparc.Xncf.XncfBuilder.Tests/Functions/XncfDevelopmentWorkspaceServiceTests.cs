@@ -10,9 +10,11 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Workspace;
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.XncfBuilder.Tests.Functions
@@ -54,6 +56,55 @@ namespace Senparc.Xncf.XncfBuilder.Tests.Functions
 
             XncfWorkspaceFileService.ValidateWritableCodeFile(Path.Combine("Domain", "Sample.cs"));
             XncfWorkspaceFileService.ValidateWritableCodeFile(Path.Combine("Areas", "Admin", "Index.cshtml"));
+        }
+
+        [TestMethod]
+        public async Task BuildModuleDiff_ShouldReturnBoundedFileHashesAndRelativePaths()
+        {
+            var layout = CreateLayout();
+            var jobId = "diff-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                var snapshot = await XncfDevelopmentWorkspaceService.CreateSnapshotAsync(
+                    layout.SolutionPath,
+                    jobId);
+                var changedPath = Path.Combine(
+                    snapshot.WorkspaceRootPath,
+                    layout.ModuleName,
+                    "Domain",
+                    "Sample.cs");
+                File.WriteAllText(changedPath, "public class Sample { public int Version => 2; }");
+                var addedPath = Path.Combine(
+                    snapshot.WorkspaceRootPath,
+                    layout.ModuleName,
+                    "Domain",
+                    "Added.cs");
+                File.WriteAllText(addedPath, "public class Added { }");
+
+                var diff = XncfDevelopmentWorkspaceService.BuildModuleDiff(
+                    layout.SolutionPath,
+                    snapshot.WorkspaceSolutionFilePath,
+                    layout.ModuleName,
+                    isNewModule: false);
+
+                Assert.IsTrue(diff.ChangedFiles.Any(file =>
+                    file.RelativePath == "Domain/Sample.cs"
+                    && file.ChangeKind == SourceLoopChangeKind.Modified
+                    && !string.IsNullOrWhiteSpace(file.OldSha256)
+                    && !string.IsNullOrWhiteSpace(file.NewSha256)));
+                Assert.IsTrue(diff.ChangedFiles.Any(file =>
+                    file.RelativePath == "Domain/Added.cs"
+                    && file.ChangeKind == SourceLoopChangeKind.Added));
+                Assert.IsTrue(diff.ChangedFiles.All(file =>
+                    !Path.IsPathRooted(file.RelativePath)
+                    && !file.RelativePath.Contains("..", StringComparison.Ordinal)));
+                Assert.IsTrue(diff.ChangedBytes > 0);
+            }
+            finally
+            {
+                XncfDevelopmentWorkspaceService.TryDeleteWorkspace(jobId);
+                Directory.Delete(layout.Root, recursive: true);
+            }
         }
 
         private static TestLayout CreateLayout()

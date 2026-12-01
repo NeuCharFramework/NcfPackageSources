@@ -76,6 +76,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     public sealed class XncfDevelopmentJobInfo
     {
         public string JobId { get; init; }
+        public string ChangeSetId { get; init; }
         public int OwnerAdminUserId { get; init; }
         public XncfDevelopmentJobMode Mode { get; init; }
         public string ModuleProjectName { get; init; }
@@ -90,6 +91,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         public string WorkspaceModuleFingerprint { get; init; }
         public string ValidationSummary { get; init; }
         public string DiffSummary { get; init; }
+        public string DiffArtifactJson { get; init; }
+        public string ReviewArtifactJson { get; init; }
         public string PreviewSessionId { get; init; }
         public string SandboxSessionId { get; init; }
         public string PreviewUrl { get; init; }
@@ -164,7 +167,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             string jobId,
             string confirmationPhrase,
             CancellationToken cancellationToken = default,
-            RequestTenantInfo? ambientTenant = null);
+            RequestTenantInfo? ambientTenant = null,
+            int approverAdminUserId = 0);
 
         Task<XncfDevelopmentJobInfo> DiscardAsync(
             string jobId,

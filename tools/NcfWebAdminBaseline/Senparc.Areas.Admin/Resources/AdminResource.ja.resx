@@ -1645,4 +1645,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>{0}をプレビュー：{1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>{0}を別ページで開く：{1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>{0}ライブプレビュー：{1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>ページ DSL はセキュリティ検証に合格しませんでした。</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>ページが見つからないか、現在の管理者が所有していません。</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>ページのテナントまたは所有者が現在のコンテキストと一致しません。</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>ページの下書きを作成しました。まだ公開されていません。</value></data>
 </root>

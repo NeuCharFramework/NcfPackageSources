@@ -571,4 +571,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Congela las diferencias actuales del espacio aislado y solicita la aprobación del administrador. No se escribe en el código objetivo.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Descartar tarea de desarrollo XNCF aislada</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Detiene la vista previa de Sandbox relacionada y recupera el espacio aislado sin modificar el código objetivo.</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Artifact de revisión</value></data>
 </root>

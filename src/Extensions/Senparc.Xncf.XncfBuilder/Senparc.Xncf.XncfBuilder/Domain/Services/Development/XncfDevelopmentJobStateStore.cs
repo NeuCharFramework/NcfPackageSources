@@ -46,6 +46,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     public sealed class XncfDevelopmentJobSnapshot
     {
         public string JobId { get; set; }
+        public string ChangeSetId { get; set; }
         /// <summary>Gets or sets the tenant owning the development job.</summary>
         public int TenantId { get; set; }
         public int OwnerAdminUserId { get; set; }
@@ -62,6 +63,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         public string WorkspaceModuleFingerprint { get; set; }
         public string ValidationSummary { get; set; }
         public string DiffSummary { get; set; }
+        public string DiffArtifactJson { get; set; }
+        public string ReviewArtifactJson { get; set; }
         public string PreviewSessionId { get; set; }
         public string SandboxSessionId { get; set; }
         public string PreviewUrl { get; set; }
@@ -294,6 +297,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             return new XncfDevelopmentJobSnapshot
             {
                 JobId = job.JobId,
+                ChangeSetId = job.ChangeSetId,
                 TenantId = job.TenantId,
                 OwnerAdminUserId = job.OwnerAdminUserId,
                 Mode = job.Mode,
@@ -309,6 +313,8 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 WorkspaceModuleFingerprint = job.WorkspaceModuleFingerprint,
                 ValidationSummary = job.ValidationSummary,
                 DiffSummary = job.DiffSummary,
+                DiffArtifactJson = job.DiffArtifactJson,
+                ReviewArtifactJson = job.ReviewArtifactJson,
                 PreviewSessionId = job.PreviewSessionId,
                 SandboxSessionId = job.SandboxSessionId,
                 PreviewUrl = job.PreviewUrl,

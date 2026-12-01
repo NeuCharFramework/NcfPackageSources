@@ -40,4 +40,13 @@
     <value>AppService が返した RequestTempId で有効期間内のログを検索します</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>ChangeSet の対象は必須です。</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>ChangeSet の意図は必須です。</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>ChangeSet が見つからないか、現在の管理者が所有していません。</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>認証済みの管理者が必要です。</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>この ChangeSet には別の承認者が必要か、承認待ち状態ではありません。</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>公開前に合格した検証証拠が必要です。</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>公開済みの ChangeSet のみロールバックでき、参照が必要です。</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>ChangeSet の対象リビジョンがないか、古くなっています。</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>対象を公開できませんでした。</value></data>
 </root>

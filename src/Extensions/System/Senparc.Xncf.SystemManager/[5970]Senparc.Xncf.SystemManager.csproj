@@ -95,6 +95,13 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-01] v1.0.0-preview.1 Add tenant-scoped Looping ChangeSet persistence.
+        1. Add the SystemManager LoopingChangeSet entity and repository/service boundary.
+        2. Generate SQLite, MySQL, Oracle, PostgreSQL, SQL Server, and DM migrations with dotnet ef.
+        3. Add separate-approver fields and bounded ChangeSet evidence persistence.
+        4. Add owner-scoped evidence and approval operations to the Admin ChangeSet API.
+        5. Add bounded tenant/owner-scoped LoopFeedback persistence and AdminOnly proposal suggestions.
+        6. Keep proposal suggestions human-approved and separate from automatic publish, merge, and rollback.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

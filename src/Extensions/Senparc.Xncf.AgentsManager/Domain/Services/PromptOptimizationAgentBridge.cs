@@ -35,6 +35,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
     public class PromptOptimizationAgentBridge
     {
         private static readonly AsyncLocal<string> ActiveOptimizationRequestId = new();
+        private static readonly AsyncLocal<int> ActiveOptimizationAdminUserId = new();
 
         /// <summary>Begins an async-local optimization request scope.</summary>
         /// <param name="requestId">The correlation identifier.</param>
@@ -171,7 +172,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
 
         /// <summary>Initializes request state and clears a stale version claim.</summary>
         /// <param name="requestId">The request correlation ID.</param>
-        public void BeginRequest(string requestId)
+        public void BeginRequest(string requestId, int adminUserId = 0)
         {
             var key = NormalizeRequestKey(requestId);
             if (key == null)
@@ -181,7 +182,13 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
 
             _states[key] = new State();
             _versionInsertClaimed.TryRemove(key, out _);
+            ActiveOptimizationAdminUserId.Value = Math.Max(0, adminUserId);
         }
+
+        /// <summary>
+        /// Gets the trusted administrator that initiated the active optimization.
+        /// </summary>
+        public static int TryGetActiveAdminUserId() => ActiveOptimizationAdminUserId.Value;
 
         /// <summary>
         /// Resolves a model-supplied or active correlation candidate to a registered request key.
@@ -369,6 +376,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
 
             _states.TryRemove(key, out _);
             _versionInsertClaimed.TryRemove(key, out _);
+            ActiveOptimizationAdminUserId.Value = 0;
         }
     }
 }

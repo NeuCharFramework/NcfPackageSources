@@ -38,6 +38,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Senparc.Xncf.AgentsManager.Domain.Services;
 using Senparc.Xncf.AreaBase.Admin.Filters;
+using Senparc.Ncf.Core.WorkContext.Provider;
+using Senparc.Ncf.Shared.Abstractions.Security;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,14 +53,24 @@ public class ChatTaskStreamController : ControllerBase
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly ChatTaskStreamHub _chatTaskStreamHub;
+    private readonly ChatTaskService _chatTaskService;
+    private readonly IAdminWorkContextProvider _adminWorkContextProvider;
+    private readonly ChatTaskCapabilityPolicyEvaluator _capabilityPolicy;
 
     /// <summary>
     /// Initializes the server-sent-event controller with the task stream hub.
     /// </summary>
     /// <param name="chatTaskStreamHub">The hub that buffers and publishes task events.</param>
-    public ChatTaskStreamController(ChatTaskStreamHub chatTaskStreamHub)
+    public ChatTaskStreamController(
+        ChatTaskStreamHub chatTaskStreamHub,
+        ChatTaskService chatTaskService,
+        IAdminWorkContextProvider adminWorkContextProvider,
+        ChatTaskCapabilityPolicyEvaluator capabilityPolicy)
     {
         _chatTaskStreamHub = chatTaskStreamHub;
+        _chatTaskService = chatTaskService;
+        _adminWorkContextProvider = adminWorkContextProvider;
+        _capabilityPolicy = capabilityPolicy;
     }
 
     [HttpGet]
@@ -72,6 +84,42 @@ public class ChatTaskStreamController : ControllerBase
     /// <exception cref="OperationCanceledException">Thrown when the request is cancelled while writing the response.</exception>
     public async Task Subscribe(int chatTaskId, bool replayBuffered = true, CancellationToken cancellationToken = default)
     {
+        var adminUserId = _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0;
+        var task = adminUserId > 0
+            ? await _chatTaskService.GetObjectAsync(
+                item => item.Id == chatTaskId && item.AdminUserId == adminUserId)
+            : null;
+        if (task == null)
+        {
+            // The tenant-aware DbContext filter and the owner predicate together
+            // prevent cross-tenant and cross-admin stream disclosure.
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var decision = await _capabilityPolicy.EvaluateAsync(
+            CapabilityContext.Create(
+                tenantId: task.TenantId,
+                tenantKey: null,
+                actorType: CapabilityActorType.User,
+                actorId: adminUserId.ToString(),
+                ownerId: task.AdminUserId,
+                sessionId: null,
+                workspaceId: null,
+                moduleUid: "Senparc.Xncf.AgentsManager",
+                pivotUid: null,
+                capabilityKey: ChatTaskCapabilityPolicyEvaluator.StreamReadCapability,
+                action: CapabilityAction.Read,
+                channel: CapabilityChannel.Api,
+                objectId: chatTaskId.ToString(),
+                riskClass: CapabilityRiskClass.R1),
+            cancellationToken).ConfigureAwait(false);
+        if (!decision.Allowed)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
         Response.Headers.CacheControl = "no-cache";
         Response.Headers.Connection = "keep-alive";
         Response.Headers.ContentType = "text/event-stream";

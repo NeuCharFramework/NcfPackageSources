@@ -246,4 +246,6 @@
   <data name="Frontend.Mcp.InputSchema" xml:space="preserve"><value>Входная схема</value></data>
   <data name="Frontend.Mcp.NoJSONSchemaInformation" xml:space="preserve"><value>(информация о JSON-схеме отсутствует)</value></data>
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>Сохранено; оставьте поле пустым, чтобы сохранить текущие учётные данные</value></data>
+  <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>Конечная точка MCP не должна указывать на loopback, частную сеть или адреса облачных метаданных.</value></data>
+  <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>Конечная точка MCP должна быть корректным URL HTTP/HTTPS.</value></data>
 </root>

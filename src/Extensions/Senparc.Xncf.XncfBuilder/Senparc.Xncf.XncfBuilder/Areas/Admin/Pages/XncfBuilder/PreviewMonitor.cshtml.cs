@@ -33,6 +33,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Service;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Preview;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Development;
 using Senparc.Xncf.XncfBuilder.OHS.PL;
@@ -46,6 +47,7 @@ namespace Senparc.Xncf.XncfBuilder.Areas.XncfBuilder.Pages
         private readonly IXncfPreviewService _previewService;
         private readonly IXncfDevelopmentJobService _developmentJobService;
         private readonly RequestTenantInfo _requestTenantInfo;
+        private readonly IAdminWorkContextProvider _adminWorkContextProvider;
 
         /// <summary>
         /// Initializes the XNCF Builder preview/development monitor page.
@@ -58,12 +60,14 @@ namespace Senparc.Xncf.XncfBuilder.Areas.XncfBuilder.Pages
             Lazy<XncfModuleService> xncfModuleService,
             IXncfPreviewService previewService,
             IXncfDevelopmentJobService developmentJobService,
-            RequestTenantInfo requestTenantInfo)
+            RequestTenantInfo requestTenantInfo,
+            IAdminWorkContextProvider adminWorkContextProvider)
             : base(xncfModuleService)
         {
             _previewService = previewService;
             _developmentJobService = developmentJobService;
             _requestTenantInfo = requestTenantInfo;
+            _adminWorkContextProvider = adminWorkContextProvider;
         }
 
         /// <summary>
@@ -182,7 +186,12 @@ namespace Senparc.Xncf.XncfBuilder.Areas.XncfBuilder.Pages
             try
             {
                 var result = await _developmentJobService
-                    .ApplyApprovedJobAsync(jobId, confirmationPhrase, HttpContext.RequestAborted, _requestTenantInfo)
+                    .ApplyApprovedJobAsync(
+                        jobId,
+                        confirmationPhrase,
+                        HttpContext.RequestAborted,
+                        _requestTenantInfo,
+                        _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0)
                     .ConfigureAwait(false);
                 return new JsonResult(new { Success = true, Message = result.StatusMessage });
             }

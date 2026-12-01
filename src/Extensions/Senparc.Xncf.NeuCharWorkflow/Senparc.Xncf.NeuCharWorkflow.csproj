@@ -77,6 +77,21 @@
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         3. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.
         4. add MCP connector features and improve admin chat functionality.
+        [2026-12-01] v1.0.0-preview.1 Add Workflow target handler for ChangeSet revision checks and rollback.
+        1. Validate Workflow base revisions before promotion.
+        2. Restore Workflow version snapshots through explicit rollback references.
+        [2026-12-01] v1.0.0-preview.1 Add configurable Workflow execution admission limits.
+        1. Bound in-process concurrent runs per Workflow and administrator.
+        2. Bound non-scheduled Workflow starts with a rolling one-minute window.
+        3. Synchronized Runtime.ExecutionLimitReached across all Workflow locales.
+        [2026-12-01] v1.0.0-preview.1 Record safe Workflow runtime feedback for Looping Engineering.
+        1. Map synchronous and background runtime failures to bounded tenant/owner-scoped LoopFeedback.
+        2. Classify failures without persisting raw provider errors, user input, or secrets.
+        3. Preserve the original Workflow result when feedback persistence is unavailable.
+        [2026-12-01] v1.0.0-preview.1 Add Proposal-first Workflow Chat Tool editing.
+        1. Store validated unpublished Workflow revisions with ChangeSetId before approval.
+        2. Promote Workflow changes only through the explicit ChangeSet target promoter.
+        3. Keep the existing trusted designer and initialization write paths documented as remaining scope.
     </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.NeuCharWorkflow</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharWorkflow</RootNamespace>

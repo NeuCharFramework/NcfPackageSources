@@ -60,6 +60,8 @@ public partial class Register : IXncfDatabase
             .IsUnique();
         modelBuilder.Entity<NeuCharWorkflowVersion>()
             .HasIndex(z => new { z.WorkflowId, z.Revision });
+        modelBuilder.Entity<NeuCharWorkflowVersion>()
+            .HasIndex(z => z.ChangeSetId);
         modelBuilder.Entity<NeuCharWorkflowExecutionLog>()
             .HasIndex(z => new { z.WorkflowId, z.StartedAt });
         modelBuilder.Entity<NeuCharWorkflowChatMessage>()

@@ -42,12 +42,18 @@ namespace Senparc.Xncf.AIKernel.AutoMapperProfiles
         /// </summary>
         public AIKernelAutoMapperProfile()
         {
-            CreateMap<AIModel, AIModelDto>();
+            CreateMap<AIModel, AIModelDto>()
+                .ForMember(
+                    destination => destination.ApiKeyConfigured,
+                    options => options.MapFrom(source => !string.IsNullOrWhiteSpace(source.ApiKey)));
             CreateMap<AIModelDto, AIModel>();
             
             CreateMap<AIModel_CreateOrEditRequest, AIModel>();
 
-            CreateMap<AIVector, AIVectorDto>();
+            CreateMap<AIVector, AIVectorDto>()
+                .ForMember(
+                    destination => destination.ConnectionStringConfigured,
+                    options => options.MapFrom(source => !string.IsNullOrWhiteSpace(source.ConnectionString)));
             CreateMap<AIVectorDto, AIVector>();
 
             CreateMap<AIVector_CreateOrEditRequest, AIVector>();

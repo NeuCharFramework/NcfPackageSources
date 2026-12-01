@@ -40,4 +40,13 @@
     <value>Query a temporary log by the RequestTempId returned from AppService while it remains valid</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>The ChangeSet target is required.</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>The ChangeSet intent is required.</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>The ChangeSet was not found or is not owned by the current administrator.</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>An authenticated administrator is required.</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>This ChangeSet requires a separate approver or is not awaiting approval.</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>A passing validation evidence record is required before promotion.</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Only a promoted ChangeSet can be rolled back, and a rollback reference is required.</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>The ChangeSet target revision is missing or stale.</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>The target could not be promoted.</value></data>
 </root>

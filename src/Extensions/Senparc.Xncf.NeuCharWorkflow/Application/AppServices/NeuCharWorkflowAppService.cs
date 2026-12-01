@@ -54,10 +54,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Xncf.SystemManager.Domain.Services;
 using Senparc.Ncf.Service;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Senparc.Xncf.AgentsManager.Abstractions;
+using Senparc.Ncf.Shared.Abstractions.Looping;
+using Senparc.Ncf.Shared.Abstractions.Security;
 using Senparc.Xncf.NeuCharWorkflow.Application.Events;
 using Senparc.Xncf.NeuCharWorkflow.Abstractions.Workflow;
 using Senparc.Xncf.NeuCharWorkflow.Domain.Models.DatabaseModel;
@@ -100,6 +103,8 @@ public sealed class NeuCharWorkflowAppService
     private readonly IAgentWorkflowReferenceValidator? _agentWorkflowReferenceValidator;
     private readonly ILogger<NeuCharWorkflowAppService> _logger;
     private readonly IServiceProvider? _serviceProvider;
+    private readonly LoopingChangeSetService? _changeSets;
+    private readonly LoopingChangeSetEvidenceService? _changeSetEvidence;
 
     /// <summary>
     /// Initializes the workflow application service and its design/runtime collaborators.
@@ -136,7 +141,9 @@ public sealed class NeuCharWorkflowAppService
         NeuCharWorkflowChatMessageService chatMessageService,
         IEnumerable<IAgentWorkflowReferenceValidator>? agentWorkflowReferenceValidators = null,
         ILogger<NeuCharWorkflowAppService>? logger = null,
-        IServiceProvider? serviceProvider = null)
+        IServiceProvider? serviceProvider = null,
+        LoopingChangeSetService? changeSets = null,
+        LoopingChangeSetEvidenceService? changeSetEvidence = null)
     {
         _workflowService = workflowService;
         _workflowVersionService = workflowVersionService;
@@ -154,6 +161,8 @@ public sealed class NeuCharWorkflowAppService
         _logger = logger ?? NullLogger<NeuCharWorkflowAppService>.Instance;
         _agentWorkflowReferenceValidator = agentWorkflowReferenceValidators?.FirstOrDefault();
         _serviceProvider = serviceProvider;
+        _changeSets = changeSets;
+        _changeSetEvidence = changeSetEvidence;
     }
 
     /// <summary>
@@ -509,132 +518,13 @@ public sealed class NeuCharWorkflowAppService
         int adminUserId,
         CancellationToken cancellationToken = default)
     {
-        await EnsureModuleEnabledAsync().ConfigureAwait(false);
-        ValidateSaveCommand(request);
-        NeuCharWorkflowGraph graph;
-        try
-        {
-            graph = _workflowEngine.ParseAndValidateGraph(request.GraphJson, requireAllNodesReachable: false);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or JsonException)
-        {
-            throw new WorkflowInputException(ex.Message, ex);
-        }
-
-        var workflow = request.Id > 0
-            ? await GetOwnedWorkflowAsync(request.Id, adminUserId).ConfigureAwait(false)
-            : null;
-        if (request.Id > 0 && workflow == null)
-        {
-            throw new WorkflowNotFoundException();
-        }
-        if (workflow != null && request.ExpectedRevision.HasValue &&
-            request.ExpectedRevision.Value != workflow.Revision)
-        {
-            throw new WorkflowConflictException("工作流已被其他页面更新，请刷新后再保存。");
-        }
-
-        try
-        {
-            await _workflowEngine.MergeExistingSecretsAsync(graph, workflow?.GraphJson, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new WorkflowInputException(ex.Message, ex);
-        }
-
-        var hasDisconnectedNodes = _workflowEngine.GetDisconnectedNodes(graph).Count > 0;
-        //Legacy comment translated to English.
-        var enabled = request.Enabled && !hasDisconnectedNodes;
-        var subWorkflowError = await _workflowEngine.ValidateSubWorkflowReferencesAsync(
-            graph,
-            workflow?.Id ?? 0,
-            adminUserId,
-            requireEnabled: enabled,
-            cancellationToken).ConfigureAwait(false);
-        if (subWorkflowError != null)
-        {
-            throw new WorkflowInputException(subWorkflowError);
-        }
-
-        if (_agentWorkflowReferenceValidator != null && workflow?.Id > 0)
-        {
-            var agentReferences = GetAgentWorkflowReferences(graph);
-            var agentReferenceError = await _agentWorkflowReferenceValidator
-                .ValidateWorkflowReferencesAsync(
-                    workflow.Id,
-                    adminUserId,
-                    agentReferences,
-                    cancellationToken)
-                .ConfigureAwait(false);
-            if (agentReferenceError != null)
-            {
-                throw new WorkflowInputException(agentReferenceError);
-            }
-        }
-        if (enabled)
-        {
-            var referenceError = await _workflowEngine.ValidateReferencesAsync(graph, cancellationToken).ConfigureAwait(false);
-            if (referenceError != null)
-            {
-                throw new WorkflowInputException(referenceError);
-            }
-        }
-
-        var triggerType = request.TriggerType?.Trim().ToLowerInvariant() switch
-        {
-            "interval" => "interval",
-            "webhook" => "webhook",
-            "chat" => "chat",
-            "manual" or null or "" => "manual",
-            _ => null
-        };
-        if (triggerType == null)
-        {
-            throw new WorkflowInputException("工作流触发方式无效。");
-        }
-        if (!graph.Nodes.Any(z => string.Equals(z.Type, $"{triggerType}-trigger", StringComparison.OrdinalIgnoreCase)))
-        {
-            throw new WorkflowInputException("工作流触发器节点与触发方式不一致。");
-        }
-
-        try
-        {
-            await _workflowEngine.ProtectSecretsAsync(graph, cancellationToken).ConfigureAwait(false);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new WorkflowInputException(ex.Message, ex);
-        }
-
-        var normalizedGraphJson = JsonSerializer.Serialize(graph, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        workflow ??= new WorkflowEntity(request.Name.Trim(), adminUserId);
-        string triggerConfigJson;
-        try
-        {
-            triggerConfigJson = triggerType switch
-            {
-                "webhook" => NeuCharWorkflowWebhookConfig.Normalize(
-                    request.TriggerConfigJson,
-                    workflow.TriggerConfigJson).ToJson(),
-                "chat" => NeuCharWorkflowChatConfig.Normalize(
-                    request.TriggerConfigJson,
-                    workflow.TriggerConfigJson).ToJson(),
-                "interval" => request.TriggerConfigJson ?? "{}",
-                _ => "{}"
-            };
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new WorkflowInputException(ex.Message, ex);
-        }
-
-        var nextRun = enabled
-            ? NeuCharWorkflowEngine.CalculateNextRun(triggerType, triggerConfigJson, DateTime.UtcNow)
-            : null;
-        var autoSaveMinutes = request.AutoSaveMinutes <= 0 ? 0 : Math.Clamp(request.AutoSaveMinutes, 1, 1440);
-        if (workflow.Id > 0 && IsUnchanged(workflow, request, normalizedGraphJson, enabled, triggerType, triggerConfigJson, autoSaveMinutes))
+        var prepared = await PrepareWorkflowChangeAsync(
+                request,
+                adminUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        var workflow = prepared.Workflow;
+        if (prepared.Unchanged)
         {
             var editableUnchanged = await _workflowEngine.BuildEditableGraphJsonAsync(workflow.GraphJson, cancellationToken)
                 .ConfigureAwait(false);
@@ -648,8 +538,15 @@ public sealed class NeuCharWorkflowAppService
                     cancellationToken).ConfigureAwait(false));
         }
 
-        workflow.Update(request.Name, request.Description, normalizedGraphJson, enabled, triggerType,
-            triggerConfigJson, nextRun, autoSaveMinutes);
+        workflow.Update(
+            prepared.Name,
+            prepared.Description,
+            prepared.GraphJson,
+            prepared.Enabled,
+            prepared.TriggerType,
+            prepared.TriggerConfigJson,
+            prepared.NextRunAt,
+            prepared.AutoSaveMinutes);
         await _workflowService.SaveObjectAsync(workflow).ConfigureAwait(false);
         await SaveVersionAsync(workflow, adminUserId, request.SaveSource).ConfigureAwait(false);
         await _eventPublisher.PublishAsync(workflow.Id, "saved", adminUserId, cancellationToken).ConfigureAwait(false);
@@ -662,6 +559,97 @@ public sealed class NeuCharWorkflowAppService
                 adminUserId,
                 workflow.Id,
                 cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Validates an existing Workflow edit and stores it as an awaiting-approval
+    /// ChangeSet without mutating the live Workflow.
+    /// </summary>
+    public async Task<WorkflowProposalDetail> ProposeAsync(
+        SaveWorkflowCommand request,
+        int adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var prepared = await PrepareWorkflowChangeAsync(
+                request,
+                adminUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (prepared.Workflow.Id <= 0)
+        {
+            throw new WorkflowInputException(
+                "新建 Workflow 仍需先通过受信任的初始化保存路径；Proposal-first 编辑仅支持现有 Workflow。");
+        }
+        if (prepared.Unchanged)
+        {
+            throw new WorkflowInputException("Workflow 没有可提交的变更。");
+        }
+        if (_changeSets == null || _changeSetEvidence == null)
+        {
+            throw new WorkflowInputException("Looping ChangeSet 服务尚未注册。");
+        }
+
+        var baseRevision = prepared.Workflow.Revision.ToString();
+        var proposedRevision = (prepared.Workflow.Revision + 1).ToString();
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: prepared.Workflow.TenantId,
+            ownerId: adminUserId,
+            actorId: adminUserId.ToString(),
+            targetType: ChangeSetTargetType.Workflow,
+            targetId: prepared.Workflow.Id.ToString(),
+            intent: "Update Workflow definition",
+            riskClass: CapabilityRiskClass.R1,
+            filesOrObjects: new[]
+            {
+                $"workflow:{prepared.Workflow.Id}",
+                "graph",
+                "trigger"
+            },
+            baseRevision: baseRevision,
+            proposedRevision: proposedRevision,
+            diffSummary: "Validated Workflow definition proposal.",
+            secretHandling: "Existing protected secret placeholders are merged server-side.",
+            validationPlan: "Workflow graph, references, trigger, and secret validation");
+        var changeSet = await _changeSets.CreateDraftAsync(descriptor).ConfigureAwait(false);
+
+        var proposedVersion = new NeuCharWorkflowVersion(
+            prepared.Workflow.Id,
+            prepared.Workflow.Revision + 1,
+            prepared.Name,
+            prepared.Description,
+            prepared.GraphJson,
+            prepared.Enabled,
+            prepared.TriggerType,
+            prepared.TriggerConfigJson,
+            prepared.AutoSaveMinutes,
+            adminUserId,
+            prepared.Workflow.TenantId,
+            changeSet.ChangeSetId);
+        await _workflowVersionService.SaveObjectAsync(proposedVersion).ConfigureAwait(false);
+        await _changeSetEvidence.AddAsync(
+                changeSet.ChangeSetId,
+                "validation",
+                "passed",
+                "Workflow proposal passed server-side graph, reference, trigger, and secret validation.",
+                fingerprint: null,
+                actorId: adminUserId.ToString(),
+                testName: "WorkflowProposalValidation",
+                workspaceRevision: baseRevision)
+            .ConfigureAwait(false);
+        await _changeSets
+            .TransitionAsync(changeSet, ChangeSetStatus.Planned)
+            .ConfigureAwait(false);
+        await _changeSets
+            .TransitionAsync(changeSet, ChangeSetStatus.AwaitingApproval)
+            .ConfigureAwait(false);
+
+        return new WorkflowProposalDetail(
+            Guid.Parse(changeSet.ChangeSetId),
+            prepared.Workflow.Id,
+            prepared.Workflow.Revision,
+            prepared.Workflow.Revision + 1,
+            ChangeSetStatus.AwaitingApproval,
+            true);
     }
 
     /// <summary>
@@ -697,7 +685,41 @@ public sealed class NeuCharWorkflowAppService
             parseInputAsJson: parseInputAsJson).ConfigureAwait(false);
         workflow.MarkCompleted(result.Success, result.ErrorMessage);
         await _workflowService.SaveRuntimeCompletedAsync(workflow).ConfigureAwait(false);
+        if (!result.Success)
+        {
+            await RecordRuntimeFailureAsync(workflow, result.ErrorMessage).ConfigureAwait(false);
+        }
         return result;
+    }
+
+    /// <summary>
+    /// Records a bounded runtime failure when the Workflow was run synchronously.
+    /// </summary>
+    private async Task RecordRuntimeFailureAsync(WorkflowEntity workflow, string? error)
+    {
+        var feedbackService = _serviceProvider?.GetService<LoopFeedbackService>();
+        var record = NeuCharWorkflowRuntimeFeedback.CreateFailure(
+            workflow.TenantId,
+            workflow.AdminUserId,
+            workflow.Id,
+            Guid.NewGuid(),
+            error);
+        if (feedbackService == null || record == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await feedbackService.CreateAsync(record).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "Workflow runtime feedback could not be persisted: WorkflowId={WorkflowId}",
+                workflow.Id);
+        }
     }
 
     /// <summary>
@@ -1911,6 +1933,186 @@ public sealed class NeuCharWorkflowAppService
     }
 
     /// <summary>
+    /// Performs the shared server-side Workflow validation used by direct trusted
+    /// saves and Proposal-first edits.
+    /// </summary>
+    private async Task<PreparedWorkflowChange> PrepareWorkflowChangeAsync(
+        SaveWorkflowCommand request,
+        int adminUserId,
+        CancellationToken cancellationToken)
+    {
+        await EnsureModuleEnabledAsync().ConfigureAwait(false);
+        ValidateSaveCommand(request);
+
+        NeuCharWorkflowGraph graph;
+        try
+        {
+            graph = _workflowEngine.ParseAndValidateGraph(
+                request.GraphJson,
+                requireAllNodesReachable: false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or JsonException)
+        {
+            throw new WorkflowInputException(ex.Message, ex);
+        }
+
+        var workflow = request.Id > 0
+            ? await GetOwnedWorkflowAsync(request.Id, adminUserId).ConfigureAwait(false)
+            : null;
+        if (request.Id > 0 && workflow == null)
+        {
+            throw new WorkflowNotFoundException();
+        }
+        if (workflow != null
+            && request.ExpectedRevision.HasValue
+            && request.ExpectedRevision.Value != workflow.Revision)
+        {
+            throw new WorkflowConflictException("工作流已被其他页面更新，请刷新后再保存。");
+        }
+
+        try
+        {
+            await _workflowEngine.MergeExistingSecretsAsync(
+                    graph,
+                    workflow?.GraphJson,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new WorkflowInputException(ex.Message, ex);
+        }
+
+        var hasDisconnectedNodes = _workflowEngine.GetDisconnectedNodes(graph).Count > 0;
+        var enabled = request.Enabled && !hasDisconnectedNodes;
+        var subWorkflowError = await _workflowEngine.ValidateSubWorkflowReferencesAsync(
+                graph,
+                workflow?.Id ?? 0,
+                adminUserId,
+                requireEnabled: enabled,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (subWorkflowError != null)
+        {
+            throw new WorkflowInputException(subWorkflowError);
+        }
+
+        if (_agentWorkflowReferenceValidator != null && workflow?.Id > 0)
+        {
+            var agentReferences = GetAgentWorkflowReferences(graph);
+            var agentReferenceError = await _agentWorkflowReferenceValidator
+                .ValidateWorkflowReferencesAsync(
+                    workflow.Id,
+                    adminUserId,
+                    agentReferences,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (agentReferenceError != null)
+            {
+                throw new WorkflowInputException(agentReferenceError);
+            }
+        }
+
+        if (enabled)
+        {
+            var referenceError = await _workflowEngine
+                .ValidateReferencesAsync(graph, cancellationToken)
+                .ConfigureAwait(false);
+            if (referenceError != null)
+            {
+                throw new WorkflowInputException(referenceError);
+            }
+        }
+
+        var triggerType = request.TriggerType?.Trim().ToLowerInvariant() switch
+        {
+            "interval" => "interval",
+            "webhook" => "webhook",
+            "chat" => "chat",
+            "manual" or null or "" => "manual",
+            _ => null
+        };
+        if (triggerType == null)
+        {
+            throw new WorkflowInputException("工作流触发方式无效。");
+        }
+        if (!graph.Nodes.Any(node =>
+                string.Equals(
+                    node.Type,
+                    $"{triggerType}-trigger",
+                    StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new WorkflowInputException("工作流触发器节点与触发方式不一致。");
+        }
+
+        try
+        {
+            await _workflowEngine.ProtectSecretsAsync(graph, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new WorkflowInputException(ex.Message, ex);
+        }
+
+        var normalizedGraphJson = JsonSerializer.Serialize(
+            graph,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        workflow ??= new WorkflowEntity(request.Name!.Trim(), adminUserId);
+
+        string triggerConfigJson;
+        try
+        {
+            triggerConfigJson = triggerType switch
+            {
+                "webhook" => NeuCharWorkflowWebhookConfig.Normalize(
+                    request.TriggerConfigJson,
+                    workflow.TriggerConfigJson).ToJson(),
+                "chat" => NeuCharWorkflowChatConfig.Normalize(
+                    request.TriggerConfigJson,
+                    workflow.TriggerConfigJson).ToJson(),
+                "interval" => request.TriggerConfigJson ?? "{}",
+                _ => "{}"
+            };
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new WorkflowInputException(ex.Message, ex);
+        }
+
+        var nextRun = enabled
+            ? NeuCharWorkflowEngine.CalculateNextRun(
+                triggerType,
+                triggerConfigJson,
+                DateTime.UtcNow)
+            : null;
+        var autoSaveMinutes = request.AutoSaveMinutes <= 0
+            ? 0
+            : Math.Clamp(request.AutoSaveMinutes, 1, 1440);
+        var unchanged = workflow.Id > 0
+            && IsUnchanged(
+                workflow,
+                request,
+                normalizedGraphJson,
+                enabled,
+                triggerType,
+                triggerConfigJson,
+                autoSaveMinutes);
+
+        return new PreparedWorkflowChange(
+            workflow,
+            request.Name!.Trim(),
+            request.Description?.Trim(),
+            normalizedGraphJson,
+            enabled,
+            triggerType,
+            triggerConfigJson,
+            nextRun,
+            autoSaveMinutes,
+            unchanged);
+    }
+
+    /// <summary>
     /// Validates the workflow identifier and initial run input size.
     /// </summary>
     /// <param name="workflowId">The workflow identifier.</param>
@@ -2183,6 +2385,26 @@ public sealed record SaveWorkflowCommand(
     int AutoSaveMinutes = 3,
     int? ExpectedRevision = null,
     string? SaveSource = null);
+
+public sealed record WorkflowProposalDetail(
+    Guid ChangeSetId,
+    int WorkflowId,
+    int BaseRevision,
+    int ProposedRevision,
+    ChangeSetStatus Status,
+    bool HumanApprovalRequired);
+
+internal sealed record PreparedWorkflowChange(
+    WorkflowEntity Workflow,
+    string Name,
+    string? Description,
+    string GraphJson,
+    bool Enabled,
+    string TriggerType,
+    string TriggerConfigJson,
+    DateTime? NextRunAt,
+    int AutoSaveMinutes,
+    bool Unchanged);
 
 public sealed record WorkflowListItem(
     int Id, string Name, string? Description, bool Enabled, string TriggerType, DateTime? NextRunAt,

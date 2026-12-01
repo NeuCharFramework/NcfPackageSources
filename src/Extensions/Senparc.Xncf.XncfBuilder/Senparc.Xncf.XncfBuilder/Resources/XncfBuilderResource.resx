@@ -570,4 +570,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>冻结当前隔离工作区差异并请求管理员审批。此操作不会写入目标源码。</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>丢弃隔离 XNCF 开发任务</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>停止对应 Sandbox 预览并回收隔离工作区；不会修改目标源码。</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>查看审查 Artifact</value></data>
 </root>

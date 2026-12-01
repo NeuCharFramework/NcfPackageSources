@@ -118,7 +118,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                       }
 
                       var seh = new SenparcExpressionHelper<ChatTask>();
+                      var currentAdminUserId = GetCurrentAdminUserIdValue();
                       seh.ValueCompare
+                          .AndAlso(currentAdminUserId > 0, z => z.AdminUserId == currentAdminUserId)
                           .AndAlso(chatGroupId > 0, z => z.ChatGroupId == chatGroupId)
                           .AndAlso(agentTemplateId > 0, z => chatGroupIdList.Contains(z.ChatGroupId));
                       // Archive scope 0 selects active tasks and scope 1 selects archived tasks.
@@ -149,7 +151,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         {
             return await this.GetResponseAsync<string>(async (response, logger) =>
             {
-                var task = await _chatTaskService.GetObjectAsync(z => z.Id == id);
+                var currentAdminUserId = GetCurrentAdminUserIdValue();
+                var task = await _chatTaskService.GetObjectAsync(
+                    z => z.Id == id && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
                 if (task == null)
                 {
                     return $"任务不存在：{id}";
@@ -170,7 +174,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         {
             return await this.GetResponseAsync<ChatTask_GetItemResponse>(async (response, logger) =>
             {
-                var chatTask = await this._chatTaskService.GetObjectAsync(z => z.Id == id);
+                var currentAdminUserId = GetCurrentAdminUserIdValue();
+                var chatTask = await this._chatTaskService.GetObjectAsync(
+                    z => z.Id == id && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
 
                 return new ChatTask_GetItemResponse()
                 {
@@ -189,6 +195,14 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         {
             return await this.GetResponseAsync<List<HumanInTheLoopRequestDto>>(async (response, logger) =>
             {
+                var currentAdminUserId = GetCurrentAdminUserIdValue();
+                var task = await _chatTaskService.GetObjectAsync(
+                    z => z.Id == chatTaskId && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
+                if (task == null)
+                {
+                    return new List<HumanInTheLoopRequestDto>();
+                }
+
                 return _humanInTheLoopRequestStore.GetPending(chatTaskId).ToList();
             });
         }
@@ -349,7 +363,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 }
 
                 var idSet = ids.Distinct().ToList();
-                var taskList = await _chatTaskService.GetFullListAsync(z => idSet.Contains(z.Id));
+                var currentAdminUserId = GetCurrentAdminUserIdValue();
+                var taskList = await _chatTaskService.GetFullListAsync(
+                    z => idSet.Contains(z.Id) && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
                 if (taskList == null || taskList.Count == 0)
                 {
                     return "未找到可启动的任务";
@@ -371,6 +387,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         Name = task.Name,
                         ChatGroupId = task.ChatGroupId,
                         AiModelId = task.AiModelId,
+                        AdminUserId = int.TryParse(GetCurrentAdminUserId(), out var adminUserId)
+                            ? adminUserId
+                            : 0,
                         PromptCommand = task.PromptCommand,
                         Description = task.Description,
                         Personality = task.IsPersonality,
@@ -406,7 +425,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             }
 
             var idSet = ids.Distinct().ToList();
-            var taskList = await _chatTaskService.GetFullListAsync(z => idSet.Contains(z.Id));
+            var currentAdminUserId = GetCurrentAdminUserIdValue();
+            var taskList = await _chatTaskService.GetFullListAsync(
+                z => idSet.Contains(z.Id) && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
             var cache = base.GetRequiredService<IBaseObjectCacheStrategy>();
 
             var changed = 0;
@@ -450,6 +471,16 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         }
 
         /// <summary>
+        /// Reads the current administrator identifier for owner-scoped task operations.
+        /// </summary>
+        /// <returns>The positive administrator identifier, or zero when the request has no usable owner.</returns>
+        private int GetCurrentAdminUserIdValue()
+        {
+            var value = GetCurrentAdminUserId();
+            return int.TryParse(value, out var adminUserId) && adminUserId > 0 ? adminUserId : 0;
+        }
+
+        /// <summary>
         /// Performs the shared deletion workflow used by single-task and batch endpoints.
         /// </summary>
         /// <param name="ids">The candidate task identifiers.</param>
@@ -462,7 +493,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             }
 
             var idSet = ids.Distinct().ToList();
-            var taskList = await _chatTaskService.GetFullListAsync(z => idSet.Contains(z.Id));
+            var currentAdminUserId = GetCurrentAdminUserIdValue();
+            var taskList = await _chatTaskService.GetFullListAsync(
+                z => idSet.Contains(z.Id) && currentAdminUserId > 0 && z.AdminUserId == currentAdminUserId);
             var taskIds = taskList.Select(z => z.Id).ToList();
             var historyService = base.GetRequiredService<ChatGroupHistoryService>();
             var cache = base.GetRequiredService<IBaseObjectCacheStrategy>();

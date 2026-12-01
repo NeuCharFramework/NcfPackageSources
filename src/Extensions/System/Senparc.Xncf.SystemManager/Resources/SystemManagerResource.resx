@@ -40,4 +40,13 @@
     <value>按 AppService 返回的 RequestTempId 查询有效期内的暂存日志</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>ChangeSet 目标不能为空。</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>ChangeSet 意图不能为空。</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>ChangeSet 不存在或不属于当前管理员。</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>需要已认证的管理员身份。</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>此 ChangeSet 需要其他管理员审批，或当前状态不在待审批阶段。</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>发布前必须存在通过的验证证据。</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>只有已发布的 ChangeSet 才能回滚，且必须提供回滚引用。</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>ChangeSet 目标版本缺失或已过期。</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>目标无法发布。</value></data>
 </root>

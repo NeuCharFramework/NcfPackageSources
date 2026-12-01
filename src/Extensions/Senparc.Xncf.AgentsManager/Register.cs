@@ -87,6 +87,7 @@ using Senparc.Xncf.AgentsManager.Abstractions;
 using Senparc.Xncf.XncfBuilder.OHS.Local;
 using Senparc.Ncf.Core.Localization;
 using Senparc.Ncf.Shared.Abstractions.ChatAgent;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
 using System;
 using System.Collections.Generic;
@@ -194,6 +195,7 @@ namespace Senparc.Xncf.AgentsManager
             services.AddSingleton<INeuBellProvider>(serviceProvider =>
                 serviceProvider.GetRequiredService<AgentsManagerNeuBellProvider>());
             services.AddScoped<ChatGroupService>();
+            services.AddScoped<ChatTaskCapabilityPolicyEvaluator>();
             AddChatToolServices(services);
             services.AddScoped<ChatGroupHistoryService>();
             services.AddScoped<ChatTaskService>();
@@ -201,6 +203,13 @@ namespace Senparc.Xncf.AgentsManager
             services.AddScoped<ChatGroupRemoteMemberService>();
             services.AddScoped<RemoteAgentService>();
             services.AddScoped<PublishedA2AAgentService>();
+            services.AddScoped<AgentTemplateChangeSetDraftService>();
+            services.AddScoped<AgentTemplateProposalService>();
+            services.AddScoped<AgentTemplateChangeSetTargetHandler>();
+            services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
+                serviceProvider.GetRequiredService<AgentTemplateChangeSetTargetHandler>());
+            services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
+                serviceProvider.GetRequiredService<AgentTemplateChangeSetTargetHandler>());
             services.AddScoped<AgentTemplateRunner>();
             services.AddHttpClient(RemoteA2AAgentFactory.HttpClientName);
             //Legacy comment translated to English.

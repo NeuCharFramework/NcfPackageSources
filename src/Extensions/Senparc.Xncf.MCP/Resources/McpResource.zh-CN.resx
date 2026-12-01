@@ -242,4 +242,6 @@
   <data name="Frontend.Mcp.InputSchema" xml:space="preserve"><value>输入 Schema</value></data>
   <data name="Frontend.Mcp.NoJSONSchemaInformation" xml:space="preserve"><value>（无 JSON Schema 信息）</value></data>
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>已保存；留空则继续使用现有凭据</value></data>
+  <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>MCP 端点地址不允许访问本机、私有网络或云 metadata 地址。</value></data>
+  <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>MCP 端点必须是有效的 HTTP/HTTPS 地址。</value></data>
 </root>

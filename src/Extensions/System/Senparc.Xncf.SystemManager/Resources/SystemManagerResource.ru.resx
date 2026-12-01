@@ -40,4 +40,13 @@
     <value>Запрашивает действующий временный журнал по RequestTempId из AppService</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>Цель ChangeSet обязательна.</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>Назначение ChangeSet обязательно.</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>ChangeSet не найден или не принадлежит текущему администратору.</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>Требуется аутентифицированный администратор.</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>Для этого ChangeSet нужен отдельный утверждающий или он не ожидает утверждения.</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>Перед публикацией требуется пройденная проверка.</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Откатить можно только опубликованный ChangeSet, требуется ссылка на откат.</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>Целевая редакция ChangeSet отсутствует или устарела.</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>Цель не удалось опубликовать.</value></data>
 </root>

@@ -187,6 +187,10 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         2. Removed unused project references and aligned dependent module integration.
         3. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+        [2026-12-01] v1.0.0-preview.1 Add Prompt Proposal-first ChangeSet binding.
+        1. Store AI-generated Prompt versions as Draft records bound to a server-created ChangeSet.
+        2. Add Prompt promotion and rollback target contracts.
+        3. Generate six-provider PromptRange migrations with dotnet ef.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Debug-Dapr;Test;TemplateRelease;NcfDebugForPromptRange</Configurations>

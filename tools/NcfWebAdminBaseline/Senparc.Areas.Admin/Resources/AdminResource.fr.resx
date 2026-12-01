@@ -1645,4 +1645,8 @@
   <data name="AdminChat.Action.PreviewAsyncTask" xml:space="preserve"><value>Aperçu de {0} : {1} #{2}</value></data>
   <data name="AdminChat.Action.OpenAsyncTask" xml:space="preserve"><value>Ouvrir {0} : {1}</value></data>
   <data name="AdminChat.Action.AsyncTaskPreviewTitle" xml:space="preserve"><value>Aperçu direct de {0} : {1} #{2}</value></data>
+  <data name="Admin.PivotPage.Invalid" xml:space="preserve"><value>Le DSL de la page n'a pas réussi la validation de sécurité.</value></data>
+  <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>La page est introuvable ou n'appartient pas à l'administrateur actuel.</value></data>
+  <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Le locataire ou le propriétaire de la page ne correspond pas au contexte actuel.</value></data>
+  <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Le brouillon de page a été créé et n'est pas publié.</value></data>
 </root>

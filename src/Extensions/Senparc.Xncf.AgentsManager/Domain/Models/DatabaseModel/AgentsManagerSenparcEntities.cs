@@ -46,6 +46,8 @@ namespace Senparc.Xncf.AgentsManager.Models
 
         public DbSet<AgentTemplate> AgentTemplates { get; set; }
 
+        public DbSet<AgentTemplateChangeSetDraft> AgentTemplateChangeSetDrafts { get; set; }
+
         public DbSet<ChatGroup> ChatGroups { get; set; }
 
         public DbSet<ChatGroupMember> ChatGroupMembers { get; set; }

@@ -228,6 +228,7 @@ public sealed class AgentsWorkflowObjectProvider : IWorkflowObjectProvider
             {
                 ChatGroupId = groupId,
                 AiModelId = request.AiModelId,
+                AdminUserId = request.AdminUserId ?? 0,
                 PromptCommand = request.Input,
                 Name = $"Workflow · {group.Name}",
                 Description = $"NeuChar Workflow {request.CorrelationId}",

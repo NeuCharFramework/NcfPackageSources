@@ -121,6 +121,7 @@ using Senparc.CO2NET.RegisterServices;
 using Senparc.CO2NET.Trace;
 using Senparc.Ncf.AreaBase.Admin.Filters;
 using Senparc.Ncf.AreaBase.Admin;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Ncf.Core.Authorization;
 using Senparc.Ncf.Core.Config;
 using Senparc.Ncf.Core.Localization;
@@ -304,11 +305,20 @@ namespace Senparc.Areas.Admin
             services.AddScoped<INeuCharPivotLoopTaskRepository, NeuCharPivotLoopTaskRepository>();
             services.AddScoped<INeuCharExecutionLogRepository, NeuCharExecutionLogRepository>();
             services.AddScoped<INeuCharPivotBoardRepository, NeuCharPivotBoardRepository>();
+            services.AddScoped<INeuCharPivotPageRepository, NeuCharPivotPageRepository>();
+            services.AddScoped<INeuCharPivotPageRevisionRepository, NeuCharPivotPageRevisionRepository>();
             services.AddScoped<NeuCharPivotConfigurationService>();
             services.AddScoped<NeuCharPivotFunctionService>();
             services.AddScoped<NeuCharPivotLoopTaskService>();
             services.AddScoped<NeuCharExecutionLogService>();
             services.AddScoped<NeuCharPivotBoardService>();
+            services.AddScoped<NeuCharPivotPageRevisionService>();
+            services.AddScoped<NeuCharPivotPageService>();
+            services.AddScoped<NeuCharPivotPageChangeSetTargetHandler>();
+            services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
+                serviceProvider.GetRequiredService<NeuCharPivotPageChangeSetTargetHandler>());
+            services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
+                serviceProvider.GetRequiredService<NeuCharPivotPageChangeSetTargetHandler>());
             services.AddScoped<NeuCharFunctionService>();
             services.AddScoped<NeuCharPivotService>();
             services.AddScoped<NeuCharPivotGlobalAccessService>();

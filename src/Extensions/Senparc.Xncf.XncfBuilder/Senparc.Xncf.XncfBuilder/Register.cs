@@ -68,6 +68,7 @@ using Microsoft.AspNetCore.Routing;
 using Senparc.Xncf.XncfBuilder.OHS.Local;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Preview;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Development;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 
 namespace Senparc.Xncf.XncfBuilder
 {
@@ -154,6 +155,13 @@ namespace Senparc.Xncf.XncfBuilder
             if (!services.Any(d => d.ServiceType == typeof(IXncfDevelopmentJobService)))
             {
                 services.AddSingleton<IXncfDevelopmentJobService, XncfDevelopmentJobService>();
+            }
+            services.AddScoped<IChangeSetTargetPromoter, XncfDevelopmentChangeSetTargetPromoter>();
+            var gitWorktreeRoot = configuration["XncfBuilder:SourceLoop:GitWorktreeRoot"];
+            if (!string.IsNullOrWhiteSpace(gitWorktreeRoot)
+                && !services.Any(descriptor => descriptor.ServiceType == typeof(XncfGitWorktreeService)))
+            {
+                services.AddSingleton(new XncfGitWorktreeService(gitWorktreeRoot));
             }
 
             if (!services.Any(d => d.ServiceType == typeof(XncfPreviewService)))

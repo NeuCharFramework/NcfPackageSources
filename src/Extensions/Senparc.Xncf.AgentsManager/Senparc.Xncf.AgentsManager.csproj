@@ -223,6 +223,19 @@
         4. add MCP connector features and improve admin chat functionality.
         5. Removed unused project references and aligned dependent module integration.
         6. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+        [2026-12-01] v1.0.0-preview.1 Persist Agent task owner and protect ChatTask streams with tenant and administrator scope.
+        1. Persisted AdminUserId for new Agent-group execution tasks.
+        2. Added owner-aware ChatTask stream authorization and provider migrations generated through dotnet ef.
+        3. Restricted local PromptOptimization FunctionRender operations to the AdminOnly policy.
+        4. Propagated the initiating administrator ID into PromptOptimization ChatTask creation.
+        5. Added a shared capability-policy gate to owner-scoped ChatTask SSE subscriptions.
+        [2026-12-01] v1.0.0-preview.1 Make PromptOptimization Agent output Draft + ChangeSet first.
+        1. Bound generated Prompt versions to the trusted initiating administrator and tenant-scoped Prompt target.
+        2. Required explicit approval and promotion before a generated Prompt becomes published.
+        [2026-12-01] v1.0.0-preview.1 Add AgentTemplate Proposal-first AI management.
+        1. Persist non-secret AgentTemplate proposal payloads in an independent ChangeSet draft table.
+        2. Preserve live HookRobotParameter and McpEndpoints outside proposal payloads.
+        3. Generate six-provider AgentTemplate proposal migrations with dotnet ef.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

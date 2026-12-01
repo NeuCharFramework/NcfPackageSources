@@ -119,6 +119,8 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         private readonly AgentsTemplateService _agentsTemplateService;
         private readonly PromptItemService _promptItemService;
         private readonly PromptRangeService _promptRangeService;
+        private readonly AgentTemplateProposalService _agentTemplateProposalService;
+        private readonly PromptProposalService _promptProposalService;
         private readonly IAgentWorkflowReferenceValidator _agentWorkflowReferenceValidator;
         private readonly IWorkflowFunctionCallingProvider _workflowFunctionCallingProvider;
 
@@ -137,11 +139,15 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             PromptItemService promptItemService,
             PromptRangeService promptRangeService,
             IEnumerable<IAgentWorkflowReferenceValidator> agentWorkflowReferenceValidators = null,
-            IEnumerable<IWorkflowFunctionCallingProvider> workflowFunctionCallingProviders = null) : base(serviceProvider)
+            IEnumerable<IWorkflowFunctionCallingProvider> workflowFunctionCallingProviders = null,
+            AgentTemplateProposalService agentTemplateProposalService = null,
+            PromptProposalService promptProposalService = null) : base(serviceProvider)
         {
             this._agentsTemplateService = agentsTemplateService;
             this._promptItemService = promptItemService;
             this._promptRangeService = promptRangeService;
+            _agentTemplateProposalService = agentTemplateProposalService;
+            _promptProposalService = promptProposalService;
             _agentWorkflowReferenceValidator = agentWorkflowReferenceValidators?.FirstOrDefault();
             _workflowFunctionCallingProvider = workflowFunctionCallingProviders?.FirstOrDefault();
         }
@@ -201,7 +207,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     Temperature = 0.6f,
                     MaxToken = 2000,
                     NumsOfResults = 1,
-                    IsDraft = false,
+                    IsDraft = true,
                     isAIGrade = true,
                     ExpectedResultsJson = expectedResultsJson,
                     Note = "AgentTemplate自动评分"
@@ -211,6 +217,19 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     promptItem,
                     request.TestInput.Trim());
                 await promptResultService.UpdateEvalScoreAsync(promptItem.Id);
+                var proposalPromptItem = await _promptItemService
+                    .GetBestPromptAsync(promptItem.FullVersion, isAvg: true)
+                    .ConfigureAwait(false);
+                var promptProposal = _promptProposalService == null
+                    ? null
+                    : await _promptProposalService
+                        .CreateAsync(
+                            proposalPromptItem,
+                            promptItem.FullVersion,
+                            "new",
+                            GetCurrentAdminUserId(),
+                            "Convert inline Agent Prompt to PromptRange")
+                        .ConfigureAwait(false);
 
                 var scoredResult = await promptResultService.GetObjectAsync(z => z.Id == generatedResult.Id)
                     ?? throw new Senparc.Ncf.Core.Exceptions.NcfExceptionBase($"未找到打靶结果：{generatedResult.Id}");
@@ -224,9 +243,21 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 agentTemplateDto.SystemMessage = promptRange.RangeName;
                 agentTemplateDto.ModelBinding = AgentModelBindingMode.InheritPromptRange;
                 agentTemplateDto.AiModelId = null;
-                await _agentsTemplateService.UpdateAgentTemplateAsync(agentTemplate.Id, agentTemplateDto);
+                var proposal = _agentTemplateProposalService == null
+                    ? null
+                    : await _agentTemplateProposalService
+                        .CreateAsync(agentTemplate, agentTemplateDto, GetCurrentAdminUserId())
+                        .ConfigureAwait(false);
 
                 logger.Append($"Prompt 已创建并完成一次打靶评分：{promptRange.RangeName}，评分：{scoredResult.RobotScore}。");
+                if (proposal != null)
+                {
+                    logger.Append($"Agent Proposal 已创建，ChangeSetId：{proposal.ChangeSetId}；审批并 Promote 后才会切换 Agent。");
+                }
+                if (promptProposal != null)
+                {
+                    logger.Append($"Prompt Proposal 已创建，ChangeSetId：{promptProposal.ChangeSetId}；审批并 Promote 后才会发布 Prompt。");
+                }
                 return new AgentTemplate_ConvertPlainPromptResponse
                 {
                     PromptCode = promptRange.RangeName,
@@ -253,6 +284,10 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
                 var requestedPrompt = request.GetSystemMessagePromptCode();
+                if (HumanParticipantConstants.IsHuman(requestedPrompt))
+                {
+                    return "Human 是系统保留的特殊参与者，不能通过普通 Agent 接口创建或修改。";
+                }
                 var promptCode = AgentTemplateRunner.IsPromptRangeReference(requestedPrompt)
                     ? await NormalizePromptCodeAsync(requestedPrompt)
                     : requestedPrompt;
@@ -261,6 +296,23 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 var existingAgent = request.Id > 0
                     ? await _agentsTemplateService.GetObjectAsync(z => z.Id == request.Id)
                     : null;
+                if (existingAgent == null && request.Id <= 0)
+                {
+                    var bootstrap = new AgentTemplateDto(
+                        request.Name,
+                        "Pending AgentTemplate proposal; this placeholder is disabled.",
+                        false,
+                        request.Description,
+                        $"pending-agent-{Guid.NewGuid():N}",
+                        HookRobotType.None,
+                        null);
+                    var bootstrapDto = await _agentsTemplateService
+                        .UpdateAgentTemplateAsync(0, bootstrap)
+                        .ConfigureAwait(false);
+                    existingAgent = await _agentsTemplateService
+                        .GetObjectAsync(z => z.Id == bootstrapDto.Id)
+                        .ConfigureAwait(false);
+                }
                 if ((existingAgent?.IsHuman ?? false)
                     || HumanParticipantConstants.IsHuman(promptCode))
                 {
@@ -292,6 +344,16 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 agentTemplateDto.ConnectorBindings = request.ConnectorBindings
                     ?? existingAgent?.GetConnectorBindings().ToList()
                     ?? new List<Senparc.Xncf.Connectors.Abstractions.AgentConnectorBinding>();
+
+                if (existingAgent != null && _agentTemplateProposalService != null)
+                {
+                    var proposal = await _agentTemplateProposalService
+                        .CreateAsync(existingAgent, agentTemplateDto, GetCurrentAdminUserId())
+                        .ConfigureAwait(false);
+                    logger.Append($"Agent 模板变更已创建 Proposal，ChangeSetId：{proposal.ChangeSetId}。");
+                    logger.Append("当前 Agent 未修改，必须审批并 Promote 后才会生效。");
+                    return logger.ToString();
+                }
 
                 var savedAgentTemplate = await this._agentsTemplateService.UpdateAgentTemplateAsync(request.Id, agentTemplateDto);
 
@@ -348,10 +410,36 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     request.Description ?? "", promptCode,
                     HookRobotType.None, "", null, request.FunctionCallNames);
 
-                await this._agentsTemplateService.UpdateAgentTemplateAsync(0, agentTemplateDto);
+                var bootstrap = new AgentTemplateDto(
+                    request.Name,
+                    "Pending AgentTemplate proposal; this placeholder is disabled.",
+                    false,
+                    request.Description ?? string.Empty,
+                    $"pending-agent-{Guid.NewGuid():N}",
+                    HookRobotType.None,
+                    null);
+                var bootstrapDto = await _agentsTemplateService
+                    .UpdateAgentTemplateAsync(0, bootstrap)
+                    .ConfigureAwait(false);
+                var createdAgent = await _agentsTemplateService
+                    .GetObjectAsync(z => z.Id == bootstrapDto.Id)
+                    .ConfigureAwait(false);
+                var proposalDto = new AgentTemplateDto(
+                    request.Name,
+                    promptCode,
+                    true,
+                    request.Description ?? string.Empty,
+                    promptCode,
+                    HookRobotType.None,
+                    null,
+                    null,
+                    request.FunctionCallNames);
+                var proposal = await _agentTemplateProposalService
+                    .CreateAsync(createdAgent, proposalDto, GetCurrentAdminUserId())
+                    .ConfigureAwait(false);
 
-                logger.Append($"✅ 智能体「{request.Name}」创建成功！");
-                logger.Append($"使用的 PromptCode：{promptCode}");
+                logger.Append($"✅ 智能体 Proposal 已创建，ID：{createdAgent.Id}。");
+                logger.Append($"ChangeSetId：{proposal.ChangeSetId}，审批并 Promote 后使用 PromptCode：{promptCode}");
              }catch(Exception ex){
 
 logger.Append($"❌ 创建智能体失败：{ex.Message}");
@@ -670,6 +758,18 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                         response.ErrorMessage = bindingError;
                         return null;
                     }
+                }
+
+                if (existingAgent != null && _agentTemplateProposalService != null)
+                {
+                    var proposal = await _agentTemplateProposalService
+                        .CreateAsync(existingAgent, agentTemplateDto, GetCurrentAdminUserId())
+                        .ConfigureAwait(false);
+                    var pendingDto = _agentsTemplateService.Mapping<AgentTemplateDto>(existingAgent);
+                    pendingDto.PendingChangeSetId = proposal.ChangeSetId.ToString("D");
+                    pendingDto.PendingChangeStatus = proposal.Status.ToString();
+                    pendingDto.HumanApprovalRequired = proposal.HumanApprovalRequired;
+                    return pendingDto;
                 }
 
                 var newDto = await this._agentsTemplateService.UpdateAgentTemplateAsync(agentTemplateDto.Id, agentTemplateDto);

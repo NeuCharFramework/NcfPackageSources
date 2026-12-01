@@ -193,6 +193,15 @@ namespace Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models.Dto
 
         public string SystemAgentKind { get; set; }
 
+        /// <summary>Gets the pending ChangeSet identifier when an edit is awaiting approval.</summary>
+        public string PendingChangeSetId { get; set; }
+
+        /// <summary>Gets the pending ChangeSet lifecycle status.</summary>
+        public string PendingChangeStatus { get; set; }
+
+        /// <summary>Indicates whether a human approval is required before the edit is effective.</summary>
+        public bool HumanApprovalRequired { get; set; }
+
         public string KnowledgeBaseName { get; set; }
 
         public int CompletedConversationRounds { get; set; }

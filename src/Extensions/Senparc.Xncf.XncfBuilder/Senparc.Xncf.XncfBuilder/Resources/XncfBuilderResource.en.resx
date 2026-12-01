@@ -571,4 +571,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Freeze the current isolated workspace diff and request administrator approval. The target source is not written.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Discard isolated XNCF development job</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Stop the related Sandbox preview and reclaim the isolated workspace without modifying target source.</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Review artifact</value></data>
 </root>

@@ -180,10 +180,10 @@ The user asked to start an existing NeuChar Workflow owned by the current admini
 Help the user edit an existing NeuChar Workflow. Only this command's explicit tools are available.
 1. Resolve the workflow by explicit --id and optional --revision, or SearchWorkflows, then call InspectWorkflow.
 2. Review the masked graph and the current revision. Never reconstruct protected parameter values.
-3. For a clear, concrete request, produce the smallest valid graph change and call ApplyWorkflowEdit with the inspected revision exactly once.
+3. For a clear, concrete request, produce the smallest valid graph change and call ApplyWorkflowEdit with the inspected revision exactly once; this creates a ChangeSet proposal and does not publish the Workflow.
 4. If the requested change is ambiguous, or if a revision conflict occurs, stop and ask; do not create another workflow.
 5. Preserve masked secret placeholders and existing workflow identity, trigger, enabled state, variables and unrelated nodes.
-6. Never call StartWorkflow from this command. After saving, report the new revision and tell the user to reload the editor.
+6. Never call StartWorkflow from this command. After proposing, report the ChangeSet id and tell the user that approval and promotion are still required.
 7. Never ask for or synthesize credentials or external-resume secrets.
 8. Use the exact editing argument keys `id`, `revision`, and `change`. `change` must contain the replacement graph JSON returned or constructed from the inspected graph.
 """

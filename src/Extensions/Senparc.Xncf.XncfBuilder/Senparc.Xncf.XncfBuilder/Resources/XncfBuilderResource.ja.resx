@@ -571,4 +571,5 @@
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>現在の分離ワークスペースの差分を凍結し、管理者の承認を要求します。対象ソースには書き込みません。</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>分離 XNCF 開発タスクを破棄</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>関連する Sandbox プレビューを停止し、対象ソースを変更せずに分離ワークスペースを回収します。</value></data>
+  <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>レビュー Artifact</value></data>
 </root>

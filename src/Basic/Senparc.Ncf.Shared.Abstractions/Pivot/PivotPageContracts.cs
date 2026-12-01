@@ -1,0 +1,709 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: PivotPageContracts.cs
+    File description: Safe NeuCharPivot page DSL contracts and validator
+
+    Created by: Senparc - 20261201
+
+----------------------------------------------------------------*/
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+
+namespace Senparc.Ncf.Shared.Abstractions.Pivot;
+
+/// <summary>Identifies the supported nodes in the safe Pivot page DSL.</summary>
+public enum PivotPageNodeType
+{
+    Page,
+    Stack,
+    Grid,
+    Text,
+    Function
+}
+
+/// <summary>Identifies where a Function binding may obtain a value.</summary>
+public enum PivotPageValueSource
+{
+    Literal,
+    CurrentTenantId,
+    CurrentOwnerId,
+    CurrentUserId,
+    PageParameter
+}
+
+/// <summary>Describes the minimum scope a page Function must preserve.</summary>
+[Flags]
+public enum PivotPageScope
+{
+    None = 0,
+    Tenant = 1,
+    Owner = 2,
+    Object = 4
+}
+
+/// <summary>Describes one safe value binding passed to a page Function.</summary>
+public sealed record PivotPageValueBinding
+{
+    public PivotPageValueSource Source { get; }
+    public string? Value { get; }
+
+    private PivotPageValueBinding(PivotPageValueSource source, string? value)
+    {
+        Source = source;
+        Value = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    /// <summary>Creates a literal value binding.</summary>
+    public static PivotPageValueBinding Literal(string value) =>
+        new(PivotPageValueSource.Literal, value);
+
+    /// <summary>Creates a binding resolved from the current tenant.</summary>
+    public static PivotPageValueBinding CurrentTenantId() =>
+        new(PivotPageValueSource.CurrentTenantId, null);
+
+    /// <summary>Creates a binding resolved from the current owner.</summary>
+    public static PivotPageValueBinding CurrentOwnerId() =>
+        new(PivotPageValueSource.CurrentOwnerId, null);
+
+    /// <summary>Creates a binding resolved from the current authenticated user.</summary>
+    public static PivotPageValueBinding CurrentUserId() =>
+        new(PivotPageValueSource.CurrentUserId, null);
+
+    /// <summary>Creates a binding resolved from a declared page parameter.</summary>
+    public static PivotPageValueBinding PageParameter(string parameterName) =>
+        new(PivotPageValueSource.PageParameter, parameterName);
+}
+
+/// <summary>Describes one node in a safe Pivot page component tree.</summary>
+public sealed record PivotPageNode
+{
+    public string Id { get; }
+    public PivotPageNodeType Type { get; }
+    public string? Text { get; }
+    public string? ModuleUid { get; }
+    public string? FunctionKey { get; }
+    public PivotPageScope RequiredScope { get; }
+    public IReadOnlyDictionary<string, PivotPageValueBinding> Bindings { get; }
+    public IReadOnlyList<PivotPageNode> Children { get; }
+
+    private PivotPageNode(
+        string id,
+        PivotPageNodeType type,
+        string? text,
+        string? moduleUid,
+        string? functionKey,
+        PivotPageScope requiredScope,
+        IReadOnlyDictionary<string, PivotPageValueBinding>? bindings,
+        IReadOnlyList<PivotPageNode>? children)
+    {
+        Id = NormalizeRequired(id, nameof(id));
+        Type = type;
+        Text = Normalize(text);
+        ModuleUid = Normalize(moduleUid);
+        FunctionKey = Normalize(functionKey);
+        RequiredScope = requiredScope;
+        Bindings = new Dictionary<string, PivotPageValueBinding>(
+            bindings ?? new Dictionary<string, PivotPageValueBinding>(),
+            StringComparer.OrdinalIgnoreCase);
+        Children = (children ?? Array.Empty<PivotPageNode>()).ToArray();
+    }
+
+    /// <summary>Creates a container node with child nodes.</summary>
+    public static PivotPageNode Container(
+        string id,
+        PivotPageNodeType type,
+        IEnumerable<PivotPageNode>? children = null) =>
+        type is PivotPageNodeType.Page
+            or PivotPageNodeType.Stack
+            or PivotPageNodeType.Grid
+            ? new(id, type, null, null, null, PivotPageScope.None, null, children?.ToArray())
+            : throw new ArgumentException("The node type must be a container.", nameof(type));
+
+    /// <summary>Creates an escaped text node.</summary>
+    public static PivotPageNode TextNode(string id, string text) =>
+        new(id, PivotPageNodeType.Text, text, null, null, PivotPageScope.None, null, null);
+
+    /// <summary>Creates a Function node with explicit scope and safe value bindings.</summary>
+    public static PivotPageNode FunctionNode(
+        string id,
+        string moduleUid,
+        string functionKey,
+        PivotPageScope requiredScope,
+        IReadOnlyDictionary<string, PivotPageValueBinding>? bindings = null) =>
+        new(id, PivotPageNodeType.Function, null, moduleUid, functionKey, requiredScope, bindings, null);
+
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string NormalizeRequired(string value, string parameterName) =>
+        Normalize(value) ?? throw new ArgumentException("A page node id is required.", parameterName);
+}
+
+/// <summary>Describes a tenant/owner-bound safe Pivot page definition.</summary>
+public sealed record PivotPageDefinition
+{
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; }
+    public string PageKey { get; }
+    public string Title { get; }
+    public int TenantId { get; }
+    public int OwnerId { get; }
+    public IReadOnlyList<string> Parameters { get; }
+    public IReadOnlyList<PivotPageNode> Nodes { get; }
+
+    private PivotPageDefinition(
+        string pageKey,
+        string title,
+        int tenantId,
+        int ownerId,
+        IEnumerable<string>? parameters,
+        IEnumerable<PivotPageNode>? nodes)
+    {
+        SchemaVersion = CurrentSchemaVersion;
+        PageKey = NormalizeRequired(pageKey, nameof(pageKey));
+        Title = NormalizeRequired(title, nameof(title));
+        TenantId = tenantId;
+        OwnerId = ownerId;
+        Parameters = NormalizeList(parameters);
+        Nodes = (nodes ?? Array.Empty<PivotPageNode>()).ToArray();
+    }
+
+    /// <summary>Creates a page definition from server-owned tenant and owner values.</summary>
+    public static PivotPageDefinition Create(
+        string pageKey,
+        string title,
+        int tenantId,
+        int ownerId,
+        IEnumerable<string>? parameters,
+        IEnumerable<PivotPageNode>? nodes) =>
+        new(pageKey, title, tenantId, ownerId, parameters, nodes);
+
+    private static IReadOnlyList<string> NormalizeList(IEnumerable<string>? values) =>
+        (values ?? Array.Empty<string>())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    private static string NormalizeRequired(string value, string parameterName) =>
+        string.IsNullOrWhiteSpace(value)
+            ? throw new ArgumentException("A page value is required.", parameterName)
+            : value.Trim();
+}
+
+/// <summary>Captures one page DSL validation error.</summary>
+public sealed record PivotPageValidationError(string Code, string Path, string Message);
+
+/// <summary>Contains deterministic validation results for a Pivot page definition.</summary>
+public sealed record PivotPageValidationResult(IReadOnlyList<PivotPageValidationError> Errors)
+{
+    public bool IsValid => Errors.Count == 0;
+}
+
+/// <summary>Validates the safe Pivot page DSL before persistence, preview, or publication.</summary>
+public static class PivotPageDefinitionValidator
+{
+    public const int MaxNodes = 100;
+    public const int MaxDepth = 8;
+    public const int MaxParameters = 32;
+
+    /// <summary>
+    /// Validates tenant/owner binding, node shape, Function allow-list, and parameter sources.
+    /// </summary>
+    public static PivotPageValidationResult Validate(
+        PivotPageDefinition? definition,
+        int currentTenantId,
+        int currentOwnerId,
+        IEnumerable<string>? allowedFunctions)
+    {
+        var errors = new List<PivotPageValidationError>();
+        if (definition == null)
+        {
+            errors.Add(Error("page.required", "$", "A page definition is required."));
+            return new(errors);
+        }
+
+        if (definition.SchemaVersion != PivotPageDefinition.CurrentSchemaVersion)
+        {
+            errors.Add(Error("page.schema.unsupported", "$.schemaVersion", "The page schema version is not supported."));
+        }
+        if (definition.TenantId != currentTenantId)
+        {
+            errors.Add(Error("page.tenant.mismatch", "$.tenantId", "The page tenant must match the current tenant."));
+        }
+        if (definition.OwnerId != currentOwnerId)
+        {
+            errors.Add(Error("page.owner.mismatch", "$.ownerId", "The page owner must match the current owner."));
+        }
+        if (definition.Parameters.Count > MaxParameters)
+        {
+            errors.Add(Error("page.parameters.limit", "$.parameters", "The page declares too many parameters."));
+        }
+
+        var parameters = definition.Parameters.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var functions = (allowedFunctions ?? Array.Empty<string>())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var nodeCount = 0;
+        foreach (var node in definition.Nodes)
+        {
+            ValidateNode(node, "$.nodes", 1, parameters, functions, errors, ref nodeCount);
+        }
+
+        if (nodeCount > MaxNodes)
+        {
+            errors.Add(Error("page.nodes.limit", "$.nodes", "The page contains too many nodes."));
+        }
+
+        return new(errors);
+    }
+
+    private static void ValidateNode(
+        PivotPageNode? node,
+        string path,
+        int depth,
+        IReadOnlySet<string> parameters,
+        IReadOnlySet<string> functions,
+        ICollection<PivotPageValidationError> errors,
+        ref int nodeCount)
+    {
+        nodeCount++;
+        if (node == null)
+        {
+            errors.Add(Error("node.required", path, "A page node is required."));
+            return;
+        }
+        if (depth > MaxDepth)
+        {
+            errors.Add(Error("node.depth.limit", path, "The page nesting depth is too large."));
+            return;
+        }
+
+        switch (node.Type)
+        {
+            case PivotPageNodeType.Page:
+            case PivotPageNodeType.Stack:
+            case PivotPageNodeType.Grid:
+                for (var index = 0; index < node.Children.Count; index++)
+                {
+                    ValidateNode(
+                        node.Children[index],
+                        $"{path}[{index}]",
+                        depth + 1,
+                        parameters,
+                        functions,
+                        errors,
+                        ref nodeCount);
+                }
+                break;
+            case PivotPageNodeType.Text:
+                if (string.IsNullOrWhiteSpace(node.Text))
+                {
+                    errors.Add(Error("text.required", path, "A text node must contain text."));
+                }
+                if (node.Text?.Contains('<') == true || node.Text?.Contains('>') == true)
+                {
+                    errors.Add(Error("text.markup.denied", path, "Text nodes must not contain markup."));
+                }
+                break;
+            case PivotPageNodeType.Function:
+                ValidateFunctionNode(node, path, parameters, functions, errors);
+                break;
+            default:
+                errors.Add(Error("node.type.denied", path, "The page node type is not allowed."));
+                break;
+        }
+    }
+
+    private static void ValidateFunctionNode(
+        PivotPageNode node,
+        string path,
+        IReadOnlySet<string> parameters,
+        IReadOnlySet<string> functions,
+        ICollection<PivotPageValidationError> errors)
+    {
+        var functionId = $"{node.ModuleUid}|{node.FunctionKey}";
+        if (string.IsNullOrWhiteSpace(node.ModuleUid) || string.IsNullOrWhiteSpace(node.FunctionKey))
+        {
+            errors.Add(Error("function.identity.required", path, "A Function node must identify its module and Function."));
+        }
+        else if (!functions.Contains(functionId))
+        {
+            errors.Add(Error("function.not.allowed", path, "The Function is not in the server-provided allow-list."));
+        }
+        if (!node.RequiredScope.HasFlag(PivotPageScope.Tenant))
+        {
+            errors.Add(Error("function.tenant.scope.required", path, "A Function node must declare tenant scope."));
+        }
+
+        foreach (var binding in node.Bindings)
+        {
+            if (string.IsNullOrWhiteSpace(binding.Key) || binding.Value == null)
+            {
+                errors.Add(Error("binding.invalid", $"{path}.bindings", "Function bindings must have a name and value source."));
+                continue;
+            }
+            if (binding.Value.Source == PivotPageValueSource.PageParameter &&
+                (string.IsNullOrWhiteSpace(binding.Value.Value) ||
+                 !parameters.Contains(binding.Value.Value)))
+            {
+                errors.Add(Error("binding.parameter.denied", $"{path}.bindings.{binding.Key}", "The page parameter is not declared."));
+            }
+        }
+    }
+
+    private static PivotPageValidationError Error(string code, string path, string message) =>
+        new(code, path, message);
+}
+
+/// <summary>Contains the result of parsing an untrusted page JSON document.</summary>
+public sealed record PivotPageDefinitionParseResult(
+    PivotPageDefinition? Definition,
+    IReadOnlyList<PivotPageValidationError> Errors)
+{
+    public bool IsValid => Definition != null && Errors.Count == 0;
+}
+
+/// <summary>
+/// Parses only the explicitly supported Pivot page DSL fields from untrusted JSON.
+/// Tenant and owner values are always supplied by the server.
+/// </summary>
+public static class PivotPageDefinitionJsonCodec
+{
+    /// <summary>
+    /// Parses a JSON page document and binds it to trusted server tenant/owner values.
+    /// </summary>
+    public static PivotPageDefinitionParseResult Parse(
+        string json,
+        int tenantId,
+        int ownerId)
+    {
+        var errors = new List<PivotPageValidationError>();
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            errors.Add(Error("page.json.required", "$", "A page JSON document is required."));
+            return new(null, errors);
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add(Error("page.json.object", "$", "The page JSON root must be an object."));
+                return new(null, errors);
+            }
+
+            var root = document.RootElement;
+            var pageKey = ReadString(root, "pageKey");
+            var title = ReadString(root, "title");
+            var parameters = ReadStringArray(root, "parameters", "$.parameters", errors);
+            var nodes = ReadNodes(root, "nodes", "$.nodes", errors);
+
+            ValidateClientScope(root, "tenantId", tenantId, "$.tenantId", errors);
+            ValidateClientScope(root, "ownerId", ownerId, "$.ownerId", errors);
+
+            if (pageKey == null)
+            {
+                errors.Add(Error("page.key.required", "$.pageKey", "A page key is required."));
+            }
+            if (title == null)
+            {
+                errors.Add(Error("page.title.required", "$.title", "A page title is required."));
+            }
+            if (errors.Count > 0)
+            {
+                return new(null, errors);
+            }
+
+            return new(
+                PivotPageDefinition.Create(
+                    pageKey,
+                    title,
+                    tenantId,
+                    ownerId,
+                    parameters,
+                    nodes),
+                errors);
+        }
+        catch (JsonException)
+        {
+            errors.Add(Error("page.json.invalid", "$", "The page JSON document is invalid."));
+            return new(null, errors);
+        }
+        catch (ArgumentException exception)
+        {
+            errors.Add(Error("page.json.invalid", "$", exception.Message));
+            return new(null, errors);
+        }
+    }
+
+    private static IReadOnlyList<PivotPageNode> ReadNodes(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return Array.Empty<PivotPageNode>();
+        }
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add(Error("nodes.array.required", path, "Nodes must be an array."));
+            return Array.Empty<PivotPageNode>();
+        }
+
+        var nodes = new List<PivotPageNode>();
+        var index = 0;
+        foreach (var item in value.EnumerateArray())
+        {
+            var node = ReadNode(item, $"{path}[{index}]", errors);
+            if (node != null)
+            {
+                nodes.Add(node);
+            }
+            index++;
+        }
+        return nodes;
+    }
+
+    private static PivotPageNode? ReadNode(
+        JsonElement value,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add(Error("node.object.required", path, "Each node must be an object."));
+            return null;
+        }
+
+        var id = ReadString(value, "id");
+        var typeText = ReadString(value, "type");
+        if (id == null)
+        {
+            errors.Add(Error("node.id.required", $"{path}.id", "A node id is required."));
+            return null;
+        }
+        if (!Enum.TryParse<PivotPageNodeType>(typeText, true, out var type))
+        {
+            errors.Add(Error("node.type.denied", $"{path}.type", "The node type is not supported."));
+            return null;
+        }
+
+        try
+        {
+            if (type is PivotPageNodeType.Page
+                or PivotPageNodeType.Stack
+                or PivotPageNodeType.Grid)
+            {
+                return PivotPageNode.Container(
+                    id,
+                    type,
+                    ReadNodes(value, "children", $"{path}.children", errors));
+            }
+
+            if (type == PivotPageNodeType.Text)
+            {
+                var text = ReadString(value, "text");
+                if (text == null)
+                {
+                    errors.Add(Error("text.required", $"{path}.text", "A text value is required."));
+                    return null;
+                }
+                return PivotPageNode.TextNode(id, text);
+            }
+
+            var moduleUid = ReadString(value, "moduleUid");
+            var functionKey = ReadString(value, "functionKey");
+            var scope = ReadScope(value, "requiredScope", $"{path}.requiredScope", errors);
+            var bindings = ReadBindings(value, "bindings", $"{path}.bindings", errors);
+            return PivotPageNode.FunctionNode(id, moduleUid, functionKey, scope, bindings);
+        }
+        catch (ArgumentException exception)
+        {
+            errors.Add(Error("node.invalid", path, exception.Message));
+            return null;
+        }
+    }
+
+    private static IReadOnlyDictionary<string, PivotPageValueBinding> ReadBindings(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return new Dictionary<string, PivotPageValueBinding>(StringComparer.OrdinalIgnoreCase);
+        }
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add(Error("binding.object.required", path, "Bindings must be an object."));
+            return new Dictionary<string, PivotPageValueBinding>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        var bindings = new Dictionary<string, PivotPageValueBinding>(StringComparer.OrdinalIgnoreCase);
+        foreach (var property in value.EnumerateObject())
+        {
+            if (property.Value.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add(Error("binding.object.required", $"{path}.{property.Name}", "A binding must be an object."));
+                continue;
+            }
+            var sourceText = ReadString(property.Value, "source");
+            if (!Enum.TryParse<PivotPageValueSource>(sourceText, true, out var source))
+            {
+                errors.Add(Error("binding.source.denied", $"{path}.{property.Name}.source", "The binding source is not supported."));
+                continue;
+            }
+
+            var rawValue = ReadRawValue(property.Value, "value");
+            bindings[property.Name] = source switch
+            {
+                PivotPageValueSource.Literal => PivotPageValueBinding.Literal(rawValue ?? string.Empty),
+                PivotPageValueSource.CurrentTenantId => PivotPageValueBinding.CurrentTenantId(),
+                PivotPageValueSource.CurrentOwnerId => PivotPageValueBinding.CurrentOwnerId(),
+                PivotPageValueSource.CurrentUserId => PivotPageValueBinding.CurrentUserId(),
+                PivotPageValueSource.PageParameter => PivotPageValueBinding.PageParameter(rawValue ?? string.Empty),
+                _ => PivotPageValueBinding.Literal(string.Empty)
+            };
+        }
+        return bindings;
+    }
+
+    private static PivotPageScope ReadScope(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return PivotPageScope.None;
+        }
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            return ParseScopeText(value.GetString(), path, errors);
+        }
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add(Error("scope.invalid", path, "Required scope must be a string or array."));
+            return PivotPageScope.None;
+        }
+
+        var scope = PivotPageScope.None;
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String)
+            {
+                errors.Add(Error("scope.invalid", path, "Scope values must be strings."));
+                continue;
+            }
+            scope |= ParseScopeText(item.GetString(), path, errors);
+        }
+        return scope;
+    }
+
+    private static PivotPageScope ParseScopeText(
+        string? text,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        var scope = PivotPageScope.None;
+        foreach (var token in (text ?? string.Empty)
+                     .Split(new[] { ',', '|', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (Enum.TryParse<PivotPageScope>(token, true, out var parsed))
+            {
+                scope |= parsed;
+            }
+            else
+            {
+                errors.Add(Error("scope.denied", path, "The scope value is not supported."));
+            }
+        }
+        return scope;
+    }
+
+    private static IReadOnlyList<string> ReadStringArray(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return Array.Empty<string>();
+        }
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add(Error("parameters.array.required", path, "Parameters must be an array."));
+            return Array.Empty<string>();
+        }
+        var values = new List<string>();
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(item.GetString()))
+            {
+                errors.Add(Error("parameters.string.required", path, "Parameters must contain non-empty strings."));
+                continue;
+            }
+            values.Add(item.GetString()!.Trim());
+        }
+        return values;
+    }
+
+    private static string? ReadString(JsonElement parent, string propertyName) =>
+        TryGetProperty(parent, propertyName, out var value) && value.ValueKind == JsonValueKind.String
+            ? (string.IsNullOrWhiteSpace(value.GetString()) ? null : value.GetString()!.Trim())
+            : null;
+
+    private static string? ReadRawValue(JsonElement parent, string propertyName) =>
+        TryGetProperty(parent, propertyName, out var value)
+            ? value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText()
+            : null;
+
+    private static void ValidateClientScope(
+        JsonElement parent,
+        string propertyName,
+        int serverValue,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return;
+        }
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var clientValue) ||
+            clientValue != serverValue)
+        {
+            errors.Add(Error("page.scope.mismatch", path, "Client scope values must match the server context."));
+        }
+    }
+
+    private static bool TryGetProperty(JsonElement parent, string name, out JsonElement value)
+    {
+        foreach (var property in parent.EnumerateObject())
+        {
+            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                value = property.Value;
+                return true;
+            }
+        }
+        value = default;
+        return false;
+    }
+
+    private static PivotPageValidationError Error(string code, string path, string message) =>
+        new(code, path, message);
+}

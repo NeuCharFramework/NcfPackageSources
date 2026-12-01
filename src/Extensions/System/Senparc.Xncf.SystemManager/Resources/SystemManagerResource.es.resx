@@ -40,4 +40,13 @@
     <value>Consulta un registro aún válido mediante el RequestTempId devuelto por AppService</value>
   </data>
 
+  <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>El objetivo del ChangeSet es obligatorio.</value></data>
+  <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>La intención del ChangeSet es obligatoria.</value></data>
+  <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>No se encontró el ChangeSet o no pertenece al administrador actual.</value></data>
+  <data name="Looping.ChangeSet.AdminRequired" xml:space="preserve"><value>Se requiere un administrador autenticado.</value></data>
+  <data name="Looping.ChangeSet.ApprovalDenied" xml:space="preserve"><value>Este ChangeSet requiere otro aprobador o no está pendiente de aprobación.</value></data>
+  <data name="Looping.ChangeSet.ValidationEvidenceRequired" xml:space="preserve"><value>Se requiere evidencia de validación aprobada antes de publicar.</value></data>
+  <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Solo se puede revertir un ChangeSet publicado y se requiere una referencia de reversión.</value></data>
+  <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>La revisión objetivo del ChangeSet falta o está obsoleta.</value></data>
+  <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>No se pudo publicar el objetivo.</value></data>
 </root>

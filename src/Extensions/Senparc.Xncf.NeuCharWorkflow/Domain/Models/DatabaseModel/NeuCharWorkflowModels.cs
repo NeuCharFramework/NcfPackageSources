@@ -114,6 +114,29 @@ public class NeuCharWorkflow : EntityBase<int>
         SetUpdateTime();
     }
 
+    /// <summary>
+    /// Restores the editable definition from a persisted version and creates a new revision.
+    /// </summary>
+    /// <param name="version">The owned version snapshot to restore.</param>
+    public void RestoreFromVersion(NeuCharWorkflowVersion version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        if (version.WorkflowId != Id)
+        {
+            throw new InvalidOperationException("The workflow version belongs to a different workflow.");
+        }
+
+        Update(
+            version.Name,
+            version.Description,
+            version.GraphJson,
+            version.Enabled,
+            version.TriggerType,
+            version.TriggerConfigJson,
+            version.Enabled ? NextRunAt : null,
+            version.AutoSaveMinutes);
+    }
+
     /// <summary>Used only when switching from the legacy Admin table; preserves audit timestamps and the idempotent source key.</summary>
     /// <param name="legacySourceKey">The legacy source key used for idempotent migration.</param>
     /// <param name="lastRunAt">The historical last-run timestamp.</param>
@@ -177,6 +200,7 @@ public class NeuCharWorkflowVersion : EntityBase<int>
     public int AutoSaveMinutes { get; private set; }
     public int AdminUserId { get; private set; }
     [Required, MaxLength(20)] public string SaveSource { get; private set; } = "manual";
+    [MaxLength(64)] public string? ChangeSetId { get; private set; }
     [MaxLength(100)] public string? LegacySourceKey { get; private set; }
 
     /// <summary>
@@ -191,7 +215,11 @@ public class NeuCharWorkflowVersion : EntityBase<int>
     /// <param name="adminUserId">The administrator creating the snapshot.</param>
     /// <param name="saveSource">The save origin, normalized to a supported value.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="workflow"/> is null.</exception>
-    public NeuCharWorkflowVersion(NeuCharWorkflow workflow, int adminUserId, string? saveSource)
+    public NeuCharWorkflowVersion(
+        NeuCharWorkflow workflow,
+        int adminUserId,
+        string? saveSource,
+        string? changeSetId = null)
     {
         ArgumentNullException.ThrowIfNull(workflow);
         WorkflowId = workflow.Id;
@@ -204,13 +232,68 @@ public class NeuCharWorkflowVersion : EntityBase<int>
         TriggerConfigJson = workflow.TriggerConfigJson;
         AutoSaveMinutes = workflow.AutoSaveMinutes;
         AdminUserId = adminUserId;
-        SaveSource = saveSource?.Trim().ToLowerInvariant() switch
-        {
-            "auto" => "auto",
-            "shortcut" => "shortcut",
-            _ => "manual"
-        };
+        SaveSource = NormalizeSaveSource(saveSource);
+        ChangeSetId = NormalizeChangeSetId(changeSetId);
     }
+
+    /// <summary>
+    /// Creates an unpublished Workflow revision without mutating the live Workflow.
+    /// </summary>
+    public NeuCharWorkflowVersion(
+        int workflowId,
+        int revision,
+        string name,
+        string? description,
+        string graphJson,
+        bool enabled,
+        string triggerType,
+        string triggerConfigJson,
+        int autoSaveMinutes,
+        int adminUserId,
+        int tenantId,
+        string changeSetId)
+    {
+        if (workflowId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(workflowId));
+        }
+        if (revision <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(revision));
+        }
+        if (string.IsNullOrWhiteSpace(changeSetId))
+        {
+            throw new ArgumentException("A ChangeSet id is required.", nameof(changeSetId));
+        }
+
+        WorkflowId = workflowId;
+        Revision = revision;
+        Name = string.IsNullOrWhiteSpace(name) ? throw new ArgumentException("A Workflow name is required.", nameof(name)) : name.Trim();
+        Description = description?.Trim();
+        GraphJson = graphJson;
+        Enabled = enabled;
+        TriggerType = string.IsNullOrWhiteSpace(triggerType) ? "manual" : triggerType.Trim();
+        TriggerConfigJson = string.IsNullOrWhiteSpace(triggerConfigJson) ? "{}" : triggerConfigJson;
+        AutoSaveMinutes = autoSaveMinutes < 0 ? 0 : Math.Clamp(autoSaveMinutes, 0, 1440);
+        AdminUserId = adminUserId;
+        TenantId = tenantId;
+        SaveSource = "proposal";
+        ChangeSetId = NormalizeChangeSetId(changeSetId);
+    }
+
+    private static string NormalizeSaveSource(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        "auto" => "auto",
+        "shortcut" => "shortcut",
+        "rollback" => "rollback",
+        "import" => "import",
+        "proposal" => "proposal",
+        "proposal-promoted" => "proposal-promoted",
+        _ => "manual"
+    };
+
+    private static string? NormalizeChangeSetId(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>Used only for idempotent migration from historical Admin versions.</summary>
     /// <param name="legacySourceKey">The legacy source key used for idempotent migration.</param>
