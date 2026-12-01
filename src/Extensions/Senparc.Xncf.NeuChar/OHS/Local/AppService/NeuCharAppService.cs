@@ -579,6 +579,39 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
 
                 var session = await GetWorkspaceSessionAsync(sessionId).ConfigureAwait(false);
                 var contentType = WorkspaceTextFiles.ResolveContentType(relativePath);
+                if (WorkspaceOfficePreviewBuilder.IsSupported(relativePath))
+                {
+                    try
+                    {
+                        var officeFile = await _workspaceStorage.ReadFileBytesAsync(
+                            session.WorkspaceId,
+                            relativePath,
+                            ServiceProvider.GetRequiredService<WorkspaceDocumentReader>().ReadLimit).ConfigureAwait(false);
+                        var officePreview = await ServiceProvider
+                            .GetRequiredService<WorkspaceOfficePreviewBuilder>()
+                            .BuildAsync(officeFile.Content, relativePath)
+                            .ConfigureAwait(false);
+                        return new WorkspaceFilePreviewDto
+                        {
+                            Path = relativePath,
+                            ContentType = "text/html",
+                            Size = officeFile.Metadata.Length,
+                            IsText = true,
+                            Content = officePreview.Html,
+                            ContentBase64 = string.Empty,
+                            Etag = officeFile.Metadata.ETag ?? string.Empty,
+                            PreviewKind = "office",
+                            CanEdit = false,
+                            Notice = officePreview.Notice,
+                            SectionCount = officePreview.SectionCount
+                        };
+                    }
+                    catch (WorkspaceLimitException)
+                    {
+                        throw new NcfExceptionBase("Office 文件超过本地预览限制，请下载或使用 Workspace/Python 分批处理。");
+                    }
+                }
+
                 try
                 {
                     var file = await _workspaceStorage.ReadFileBytesAsync(
@@ -718,6 +751,8 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 Content = isText ? Encoding.UTF8.GetString(content) : null,
                 ContentBase64 = Convert.ToBase64String(content),
                 Etag = etag ?? string.Empty,
+                PreviewKind = isText ? "text" : "binary",
+                CanEdit = WorkspaceTextFiles.CanEdit(path),
                 Windowed = false,
                 StartLine = 1,
                 LineCount = 0,
@@ -777,6 +812,8 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
                 Content = window.Content,
                 ContentBase64 = string.Empty,
                 Etag = window.ETag,
+                PreviewKind = "text-window",
+                CanEdit = false,
                 Windowed = true,
                 StartLine = window.StartLine,
                 LineCount = window.LineCount,
@@ -2508,6 +2545,10 @@ namespace Senparc.Xncf.NeuChar.OHS.Local.AppService
         public string Content { get; set; }
         public string ContentBase64 { get; set; } = string.Empty;
         public string Etag { get; set; } = string.Empty;
+        public string PreviewKind { get; set; } = "binary";
+        public bool CanEdit { get; set; }
+        public string Notice { get; set; } = string.Empty;
+        public int SectionCount { get; set; }
         public bool Windowed { get; set; }
         public int StartLine { get; set; } = 1;
         public int LineCount { get; set; }

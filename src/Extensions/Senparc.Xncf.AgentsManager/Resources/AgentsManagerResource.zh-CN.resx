@@ -304,6 +304,7 @@
   <data name="Frontend.AgentsManager.NoToolsAvailable" xml:space="preserve"><value>没有可用的工具</value></data>
   <data name="Frontend.AgentsManager.Close" xml:space="preserve"><value>关闭</value></data>
   <data name="Frontend.AgentsManager.All" xml:space="preserve"><value>全部</value></data>
+  <data name="Frontend.AgentsManager.ActiveTasks" xml:space="preserve"><value>活动任务</value></data>
   <data name="Frontend.AgentsManager.Events" xml:space="preserve"><value>活动</value></data>
   <data name="Frontend.AgentsManager.Standby" xml:space="preserve"><value>待命</value></data>
   <data name="Frontend.AgentsManager.PausedAlternate" xml:space="preserve"><value>停顿</value></data>

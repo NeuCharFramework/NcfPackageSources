@@ -221,6 +221,22 @@ public class NeuCharAttachmentTests
     }
 
     [TestMethod]
+    public async Task OfficePreview_RendersEscapedReadOnlyHtmlWithoutThirdPartyOfficeLibraries()
+    {
+        var word = Office(("word/document.xml",
+            "<w:document xmlns:w='urn:word'><w:body><w:p><w:r><w:t>Hello &amp; 中文</w:t></w:r></w:p></w:body></w:document>"));
+        var builder = new WorkspaceOfficePreviewBuilder(_reader);
+
+        var preview = await builder.BuildAsync(word, "资料.docx", default);
+
+        StringAssert.Contains(preview.Html, "资料.docx");
+        StringAssert.Contains(preview.Html, "Hello &amp; 中文");
+        StringAssert.Contains(preview.Html, "仅提取文本");
+        Assert.IsFalse(preview.Html.Contains("<script", StringComparison.OrdinalIgnoreCase));
+        Assert.AreEqual(1, preview.SectionCount);
+    }
+
+    [TestMethod]
     public async Task Office_PresentationOrderUsesRelationships_NotPartFilenameOrder()
     {
         var slides = Office(

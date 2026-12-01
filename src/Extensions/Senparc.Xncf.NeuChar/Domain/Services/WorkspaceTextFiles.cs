@@ -142,6 +142,9 @@ public static class WorkspaceTextFiles
 
             [".gif"] = "image/gif", [".webp"] = "image/webp", [".ico"] = "image/x-icon",
             [".pdf"] = "application/pdf",
+            [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            [".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             [".glb"] = "model/gltf-binary", [".gltf"] = "model/gltf+json",
             [".obj"] = "model/obj", [".stl"] = "model/stl",
             [".ply"] = "application/x-ply", [".mtl"] = "text/plain"

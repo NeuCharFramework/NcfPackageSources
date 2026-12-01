@@ -633,7 +633,8 @@ var chatApp = new Vue({
     },
     workspacePreviewIsDocument() {
       return !!this.workspacePreviewData
-        && ['text/html', 'text/markdown'].includes(this.workspacePreviewData.contentType);
+        && (['text/html', 'text/markdown'].includes(this.workspacePreviewData.contentType)
+          || this.workspacePreviewData.previewKind === 'office');
     },
     workspacePreviewIs3D() {
       return !!this.workspacePreviewData
@@ -681,10 +682,12 @@ var chatApp = new Vue({
     workspacePreviewCanShowSource() {
       return !!this.workspacePreviewData && this.workspacePreviewData.isText
         && !this.workspacePreviewEditing
+        && this.workspacePreviewData.previewKind !== 'office'
         && (this.workspacePreviewIsDocument || this.workspacePreviewIsCode || this.workspacePreviewData.contentType === 'image/svg+xml');
     },
     workspacePreviewCanEdit() {
       return !!this.workspacePreviewData && this.workspacePreviewData.isText
+        && this.workspacePreviewData.canEdit !== false
         && !this.workspacePreviewData.windowed
         && !this.workspacePreviewEditing;
     },
@@ -2019,6 +2022,10 @@ var chatApp = new Vue({
       if (!data || !this.workspacePreviewIsDocument && !this.workspacePreviewIs3D) return;
       if (this.workspacePreviewIs3D) {
         this.workspacePreviewSrcdoc = await this.buildWorkspace3DPreview(data);
+        return;
+      }
+      if (data.previewKind === 'office') {
+        this.workspacePreviewSrcdoc = await this.buildWorkspaceHtmlPreview(data.content || '', data.path, true, 'office');
         return;
       }
       const isMarkdown = data.contentType === 'text/markdown';

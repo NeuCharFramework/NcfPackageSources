@@ -598,6 +598,9 @@
   <data name="Frontend.AgentsManager.All" xml:space="preserve">
     <value>Todos</value>
   </data>
+  <data name="Frontend.AgentsManager.ActiveTasks" xml:space="preserve">
+    <value>Tareas activas</value>
+  </data>
   <data name="Frontend.AgentsManager.Events" xml:space="preserve">
     <value>Eventos</value>
   </data>
