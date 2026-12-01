@@ -296,7 +296,7 @@ var AgentsAppData = {
       },
       taskArchiveScope: 'active', // active | archived | all
       taskArchiveScopeOptions: [
-        { label: ncfST('Frontend.AgentsManager.All'), value: 'active' },
+        { label: ncfST('Studio.ActiveTasks'), value: 'active' },
         { label: ncfST('Frontend.AgentsManager.Archive'), value: 'archived' },
         { label: ncfST('Frontend.AgentsManager.All'), value: 'all' }
       ],

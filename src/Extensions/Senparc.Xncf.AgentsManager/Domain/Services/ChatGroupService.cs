@@ -99,6 +99,7 @@ using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Repository;
 using Senparc.Ncf.Service;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Xncf.AgentsManager.ACL;
 using Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Dto;
@@ -248,6 +249,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <exception cref="NcfExceptionBase">Thrown when the request fails validation.</exception>
     public Task RunChatGroupInThread(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         ValidateRunRequest(request);
         var task = RunChatGroupExecutionCoreAsync(request);
         TrackBackgroundTask(task);
@@ -262,6 +264,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <exception cref="NcfExceptionBase">Thrown when the request fails validation.</exception>
     public async Task<ChatGroupRunResult> StartChatGroupInThreadAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         ValidateRunRequest(request);
         var started = new TaskCompletionSource<ChatGroupRunResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var task = RunChatGroupExecutionCoreAsync(request, started);
@@ -347,6 +350,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <returns>A task that completes after the execution finishes.</returns>
     public Task RunChatGroupAwaitAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         return RunChatGroupExecutionCoreAsync(request);
     }
 
@@ -358,7 +362,37 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <returns>A task that completes with the terminal chat-group run result.</returns>
     public Task<ChatGroupRunResult> RunChatGroupAwaitWithResultAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         return RunChatGroupExecutionCoreAsync(request);
+    }
+
+    /// <summary>
+    /// Fills a missing run owner from the authenticated administrator context before
+    /// the request enters background execution.
+    /// </summary>
+    /// <param name="request">The run request whose owner should be completed.</param>
+    private void FillOwnerFromCurrentAdminContext(ChatGroupRunCommand request)
+    {
+        if (request == null || request.AdminUserId > 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var adminUserId = _serviceProvider
+                .GetService<IAdminWorkContextProvider>()
+                ?.GetAdminWorkContext()
+                ?.AdminUserId ?? 0;
+            if (adminUserId > 0)
+            {
+                request.AdminUserId = adminUserId;
+            }
+        }
+        catch
+        {
+            // Background callers must provide an explicit owner when no HTTP context exists.
+        }
     }
 
     /// <summary>

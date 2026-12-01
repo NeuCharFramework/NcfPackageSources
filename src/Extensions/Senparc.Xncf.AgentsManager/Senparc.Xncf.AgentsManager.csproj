@@ -236,6 +236,10 @@
         1. Persist non-secret AgentTemplate proposal payloads in an independent ChangeSet draft table.
         2. Preserve live HookRobotParameter and McpEndpoints outside proposal payloads.
         3. Generate six-provider AgentTemplate proposal migrations with dotnet ef.
+        [2026-12-02] v1.0.0-preview.1 Fix Agent task archive labels and owner propagation.
+        1. Display the active-task scope label instead of duplicating the all-task label.
+        2. Fill missing task owners from the authenticated administrator context before background execution.
+        3. Preserve strict owner filtering for legacy tasks whose AdminUserId is still zero.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
