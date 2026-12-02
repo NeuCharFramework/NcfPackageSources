@@ -148,11 +148,23 @@ namespace Senparc.Xncf.Tenant.Domain.Services
             {
                 //Legacy comment translated to English.
                 requestTenantInfo.Name = SiteConfig.TENANT_DEFAULT_NAME;
-                requestTenantInfo.TryMatch(tenantKey == null || false);
+                requestTenantInfo.TryMatch(
+                    ResolveUnmatchedTenant(
+                        SiteConfig.SenparcCoreSetting.EnableMultiTenant,
+                        tenantKey));
             }
 
             return requestTenantInfo;
         }
+
+        /// <summary>
+        /// Resolves the safe fallback result when a request tenant key cannot
+        /// be found. Multi-tenant mode never accepts an unmatched tenant.
+        /// </summary>
+        public static bool ResolveUnmatchedTenant(
+            bool multiTenantEnabled,
+            string tenantKey) =>
+            !multiTenantEnabled && string.IsNullOrWhiteSpace(tenantKey);
 
         /// <summary>
         /// Creates or updates tenant metadata after normalizing the tenant key and checking duplicates.

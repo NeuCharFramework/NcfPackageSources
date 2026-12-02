@@ -1222,7 +1222,7 @@
                         <div class="sidebar-agentitem text-ellipsis"
                         :class="{'sidebar-agentitem_active':scrollbarTaskIndex === ''}" @@click="handleTaskViewAll">
                         <i class="el-icon-s-order sidebar-all-item-icon" aria-hidden="true"></i>
-                        {{ ncfST('Frontend.AgentsManager.Jobs') }}
+                        {{ ncfST('Frontend.AgentsManager.AllTasks') }}
                     </div>
                     <div v-for="(item,index) in taskList" :key="item.id || index" class="sidebar-agentitem sidebar-taskitem"
                         :class="{'sidebar-agentitem_active':scrollbarTaskIndex === index}"
@@ -1249,7 +1249,7 @@
                 <template v-if="scrollbarTaskIndex === ''">
                     <div class="df-wn flex-ac flex-js groupInfoRow">
                         <div class="groupInfoRow-name text-ellipsis">
-                            {{ ncfST('Frontend.AgentsManager.Jobs') }}
+                            {{ ncfST('Frontend.AgentsManager.AllTasks') }}
                         </div>
                         <div class="df-wn groupInfoRow-operation">
                             <el-button type="primary" size="mini"
@@ -2771,7 +2771,7 @@
     </div>
 </el-dialog>
 @section scripts {
-    @await Html.PartialAsync("_AgentsManagerLocalizationScripts")
+    @await Html.PartialAsync("/Areas/Admin/Pages/Shared/_AgentsManagerLocalizationScripts.cshtml")
     <script src="~/js/AgentsManager/lib/axios.min.js"></script>
     <script src="~/js/PromptRange/lib/marked.min.js"></script>
     <script type="module" src="~/js/AgentsManager/three-loader.js" asp-append-version="true"></script>

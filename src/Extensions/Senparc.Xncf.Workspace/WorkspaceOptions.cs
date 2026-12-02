@@ -39,6 +39,12 @@ public sealed class WorkspaceOptions
 
     public string RootPath { get; set; } = Path.Combine("App_Data", "AIWorkspaces");
 
+    public string VersionRootPath { get; set; } = Path.Combine("App_Data", "AIWorkspaceVersions");
+
+    public int MaxFileVersions { get; set; } = 10;
+
+    public long MaxVersionFileBytes { get; set; } = 64L * 1024 * 1024;
+
     public long MaxWorkspaceBytes { get; set; } = 2L * 1024 * 1024 * 1024;
 
     public int MaxEntriesPerList { get; set; } = 5000;

@@ -44,6 +44,9 @@
         .connector-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
         .connector-source { font-size:11px; color:#667085; background:#f2f4f7; border-radius:999px; padding:3px 8px; }
         .connector-toolbar { display:flex; gap:10px; align-items:center; }
+        .connector-m365-status { margin: 12px 0 0; }
+        .connector-m365-steps { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
+        .connector-m365-callback { display: block; overflow-wrap: anywhere; padding: 8px; border-radius: 6px; background: #f5f7fa; color: #303133; }
         @@media (max-width: 920px) {
             .connector-hero { align-items: flex-start; flex-direction: column; }
             .connector-hero-cta { align-self: flex-end; }
@@ -147,6 +150,19 @@
                 <div class="connector-actions">
                     <el-tag v-for="action in item.actionKeys" :key="action" size="mini" effect="plain">{{ actionLabel(item, action) }}</el-tag>
                 </div>
+                <el-alert v-if="item.connectorKey==='microsoft-365'"
+                          :type="item.microsoft365Connected ? 'success' : 'warning'"
+                          :closable="false"
+                          show-icon
+                          class="connector-m365-status">
+                    <template slot="title">
+                        <span v-if="item.microsoft365Connected">
+                            {{ ncfST('Frontend.Connectors.M365ConnectedAs', item.microsoft365Account || item.microsoft365AccountName) }}
+                        </span>
+                        <span v-else>{{ ncfST('Frontend.Connectors.M365NotConnected') }}</span>
+                    </template>
+                    <div v-if="!item.microsoft365Connected">{{ ncfST('Frontend.Connectors.M365ConnectHint') }}</div>
+                </el-alert>
                 <div class="connector-status" :class="item.lastTestSucceeded === true ? 'ok' : (item.lastTestSucceeded === false ? 'bad' : '')">
                     {{ item.lastTestMessage || ncfST('Frontend.Connectors.ConnectionNotTestedYet') }}
                 </div>
@@ -154,8 +170,21 @@
                     <div>
                         <el-button size="mini" @@click="openEdit(item)">{{ ncfST('Frontend.Connectors.Edit') }}</el-button>
                         <el-button size="mini" type="success" plain :loading="testingId === item.instanceId" @@click="testInstance(item)">{{ ncfST('Frontend.Connectors.Test') }}</el-button>
+                        <el-button v-if="item.connectorKey==='microsoft-365'"
+                                   size="mini"
+                                   type="primary"
+                                   plain
+                                   @@click="connectMicrosoft365(item)">
+                            {{ item.microsoft365Connected ? ncfST('Frontend.Connectors.M365Reconnect') : ncfST('Frontend.Connectors.M365Connect') }}
+                        </el-button>
                     </div>
-                    <el-button size="mini" type="text" @@click="removeInstance(item)">{{ ncfST('Frontend.Connectors.Delete') }}</el-button>
+                    <div>
+                        <el-button v-if="item.connectorKey==='microsoft-365' && item.microsoft365Connected"
+                                   size="mini"
+                                   type="text"
+                                   @@click="disconnectMicrosoft365(item)">{{ ncfST('Frontend.Connectors.M365Disconnect') }}</el-button>
+                        <el-button size="mini" type="text" @@click="removeInstance(item)">{{ ncfST('Frontend.Connectors.Delete') }}</el-button>
+                    </div>
                 </div>
             </article>
         </div>
@@ -166,6 +195,27 @@
 <el-dialog :title="form.instanceId ? ncfST('Frontend.Connectors.EditConnector') : ncfST('Frontend.Connectors.ConfigureConnector')" :visible.sync="editorVisible" width="640px" :close-on-click-modal="false">
     <el-form v-if="currentType" label-position="top" size="small">
         <el-alert :title="currentType.name" :description="currentType.description" type="info" :closable="false" show-icon style="margin-bottom:16px;"></el-alert>
+        <el-alert v-if="currentType.key==='microsoft-365'"
+                  :title="ncfST('Frontend.Connectors.M365SetupTitle')"
+                  type="warning"
+                  :closable="false"
+                  show-icon
+                  style="margin-bottom:16px;">
+            <div>{{ ncfST('Frontend.Connectors.M365SetupDescription') }}</div>
+            <ol class="connector-m365-steps">
+                <li>{{ ncfST('Frontend.Connectors.M365SetupStep1') }}</li>
+                <li>{{ ncfST('Frontend.Connectors.M365SetupStep2', state.microsoft365CallbackUrl) }}</li>
+                <li>{{ ncfST('Frontend.Connectors.M365SetupStep3') }}</li>
+            </ol>
+            <code class="connector-m365-callback">{{ state.microsoft365CallbackUrl }}</code>
+            <div style="margin-top:8px;">
+                <a href="https://learn.microsoft.com/entra/identity-platform/quickstart-register-app" target="_blank" rel="noopener noreferrer">
+                    {{ ncfST('Frontend.Connectors.M365EntraGuide') }}
+                </a>
+                ·
+                <ncf-doc-help topic="connectors.microsoft365"></ncf-doc-help>
+            </div>
+        </el-alert>
         <el-form-item :label="ncfST('Frontend.Connectors.Name')" required>
             <el-input v-model="form.name" maxlength="100" :placeholder="ncfST('Frontend.Connectors.ExampleCorporateWeCom')"></el-input>
         </el-form-item>
@@ -267,7 +317,9 @@
                         description: "",
                         enabled: true,
                         values: values,
-                        actionKeys: (item.actions || []).map(function (action) { return action.key; }),
+                        actionKeys: (item.actions || [])
+                            .filter(function (action) { return item.key !== "microsoft-365" || action.key !== "send-mail-to-self"; })
+                            .map(function (action) { return action.key; }),
                         secretFields: []
                     };
                     this.editorVisible = true;
@@ -426,6 +478,41 @@
                             return entry.instanceId !== item.instanceId;
                         });
                     }
+                },
+                connectMicrosoft365: function (item) {
+                    var url = this.state.microsoft365CallbackUrl.replace(
+                        "/OAuthCallback",
+                        "/Authorize/" + encodeURIComponent(item.instanceId));
+                    window.location.assign(url);
+                },
+                disconnectMicrosoft365: async function (item) {
+                    if (!window.confirm(ncfST("Frontend.Connectors.M365DisconnectConfirm"))) return;
+                    var url = this.state.microsoft365CallbackUrl.replace(
+                        "/OAuthCallback",
+                        "/Disconnect/" + encodeURIComponent(item.instanceId));
+                    var response = await fetch(url, {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": this.token() }
+                    });
+                    var data = await response.json();
+                    if (!response.ok || !data.success) {
+                        this.$message.error((data && data.message) || ncfST("Frontend.Connectors.ConnectionFailed"));
+                        return;
+                    }
+                    await this.refreshState();
+                    this.$message.success(ncfST("Frontend.Connectors.M365Disconnected"));
+                }
+            },
+            mounted: function () {
+                var params = new URLSearchParams(window.location.search);
+                var status = params.get("m365");
+                var message = params.get("message");
+                if (status && message) {
+                    this.$message[status === "connected" ? "success" : "error"](message);
+                    params.delete("m365");
+                    params.delete("message");
+                    var next = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+                    window.history.replaceState({}, document.title, next);
                 }
             }
         });

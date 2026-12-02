@@ -64,6 +64,17 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
     public Task<LoopingChangeSet> GetForApprovalAsync(Guid changeSetId) =>
         GetObjectAsync(item => item.ChangeSetId == changeSetId.ToString("D"));
 
+    /// <summary>Lists awaiting approvals in the current tenant without exposing secrets.</summary>
+    public async Task<IReadOnlyList<LoopingChangeSet>> GetPendingApprovalListAsync()
+    {
+        var items = await GetFullListAsync(
+                item => item.Status == ChangeSetStatus.AwaitingApproval,
+                item => item.CreatedAt,
+                Senparc.Ncf.Core.Enums.OrderingType.Descending)
+            .ConfigureAwait(false);
+        return items?.ToList() ?? new List<LoopingChangeSet>();
+    }
+
     /// <summary>Applies a guarded lifecycle transition and persists it.</summary>
     public async Task TransitionAsync(LoopingChangeSet changeSet, ChangeSetStatus status)
     {

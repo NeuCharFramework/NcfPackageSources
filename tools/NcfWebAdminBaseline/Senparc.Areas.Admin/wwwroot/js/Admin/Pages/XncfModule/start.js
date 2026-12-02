@@ -372,7 +372,7 @@
         },
         async loadAiModels() {
             try {
-                const response = await service.get('/api/Senparc.Xncf.NeuChar/NeuCharAppService/Xncf.NeuChar_NeuCharAppService.GetAiModelOptionsAsync');
+                const response = await service.get('/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetAiModelOptionsAsync');
                 const payload = this.unwrapResponse(response) || {};
                 this.pivot.aiModels = payload.models || [{ id: 0, name: '系统默认模型' }];
                 if (!this.pivot.aiModels.some(model => Number(model.id) === Number(this.pivot.aiModelId))) {
@@ -541,7 +541,7 @@
         },
         openFullModuleChat() {
             const uid = this.data.xncfModule.uid;
-            window.location.href = `/Admin/NeuChar/Chat?moduleUids=${encodeURIComponent(uid)}`;
+            window.location.href = `/Admin/NeuCharChat/Chat?moduleUids=${encodeURIComponent(uid)}`;
         },
         async runPivotFunction(fn) {
             if (!this.pivot.moduleAvailable || !fn || !fn.available || !this.validatePivotRequired(fn)) {

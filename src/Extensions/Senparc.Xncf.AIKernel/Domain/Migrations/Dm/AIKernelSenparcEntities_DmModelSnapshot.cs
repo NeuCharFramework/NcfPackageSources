@@ -87,6 +87,92 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Dm
                     b.ToTable("Senparc_AIKernel_AIFineTuningArtifact");
                 });
 
+            modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningCanaryRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasAnnotation("Dm:ValueGenerationStrategy", DmValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("BaseModelFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("ErrorCode")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("NVARCHAR2(2000)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("NVARCHAR2(4000)");
+
+                    b.Property<int>("FailureCount")
+                        .HasColumnType("INT");
+
+                    b.Property<DateTime?>("FinishedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("BIT");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<int>("MaxResponseMilliseconds")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("ModelId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int>("ModelProposalId")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<int>("RequestCount")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("RuntimeId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<DateTime>("StartedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<int>("SuccessCount")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Senparc_AIKernel_AIFineTuningCanaryRun");
+                });
+
             modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningDataset", b =>
                 {
                     b.Property<int>("Id")
@@ -146,6 +232,166 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Dm
                     b.HasKey("Id");
 
                     b.ToTable("Senparc_AIKernel_AIFineTuningDataset");
+                });
+
+            modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningDatasetProposal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasAnnotation("Dm:ValueGenerationStrategy", DmValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("ApprovalState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<int?>("ApprovedByOwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<DateTime?>("ApprovedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("BaseModelId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("ChangeSetId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("ContentSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("EvaluationDatasetExternalId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int?>("EvaluationFileId")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("EvaluationRows")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("EvaluationSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<int>("ExcludedRows")
+                        .HasColumnType("INT");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("BIT");
+
+                    b.Property<string>("JobExternalId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("LabelPolicy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)");
+
+                    b.Property<string>("LastError")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR2(32767)");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("ProposalKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("RedactionPolicy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("SchemaVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<string>("SourceManifestJson")
+                        .IsRequired()
+                        .HasMaxLength(12000)
+                        .HasColumnType("NVARCHAR2(12000)");
+
+                    b.Property<string>("SourceRevision")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("NVARCHAR2(256)");
+
+                    b.Property<string>("SourceSnapshotHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("TrainingDatasetExternalId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int?>("TrainingFileId")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("TrainingRows")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("TrainingSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("TrainingState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<string>("WarningsJson")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("NVARCHAR2(8000)");
+
+                    b.Property<string>("WorkerAlias")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)");
+
+                    b.Property<string>("WorkspaceId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Senparc_AIKernel_AIFineTuningDatasetProposal");
                 });
 
             modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningEvent", b =>
@@ -350,6 +596,258 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Dm
                     b.ToTable("Senparc_AIKernel_AIFineTuningMigration");
                 });
 
+            modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningModelProposal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasAnnotation("Dm:ValueGenerationStrategy", DmValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("AIModelId")
+                        .HasColumnType("INT");
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("AiPlatform")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)");
+
+                    b.Property<string>("ApprovalState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<int?>("ApprovedByOwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<DateTime?>("ApprovedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("ArtifactExternalId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int?>("ArtifactFileId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("ArtifactManifestJson")
+                        .IsRequired()
+                        .HasMaxLength(12000)
+                        .HasColumnType("NVARCHAR2(12000)");
+
+                    b.Property<string>("ArtifactSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("BaseModelFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("BaseModelId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)");
+
+                    b.Property<string>("CapabilityProfileJson")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("NVARCHAR2(8000)");
+
+                    b.Property<string>("ChangeSetId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("ConfigModelType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)");
+
+                    b.Property<int>("DatasetProposalId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)");
+
+                    b.Property<string>("EvaluationSummaryJson")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("NVARCHAR2(8000)");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("BIT");
+
+                    b.Property<string>("JobExternalId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("LastError")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("NVARCHAR2(2000)");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("ModelAlias")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("ModelId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<int?>("PreviousAIModelId")
+                        .HasColumnType("INT");
+
+                    b.Property<bool>("PreviousAIModelWasVisible")
+                        .HasColumnType("BIT");
+
+                    b.Property<string>("ProposalKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("PublishState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<DateTime?>("PublishedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("RuntimeProfileAlias")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INT");
+
+                    b.Property<string>("WorkerAlias")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Senparc_AIKernel_AIFineTuningModelProposal");
+                });
+
+            modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningRuntimeDeployment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasAnnotation("Dm:ValueGenerationStrategy", DmValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("BaseModelFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("NVARCHAR2(250)");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("BIT");
+
+                    b.Property<DateTime?>("LastCanaryUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("LastErrorCode")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("NVARCHAR2(2000)");
+
+                    b.Property<DateTime>("LastProbeUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<DateTime?>("LeaseExpiresUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("LeaseToken")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("ModelId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<int>("ModelProposalId")
+                        .HasColumnType("INT");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INT");
+
+                    b.Property<DateTime?>("PublishedUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<DateTime?>("RolledBackUtc")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<string>("RuntimeAlias")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("RuntimeId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("NVARCHAR2(128)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("NVARCHAR2(32)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("INT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Senparc_AIKernel_AIFineTuningRuntimeDeployment");
+                });
+
             modelBuilder.Entity("Senparc.Xncf.AIKernel.Models.AIFineTuningWorker", b =>
                 {
                     b.Property<int>("Id")
@@ -483,6 +981,10 @@ namespace Senparc.Xncf.AIKernel.Domain.Migrations.Dm
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("RuntimeProfileAlias")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
 
                     b.Property<bool>("Show")
                         .HasColumnType("BIT");

@@ -890,6 +890,47 @@
   <data name="FineTuning.SecretAlreadyExists" xml:space="preserve"><value>Key file already exists and was left unchanged.</value></data>
   <data name="FineTuning.SaveBeforeLaunch" xml:space="preserve"><value>Save first, then generate a key and start the worker.</value></data>
   <data name="FineTuning.Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="FineTuning.ProposalsTitle" xml:space="preserve"><value>Dataset and model proposals</value></data>
+  <data name="FineTuning.RefreshProposals" xml:space="preserve"><value>Refresh proposals</value></data>
+  <data name="FineTuning.ProposalsHelp" xml:space="preserve"><value>Behavior evidence is captured into a reviewable Dataset Proposal. Only an independently approved proposal can start training or create a Model Proposal.</value></data>
+  <data name="FineTuning.ApprovalBoundaryNotice" xml:space="preserve"><value>Approval does not publish a model. Publication still requires a hidden AIModel draft, an allowlisted Runtime, and a passing Canary.</value></data>
+  <data name="FineTuning.BehaviorProposalTitle" xml:space="preserve"><value>Create a behavior Dataset Proposal</value></data>
+  <data name="FineTuning.BehaviorProposalHelp" xml:space="preserve"><value>The default Chat provider reads only explicitly liked replies in the selected owner and Workspace scope. Raw conversations are never returned to this page.</value></data>
+  <data name="FineTuning.ProviderKey" xml:space="preserve"><value>Provider key</value></data>
+  <data name="FineTuning.ProposalKey" xml:space="preserve"><value>Proposal key</value></data>
+  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>Workspace ID</value></data>
+  <data name="FineTuning.SourceRevision" xml:space="preserve"><value>Source revision</value></data>
+  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>ChangeSet ID</value></data>
+  <data name="FineTuning.MaxExamples" xml:space="preserve"><value>Maximum examples</value></data>
+  <data name="FineTuning.MaxRows" xml:space="preserve"><value>Maximum rows</value></data>
+  <data name="FineTuning.EvaluationRatio" xml:space="preserve"><value>Evaluation ratio</value></data>
+  <data name="FineTuning.CreateProposal" xml:space="preserve"><value>Create proposal</value></data>
+  <data name="FineTuning.DatasetProposals" xml:space="preserve"><value>Dataset proposals</value></data>
+  <data name="FineTuning.ApprovalState" xml:space="preserve"><value>Approval state</value></data>
+  <data name="FineTuning.TrainingState" xml:space="preserve"><value>Training state</value></data>
+  <data name="FineTuning.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="FineTuning.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="FineTuning.SelectProposal" xml:space="preserve"><value>Select</value></data>
+  <data name="FineTuning.StartTraining" xml:space="preserve"><value>Start training</value></data>
+  <data name="FineTuning.ModelProposals" xml:space="preserve"><value>Model proposals</value></data>
+  <data name="FineTuning.ModelProposalHelp" xml:space="preserve"><value>Enter the Worker artifact binding only after the completed artifact has been imported into FileManager. The server revalidates the manifest, hashes, base-model fingerprint, and tenant bindings.</value></data>
+  <data name="FineTuning.DatasetProposalId" xml:space="preserve"><value>Dataset Proposal ID</value></data>
+  <data name="FineTuning.JobExternalId" xml:space="preserve"><value>Worker job ID</value></data>
+  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>Artifact ID</value></data>
+  <data name="FineTuning.ModelAlias" xml:space="preserve"><value>Model alias</value></data>
+  <data name="FineTuning.ModelId" xml:space="preserve"><value>Model ID</value></data>
+  <data name="FineTuning.ExpectedBaseModel" xml:space="preserve"><value>Expected base model</value></data>
+  <data name="FineTuning.CreateModelProposal" xml:space="preserve"><value>Create model proposal</value></data>
+  <data name="FineTuning.RuntimeAlias" xml:space="preserve"><value>Inference Runtime alias</value></data>
+  <data name="FineTuning.NoProposals" xml:space="preserve"><value>No proposals</value></data>
+  <data name="FineTuning.CreateDraft" xml:space="preserve"><value>Create hidden draft</value></data>
+  <data name="FineTuning.Publish" xml:space="preserve"><value>Publish</value></data>
+  <data name="FineTuning.Rollback" xml:space="preserve"><value>Rollback</value></data>
+  <data name="FineTuning.PublishState" xml:space="preserve"><value>Publish state</value></data>
+  <data name="FineTuning.ProposalCreated" xml:space="preserve"><value>Proposal created.</value></data>
+  <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>Proposal updated.</value></data>
+  <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>Proposal selected for the next step.</value></data>
+  <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>Select an inference Runtime alias before publishing.</value></data>
 
 
   <data name="Frontend.AIKernel.ImportedFromNeuCharAIDevIdValue" xml:space="preserve"><value>Imported from NeuChar AI (DevId: {0})</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>

@@ -43,6 +43,7 @@ public class NeuCharWorkflowSenparcEntities : XncfDatabaseDbContext
     public NeuCharWorkflowSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions) { }
 
     public DbSet<WorkflowEntity> NeuCharWorkflows { get; set; } = null!;
+    public DbSet<NeuCharWorkflowDraft> NeuCharWorkflowDrafts { get; set; } = null!;
     public DbSet<NeuCharWorkflowVersion> NeuCharWorkflowVersions { get; set; } = null!;
     public DbSet<NeuCharWorkflowExecutionLog> NeuCharWorkflowExecutionLogs { get; set; } = null!;
     public DbSet<NeuCharWorkflowChatMessage> NeuCharWorkflowChatMessages { get; set; } = null!;

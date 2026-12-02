@@ -548,4 +548,45 @@
   <data name="Function.FineTuning.StartJob.Description" xml:space="preserve"><value>承認済みのローカルモデル、データセット、学習パラメーターでファインチューニングタスクを作成します。Worker、モデル、データセットは自動で読み込まれます。</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Name" xml:space="preserve"><value>ファインチューニングアダプターを検証</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Description" xml:space="preserve"><value>成功したファインチューニングタスクに対し、選択した CPU、CUDA、MLX バックエンドで制限付きオフラインテストを実行します。タスク記録と異なる場合は明示的に確認します。</value></data>
+  <data name="FineTuning.ProposalsTitle" xml:space="preserve"><value>データセットとモデルの提案</value></data>
+  <data name="FineTuning.RefreshProposals" xml:space="preserve"><value>提案を更新</value></data>
+  <data name="FineTuning.ProposalsHelp" xml:space="preserve"><value>行動証拠はレビュー可能なデータセット提案として保存されます。独立して承認された提案だけが学習を開始し、モデル提案を作成できます。</value></data>
+  <data name="FineTuning.ApprovalBoundaryNotice" xml:space="preserve"><value>承認だけではモデルは公開されません。非表示の AIModel 下書き、許可された Runtime、成功した Canary が必要です。</value></data>
+  <data name="FineTuning.BehaviorProposalTitle" xml:space="preserve"><value>行動データセット提案を作成</value></data>
+  <data name="FineTuning.BehaviorProposalHelp" xml:space="preserve"><value>既定の Chat プロバイダーは、選択した owner と Workspace の範囲で明示的に高評価された返信だけを読み取ります。元の会話はこのページに返されません。</value></data>
+  <data name="FineTuning.ProviderKey" xml:space="preserve"><value>プロバイダーキー</value></data>
+  <data name="FineTuning.ProposalKey" xml:space="preserve"><value>提案キー</value></data>
+  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>Workspace ID</value></data>
+  <data name="FineTuning.SourceRevision" xml:space="preserve"><value>ソースリビジョン</value></data>
+  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>ChangeSet ID</value></data>
+  <data name="FineTuning.MaxExamples" xml:space="preserve"><value>最大サンプル数</value></data>
+  <data name="FineTuning.MaxRows" xml:space="preserve"><value>最大行数</value></data>
+  <data name="FineTuning.EvaluationRatio" xml:space="preserve"><value>評価比率</value></data>
+  <data name="FineTuning.CreateProposal" xml:space="preserve"><value>提案を作成</value></data>
+  <data name="FineTuning.DatasetProposals" xml:space="preserve"><value>データセット提案</value></data>
+  <data name="FineTuning.ApprovalState" xml:space="preserve"><value>承認状態</value></data>
+  <data name="FineTuning.TrainingState" xml:space="preserve"><value>学習状態</value></data>
+  <data name="FineTuning.Approve" xml:space="preserve"><value>承認</value></data>
+  <data name="FineTuning.Reject" xml:space="preserve"><value>拒否</value></data>
+  <data name="FineTuning.SelectProposal" xml:space="preserve"><value>選択</value></data>
+  <data name="FineTuning.StartTraining" xml:space="preserve"><value>学習を開始</value></data>
+  <data name="FineTuning.ModelProposals" xml:space="preserve"><value>モデル提案</value></data>
+  <data name="FineTuning.ModelProposalHelp" xml:space="preserve"><value>完了した Artifact を FileManager にインポートした後だけ Worker Artifact の関連付けを入力してください。サーバーはマニフェスト、ハッシュ、ベースモデルの指紋、テナント関連付けを再検証します。</value></data>
+  <data name="FineTuning.DatasetProposalId" xml:space="preserve"><value>データセット提案 ID</value></data>
+  <data name="FineTuning.JobExternalId" xml:space="preserve"><value>Worker ジョブ ID</value></data>
+  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>Artifact ID</value></data>
+  <data name="FineTuning.ModelAlias" xml:space="preserve"><value>モデルエイリアス</value></data>
+  <data name="FineTuning.ModelId" xml:space="preserve"><value>モデル ID</value></data>
+  <data name="FineTuning.ExpectedBaseModel" xml:space="preserve"><value>想定ベースモデル</value></data>
+  <data name="FineTuning.CreateModelProposal" xml:space="preserve"><value>モデル提案を作成</value></data>
+  <data name="FineTuning.RuntimeAlias" xml:space="preserve"><value>推論 Runtime エイリアス</value></data>
+  <data name="FineTuning.NoProposals" xml:space="preserve"><value>提案はありません</value></data>
+  <data name="FineTuning.CreateDraft" xml:space="preserve"><value>非表示の下書きを作成</value></data>
+  <data name="FineTuning.Publish" xml:space="preserve"><value>公開</value></data>
+  <data name="FineTuning.Rollback" xml:space="preserve"><value>ロールバック</value></data>
+  <data name="FineTuning.PublishState" xml:space="preserve"><value>公開状態</value></data>
+  <data name="FineTuning.ProposalCreated" xml:space="preserve"><value>提案を作成しました。</value></data>
+  <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>提案を更新しました。</value></data>
+  <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>次の手順用に提案を選択しました。</value></data>
+  <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>公開する前に推論 Runtime エイリアスを選択してください。</value></data>
 </root>

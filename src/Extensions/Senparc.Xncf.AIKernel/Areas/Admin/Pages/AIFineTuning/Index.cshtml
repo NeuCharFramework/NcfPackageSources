@@ -114,6 +114,135 @@
         </el-alert>
     </el-card>
 
+    <el-card id="ft-proposals" class="ft-card" data-ft-section="ft-proposals" data-ft-step="Publish">
+        <div slot="header" class="ft-detail-heading">
+            <h2>{{ t('ProposalsTitle') }}</h2>
+            <el-button size="mini" :loading="proposalsPending || proposalBusy" @@click="proposalsPending = true; loadProposals()">
+                {{ t('RefreshProposals') }}
+            </el-button>
+        </div>
+        <p>{{ t('ProposalsHelp') }}</p>
+        <el-alert type="warning" :closable="false" :title="t('ApprovalBoundaryNotice')" show-icon></el-alert>
+
+        <el-collapse class="ft-advanced" v-model="advancedOpen">
+            <el-collapse-item :title="t('BehaviorProposalTitle')" name="behavior-proposal">
+                <p class="ft-muted">{{ t('BehaviorProposalHelp') }}</p>
+                <el-form :model="behaviorProposal" label-position="top">
+                    <div class="ft-form-grid">
+                        <el-form-item :label="t('ProviderKey')">
+                            <el-input v-model="behaviorProposal.providerKey" maxlength="64"></el-input>
+                        </el-form-item>
+                        <el-form-item :label="t('ProposalKey')">
+                            <el-input v-model="behaviorProposal.proposalKey" maxlength="128"></el-input>
+                        </el-form-item>
+                        <el-form-item :label="t('WorkspaceId')">
+                            <el-input v-model="behaviorProposal.workspaceId" maxlength="128"></el-input>
+                        </el-form-item>
+                        <el-form-item :label="t('SourceRevision')">
+                            <el-input v-model="behaviorProposal.sourceRevision" maxlength="256"></el-input>
+                        </el-form-item>
+                        <el-form-item :label="t('ChangeSetId')">
+                            <el-input v-model="behaviorProposal.changeSetId" maxlength="128"></el-input>
+                        </el-form-item>
+                        <el-form-item :label="t('MaxExamples')">
+                            <el-input-number v-model="behaviorProposal.maxExamples" :min="1" :max="10000"></el-input-number>
+                        </el-form-item>
+                        <el-form-item :label="t('MaxRows')">
+                            <el-input-number v-model="behaviorProposal.maxRows" :min="1" :max="10000"></el-input-number>
+                        </el-form-item>
+                        <el-form-item :label="t('EvaluationRatio')">
+                            <el-input-number v-model="behaviorProposal.evaluationRatio" :min="0" :max="1" :step="0.05" :precision="2"></el-input-number>
+                        </el-form-item>
+                    </div>
+                    <el-button type="primary" :loading="proposalBusy"
+                               :disabled="!proposalFormReady()" @@click="createBehaviorProposal">
+                        {{ t('CreateProposal') }}
+                    </el-button>
+                </el-form>
+            </el-collapse-item>
+        </el-collapse>
+
+        <h3>{{ t('DatasetProposals') }}</h3>
+        <el-table :data="datasetProposals" :empty-text="t('NoProposals')" size="small" border class="ft-table">
+            <el-table-column prop="proposalKey" :label="t('ProposalKey')" min-width="160" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="workspaceId" :label="t('WorkspaceId')" min-width="140" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="approvalState" :label="t('ApprovalState')" width="140"></el-table-column>
+            <el-table-column prop="trainingState" :label="t('TrainingState')" width="140"></el-table-column>
+            <el-table-column :label="t('Rows')" width="100">
+                <template slot-scope="scope">{{ scope.row.trainingRows + scope.row.evaluationRows }}</template>
+            </el-table-column>
+            <el-table-column :label="t('Actions')" min-width="280">
+                <template slot-scope="scope">
+                    <el-button v-if="scope.row.approvalState === 'AwaitingApproval'" type="text" size="small"
+                               :loading="proposalBusy" @@click="updateDatasetProposal(scope.row, 'ApproveDatasetProposalAsync')">
+                        {{ t('Approve') }}
+                    </el-button>
+                    <el-button v-if="scope.row.approvalState === 'AwaitingApproval'" type="text" size="small"
+                               :loading="proposalBusy" @@click="updateDatasetProposal(scope.row, 'RejectDatasetProposalAsync')">
+                        {{ t('Reject') }}
+                    </el-button>
+                    <el-button v-if="scope.row.approvalState === 'Approved'" type="text" size="small"
+                               :loading="proposalBusy" @@click="useDatasetProposal(scope.row)">
+                        {{ t('SelectProposal') }}
+                    </el-button>
+                    <el-button v-if="scope.row.approvalState === 'Approved' && scope.row.trainingState !== 'Completed'"
+                               type="text" size="small" :loading="proposalBusy"
+                               @@click="startApprovedDatasetProposal(scope.row)">
+                        {{ t('StartTraining') }}
+                    </el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+
+        <h3>{{ t('ModelProposals') }}</h3>
+        <p class="ft-muted">{{ t('ModelProposalHelp') }}</p>
+        <el-form :model="modelProposal" label-position="top">
+            <div class="ft-form-grid">
+                <el-form-item :label="t('DatasetProposalId')"><el-input-number v-model="modelProposal.datasetProposalId" :min="1"></el-input-number></el-form-item>
+                <el-form-item :label="t('WorkerAlias')"><el-input v-model="modelProposal.workerAlias" maxlength="50"></el-input></el-form-item>
+                <el-form-item :label="t('JobExternalId')"><el-input v-model="modelProposal.jobExternalId" maxlength="128"></el-input></el-form-item>
+                <el-form-item :label="t('ArtifactExternalId')"><el-input v-model="modelProposal.artifactExternalId" maxlength="128"></el-input></el-form-item>
+                <el-form-item :label="t('ProposalKey')"><el-input v-model="modelProposal.proposalKey" maxlength="128"></el-input></el-form-item>
+                <el-form-item :label="t('ChangeSetId')"><el-input v-model="modelProposal.changeSetId" maxlength="128"></el-input></el-form-item>
+                <el-form-item :label="t('ModelAlias')"><el-input v-model="modelProposal.modelAlias" maxlength="64"></el-input></el-form-item>
+                <el-form-item :label="t('ModelId')"><el-input v-model="modelProposal.modelId" maxlength="128"></el-input></el-form-item>
+                <el-form-item :label="t('ExpectedBaseModel')"><el-input v-model="modelProposal.expectedBaseModelId" maxlength="100"></el-input></el-form-item>
+            </div>
+            <el-button type="primary" :loading="proposalBusy" :disabled="!modelProposalFormReady()"
+                       @@click="createModelProposal">{{ t('CreateModelProposal') }}</el-button>
+        </el-form>
+        <div class="ft-runtime-form">
+            <el-input v-model="runtimeAlias" :placeholder="t('RuntimeAlias')" maxlength="64"></el-input>
+        </div>
+        <el-table :data="modelProposals" :empty-text="t('NoProposals')" size="small" border class="ft-table">
+            <el-table-column prop="proposalKey" :label="t('ProposalKey')" min-width="160" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="modelAlias" :label="t('ModelAlias')" min-width="150" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="approvalState" :label="t('ApprovalState')" width="140"></el-table-column>
+            <el-table-column prop="publishState" :label="t('PublishState')" width="140"></el-table-column>
+            <el-table-column :label="t('Actions')" min-width="300">
+                <template slot-scope="scope">
+                    <el-button v-if="scope.row.approvalState === 'AwaitingApproval'" type="text" size="small"
+                               :loading="proposalBusy" @@click="runModelProposalAction(scope.row, 'ApproveFineTuningModelProposalAsync')">
+                        {{ t('Approve') }}
+                    </el-button>
+                    <el-button v-if="scope.row.approvalState === 'Approved' && !scope.row.aiModelId" type="text" size="small"
+                               :loading="proposalBusy" @@click="runModelProposalAction(scope.row, 'CreateFineTuningModelDraftAsync')">
+                        {{ t('CreateDraft') }}
+                    </el-button>
+                    <el-button v-if="scope.row.approvalState === 'Approved' && scope.row.aiModelId && scope.row.publishState !== 'Published'"
+                               type="text" size="small" :loading="proposalBusy"
+                               @@click="runModelProposalAction(scope.row, 'PublishFineTuningModelProposalAsync')">
+                        {{ t('Publish') }}
+                    </el-button>
+                    <el-button v-if="scope.row.publishState === 'Published'" type="text" size="small"
+                               :loading="proposalBusy" @@click="runModelProposalAction(scope.row, 'RollbackFineTuningModelAsync')">
+                        {{ t('Rollback') }}
+                    </el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+    </el-card>
+
     <el-card id="ft-diagnostics" class="ft-card" data-ft-section="ft-diagnostics" data-ft-step="Worker">
         <div slot="header" class="ft-detail-heading">
             <h2>{{ t('DiagnosticsTitle') }}</h2>

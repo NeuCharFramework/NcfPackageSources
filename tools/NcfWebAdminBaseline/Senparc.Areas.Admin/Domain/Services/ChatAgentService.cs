@@ -26,8 +26,8 @@
 
 using Microsoft.Extensions.Logging;
 using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
-using Senparc.Xncf.NeuChar.Domain.Models.DatabaseModel;
-using Senparc.Xncf.NeuChar.Domain.Services;
+using Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel;
+using Senparc.Xncf.NeuCharChat.Domain.Services;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.EventBus;
 using Senparc.Ncf.Service;
@@ -41,7 +41,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using ChatMessageRoleType = Senparc.Xncf.NeuChar.Domain.Models.DatabaseModel.ChatMessageRoleType;
+using ChatMessageRoleType = Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.ChatMessageRoleType;
 
 namespace Senparc.Areas.Admin.Domain.Services;
 
@@ -105,10 +105,10 @@ public sealed class ChatAgentNeuCharPivotComposer
     private readonly NeuCharFunctionService _functionService;
     private readonly NeuCharPivotConfigurationService _configurationService;
     private readonly NeuCharExecutionLogService _executionLogService;
-    private readonly NeuCharSessionService _sessionService;
-    private readonly NeuCharMessageService _messageService;
-    private readonly NeuCharSessionModuleService _sessionModuleService;
-    private readonly NeuCharAiService _aiService;
+    private readonly NeuCharChatSessionService _sessionService;
+    private readonly NeuCharChatMessageService _messageService;
+    private readonly NeuCharChatSessionModuleService _sessionModuleService;
+    private readonly NeuCharChatAiService _aiService;
     private readonly XncfModuleService _moduleService;
     private readonly ILogger<ChatAgentNeuCharPivotComposer> _logger;
 
@@ -131,10 +131,10 @@ public sealed class ChatAgentNeuCharPivotComposer
         NeuCharFunctionService functionService,
         NeuCharPivotConfigurationService configurationService,
         NeuCharExecutionLogService executionLogService,
-        NeuCharSessionService sessionService,
-        NeuCharMessageService messageService,
-        NeuCharSessionModuleService sessionModuleService,
-        NeuCharAiService aiService,
+        NeuCharChatSessionService sessionService,
+        NeuCharChatMessageService messageService,
+        NeuCharChatSessionModuleService sessionModuleService,
+        NeuCharChatAiService aiService,
         XncfModuleService moduleService,
         ILogger<ChatAgentNeuCharPivotComposer> logger)
     {
@@ -270,7 +270,7 @@ public sealed class ChatAgentNeuCharPivotComposer
                     prompt,
                     request.AiModelId,
                     null,
-                    new NeuCharGenerationOptions
+                    new NeuCharChatGenerationOptions
                     {
                         SystemInstructions = BuildSystemInstructions(),
                         AllowFunctionInvocation = false,

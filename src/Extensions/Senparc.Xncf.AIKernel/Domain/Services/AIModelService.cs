@@ -62,6 +62,7 @@ using Microsoft.Extensions.AI;
 using System.Diagnostics;
 using Senparc.Xncf.AIKernel.Domain.Models.Usage;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Senparc.AI;
 using Senparc.AI.AgentKernel;
 using Senparc.AI.AgentKernel.Handlers;
@@ -89,6 +90,9 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
 {
     public class AIModelService : ServiceBase<AIModel>
     {
+        private readonly FineTuningSecretStore? _fineTuningSecretStore;
+        private readonly FineTuningInferenceRuntimeOptions? _inferenceRuntimeOptions;
+
         /// <summary>
         /// Initializes the AI model persistence and execution service.
         /// </summary>
@@ -97,6 +101,8 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
         public AIModelService(IRepositoryBase<AIModel> repo, IServiceProvider serviceProvider)
             : base(repo, serviceProvider)
         {
+            _fineTuningSecretStore = serviceProvider.GetService<FineTuningSecretStore>();
+            _inferenceRuntimeOptions = serviceProvider.GetService<IOptions<FineTuningInferenceRuntimeOptions>>()?.Value;
         }
 
         /// <summary>
@@ -116,6 +122,19 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
             var aiModelDto = new AIModelDto(aiModel);
 
             return aiModelDto;
+        }
+
+        /// <summary>
+        /// Creates an AIModel record hidden from model-selection and routing surfaces.
+        /// </summary>
+        /// <param name="request">The validated model draft request.</param>
+        /// <returns>The hidden AIModel draft DTO.</returns>
+        public async Task<AIModelDto> AddDraftAsync(AIModel_CreateOrEditRequest request)
+        {
+            var model = new AIModel(request);
+            model.SwitchShow(false);
+            await SaveObjectAsync(model);
+            return new AIModelDto(model);
         }
 
         /// <summary>
@@ -166,6 +185,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 AiPlatform = aiModel.AiPlatform
             };
             var normalizedEndpoint = NormalizeEndpoint(aiModel.AiPlatform, aiModel.Endpoint);
+            var apiKey = ResolveRuntimeApiKey(aiModel);
 
             #region AI Model
 
@@ -211,14 +231,14 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 case AiPlatform.NeuCharAI:
                     aiSettings.NeuCharAIKeys = new NeuCharAIKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         NeuCharAIApiVersion = GetApiVersionOrDefault(aiModel.ApiVersion),
                         NeuCharEndpoint = normalizedEndpoint,
                         ModelName = modelName,
                     };
                     aiSettings.AzureOpenAIKeys = new AzureOpenAIKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         AzureOpenAIApiVersion = GetApiVersionOrDefault(aiModel.ApiVersion),
                         AzureEndpoint = normalizedEndpoint,
                         ModelName = modelName,
@@ -228,7 +248,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 case AiPlatform.AzureOpenAI:
                     aiSettings.AzureOpenAIKeys = new AzureOpenAIKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         AzureOpenAIApiVersion = GetApiVersionOrDefault(aiModel.ApiVersion),
                         AzureEndpoint = normalizedEndpoint,
                         ModelName = modelName,
@@ -245,7 +265,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 case AiPlatform.OpenAI:
                     aiSettings.OpenAIKeys = new OpenAIKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         OrganizationId = aiModel.OrganizationId,
                         ModelName = modelName
                     };
@@ -253,8 +273,9 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 case AiPlatform.FastAPI:
                     aiSettings.FastAPIKeys = new FastAPIKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         Endpoint = normalizedEndpoint,
+                        ModelName = modelName,
                     };
                     break;
                 case AiPlatform.Ollama:
@@ -267,7 +288,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 case AiPlatform.DeepSeek:
                     aiSettings.DeepSeekKeys = new DeepSeekKeys()
                     {
-                        ApiKey = aiModel.ApiKey,
+                        ApiKey = apiKey,
                         Endpoint = normalizedEndpoint,
                         ModelName = modelName,
                     };
@@ -1307,7 +1328,50 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 normalized += "/";
             }
 
+            // FastAPI Runtime profiles store the host/base endpoint. The
+            // OpenAI-compatible client requires the API version path segment.
+            if (platform == AiPlatform.FastAPI)
+            {
+                var withoutTrailingSlash = normalized.TrimEnd('/');
+                if (!withoutTrailingSlash.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+                {
+                    normalized = withoutTrailingSlash + "/v1";
+                }
+            }
+
             return normalized;
+        }
+
+        /// <summary>
+        /// Resolves an independent inference Runtime secret only when the model carries
+        /// an explicit infrastructure profile binding. Plain AIModel records keep their
+        /// existing credential behavior.
+        /// </summary>
+        private string ResolveRuntimeApiKey(AIModelDto aiModel)
+        {
+            if (!string.IsNullOrWhiteSpace(aiModel.ApiKey))
+            {
+                return aiModel.ApiKey;
+            }
+
+            if (string.IsNullOrWhiteSpace(aiModel.RuntimeProfileAlias))
+            {
+                return "";
+            }
+
+            if (_inferenceRuntimeOptions == null
+                || !_inferenceRuntimeOptions.Profiles.TryGetValue(
+                    aiModel.RuntimeProfileAlias, out var profile)
+                || !profile.Enabled
+                || !profile.AllowsTenant(aiModel.TenantId)
+                || string.IsNullOrWhiteSpace(profile.SecretAlias)
+                || _fineTuningSecretStore == null
+                || !_fineTuningSecretStore.TryRead(profile.SecretAlias, out var secret))
+            {
+                throw new NcfExceptionBase("The configured inference Runtime secret is unavailable.");
+            }
+
+            return secret;
         }
 
         /// <summary>

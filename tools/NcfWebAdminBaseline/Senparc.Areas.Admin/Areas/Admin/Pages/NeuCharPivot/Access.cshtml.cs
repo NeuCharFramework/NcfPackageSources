@@ -26,6 +26,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261202
+    Change description: v1.0.0-preview.2 Expose Function method names in access-control catalog rows
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -106,6 +109,7 @@ public class AccessModel(
                 codeAllowGlobalPivot: descriptor.AllowGlobalPivot,
                 codeRoleCodes: descriptor.GlobalPivotRoleCodes,
                 codePermissionCodes: descriptor.GlobalPivotPermissionCodes,
+                methodName: descriptor.MethodName,
                 policy: policy,
                 orphan: false));
         }
@@ -132,6 +136,7 @@ public class AccessModel(
                 codeAllowGlobalPivot: null,
                 codeRoleCodes: null,
                 codePermissionCodes: null,
+                methodName: null,
                 policy: orphan,
                 orphan: true));
         }
@@ -367,6 +372,7 @@ public class AccessModel(
     /// <param name="codeAllowGlobalPivot">The source-code global exposure flag.</param>
     /// <param name="codeRoleCodes">The source-code role restrictions.</param>
     /// <param name="codePermissionCodes">The source-code permission restrictions.</param>
+    /// <param name="methodName">The reflected method name backing the function entry.</param>
     /// <param name="policy">The persisted override, if any.</param>
     /// <param name="orphan">Whether the policy has no matching catalog function.</param>
     /// <returns>The JSON-ready policy row.</returns>
@@ -381,6 +387,7 @@ public class AccessModel(
         bool? codeAllowGlobalPivot,
         IReadOnlyList<string> codeRoleCodes,
         IReadOnlyList<string> codePermissionCodes,
+        string methodName,
         NeuCharFunctionProvitAccess policy,
         bool orphan)
     {
@@ -428,6 +435,7 @@ public class AccessModel(
             functionKey,
             functionName,
             functionDescription,
+            methodName,
             orphan,
             code = new
             {

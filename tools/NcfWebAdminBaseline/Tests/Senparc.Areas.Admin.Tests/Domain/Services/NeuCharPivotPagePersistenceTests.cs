@@ -56,4 +56,23 @@ public class NeuCharPivotPagePersistenceTests
         Assert.ThrowsException<ArgumentException>(() =>
             new NeuCharPivotPageRevision(7, 1, 1, " ", 42));
     }
+
+    [TestMethod]
+    public void NamespacedOwners_DoNotCollideWhenNumericIdsAreEqual()
+    {
+        var adminPage = new NeuCharPivotPage("same", "Admin", 42);
+        var userPage = new NeuCharPivotPage(
+            "same",
+            "User",
+            NeuCharPivotPageOwnerType.User,
+            42);
+
+        Assert.IsTrue(adminPage.IsOwnedBy(NeuCharPivotPageOwnerType.Admin, 42));
+        Assert.IsFalse(adminPage.IsOwnedBy(NeuCharPivotPageOwnerType.User, 42));
+        Assert.IsTrue(userPage.IsOwnedBy(NeuCharPivotPageOwnerType.User, 42));
+        Assert.IsFalse(userPage.IsOwnedBy(NeuCharPivotPageOwnerType.Admin, 42));
+        Assert.AreEqual(42, adminPage.AdminUserId);
+        Assert.AreEqual(0, userPage.AdminUserId);
+        Assert.AreEqual(NeuCharPivotPageOwnerType.User, userPage.OwnerType);
+    }
 }

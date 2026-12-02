@@ -74,6 +74,12 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public string CapabilityProfileJson { get; set; }
 
+        /// <summary>
+        /// Gets the infrastructure-only Runtime profile alias used for secret resolution.
+        /// </summary>
+        [JsonIgnore]
+        public string RuntimeProfileAlias { get; set; } = "";
+
 
         /// <summary>
         /// Gets or sets the provider organization identifier.
@@ -143,6 +149,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             AiPlatform = aIModel.AiPlatform;
             ConfigModelType = aIModel.ConfigModelType;
             CapabilityProfileJson = aIModel.CapabilityProfileJson;
+            RuntimeProfileAlias = aIModel.RuntimeProfileAlias;
             OrganizationId = aIModel.OrganizationId;
             ApiKey = aIModel.ApiKey;
             ApiKeyConfigured = !string.IsNullOrWhiteSpace(aIModel.ApiKey);

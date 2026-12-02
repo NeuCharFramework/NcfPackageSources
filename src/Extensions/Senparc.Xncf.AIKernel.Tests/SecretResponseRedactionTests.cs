@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Senparc.AI;
 using Senparc.AI.Interfaces;
 using Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto;
@@ -33,6 +35,90 @@ public class SecretResponseRedactionTests
         Assert.IsFalse(json.Contains("secret-api-key", StringComparison.Ordinal));
         StringAssert.Contains(json, "\"apiKeyConfigured\":true");
         Assert.AreEqual("secret-api-key", dto.ApiKey);
+    }
+
+    [TestMethod]
+    public void AIModelDto_DoesNotSerializeRuntimeProfileAlias()
+    {
+        var model = new AIModel(
+            "deployment",
+            "https://inference.example.invalid",
+            AiPlatform.FastAPI,
+            "",
+            "",
+            "",
+            "note",
+            0,
+            "alias",
+            "model",
+            ConfigModelType.Chat);
+        model.BindRuntimeProfile("inference-primary");
+
+        var dto = new AIModelDto(model);
+        var json = JsonSerializer.Serialize(dto, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+        Assert.AreEqual("inference-primary", dto.RuntimeProfileAlias);
+        Assert.IsFalse(json.Contains("RuntimeProfileAlias", StringComparison.Ordinal));
+        Assert.IsFalse(json.Contains("inference-primary", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void AIModelService_ResolvesRuntimeSecretOnlyForExplicitProfileBinding()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "ncf-aikernel-secret-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var secretStore = new FineTuningSecretStore(directory);
+            secretStore.Generate("inference-primary");
+            var services = new ServiceCollection();
+            services.AddSingleton(secretStore);
+            services.Configure<FineTuningInferenceRuntimeOptions>(options =>
+            {
+                options.Profiles["inference-primary"] = new FineTuningInferenceRuntimeProfile
+                {
+                    Endpoint = "http://127.0.0.1:8092",
+                    SecretAlias = "inference-primary",
+                    AllowedTenantIds = [0]
+                };
+            });
+            using var provider = services.BuildServiceProvider();
+            var model = new AIModel(
+                "deployment",
+                "http://127.0.0.1:8092",
+                AiPlatform.FastAPI,
+                "",
+                "",
+                "",
+                "note",
+                0,
+                "alias",
+                "model",
+                ConfigModelType.Chat);
+            model.BindRuntimeProfile("inference-primary");
+
+            var service = new AIModelService(null!, provider);
+            var dto = new AIModelDto(model);
+            Assert.AreEqual("inference-primary", dto.RuntimeProfileAlias);
+            Assert.IsTrue(secretStore.TryRead("inference-primary", out var resolvedSecret));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(resolvedSecret));
+            var directKeys = new FastAPIKeys { ApiKey = resolvedSecret };
+            Assert.AreEqual(resolvedSecret, directKeys.ApiKey);
+            var setting = service.BuildSenparcAiSetting(dto);
+
+            Assert.IsNotNull(setting.FastAPIKeys);
+            Assert.AreEqual("model", setting.FastAPIKeys.ModelName?.Chat);
+            Assert.AreEqual("http://127.0.0.1:8092/v1", setting.FastAPIKeys.Endpoint);
+            var resolver = typeof(AIModelService).GetMethod(
+                "ResolveRuntimeApiKey",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(resolver);
+            Assert.AreEqual(resolvedSecret, resolver!.Invoke(service, new object[] { dto }));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
     }
 
     [TestMethod]

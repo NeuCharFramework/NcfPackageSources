@@ -115,6 +115,18 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
         });
     }
 
+    [HttpGet]
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public async Task<AppResponseBase<List<LoopingChangeSetDto>>> GetPendingApprovals()
+    {
+        return await this.GetResponseAsync<List<LoopingChangeSetDto>>(async (_, _) =>
+        {
+            var items = await _changeSets.GetPendingApprovalListAsync()
+                .ConfigureAwait(false);
+            return items.Select(ToDto).ToList();
+        });
+    }
+
     [HttpPost]
     [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
     public async Task<AppResponseBase<LoopingChangeSetDto>> Transition(

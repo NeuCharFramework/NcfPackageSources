@@ -206,11 +206,42 @@ public sealed record WorkspacePatchResult(
     string Message);
 
 /// <summary>Contains command exit code, bounded output, and timeout state.</summary>
+public sealed record WorkspaceCommandChange(
+    string RelativePath,
+    string ChangeType,
+    long BeforeBytes = 0,
+    long AfterBytes = 0,
+    int? AddedLines = null,
+    int? RemovedLines = null,
+    bool LineCountsExact = false,
+    string PreviousRelativePath = "",
+    string? BeforeContentBase64 = null);
+
+/// <summary>Contains command exit code, bounded output, timeout state, and detected file changes.</summary>
 public sealed record WorkspaceCommandResult(
     int ExitCode,
     string StandardOutput,
     string StandardError,
-    bool TimedOut);
+    bool TimedOut,
+    IReadOnlyList<WorkspaceCommandChange>? Changes = null);
+
+/// <summary>Describes one retained historical version of a workspace file.</summary>
+public sealed record WorkspaceVersionInfo(
+    string VersionId,
+    string RelativePath,
+    int VersionNumber,
+    DateTimeOffset CreatedAt,
+    long Size,
+    string ETag,
+    string ContentHash,
+    string ChangeType,
+    string ContentType,
+    bool IsDeleted);
+
+/// <summary>Contains a historical version descriptor and its original bytes.</summary>
+public sealed record WorkspaceVersionContent(
+    WorkspaceVersionInfo Info,
+    byte[] Content);
 
 /// <summary>Defines policy permissions, command allow-list, execution timeout, and byte quota.</summary>
 public sealed record WorkspacePolicy(
@@ -616,6 +647,27 @@ public interface IWorkspaceStorage
     Task<WorkspaceCommandResult> ExecutePythonAsync(
         string workspaceId,
         WorkspacePythonRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Lists retained historical versions for one file.</summary>
+    Task<IReadOnlyList<WorkspaceVersionInfo>> ListVersionsAsync(
+        string workspaceId,
+        string relativePath,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Reads one retained historical file version.</summary>
+    Task<WorkspaceVersionContent> ReadVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string versionId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Restores one historical version after an optional current ETag check.</summary>
+    Task<WorkspaceWriteFileResult> RestoreVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string versionId,
+        string expectedCurrentETag = "",
         CancellationToken cancellationToken = default);
 
     /// <summary>

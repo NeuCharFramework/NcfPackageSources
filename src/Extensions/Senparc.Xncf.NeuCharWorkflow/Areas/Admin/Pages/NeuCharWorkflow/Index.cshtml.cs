@@ -85,6 +85,23 @@ public class IndexModel(
             HttpContext.RequestAborted).ConfigureAwait(false));
 
     /// <summary>
+    /// Returns the current tenant/owner-scoped Designer draft.
+    /// </summary>
+    public async Task<IActionResult> OnGetDraftAsync(int? workflowId, int? draftId)
+    {
+        var draft = draftId is > 0
+            ? await workflowAppService.GetDraftByIdAsync(
+                draftId.Value,
+                CurrentAdminUserId,
+                HttpContext.RequestAborted).ConfigureAwait(false)
+            : await workflowAppService.GetDraftAsync(
+                workflowId,
+                CurrentAdminUserId,
+                HttpContext.RequestAborted).ConfigureAwait(false);
+        return Ok(draft);
+    }
+
+    /// <summary>
     /// Returns the module and function metadata required by the workflow designer.
     /// </summary>
     /// <returns>An HTTP 200 designer-data result.</returns>
@@ -150,7 +167,7 @@ public class IndexModel(
         try
         {
             var format = ParseOptionalInterchangeFormat(request?.Format);
-            return Ok(await workflowAppService.ImportAsync(
+            return Ok(await workflowAppService.ImportDraftAsync(
                 request?.Content ?? string.Empty,
                 CurrentAdminUserId,
                 format,
@@ -177,23 +194,30 @@ public class IndexModel(
     /// <returns>An HTTP 200 workflow result or a mapped validation/conflict response.</returns>
     public async Task<IActionResult> OnPostSaveAsync([FromBody] SaveWorkflowRequest request)
     {
+        return await ProposeWorkflowAsync(request).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Creates an approval-bound proposal for an existing Workflow edit.
+    /// </summary>
+    public Task<IActionResult> OnPostProposeAsync([FromBody] SaveWorkflowRequest request) =>
+        ProposeWorkflowAsync(request);
+
+    private async Task<IActionResult> ProposeWorkflowAsync(SaveWorkflowRequest request)
+    {
         try
         {
-            var workflow = await workflowAppService.SaveAsync(
-                new SaveWorkflowCommand(
-                    request?.Id ?? 0,
-                    request?.Name,
-                    request?.Description,
-                    request?.GraphJson,
-                    request?.Enabled ?? false,
-                    request?.TriggerType,
-                    request?.TriggerConfigJson,
-                    request?.AutoSaveMinutes ?? 3,
-                    request?.ExpectedRevision,
-                    request?.SaveSource),
-                CurrentAdminUserId,
-                HttpContext.RequestAborted).ConfigureAwait(false);
-            return Ok(workflow);
+            var command = ToSaveWorkflowCommand(request);
+            var proposal = command.Id > 0
+                ? await workflowAppService.ProposeAsync(
+                    command,
+                    CurrentAdminUserId,
+                    HttpContext.RequestAborted).ConfigureAwait(false)
+                : await workflowAppService.ProposeCreationAsync(
+                    command,
+                    CurrentAdminUserId,
+                    HttpContext.RequestAborted).ConfigureAwait(false);
+            return Ok(proposal);
         }
         catch (WorkflowNotFoundException)
         {
@@ -211,6 +235,59 @@ public class IndexModel(
         {
             return BadRequest(ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Persists a validated Designer draft without changing the live Workflow.
+    /// </summary>
+    public async Task<IActionResult> OnPostSaveDraftAsync([FromBody] SaveWorkflowRequest request)
+    {
+        try
+        {
+            var draft = await workflowAppService.SaveDraftAsync(
+                new SaveWorkflowCommand(
+                    request?.Id ?? 0,
+                    request?.Name,
+                    request?.Description,
+                    request?.GraphJson,
+                    request?.Enabled ?? false,
+                    request?.TriggerType,
+                    request?.TriggerConfigJson,
+                    request?.AutoSaveMinutes ?? 3,
+                    request?.ExpectedRevision,
+                    request?.SaveSource ?? "auto"),
+                CurrentAdminUserId,
+                HttpContext.RequestAborted).ConfigureAwait(false);
+            return Ok(draft);
+        }
+        catch (WorkflowNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (WorkflowModuleUnavailableException ex)
+        {
+            return StatusCode(409, ex.Message);
+        }
+        catch (WorkflowConflictException ex)
+        {
+            return StatusCode(409, ex.Message);
+        }
+        catch (WorkflowInputException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Discards the current tenant/owner-scoped Designer draft.
+    /// </summary>
+    public async Task<IActionResult> OnPostDiscardDraftAsync([FromBody] DeleteWorkflowRequest request)
+    {
+        await workflowAppService.DiscardDraftAsync(
+            request?.Id > 0 ? request.Id : null,
+            CurrentAdminUserId,
+            HttpContext.RequestAborted).ConfigureAwait(false);
+        return Ok(new { success = true });
     }
 
     /// <summary>
@@ -381,6 +458,19 @@ public class IndexModel(
     }
 
     private int CurrentAdminUserId => adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
+
+    private static SaveWorkflowCommand ToSaveWorkflowCommand(SaveWorkflowRequest? request) =>
+        new(
+            request?.Id ?? 0,
+            request?.Name,
+            request?.Description,
+            request?.GraphJson,
+            request?.Enabled ?? false,
+            request?.TriggerType,
+            request?.TriggerConfigJson,
+            request?.AutoSaveMinutes ?? 3,
+            request?.ExpectedRevision,
+            request?.SaveSource);
 
     /// <summary>
     /// Parses a required JSON/YAML format label without throwing for invalid input.

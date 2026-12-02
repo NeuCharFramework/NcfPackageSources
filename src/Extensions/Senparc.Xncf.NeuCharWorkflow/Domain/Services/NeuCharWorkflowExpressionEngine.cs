@@ -628,7 +628,7 @@ public static class NeuCharWorkflowExpressionEngine
     {
         var text = Text(value);
         var preview = text.Length <= 120 ? text : $"{text[..120]}…";
-        return new ExpressionException($"Cannot convert “{preview}” to {typeName}.");
+        return new ExpressionException($"无法将“{preview}”转换为 {typeName}。");
     }
     /// <summary>
     /// Returns the element count of an array or the text length of a scalar value.

@@ -993,7 +993,7 @@ public sealed class WorkspaceFileSystemEngine
     /// <param name="request">The command, arguments, and working directory.</param>
     /// <param name="cancellationToken">Token used to cancel process execution.</param>
     /// <returns>The bounded command result.</returns>
-    public Task<WorkspaceCommandResult> ExecuteCommandAsync(
+    public async Task<WorkspaceCommandResult> ExecuteCommandAsync(
         WorkspaceCommandRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -1014,11 +1014,13 @@ public sealed class WorkspaceFileSystemEngine
             throw new DirectoryNotFoundException("Workspace working directory does not exist.");
         }
 
-        return ExecuteProcessAsync(
-            command,
-            request.Arguments ?? Array.Empty<string>(),
-            workingDirectory,
-            cancellationToken);
+        return await ExecuteWithChangeTrackingAsync(
+            () => ExecuteProcessAsync(
+                command,
+                request.Arguments ?? Array.Empty<string>(),
+                workingDirectory,
+                cancellationToken),
+            cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1027,7 +1029,7 @@ public sealed class WorkspaceFileSystemEngine
     /// <param name="request">The script path, arguments, and working directory.</param>
     /// <param name="cancellationToken">Token used to cancel process execution.</param>
     /// <returns>The bounded command result.</returns>
-    public Task<WorkspaceCommandResult> ExecutePythonAsync(
+    public async Task<WorkspaceCommandResult> ExecutePythonAsync(
         WorkspacePythonRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -1061,8 +1063,236 @@ public sealed class WorkspaceFileSystemEngine
 
         arguments.Add(scriptPath);
         arguments.AddRange(request.Arguments ?? Array.Empty<string>());
-        return ExecuteProcessAsync(interpreter.FileName, arguments, workingDirectory, cancellationToken);
+        return await ExecuteWithChangeTrackingAsync(
+            () => ExecuteProcessAsync(interpreter.FileName, arguments, workingDirectory, cancellationToken),
+            cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Executes a process and reports the workspace files that changed while it ran.
+    /// The snapshot is bounded and uses metadata for large files; small UTF-8 files
+    /// also receive approximate or exact line deltas.
+    /// </summary>
+    private async Task<WorkspaceCommandResult> ExecuteWithChangeTrackingAsync(
+        Func<Task<WorkspaceCommandResult>> execute,
+        CancellationToken cancellationToken)
+    {
+        var before = CaptureWorkspaceSnapshot();
+        var result = await execute().ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var after = CaptureWorkspaceSnapshot();
+        return result with { Changes = DiffWorkspaceSnapshots(before, after) };
+    }
+
+    private Dictionary<string, WorkspaceSnapshotEntry> CaptureWorkspaceSnapshot()
+    {
+        var snapshot = new Dictionary<string, WorkspaceSnapshotEntry>(
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var path in Directory.EnumerateFiles(_rootPath, "*", SearchOption.AllDirectories)
+                     .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+                     .Take(Math.Max(1, _options.MaxSearchFiles)))
+        {
+            if (IsReservedPath(path))
+            {
+                continue;
+            }
+
+            try
+            {
+                var attributes = File.GetAttributes(path);
+                if (attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    continue;
+                }
+
+                var info = new FileInfo(path);
+                var relativePath = NormalizeRelativePath(path);
+                var text = info.Length <= MaxLineDiffBytes
+                    ? TryReadUtf8(path)
+                    : null;
+                var bytes = info.Length <= MaxVersionCaptureBytes
+                    ? TryReadBytes(path)
+                    : null;
+                snapshot[relativePath] = new WorkspaceSnapshotEntry(
+                    info.Length,
+                    info.LastWriteTimeUtc,
+                    text,
+                    bytes);
+            }
+            catch (IOException)
+            {
+                // A concurrently changing file is retried by the next operation.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Reserved or inaccessible entries are not exposed as changes.
+            }
+        }
+
+        return snapshot;
+    }
+
+    private static IReadOnlyList<WorkspaceCommandChange> DiffWorkspaceSnapshots(
+        IReadOnlyDictionary<string, WorkspaceSnapshotEntry> before,
+        IReadOnlyDictionary<string, WorkspaceSnapshotEntry> after)
+    {
+        var paths = before.Keys.Concat(after.Keys)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
+        var changes = new List<WorkspaceCommandChange>();
+        foreach (var path in paths)
+        {
+            before.TryGetValue(path, out var previous);
+            after.TryGetValue(path, out var current);
+            if (previous == null && current != null)
+            {
+                var diff = CountLineChanges(string.Empty, current.Text);
+                changes.Add(new WorkspaceCommandChange(
+                    path,
+                    "created",
+                    0,
+                    current.Length,
+                    diff.Added,
+                    diff.Removed,
+                    diff.Exact));
+                continue;
+            }
+
+            if (previous != null && current == null)
+            {
+                var diff = CountLineChanges(previous.Text, string.Empty);
+                changes.Add(new WorkspaceCommandChange(
+                    path,
+                    "deleted",
+                    previous.Length,
+                    0,
+                    diff.Added,
+                    diff.Removed,
+                    diff.Exact,
+                    BeforeContentBase64: previous.Content == null
+                        ? null
+                        : Convert.ToBase64String(previous.Content)));
+                continue;
+            }
+
+            if (previous == null || current == null
+                || previous.Length == current.Length
+                && previous.LastWriteTimeUtc == current.LastWriteTimeUtc)
+            {
+                continue;
+            }
+
+            var changed = CountLineChanges(previous.Text, current.Text);
+            changes.Add(new WorkspaceCommandChange(
+                path,
+                "changed",
+                previous.Length,
+                current.Length,
+                changed.Added,
+                changed.Removed,
+                changed.Exact,
+                BeforeContentBase64: previous.Content == null
+                    ? null
+                    : Convert.ToBase64String(previous.Content)));
+        }
+
+        return changes;
+    }
+
+    private const long MaxLineDiffBytes = 1 * 1024 * 1024;
+    private const long MaxVersionCaptureBytes = 64L * 1024 * 1024;
+
+    private static string? TryReadUtf8(string path)
+    {
+        try
+        {
+            var bytes = File.ReadAllBytes(path);
+            return new UTF8Encoding(false, true).GetString(bytes);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
+        }
+    }
+
+    private static byte[]? TryReadBytes(string path)
+    {
+        try
+        {
+            return File.ReadAllBytes(path);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static (int Added, int Removed, bool Exact) CountLineChanges(
+        string? before,
+        string? after)
+    {
+        if (before == null || after == null)
+        {
+            return (0, 0, false);
+        }
+
+        var beforeLines = SplitLines(before);
+        var afterLines = SplitLines(after);
+        if (beforeLines.Length > 5000 || afterLines.Length > 5000)
+        {
+            return (afterLines.Length, beforeLines.Length, false);
+        }
+
+        var next = new int[afterLines.Length + 1];
+        var current = new int[afterLines.Length + 1];
+        for (var beforeIndex = beforeLines.Length - 1; beforeIndex >= 0; beforeIndex--)
+        {
+            current[afterLines.Length] = 0;
+            for (var afterIndex = afterLines.Length - 1; afterIndex >= 0; afterIndex--)
+            {
+                current[afterIndex] = string.Equals(
+                    beforeLines[beforeIndex],
+                    afterLines[afterIndex],
+                    StringComparison.Ordinal)
+                    ? next[afterIndex + 1] + 1
+                    : Math.Max(next[afterIndex], current[afterIndex + 1]);
+            }
+
+            (next, current) = (current, next);
+        }
+
+        var commonLines = next[0];
+        return (afterLines.Length - commonLines, beforeLines.Length - commonLines, true);
+    }
+
+    private static string[] SplitLines(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return Array.Empty<string>();
+        }
+
+        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n')
+            .Split('\n');
+        return lines.Length > 0 && lines[^1].Length == 0
+            ? lines[..^1]
+            : lines;
+    }
+
+    private sealed record WorkspaceSnapshotEntry(
+        long Length,
+        DateTime LastWriteTimeUtc,
+        string? Text,
+        byte[]? Content);
 
     /// <summary>
     /// Starts an allowed workspace command with safe environment inheritance and bounded output.

@@ -30,6 +30,12 @@ namespace Senparc.Areas.Admin.OHS.PL
         [Required]
         public string UserName { get; set; }
         public string Password { get; set; }
+
+        /// <summary>
+        /// Tenant key selected during administrator login.
+        /// </summary>
+        [MaxLength(100)]
+        public string TenantKey { get; set; }
     }
 
     public class AdminUserInfo_AddRoleRequest

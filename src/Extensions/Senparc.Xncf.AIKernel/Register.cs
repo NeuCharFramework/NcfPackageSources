@@ -163,6 +163,8 @@ namespace Senparc.Xncf.AIKernel
             services.AddScoped<AIModelRouter>();
             services.AddScoped<IAIModelRouter>(serviceProvider =>
                 serviceProvider.GetRequiredService<AIModelRouter>());
+            services.AddScoped<IAIModelInvocationExecutor, AIModelInvocationExecutor>();
+            services.AddScoped<IAIModelInvocationService, AIModelInvocationService>();
 
             //Legacy comment translated to English.
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenMonitorService>();
@@ -191,6 +193,23 @@ namespace Senparc.Xncf.AIKernel
             services.AddSingleton<IHostedService, Domain.Services.FineTuningControlPlaneSyncService>();
             services.AddScoped<Domain.Services.IFineTuningControlPlaneService,
                 Domain.Services.FineTuningControlPlaneService>();
+            services.AddScoped<Domain.Services.FineTuningDatasetProposalService>();
+            services.AddScoped<Domain.Services.FineTuningDatasetProposalBuilder>();
+            services.AddScoped<Domain.Services.FineTuningArtifactValidator>();
+            services.AddScoped<Domain.Services.IFineTuningArtifactDownloader,
+                Domain.Services.FineTuningArtifactDownloader>();
+            services.AddScoped<Domain.Services.FineTuningArtifactImportService>();
+            services.AddScoped<Domain.Services.FineTuningModelProposalService>();
+            services.AddScoped<Domain.Services.FineTuningCanaryService>();
+            services.AddScoped<Domain.Services.FineTuningRuntimeRegistryService>();
+            services.AddScoped<Domain.Services.FineTuningRuntimeReconciliationService>();
+            services.AddScoped<Domain.Services.FineTuningSelectionPolicy>();
+            services.AddScoped<Domain.Services.FineTuningModelPublishPolicy>();
+            services.AddHttpClient<Domain.Services.FineTuningInferenceRuntimeClient>();
+            services.Configure<Domain.Services.FineTuningInferenceRuntimeOptions>(
+                configuration.GetSection(Domain.Services.FineTuningInferenceRuntimeOptions.SectionName));
+            services.AddScoped<Domain.Models.FineTuning.IFineTuningWorkspaceEvidenceProvider,
+                Domain.Services.WorkspaceFineTuningEvidenceProvider>();
             services.AddScoped<Domain.Services.IFineTuningWorkerConfigurationProvider,
                 Domain.Services.FineTuningWorkerConfigurationProvider>();
             services.AddHttpContextAccessor();

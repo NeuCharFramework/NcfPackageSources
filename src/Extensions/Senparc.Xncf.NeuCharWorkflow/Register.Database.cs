@@ -55,6 +55,10 @@ public partial class Register : IXncfDatabase
         modelBuilder.Entity<WorkflowEntity>()
             .HasIndex(z => z.LegacySourceKey)
             .IsUnique();
+        modelBuilder.Entity<NeuCharWorkflowDraft>()
+            .HasIndex(z => new { z.TenantId, z.AdminUserId, z.WorkflowId, z.IsDeleted });
+        modelBuilder.Entity<NeuCharWorkflowDraft>()
+            .HasIndex(z => new { z.TenantId, z.AdminUserId, z.ExpiresAt });
         modelBuilder.Entity<NeuCharWorkflowVersion>()
             .HasIndex(z => z.LegacySourceKey)
             .IsUnique();

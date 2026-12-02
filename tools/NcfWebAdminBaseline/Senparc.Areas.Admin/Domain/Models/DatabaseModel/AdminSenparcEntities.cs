@@ -175,11 +175,23 @@ namespace Senparc.Areas.Admin.Domain.Models
             modelBuilder.Entity<NeuCharPivotBoard>()
                 .HasIndex(z => z.PageKey);
             modelBuilder.Entity<NeuCharPivotPage>()
-                .HasIndex(z => new { z.PageKey, z.AdminUserId })
+                .HasIndex(z => new { z.PageKey, z.OwnerType, z.OwnerId, z.AdminUserId })
                 .IsUnique();
+            modelBuilder.Entity<NeuCharPivotPage>()
+                .Property(z => z.OwnerType)
+                .HasDefaultValue(NeuCharPivotPageOwnerType.Admin);
+            modelBuilder.Entity<NeuCharPivotPage>()
+                .Property(z => z.OwnerId)
+                .IsRequired(false);
             modelBuilder.Entity<NeuCharPivotPageRevision>()
                 .HasIndex(z => new { z.PageId, z.Revision })
                 .IsUnique();
+            modelBuilder.Entity<NeuCharPivotPageRevision>()
+                .Property(z => z.OwnerType)
+                .HasDefaultValue(NeuCharPivotPageOwnerType.Admin);
+            modelBuilder.Entity<NeuCharPivotPageRevision>()
+                .Property(z => z.OwnerId)
+                .IsRequired(false);
             modelBuilder.Entity<NeuBellWebHook>()
                 .HasIndex(z => z.ProviderFilter);
             modelBuilder.Entity<NeuBellWebHook>()

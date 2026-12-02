@@ -265,6 +265,25 @@ public static class PivotPageDefinitionValidator
         return new(errors);
     }
 
+    /// <summary>
+    /// Validates a published static page for tenant-scoped read-only rendering.
+    /// Published static mode never executes Function nodes and therefore does not
+    /// transfer the authoring owner into the viewer's authorization context.
+    /// </summary>
+    public static PivotPageValidationResult ValidatePublishedStatic(
+        PivotPageDefinition? definition,
+        int currentTenantId)
+    {
+        if (definition == null)
+        {
+            return Validate(null, currentTenantId, 0, Array.Empty<string>());
+        }
+
+        // Reuse the canonical validator while binding owner checks to the immutable
+        // published provenance and using an empty Function allow-list.
+        return Validate(definition, currentTenantId, definition.OwnerId, Array.Empty<string>());
+    }
+
     private static void ValidateNode(
         PivotPageNode? node,
         string path,
@@ -341,6 +360,18 @@ public static class PivotPageDefinitionValidator
         if (!node.RequiredScope.HasFlag(PivotPageScope.Tenant))
         {
             errors.Add(Error("function.tenant.scope.required", path, "A Function node must declare tenant scope."));
+        }
+        if (node.RequiredScope.HasFlag(PivotPageScope.Object))
+        {
+            if (!node.Bindings.TryGetValue("objectId", out var objectBinding)
+                || objectBinding.Source != PivotPageValueSource.PageParameter
+                || !string.Equals(objectBinding.Value, "objectId", StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add(Error(
+                    "function.object.binding.required",
+                    $"{path}.bindings.objectId",
+                    "An Object-scoped Function must bind objectId from the declared objectId page parameter."));
+            }
         }
 
         foreach (var binding in node.Bindings)

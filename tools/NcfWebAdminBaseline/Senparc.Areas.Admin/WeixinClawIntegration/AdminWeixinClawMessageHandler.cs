@@ -32,8 +32,8 @@ using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 using Senparc.Areas.Admin.Domain.Services;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
 using Senparc.Xncf.NeuCharWorkflow.Abstractions.Workflow;
-using Senparc.Xncf.NeuChar.Domain.Models.DatabaseModel;
-using Senparc.Xncf.NeuChar.Domain.Services;
+using Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel;
+using Senparc.Xncf.NeuCharChat.Domain.Services;
 using Senparc.Xncf.WeixinManager.Domain.Services;
 using Senparc.Xncf.WeixinManager.WeixinClaw;
 using System;
@@ -42,7 +42,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using ChatMessageRoleType = Senparc.Xncf.NeuChar.Domain.Models.DatabaseModel.ChatMessageRoleType;
+using ChatMessageRoleType = Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.ChatMessageRoleType;
 
 namespace Senparc.Areas.Admin.WeixinClawIntegration;
 
@@ -56,10 +56,10 @@ public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
     private readonly IWeixinClawBindingProfileResolver _bindingProfileResolver;
     private readonly WeixinClawBindingProfileService _bindingProfileService;
     private readonly WeixinClawAdminBindingService _bindingService;
-    private readonly NeuCharSessionService _sessionService;
-    private readonly NeuCharMessageService _messageService;
-    private readonly NeuCharAiService _chatAiService;
-    private readonly NeuCharSessionWorkflowService _workflowSessionService;
+    private readonly NeuCharChatSessionService _sessionService;
+    private readonly NeuCharChatMessageService _messageService;
+    private readonly NeuCharChatAiService _chatAiService;
+    private readonly NeuCharChatSessionWorkflowService _workflowSessionService;
     private readonly NeuBellSnapshotService _snapshotService;
     private readonly IWorkflowFunctionCallingProvider _workflowProvider;
     private readonly WeixinClawAdminIntegrationOptions _options;
@@ -71,10 +71,10 @@ public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
         IWeixinClawBindingProfileResolver bindingProfileResolver,
         WeixinClawBindingProfileService bindingProfileService,
         WeixinClawAdminBindingService bindingService,
-        NeuCharSessionService sessionService,
-        NeuCharMessageService messageService,
-        NeuCharAiService chatAiService,
-        NeuCharSessionWorkflowService workflowSessionService,
+        NeuCharChatSessionService sessionService,
+        NeuCharChatMessageService messageService,
+        NeuCharChatAiService chatAiService,
+        NeuCharChatSessionWorkflowService workflowSessionService,
         NeuBellSnapshotService snapshotService,
         IOptions<WeixinClawAdminIntegrationOptions> options,
         ILogger<AdminWeixinClawMessageHandler> logger,
@@ -282,7 +282,7 @@ public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
             binding.AdminUserId,
             argument,
             binding.AiModelId > 0 ? binding.AiModelId : _options.DefaultAiModelId,
-            generationOptions: new NeuCharGenerationOptions
+            generationOptions: new NeuCharChatGenerationOptions
             {
                 AllowFunctionInvocation = binding.EnableWorkflow && _options.EnableWorkflow
             },
@@ -478,7 +478,7 @@ public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
         await ReplyAsync(context, response, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<NeuCharSession> EnsureChatSessionAsync(
+    private async Task<NeuCharChatSession> EnsureChatSessionAsync(
         WeixinClawAdminBinding binding,
         string title)
     {

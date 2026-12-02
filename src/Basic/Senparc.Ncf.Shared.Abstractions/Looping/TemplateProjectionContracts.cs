@@ -68,7 +68,7 @@ public sealed record TemplateProjectionProvenance
             .Where(item => !string.IsNullOrWhiteSpace(item.Key))
             .Select(item => new
             {
-                Id = item.Key.Trim(),
+                Id = NormalizePackageId(item.Key),
                 Version = NormalizeRequired(item.Value, nameof(packageVersionMap))
             })
             .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
@@ -91,4 +91,15 @@ public sealed record TemplateProjectionProvenance
         string.IsNullOrWhiteSpace(value)
             ? throw new ArgumentException("Projection provenance value is required.", parameterName)
             : value.Trim();
+
+    private static string NormalizePackageId(string value)
+    {
+        var normalized = NormalizeRequired(value, nameof(value));
+        return string.Equals(
+            normalized,
+            "Senparc.Xncf.NeuChar",
+            StringComparison.OrdinalIgnoreCase)
+            ? "Senparc.Xncf.NeuCharChat"
+            : normalized;
+    }
 }

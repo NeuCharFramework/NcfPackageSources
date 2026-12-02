@@ -100,4 +100,34 @@
   <data name="Error.TemplateNotFound" xml:space="preserve"><value>コネクターテンプレートが見つかりません。</value></data>
   <data name="Error.McpCreatedButTestFailed" xml:space="preserve"><value>MCP 接続は保存されましたが、ツール検出に失敗しました: {0}</value></data>
   <data name="Error.ParameterRequired" xml:space="preserve"><value>このアクションには「{0}」が必要です。</value></data>
+  <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
+  <data name="Connector.M365.Description" xml:space="preserve"><value>委任された Microsoft Graph 認可で、サインイン ユーザー自身の Outlook、Planner、To Do データを読み取ります。</value></data>
+  <data name="Connector.M365.ClientId" xml:space="preserve"><value>アプリケーション（クライアント）ID</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>PKCE を使用するパブリック クライアントです。クライアント シークレットは入力しないでください。</value></data>
+  <data name="Connector.M365.TenantId" xml:space="preserve"><value>ディレクトリ（テナント）ID</value></data>
+  <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>組織のテナント ID、またはマルチテナント組織アプリでは organizations を使用します。</value></data>
+  <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>毎日の概要データを読み取る</value></data>
+  <data name="Connector.M365.Action.DailyBrief.Description" xml:space="preserve"><value>後続の Agent が要約できるよう、Outlook、Planner、To Do の正規化データを読み取ります。</value></data>
+  <data name="Connector.M365.Action.Mail" xml:space="preserve"><value>Outlook メールを読み取る</value></data>
+  <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Outlook 予定表を読み取る</value></data>
+  <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Planner タスクを読み取る</value></data>
+  <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>To Do タスクを読み取る</value></data>
+  <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>自分に概要を送信</value></data>
+  <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>サインイン ユーザーのメールボックスから送信します。Mail.Send の別途同意が必要です。</value></data>
+  <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>コネクタを保存し、Microsoft 365 に接続を選択してください。</value></data>
+  <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>{0} として接続しました。</value></data>
+  <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>{0} として接続</value></data>
+  <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 未接続</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Microsoft 365 に接続を選び、システム ブラウザーで自分のアカウントでサインインします。</value></data>
+  <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Microsoft 365 に接続</value></data>
+  <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>再接続</value></data>
+  <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>切断</value></data>
+  <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>ローカルの Microsoft 365 トークンを削除して切断しますか？</value></data>
+  <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 を切断しました。</value></data>
+  <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Microsoft 365 コネクタの設定</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>管理者がパブリック クライアント アプリを 1 回登録し、各従業員は自分のアカウントでサインインします。クライアント シークレットは配布しません。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Microsoft Entra にアプリを登録し、パブリック クライアント フローを有効にします。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>次のリダイレクト URI を追加します: {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Client ID と Tenant ID を保存し、Microsoft 365 に接続します。</value></data>
+  <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Microsoft Entra 登録ガイド</value></data>
 </root>

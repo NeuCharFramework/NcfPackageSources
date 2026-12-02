@@ -723,6 +723,8 @@
   <data name="Frontend.NeuCharWorkflow.UnsavedChanges" xml:space="preserve"><value>未保存の変更があります</value></data>
   <data name="Frontend.NeuCharWorkflow.DraftValueDisconnectedNodes" xml:space="preserve"><value>下書き：未接続ノード {0} 個</value></data>
   <data name="Frontend.NeuCharWorkflow.SavedValue" xml:space="preserve"><value>保存済み {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.DraftSavedValue" xml:space="preserve"><value>下書きを保存しました {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.ProposalAwaitingApproval" xml:space="preserve"><value>承認待ちの提案</value></data>
   <data name="Frontend.NeuCharWorkflow.Saved" xml:space="preserve"><value>保存済み</value></data>
   <data name="Frontend.NeuCharWorkflow.NotSaved" xml:space="preserve"><value>未保存</value></data>
 
@@ -945,4 +947,10 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>適用する最小限の変更を説明</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>具体的な変更内容を入力</value></data>
   <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>Workflow の実行は一時的に制限されています。後でもう一度お試しください。</value></data>
+  <data name="Frontend.NeuCharWorkflow.ScheduleMode" xml:space="preserve"><value>スケジュール方式</value></data>
+  <data name="Frontend.NeuCharWorkflow.IntervalMode" xml:space="preserve"><value>一定間隔</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyMode" xml:space="preserve"><value>毎日決まった時刻</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>毎日の時刻</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>タイムゾーン</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Asia/Shanghai などの IANA タイムゾーン名を使用します。</value></data>
 </root>

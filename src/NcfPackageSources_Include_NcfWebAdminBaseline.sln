@@ -243,7 +243,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senparc.Xncf.Connectors", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senparc.Xncf.Connectors.Tests", "Extensions\Senparc.Xncf.Connectors.Tests\Senparc.Xncf.Connectors.Tests.csproj", "{1A2A3B57-EC1F-42DE-80BC-9CAAE7F669E4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senparc.Xncf.NeuChar", "Extensions\Senparc.Xncf.NeuChar\Senparc.Xncf.NeuChar.csproj", "{3600096F-8238-451F-9D9A-B0FC0295D16B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senparc.Xncf.NeuCharChat", "Extensions\Senparc.Xncf.NeuCharChat\Senparc.Xncf.NeuCharChat.csproj", "{3600096F-8238-451F-9D9A-B0FC0295D16B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "System", "System", "{738A8104-99EB-7010-B632-63830B599746}"
 EndProject

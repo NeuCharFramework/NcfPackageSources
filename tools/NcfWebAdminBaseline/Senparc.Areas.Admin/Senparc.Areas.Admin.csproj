@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.0.0-preview.1</Version>
+		<Version>1.0.0-preview.2</Version>
 		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -201,6 +201,33 @@
         [2026-12-01] v1.0.0-preview.1 Associate NeuCharPivot Draft revisions with server-created ChangeSets.
         1. Create a tenant and owner scoped PivotPage ChangeSet before saving a draft revision.
         2. Include the revision ChangeSetId in the six-provider Add_NeuCharPivotPage migrations generated with dotnet ef.
+        [2026-12-02] v1.0.0-preview.1 Add authenticated static published NeuCharPivot page runtime.
+        1. Resolve enabled published pages through the current tenant boundary.
+        2. Reject Function nodes in static runtime until ordinary-user Function policy is implemented.
+        3. Keep the existing AdminOnly draft/preview/publish controls unchanged.
+        [2026-12-02] v1.0.0-preview.1 Add published Function ordinary-user preflight.
+        1. Require explicit global exposure and tenant scope without owner/object scope.
+        2. Reject restricted or administrator-bound Function policies.
+        3. Return only a bounded preflight decision; Function execution remains separately gated.
+        [2026-12-02] v1.0.0-preview.1 Add published Function parameter binding.
+        1. Bind only server tenant/user, literals, and declared page parameters.
+        2. Reject authoring-owner and undeclared request parameter injection.
+        3. Keep output execution, redaction, rate limiting, and audit as later gates.
+        [2026-12-02] v1.0.0-preview.1 Add published Function output sanitization.
+        1. Serialize only bounded JSON output for future ordinary-user execution.
+        2. Redact secret-named fields and bearer-token text recursively.
+        3. Keep Function execution behind separate authorization, scope, and audit gates.
+        [2026-12-02] v1.0.0-preview.1 Add bounded published Function execution wrapper.
+        1. Chain preflight, declared parameter binding, timeout, invocation, and output sanitization.
+        2. Normalize failures to stable codes without returning raw exceptions or secrets.
+        3. Keep real tenant/user E2E and business object authorization as explicit follow-up gates.
+        [2026-12-02] v1.0.0-preview.1 Add correlation and bounded audit logging for published Functions.
+        1. Return a correlation ID for every execution attempt.
+        2. Log only tenant/user/page/node and stable result code fields.
+        3. Keep parameters, outputs, secrets, and raw exception stacks out of the log.
+        [2026-12-02] v1.0.0-preview.2 Improve NeuCharPivot Function identification.
+        1. Show the reflected method name independently from the localized Function name and technical key.
+        2. Include the method name in access-control search results.
     </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->
@@ -266,7 +293,7 @@
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Workspace\Senparc.Xncf.Workspace.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.Connectors\Senparc.Xncf.Connectors.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.FileManager\Senparc.Xncf.FileManager.csproj" />
-		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuChar\Senparc.Xncf.NeuChar.csproj" />
+		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.NeuCharChat\Senparc.Xncf.NeuCharChat.csproj" />
 		<ProjectReference Include="..\..\..\src\Basic\Senparc.Ncf.XncfBase\Senparc.Ncf.XncfBase.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\Senparc.Xncf.WeixinManager\Senparc.Xncf.WeixinManager\Senparc.Xncf.WeixinManager.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\System\Senparc.Xncf.AreasBase\[5955]Senparc.Xncf.AreasBase.csproj" />
@@ -277,5 +304,5 @@
 		<ProjectReference Include="..\..\..\src\Extensions\System\Senparc.Xncf.Tenant\[5990]Senparc.Xncf.Tenant.csproj" />
 		<ProjectReference Include="..\..\..\src\Extensions\System\Senparc.Xncf.XncfModuleManager\[5950]Senparc.Xncf.XncfModuleManager.csproj" />
 	</ItemGroup>
-	<Import Project="$(MSBuildThisFileDirectory)..\..\..\src\Senparc.AI.AgentKernel.props" />
+    <Import Project="$(MSBuildThisFileDirectory)..\..\..\src\Senparc.AI.AgentKernel.props" />
 </Project>

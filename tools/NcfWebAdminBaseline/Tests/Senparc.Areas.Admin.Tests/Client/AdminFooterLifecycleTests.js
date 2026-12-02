@@ -388,14 +388,14 @@ async function run() {
     });
     window.location = { href: '' };
     createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/AdminChat/Chat?sessionId=18&mode=0#session-18',
+    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat?sessionId=18&mode=0#session-18',
         'Opening the full Chat page must keep the footer dialog session.');
     document.querySelector = () => ({ contentWindow: { location: { search: '', hash: '#session-27' } } });
     createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/AdminChat/Chat?sessionId=27#session-27');
+    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat?sessionId=27#session-27');
     document.querySelector = () => null;
     createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/AdminChat/Chat');
+    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat');
 
     process.stdout.write('AdminFooter lifecycle tests passed.\n');
 }

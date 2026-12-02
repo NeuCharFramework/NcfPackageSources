@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.0-preview.2</Version>
     <AssemblyName>Senparc.Xncf.AgentsManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.AgentsManager</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -240,6 +240,9 @@
         1. Display the active-task scope label instead of duplicating the all-task label.
         2. Fill missing task owners from the authenticated administrator context before background execution.
         3. Preserve strict owner filtering for legacy tasks whose AdminUserId is still zero.
+        [2026-12-02] v1.0.0-preview.2 Distinguish AdminChat ChatGroup launcher metadata.
+        1. Give the AdminChat task launcher an independent localized Function name and description.
+        2. Preserve the existing Function and ChatTool registration behavior.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

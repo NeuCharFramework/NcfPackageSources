@@ -157,7 +157,8 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
                 var result = await _adminUserInfoService.LoginAsync(new AccountLoginDto()
                 {
                     UserName = request.UserName,
-                    Password = request.Password
+                    Password = request.Password,
+                    TenantKey = request.TenantKey
                 });
                 logger.Append("管理员登录：" + request.UserName);
                 logger.Append("结果：" + !result.UserName.IsNullOrEmpty());

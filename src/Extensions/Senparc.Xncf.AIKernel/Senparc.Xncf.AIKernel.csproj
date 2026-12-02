@@ -165,6 +165,110 @@
         3. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         4. Removed unused project references and aligned dependent module integration.
         5. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
+        [2026-12-02] v1.0.0-preview.1 Add bounded Fine-Tuning Dataset Proposal contracts.
+        1. Convert approved scoped Workspace evidence into deterministic train/evaluation JSONL.
+        2. Redact secret-looking assignments and bearer tokens before serialization.
+        3. Reject cross-tenant, cross-owner, cross-Workspace, and cross-revision evidence mixing.
+        [2026-12-02] v1.0.0-preview.1 Add read-only Workspace Fine-Tuning evidence capture.
+        1. Read only explicitly selected files through the policy-bound Workspace client.
+        2. Preserve file ETag and source hashes while rejecting unsupported JSONL rows.
+        3. Keep captured evidence Pending until an explicit Dataset Proposal approval.
+        [2026-12-02] v1.0.0-preview.1 Persist tenant/owner-scoped Fine-Tuning Dataset Proposals.
+        1. Store Workspace provenance, ChangeSet binding, FileManager references, hashes, and approval state.
+        2. Generate SQLite, MySQL, SQL Server, PostgreSQL, Oracle, and DM migrations through dotnet ef.
+        3. Preserve raw JSONL outside the database while retaining immutable audit metadata.
+        [2026-12-02] v1.0.0-preview.1 Add Dataset Proposal API approval boundaries.
+        1. Add AdminOnly create/list/approve/reject endpoints bound to the current tenant and owner.
+        2. Validate JSONL rows, hashes, counts, and train/evaluation overlap before FileManager import.
+        3. Keep raw JSONL out of API responses and preserve cleanup on partial import failure.
+        [2026-12-02] v1.0.0-preview.1 Bind approved Dataset Proposals to capability-checked Worker Jobs.
+        1. Validate Worker health, backend, method, and base model before submission.
+        2. Upload FileManager train/evaluation files and bind external dataset/job identifiers.
+        3. Persist submitting, job-created, and failed states without automatic model publication.
+        [2026-12-02] v1.0.0-preview.1 Add Fine-Tuning Worker/model selection policy.
+        1. Enforce manual overrides through tenant allowlist, health, capability, and model backend checks.
+        2. Provide deterministic automatic ranking by load, Worker alias, and model identifier.
+        3. Preserve explicit rejection when no permitted Worker/model candidate exists.
+        [2026-12-02] v1.0.0-preview.1 Add Fine-Tuning Artifact validation gates.
+        1. Reject archive traversal, symbolic links, executable/script entries, oversized archives, and secret manifest fields.
+        2. Validate manifest provenance and expected base model compatibility without loading artifact code.
+        3. Distinguish structurally valid artifacts from publishable model artifacts.
+        [2026-12-02] v1.0.0-preview.1 Add validated Fine-Tuning Model Proposal persistence.
+        1. Bind Model Proposals to approved Dataset Proposals, Worker Jobs, Artifacts, base model fingerprints, and ChangeSets.
+        2. Require explicit approval before any future AIModel draft or publication operation.
+        3. Generate six provider migrations through dotnet ef without changing production databases.
+        [2026-12-02] v1.0.0-preview.1 Add hidden AIModel draft binding for approved Model Proposals.
+        1. Create AIModel drafts with Show=false so capability routing cannot see them before publication.
+        2. Preserve Model Proposal approval and AIModel draft identifiers for the next publish/rollback gate.
+        3. Generate six provider migrations through dotnet ef without executing database updates.
+        [2026-12-02] v1.0.0-preview.1 Add inference-runtime publish policy gates.
+        1. Reject training-only Workers as AIModel inference runtimes.
+        2. Require runtime readiness, tenant allowlist, secret configuration, model/base fingerprints, and canary policy.
+        3. Keep production model publication disabled until a separate inference adapter is verified.
+        [2026-12-02] v1.0.0-preview.1 Add authenticated inference Runtime probing and publish/rollback service gates.
+        1. Probe health and model catalog with a separate inference secret.
+        2. Publish only matching approved Model Proposals after runtime and Canary policy checks.
+        3. Hide AIModels again during owner-scoped rollback without deleting audit records.
+        [2026-12-02] v1.0.0-preview.1 Add owner-scoped Model Proposal draft and rollback API boundaries.
+        1. Expose Model Proposal listing and hidden AIModel draft creation to AdminOnly callers.
+        2. Expose rollback without deleting model or proposal audit records.
+        3. Keep production publish unavailable until Runtime registry and Canary evidence are complete.
+        [2026-12-02] v1.0.0-preview.1 Add inference Runtime Canary publish API.
+        1. Resolve Runtime endpoint and secret alias from infrastructure configuration.
+        2. Probe health/model fingerprint and send a bounded no-user-data Canary request before publish.
+        3. Keep tenant/owner/approval and rollback gates on the Model Proposal service.
+        [2026-12-02] v1.0.0-preview.1 Persist Fine-Tuning inference Canary evidence.
+        1. Bind Canary runs to tenant, owner, Model Proposal, Runtime, model, and base fingerprint.
+        2. Persist bounded request/success/failure/latency evidence before Model Proposal publication.
+        3. Generate six provider migrations through dotnet ef without executing database updates.
+        [2026-12-02] v1.0.0-preview.1 Add bounded Canary window thresholds.
+        1. Execute a fixed no-user-data Canary request window instead of a single request.
+        2. Gate publication by bounded failure count and maximum response latency.
+        3. Preserve stable error codes and complete durable evidence without adding database fields.
+        [2026-12-02] v1.0.0-preview.1 Bind published AIModels to Runtime secret aliases.
+        1. Persist only infrastructure Runtime profile aliases, never raw inference secrets.
+        2. Resolve the protected Bearer secret only while building the in-process AI setting.
+        3. Generate six provider migrations through dotnet ef and fail closed when the alias or secret is unavailable.
+        [2026-12-02] v1.0.0-preview.1 Add tenant allow-list enforcement for inference Runtime profiles.
+        1. Deny Runtime profile use until the infrastructure explicitly allows the current tenant.
+        2. Enforce the same tenant check during publish and AIModel runtime-secret resolution.
+        3. Keep shared Runtime access behind an explicit infrastructure-only AllowAllTenants switch.
+        [2026-12-02] v1.0.0-preview.1 Add AIModel replacement and reversible rollback state.
+        1. Create hidden replacement drafts when the target model alias already exists.
+        2. Persist the previous model ID and its pre-publish visibility state.
+        3. Generate six provider migrations through dotnet ef without deleting prior model records.
+        [2026-12-02] v1.0.0-preview.1 Prevent repeated Model Proposal publication.
+        1. Allow publication only while the Proposal publish state is Draft.
+        2. Reject repeated publish attempts after Published or RolledBack states.
+        3. Keep version replacement and rollback transitions explicit and auditable.
+        [2026-12-02] v1.0.0-preview.1 Add pluggable behavior evidence contracts.
+        1. Allow modules such as Chat to provide tenant/owner/Workspace-scoped observations.
+        2. Require explicit user-approved labels before behavior rows become trainable.
+        3. Reuse the existing redaction, deterministic split, Dataset Proposal approval, and FileManager boundaries.
+        [2026-12-02] v1.0.0-preview.1 Add behavior-driven Dataset Proposal generation.
+        1. Add a Chat feedback Provider that converts explicit likes into bounded evidence.
+        2. Add an AdminOnly behavior Dataset Proposal API with server-bound tenant and owner scope.
+        3. Keep raw JSONL in FileManager and require the existing approval gate before training.
+        [2026-12-02] v1.0.0-preview.1 Add durable inference Runtime registry state.
+        1. Persist non-secret Probe, Canary, Published, and RolledBack Runtime deployment evidence.
+        2. Bind registry reads to tenant, owner, Model Proposal, and Runtime alias.
+        3. Generate six provider migrations through dotnet ef without claiming distributed atomic locking.
+        [2026-12-02] v1.0.0-preview.1 Add database-backed Runtime publish leases.
+        1. Atomically acquire a short-lived lease before Canary/Publish when no active lease exists.
+        2. Require the lease token for Canary and Published state updates.
+        3. Generate six provider migrations through dotnet ef and keep cross-entity transaction limits explicit.
+        [2026-12-02] v1.0.0-preview.1 Make AIModel version replacement transactional.
+        1. Commit old-model hiding, new-model visibility, and Model Proposal state in one resilient transaction.
+        2. Apply the same transaction boundary to rollback and previous-model restoration.
+        3. Keep Runtime Registry reconciliation as a separate cross-boundary concern.
+        [2026-12-02] v1.0.0-preview.1 Add bounded Runtime Registry reconciliation.
+        1. Detect expired leases and Runtime/Proposal/AIModel state mismatches.
+        2. Mark reconciliation-required records without automatic model visibility changes.
+        3. Expose an owner-scoped AdminOnly reconciliation boundary for controlled repair workflows.
+        [2026-12-02] v1.0.0-preview.1 Add opt-in authenticated Runtime HTTP smoke.
+        1. Exercise NCF Probe and Canary against a real local FastAPI Runtime process.
+        2. Verify Bearer authentication, model catalog, and base fingerprint over HTTP.
+        3. Keep the smoke isolated from ordinary tests and avoid claiming production model quality.
     </PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
@@ -216,6 +320,7 @@
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.DatabasePlant\Senparc.Ncf.DatabasePlant.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.XncfBase\Senparc.Ncf.XncfBase.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.FileManager.Abstractions\Senparc.Xncf.FileManager.Abstractions.csproj" />
+    <ProjectReference Include="..\Senparc.Xncf.Workspace.Abstractions\Senparc.Xncf.Workspace.Abstractions.csproj" />
     <!--<ProjectReference Include="..\..\Basic\Senparc.Ncf.Core.Abstractions\Senparc.Ncf.Core.Abstractions.csproj" />-->
   </ItemGroup>
 </Project>

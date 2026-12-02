@@ -52,6 +52,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add daily fixed-time schedules with IANA time zones
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -1486,12 +1489,67 @@ public sealed class NeuCharWorkflowEngine
         try
         {
             var config = JsonNode.Parse(triggerConfigJson) as JsonObject;
+            if (string.Equals(GetString(config, "scheduleMode"), "daily", StringComparison.OrdinalIgnoreCase))
+            {
+                var timeZone = ResolveTimeZone(GetString(config, "timeZone") ?? "UTC");
+                var hour = Math.Clamp(GetInt(config, "dailyHour", 9), 0, 23);
+                var minute = Math.Clamp(GetInt(config, "dailyMinute", 0), 0, 59);
+                var localNow = TimeZoneInfo.ConvertTimeFromUtc(fromUtc, timeZone);
+                var localNext = new DateTime(
+                    localNow.Year,
+                    localNow.Month,
+                    localNow.Day,
+                    hour,
+                    minute,
+                    0,
+                    DateTimeKind.Unspecified);
+                if (localNext <= localNow)
+                {
+                    localNext = localNext.AddDays(1);
+                }
+                for (var adjustment = 0;
+                     adjustment < 180 && timeZone.IsInvalidTime(localNext);
+                     adjustment++)
+                {
+                    localNext = localNext.AddMinutes(1);
+                }
+                return DateTime.SpecifyKind(
+                    TimeZoneInfo.ConvertTimeToUtc(localNext, timeZone),
+                    DateTimeKind.Utc);
+            }
+
             var seconds = config?["intervalSeconds"]?.GetValue<int>() ?? 300;
             return fromUtc.AddSeconds(Math.Clamp(seconds, 60, 31_536_000));
         }
         catch
         {
             return fromUtc.AddMinutes(5);
+        }
+    }
+
+    private static TimeZoneInfo ResolveTimeZone(string timeZoneId)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            if (TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZoneId, out var windowsId))
+            {
+                try
+                {
+                    return TimeZoneInfo.FindSystemTimeZoneById(windowsId);
+                }
+                catch (TimeZoneNotFoundException)
+                {
+                }
+            }
+            return TimeZoneInfo.Utc;
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return TimeZoneInfo.Utc;
         }
     }
 

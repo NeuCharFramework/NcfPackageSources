@@ -287,10 +287,10 @@ new Vue({
                 const response = await service.post('/Admin/NeuCharWorkflow/Replay?handler=Copy', {
                     executionLogId: this.replay.executionLogId
                 }, { customAlert: true });
-                const workflow = NeuCharWorkflowUi.unwrap(response);
-                if (!workflow || !workflow.id) throw new Error(ncfWorkflowText('Frontend.NeuCharWorkflow.FailedToCopyTheWorkflow'));
+                const draft = NeuCharWorkflowUi.unwrap(response);
+                if (!draft || !draft.id) throw new Error(ncfWorkflowText('Frontend.NeuCharWorkflow.FailedToCopyTheWorkflow'));
                 NeuCharWorkflowUi.openPage(
-                    `/Admin/NeuCharWorkflow/Index?workflowId=${workflow.id}`,
+                    `/Admin/NeuCharWorkflow/Index?draftId=${draft.id}`,
                     ncfST('Frontend.NeuCharWorkflow.Workflow'));
             } catch (error) {
                 this.$message.error(this.errorMessage(error, ncfWorkflowText('Frontend.NeuCharWorkflow.CannotCreateAWorkflowDraftFromTheCurrentReplay')));

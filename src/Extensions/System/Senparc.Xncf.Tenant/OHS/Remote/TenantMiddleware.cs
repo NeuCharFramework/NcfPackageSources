@@ -98,11 +98,31 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
                 var urlPath = context.Request.Path.ToString();
                 if (!FirstRunAndInstalling && enableMultiTenant)
                 {
+                    // Tenant resolution runs before UseAuthentication in the host.
+                    // Authenticate the backend bearer when present so LoginInput
+                    // and header-less RequestHeader flows can read its TenantKey claim.
+                    var schemeProvider = context.RequestServices
+                        .GetService<IAuthenticationSchemeProvider>();
+                    if (context.Request.Headers.ContainsKey("Authorization")
+                        && context.User?.Identity?.IsAuthenticated != true
+                        && schemeProvider != null)
+                    {
+                        var bearerScheme = await schemeProvider
+                            .GetSchemeAsync("Bearer_Backend");
+                        if (bearerScheme != null)
+                        {
+                            var bearer = await context.AuthenticateAsync(bearerScheme.Name);
+                            if (bearer.Succeeded && bearer.Principal != null)
+                            {
+                                context.User = bearer.Principal;
+                            }
+                        }
+                    }
+
                     if (SiteConfig.SenparcCoreSetting.TenantRule == TenantRule.RequestHeader)
                     {
                         var hasTenantHeader = context.Request.Headers.TryGetValue("TenantKey", out var tenantKeys);
                         // This middleware runs before UseAuthentication in the host.
-                        var schemeProvider = context.RequestServices.GetService<IAuthenticationSchemeProvider>();
                         var adminScheme = schemeProvider == null
                             ? null
                             : await schemeProvider.GetSchemeAsync(SiteConfig.NcfAdminAuthorizeScheme);

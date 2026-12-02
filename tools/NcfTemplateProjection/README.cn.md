@@ -40,6 +40,13 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 
 生成的包会写入 `tools/NcfTemplateProjection/local-feed/`。
 
+该选项使用 `dotnet build --configuration Release --no-restore` 生成当前源码包，
+并关闭静态 Web Assets 压缩的中间产物生成，再按投影引用复制精确版本的 `.nupkg`
+到本地 feed。这样可以避免再次执行 `dotnet pack` 时重新计算跨项目静态资源而产生
+重复目标路径。源码模式还会将历史包名 `Senparc.Xncf.NeuChar` 规范化为
+当前的 `Senparc.Xncf.NeuCharChat`，不会复制旧的 stale artifact；它不会修改数据库，
+也不会生成或执行 Migration。
+
 ## 安全行为
 
 - `plan` 只输出计划，不修改文件。

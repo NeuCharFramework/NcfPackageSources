@@ -87,13 +87,114 @@ public class NeuCharPivotPageChangeSetTargetIntegrationTests
         Assert.IsTrue(rollback.Success);
         Assert.AreEqual("1", rollback.NewRevision);
         var restored = await handler.GetCurrentAsync(11, 42, "orders");
-        Assert.AreEqual("2", restored!.CurrentRevision);
+        Assert.AreEqual("1", restored!.CurrentRevision);
         Assert.AreEqual($"pivot-page-revision:{firstRevision.Id}", restored.RollbackReference);
 
         var persistedFirst = await pageService.GetOwnedRevisionByIdAsync(page.Id, firstRevision.Id, 42);
         var persistedSecond = await pageService.GetOwnedRevisionByIdAsync(page.Id, secondRevision.Id, 42);
         Assert.AreEqual(NeuCharPivotPageRevisionStatus.Published, persistedFirst!.Status);
         Assert.AreEqual(NeuCharPivotPageRevisionStatus.Retired, persistedSecond!.Status);
+    }
+
+    [TestMethod]
+    public async Task NamespacedOwnerQueries_IsolateAdminAndUserWithSameNumericId()
+    {
+        Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.EnableMultiTenant = true;
+        EntitySetKeys.TryLoadSetInfo(typeof(AdminSenparcEntities_Sqlite));
+
+        var options = new DbContextOptionsBuilder<AdminSenparcEntities_Sqlite>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .Options;
+        await using var context = new AdminSenparcEntities_Sqlite(options);
+        context.SetMultiTenantEnable(true);
+        context.TenantInfo = new RequestTenantInfo { Id = 11, TenantKey = "tenant-11" };
+        context.TenantInfo.TryMatch(true);
+
+        using var provider = new ServiceCollection().BuildServiceProvider();
+        var data = new TestDbData(context);
+        var pageService = new NeuCharPivotPageService(
+            new NeuCharPivotPageRepository(data),
+            new NeuCharPivotPageRevisionService(
+                new NeuCharPivotPageRevisionRepository(data),
+                provider),
+            provider);
+
+        var adminPage = await pageService.CreateAsync("same", "Admin", 42);
+        var userPage = await pageService.CreateOwnedAsync(
+            "same",
+            "User",
+            NeuCharPivotPageOwnerType.User,
+            42);
+
+        Assert.AreEqual(adminPage.Id,
+            (await pageService.GetOwnedByPageKeyAsync(
+                "same",
+                NeuCharPivotPageOwnerType.Admin,
+                42))!.Id);
+        Assert.AreEqual(userPage.Id,
+            (await pageService.GetOwnedByPageKeyAsync(
+                "same",
+                NeuCharPivotPageOwnerType.User,
+                42))!.Id);
+        Assert.IsNull(await pageService.GetOwnedByPageKeyAsync(
+            "same",
+            NeuCharPivotPageOwnerType.User,
+            43));
+    }
+
+    [TestMethod]
+    public async Task UserTarget_CanBePromotedBySeparateReviewerPath()
+    {
+        Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.EnableMultiTenant = true;
+        EntitySetKeys.TryLoadSetInfo(typeof(AdminSenparcEntities_Sqlite));
+
+        var options = new DbContextOptionsBuilder<AdminSenparcEntities_Sqlite>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
+            .Options;
+        await using var context = new AdminSenparcEntities_Sqlite(options);
+        context.SetMultiTenantEnable(true);
+        context.TenantInfo = new RequestTenantInfo { Id = 11, TenantKey = "tenant-11" };
+        context.TenantInfo.TryMatch(true);
+
+        using var provider = new ServiceCollection().BuildServiceProvider();
+        var data = new TestDbData(context);
+        var pageService = new NeuCharPivotPageService(
+            new NeuCharPivotPageRepository(data),
+            new NeuCharPivotPageRevisionService(
+                new NeuCharPivotPageRevisionRepository(data),
+                provider),
+            provider);
+        var handler = new NeuCharPivotPageChangeSetTargetHandler(pageService);
+        var page = await pageService.CreateOwnedAsync(
+            "user-page",
+            "User page",
+            NeuCharPivotPageOwnerType.User,
+            42);
+        var changeSetId = Guid.NewGuid();
+        var draft = await pageService.CreateOwnedDraftRevisionAsync(
+            page.Id,
+            "{\"pageKey\":\"user-page\",\"title\":\"User page\",\"nodes\":[]}",
+            1,
+            NeuCharPivotPageOwnerType.User,
+            42,
+            changeSetId);
+
+        var current = await handler.GetCurrentAsync(
+            11,
+            42,
+            "User:user-page");
+        Assert.AreEqual("0", current!.CurrentRevision);
+
+        var promoted = await handler.PromoteAsync(
+            11,
+            42,
+            "User:user-page",
+            draft.Revision.ToString(),
+            changeSetId.ToString("D"));
+
+        Assert.IsTrue(promoted.Success);
+        Assert.AreEqual("1", promoted.NewRevision);
+        Assert.IsNull(await handler.GetCurrentAsync(11, 43, "User:user-page"));
     }
 
     private sealed class TestDbData(DbContext context) : NcfDbData

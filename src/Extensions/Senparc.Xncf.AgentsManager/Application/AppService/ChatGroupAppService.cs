@@ -52,6 +52,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261202
+    Change description: v1.0.0-preview.2 Distinguish the AdminChat ChatGroup launcher metadata
+
 ----------------------------------------------------------------*/
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -546,7 +549,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         /// </summary>
         /// <param name="request">The selected groups, command, model, and human-approval options.</param>
         /// <returns>A task containing operation logs and started-task metadata.</returns>
-        [FunctionRender(typeof(AgentsManagerResource), "Function.Agents.StartChatGroup.Name", "Function.Agents.StartChatGroup.Description", typeof(Register))]
+        [FunctionRender(typeof(AgentsManagerResource), "Function.Agents.StartChatToolTask.Name", "Function.Agents.StartChatToolTask.Description", typeof(Register))]
         public Task<StringAppResponse> StartChatToolTask(ChatGroup_ChatToolRunRequest request)
         {
             return this.GetStringResponseAsync(async (response, logger) =>

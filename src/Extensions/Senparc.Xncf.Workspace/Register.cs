@@ -73,6 +73,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<WorkspaceAgentProcessFactory>();
         services.AddSingleton<WorkspaceAgentConnectionPool>();
         services.AddSingleton<WorkspaceChangeHub>();
+        services.AddSingleton<WorkspaceVersionStore>();
         services.AddSingleton<IWorkspaceStorage, WorkspaceStorage>();
         services.AddSingleton<IWorkspaceClientFactory, WorkspaceClientFactory>();
         services.AddScoped<IWorkspaceMetadataStore, WorkspaceMetadataStore>();

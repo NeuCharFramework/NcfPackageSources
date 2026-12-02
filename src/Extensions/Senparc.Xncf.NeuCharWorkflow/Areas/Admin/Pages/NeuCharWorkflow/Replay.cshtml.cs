@@ -72,7 +72,7 @@ public class ReplayModel(
     /// Copies a completed replay into a new workflow draft for the current administrator.
     /// </summary>
     /// <param name="request">The execution-log identifier to copy.</param>
-    /// <returns>The copied workflow or a not-found/conflict/validation response.</returns>
+    /// <returns>The copied Draft or a not-found/conflict/validation response.</returns>
     public async Task<IActionResult> OnPostCopyAsync([FromBody] ReplayCopyRequest request)
     {
         try

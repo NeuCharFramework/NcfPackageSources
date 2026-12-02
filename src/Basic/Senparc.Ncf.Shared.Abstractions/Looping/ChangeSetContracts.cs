@@ -24,6 +24,7 @@ public enum ChangeSetTargetType
     Skill,
     Agent,
     Workflow,
+    WorkflowCreation,
     Function,
     PivotPage,
     Template

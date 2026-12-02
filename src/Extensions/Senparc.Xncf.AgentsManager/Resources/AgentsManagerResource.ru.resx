@@ -294,6 +294,9 @@
   <data name="Frontend.AgentsManager.Jobs" xml:space="preserve">
     <value>Задания</value>
   </data>
+  <data name="Frontend.AgentsManager.AllTasks" xml:space="preserve">
+    <value>Все задачи</value>
+  </data>
   <data name="Frontend.AgentsManager.LeaveGroup" xml:space="preserve">
     <value>Выйти из группы</value>
   </data>
@@ -599,7 +602,7 @@
     <value>Все</value>
   </data>
   <data name="Frontend.AgentsManager.ActiveTasks" xml:space="preserve">
-    <value>Активные задачи</value>
+    <value>Активные</value>
   </data>
   <data name="Frontend.AgentsManager.Events" xml:space="preserve">
     <value>События</value>
@@ -1190,7 +1193,7 @@
     <value>Команда</value>
   </data>
   <data name="Studio.ActiveTasks" xml:space="preserve">
-    <value>Активные задачи</value>
+    <value>Активные</value>
   </data>
   <data name="Studio.HumanPending" xml:space="preserve">
     <value>Ожидание действий человека</value>
@@ -1482,6 +1485,12 @@
   </data>
   <data name="Function.Agents.StartChatGroup.Description" xml:space="preserve">
     <value>Запускает существующую ChatGroup, подходящую для задачи. Проверьте существующие группы и получите явное подтверждение пользователя перед созданием новой.</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Name" xml:space="preserve">
+    <value>Запустить ChatGroup из AdminChat</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Description" xml:space="preserve">
+    <value>Асинхронно запускает одну существующую ChatGroup через /run-agent-group и возвращает метаданные для отслеживания задачи.</value>
   </data>
   <data name="Function.Agents.DeleteConversation.Name" xml:space="preserve">
     <value>Удалить диалог</value>

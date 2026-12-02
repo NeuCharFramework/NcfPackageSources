@@ -294,6 +294,9 @@
   <data name="Frontend.AgentsManager.Jobs" xml:space="preserve">
     <value>Tâches</value>
   </data>
+  <data name="Frontend.AgentsManager.AllTasks" xml:space="preserve">
+    <value>Toutes les tâches</value>
+  </data>
   <data name="Frontend.AgentsManager.LeaveGroup" xml:space="preserve">
     <value>Quitter le groupe</value>
   </data>
@@ -599,7 +602,7 @@
     <value>Tout</value>
   </data>
   <data name="Frontend.AgentsManager.ActiveTasks" xml:space="preserve">
-    <value>Tâches actives</value>
+    <value>Actives</value>
   </data>
   <data name="Frontend.AgentsManager.Events" xml:space="preserve">
     <value>Événements</value>
@@ -1190,7 +1193,7 @@
     <value>Équipe</value>
   </data>
   <data name="Studio.ActiveTasks" xml:space="preserve">
-    <value>Tâches actives</value>
+    <value>Actives</value>
   </data>
   <data name="Studio.HumanPending" xml:space="preserve">
     <value>En attente d'une intervention humaine</value>
@@ -1482,6 +1485,12 @@
   </data>
   <data name="Function.Agents.StartChatGroup.Description" xml:space="preserve">
     <value>Démarre un ChatGroup existant adapté à la tâche. Vérifiez les groupes existants et obtenez la confirmation explicite de l’utilisateur avant d’en créer un nouveau.</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Name" xml:space="preserve">
+    <value>Démarrer un ChatGroup depuis AdminChat</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Description" xml:space="preserve">
+    <value>Démarre de façon asynchrone un ChatGroup existant via /run-agent-group et renvoie les métadonnées de suivi de la tâche.</value>
   </data>
   <data name="Function.Agents.DeleteConversation.Name" xml:space="preserve">
     <value>Supprimer la conversation</value>

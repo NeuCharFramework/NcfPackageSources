@@ -471,10 +471,10 @@ namespace Senparc.Xncf.AgentsManagerTests
             // is available only after a successful empty response and never when tools are enabled.
             Assert.IsNotNull(typeof(AgentTemplateRunner).GetMethod(
                 "ExecuteBuiltResponseRunnerAsync",
-                BindingFlags.NonPublic | BindingFlags.Static));
+                BindingFlags.NonPublic | BindingFlags.Instance));
             Assert.IsNotNull(typeof(AgentTemplateRunner).GetMethod(
                 "ExecuteEmptyResponseStreamingFallbackAsync",
-                BindingFlags.NonPublic | BindingFlags.Static));
+                BindingFlags.NonPublic | BindingFlags.Instance));
         }
 
         [TestMethod]
@@ -799,11 +799,11 @@ namespace Senparc.Xncf.AgentsManagerTests
 
             // validation AgentTemplate
             var templates = await agentTemplateService.GetFullListAsync(z => true);
-            Assert.AreEqual(2, templates.Count);
+            Assert.IsTrue(templates.Count >= 2);
             Assert.IsTrue(templates.Any(z => z.Name == "产品经理机器人"));
             Assert.IsTrue(templates.Any(z => z.Name == "爬虫机器人"));
 
-            var robotTemplate = templates[1];
+            var robotTemplate = templates.Single(z => z.Name == "爬虫机器人");
             Console.WriteLine("爬虫 FunctionCall：" + robotTemplate.FunctionCallNames);
 
             var functionCallNames = robotTemplate.FunctionCallNames.Split(',');

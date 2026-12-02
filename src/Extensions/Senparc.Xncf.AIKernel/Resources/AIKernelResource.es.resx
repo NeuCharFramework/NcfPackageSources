@@ -532,6 +532,47 @@
   <data name="FineTuning.SecretAlreadyExists" xml:space="preserve"><value>El archivo de claves ya existe y no se ha modificado.</value><comment>Traducido para este idioma.</comment></data>
   <data name="FineTuning.SaveBeforeLaunch" xml:space="preserve"><value>Guarda primero, genera una clave y después inicia el worker.</value><comment>Traducido para este idioma.</comment></data>
   <data name="FineTuning.Optional" xml:space="preserve"><value>Opcional</value><comment>Traducido para este idioma.</comment></data>
+  <data name="FineTuning.ProposalsTitle" xml:space="preserve"><value>Propuestas de conjuntos de datos y modelos</value></data>
+  <data name="FineTuning.RefreshProposals" xml:space="preserve"><value>Actualizar propuestas</value></data>
+  <data name="FineTuning.ProposalsHelp" xml:space="preserve"><value>La evidencia de comportamiento se captura como una propuesta de conjunto de datos revisable. Solo una propuesta aprobada de forma independiente puede iniciar el entrenamiento o crear una propuesta de modelo.</value></data>
+  <data name="FineTuning.ApprovalBoundaryNotice" xml:space="preserve"><value>La aprobación no publica un modelo. La publicación requiere un borrador de AIModel oculto, un Runtime permitido y un Canary correcto.</value></data>
+  <data name="FineTuning.BehaviorProposalTitle" xml:space="preserve"><value>Crear propuesta de datos de comportamiento</value></data>
+  <data name="FineTuning.BehaviorProposalHelp" xml:space="preserve"><value>El proveedor Chat predeterminado solo lee respuestas marcadas explícitamente con Me gusta dentro del owner y Workspace seleccionados. Las conversaciones sin procesar nunca se muestran aquí.</value></data>
+  <data name="FineTuning.ProviderKey" xml:space="preserve"><value>Clave del proveedor</value></data>
+  <data name="FineTuning.ProposalKey" xml:space="preserve"><value>Clave de propuesta</value></data>
+  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>ID de Workspace</value></data>
+  <data name="FineTuning.SourceRevision" xml:space="preserve"><value>Revisión de origen</value></data>
+  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>ID de ChangeSet</value></data>
+  <data name="FineTuning.MaxExamples" xml:space="preserve"><value>Máximo de ejemplos</value></data>
+  <data name="FineTuning.MaxRows" xml:space="preserve"><value>Máximo de filas</value></data>
+  <data name="FineTuning.EvaluationRatio" xml:space="preserve"><value>Proporción de evaluación</value></data>
+  <data name="FineTuning.CreateProposal" xml:space="preserve"><value>Crear propuesta</value></data>
+  <data name="FineTuning.DatasetProposals" xml:space="preserve"><value>Propuestas de datos</value></data>
+  <data name="FineTuning.ApprovalState" xml:space="preserve"><value>Estado de aprobación</value></data>
+  <data name="FineTuning.TrainingState" xml:space="preserve"><value>Estado del entrenamiento</value></data>
+  <data name="FineTuning.Approve" xml:space="preserve"><value>Aprobar</value></data>
+  <data name="FineTuning.Reject" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="FineTuning.SelectProposal" xml:space="preserve"><value>Seleccionar</value></data>
+  <data name="FineTuning.StartTraining" xml:space="preserve"><value>Iniciar entrenamiento</value></data>
+  <data name="FineTuning.ModelProposals" xml:space="preserve"><value>Propuestas de modelos</value></data>
+  <data name="FineTuning.ModelProposalHelp" xml:space="preserve"><value>Introduzca la vinculación del Artifact Worker solo después de importar el Artifact completado en FileManager. El servidor vuelve a validar el manifiesto, los hashes, la huella del modelo base y el tenant.</value></data>
+  <data name="FineTuning.DatasetProposalId" xml:space="preserve"><value>ID de propuesta de datos</value></data>
+  <data name="FineTuning.JobExternalId" xml:space="preserve"><value>ID del trabajo del Worker</value></data>
+  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>ID del Artifact</value></data>
+  <data name="FineTuning.ModelAlias" xml:space="preserve"><value>Alias del modelo</value></data>
+  <data name="FineTuning.ModelId" xml:space="preserve"><value>ID del modelo</value></data>
+  <data name="FineTuning.ExpectedBaseModel" xml:space="preserve"><value>Modelo base esperado</value></data>
+  <data name="FineTuning.CreateModelProposal" xml:space="preserve"><value>Crear propuesta de modelo</value></data>
+  <data name="FineTuning.RuntimeAlias" xml:space="preserve"><value>Alias del Runtime de inferencia</value></data>
+  <data name="FineTuning.NoProposals" xml:space="preserve"><value>No hay propuestas</value></data>
+  <data name="FineTuning.CreateDraft" xml:space="preserve"><value>Crear borrador oculto</value></data>
+  <data name="FineTuning.Publish" xml:space="preserve"><value>Publicar</value></data>
+  <data name="FineTuning.Rollback" xml:space="preserve"><value>Revertir</value></data>
+  <data name="FineTuning.PublishState" xml:space="preserve"><value>Estado de publicación</value></data>
+  <data name="FineTuning.ProposalCreated" xml:space="preserve"><value>Propuesta creada.</value></data>
+  <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>Propuesta actualizada.</value></data>
+  <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>Propuesta seleccionada para el siguiente paso.</value></data>
+  <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>Seleccione un alias de Runtime antes de publicar.</value></data>
   <data name="Frontend.AIKernel.ImportedFromNeuCharAIDevIdValue" xml:space="preserve"><value>Importado desde NeuChar AI (DevId: {0})</value><comment>Traducido para este idioma.</comment></data>
 
   <data name="Frontend.AIKernel.CreateFineTuningTask" xml:space="preserve"><value>Crear tarea de ajuste fino</value></data>

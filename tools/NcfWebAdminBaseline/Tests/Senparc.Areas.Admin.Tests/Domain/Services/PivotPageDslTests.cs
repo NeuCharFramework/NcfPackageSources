@@ -115,6 +115,36 @@ public class PivotPageDslTests
     }
 
     [TestMethod]
+    public void Validator_RequiresExplicitObjectIdBindingForObjectScope()
+    {
+        var definition = PivotPageDefinition.Create(
+            pageKey: "orders",
+            title: "Orders",
+            tenantId: 11,
+            ownerId: 42,
+            parameters: new[] { "objectId" },
+            nodes: new[]
+            {
+                PivotPageNode.FunctionNode(
+                    "detail",
+                    "module.orders",
+                    "orders.detail",
+                    PivotPageScope.Tenant | PivotPageScope.Object)
+            });
+
+        var result = PivotPageDefinitionValidator.Validate(
+            definition,
+            currentTenantId: 11,
+            currentOwnerId: 42,
+            allowedFunctions: new[] { "module.orders|orders.detail" });
+
+        Assert.IsFalse(result.IsValid);
+        CollectionAssert.Contains(
+            result.Errors.Select(error => error.Code).ToArray(),
+            "function.object.binding.required");
+    }
+
+    [TestMethod]
     public void JsonCodec_BindsServerScopeAndParsesOnlySupportedNodes()
     {
         var json = """

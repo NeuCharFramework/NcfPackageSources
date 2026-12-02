@@ -24,8 +24,15 @@ public enum NeuCharPivotPageRevisionStatus
     Retired
 }
 
+/// <summary>Identifies the identity namespace that owns a Pivot page.</summary>
+public enum NeuCharPivotPageOwnerType
+{
+    Admin = 0,
+    User = 1
+}
+
 /// <summary>
-/// Stores the tenant and administrator owner for one safe Pivot page identity.
+/// Stores the tenant and namespaced owner for one safe Pivot page identity.
 /// Page content is stored in immutable revisions rather than being overwritten.
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(NeuCharPivotPage))]
@@ -42,6 +49,15 @@ public class NeuCharPivotPage : EntityBase<int>
 
     public int AdminUserId { get; private set; }
 
+    /// <summary>
+    /// Gets the owner identity namespace. The legacy AdminUserId remains for
+    /// backward compatibility with pages created before owner namespaces existed.
+    /// </summary>
+    public NeuCharPivotPageOwnerType OwnerType { get; private set; }
+
+    /// <summary>Gets the owner identifier in the selected identity namespace.</summary>
+    public int? OwnerId { get; private set; }
+
     public int CurrentRevision { get; private set; }
 
     public int? PublishedRevisionId { get; private set; }
@@ -57,8 +73,49 @@ public class NeuCharPivotPage : EntityBase<int>
         Name = string.IsNullOrWhiteSpace(name) ? PageKey : name.Trim();
         Description = string.Empty;
         AdminUserId = adminUserId;
+        OwnerType = NeuCharPivotPageOwnerType.Admin;
+        OwnerId = adminUserId;
         CurrentRevision = 0;
         IsEnabled = true;
+    }
+
+    /// <summary>
+    /// Initializes a page with a namespaced owner. User-owned pages never reuse
+    /// the legacy administrator identity column.
+    /// </summary>
+    public NeuCharPivotPage(
+        string pageKey,
+        string name,
+        NeuCharPivotPageOwnerType ownerType,
+        int ownerId)
+    {
+        if (ownerId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ownerId));
+        }
+
+        PageKey = NormalizePageKey(pageKey);
+        Name = string.IsNullOrWhiteSpace(name) ? PageKey : name.Trim();
+        Description = string.Empty;
+        OwnerType = ownerType;
+        OwnerId = ownerId;
+        AdminUserId = ownerType == NeuCharPivotPageOwnerType.Admin ? ownerId : 0;
+        CurrentRevision = 0;
+        IsEnabled = true;
+    }
+
+    /// <summary>Determines whether this page belongs to the supplied owner namespace.</summary>
+    public bool IsOwnedBy(NeuCharPivotPageOwnerType ownerType, int ownerId)
+    {
+        if (ownerId <= 0 || OwnerType != ownerType)
+        {
+            return false;
+        }
+
+        return OwnerId == ownerId
+            || (ownerType == NeuCharPivotPageOwnerType.Admin
+                && OwnerId == null
+                && AdminUserId == ownerId);
     }
 
     /// <summary>Updates page metadata without changing the current published revision.</summary>
@@ -97,7 +154,7 @@ public class NeuCharPivotPage : EntityBase<int>
 }
 
 /// <summary>
-/// Stores one immutable JSON page definition and its validation/publish state.
+/// Stores one immutable JSON page definition, namespaced owner and publish state.
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(NeuCharPivotPageRevision))]
 [Serializable]
@@ -115,6 +172,12 @@ public class NeuCharPivotPageRevision : EntityBase<int>
     public NeuCharPivotPageRevisionStatus Status { get; private set; }
 
     public int AdminUserId { get; private set; }
+
+    /// <summary>Gets the owner identity namespace for this revision.</summary>
+    public NeuCharPivotPageOwnerType OwnerType { get; private set; }
+
+    /// <summary>Gets the owner identifier in the selected identity namespace.</summary>
+    public int? OwnerId { get; private set; }
 
     public Guid? ChangeSetId { get; private set; }
 
@@ -151,6 +214,50 @@ public class NeuCharPivotPageRevision : EntityBase<int>
         SchemaVersion = schemaVersion;
         DefinitionJson = definitionJson.Trim();
         AdminUserId = adminUserId;
+        OwnerType = NeuCharPivotPageOwnerType.Admin;
+        OwnerId = adminUserId;
+        ChangeSetId = changeSetId;
+        Status = NeuCharPivotPageRevisionStatus.Draft;
+    }
+
+    /// <summary>Creates a revision for a namespaced owner.</summary>
+    public NeuCharPivotPageRevision(
+        int pageId,
+        int revision,
+        int schemaVersion,
+        string definitionJson,
+        NeuCharPivotPageOwnerType ownerType,
+        int ownerId,
+        Guid? changeSetId = null)
+    {
+        if (pageId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pageId));
+        }
+        if (revision <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(revision));
+        }
+        if (schemaVersion <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(schemaVersion));
+        }
+        if (ownerId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ownerId));
+        }
+        if (string.IsNullOrWhiteSpace(definitionJson))
+        {
+            throw new ArgumentException("A page definition is required.", nameof(definitionJson));
+        }
+
+        PageId = pageId;
+        Revision = revision;
+        SchemaVersion = schemaVersion;
+        DefinitionJson = definitionJson.Trim();
+        OwnerType = ownerType;
+        OwnerId = ownerId;
+        AdminUserId = ownerType == NeuCharPivotPageOwnerType.Admin ? ownerId : 0;
         ChangeSetId = changeSetId;
         Status = NeuCharPivotPageRevisionStatus.Draft;
     }

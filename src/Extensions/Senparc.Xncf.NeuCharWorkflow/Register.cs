@@ -46,6 +46,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add daily fixed-time Workflow trigger scheduling
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -87,7 +90,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "5F972F29-A2A5-4A87-B5B8-2FE758AA457B";
 
-    public override string Version => "1.0.0-preview.1";
+    public override string Version => "1.0.0-preview.2";
 
     public override string MenuName => RegisterText.MenuName;
 
@@ -120,10 +123,12 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         IHostEnvironment env)
     {
         services.AddScoped<INeuCharWorkflowRepository, NeuCharWorkflowRepository>();
+        services.AddScoped<INeuCharWorkflowDraftRepository, NeuCharWorkflowDraftRepository>();
         services.AddScoped<INeuCharWorkflowVersionRepository, NeuCharWorkflowVersionRepository>();
         services.AddScoped<INeuCharWorkflowExecutionLogRepository, NeuCharWorkflowExecutionLogRepository>();
         services.AddScoped<INeuCharWorkflowChatMessageRepository, NeuCharWorkflowChatMessageRepository>();
         services.AddScoped<NeuCharWorkflowService>();
+        services.AddScoped<NeuCharWorkflowDraftService>();
         services.AddScoped<NeuCharWorkflowVersionService>();
         services.AddScoped<NeuCharWorkflowExecutionLogService>();
         services.AddScoped<NeuCharWorkflowChatMessageService>();
@@ -142,6 +147,11 @@ public partial class Register : XncfRegisterBase, IXncfRegister
             serviceProvider.GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>());
         services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
             serviceProvider.GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>());
+        services.AddScoped<NeuCharWorkflowCreationChangeSetTargetHandler>();
+        services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
+            serviceProvider.GetRequiredService<NeuCharWorkflowCreationChangeSetTargetHandler>());
+        services.AddScoped<IChangeSetTargetPromoter>(serviceProvider =>
+            serviceProvider.GetRequiredService<NeuCharWorkflowCreationChangeSetTargetHandler>());
         services.Configure<NeuCharWorkflowExecutionOptions>(
             configuration.GetSection("NeuCharWorkflow:Execution"));
         services.AddSingleton<NeuCharWorkflowRunCoordinator>();

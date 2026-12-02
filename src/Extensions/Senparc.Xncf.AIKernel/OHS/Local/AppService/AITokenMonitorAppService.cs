@@ -57,6 +57,7 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.AppService
         private readonly AIModelService _aIModelService;
         private readonly AITokenUsageService _aITokenUsageService;
         private readonly AITokenMonitorService _aITokenMonitorService;
+        private readonly IAIModelInvocationService _aIModelInvocationService;
 
         /// <summary>
         /// Initializes token-usage monitoring and model lookup dependencies.
@@ -69,11 +70,13 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.AppService
             IServiceProvider serviceProvider,
             AIModelService aIModelService,
             AITokenUsageService aITokenUsageService,
-            AITokenMonitorService aITokenMonitorService) : base(serviceProvider)
+            AITokenMonitorService aITokenMonitorService,
+            IAIModelInvocationService aIModelInvocationService) : base(serviceProvider)
         {
             _aIModelService = aIModelService;
             _aITokenUsageService = aITokenUsageService;
             _aITokenMonitorService = aITokenMonitorService;
+            _aIModelInvocationService = aIModelInvocationService;
         }
 
         #region Legacy section
@@ -256,6 +259,60 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.AppService
                     DurationMs = (int)sw.ElapsedMilliseconds,
                     Error = error
                 };
+            });
+        }
+
+        /// <summary>
+        /// Runs a Chat request through the tenant-aware capability router.
+        /// Explicit model execution remains available through RunModelWithMonitorAsync.
+        /// </summary>
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+        public async Task<AppResponseBase<AITokenMonitor_RunModelResponse>>
+            RunRoutedModelWithMonitorAsync(AITokenMonitor_RunRoutedModelRequest request)
+        {
+            return await this.GetResponseAsync<AITokenMonitor_RunModelResponse>(async (response, logger) =>
+            {
+                var runId = Guid.NewGuid();
+                try
+                {
+                    var result = await _aIModelInvocationService.RunChatAsync(
+                        new AIModelRoutedChatRequest(
+                            request?.Prompt,
+                            request?.SystemMessage,
+                            request?.PreferredModelId,
+                            request?.MaxTokens > 0 ? request.MaxTokens : 2000,
+                            request?.Temperature ?? 0.7f,
+                            request?.Source ?? "RoutedChat",
+                            runId),
+                        base.CancellationToken).ConfigureAwait(false);
+
+                    var usage = AIModelService.BuildUsageSnapshot(result.Result?.Result?.Usage);
+                    return new AITokenMonitor_RunModelResponse
+                    {
+                        RunId = result.RunId,
+                        Success = true,
+                        Output = result.Result?.OutputString,
+                        InputTokens = usage.InputTokens,
+                        OutputTokens = usage.OutputTokens,
+                        TotalTokens = usage.TotalTokens,
+                        CachedInputTokens = usage.CachedInputTokens,
+                        ReasoningTokens = usage.ReasoningTokens,
+                        SelectedModelId = result.Route.Model.Id,
+                        SelectedModelAlias = result.Route.Model.Alias,
+                        RouteReason = result.Route.RouteReason
+                    };
+                }
+                catch (Exception ex)
+                {
+                    // Keep provider/runtime details out of the client response.
+                    logger.Append($"[RoutedChat] {ex.GetType().Name}");
+                    return new AITokenMonitor_RunModelResponse
+                    {
+                        RunId = runId,
+                        Success = false,
+                        Error = "Routed model invocation failed."
+                    };
+                }
             });
         }
 

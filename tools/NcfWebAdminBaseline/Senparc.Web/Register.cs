@@ -129,7 +129,7 @@ namespace Senparc.Web
             var logMsg = builder.StartWebEngine(new[]
             {
                 "Senparc.Areas.Admin",
-                "Senparc.Xncf.NeuChar"
+                "Senparc.Xncf.NeuCharChat"
             });
 
             //Legacy comment translated to English.

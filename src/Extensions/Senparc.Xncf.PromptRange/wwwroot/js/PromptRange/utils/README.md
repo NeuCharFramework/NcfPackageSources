@@ -374,21 +374,9 @@ window.PromptRangeUtils = {
 
 ---
 
-## 🔗 相关文档
+## Related Documentation
 
-- [重构完成报告](../../../docs/REFACTOR-COMPLETE.md)
-- [重构最终策略](../../../docs/refactor-final-strategy.md)
-- [ApiHelper 修复报告](../../../docs/bugfix-apihelper.md)
-
----
-
-## 📅 文档信息
-
-- **创建日期**: 2025-12-15
-- **更新日期**: 2025-12-15
-- **版本**: 2.0 (清理后)
-- **状态**: ✅ 完成
-
----
-
-**祝使用愉快！** 🎉
+The historical Prompt.js refactoring reports were removed from this source
+repository because they described a completed migration and no longer matched
+the maintained documentation boundary. See the current public documentation at
+<https://doc.ncf.pub>.

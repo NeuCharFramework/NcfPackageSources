@@ -153,6 +153,14 @@ namespace Senparc.Ncf.XncfBase.Database
             }
         }
 
+        /// <summary>
+        /// Gets the tenant identifier used by the cached EF query filter.
+        /// Returning zero when tenant filtering is disabled keeps the filter
+        /// model-cache-safe without resolving a tenant for single-tenant contexts.
+        /// </summary>
+        public int CurrentTenantId =>
+            EnableMultiTenant ? TenantInfo?.Id ?? 0 : 0;
+
         private static readonly bool[] _migrated = { true };
 
         /// <summary>
@@ -179,11 +187,13 @@ namespace Senparc.Ncf.XncfBase.Database
         {
             var entityBuilder = builder.Entity<T>();//.HasQueryFilter(z => !z.Flag);
 
-            //multi-tenancy
-            if (this.EnableMultiTenant && typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
+            // Keep tenant filtering in the cached model and make the context
+            // switch a runtime parameter; branching on EnableMultiTenant here
+            // would let the first context instance define every later query.
+            if (typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
             {
-                //Legacy comment translated to English.
-                entityBuilder.HasQueryFilter(z => z.TenantId == TenantInfo.Id && !z.Flag);
+                entityBuilder.HasQueryFilter(z =>
+                    !z.Flag && (!EnableMultiTenant || z.TenantId == CurrentTenantId));
             }
             else
             {

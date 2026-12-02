@@ -124,12 +124,6 @@ public sealed class AdminMenuLocalizationService
         }
 
         var candidate = id.Trim();
-        var separator = candidate.LastIndexOf('-');
-        if (separator >= 0 && separator < candidate.Length - 1)
-        {
-            candidate = candidate[(separator + 1)..];
-        }
-
         return BuiltInResourceKeys.ContainsKey(candidate) ? candidate : null;
     }
 }

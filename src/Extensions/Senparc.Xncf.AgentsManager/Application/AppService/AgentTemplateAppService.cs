@@ -760,6 +760,26 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                     }
                 }
 
+                if (existingAgent == null
+                    && agentTemplateDto.Id <= 0
+                    && _agentTemplateProposalService != null)
+                {
+                    var bootstrap = new AgentTemplateDto(
+                        agentTemplateDto.Name,
+                        "Pending AgentTemplate proposal; this placeholder is disabled.",
+                        false,
+                        agentTemplateDto.Description,
+                        $"pending-agent-{Guid.NewGuid():N}",
+                        HookRobotType.None,
+                        null);
+                    var bootstrapDto = await _agentsTemplateService
+                        .UpdateAgentTemplateAsync(0, bootstrap)
+                        .ConfigureAwait(false);
+                    existingAgent = await _agentsTemplateService
+                        .GetObjectAsync(z => z.Id == bootstrapDto.Id)
+                        .ConfigureAwait(false);
+                }
+
                 if (existingAgent != null && _agentTemplateProposalService != null)
                 {
                     var proposal = await _agentTemplateProposalService

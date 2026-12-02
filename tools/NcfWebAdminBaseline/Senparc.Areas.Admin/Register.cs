@@ -286,7 +286,7 @@ namespace Senparc.Areas.Admin
             services.AddScoped<IAdminAuthConfigRepository, AdminAuthConfigRepository>();
             services.AddScoped<InstallerService>();
             services.AddScoped<AdminAuthConfigService>();
-            services.AddScoped<Senparc.Xncf.NeuChar.Domain.Services.INeuCharUserDirectory,
+            services.AddScoped<Senparc.Xncf.NeuCharChat.Domain.Services.INeuCharChatUserDirectory,
                 AdminNeuCharUserDirectory>();
             services.AddScoped<AdminMenuLocalizationService>();
             //Legacy comment translated to English.
@@ -314,6 +314,11 @@ namespace Senparc.Areas.Admin
             services.AddScoped<NeuCharPivotBoardService>();
             services.AddScoped<NeuCharPivotPageRevisionService>();
             services.AddScoped<NeuCharPivotPageService>();
+            services.AddScoped<NeuCharPivotPublishedPageAppService>();
+            services.AddScoped<NeuCharPivotUserPageAppService>();
+            services.AddScoped<NeuCharPivotPublishedFunctionPolicyService>();
+            services.AddScoped<NeuCharPivotPublishedFunctionUserAuthorizationService>();
+            services.AddScoped<NeuCharPivotPublishedFunctionExecutionService>();
             services.AddScoped<NeuCharPivotPageChangeSetTargetHandler>();
             services.AddScoped<IChangeSetTargetHandler>(serviceProvider =>
                 serviceProvider.GetRequiredService<NeuCharPivotPageChangeSetTargetHandler>());

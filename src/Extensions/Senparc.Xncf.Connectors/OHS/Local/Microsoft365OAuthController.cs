@@ -1,0 +1,129 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Microsoft365OAuthController.cs
+    File description: Microsoft 365 public-client authorization endpoints for the Connectors admin
+
+    Created by: Senparc - 20261203
+
+----------------------------------------------------------------*/
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Senparc.Ncf.AreaBase.Admin.Filters;
+using Senparc.Ncf.Core.WorkContext.Provider;
+using Senparc.Xncf.Connectors.Domain.Services;
+
+namespace Senparc.Xncf.Connectors.OHS.Local;
+
+[ApiController]
+[AdminAuthorize("AdminSuperAdmin")]
+[Route("Admin/Connectors/Microsoft365")]
+public sealed class Microsoft365OAuthController : ControllerBase
+{
+    private readonly Microsoft365ConnectorService _service;
+    private readonly IAdminWorkContextProvider _adminWorkContextProvider;
+
+    public Microsoft365OAuthController(
+        Microsoft365ConnectorService service,
+        IAdminWorkContextProvider adminWorkContextProvider)
+    {
+        _service = service;
+        _adminWorkContextProvider = adminWorkContextProvider;
+    }
+
+    [HttpGet("Authorize/{instanceId}")]
+    public async Task<IActionResult> AuthorizeAsync(
+        string instanceId,
+        CancellationToken cancellationToken)
+    {
+        var redirectUri = BuildCallbackUrl();
+        try
+        {
+            var authorizeUrl = await _service.BuildAuthorizeUrlAsync(
+                    instanceId,
+                    CurrentAdminUserId,
+                    redirectUri,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            return Redirect(authorizeUrl);
+        }
+        catch (Microsoft365ConnectorException ex)
+        {
+            return RedirectToConnector("error", ex.Message);
+        }
+    }
+
+    [HttpGet("OAuthCallback")]
+    public async Task<IActionResult> OAuthCallbackAsync(
+        [FromQuery] string? code,
+        [FromQuery] string? state,
+        [FromQuery] string? error,
+        [FromQuery(Name = "error_description")] string? errorDescription,
+        CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(error))
+        {
+            return RedirectToConnector("error", errorDescription ?? error);
+        }
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(state))
+        {
+            return RedirectToConnector("error", "Microsoft 365 sign-in did not return an authorization code.");
+        }
+
+        try
+        {
+            var result = await _service.CompleteAuthorizationAsync(
+                    state,
+                    code,
+                    CurrentAdminUserId,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            return RedirectToConnector(
+                "connected",
+                $"Microsoft 365 connected as {result.UserPrincipalName}.");
+        }
+        catch (Microsoft365ConnectorException ex)
+        {
+            return RedirectToConnector("error", ex.Message);
+        }
+    }
+
+    [HttpPost("Disconnect/{instanceId}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DisconnectAsync(
+        string instanceId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _service.DisconnectAsync(instanceId, CurrentAdminUserId, cancellationToken)
+                .ConfigureAwait(false);
+            return Ok(new { success = true });
+        }
+        catch (Microsoft365ConnectorException ex)
+        {
+            return BadRequest(new { success = false, message = ex.Message });
+        }
+    }
+
+    private int CurrentAdminUserId =>
+        _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
+
+    private string BuildCallbackUrl() =>
+        _service.BuildCallbackUrl(
+            Request.Scheme,
+            Request.Host.Value,
+            Request.PathBase.HasValue ? Request.PathBase.Value : null);
+
+    private IActionResult RedirectToConnector(string status, string message)
+    {
+        var query = QueryString.Create(new Dictionary<string, string?>
+        {
+            ["m365"] = status,
+            ["message"] = message
+        });
+        return Redirect($"{Request.PathBase}/Admin/Connectors{query}");
+    }
+}

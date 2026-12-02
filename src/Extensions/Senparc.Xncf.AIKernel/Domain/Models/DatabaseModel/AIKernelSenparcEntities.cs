@@ -59,6 +59,10 @@ namespace Senparc.Xncf.AIKernel.Models
         public DbSet<AIFineTuningEvent> AiFineTuningEvents { get; set; }
         public DbSet<AIFineTuningArtifact> AiFineTuningArtifacts { get; set; }
         public DbSet<AIFineTuningMigration> AiFineTuningMigrations { get; set; }
+        public DbSet<AIFineTuningDatasetProposal> AiFineTuningDatasetProposals { get; set; }
+        public DbSet<AIFineTuningModelProposal> AiFineTuningModelProposals { get; set; }
+        public DbSet<AIFineTuningCanaryRun> AiFineTuningCanaryRuns { get; set; }
+        public DbSet<AIFineTuningRuntimeDeployment> AiFineTuningRuntimeDeployments { get; set; }
 
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
         //ex. public DbSet<Color> Colors { get; set; }

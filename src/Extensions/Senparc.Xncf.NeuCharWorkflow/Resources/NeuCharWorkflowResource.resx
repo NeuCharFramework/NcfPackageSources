@@ -722,6 +722,8 @@
   <data name="Frontend.NeuCharWorkflow.UnsavedChanges" xml:space="preserve"><value>有尚未保存的更改</value></data>
   <data name="Frontend.NeuCharWorkflow.DraftValueDisconnectedNodes" xml:space="preserve"><value>草稿：{0} 个未连接节点</value></data>
   <data name="Frontend.NeuCharWorkflow.SavedValue" xml:space="preserve"><value>已保存 {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.DraftSavedValue" xml:space="preserve"><value>草稿已保存 {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.ProposalAwaitingApproval" xml:space="preserve"><value>提案已提交，等待审批</value></data>
   <data name="Frontend.NeuCharWorkflow.Saved" xml:space="preserve"><value>已保存</value></data>
   <data name="Frontend.NeuCharWorkflow.NotSaved" xml:space="preserve"><value>尚未保存</value></data>
 
@@ -944,4 +946,10 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>描述需要应用的最小修改</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>描述具体修改要求</value></data>
   <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>当前 Workflow 运行资源达到安全上限，请稍后重试。</value></data>
+  <data name="Frontend.NeuCharWorkflow.ScheduleMode" xml:space="preserve"><value>调度模式</value></data>
+  <data name="Frontend.NeuCharWorkflow.IntervalMode" xml:space="preserve"><value>固定间隔</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyMode" xml:space="preserve"><value>每天固定时间</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>每日时间</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>时区</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>使用 IANA 时区名称，例如 Asia/Shanghai；Windows、macOS 和 Linux 都可使用。</value></data>
 </root>

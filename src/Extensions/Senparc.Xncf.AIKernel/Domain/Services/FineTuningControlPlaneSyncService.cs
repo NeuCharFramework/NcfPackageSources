@@ -107,6 +107,8 @@ public sealed class FineTuningControlPlaneSyncService : BackgroundService
                     var configuration = scopeServiceProvider.GetRequiredService<IFineTuningWorkerConfigurationProvider>();
                     var worker = scopeServiceProvider.GetRequiredService<FineTuningWorkerClient>();
                     var controlPlane = scopeServiceProvider.GetRequiredService<IFineTuningControlPlaneService>();
+                    var artifactImporter = scopeServiceProvider
+                        .GetRequiredService<FineTuningArtifactImportService>();
                     var workers = await configuration.GetWorkersAsync(ct).ConfigureAwait(false);
 
                     foreach (var profile in workers)
@@ -116,7 +118,13 @@ public sealed class FineTuningControlPlaneSyncService : BackgroundService
                             continue;
                         }
 
-                        await SynchronizeWorkerAsync(profile.Alias, worker, controlPlane, _eventCursors, ct).ConfigureAwait(false);
+                        await SynchronizeWorkerAsync(
+                            profile.Alias,
+                            worker,
+                            controlPlane,
+                            artifactImporter,
+                            _eventCursors,
+                            ct).ConfigureAwait(false);
                     }
                 },
                 stoppingToken).ConfigureAwait(false);
@@ -140,7 +148,9 @@ public sealed class FineTuningControlPlaneSyncService : BackgroundService
     /// <param name="cancellationToken">Token used to cancel synchronization.</param>
     /// <returns>A task that completes after the Worker pass.</returns>
     private static async Task SynchronizeWorkerAsync(string workerAlias, FineTuningWorkerClient worker,
-        IFineTuningControlPlaneService controlPlane, ConcurrentDictionary<string, long> eventCursors,
+        IFineTuningControlPlaneService controlPlane,
+        FineTuningArtifactImportService artifactImporter,
+        ConcurrentDictionary<string, long> eventCursors,
         CancellationToken cancellationToken)
     {
         var jobs = await worker.GetJobsPageAsync(workerAlias, 0, 50, cancellationToken);
@@ -152,15 +162,19 @@ public sealed class FineTuningControlPlaneSyncService : BackgroundService
                 System.Text.Json.JsonSerializer.Serialize(job.LatestMetrics), job.LastEventSequence),
                 cancellationToken);
 
+            var active = job.State is "Queued" or "Running" or "Pausing" or "Paused" or "Resuming" or "Cancelling";
             foreach (var artifact in job.Artifacts)
             {
-                await controlPlane.UpsertArtifactAsync(new AIFineTuningArtifact(workerAlias, job.Id, artifact.Id,
-                    artifact.Name, artifact.Bytes), cancellationToken);
+                await artifactImporter.ImportIfMissingAsync(
+                    workerAlias,
+                    job.Id,
+                    artifact,
+                    active,
+                    cancellationToken).ConfigureAwait(false);
             }
 
             var cursorKey = $"{workerAlias}/{job.Id}";
             eventCursors.TryGetValue(cursorKey, out var after);
-            var active = job.State is "Queued" or "Running" or "Pausing" or "Paused" or "Resuming" or "Cancelling";
             if (!active && job.LastEventSequence <= after)
             {
                 continue;

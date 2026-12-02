@@ -1172,6 +1172,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.MySql
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("PageKey")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1189,7 +1197,7 @@ namespace Senparc.Areas.Admin.Domain.Migrations.MySql
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PageKey", "AdminUserId")
+                    b.HasIndex("PageKey", "OwnerType", "OwnerId", "AdminUserId")
                         .IsUnique();
 
                     b.ToTable("ADMIN_NeuCharPivotPage");
@@ -1225,6 +1233,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.MySql
 
                     b.Property<DateTime>("LastUpdateTime")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("PageId")
                         .HasColumnType("int");

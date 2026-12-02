@@ -25,11 +25,6 @@ using System.Text;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var installer = builder.AddProject<Senparc_Xncf_Installer>(
-        NcfWebApiHelper.GetXncfProjectName<Senparc_Xncf_Installer>(),
-        launchProfileName: "https")
-    .WithExternalHttpEndpoints();
-
 var accounts = builder.AddProject<Senparc_Xncf_Accounts>(
         NcfWebApiHelper.GetXncfProjectName<Senparc_Xncf_Accounts>(),
         launchProfileName: "https")
@@ -38,11 +33,46 @@ var accounts = builder.AddProject<Senparc_Xncf_Accounts>(
 var ncfWeb = builder.AddProject<Senparc_Web>(
         NcfWebApiHelper.GetXncfProjectName<Senparc_Web>(),
         launchProfileName: "http")
-    .WithReference(installer)
     .WithReference(accounts)
     .WithExternalHttpEndpoints();
+
+var installerProjectPath = FindInstallerProjectPath();
+if (installerProjectPath != null)
+{
+    // Source checkouts can run Installer as a separate Aspire project; package-only
+    // Templates keep Installer inside Senparc.Web and do not invent a missing project.
+    var installer = builder.AddProject(
+            "installer",
+            installerProjectPath,
+            launchProfileName: "https")
+        .WithExternalHttpEndpoints();
+    ncfWeb.WithReference(installer);
+}
 
 // Keep legacy code page support used by existing modules.
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 builder.Build().Run();
+
+static string? FindInstallerProjectPath()
+{
+    var directory = new DirectoryInfo(AppContext.BaseDirectory);
+    while (directory != null)
+    {
+        var candidate = Path.Combine(
+            directory.FullName,
+            "src",
+            "Extensions",
+            "System",
+            "Senparc.Xncf.Installer",
+            "[5930]Senparc.Xncf.Installer.csproj");
+        if (File.Exists(candidate))
+        {
+            return candidate;
+        }
+
+        directory = directory.Parent;
+    }
+
+    return null;
+}
