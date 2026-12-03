@@ -574,7 +574,7 @@ public class NcfPackageMirrorService
             }
             catch
             {
-                //Legacy comment translated to English.
+
             }
         }
     }
@@ -633,7 +633,7 @@ public class NcfPackageMirrorService
     /// <param name="exception">The underlying exception.</param>
     private void LogSyncFailure(string feedName, string message, Exception exception)
     {
-        //Legacy comment translated to English.
+
         _logger.LogWarning("FirmwareUpdate: {Message}", message);
         SenparcTrace.SendCustomLog(
             $"FirmwareUpdate.{feedName}.SyncFailure",

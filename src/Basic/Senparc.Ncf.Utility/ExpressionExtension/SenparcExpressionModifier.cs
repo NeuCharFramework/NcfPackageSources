@@ -86,7 +86,7 @@ namespace Senparc.Ncf.Utility
             }
             else
             {
-                //Legacy comment translated to English.
+
                 BE = Expression.MakeBinary(ExpressionType.AndAlso, BE, b);
             }
 

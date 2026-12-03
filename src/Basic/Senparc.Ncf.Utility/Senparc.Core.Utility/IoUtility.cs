@@ -19,7 +19,7 @@ namespace Senparc.Ncf.Core.Utility
 {
     public class IoUtility
     {
-        //Legacy comment translated to English.
+
 
         //// Adds an ACL entry on the specified directory for the specified account.
         //public static void AddDirectorySecurity(string FileName, string User, FileSystemRights Rights, AccessControlType ControlType)

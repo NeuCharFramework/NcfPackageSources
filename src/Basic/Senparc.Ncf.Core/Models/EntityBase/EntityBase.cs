@@ -90,7 +90,7 @@ namespace Senparc.Ncf.Core.Models
         {
             if (AddTime == DateTime.MinValue)
             {
-                AddTime = SystemTime.Now.LocalDateTime;//Legacy comment translated to English.
+                AddTime = SystemTime.Now.LocalDateTime;
             }
             LastUpdateTime = time ?? SystemTime.Now.LocalDateTime;
         }

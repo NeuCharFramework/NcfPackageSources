@@ -43,7 +43,7 @@ namespace Senparc.Xncf.Swagger.Utils
 
             AssembleScanHelper.AddAssembleScanItem(assembly =>
             {
-                //Legacy comment translated to English.
+
                 try
                 {
                     var allTypes = assembly.GetTypes();

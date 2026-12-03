@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -77,9 +80,9 @@ namespace Senparc.Xncf.Tenant.Domain.Services
             switch (SiteConfig.SenparcCoreSetting.TenantRule)
             {
                 case TenantRule.DomainName:
-                    //Legacy comment translated to English.
+
                     var urlData = httpContext.Request;
-                    var host = urlData.Host.Host.ToUpper()/*Legacy comment translated to English.*/;//Legacy comment translated to English.
+                    var host = urlData.Host.Host.ToUpper();
                     tenantKey = host;
                     break;
                 case TenantRule.RequestHeader:
@@ -95,7 +98,7 @@ namespace Senparc.Xncf.Tenant.Domain.Services
                     break;
                 case TenantRule.LoginInput:
                     {
-                        //Legacy comment translated to English.
+
                         var tenantKeyClaim = httpContext.User?.Claims.FirstOrDefault(c => c.Type == "TenantKey");
 
                         if (tenantKeyClaim == null)
@@ -105,7 +108,7 @@ namespace Senparc.Xncf.Tenant.Domain.Services
                         }
                         else
                         {
-                            //Legacy comment translated to English.
+
                             tenantKey = tenantKeyClaim.Value;
                         }
                     }
@@ -114,7 +117,7 @@ namespace Senparc.Xncf.Tenant.Domain.Services
                     throw new Exception("未处理的 TenantRule 类型");
             }
 
-            //Legacy comment translated to English.
+
 
             var fullTenantInfoCache = _serviceProvider.GetRequiredService<FullTenantInfoCache>();
             Dictionary<string, TenantInfoDto> tenantInfoCollection;
@@ -126,22 +129,22 @@ namespace Senparc.Xncf.Tenant.Domain.Services
             {
                 if (!Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.EnableMultiTenant)
                 {
-                    //Legacy comment translated to English.
+
                     //tenantKey = null;
                     throw new NcfUninstallException("fullTenantInfoCache.GetDataAsync 读取失败，推测系统未安装或多租户未启用", ex);
                 }
 
-                //Legacy comment translated to English.
+
                 //tenantKey = null;
 
                 throw new NcfUninstallException("fullTenantInfoCache.GetDataAsync 读取失败，推测系统未安装", ex);
             }
 
-            //Legacy comment translated to English.
+
 
             if (!string.IsNullOrEmpty(tenantKey) && tenantInfoCollection.TryGetValue(tenantKey, out var tenantInfoDto))
             {
-                //Legacy comment translated to English.
+
                 requestTenantInfo.Id = tenantInfoDto.Id;
                 requestTenantInfo.Name = tenantInfoDto.Name;
                 requestTenantInfo.TenantKey = tenantInfoDto.TenantKey;
@@ -149,7 +152,7 @@ namespace Senparc.Xncf.Tenant.Domain.Services
             }
             else
             {
-                //Legacy comment translated to English.
+
                 requestTenantInfo.Name = SiteConfig.TENANT_DEFAULT_NAME;
                 requestTenantInfo.TryMatch(
                     ResolveUnmatchedTenant(
@@ -208,7 +211,7 @@ namespace Senparc.Xncf.Tenant.Domain.Services
                 tenantInfo = new TenantInfo(createOrUpdate_TenantInfoDto.Name, createOrUpdate_TenantInfoDto.Enable, createOrUpdate_TenantInfoDto.TenantKey);
             }
             await SaveObjectAsync(tenantInfo);
-            await tenantInfo.ClearCache(_serviceProvider);//Legacy comment translated to English.
+            await tenantInfo.ClearCache(_serviceProvider);
 
             return base.Mapper.Map<TenantInfoDto>(tenantInfo);
         }

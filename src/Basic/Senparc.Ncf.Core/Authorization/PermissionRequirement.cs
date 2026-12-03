@@ -58,7 +58,7 @@ namespace Senparc.Ncf.Core.Authorization
         /// <param name="resourceCodes">The resource codes to require.</param>
         public PermissionRequirement(string[] resourceCodes)
         {
-            ResourceCodes = resourceCodes.Where(code => !string.IsNullOrEmpty(code?.Trim())).Select(code => code.Trim()).ToArray(); //Legacy comment translated to English.
+            ResourceCodes = resourceCodes.Where(code => !string.IsNullOrEmpty(code?.Trim())).Select(code => code.Trim()).ToArray();
         }
     }
 }

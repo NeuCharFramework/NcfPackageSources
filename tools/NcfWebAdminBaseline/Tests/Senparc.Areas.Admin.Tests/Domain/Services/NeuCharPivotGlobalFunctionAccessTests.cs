@@ -111,7 +111,7 @@ public class NeuCharPivotGlobalFunctionAccessTests
             .ReturnsAsync(false);
         var service = new NeuCharPivotGlobalAccessService(workContext.Object, permissions.Object);
 
-        //Legacy comment translated to English.
+
         var denial = await service.GetDenialReasonAsync(
             CreateDescriptor(new[] { "sandbox-admin" }, new[] { "sandbox.execute" }),
             CreatePolicy(NeuCharFunctionProvitAccess.AccessModeOpen));
@@ -129,7 +129,7 @@ public class NeuCharPivotGlobalFunctionAccessTests
         var permissions = new Mock<ICheckPermission>();
         var service = new NeuCharPivotGlobalAccessService(workContext.Object, permissions.Object);
 
-        //Legacy comment translated to English.
+
         var denial = await service.GetDenialReasonAsync(
             CreateDescriptor(),
             CreatePolicy(NeuCharFunctionProvitAccess.AccessModeDeny));
@@ -203,7 +203,7 @@ public class NeuCharPivotGlobalFunctionAccessTests
             new Mock<ICheckPermission>().Object);
         var inheritPolicy = CreatePolicy(NeuCharFunctionProvitAccess.AccessModeInherit);
 
-        //Legacy comment translated to English.
+
         var denial = await service.GetDenialReasonAsync(
             CreateDescriptor(new[] { "sandbox-admin" }),
             inheritPolicy);
@@ -217,14 +217,14 @@ public class NeuCharPivotGlobalFunctionAccessTests
     [TestMethod]
     public void ResolveExposureAllowed_ShouldApplyDatabasePolicyOverCodeAttribute()
     {
-        //Legacy comment translated to English.
+
         Assert.IsFalse(NeuCharPivotGlobalAccessService.ResolveExposureAllowed(false, null));
         Assert.IsTrue(NeuCharPivotGlobalAccessService.ResolveExposureAllowed(
             false, CreatePolicy(NeuCharFunctionProvitAccess.AccessModeOpen)));
         Assert.IsTrue(NeuCharPivotGlobalAccessService.ResolveExposureAllowed(
             false, CreatePolicy(NeuCharFunctionProvitAccess.AccessModeRestricted, roleCodes: new[] { "a" })));
 
-        //Legacy comment translated to English.
+
         Assert.IsFalse(NeuCharPivotGlobalAccessService.ResolveExposureAllowed(
             true, CreatePolicy(NeuCharFunctionProvitAccess.AccessModeDeny)));
         Assert.IsTrue(NeuCharPivotGlobalAccessService.ResolveExposureAllowed(

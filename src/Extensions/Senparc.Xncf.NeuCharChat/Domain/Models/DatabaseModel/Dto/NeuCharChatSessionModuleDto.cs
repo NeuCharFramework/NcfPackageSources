@@ -18,6 +18,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -81,14 +84,14 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
 
             return new NeuCharChatSessionModuleDto
             {
-                //Legacy comment translated to English.
+
                 Id = entity.Id,
                 AddTime = entity.AddTime,
                 LastUpdateTime = entity.LastUpdateTime,
                 TenantId = entity.TenantId,
                 Flag = entity.Flag,
 
-                //Legacy comment translated to English.
+
                 SessionId = entity.SessionId,
                 XncfModuleUid = entity.XncfModuleUid,
                 ModuleName = entity.ModuleName,

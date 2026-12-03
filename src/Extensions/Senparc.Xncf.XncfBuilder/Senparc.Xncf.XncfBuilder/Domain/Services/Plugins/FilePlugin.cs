@@ -104,7 +104,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Plugins
             return result;
         }
 
-        //Legacy comment translated to English.
+
 
         [KernelFunction, LocalizedDescription(typeof(XncfBuilderResource), "XncfBuilder.Plugin.ReadDbContext")]
         /// <summary>

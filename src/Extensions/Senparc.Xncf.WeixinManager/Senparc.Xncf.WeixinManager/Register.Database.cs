@@ -77,7 +77,7 @@ namespace Senparc.Xncf.WeixinManager
             //services.AddScoped<UserTag>();
             //services.AddScoped<UserTag_WeixinUser>();
 
-            //Legacy comment translated to English.
+
             //base.AddAutoMapMapping(profile =>
             //{
             //});

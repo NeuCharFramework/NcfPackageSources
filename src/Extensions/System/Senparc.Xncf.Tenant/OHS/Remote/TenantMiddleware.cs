@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;
@@ -83,7 +86,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
                 //checkwhetherneedusedatabase
                 if (!SiteConfig.DatabaseXncfLoaded)
                 {
-                    //Legacy comment translated to English.
+
                     await _next(context);
                     return;
                 }
@@ -97,7 +100,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
                     AlertedTenantState = true;
                 }
 
-                //Legacy comment translated to English.
+
                 var urlPath = context.Request.Path.ToString();
                 if (!FirstRunAndInstalling && enableMultiTenant)
                 {
@@ -157,7 +160,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
 
                     var serviceProvider = context.RequestServices;
                     var tenantInfoService = serviceProvider.GetRequiredService<TenantInfoService>();
-                    var requestTenantInfo = await tenantInfoService.SetScopedRequestTenantInfoAsync(context);//Legacy comment translated to English.
+                    var requestTenantInfo = await tenantInfoService.SetScopedRequestTenantInfoAsync(context);
                 }
             }
             catch (NcfUninstallException unInstallEx)
@@ -171,7 +174,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
             {
                 Console.WriteLine("\t Exception from TenantMiddleware");
 
-                //Legacy comment translated to English.
+
                 SenparcTrace.BaseExceptionLog(ex);
                 throw;
             }

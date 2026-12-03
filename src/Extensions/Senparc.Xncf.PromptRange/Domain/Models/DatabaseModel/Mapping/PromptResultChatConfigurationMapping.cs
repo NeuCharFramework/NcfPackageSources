@@ -50,8 +50,8 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.Mapping
             builder.HasIndex(c => c.PromptResultId);
             builder.HasIndex(c => new { c.PromptResultId, c.Sequence });
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             builder.Property(c => c.Content)
                 .IsRequired();
 
@@ -60,9 +60,9 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.Mapping
 
             builder.Property(c => c.RoleType)
                 .IsRequired()
-                .HasConversion<int>(); //Legacy comment translated to English.
+                .HasConversion<int>();
 
-            //Legacy comment translated to English.
+
         }
     }
 }

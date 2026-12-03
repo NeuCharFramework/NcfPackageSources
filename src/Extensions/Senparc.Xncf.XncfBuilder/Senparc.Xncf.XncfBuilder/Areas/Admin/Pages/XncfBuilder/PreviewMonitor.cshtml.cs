@@ -75,8 +75,8 @@ namespace Senparc.Xncf.XncfBuilder.Areas.XncfBuilder.Pages
         /// </summary>
         public void OnGet()
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             _ = XncfRegister;
         }
 

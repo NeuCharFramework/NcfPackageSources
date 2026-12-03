@@ -24,7 +24,7 @@ namespace Senparc.Ncf.Database.Tests
                 },
                 [typeof(FakeRegisterB)] = new Dictionary<MultipleDatabaseType, Type>
                 {
-                    //Legacy comment translated to English.
+
                     [MultipleDatabaseType.Sqlite] = typeof(FakeDbContext_Sqlite),
                 },
             };

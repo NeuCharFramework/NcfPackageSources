@@ -53,48 +53,10 @@ namespace Senparc.Xncf.SystemCore
         public void AddXncfDatabaseModule(IServiceCollection services)
         {
             #region historical solution reference information
-            /* Legacy comment translated to English.
-
-             *      errorinformation：
-
-             *          Legacy comment translated to English.
-
-             *          Legacy comment translated to English.
-
-             *                InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure()' to the 'UseSqlServer' call.
-
-             *      Legacy comment translated to English.
-
-             */
-
-            /* Legacy comment translated to English.
-
-             *      errorinformation：
-
-             *          Legacy comment translated to English.
-
-             *          Legacy comment translated to English.
-
-             *                InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure()' to the 'UseSqlServer' call.
-
-             *      Legacy comment translated to English.
-
-             */
             #endregion
 
             //var currentDatabasConfiguration = DatabaseConfigurationFactory.Instance.Current;
 
-            /* 
-
-             *     Legacy comment translated to English.
-
-             * Legacy comment translated to English.
-
-             * 
-
-             * Legacy comment translated to English. 
-
-            */
             var xncfDatabaseData = new XncfDatabaseData(this, NcfDatabaseMigrationHelper.SYSTEM_UNIQUE_PREFIX);
 
             #region Legacy section
@@ -107,14 +69,14 @@ namespace Senparc.Xncf.SystemCore
                 return multipleDatabasePool.GetXncfDbContext(this.GetType(), serviceProvider: s) as SenparcEntities;
             };
 
-            services.AddScoped<SenparcEntitiesDbContextBase>(senparcEntitiesImplementationFactory);//Legacy comment translated to English.
+            services.AddScoped<SenparcEntitiesDbContextBase>(senparcEntitiesImplementationFactory);
             services.AddScoped<ISenparcEntitiesDbContext>(senparcEntitiesImplementationFactory);
-            services.AddScoped<SenparcEntitiesBase>(senparcEntitiesImplementationFactory);//Legacy comment translated to English.
+            services.AddScoped<SenparcEntitiesBase>(senparcEntitiesImplementationFactory);
             services.AddScoped<SenparcEntities>(senparcEntitiesImplementationFactory);
 
             #endregion
 
-            //Legacy comment translated to English.
+
             Func<IServiceProvider, BasePoolEntities> basePoolEntitiesImplementationFactory = s =>
             {
                 var multipleDatabasePool = MultipleDatabasePool.Instance;
@@ -125,7 +87,7 @@ namespace Senparc.Xncf.SystemCore
             services.AddScoped<INcfClientDbData, NcfClientDbData>();
             services.AddScoped<INcfDbData, NcfClientDbData>();
 
-            //Legacy comment translated to English.
+
             EntitySetKeys.TryLoadSetInfo(typeof(BasePoolEntities));
         }
 
@@ -166,14 +128,14 @@ namespace Senparc.Xncf.SystemCore
                 var pendingMigs = await basePoolEntities.Database.GetPendingMigrationsAsync();
                 if (pendingMigs.Count() > 0)
                 {
-                    basePoolEntities.ResetMigrate();//Legacy comment translated to English.
+                    basePoolEntities.ResetMigrate();
 
                     try
                     {
                         var script = basePoolEntities.Database.GenerateCreateScript();
                         SenparcTrace.SendCustomLog("senparcEntities.Database.GenerateCreateScript", script);
 
-                        basePoolEntities.Migrate();//Legacy comment translated to English.
+                        basePoolEntities.Migrate();
 
                         msg = "已成功合并";
                     }
@@ -213,7 +175,7 @@ namespace Senparc.Xncf.SystemCore
                 //temporarilydisablemulti-tenancystatus
                 SiteConfig.SenparcCoreSetting.EnableMultiTenant = false;
 
-                var result = await GenerateCreateScript(serviceProvider);//Legacy comment translated to English.
+                var result = await GenerateCreateScript(serviceProvider);
                 success = result.success;
                 msg = result.msg;
 

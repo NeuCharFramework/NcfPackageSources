@@ -81,8 +81,8 @@ public sealed record NeuCharFunctionExecutionResult(
     string RequestTempId);
 
 /// <summary>
-///Legacy comment translated to English.
-///Legacy comment translated to English.
+/// Represents the Neu Char Function Service.
+
 /// </summary>
 public sealed class NeuCharFunctionService
 {

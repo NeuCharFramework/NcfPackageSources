@@ -22,9 +22,9 @@
 
          * @param {string} text - Text to copy.
 
-         * English documentation comment.
 
-         * English documentation comment.
+
+
 
          * @param {boolean} [showMessage=true] - Whether to show a message.
 

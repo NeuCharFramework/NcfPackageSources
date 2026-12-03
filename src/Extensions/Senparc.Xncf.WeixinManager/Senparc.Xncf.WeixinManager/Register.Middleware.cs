@@ -47,7 +47,7 @@ using Senparc.Xncf.WeixinManager.Domain.Services;
 
 namespace Senparc.Xncf.WeixinManager
 {
-    public partial class Register : IXncfMiddleware  //Legacy comment translated to English.
+    public partial class Register : IXncfMiddleware
     {
         public static ConcurrentDictionary<string, Type> MpMessageHandlerNames = new ConcurrentDictionary<string, Type>();
 
@@ -79,10 +79,10 @@ namespace Senparc.Xncf.WeixinManager
                         senparcWeixinSetting.Token = mpAccountDto.Token;
                         senparcWeixinSetting.EncodingAESKey = mpAccountDto.EncodingAESKey;
 
-                        //Legacy comment translated to English.
+
                         Senparc.Weixin.Config.SenparcWeixinSetting[$"DynamicMP-{mpAccountDto.Id}"] = senparcWeixinSetting;
 
-                        //Legacy comment translated to English.
+
                         var messageHandler = Activator.CreateInstance(mpMessageHandlerType, new object[] { mpAccountDto, stream, postModel, maxRecordCount, services });
 
                         return messageHandler as MessageHandler<TMC, IRequestMessageBase, IResponseMessageBase>;
@@ -143,7 +143,7 @@ namespace Senparc.Xncf.WeixinManager
 
                 if (messageHandlerTypes == null || messageHandlerTypes.Count() == 0)
                 {
-                    return app;//Legacy comment translated to English.
+                    return app;
                 }
 
                 Func<IServiceProvider, MpAccountDto> mpAccountDtoFunc = serviceProvider =>
@@ -170,30 +170,30 @@ namespace Senparc.Xncf.WeixinManager
                         var mpMessageHandlerName = mpMessageHandlerNamePair.Key;
                         var mpMessageHandlerType = mpMessageHandlerNamePair.Value;
 
-                        //Legacy comment translated to English.
+
                         var messageContextGenericType = mpMessageHandlerType.BaseType.GetGenericArguments().First();
-                        //Legacy comment translated to English.
 
 
-                        //Legacy comment translated to English.
 
-                        //Legacy comment translated to English.
+
+
+
                         var messageHandlerFuncMethodInfo = this.GetType().GetMethod(nameof(BuildMessageHandlerFunc), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
                         var messageHandlerFuncGenericMethodInfo = messageHandlerFuncMethodInfo.MakeGenericMethod(messageContextGenericType);
                         var messageHandlerFunc = messageHandlerFuncGenericMethodInfo.Invoke(null,
                                 new object[] { mpAccountDtoFunc, mpMessageHandlerType });
 
-                        //Legacy comment translated to English.
+
                         var mpUrl = new PathString($"/WeixinMp/{mpMessageHandlerName}");
 
-                        //Legacy comment translated to English.
+
                         Action<MessageHandlerMiddlewareOptions<ISenparcWeixinSettingForMP>> optionsAction = options =>
                         {
-                            //Legacy comment translated to English.
+
 
                             #region Legacy section
 
-                            //Legacy comment translated to English.
+
                             options.AccountSettingFunc = context =>
                             {
                                 var mpAccountDto = mpAccountDtoFunc(context.RequestServices);
@@ -207,27 +207,27 @@ namespace Senparc.Xncf.WeixinManager
 
                             };
 
-                            //Legacy comment translated to English.
 
-                            //Legacy comment translated to English.
+
+
                             //Config.SenparcWeixinSetting["<Your SenparcWeixinSetting's name filled with Token, AppId and EncodingAESKey>"]; 
 
-                            //Legacy comment translated to English.
+
 
                             #endregion
 
-                            //Legacy comment translated to English.
+
                             options.DefaultMessageHandlerAsyncEvent = DefaultMessageHandlerAsyncEvent.SelfSynicMethod;
 
-                            //Legacy comment translated to English.
+
                             options.AggregateExceptionCatch = ex =>
                             {
-                                //Legacy comment translated to English.
-                                return false;//Legacy comment translated to English.
+
+                                return false;
                             };
                         };
 
-                        //Legacy comment translated to English.
+
                         var messageHandlerMiddlewareExType = typeof(Senparc.Weixin.MP.MessageHandlers.Middleware.MessageHandlerMiddlewareExtension);
                         var useMessageHandlerForMpMethodInfo = messageHandlerMiddlewareExType.GetMethod("UseMessageHandlerForMp", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
                         var useMessageHandlerForMpGenericMethodInfo = useMessageHandlerForMpMethodInfo.MakeGenericMethod(messageContextGenericType);
@@ -239,11 +239,11 @@ namespace Senparc.Xncf.WeixinManager
 
                         //app.UseMessageHandlerForMp($"/WeixinMp/{mpMessageHandlerName}", messageHandlerFunc, options =>
                         //{
-                        //Legacy comment translated to English.
+
 
                         //    #region configure SenparcWeixinSetting parameters to provide Token, EncodingAESKey, and related values automatically
 
-                        //Legacy comment translated to English.
+
                         //    options.AccountSettingFunc = context =>
                         //    {
                         //        var senparcWeixinSetting = new SenparcWeixinSetting();
@@ -258,23 +258,23 @@ namespace Senparc.Xncf.WeixinManager
 
                         //    };
 
-                        //Legacy comment translated to English.
 
-                        //Legacy comment translated to English.
+
+
                         //    //Config.SenparcWeixinSetting["<Your SenparcWeixinSetting's name filled with Token, AppId and EncodingAESKey>"]; 
 
-                        //Legacy comment translated to English.
+
 
                         //    #endregion
 
-                        //Legacy comment translated to English.
+
                         //    options.DefaultMessageHandlerAsyncEvent = DefaultMessageHandlerAsyncEvent.SelfSynicMethod;
 
-                        //Legacy comment translated to English.
+
                         //    options.AggregateExceptionCatch = ex =>
                         //    {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         //    };
                         //});
 

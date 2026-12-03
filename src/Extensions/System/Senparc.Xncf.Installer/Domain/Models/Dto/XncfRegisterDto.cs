@@ -22,7 +22,7 @@
 ----------------------------------------------------------------*/
 namespace Senparc.Xncf.Installer.Domain.Dto
 {
-    /* Legacy comment translated to English.*/
+
     public class XncfRegisterDto
     {
         public bool IgnoreInstall { get; set; }

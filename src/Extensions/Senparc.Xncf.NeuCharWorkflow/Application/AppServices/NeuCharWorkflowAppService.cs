@@ -52,6 +52,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Validate daily fixed-time trigger configuration
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -1596,7 +1599,7 @@ public sealed class NeuCharWorkflowAppService
             .ToList();
         if (messages.Count == 0)
         {
-            //Legacy comment translated to English.
+
             messages = await RestoreChatHistoryAsync(workflowId, participantKey, cancellationToken).ConfigureAwait(false);
         }
         var greeting = string.IsNullOrWhiteSpace(config.Greeting)
@@ -1697,7 +1700,7 @@ public sealed class NeuCharWorkflowAppService
         var snapshot = _runCoordinator.GetSnapshot(runId, workflow.AdminUserId, afterSequence);
         if (snapshot == null)
         {
-            //Legacy comment translated to English.
+
             var lostMessage = "运行状态已丢失，请重新发送消息。";
             _chatSessionService.AddMessage(workflowId, participantKey, NeuCharWorkflowChatSessionService.RoleError, lostMessage);
             _chatSessionService.ClearPendingRun(workflowId, participantKey, runId);
@@ -1944,7 +1947,7 @@ public sealed class NeuCharWorkflowAppService
             }
             catch (JsonException)
             {
-                //Legacy comment translated to English.
+
             }
         }
         return normalized.Length == 0 ? "工作流已完成。" : normalized;

@@ -37,7 +37,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Mapping
         {
             base.Configure(builder);
 
-            //Legacy comment translated to English.
+
             //builder.HasKey(e => new { e.ChatGroupId, e.AgentTemplateId });
 
             //builder.HasOne(z => z.ChatGroup)

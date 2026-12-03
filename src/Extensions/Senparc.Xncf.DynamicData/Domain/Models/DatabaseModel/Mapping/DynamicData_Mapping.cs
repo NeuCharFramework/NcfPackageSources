@@ -36,7 +36,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Models.DatabaseModel.Mapping
         {
             Console.WriteLine("run DynamicData_TableDataConfigurationMapping");
 
-            //Legacy comment translated to English.
+
             builder.HasIndex(td => td.TableId)
                    .HasDatabaseName("idx_table_id");
 

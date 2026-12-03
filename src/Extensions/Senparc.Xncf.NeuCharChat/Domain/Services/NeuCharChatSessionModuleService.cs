@@ -18,6 +18,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -63,7 +66,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// <returns>The existing or newly persisted session-module association.</returns>
         public async Task<NeuCharChatSessionModule> AddModuleToSessionAsync(int sessionId, string xncfModuleUid, string moduleName, string moduleVersion)
         {
-            //Legacy comment translated to English.
+
             var existing = await base.GetObjectAsync(m => 
                 m.SessionId == sessionId && m.XncfModuleUid == xncfModuleUid);
 

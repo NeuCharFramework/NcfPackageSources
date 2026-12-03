@@ -85,19 +85,19 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel
         public int MaxToken { get; private set; }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // [MaxLength(100)]
         // public string TextCompletionModelName { get; private set; }
         //
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // [MaxLength(100)]
         // public string TextEmbeddingModelName { get; private set; }
         //
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // [MaxLength(100)]
         // public string OtherModelName { get; private set; }

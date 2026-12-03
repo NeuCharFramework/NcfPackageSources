@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 persist Workspace capability changes for existing chats
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +59,7 @@ using System.Threading.Tasks;
 namespace Senparc.Xncf.NeuCharChat.Domain.Services
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Session Service.
     /// </summary>
     public class NeuCharChatSessionService : BaseClientService<NeuCharChatSession>
     {
@@ -91,11 +94,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get user active sessions.
         /// </summary>
         /// <param name="userId">userID</param>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
+
+        /// Stores the get user active sessions.
         public async Task<(List<NeuCharChatSession> sessions, int totalCount)> GetUserActiveSessionsAsync(int userId, int pageIndex = 1, int pageSize = 20)
         {
             var result = await base.GetObjectListAsync(
@@ -109,7 +112,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get user archived sessions.
         /// </summary>
         public async Task<(List<NeuCharChatSession> sessions, int totalCount)> GetUserArchivedSessionsAsync(int userId, int pageIndex = 1, int pageSize = 20)
         {
@@ -124,7 +127,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get session by id.
         /// </summary>
         public async Task<NeuCharChatSession> GetSessionByIdAsync(int sessionId, int userId)
         {
@@ -182,7 +185,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the create session.
         /// </summary>
         /// <summary>
         /// Creates and persists a new administrator chat session with optional
@@ -212,7 +215,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the update session title.
         /// </summary>
         /// <summary>
         /// Updates the title of an owner-scoped session.
@@ -257,7 +260,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the update last message time.
         /// </summary>
         /// <summary>
         /// Updates the last-message timestamp for an existing session.
@@ -276,7 +279,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the archive session.
         /// </summary>
         /// <summary>
         /// Archives an owner-scoped session unless it is missing or already deleted.
@@ -297,7 +300,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the set session unread.
         /// </summary>
         /// <summary>
         /// Sets the unread marker for an owner-scoped session.
@@ -318,7 +321,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the delete session.
         /// </summary>
         /// <summary>
         /// Marks an owner-scoped session as deleted and persists the terminal state.
@@ -390,7 +393,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the restore session.
         /// </summary>
         /// <summary>
         /// Restores an owner-scoped archived session to the active state.
@@ -411,7 +414,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get session count by status.
         /// </summary>
         /// <summary>
         /// Counts the sessions owned by an administrator that have the specified status.
@@ -426,7 +429,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get user session stats.
         /// </summary>
         /// <summary>
         /// Aggregates session totals by administrator, including active, archived,
@@ -454,7 +457,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat User Session Stat.
     /// </summary>
     public class NeuCharChatUserSessionStat
     {

@@ -45,9 +45,9 @@ namespace Senparc.Xncf.DatabaseToolkit
         /// <param name="xncfThreadBuilder">The NCF background-thread builder.</param>
         public void ThreadConfig(XncfThreadBuilder xncfThreadBuilder)
         {
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             DateTime lastAlertTime = DateTime.MinValue;
 
             xncfThreadBuilder.AddThreadInfo(new Ncf.XncfBase.Threads.ThreadInfo(
@@ -57,19 +57,19 @@ namespace Senparc.Xncf.DatabaseToolkit
                 {
                     try
                     {
-                        //Legacy comment translated to English.
+
                         threadInfo.RecordStory("开始检测并备份");
 
                         using (var scope = app.ApplicationServices.CreateScope())
                         {
                             var serviceProvider = scope.ServiceProvider;
 
-                            //Legacy comment translated to English.
+
                             XncfRegisterManager xncfRegisterManager = new XncfRegisterManager(serviceProvider);
                             var xncfIsValiable = await xncfRegisterManager.CheckXncfAvailable(this);
                             if (!xncfIsValiable)
                             {
-                                //Legacy comment translated to English.
+
                                 if (SystemTime.NowDiff(lastAlertTime) > TimeSpan.FromMinutes(10))
                                 {
                                     lastAlertTime = SystemTime.Now.DateTime;
@@ -83,7 +83,7 @@ namespace Senparc.Xncf.DatabaseToolkit
                                 return;
                             }
 
-                            //Legacy comment translated to English.
+
                             DatabaseBackupAppService backupDatabase = serviceProvider.GetService<DatabaseBackupAppService>();
                             //initializeparameters
                             var backupRequest = new DatabaseBackup_BackupRequest();
@@ -98,7 +98,7 @@ namespace Senparc.Xncf.DatabaseToolkit
                                     {
                                         backupRequest.Path = dbConfig.BackupPath;
                                         //await backupParam.LoadData(serviceProvider);
-                                        //Legacy comment translated to English.
+
                                     }
                                     else
                                     {
@@ -108,7 +108,7 @@ namespace Senparc.Xncf.DatabaseToolkit
                                 else
                                 {
                                     threadInfo.RecordStory("不需要备份，或没有设置备份周期/路径，已忽略本次备份计划");
-                                    stopBackup = true;//Legacy comment translated to English.
+                                    stopBackup = true;
                                 }
                             }
                             catch (Exception ex)
@@ -116,7 +116,7 @@ namespace Senparc.Xncf.DatabaseToolkit
                                 threadInfo.RecordStory($@"遇到异常，可能未配置数据库，已忽略本次备份计划。如需启动，请更新此模块到最新版本。
 异常信息：{ex.Message}
 {ex.StackTrace}");
-                                stopBackup = true;//Legacy comment translated to English.
+                                stopBackup = true;
                             }
 
                             if (stopBackup)
@@ -125,7 +125,7 @@ namespace Senparc.Xncf.DatabaseToolkit
                             }
 
 
-                            //Legacy comment translated to English.
+
                             threadInfo.RecordStory("备份开始：" + backupRequest.Path);
                             var result = await backupDatabase.Backup(backupRequest);
                             if (result.Success == false)

@@ -106,7 +106,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             {
                 JobId = jobId,
                 ChangeSetId = changeSetId,
-                //Legacy comment translated to English.
+
                 TenantId = ambientTenant?.MatchSuccess == true ? ambientTenant.Id : 0,
                 OwnerAdminUserId = Math.Max(options.OwnerAdminUserId, 0),
                 Mode = options.Mode,

@@ -159,7 +159,7 @@ namespace Senparc.Ncf.Core.Utility
             checkedCodeCollection.Add(checkCodeVerify, inputCheckCode);
             return true;
 
-            //Legacy comment translated to English.
+
         }
 
         /// <summary>

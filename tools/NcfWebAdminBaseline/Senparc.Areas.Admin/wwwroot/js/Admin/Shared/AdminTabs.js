@@ -1,8 +1,8 @@
-//Legacy comment translated to English.
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
+
 // /Admin/Index?ncfShell=1#/Admin/NeuCharChat/Chat?sessionId=15&mode=1#session-15
-//Legacy comment translated to English.
+
 (function (root) {
     'use strict';
 
@@ -743,7 +743,7 @@
         return '#' + url;
     }
 
-    //Legacy comment translated to English.
+
     function rememberTabAddress(state, liveHref, baseHref) {
         var parsed = parseAdminUrl(liveHref, baseHref || liveHref);
         var current = cloneState(state || { enabled: true, shellId: '', activeId: '', tabs: [] });
@@ -832,7 +832,7 @@
         return '/Admin/Index?ncfShell=1' + shellPageHash(tab);
     }
 
-    //Legacy comment translated to English.
+
     function pageUrlFromLocationHash(hash) {
         var value = String(hash || '');
         if (value.charAt(0) === '#') {

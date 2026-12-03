@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -102,8 +105,8 @@ public sealed class FineTuningControlPlaneSyncService : BackgroundService
 
         try
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             await _tenantScopeFactory.ForEachEnabledTenantAsync(
                 async (scopeServiceProvider, ct) =>
                 {

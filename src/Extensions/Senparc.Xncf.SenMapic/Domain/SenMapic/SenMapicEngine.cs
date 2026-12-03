@@ -42,7 +42,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
     public partial class SenMapicEngine
     {
-        private static string _version = "1.7.0.0";//Legacy comment translated to English.
+        private static string _version = "1.7.0.0";
         /// <summary>
         /// SenMapicEngineversion
         /// </summary>
@@ -59,30 +59,30 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         }
 
         private const string charSetPttern = @"(?i)\bcharset=(?<charset>[-a-zA-Z_0-9]+)";
-        private const string urlPattern = "<a[^>]+href=(['\"]{0,1})([^'\"#>\\s\\(\\)]+)(?=['\"#>]{1}).*?>(.*?)</a>";//Legacy comment translated to English.
-        private int _maxThread = 2;//Legacy comment translated to English.
-        private readonly int _maxTimeoutTimes = 10;//Legacy comment translated to English.
-        private readonly int _pageRequestTimeoutMillionSeconds = 1000 * 20;//Legacy comment translated to English.
+        private const string urlPattern = "<a[^>]+href=(['\"]{0,1})([^'\"#>\\s\\(\\)]+)(?=['\"#>]{1}).*?>(.*?)</a>";
+        private int _maxThread = 2;
+        private readonly int _maxTimeoutTimes = 10;
+        private readonly int _pageRequestTimeoutMillionSeconds = 1000 * 20;
         private readonly IServiceProvider _serviceProvider;
-        private int _maxBuildMinutesForSingleSite = 10;//Legacy comment translated to English.
+        private int _maxBuildMinutesForSingleSite = 10;
 
-        private IEnumerable<string> _urls;//Legacy comment translated to English.
-        private string _currentUrl;//Legacy comment translated to English.
-        private bool _currentUrlBuildStop;//Legacy comment translated to English.
-        private string _currentOriginalFullDomain;//Legacy comment translated to English.
-        private string _currentDomain;//Legacy comment translated to English.
-        private string _currentProtocol;//Legacy comment translated to English.
-        private int _currentDeep;//Legacy comment translated to English.
-        private int _currentPageCount;//Legacy comment translated to English.
-        private Dictionary<string, AvailableUrl> _currentAvaliableUrlTemp;//Legacy comment translated to English.
-        private Dictionary<string, UrlData> _currentUrls;//Legacy comment translated to English.
-        private int _maxDeep = 5;//Legacy comment translated to English.
-        private int _maxPageCount = 500;//Legacy comment translated to English.
+        private IEnumerable<string> _urls;
+        private string _currentUrl;
+        private bool _currentUrlBuildStop;
+        private string _currentOriginalFullDomain;
+        private string _currentDomain;
+        private string _currentProtocol;
+        private int _currentDeep;
+        private int _currentPageCount;
+        private Dictionary<string, AvailableUrl> _currentAvaliableUrlTemp;
+        private Dictionary<string, UrlData> _currentUrls;
+        private int _maxDeep = 5;
+        private int _maxPageCount = 500;
         private List<UrlPathCollection> _urlPath;//path
-        private int _requestPageCount = 0;//Legacy comment translated to English.
+        private int _requestPageCount = 0;
         private int _currentRequestReservationCount;
-        private long _requestPageTicks = 0;//Legacy comment translated to English.
-        private int _threadInUsing = 0;//Legacy comment translated to English.
+        private long _requestPageTicks = 0;
+        private int _threadInUsing = 0;
 
         /// <summary>
         /// Gets or sets the number of crawler threads currently processing pages.
@@ -106,7 +106,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             }
         }
 
-        private object syncLock = new object();//Legacy comment translated to English.
+        private object syncLock = new object();
 
         //private SenMapicSemaphore _semaphorePool;
         //private int _semaphorePoolPreviousCount;
@@ -128,23 +128,23 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //    }
         //}
 
-        private int _remainDomainCount;//Legacy comment translated to English.
-        int _remainUrlCount = 0;//Legacy comment translated to English.
+        private int _remainDomainCount;
+        int _remainUrlCount = 0;
 
         public IEnumerable<string> TotalDomains { get { return _urls; } }
-        public Dictionary<string, UrlData> TotalUrls { get; private set; }//Legacy comment translated to English.
+        public Dictionary<string, UrlData> TotalUrls { get; private set; }
         public double TotalPageSizeKB { get; private set; }
         public DateTime? UpdateDate { get; set; }
         public string Priority { get; set; }
         public string Changefreq { get; set; }
-        public DateTime CurrentSiteStartTime { get; private set; }//Legacy comment translated to English.
-        public int MaxBuildMinutesForSingleSite { get { return this._maxBuildMinutesForSingleSite; } set { this._maxBuildMinutesForSingleSite = value; } }//Legacy comment translated to English.
+        public DateTime CurrentSiteStartTime { get; private set; }
+        public int MaxBuildMinutesForSingleSite { get { return this._maxBuildMinutesForSingleSite; } set { this._maxBuildMinutesForSingleSite = value; } }
 
-        public bool ReachMaxPages { get; private set; }//Legacy comment translated to English.
+        public bool ReachMaxPages { get; private set; }
         public int MaxDeep { get { return _maxDeep; } set { _maxDeep = value; } }
         public int MaxPageCount { get { return _maxPageCount; } set { _maxPageCount = value; } }
         public TimeSpan AverageRequestTime { get { return TimeSpan.FromTicks(_requestPageCount == 0 ? 0 : (_requestPageTicks / _requestPageCount)); } }
-        public List<FilterOmitWord> FilterOmitWords;//Legacy comment translated to English.
+        public List<FilterOmitWord> FilterOmitWords;
         //public Dictionary<string,Dictionary<string,UrlData>> TotalUrlDataCollection { get; set; }
 
 
@@ -214,7 +214,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         public Dictionary<string, UrlData> Build()
         {
             // System.Web.HttpContext.Current.Response.Write(this.GetDomain(url));
-            //Legacy comment translated to English.
+
             foreach (var url in _urls)
             {
                 try
@@ -223,11 +223,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     _currentUrl = url;
                     if (!_currentUrl.EndsWith("/"))
                     {
-                        _currentUrl += "/";//Legacy comment translated to English.
+                        _currentUrl += "/";
                     }
                     _currentDomain = this.GetDomain(_currentUrl);
 
-                    //Legacy comment translated to English.
+
 
                     if (string.IsNullOrEmpty(_currentDomain))
                     {
@@ -235,22 +235,22 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     }
                     _currentUrlBuildStop = false;
                     _currentProtocol = this.GetProtocol(_currentUrl);
-                    _currentOriginalFullDomain = this.GetFullDomain(_currentUrl);//Legacy comment translated to English.
-                    _currentDeep = -1;//Legacy comment translated to English.
-                    _currentPageCount = 0;//Legacy comment translated to English.
+                    _currentOriginalFullDomain = this.GetFullDomain(_currentUrl);
+                    _currentDeep = -1;
+                    _currentPageCount = 0;
                     _currentRequestReservationCount = 0;
-                    //Legacy comment translated to English.
+
                     _currentAvaliableUrlTemp = new Dictionary<string, AvailableUrl>(StringComparer.OrdinalIgnoreCase);
-                    _currentUrls = new Dictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);//Legacy comment translated to English.
-                    ResetUrlPath(_currentUrl);//Legacy comment translated to English.
+                    _currentUrls = new Dictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
+                    ResetUrlPath(_currentUrl);
                     CurrentSiteStartTime = DateTime.Now;
 
-                    //Legacy comment translated to English.
+
 
                     this.SearchWebSite(_currentUrl);//startcollect（coremethod）
-                    //Legacy comment translated to English.
 
-                    foreach (var item in _currentUrls.Take(MaxPageCount).ToList()/*Legacy comment translated to English.*/)
+
+                    foreach (var item in _currentUrls.Take(MaxPageCount).ToList())
                     {
                         if (!TotalUrls.ContainsKey(item.Key))
                         {
@@ -260,7 +260,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                     DateTime dt2 = DateTime.Now;
                     TimeSpan ts = dt2 - dt1;
-                    //Legacy comment translated to English.
+
                     SenparcTrace.SendCustomLog("SiteMap", $"Sitemap generated: {this._currentUrl}; pages collected: {this._currentUrls.Count}; total time: {ts.TotalMilliseconds:###,###} ms; average: {(this._currentUrls.Count > 0 ? (ts.TotalMilliseconds / this._currentUrls.Count).ToString("###,###") : "0")} ms.");
                 }
                 catch (Exception e)
@@ -271,7 +271,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 }
                 finally
                 {
-                    _remainDomainCount--;//Legacy comment translated to English.
+                    _remainDomainCount--;
                 }
             }
 
@@ -285,7 +285,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
             //}
             //catch(Exception e) {
-            //Legacy comment translated to English.
+
             //    return null;
             //}
         }
@@ -301,49 +301,49 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         private void SearchWebSite(string homeUrl)
         {
             homeUrl = this.RemoveUrlEndingSlash(homeUrl);
-            this._currentAvaliableUrlTemp.Add(homeUrl, new AvailableUrl(homeUrl, "", 0, "",AvailableUrlStatus.UnStart));//Legacy comment translated to English.
+            this._currentAvaliableUrlTemp.Add(homeUrl, new AvailableUrl(homeUrl, "", 0, "",AvailableUrlStatus.UnStart));
 
             WaitCallback waitCallback = new WaitCallback(async (url) => await this.CrawlUrlEventHandler(url));//WaitCallback
 
-            //Legacy comment translated to English.
+
             for (int deep = 0; deep <= this._maxDeep; deep++)
             {
                 if (threadInUsing > 0)
                 {
-                    //Legacy comment translated to English.
+
                         SenparcTrace.SendCustomLog("Sitemap", $"Sitemap multithreading failed. Active threads: {threadInUsing}, depth: {deep}, URL: {homeUrl}");
                 }
 
                 if (this._currentUrls.Count >= this._maxPageCount || this._currentUrlBuildStop)
                 {
-                    break;//Legacy comment translated to English.
+                    break;
                 }
 
                 _currentDeep = deep;
-                //Legacy comment translated to English.
-                var thisLayerUrls = this._currentAvaliableUrlTemp.Where(z => z.Value.Deep == deep && z.Value.Status == AvailableUrlStatus.UnStart).Select(z => z.Value.Url).ToList();//Legacy comment translated to English.
+
+                var thisLayerUrls = this._currentAvaliableUrlTemp.Where(z => z.Value.Deep == deep && z.Value.Status == AvailableUrlStatus.UnStart).Select(z => z.Value.Url).ToList();
                 if (thisLayerUrls.Count == 0)
                 {
-                    break;//Legacy comment translated to English.
+                    break;
                 }
 
-                //Legacy comment translated to English.
+
                 _remainUrlCount = 0;
                 int urlIndex = 0;
                 foreach (var url in thisLayerUrls)
                 {
                     if (this._currentUrls.Count >= this._maxPageCount || this._currentUrlBuildStop)
                     {
-                        break;//Legacy comment translated to English.
+                        break;
                     }
 
                     #region Legacy section
                     try
                     {
                         int tryQueue = 0;
-                        while (tryQueue < 3)//Legacy comment translated to English.
+                        while (tryQueue < 3)
                         {
-                            bool queueSuccess = ThreadPool.QueueUserWorkItem(waitCallback, url);//Legacy comment translated to English.
+                            bool queueSuccess = ThreadPool.QueueUserWorkItem(waitCallback, url);
                             if (queueSuccess)
                             {
                                 //_remainUrlCount++;
@@ -352,7 +352,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                             }
                             else
                             {
-                                tryQueue++;//Legacy comment translated to English.
+                                tryQueue++;
                             }
                         }
                     }
@@ -363,42 +363,42 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     }
 
                     #region Legacy section
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
 
                     double waitMinutesPerUrl = 1;
                     double totalWaitMinutes = _maxThread * waitMinutesPerUrl;
 
                     DateTime dtStartWait = DateTime.Now;
                     bool firstWait = true;
-                    while (threadInUsing >= _maxThread || (threadInUsing > 0 && urlIndex == thisLayerUrls.Count - 1) /*|| _remainUrlCount > 0*/ || firstWait)//Legacy comment translated to English.
+                    while (threadInUsing >= _maxThread || (threadInUsing > 0 && urlIndex == thisLayerUrls.Count - 1) /*|| _remainUrlCount > 0*/ || firstWait)
                     {
                         if (firstWait)
                         {
                             firstWait = false;
                         }
 
-                        if ((DateTime.Now - dtStartWait).TotalMinutes > totalWaitMinutes)/*Legacy comment translated to English.*/
+                        if ((DateTime.Now - dtStartWait).TotalMinutes > totalWaitMinutes)
                         {
                             var ex = new Exception($"Sitemap thread timed out and was skipped. Home URL: {homeUrl}; waited: {totalWaitMinutes} minutes; active threads: {threadInUsing}; maximum threads: {_maxThread}; URLs at this level: {thisLayerUrls.Count}; remaining URLs: {_remainUrlCount}");
                             SenparcTrace.BaseExceptionLog(ex);
                             break;
                         }
 
-                        Thread.Sleep(200);//Legacy comment translated to English.
+                        Thread.Sleep(200);
                     }
                     #endregion
                     #endregion
 
                     #region Legacy section
-                    //Legacy comment translated to English.
+
                     #endregion
 
                     urlIndex++;
                 }
 
-                //Legacy comment translated to English.
-                Thread.Sleep(500);//Legacy comment translated to English.
+
+                Thread.Sleep(500);
             }
         }
 
@@ -414,12 +414,12 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             try
             {
                 _remainUrlCount++;
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
 
                 //threadStarted = true;
                 //threadInUsing++;
-                //Legacy comment translated to English.
+
 
                 string avaliableUrl = url as string;
                 AvailableUrl currentAvaliableUrl = this._currentAvaliableUrlTemp[avaliableUrl];
@@ -429,7 +429,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 try
                 {
                     SenMapicSynData synData = SenMapicSynData.Instance;
-                    synData.CurrentCrawlingUrlList[synDataID] = currentAvaliableUrl;//Legacy comment translated to English.
+                    synData.CurrentCrawlingUrlList[synDataID] = currentAvaliableUrl;
                 }
                 catch (Exception e)
                 {
@@ -440,7 +440,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 try
                 {
                     currentAvaliableUrl.StartBuildTime = DateTime.Now;
-                    urlData = await this.CrawlUrl(avaliableUrl, parentUrl, _currentDeep, false, currentAvaliableUrl.LinkText);//Legacy comment translated to English.
+                    urlData = await this.CrawlUrl(avaliableUrl, parentUrl, _currentDeep, false, currentAvaliableUrl.LinkText);
                 }
                 catch (Exception e)
                 {
@@ -449,46 +449,46 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     urlData = new UrlData(avaliableUrl, -1, "", "", -1, 0.00, parentUrl, currentAvaliableUrl.LinkText);
                 }
 
-                this._currentAvaliableUrlTemp[avaliableUrl].Status = AvailableUrlStatus.Finished;//Legacy comment translated to English.
+                this._currentAvaliableUrlTemp[avaliableUrl].Status = AvailableUrlStatus.Finished;
                 if (urlData == null /*|| urlData.Html.IsNullOrEmpty()*/)
                 {
-                    return; //Legacy comment translated to English.
+                    return;
                 }
 
-                urlData.ParentUrl = parentUrl;//Legacy comment translated to English.
+                urlData.ParentUrl = parentUrl;
 
                 if (!this._currentUrls.ContainsKey(urlData.Url))
                 {
-                    this._currentUrls.Add(urlData.Url.ToUpper()/*Legacy comment translated to English.*/, urlData);//Legacy comment translated to English.
+                    this._currentUrls.Add(urlData.Url.ToUpper(), urlData);
                 }
 
                 if (!urlData.Url.IsNullOrEmpty() && urlData.Url != avaliableUrl)
                 {
-                    avaliableUrl = urlData.Url;//Legacy comment translated to English.
+                    avaliableUrl = urlData.Url;
                 }
 
                 #region Legacy section
                 if (_currentDeep < this._maxDeep)
                 {
-                    //Legacy comment translated to English.
+
                     MatchCollection aTags = Regex.Matches(urlData.Html, urlPattern);
                     //TODO: Distinct aTags
                     foreach (Match tag in aTags)
                     {
-                        string newUrl = tag.Groups[2].Value; //Legacy comment translated to English.
-                        string linkText = tag.Groups[4].Value; //Legacy comment translated to English.
+                        string newUrl = tag.Groups[2].Value;
+                        string linkText = tag.Groups[4].Value;
                         newUrl = GetFullUrl(newUrl, avaliableUrl);
                         if (!newUrl.IsNullOrEmpty())
                         {
-                            //Legacy comment translated to English.
+
                             if (!this._currentAvaliableUrlTemp.ContainsKey(newUrl))
                             {
-                                this._currentAvaliableUrlTemp.Add(newUrl, new AvailableUrl(newUrl, urlData.Url/*currentUrl*/, _currentDeep + 1/*Legacy comment translated to English.*/, linkText/*Legacy comment translated to English.*/, AvailableUrlStatus.UnStart));//Legacy comment translated to English.
+                                this._currentAvaliableUrlTemp.Add(newUrl, new AvailableUrl(newUrl, urlData.Url/*currentUrl*/, _currentDeep + 1, linkText, AvailableUrlStatus.UnStart));
                             }
                         }
                         else
                         {
-                            //Legacy comment translated to English.
+
                         }
                     }
                 }
@@ -502,7 +502,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             finally
             {
                 //_semaphorePool.Release();
-                //Legacy comment translated to English.
+
 
                 //if (threadStarted)
                 {
@@ -513,7 +513,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 SenMapicSynData synData = SenMapicSynData.Instance;
                 synData.CurrentCrawlingUrlList.Remove(synDataID);
                 //allDoneSL.Set();
-                //Legacy comment translated to English.
+
             }
         }
     }

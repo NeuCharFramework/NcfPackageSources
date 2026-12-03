@@ -290,8 +290,8 @@ public sealed class WeixinClawHostedService : IHostedService, IDisposable
                 }
                 catch (Exception ex) when (IsExpectedLongPollTimeout(ex, stoppingToken))
                 {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     _logger.LogDebug(
                         ex,
                         "个人微信 Claw 账号 {AccountId} 长轮询达到宿主超时边界，继续下一轮：{ExceptionType}",

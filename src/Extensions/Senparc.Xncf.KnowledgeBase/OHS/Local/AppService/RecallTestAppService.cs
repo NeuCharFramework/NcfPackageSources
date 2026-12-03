@@ -102,7 +102,7 @@ namespace Senparc.Xncf.KnowledgeBase.OHS.Local.AppService
                             RerankMode = request.RerankMode,
                             CandidateCount = request.CandidateCount > 0 ? request.CandidateCount : (int?)null
                         };
-                    //Legacy comment translated to English.
+
                     logger.Append($"开始召回测试：知识库 #{request.Id}，TopK={topK}，重排={options?.RerankMode ?? "跟随知识库配置"}。");
                     var result = await knowledgeBaseService.RecallTestAsync(request.Id, request.Content, topK, options);
                     return result;

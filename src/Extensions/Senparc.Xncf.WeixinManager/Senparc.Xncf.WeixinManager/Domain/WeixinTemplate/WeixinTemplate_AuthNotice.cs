@@ -34,25 +34,25 @@ namespace Senparc.Xncf.WeixinManager.WeixinTemplate
 
         {{first.DATA}}
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
+
+
+
 
         {{remark.DATA}}
 
         * 
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
 
-        Legacy comment translated to English.
+
+
+
+
+
 
         */
         public TemplateDataItem first { get; set; }

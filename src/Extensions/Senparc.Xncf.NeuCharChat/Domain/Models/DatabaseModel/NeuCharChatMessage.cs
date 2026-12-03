@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Senparc.Ncf.Core.Models;
 using System;
@@ -44,26 +47,26 @@ using Senparc.Xncf.PromptRange.Abstractions.References;
 namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Message.
     /// </summary>
     [Table(Register.DATABASE_PREFIX + nameof(NeuCharChatMessage))]
     [Serializable]
     public class NeuCharChatMessage : EntityBase<int>
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the session id.
         /// </summary>
         [Required]
         public int SessionId { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the role type.
         /// </summary>
         [Required]
         public ChatMessageRoleType RoleType { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the content.
         /// </summary>
         [Required]
         public string Content { get; private set; }
@@ -114,18 +117,18 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the sequence.
         /// </summary>
         [Required]
         public int Sequence { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the user feedback.
         /// </summary>
         public MessageFeedbackType UserFeedback { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the model identifier.
         /// </summary>
         [MaxLength(100)]
         public string ModelIdentifier { get; private set; }
@@ -141,13 +144,13 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
         public int? TrajectorySequence { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the session.
         /// </summary>
         [ForeignKey(nameof(SessionId))]
         public virtual NeuCharChatSession Session { get; private set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Initializes an empty chat message for persistence.
         /// </summary>
         private NeuCharChatMessage() { }
 
@@ -218,39 +221,39 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Defines the available Chat Message Role Type values.
     /// </summary>
     public enum ChatMessageRoleType
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the User value.
         /// </summary>
         User = 0,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Assistant value.
         /// </summary>
         Assistant = 1,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the System value.
         /// </summary>
         System = 2
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Defines the available Message Feedback Type values.
     /// </summary>
     public enum MessageFeedbackType
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the None value.
         /// </summary>
         None = 0,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Like value.
         /// </summary>
         Like = 1,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Dislike value.
         /// </summary>
         Dislike = 2
     }

@@ -63,7 +63,7 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
             Senparc.Xncf.Menu.Register menuRegister = new Senparc.Xncf.Menu.Register();
 
             {
-                await InitDatabaseAsync(() => systemCoreRegister.InitDatabase(serviceProvider));//Legacy comment translated to English.
+                await InitDatabaseAsync(() => systemCoreRegister.InitDatabase(serviceProvider));
 
                 //await InitDatabaseAsync(() => systemManagerRegister.InitDatabase(_serviceProvider));
                 //await InitDatabaseAsync(() => systemPermissionRegister.InitDatabase(_serviceProvider));
@@ -71,12 +71,12 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                 //await InitDatabaseAsync(() => menuRegister.InitDatabase(_serviceProvider));
 
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 await InstallAndOpenModuleAsync(systemPermissionRegister, serviceProvider, installNow: false, addMenu: false);
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 await InstallAndOpenModuleAsync(menuRegister, serviceProvider, installNow: false, addMenu: false);
 
                 try
@@ -92,32 +92,32 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                     throw;
                 }
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 await InstallAndOpenModuleAsync(xncfModuleManagerRegister, serviceProvider);
 
-                //Legacy comment translated to English.
+
                 await InstallAndOpenModuleAsync(systemCoreRegister, serviceProvider);
 
-                //Legacy comment translated to English.
+
                 await InstallAndOpenModuleAsync(systemManagerRegister, serviceProvider);
 
-                //Legacy comment translated to English.
+
                 await InstallAndOpenModuleAsync(areasBaseRegister, serviceProvider);
 
-                //Legacy comment translated to English.
+
                 //await InstallAndOpenModuleAsync(installerRegister, serviceProvider);
 
-                //Legacy comment translated to English.
+
                 if (Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.EnableMultiTenant)
                 {
                     await InstallAndOpenModuleAsync(tenantRegister, serviceProvider);
                 }
 
-                //Legacy comment translated to English.
+
                 await InstallAndOpenModuleAsync(systemPermissionRegister, serviceProvider, true, true);
 
-                //Legacy comment translated to English.
+
                 await InstallAndOpenModuleAsync(menuRegister, serviceProvider, true, true);
             }
 
@@ -125,16 +125,16 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                 var _xncfModuleService = _xncfModuleServiceExtension;
 
                 var _systemConfigService = serviceProvider.GetService<SystemConfigService>();
-                _systemConfigService.Init(systemName);//Legacy comment translated to English.
+                _systemConfigService.Init(systemName);
             }
 
             {
-                //Legacy comment translated to English.
+
 
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
         }
 
         /// <summary>Runs a database initializer and converts failure into an NCF database exception.</summary>
@@ -179,7 +179,7 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
 
             XncfModule xncfModule = null;
 
-            //Legacy comment translated to English.
+
             if (installNow)
             {
                 var _xncfModuleService = _xncfModuleServiceExtension;// serviceProvider.GetService<XncfModuleServiceExtension>();
@@ -201,14 +201,14 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
 
                 }
 
-                //Legacy comment translated to English.
+
                 //xncfModule = await _xncfModuleService.GetObjectAsync(z => z.Uid == register.Uid);
                 xncfModule.UpdateState(Ncf.Core.Enums.XncfModules_State.开放);
             }
 
             //if (addMenu)
             //{
-            //Legacy comment translated to English.
+
             //    await _xncfModuleService.InstallMenuAsync(register, Ncf.Core.Enums.InstallOrUpdate.Install);
             //}
 
@@ -258,7 +258,7 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
         {
             var result = new GetDefaultInstallOptionsResponseDto();
 
-            //Legacy comment translated to English.
+
             result.DbConnectionString = _installOptionsService.GetDbConnectionString();
             result.SystemName = _installOptionsService.GetDefaultSystemName();
             result.AdminUserName = _installOptionsService.GetDefaultAdminUserName();
@@ -282,25 +282,25 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                     return installResponseDto;
                 }
 
-                //Legacy comment translated to English.
+
                 if (installRequestDto.DbConnectionString != _installOptionsService.GetDbConnectionString())
                 {
                     _installOptionsService.ResetDbConnectionString(installRequestDto.DbConnectionString);
                 }
 
                 #region Legacy section
-                //Legacy comment translated to English.
+
                 //var adminService = sope.ServiceProvider.GetService<AdminUserInfoService>();
 
                 //var database = adminService.BaseClientRepository.BaseDB.BaseDataContext.Database;
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
                 #endregion
 
-                //Legacy comment translated to English.
+
                 {
-                    //Legacy comment translated to English.
+
                     if (SiteConfig.SenparcCoreSetting.EnableMultiTenant)
                     {
                         try
@@ -309,14 +309,14 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
 
                             //var (initDbSuccess, initDbMsg) = await systemCoreRegister.InitDatabase(_serviceProvider/*, _tenantInfoService, *//*_httpContextAccessor.Value.HttpContext*/);
 
-                            //Legacy comment translated to English.
+
                             Senparc.Xncf.Tenant.Register tenantRegister = new Senparc.Xncf.Tenant.Register();
                             await tenantRegister.InstallOrUpdateAsync(sope.ServiceProvider, Ncf.Core.Enums.InstallOrUpdate.Install);
                         }
                         catch (Exception ex)
                         {
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
                             Console.WriteLine(ex.Message);
                             throw;
                         }
@@ -330,14 +330,14 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                     //var adminModule = await InstallAndOpenModuleAsync(adminRegister, sope.ServiceProvider, installNow: false, addMenu: false);
                 }
 
-                //Legacy comment translated to English.
+
                 //{
                 //    var cacheStrategy = CacheStrategyFactory.GetObjectCacheStrategyInstance();
                 //    using (var cacheLock = await cacheStrategy.BeginCacheLockAsync("InstallerService", "Install"))
                 //    {
                 //        var _accountInfoService = sope.ServiceProvider.GetService<AdminUserInfoService>();
 
-                //Legacy comment translated to English.
+
 
                 //        if (adminUserInfo == null)
                 //        {
@@ -348,14 +348,14 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                 //        {
                 //            installResponseDto.Step = 1;
 
-                //Legacy comment translated to English.
+
                 //            await InitSystemAsync(installRequestDto.SystemName, sope.ServiceProvider);
 
                 //            //IXncfRegister systemRegister = XncfRegisterManager.RegisterList.First(z => z.GetType() == typeof(Senparc.Areas.Admin.Register));
-                //Legacy comment translated to English.
+
 
                 //            installResponseDto.AdminUserName = installRequestDto.AdminUserName;
-                //Legacy comment translated to English.
+
                 //            installResponseDto.StatCode = 0;
                 //        }
                 //    }

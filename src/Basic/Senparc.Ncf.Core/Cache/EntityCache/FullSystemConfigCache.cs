@@ -94,22 +94,22 @@ namespace Senparc.Ncf.Core.Cache
                     var httpContextAccessor = SenparcDI.GetServiceProvider().GetService<IHttpContextAccessor>();
                     var httpContext = httpContextAccessor.HttpContext;
                     var urlData = httpContext.Request;
-                    var scheme = urlData.Scheme;//Legacy comment translated to English.
-                    var host = urlData.Host.Host;//Legacy comment translated to English.
-                    var port = urlData.Host.Port ?? -1;//Legacy comment translated to English.
-                    string portSetting = null;//Legacy comment translated to English.
-                    string schemeUpper = scheme.ToUpper();//Legacy comment translated to English.
-                    string baseUrl = httpContext.Request.PathBase;//Legacy comment translated to English.
+                    var scheme = urlData.Scheme;
+                    var host = urlData.Host.Host;
+                    var port = urlData.Host.Port ?? -1;
+                    string portSetting = null;
+                    string schemeUpper = scheme.ToUpper();
+                    string baseUrl = httpContext.Request.PathBase;
 
-                    if (port == -1 || //Legacy comment translated to English.
+                    if (port == -1 ||
                (schemeUpper == "HTTP" && port == 80) ||
                (schemeUpper == "HTTPS" && port == 443))
                     {
-                        portSetting = "";//Legacy comment translated to English.
+                        portSetting = "";
                     }
                     else
                     {
-                        portSetting = ":" + port;//Legacy comment translated to English.
+                        portSetting = ":" + port;
                     }
 
                     hostName = $"{scheme}://{host}{portSetting}";
@@ -119,7 +119,7 @@ namespace Senparc.Ncf.Core.Cache
                 {
                 }
 
-                //Legacy comment translated to English.
+
 
                 throw new NcfUninstallException($"NCF 系统未初始化，请先执行 {hostName}/Install 进行数据初始化", null);
             }

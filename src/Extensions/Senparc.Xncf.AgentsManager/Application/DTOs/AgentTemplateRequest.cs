@@ -196,7 +196,7 @@ namespace Senparc.Xncf.AgentsManager.Application.Dtos
         public string Name { get; set; }
 
         // [Required]
-        //Legacy comment translated to English.
+
         // public string ScopeSelection { get; set; } 
 
         [LocalizedDescription(typeof(AgentsManagerResource), "Parameter.Agents.Create.ManualPromptCode")]

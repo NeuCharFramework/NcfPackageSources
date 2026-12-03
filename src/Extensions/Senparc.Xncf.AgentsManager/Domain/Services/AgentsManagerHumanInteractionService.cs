@@ -90,8 +90,8 @@ public sealed class AgentsManagerHumanInteractionService
 
         return _requestStore
             .GetPendingByCorrelationId(correlationId)
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             .Where(request => !string.Equals(request.RequestType, "humanTurn", StringComparison.Ordinal)
                               || !string.IsNullOrWhiteSpace(request.NeuBellItemId))
             .Where(request => CanAccess(request, userId))
@@ -264,8 +264,8 @@ public sealed class AgentsManagerHumanInteractionService
     /// <summary>Notifies NeuBell subscribers after an interaction notification is consumed.</summary>
     private static async Task NotifyNeuBellChangedAsync()
     {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         INeuBellPublisher publisher = null;
         try
         {
@@ -273,7 +273,7 @@ public sealed class AgentsManagerHumanInteractionService
         }
         catch
         {
-            //Legacy comment translated to English.
+
         }
 
         if (publisher != null)

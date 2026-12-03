@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -52,7 +55,7 @@ namespace Senparc.Xncf.ReloadPage
 
         public override string Name => "Senparc.Xncf.ReloadPage";
 
-        public override string Uid => "F1415647-9AF8-9025-D21E-7943F553901C";//Legacy comment translated to English.
+        public override string Uid => "F1415647-9AF8-9025-D21E-7943F553901C";
 
         public override string Version => "1.0.1-preview.2";//the version number is required
 

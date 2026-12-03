@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.0.0-preview.3</Version>
     <PackageReleaseNotes>[2026-08-13] v0.1.0-preview1 enhanceworkfloworchestration. replay. Webhook parallelexecutioncapabilities
         1. Updated module behavior and related support.
         2. Updated module behavior and related support.
@@ -98,6 +98,7 @@
         [2026-12-03] v1.0.0-preview.2 Add daily fixed-time Workflow scheduling with IANA time zones.
         1. Support local-time daily schedules on Windows, macOS, and Linux.
         2. Validate daily time, interval, and time-zone configuration while preserving missed-slot catch-up.
+        [2026-12-04] Add ML-KEM-768 workflow parameter protection compatibility
     </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.NeuCharWorkflow</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharWorkflow</RootNamespace>

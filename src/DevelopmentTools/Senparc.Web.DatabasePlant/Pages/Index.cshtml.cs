@@ -62,7 +62,7 @@ namespace Senparc.Web.DatabasePlant.Pages
                 var xncfName = proj.Split('.').Last();
                 var projectPath = Path.Combine(srcRootDir, proj);
                 var fullDatabaseName = $"{xncfName}SenparcEntities_{databaseName}";
-                //Legacy comment translated to English.
+
 
                 var cmdStr = @$"cd {projectPath}
 dotnet ef migrations add {note} -c {fullDatabaseName} -s ""{startProject}"" -o ""{projectPath}\Domain\Migrations\{databaseName}""

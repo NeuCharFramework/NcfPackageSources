@@ -48,7 +48,7 @@ namespace Senparc.Xncf.PromptRange.Tests
 
             List<object> list = new List<object>();
 
-            //Legacy comment translated to English.
+
             Random random = new Random();
             while (list.Count < rangeNames.Length)
             {
@@ -67,7 +67,7 @@ namespace Senparc.Xncf.PromptRange.Tests
         /// </summary>
         public static Action<DataList> InitPromptItem = datalist =>
            {
-               //Legacy comment translated to English.
+
                InitPromptRange(datalist);
 
                var promptRangeList = datalist[typeof(Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.PromptRange)]
@@ -135,7 +135,7 @@ namespace Senparc.Xncf.PromptRange.Tests
 
                List<object> list = new List<object>();
 
-               //Legacy comment translated to English.
+
                Random random = new Random();
                while (list.Count < promptVersions.Keys.Count)
                {

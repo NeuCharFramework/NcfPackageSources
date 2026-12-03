@@ -57,7 +57,7 @@ namespace Senparc.Xncf.DynamicDataTests
             var userTableColumns = await columnMetadataService.GetColumnDtos(1);
             var tableDataDtos = new List<TableDataDto>();
 
-            //Legacy comment translated to English.
+
 
             /* User table
 

@@ -36,23 +36,23 @@
 //        [TestMethod()]
 //        public async Task GetPromptRangeTreeTest()
 //        {
-//Legacy comment translated to English.
+
 //            {
 //                var result = await this._promptItemService.GetPromptRangeTreeList(true, true);
 //                Assert.IsNotNull(result);
 
-//Legacy comment translated to English.
+
 //                Console.WriteLine(result.Select(z => z.Text).ToJson(true));
 
 //                Assert.IsTrue(result.Any(z => z.Text.Contains($"⊙")));
 //            }
 
-//Legacy comment translated to English.
+
 //            {
 //                var result = await this._promptItemService.GetPromptRangeTreeList(false, false);
 //                Assert.IsNotNull(result);
 
-//Legacy comment translated to English.
+
 //                Console.WriteLine(result.Select(z => z.Text).ToJson(true));
 
 //                Assert.IsTrue(!result.Any(z => z.Text.Contains($"⊙")));
@@ -60,24 +60,24 @@
 //            }
 
 
-//Legacy comment translated to English.
+
 //            {
 //                var result = await this._promptItemService.GetPromptRangeTreeList(true, false);
 //                Assert.IsNotNull(result);
 
-//Legacy comment translated to English.
+
 //                Console.WriteLine(result.Select(z => z.Text).ToJson(true));
 
 //                Assert.IsTrue(result.Any(z => z.Text.Contains($"⊙")));
 //                Assert.IsTrue(!result.Any(z => z.Text.Contains("▼")));
 //            }
 
-//Legacy comment translated to English.
+
 //            {
 //                var result = await this._promptItemService.GetPromptRangeTreeList(false, true);
 //                Assert.IsNotNull(result);
 
-//Legacy comment translated to English.
+
 //                Console.WriteLine(result.Select(z => z.Text).ToJson(true));
 
 //                Assert.IsTrue(!result.Any(z => z.Text.Contains($"⊙")));
@@ -88,7 +88,7 @@
 //        [TestMethod]
 //        public async Task GetPromptRangeTreeFilterRangeNameTest()
 //        {
-//Legacy comment translated to English.
+
 //            {
 //                var promptRangeList = base.dataLists.GetList<Models.DatabaseModel.PromptRange>();
 //                Console.WriteLine("all PromptRange：");
@@ -101,10 +101,10 @@
 //                Assert.IsTrue(promptRangeList.All(r => result.Any(p => p.Text.Contains(r.RangeName))));
 //            }
 
-//Legacy comment translated to English.
+
 //            {
 //                var promptRangeList = base.dataLists.GetList<Models.DatabaseModel.PromptRange>();
-//Legacy comment translated to English.
+
 //                Console.WriteLine(promptRangeList.Select(z => z.RangeName).ToList().ToJson());
 
 //                var firstPromptRange = promptRangeList.First();
@@ -112,7 +112,7 @@
 //                var result = await this._promptItemService.GetPromptRangeTreeList(true, false, firstPromptRange.RangeName);
 //                Assert.IsNotNull(result);
 
-//Legacy comment translated to English.
+
 //                Console.WriteLine(result.Select(z => z.Text).ToJson(true));
 
 //                Assert.IsTrue(result.Any(z => z.Text.Contains($"⊙")));
@@ -122,10 +122,10 @@
 //            }
             
             
-//Legacy comment translated to English.
+
 //            {
 //                var promptRangeList = base.dataLists.GetList<Models.DatabaseModel.PromptRange>();
-//Legacy comment translated to English.
+
 //                Console.WriteLine(promptRangeList.Select(z => z.RangeName).ToList().ToJson());
 
 //                var firstPromptRange = promptRangeList.First();

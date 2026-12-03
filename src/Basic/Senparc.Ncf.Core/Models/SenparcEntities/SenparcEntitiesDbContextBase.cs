@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -121,7 +124,6 @@ namespace Senparc.Ncf.Core.Models
                 {
                     if (!(entity is IIgnoreMulitTenant) && (entity is IMultiTenancy multiTenantEntity))
                     {
-                        ///Legacy comment translated to English.
                         //requestTenantInfo = requestTenantInfo ?? MultiTenantHelper.TryGetAndCheckRequestTenantInfo(ServiceProvider, "SenparcEntitiesDbContextBase.AddTenandId()", this);
                         multiTenantEntity.TenantId = requestTenantInfo.Id;
                     }
@@ -217,7 +219,7 @@ namespace Senparc.Ncf.Core.Models
             Console.WriteLine($"------|{new string('-', maxLength)}");
             for (int i = 0; i < types.Count; i++)
             {
-                //Legacy comment translated to English.
+
 
                 var entityType = types[i];
                 Console.WriteLine($"  {(i + 1).ToString().PadRight(4)}| {entityType.Name}");
@@ -234,7 +236,7 @@ namespace Senparc.Ncf.Core.Models
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the set global query method info.
         /// </summary>
         private static readonly MethodInfo SetGlobalQueryMethodInfo = typeof(SenparcEntitiesBase)
             .GetMethods(BindingFlags.Public | BindingFlags.Instance)
@@ -259,7 +261,7 @@ namespace Senparc.Ncf.Core.Models
             }
             else
             {
-                //Legacy comment translated to English.
+
                 entityBuilder.HasQueryFilter(z => !z.Flag);
             }
         }
@@ -311,7 +313,7 @@ namespace Senparc.Ncf.Core.Models
 
         //public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         //{
-        //Legacy comment translated to English.
+
         //}
     }
 }

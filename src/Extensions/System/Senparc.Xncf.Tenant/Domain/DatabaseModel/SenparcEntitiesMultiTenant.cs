@@ -32,17 +32,17 @@ namespace Senparc.Xncf.Tenant.Domain.DatabaseModel
 {
     /* description：
 
-     * Legacy comment translated to English.
 
-     * Legacy comment translated to English.
 
-     * Legacy comment translated to English.
 
-     *      Legacy comment translated to English.
 
-     *          Legacy comment translated to English.
 
-     *      Legacy comment translated to English.
+
+
+
+
+
+
 
      */
 

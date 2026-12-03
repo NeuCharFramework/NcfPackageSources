@@ -134,12 +134,12 @@ namespace Senparc.Ncf.Core.AssembleScan
 
                 if (dynamicLoadAllDlls)
                 {
-                    //Legacy comment translated to English.
+
                     string directoryPath = AppDomain.CurrentDomain.BaseDirectory;
-                    //Legacy comment translated to English.
+
                     // string directoryPath = Environment.GetEnvironmentVariable("MY_APP_PATH");
 
-                    //Legacy comment translated to English.
+
                     var loadedAssemblies = assemblies.Select(a => a.GetName().Name).ToList();
 
                     foreach (var filePath in Directory.GetFiles(directoryPath, "*.dll"))
@@ -169,7 +169,7 @@ namespace Senparc.Ncf.Core.AssembleScan
                                     // getfileversioninformation  
                                     FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(filePath);
 
-                                    //Legacy comment translated to English.
+
                                     string version = fvi.FileVersion;
 
                                     Console.WriteLine($"Already loaded: {assemblyName} ({version})");

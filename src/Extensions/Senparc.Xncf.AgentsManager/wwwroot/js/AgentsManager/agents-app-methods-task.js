@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for task lifecycle management.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
@@ -113,7 +113,7 @@ var AgentsAppMethodsTask = {
         Object.assign(queryList, this.groupTaskQueryList)
       }
       let modelList = []
-      //Legacy comment translated to English.
+
       await serviceAM.post('/api/Senparc.Xncf.AIKernel/AIModelAppService/Xncf.AIKernel_AIModelAppService.GetListAsync', {
         pageIndex: 0,
         pageSize: 0
@@ -131,7 +131,7 @@ var AgentsAppMethodsTask = {
           })
         }
       })
-      //Legacy comment translated to English.
+
       await serviceAM.get(`/api/Senparc.Xncf.AgentsManager/ChatTaskAppService/Xncf.AgentsManager_ChatTaskAppService.GetList?${getInterfaceQueryStr(queryList)}`, queryList)
         .then(res => {
           const data = res?.data ?? {}
@@ -158,7 +158,7 @@ var AgentsAppMethodsTask = {
               if (needRetryLatestTask && !hasLatestCandidate(handleTaskData)) {
                 return
               }
-              //Legacy comment translated to English.
+
               if (handleTaskData && handleTaskData.length) {
                 const taskDetail = pickTaskForView(handleTaskData, this.taskDetails?.id)
                 if (taskDetail) {
@@ -176,7 +176,7 @@ var AgentsAppMethodsTask = {
               if (needRetryLatestTask && !hasLatestCandidate(handleTaskData)) {
                 return
               }
-              //Legacy comment translated to English.
+
               if (handleTaskData && handleTaskData.length) {
                 const taskDetail = pickTaskForView(handleTaskData, this.agentDetailsTaskDetails?.id)
                 if (taskDetail) {
@@ -414,7 +414,7 @@ var AgentsAppMethodsTask = {
         this.gettaskListData(listType, id, page, nextOptions)
       }, retryDelayMs)
     },
-    //Legacy comment translated to English.
+
     async getTaskDetailData(detailType, id, detail = {}, detailsOn = false) {
       if (id == undefined) {
         app.$message({
@@ -487,14 +487,14 @@ var AgentsAppMethodsTask = {
         }
       }
     },
-    //Legacy comment translated to English.
+
     async getTaskRecordListData(recordType, chatTaskId, nextHistoryId, isFirst = false) {
       if (!this.isCurrentTaskSelection(recordType, chatTaskId)) return
       const queryList = {
         chatTaskId,
         nextHistoryId
       }
-      //Legacy comment translated to English.
+
       return serviceAM.get(`/api/Senparc.Xncf.AgentsManager/ChatGroupHistoryAppService/Xncf.AgentsManager_ChatGroupHistoryAppService.GetList?${getInterfaceQueryStr(queryList)}`, queryList)
         .then(res => {
           if (!this.isCurrentTaskSelection(recordType, chatTaskId)) return
@@ -502,7 +502,7 @@ var AgentsAppMethodsTask = {
           if (data.success) {
             const chatGroupHistories = data?.data?.chatGroupHistories ?? []
             const historiesData = chatGroupHistories.map(item => {
-              //Legacy comment translated to English.
+
               item.messageHtml = this.renderSafeMarkdown(item.message);
               return item
             })
@@ -625,7 +625,7 @@ var AgentsAppMethodsTask = {
           return data.success
         })
     },
-    //Legacy comment translated to English.
+
     async getTaskMemberListData(memberType, chatGroupld, requestToken = null) {
       const isCurrentRequest = () => requestToken === null || this.isCurrentTaskDetailRequest(memberType, requestToken)
       try {
@@ -639,9 +639,9 @@ var AgentsAppMethodsTask = {
         const groupDetail = data?.data ?? {}
         const taskMemberList = this.getGroupParticipantList(groupDetail)
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         const mergeTaskGroupDetail = (currentDetail) => {
           const current = currentDetail || {}
           return Object.assign({}, current, groupDetail, {
@@ -915,7 +915,7 @@ var AgentsAppMethodsTask = {
       let serviceURL = ''
       // agent add|edit
       if (['drawerAgent', 'dialogGroupAgent'].includes(saveType)) {
-        //Legacy comment translated to English.
+
         serviceForm = serviceForm || {};
 
         serviceForm.functionBindings = (serviceForm.functionBindings || this.agentForm.functionBindings || [])
@@ -930,7 +930,7 @@ var AgentsAppMethodsTask = {
           .map(id => ({ instanceId: id, enabled: true, actionKeys: [] }))
         console.log('[Connector] agent bindings', serviceForm.connectorBindings)
 
-        //Legacy comment translated to English.
+
         console.log('Submitting serviceForm:', serviceForm);
         console.log('functionCallTags:', this.functionCallTags);
         console.log('functionCallNames:', serviceForm.functionCallNames);
@@ -963,15 +963,15 @@ var AgentsAppMethodsTask = {
           return
         }
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         serviceForm.chatGroupId = chatGroupId
         if (serviceForm.requireHumanApproval && Number(serviceForm.humanInTheLoopLevel || 0) === 0) {
           serviceForm.humanInTheLoopLevel = 2
         }
         serviceURL = '/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.RunGroup'
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         serviceURL += `?${getInterfaceQueryStr({ chatGroupId })}`
       }
       if (saveType === 'dialogTaskEvaluation') {
@@ -1000,7 +1000,7 @@ var AgentsAppMethodsTask = {
           if (saveType === 'drawerGroup') {
             refName = 'groupELForm'
             formName = 'groupForm'
-            //Legacy comment translated to English.
+
             this.$set(this, 'groupAgentQueryList', this.$options.data().groupAgentQueryList)
             this.$set(this, 'groupRemoteAgentQueryList', this.$options.data().groupRemoteAgentQueryList)
             this.groupRemoteAgentList = []
@@ -1099,7 +1099,7 @@ var AgentsAppMethodsTask = {
               await this.refreshAgentParameterItem(response.data?.data)
             }
           } else if (saveType === 'dialogTaskEvaluation') {
-            //Legacy comment translated to English.
+
             let detail = {}
             if (this.tabsActiveName === 'first') {
               if (this.agentDetailsTabsActiveName === 'first') {
@@ -1139,7 +1139,7 @@ var AgentsAppMethodsTask = {
         this.isGetGroupAgent = false
       }
     },
-    //Legacy comment translated to English.
+
     pollGetTaskHistoryData(listType, fun, id) {
       if (!listType || !fun) return
       fun(listType, id, '', true)
@@ -1147,7 +1147,7 @@ var AgentsAppMethodsTask = {
         if (this.historyTimer[listType]) clearTimeout(this.historyTimer[listType])
         this.historyTimer[listType] = setTimeout(() => {
           const nextHistoryId = this.getLatestPersistedHistoryId(listType)
-          //Legacy comment translated to English.
+
           fun(listType, id, nextHistoryId || '')
           interval()
         }, 1000 * 5)
@@ -1629,7 +1629,7 @@ var AgentsAppMethodsTask = {
           console.warn('stream silent fallback status check failed', listType, chatTaskId, e)
         }
 
-        //Legacy comment translated to English.
+
         this.resetTaskHistoryStreamSilentTimer(listType, chatTaskId)
       }, 4000)
     },
@@ -1754,7 +1754,7 @@ var AgentsAppMethodsTask = {
         this.scrollHistoryToItemBottom(listType, finalItem.id)
       })
 
-      //Legacy comment translated to English.
+
       if (this.historyStream[listType]) {
         this.ensureTaskGeneratingPlaceholder(listType, payload.chatTaskId || '')
       }
@@ -1777,7 +1777,7 @@ var AgentsAppMethodsTask = {
       })
       this.historyStreamingDrafts = {}
     },
-    //Legacy comment translated to English.
+
     clearHistoryTimer() {
       for (const key in this.historyTimer) {
         if (Object.prototype.hasOwnProperty.call(this.historyTimer, key)) {
@@ -1792,7 +1792,7 @@ var AgentsAppMethodsTask = {
       this.clearTaskHistoryStreams()
     },
 
-    //Legacy comment translated to English.
+
     async handleEditDrawerOpenBtn(btnType, item) {
       // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
       //console.log('handleEditDrawerOpenBtn', btnType, item);
@@ -1809,18 +1809,18 @@ var AgentsAppMethodsTask = {
       if (['drawerGroupStart', 'drawerTaskStart'].includes(btnType)) {
         formName = 'groupStartForm'
       }
-      //Legacy comment translated to English.
+
       if (btnType === 'dialogTaskEvaluation') {
         formName = 'evaluationForm'
       }
       if (formName) {
           if (btnType === 'drawerAgent' && item) {
           console.log('item', item);
-          //Legacy comment translated to English.
+
           const formData = item.agentTemplateDto ? { ...item.agentTemplateDto } : { ...item };
           console.log('formData', formData);
 
-          //Legacy comment translated to English.
+
           const loadedBindings = Array.isArray(formData.functionBindings)
             ? formData.functionBindings
             : (formData.functionCallNames
@@ -1834,16 +1834,16 @@ var AgentsAppMethodsTask = {
           this.syncLegacyFunctionCallNames()
           this.functionCallTags = this.agentForm.functionCallNames ? this.agentForm.functionCallNames.split(',').filter(Boolean) : [];
 
-          //Legacy comment translated to English.
+
           Object.assign(this[formName], formData);
 
-          //Legacy comment translated to English.
+
           console.log('Loaded form data:', formData);
           console.log('functionCallTags:', this.functionCallTags);
 
           } else if (btnType === 'drawerGroup') {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const groupId = item.chatGroupDto ? item.chatGroupDto.id : item.id
             await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupItem?id=${groupId}`)
               .then(res => {
@@ -1859,7 +1859,7 @@ var AgentsAppMethodsTask = {
                   })
                 }
               })
-          //Legacy comment translated to English.
+
           // this.getAgentListData('groupAgent')
         } else if (btnType === 'drawerTaskStart') {
           Object.assign(this[formName], {
@@ -1869,16 +1869,16 @@ var AgentsAppMethodsTask = {
         } else {
           Object.assign(this[formName], item)
         }
-        //Legacy comment translated to English.
+
         // this.$set(this, `${formName}`, deepClone(item))
         if (['drawerAgent', 'dialogGroupAgent'].includes(btnType)
           && (item?.agentTemplateDto?.id || item?.id)) {
-          //Legacy comment translated to English.
-          //Legacy comment translated to English.
+
+
           this.agentSystemMessageTypeDetectionPending = true
           this.$set(this.agentForm, 'systemMessageType', '1')
         }
-        //Legacy comment translated to English.
+
         const connectorInstanceIds = ['drawerAgent', 'dialogGroupAgent'].includes(btnType)
           ? this.readConnectorInstanceIds(item)
           : null

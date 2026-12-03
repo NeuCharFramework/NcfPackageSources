@@ -29,7 +29,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Services.Tests
 
                 Assert.IsNotNull(tableMetadataDto);
                 Assert.IsNotNull(tableMetadataDto.ColumnMetadatas);
-                Assert.IsTrue(tableMetadataDto.ColumnMetadatas.Count > 0);//Legacy comment translated to English.
+                Assert.IsTrue(tableMetadataDto.ColumnMetadatas.Count > 0);
 
                 Console.WriteLine(tableMetadataDto.ToJson(true, new Newtonsoft.Json.JsonSerializerSettings()
                 {

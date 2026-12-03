@@ -55,6 +55,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Add daily fixed-time schedules with IANA time zones
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -168,8 +171,8 @@ public sealed record NeuCharWorkflowProgress(
 
 public sealed class NeuCharWorkflowEngine
 {
-    //Legacy comment translated to English.
-    //Legacy comment translated to English.
+
+
     private const int MaxStreamActivations = 5_000;
     private const int MaxReplayEvents = 5_000;
     private const int MaxLoopIterations = 100_000;
@@ -350,21 +353,21 @@ public sealed class NeuCharWorkflowEngine
         foreach (var node in graph.Nodes)
         {
             node.Config ??= new JsonObject();
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (node.Type.Equals("aggregate", StringComparison.OrdinalIgnoreCase) &&
                 !node.Config.ContainsKey("outputTemplate"))
             {
                 node.Config["outputTemplate"] = "{{input}}";
             }
-            //Legacy comment translated to English.
+
             if (node.Type.Equals("console", StringComparison.OrdinalIgnoreCase) &&
                 !node.Config.ContainsKey("printTemplate"))
             {
                 node.Config["printTemplate"] = "{{input}}";
             }
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (node.Type.Equals("loop", StringComparison.OrdinalIgnoreCase) &&
                 !node.Config.ContainsKey("count"))
             {
@@ -829,7 +832,7 @@ public sealed class NeuCharWorkflowEngine
             }
             catch (InvalidOperationException)
             {
-                //Legacy comment translated to English.
+
             }
         }
 
@@ -1058,7 +1061,7 @@ public sealed class NeuCharWorkflowEngine
                 }
                 catch (JsonException)
                 {
-                    //Legacy comment translated to English.
+
                 }
             }
 

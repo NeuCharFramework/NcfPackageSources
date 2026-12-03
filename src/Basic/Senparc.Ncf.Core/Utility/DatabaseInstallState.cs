@@ -38,8 +38,8 @@ namespace Senparc.Ncf.Core.Utility
         /// </summary>
         public static bool IsDatabaseUnavailableForInstallation(Exception exception)
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (IsSchemaUpgradeRequired(exception))
             {
                 return false;

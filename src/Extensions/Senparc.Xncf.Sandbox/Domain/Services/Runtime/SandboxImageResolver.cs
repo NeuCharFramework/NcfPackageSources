@@ -95,7 +95,7 @@ public sealed class SandboxImageResolver : ISandboxImageResolver
         }
 
         // python:3.12-alpine -> {prefix}/python:3.12-alpine
-        //Legacy comment translated to English.
+
         var leaf = image.Contains('/')
             ? image[(image.LastIndexOf('/') + 1)..]
             : image;

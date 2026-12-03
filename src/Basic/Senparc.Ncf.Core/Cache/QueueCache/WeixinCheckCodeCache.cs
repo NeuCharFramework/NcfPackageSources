@@ -48,7 +48,7 @@ namespace Senparc.Ncf.Core.Cache.QueueCache
             var value = base.Get(key, removeDataWhenExist);
             if (value != null)
             {
-                base.Remove(key);//Legacy comment translated to English.
+                base.Remove(key);
             }
             return value;
         }

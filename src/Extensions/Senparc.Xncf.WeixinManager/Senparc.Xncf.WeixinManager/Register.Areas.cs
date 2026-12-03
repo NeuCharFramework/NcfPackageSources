@@ -72,7 +72,7 @@ namespace Senparc.Xncf.WeixinManager
 
             var services = builder.Services;
             //WebApiEngineExtensions.WebApiInitFinished = false;
-            //Legacy comment translated to English.
+
             services.AddAndInitDynamicApi(builder, options =>
             {
                 options.DefaultRequestMethod = CO2NET.WebApi.ApiRequestMethod.Get;

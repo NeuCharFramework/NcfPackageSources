@@ -59,7 +59,7 @@ namespace Senparc.Xncf.KnowledgeBase
         /// <param name="modelBuilder">The Entity Framework Core model builder.</param>
         public void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //Legacy comment translated to English.
+
             modelBuilder.ApplyConfiguration(new Admin_KnowledgeBaseConfigurationMapping());
             modelBuilder.ApplyConfiguration(new Admin_KnowledgeBaseItemConfigurationMapping());
         }

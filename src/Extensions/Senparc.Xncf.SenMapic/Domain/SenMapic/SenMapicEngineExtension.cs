@@ -47,7 +47,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         private void ResetUrlPath(string rootDomain)
         {
             _urlPath.Clear();
-            _urlPath.Add(new UrlPathCollection(rootDomain, 0, new List<string>()));//Legacy comment translated to English.
+            _urlPath.Add(new UrlPathCollection(rootDomain, 0, new List<string>()));
             for (int i = 1; i <= _maxDeep; i++)
             {
                 _urlPath.Add(new UrlPathCollection(null, i, new List<string>()));
@@ -114,7 +114,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             {
                 while (url.EndsWith("/"))
                 {
-                    url = url.Substring(0, url.Length - 1);//Legacy comment translated to English.
+                    url = url.Substring(0, url.Length - 1);
                 }
                 return url;
             }
@@ -135,7 +135,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             {
                 while (url.StartsWith("/"))
                 {
-                    url = url.Substring(1, url.Length - 1);//Legacy comment translated to English.
+                    url = url.Substring(1, url.Length - 1);
                 }
                 return url;
             }
@@ -155,17 +155,17 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             try
             {
                 newUrl = this.RemoveUrlEndingSlash(url);
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 if (newUrl.StartsWith("mailto:")
                         || newUrl.StartsWith("javascript:")
                         || newUrl.StartsWith("ftp://")
                         || newUrl.StartsWith("skype:")
-                        || newUrl.StartsWith("callto:")//Legacy comment translated to English.
+                        || newUrl.StartsWith("callto:")
                         || newUrl.StartsWith("tencent:")
                         || newUrl.StartsWith("msnim:")
                         || newUrl.StartsWith("file:")
-                        || newUrl.StartsWith("ymsgr:") //Legacy comment translated to English.
+                        || newUrl.StartsWith("ymsgr:")
                         || newUrl.StartsWith("\\")
                         || newUrl.StartsWith("+")
                         || (!newUrl.Contains("?") && (this.EndWithAny(newUrl, new[] { ".js", ".mp3", ".chm", ".wmv", ".flv", ".zip", ".rar", ".jpg", ".gif", ".bmp", ".png" })))
@@ -182,49 +182,49 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 string tempFullUrl;
 
-                if (Regex.IsMatch(newUrl.ToUpper(), "^HTTP(S){0,1}://", RegexOptions.IgnoreCase))//Legacy comment translated to English.
+                if (Regex.IsMatch(newUrl.ToUpper(), "^HTTP(S){0,1}://", RegexOptions.IgnoreCase))
                 {
                     if (!IsAvailableUrl(newUrl))
                     {
-                        return null;//Legacy comment translated to English.
+                        return null;
                     }
 
                     string newUrlDomain = GetDomain(newUrl);
                     if (newUrlDomain == null || !_currentDomain.ToUpper().Contains(newUrlDomain.ToUpper()))
                     {
-                        return null;//Legacy comment translated to English.
+                        return null;
                     }
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     //if (!topDomain.Contains("."))
                     //{
-                    //Legacy comment translated to English.
+
                     //}
-                    //Legacy comment translated to English.
+
                     //{
-                    //Legacy comment translated to English.
+
                     //}
 
                     //if (!parentUrl.IsNullOrEmpty() && newUrlDomain.ToUpper() != _currentDomain.ToUpper())
                     //{
-                    //Legacy comment translated to English.
+
                     //}
 
                     tempFullUrl = newUrl;
                 }
                 else
                 {
-                    tempFullUrl = parentUrl;//Legacy comment translated to English.
+                    tempFullUrl = parentUrl;
 
-                    string parentFullDomain = GetFullDomain(parentUrl);//Legacy comment translated to English.
+                    string parentFullDomain = GetFullDomain(parentUrl);
 
-                    //Legacy comment translated to English.
+
                     if (newUrl.StartsWith("/"))
                     {
-                        tempFullUrl = parentFullDomain + newUrl;//Legacy comment translated to English.
+                        tempFullUrl = parentFullDomain + newUrl;
                     }
-                    else if (newUrl.StartsWith("?"))//Legacy comment translated to English.
+                    else if (newUrl.StartsWith("?"))
                     {
                         if (tempFullUrl.Contains("?"))
                         {
@@ -235,9 +235,9 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                             tempFullUrl += newUrl;
                         }
                     }
-                    else//Legacy comment translated to English.
+                    else
                     {
-                        if (parentUrl.EndsWith("/"))//Legacy comment translated to English.
+                        if (parentUrl.EndsWith("/"))
                         {
                             tempFullUrl += newUrl;
                         }
@@ -245,10 +245,10 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         {
                             if (Regex.IsMatch(tempFullUrl.ToUpper(), @"^HTTP(S)?://", RegexOptions.IgnoreCase) && tempFullUrl.LastIndexOf("/") <= 7)
                             {
-                                //Legacy comment translated to English.
-                                tempFullUrl += "/";//Legacy comment translated to English.
+
+                                tempFullUrl += "/";
                             }
-                            tempFullUrl = tempFullUrl.Substring(0, tempFullUrl.LastIndexOf("/")) + "/" + newUrl;//Legacy comment translated to English.
+                            tempFullUrl = tempFullUrl.Substring(0, tempFullUrl.LastIndexOf("/")) + "/" + newUrl;
                         }
                     }
 
@@ -257,31 +257,31 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     {
                         if (_currentPageCount > 0 && _currentUrl.ToUpper().StartsWith(newUrl.ToUpper()))
                         {
-                            return null;//Legacy comment translated to English.
+                            return null;
                         }
 
                         int domainLength = _currentOriginalFullDomain.Length;
                         while (tempFullUrl.Contains("/../"))
                         {
-                            int indexOfParentMark = tempFullUrl.IndexOf("/../");//Legacy comment translated to English.
+                            int indexOfParentMark = tempFullUrl.IndexOf("/../");
                             string parentUrlPath;
-                            if (indexOfParentMark <= domainLength)//Legacy comment translated to English.
+                            if (indexOfParentMark <= domainLength)
                             {
                                 parentUrlPath = _currentOriginalFullDomain;
                             }
                             else
                             {
-                                int indexOfParentLevel = tempFullUrl.Substring(0, indexOfParentMark).LastIndexOf("/");//Legacy comment translated to English.
-                                parentUrlPath = tempFullUrl.Substring(0, indexOfParentLevel);//Legacy comment translated to English.
+                                int indexOfParentLevel = tempFullUrl.Substring(0, indexOfParentMark).LastIndexOf("/");
+                                parentUrlPath = tempFullUrl.Substring(0, indexOfParentLevel);
                             }
 
-                            string afterPath = tempFullUrl.Substring(indexOfParentMark + 4, tempFullUrl.Length - indexOfParentMark - 4);//Legacy comment translated to English.
+                            string afterPath = tempFullUrl.Substring(indexOfParentMark + 4, tempFullUrl.Length - indexOfParentMark - 4);
                             tempFullUrl = parentUrlPath + "/" + afterPath;
                         }
 
                         if (!tempFullUrl.ToUpper().StartsWith(_currentProtocol.ToUpper() + "://" + _currentDomain.ToUpper()))
                         {
-                            return null;//Legacy comment translated to English.
+                            return null;
                         }
                         newUrl = tempFullUrl;
                     }
@@ -325,7 +325,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <returns>A task whose result contains URL status and extracted content metadata.</returns>
         private async Task<UrlData> CrawlUrl(string url, string parentUrl, int deep, bool singleUrl, string linkText)
         {
-            //Legacy comment translated to English.
+
 
             UrlData urlData = null;
             HttpResponseMessage webResponse = null;
@@ -333,17 +333,17 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             DateTime requestEndTime = DateTime.MinValue;
             try
             {
-                //Legacy comment translated to English.
+
                 //if (deep > _maxDeep || _currentUrls.Count >= _maxPageCount)
                 //{
-                //Legacy comment translated to English.
+
                 //}
 
-                url = RemoveUrlEndingSlash(url);//Legacy comment translated to English.
+                url = RemoveUrlEndingSlash(url);
 
-                if (!this.IsAvailableUrl(url)//Legacy comment translated to English.
-                    || this.ContainsFilterOmitWord(url)//Legacy comment translated to English.
-                    || this._currentUrls.ContainsKey(url) //Legacy comment translated to English.
+                if (!this.IsAvailableUrl(url)
+                    || this.ContainsFilterOmitWord(url)
+                    || this._currentUrls.ContainsKey(url)
                     )
                 {
                     return null;
@@ -351,11 +351,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (!this._currentAvaliableUrlTemp.ContainsKey(url))
                 {
-                    this._currentAvaliableUrlTemp.Add(url, new AvailableUrl(url, parentUrl, deep, linkText, AvailableUrlStatus.Started));//Legacy comment translated to English.
+                    this._currentAvaliableUrlTemp.Add(url, new AvailableUrl(url, parentUrl, deep, linkText, AvailableUrlStatus.Started));
                 }
                 else if (this._currentAvaliableUrlTemp[url].Status != AvailableUrlStatus.UnStart)
                 {
-                    return null;//Legacy comment translated to English.
+                    return null;
                 }
 
                 if (!TryReservePageRequest())
@@ -363,8 +363,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     return null;
                 }
 
-                //Legacy comment translated to English.
-                var responseResult = await RequestPage(url);//Legacy comment translated to English.
+
+                var responseResult = await RequestPage(url);
                 webResponse = responseResult.response;
                 requestStartTime = responseResult.requestStartTime;
                 requestEndTime = responseResult.requestEndTime;
@@ -375,21 +375,21 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     return null;
                 }
 
-                this._currentAvaliableUrlTemp[url].Status = AvailableUrlStatus.Finished;//Legacy comment translated to English.
+                this._currentAvaliableUrlTemp[url].Status = AvailableUrlStatus.Finished;
 
-                //Legacy comment translated to English.
+
                 if (url.ToUpper() != webResponse.RequestMessage.RequestUri.AbsoluteUri.ToUpper())
                 {
-                    //Legacy comment translated to English.
-                    this._currentAvaliableUrlTemp[url].Url = webResponse.RequestMessage.RequestUri.AbsoluteUri;//Legacy comment translated to English.
-                    url = webResponse.RequestMessage.RequestUri.AbsoluteUri;//Legacy comment translated to English.
+
+                    this._currentAvaliableUrlTemp[url].Url = webResponse.RequestMessage.RequestUri.AbsoluteUri;
+                    url = webResponse.RequestMessage.RequestUri.AbsoluteUri;
                     if (this._currentUrls.ContainsKey(url) || this.ContainsFilterOmitWord(url))
                     {
-                        return null;//Legacy comment translated to English.
+                        return null;
                     }
                     else if (!url.IsNullOrEmpty() && !_currentDomain.ToUpper().Contains(this.GetDomain(url).ToUpper()))
                     {
-                        return null;//Legacy comment translated to English.
+                        return null;
                     }
                 }
 
@@ -404,16 +404,16 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 //DateTime dt1 = DateTime.Now;
 
-                //Legacy comment translated to English.
+
                 string ce = webResponse.Content.Headers.ContentEncoding.FirstOrDefault();
                 Stream receiveStream = null;
                 receiveStream = SenMapicUtility.GetReceiveStream(ce, webResponse);
 
-                //Legacy comment translated to English.
+
                 string contentType = webResponse.Content.Headers.ContentType?.MediaType;
                 string charterSet = webResponse.Content.Headers.ContentType?.CharSet;
 
-                //Legacy comment translated to English.
+
                 charterSet = GetCharterSetFromContentType(charterSet);
 
                 if (!contentType.ToUpper().StartsWith("TEXT/"))
@@ -422,23 +422,23 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 }
 
                 Encoding encode = GetEncodingTypeFormCharterSet(charterSet, true);
-                string htmlTotal = GetTrueEncodingHtml(receiveStream, ref encode) ?? ""; //Legacy comment translated to English.
+                string htmlTotal = GetTrueEncodingHtml(receiveStream, ref encode) ?? "";
                 receiveStream.Dispose();
 
                 int htmlByteCount = htmlTotal.IsNullOrEmpty() ? 0 : encode.GetByteCount(htmlTotal); //System.Text.Encoding.Default.GetByteCount(htmlTotal);
-                string titleHtml = htmlTotal.Length > 1000 ? htmlTotal.Substring(0, 1000) : htmlTotal;//Legacy comment translated to English.
+                string titleHtml = htmlTotal.Length > 1000 ? htmlTotal.Substring(0, 1000) : htmlTotal;
                 urlData = new UrlData(url, deep, htmlTotal, titleHtml, (int)HttpStatusCode.OK, (double)htmlByteCount / 1024, null, (int)TimeSpan.FromTicks(_requestPageTicks).TotalMilliseconds, linkText);
 
                 #region Legacy section
                 //DateTime dt2 = DateTime.Now;
-                //Legacy comment translated to English.
+
                 //    (dt2 - dt1).TotalMilliseconds.ToString("###,###ms"),
                 //    webResponse.ContentLength,
                 //    ((dt2 - dt1).TotalMilliseconds / ((webResponse.ContentLength == 0 ? -1 : webResponse.ContentLength) / 1000)).ToString("###,###ms")));
 
                 //if (_currentDeep == _maxDeep || _currentUrls.Count == _maxPageCount)
                 //{
-                //Legacy comment translated to English.
+
                 //}
                 #endregion
             }
@@ -449,23 +449,23 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 {
                     result = (int)((HttpWebResponse)e.Response).StatusCode;
                 }
-                else //Legacy comment translated to English.
+                else
                 {
                     result = 9;
 
-                    //Legacy comment translated to English.
+
                     if (this._currentUrls.Count(z => z.Value.Result == 9) >= this._maxTimeoutTimes)
                     {
                         this.StopBuild();
                     }
                 }
-                //Legacy comment translated to English.
+
                 return new UrlData(url, deep, "", "", result, 0, null, linkText);
             }
             catch (Exception e)
             {
                 var ex = new Exception($"SitemapDebug failed ({url})", e);
-                //Legacy comment translated to English.
+
                 SenparcTrace.BaseExceptionLog(ex);
                 return new UrlData(url, deep, "", "", 0, 0, null, linkText);
             }
@@ -473,7 +473,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             {
                 if (webResponse != null)
                 {
-                    webResponse.Dispose();//Legacy comment translated to English.
+                    webResponse.Dispose();
                 }
 
                 if (urlData != null)
@@ -482,7 +482,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                     int currentRequestMilliSeconds = (int)(requestEndTime - requestStartTime).TotalMilliseconds;
                     _requestPageCount++;
-                    _requestPageTicks += (requestEndTime - requestStartTime).Ticks;//Legacy comment translated to English.
+                    _requestPageTicks += (requestEndTime - requestStartTime).Ticks;
 
                     urlData.ResponseMillionSeconds = currentRequestMilliSeconds;
                 }
@@ -493,7 +493,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     SenparcTrace.SendCustomLog("SiteMap", $"SitemapBuild timed out after {MaxBuildMinutesForSingleSite} minutes. Current URL: {url}");
                 }
             }
-            return urlData;//Legacy comment translated to English.
+            return urlData;
         }
 
         /// <summary>
@@ -557,7 +557,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             {
                 if (returnDefaultEncodingIfFailed)
                 {
-                    encode = Encoding.GetEncoding("gb2312");//Legacy comment translated to English.
+                    encode = Encoding.GetEncoding("gb2312");
                 }
             }
             #region Legacy section
@@ -612,25 +612,25 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     if (!charterChecked && charCount > 1000)
                     {
                         charterChecked = true;
-                        //Legacy comment translated to English.
-                        string newCharSet = Regex.Match(html, charSetPttern).Groups["charset"].Value;//Legacy comment translated to English.
+
+                        string newCharSet = Regex.Match(html, charSetPttern).Groups["charset"].Value;
                         if (!newCharSet.IsNullOrEmpty())
                         {
                             Encoding newEncoding = GetEncodingTypeFormCharterSet(newCharSet, false);
                             if (newEncoding != null)
                             {
-                                if (newEncoding.WebName == encode.WebName)//Legacy comment translated to English.
+                                if (newEncoding.WebName == encode.WebName)
                                 {
-                                    html += sr.ReadToEnd();//Legacy comment translated to English.
+                                    html += sr.ReadToEnd();
                                     break;
                                 }
                                 else
                                 {
-                                    //Legacy comment translated to English.
+
                                     //byte[] newBytes = cacheChar.Select(z=> Convert.FromBase64CharArray(cacheChar.ToArray(), 0, cacheChar.Count);
                                     byte[] newBytes = encode.GetBytes(html);
-                                    string previousHtml = newEncoding.GetString(newBytes, 0, html.Length);//Legacy comment translated to English.
-                                    encode = newEncoding;//Legacy comment translated to English.
+                                    string previousHtml = newEncoding.GetString(newBytes, 0, html.Length);
+                                    encode = newEncoding;
                                     using (StreamReader newSr = new StreamReader(receiveStream, encode))
                                     {
                                         html = previousHtml + newSr.ReadToEnd();
@@ -649,7 +649,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     }
                 }
 
-                return html;//Legacy comment translated to English.
+                return html;
             }
             #region Legacy section
             //StringBuilder htmlSB = new StringBuilder();
@@ -669,8 +669,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //}
             //sr.Dispose();
 
-            ///Legacy comment translated to English.
-            ///Legacy comment translated to English.
+
             ////StringBuilder sbTempHtml = new StringBuilder();
             ////for (int i = 0; i < Math.Min(15, bufferList.Count); i++)
             ////{
@@ -685,13 +684,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             ////    Encoding finalEncoding = GetEncodingTypeFormCharterSet(charterSet);
             ////    if (finalEncoding != null && finalEncoding != encode)
             ////    {
-            ///Legacy comment translated to English.
             ////    }
             ////}
 
             ////foreach (var item in bufferList)
             ////{
-            ///Legacy comment translated to English.
             ////}
 
             //return htmlSB.ToString();
@@ -862,28 +859,28 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <returns>The parsed keyword and operator kind, or a no-op rule for invalid input.</returns>
         private FilterOmitWord GetOperatorKind(string keywordWithOperator)
         {
-            keywordWithOperator = keywordWithOperator.ToUpper().Trim();//Legacy comment translated to English.
+            keywordWithOperator = keywordWithOperator.ToUpper().Trim();
 
-            var allKeywordsOperator = new[] { "?", "^", "$", "=" };//Legacy comment translated to English.
-            var needKeywordsOperator = new[] { "^", "$", "=" };//Legacy comment translated to English.
+            var allKeywordsOperator = new[] { "?", "^", "$", "=" };
+            var needKeywordsOperator = new[] { "^", "$", "=" };
 
             FilterOmitWord result = new FilterOmitWord("error", FilterOmitWord.OperatorKind.None);
             if (keywordWithOperator.IsNullOrEmpty())
             {
-                return result;//Legacy comment translated to English.
+                return result;
             }
 
             if (keywordWithOperator.Length == 1 && needKeywordsOperator.Contains(keywordWithOperator))
             {
-                return result;//Legacy comment translated to English.
+                return result;
             }
 
-            string firstChar = keywordWithOperator.Substring(0, 1);//Legacy comment translated to English.
+            string firstChar = keywordWithOperator.Substring(0, 1);
 
             if (allKeywordsOperator.Contains(firstChar))
             {
-                //Legacy comment translated to English.
-                string keyword = keywordWithOperator.Substring(1, keywordWithOperator.Length - 1);//Legacy comment translated to English.
+
+                string keyword = keywordWithOperator.Substring(1, keywordWithOperator.Length - 1);
                 switch (firstChar)
                 {
                     case "?":
@@ -904,7 +901,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             }
             else
             {
-                //Legacy comment translated to English.
+
                 result = new FilterOmitWord(keywordWithOperator, FilterOmitWord.OperatorKind.Contains);
             }
             return result;

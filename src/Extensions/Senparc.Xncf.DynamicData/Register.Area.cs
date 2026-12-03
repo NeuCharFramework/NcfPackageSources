@@ -45,8 +45,8 @@ namespace Senparc.Xncf.DynamicData
       //  public string HomeUrl => "/Admin/DynamicData/Index";
 
       //  public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>() {
-      //Legacy comment translated to English.
-			 		//Legacy comment translated to English.
+
+
 			 		//};
 
         /// <summary>

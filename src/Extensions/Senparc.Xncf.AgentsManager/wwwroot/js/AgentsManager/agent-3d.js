@@ -9,7 +9,7 @@
     return Math.abs(hash);
   }
 
-  //Legacy comment translated to English.
+
   function participantKey(agent) {
     return agent && agent.participantKey ? agent.participantKey : 'local:' + (agent ? agent.id : '0');
   }

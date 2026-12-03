@@ -4,7 +4,7 @@
 
     File name: NeuCharPivotBoardService.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260901
 
@@ -29,6 +29,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -48,7 +51,7 @@ using System.Threading.Tasks;
 namespace Senparc.Areas.Admin.Domain.Services;
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Pivot Board Block.
 /// </summary>
 public sealed class NeuCharPivotBoardBlock
 {
@@ -63,7 +66,7 @@ public sealed class NeuCharPivotBoardBlock
 }
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Pivot Board Service.
 /// </summary>
 public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoard>
 {
@@ -181,7 +184,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     #region Provit Block
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Stores the get block catalog.
     /// </summary>
     public async Task<List<NeuCharPivotBoardFunctionOption>> GetBlockCatalogAsync()
     {
@@ -219,8 +222,8 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Stores the get block availability.
+
     /// </summary>
     public async Task<IReadOnlyDictionary<string, bool>> GetBlockAvailabilityAsync(
         IEnumerable<NeuCharPivotBoardBlock> blocks)
@@ -266,7 +269,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         $"{moduleUid?.Trim()}|{functionKey?.Trim()}";
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Stores the set blocks.
     /// </summary>
     public async Task<(bool success, string message, NeuCharPivotBoard board)> SetBlocksAsync(
         int boardId,
@@ -360,9 +363,9 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     #region Legacy section
 
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Stores the apply ai change.
+
+    /// Stores the apply ai change.
     /// </summary>
     /// <summary>
     /// Generates a board change from a natural-language instruction, validates every
@@ -448,14 +451,14 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         }
         finally
         {
-            //Legacy comment translated to English.
+
             try
             {
                 await _sessionService.DeleteSessionAsync(session.Id, adminUserId).ConfigureAwait(false);
             }
             catch
             {
-                //Legacy comment translated to English.
+
             }
         }
     }
@@ -543,7 +546,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
             return null;
         }
 
-        //Legacy comment translated to English.
+
         var available = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var group in catalog)
         {
@@ -600,14 +603,14 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
         }
         var text = response.Trim();
 
-        //Legacy comment translated to English.
+
         var fence = Regex.Match(text, @"```(?:json)?\s*([\s\S]*?)```", RegexOptions.IgnoreCase);
         if (fence.Success)
         {
             text = fence.Groups[1].Value.Trim();
         }
 
-        //Legacy comment translated to English.
+
         var start = text.IndexOf('{');
         var end = text.LastIndexOf('}');
         if (start < 0 || end <= start)
@@ -621,7 +624,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 }
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Pivot Board Function Option.
 /// </summary>
 public sealed class NeuCharPivotBoardFunctionOption
 {
@@ -631,7 +634,7 @@ public sealed class NeuCharPivotBoardFunctionOption
 }
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Pivot Board Function Item.
 /// </summary>
 public sealed class NeuCharPivotBoardFunctionItem
 {

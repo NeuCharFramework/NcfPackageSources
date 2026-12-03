@@ -67,8 +67,8 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
 
         #region Legacy section
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         /// <summary>
         /// Builds a database-enabled sample XNCF module from the MCP-facing scalar
         /// arguments and delegates to the administrator Builder pipeline.
@@ -81,7 +81,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
         /// <param name="description">The module description metadata.</param>
         /// <returns>A response containing the generated project result or an error.</returns>
         public async Task<StringAppResponse> Build(
-            //Legacy comment translated to English.
+
             // string slnFilePath, 
             [LocalizedDescription(typeof(XncfBuilderResource), "Parameter.XncfBuilder.Organization")]
             string orgName,

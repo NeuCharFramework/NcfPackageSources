@@ -40,11 +40,9 @@ namespace Senparc.Ncf.XncfBase.Tests
     //{
     //    [Required]
     //    [MaxLength(300)]
-    //Legacy comment translated to English.
     //    public string Path { get; set; }
 
     //    [MaxLength(100)]
-    //Legacy comment translated to English.
     //    public string NewNamespace { get; set; }
 
 
@@ -69,7 +67,6 @@ namespace Senparc.Ncf.XncfBase.Tests
 
     //        Assert.AreEqual("Path", paraInfo[0].Name);
     //        Assert.AreEqual("路径", paraInfo[0].Title);
-    //Legacy comment translated to English.
     //        Assert.AreEqual(true, paraInfo[0].IsRequired);
     //        Assert.AreEqual("String", paraInfo[0].SystemType);
     //        Assert.AreEqual(ParameterType.Text, paraInfo[0].ParameterType);
@@ -77,7 +74,6 @@ namespace Senparc.Ncf.XncfBase.Tests
     //        Assert.AreEqual("NewNamespace", paraInfo[1].Name);
     //        Assert.AreEqual("新命名空间", paraInfo[1].Title);
     //        Assert.AreEqual(ParameterType.Text, paraInfo[1].ParameterType);
-    //Legacy comment translated to English.
 
     //        Assert.AreEqual(ParameterType.DropDownList, paraInfo[2].ParameterType);
     //        Assert.AreEqual("Site", paraInfo[2].Name);

@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -66,7 +69,7 @@ namespace Senparc.Xncf.KnowledgeBase
 
         public override string Name => "Senparc.Xncf.KnowledgeBase";
 
-        public override string Uid => "CEAFC442-EE03-42EA-AD54-E607AD0C03A9";//Legacy comment translated to English.
+        public override string Uid => "CEAFC442-EE03-42EA-AD54-E607AD0C03A9";
 
         public override string Version => "1.0.1-preview.2";//the version number is required
 

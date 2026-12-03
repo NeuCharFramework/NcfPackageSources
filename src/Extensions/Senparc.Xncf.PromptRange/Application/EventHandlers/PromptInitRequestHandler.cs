@@ -83,7 +83,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
 
             try 
             {
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("【步骤1/4】检查 PromptRange 'PromptCatalyzer' 是否存在...");
                 var range = await _promptRangeService.GetObjectAsync(z => z.Alias == "PromptCatalyzer");
                 
@@ -99,7 +99,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                     _logger.LogInformation("  ✅ PromptRange 已存在，ID: {RangeId}, Alias: {Alias}", range.Id, range.Alias);
                 }
 
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("【步骤2/4】确定 AI Model...");
                 int modelId;
                 if (@event.ModelId.HasValue)
@@ -132,7 +132,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                     _logger.LogInformation("  ✅ 使用默认 Model: {Alias} (ID: {ModelId})", model.Alias, modelId);
                 }
 
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("【步骤3/4】检查 PromptItem 是否存在于 Range {RangeId}...", range.Id);
                 var item = await _promptItemService.GetObjectAsync(z => z.RangeId == range.Id);
 
@@ -179,8 +179,8 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                         PresencePenalty = 0,
                         StopSequences = null,
                         IsDraft = true,
-                        Note = "AI-Catalyzer", //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+                        Note = "AI-Catalyzer",
+
                         ExpectedResultsJson = string.Empty,
                         Prefix = string.Empty,
                         Suffix = string.Empty,
@@ -216,7 +216,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                     {
                         _logger.LogError(ex, "  ❌ 创建 PromptItem 失败！详细错误: {ErrorMessage}", ex.Message);
                         
-                        //Legacy comment translated to English.
+
                         item = await _promptItemService.GetObjectAsync(z => z.RangeId == range.Id);
                         if (item != null)
                         {
@@ -224,7 +224,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                         }
                         else
                         {
-                            //Legacy comment translated to English.
+
                             throw;
                         }
                     }
@@ -235,7 +235,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                         item.Id, item.FullVersion);
                 }
                 
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("【步骤4/4】准备返回 PromptInitResponse...");
                 
                 if (item == null)
@@ -251,20 +251,20 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
 
                 var response = new PromptInitResponseEvent(@event.RequestId, promptCode, success, message);
                 
-                //Legacy comment translated to English.
+
                 await _eventBus.PublishDerivedAsync(response, @event);
                 
                 _logger.LogInformation("========== Prompt Init Request 处理完成 ==========");
             }
             catch (Exception ex)
             {
-                //Legacy comment translated to English.
+
                 var errorMessage = ex.Message;
                 if (ex.InnerException != null)
                 {
                     errorMessage += $" | Inner Exception: {ex.InnerException.Message}";
                     
-                    //Legacy comment translated to English.
+
                     if (ex.InnerException.InnerException != null)
                     {
                         errorMessage += $" | Inner Inner Exception: {ex.InnerException.InnerException.Message}";
@@ -274,7 +274,7 @@ namespace Senparc.Xncf.PromptRange.Application.EventHandlers
                 _logger.LogError(ex, "Error handling PromptInitRequest. Full error: {ErrorMessage}", errorMessage);
                 var response = new PromptInitResponseEvent(@event.RequestId, null, false, errorMessage);
                 
-                //Legacy comment translated to English.
+
                 await _eventBus.PublishDerivedAsync(response, @event);
             }
         }

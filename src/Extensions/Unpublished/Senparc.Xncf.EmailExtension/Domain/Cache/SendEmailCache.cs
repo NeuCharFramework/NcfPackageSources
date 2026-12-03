@@ -88,7 +88,7 @@ namespace Senparc.Xncf.EmailExtension.Domain.Cache
             : base(CACHE_KEY, null)
         {
             base.TimeOut = 1440;
-            xmlCtx = new XmlDataContext();//Legacy comment translated to English.
+            xmlCtx = new XmlDataContext();
             //filePath = ServerUtility.ContentRootMapPath("~/APP_Data/SendEmail.config");//context.Server.MapPath("~/APP_Data/SendEmail.config");
             //HttpContext.Current.Response.Write(filePath);
         }
@@ -100,7 +100,7 @@ namespace Senparc.Xncf.EmailExtension.Domain.Cache
         /// </remarks>
         public override List<AutoSendEmail> Update()
         {
-            int maxSendCount = Register.MaxSendEmailTimes;//Legacy comment translated to English.
+            int maxSendCount = Register.MaxSendEmailTimes;
             List<AutoSendEmail> data = this.GetAllList()
                                         .Where(z => z.SendCount < maxSendCount).OrderBy(z => z.SendCount).OrderBy(z => z.Id).ToList();
             base.SetData(data, base.TimeOut, null);

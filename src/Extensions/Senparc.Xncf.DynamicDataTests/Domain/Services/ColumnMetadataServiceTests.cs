@@ -29,7 +29,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Services.Tests
         [TestMethod]
         public async Task TryCreateTableAndColumnMetaFromEntityTest()
         {
-            //Legacy comment translated to English.
+
             ColumnTemplate columnTemplate = await _columnMetadataService.TryCreateTableAndColumnMetaFromEntityAsync<AdminUserInfo>();
             Assert.IsTrue(columnTemplate != null);
             Assert.IsTrue(columnTemplate.Count > 4);

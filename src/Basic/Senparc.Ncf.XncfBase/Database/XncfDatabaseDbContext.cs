@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -200,7 +203,7 @@ namespace Senparc.Ncf.XncfBase.Database
             }
             else
             {
-                //Legacy comment translated to English.
+
                 entityBuilder.HasQueryFilter(z => !z.Flag);
             }
         }
@@ -341,7 +344,7 @@ namespace Senparc.Ncf.XncfBase.Database
 
             if (pendingMigs.Count() > 0)
             {
-                dbContext.ResetMigrate();//Legacy comment translated to English.
+                dbContext.ResetMigrate();
 
                 SenparcTrace.SendCustomLog("MigrateOnInstallAsync", $"dbContext.ResetMigrate() 运行完毕");
 
@@ -350,7 +353,7 @@ namespace Senparc.Ncf.XncfBase.Database
                     var script = dbContext.Database.GenerateCreateScript();
                     SenparcTrace.SendCustomLog($"MigrateOnInstallAsync", $"{dbContext.GetType().Name}.Database.GenerateCreateScript:\r\n{script}");
 
-                    dbContext.Migrate();//Legacy comment translated to English.
+                    dbContext.Migrate();
                     SenparcTrace.SendCustomLog("MigrateOnInstallAsync", $"dbContext.Migrate() 运行完毕");
                 }
                 catch (Exception ex)

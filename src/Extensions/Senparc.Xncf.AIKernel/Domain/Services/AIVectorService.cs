@@ -143,7 +143,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
         //            case Models.ConfigModelType.SpeechToText:
         //            case Models.ConfigModelType.SpeechRecognition:
         //            default:
-        //Legacy comment translated to English.
+
         //        }
         //        return modelName;
         //    };
@@ -165,7 +165,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
         //{
         //    if (senparcAiSetting == null)
         //    {
-        //Legacy comment translated to English.
+
         //    }
 
         //    promptConfigParameter ??= new PromptConfigParameter()
@@ -190,7 +190,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
         //{
         //    if (modelResult?.Result?.Data == null)
         //    {
-        //Legacy comment translated to English.
+
         //    }
 
         //    var models = await base.GetFullListAsync(z => z.AiPlatform == AiPlatform.NeuCharAI);
@@ -211,11 +211,11 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
         //                            : "",
         //            Endpoint = $"https://www.neuchar.com/{developerId}",
         //            ConfigModelType = Models.ConfigModelType.Chat,
-        //Legacy comment translated to English.
+
         //            Show = true
         //        };
 
-        //Legacy comment translated to English.
+
         //        if (neucharModel.Name.Contains("embedding"))
         //        {
         //            dto.ConfigModelType = Models.ConfigModelType.TextEmbedding;
@@ -245,7 +245,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
 
         //        await base.SaveObjectAsync(model);
         //    }
-        //Legacy comment translated to English.
+
         //}
     }
 }

@@ -76,6 +76,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -133,8 +136,7 @@ using MafToolApprovalResponseContent = Microsoft.Extensions.AI.ToolApprovalRespo
 namespace Senparc.Xncf.NeuCharChat.Domain.Services
 {
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Generation Options.
     /// </summary>
     public sealed class NeuCharChatGenerationOptions
     {
@@ -145,8 +147,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Ai Service.
     /// </summary>
     public class NeuCharChatAiService
     {
@@ -272,7 +273,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             // and only the function tools resolved for this session.
             async Task<IWantToRun> BuildChatRunnerAsync(IReadOnlyCollection<AIFunction> functions)
             {
-#pragma warning disable MEAI001 //Legacy comment translated to English.
+#pragma warning disable MEAI001
                 return await agentAiHandler.IWantTo(setting).ConfigChatModel($"NeuCharChat-{userId}-{sessionId}", new ChatClientAgentOptions()
                 {
                     ChatOptions = new ChatOptions()
@@ -292,7 +293,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                     })
                 }
                 ).BuildKernelWithAgentSessionAsync();
-#pragma warning restore MEAI001 //Legacy comment translated to English.
+#pragma warning restore MEAI001
             }
 
             var iWantToRun = await BuildChatRunnerAsync(aiFunctions);
@@ -322,14 +323,14 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var prompt = NeuCharChatPromptBuilder.BuildUserPrompt(messages, userMessage, attachments);
             LogPromptContextSize(sessionId, userId, systemInstructions, prompt, aiFunctions, messages?.Count ?? 0);
 
-            //Legacy comment translated to English.
+
             //var executionSettings = new PromptExecutionSettings
             //{
             //    FunctionChoiceBehavior = FunctionChoiceBehavior.Auto()
             //};
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             var hasStreamedChunk = false;
             var aiModelService = _serviceProvider.GetService<AIModelService>();
             // Execute either the multimodal attachment path or the ordinary text
@@ -425,8 +426,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 result = "抱歉，我暂时没有生成有效回复，请稍后再试。";
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (onChunk != null && !hasStreamedChunk)
             {
                 onChunk(result);
@@ -486,7 +487,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the generate session title.
         /// </summary>
         public async Task<string> GenerateSessionTitleAsync(
             string userMessage,
@@ -569,7 +570,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var effectiveTimeout = timeout ?? TimeSpan.FromSeconds(120);
             var memoryContext = await Memory.BeginAsync(userId, sessionId, userMessage, cancellationToken, ResolveModelIdentifier(setting));
 
-#pragma warning disable MEAI001 //Legacy comment translated to English.
+#pragma warning disable MEAI001
             var defaultSystemMessage = await BuildSystemMessageAsync(modules, cancellationToken);
             var systemInstructions = LimitSystemInstructions(
                 defaultSystemMessage + NeuCharChatHarnessExecutor.BuildProtocolInstructions())
@@ -594,7 +595,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 })
             }
                 ).BuildKernelWithAgentSessionAsync();
-#pragma warning restore MEAI001 //Legacy comment translated to English.
+#pragma warning restore MEAI001
 
             var continuePrompt = NeuCharChatHarnessExecutor.BuildContinuePrompt();
 
@@ -2029,7 +2030,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 }
             }
 
-            //Legacy comment translated to English.
+
             var moduleUids = modules.Where(z => !z.XncfModuleUid.IsNullOrEmpty()).Select(z => z.XncfModuleUid).ToList();
             var functionRenderBags = functionInvocationEnabled && !chatToolMode
                 ? moduleUids

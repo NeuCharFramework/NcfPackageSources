@@ -46,6 +46,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Microsoft.EntityFrameworkCore;
 using Senparc.Xncf.NeuCharChat.ACL;
@@ -67,7 +70,7 @@ using Senparc.CO2NET.Trace;
 namespace Senparc.Xncf.NeuCharChat.Domain.Services
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Message Service.
     /// </summary>
     public class NeuCharChatMessageService : BaseClientService<NeuCharChatMessage>
     {
@@ -77,11 +80,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get session messages.
         /// </summary>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
+
+        /// Stores the get session messages.
+
         public async Task<(List<NeuCharChatMessage> messages, int totalCount)> GetSessionMessagesAsync(int sessionId, int pageIndex = 0, int pageSize = 50)
         {
             if (pageIndex == 0)
@@ -104,7 +107,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get next sequence.
         /// </summary>
         public async Task<int> GetNextSequenceAsync(int sessionId)
         {
@@ -114,12 +117,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the add message.
         /// </summary>
-        ///Legacy comment translated to English.
+
         /// <param name="roleType">roletype</param>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
+        /// Stores the add message.
+
         public async Task<NeuCharChatMessage> AddMessageAsync(
             int sessionId,
             ChatMessageRoleType roleType,
@@ -682,7 +685,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the set message feedback.
         /// </summary>
         /// <summary>
         /// Sets feedback on a message without applying an owner check.
@@ -701,7 +704,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the update message content.
         /// </summary>
         /// <summary>
         /// Replaces the persisted message content.
@@ -720,7 +723,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the delete session messages.
         /// </summary>
         /// <summary>
         /// Deletes every message associated with a chat session.
@@ -740,7 +743,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the delete messages.
         /// </summary>
         /// <summary>
         /// Deletes the distinct message identifiers that belong to a session.
@@ -769,7 +772,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get last message.
         /// </summary>
         /// <summary>
         /// Returns the highest-sequence message in a session.
@@ -783,7 +786,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get message count.
         /// </summary>
         /// <summary>
         /// Counts messages belonging to a session.
@@ -796,10 +799,6 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             return messages.Count();
         }
 
-        /// <summary>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
-        /// </summary>
         /// <summary>
         /// Loads a message only when its session belongs to the requested administrator.
         /// </summary>
@@ -817,7 +816,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the set message feedback.
         /// </summary>
         /// <summary>
         /// Sets feedback on a message after verifying that its session belongs to the user.
@@ -837,7 +836,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the search active history.
         /// </summary>
         /// <summary>
         /// Searches messages across the administrator's active sessions using the
@@ -876,7 +875,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the search active tool calls.
         /// </summary>
         /// <summary>
         /// Searches tool-call trajectory events belonging to the administrator's
@@ -929,7 +928,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get message count by user.
         /// </summary>
         public async Task<List<(int UserId, int Count)>> GetMessageCountByUserAsync()
         {

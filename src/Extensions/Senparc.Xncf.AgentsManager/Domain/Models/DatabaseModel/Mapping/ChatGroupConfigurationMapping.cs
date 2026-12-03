@@ -35,7 +35,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Mapping
         /// <inheritdoc/>
         public override void Configure(EntityTypeBuilder<ChatGroup> builder)
         {
-            //Legacy comment translated to English.
+
             base.Configure(builder);
 
             builder.HasOne(z => z.AdminAgentTemplate)

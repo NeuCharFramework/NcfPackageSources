@@ -49,12 +49,12 @@ namespace Senparc.Ncf.Core.Authorization
         {
             if (requirement.ResourceCodes.Length == 1 && PermissionRequirement.All.Equals(requirement.ResourceCodes[0]))
             {
-                //Legacy comment translated to English.
+
                 context.Succeed(requirement);
                 return;
             }
             int adminUserInfoId = GetCurrentAdminUserInfoId(context);
-            bool hasPermission = await _checkPermission.HasPermissionAsync(requirement.ResourceCodes, adminUserInfoId); //Legacy comment translated to English.
+            bool hasPermission = await _checkPermission.HasPermissionAsync(requirement.ResourceCodes, adminUserInfoId);
             if (hasPermission)
             {
                 context.Succeed(requirement);

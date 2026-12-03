@@ -149,13 +149,13 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
                 return new List<object>();
             }
 
-            //Legacy comment translated to English.
+
             var funcType = typeof(Func<,>).MakeGenericType(entityType, typeof(bool));
             var expressionPredicateType = typeof(Expression<>).MakeGenericType(funcType);
 
             var predicate = BuildFilterPredicate(entityType, filter);
 
-            //Legacy comment translated to English.
+
             var method = serviceType.GetMethod("GetFullListAsync",
                 new[] { expressionPredicateType, typeof(string), typeof(string[]) });
             if (method == null)
@@ -163,7 +163,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
                 return new List<object>();
             }
 
-            //Legacy comment translated to English.
+
             var task = method.Invoke(serviceInstance,
                 new object[] { predicate, null, Array.Empty<string>() }) as Task;
             if (task == null)

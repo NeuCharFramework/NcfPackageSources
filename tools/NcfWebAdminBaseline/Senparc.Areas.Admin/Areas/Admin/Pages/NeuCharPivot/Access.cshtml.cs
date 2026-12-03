@@ -4,9 +4,9 @@
 
     File name: Access.cshtml.cs
     File description: Related implementation.
-    Legacy comment translated to English.
-    Legacy comment translated to English.
-    Legacy comment translated to English.
+
+
+
     Change description: v0.9.1 Updated module behavior and related support.
 
     Created by: Senparc - 20260917
@@ -30,6 +30,9 @@
     Change description: v1.0.0-preview.2 Expose Function method names in access-control catalog rows
 
     Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
@@ -117,7 +120,7 @@ public class AccessModel(
                 orphan: false));
         }
 
-        //Legacy comment translated to English.
+
         var orphans = policies
             .Where(z => string.IsNullOrWhiteSpace(moduleUid) ||
                 string.Equals(z.ModuleUid, moduleUid, StringComparison.OrdinalIgnoreCase))
@@ -280,7 +283,7 @@ public class AccessModel(
                             ModuleUid = z.ModuleUid,
                             FunctionKey = z.FunctionKey,
                             AccessMode = mode,
-                            //Legacy comment translated to English.
+
                             AllowedRoleCodes = mode == NeuCharFunctionProvitAccess.AccessModeRestricted
                                 ? request.AllowedRoleCodes ?? new List<string>()
                                 : new List<string>(),
@@ -394,7 +397,7 @@ public class AccessModel(
         NeuCharFunctionProvitAccess policy,
         bool orphan)
     {
-        //Legacy comment translated to English.
+
         var dbActive = policy != null &&
             policy.AccessMode != NeuCharFunctionProvitAccess.AccessModeInherit;
         var exposureAllowed = NeuCharPivotGlobalAccessService.ResolveExposureAllowed(
@@ -404,7 +407,7 @@ public class AccessModel(
         string effectiveSource;
         if (orphan)
         {
-            //Legacy comment translated to English.
+
             effectiveMode = "pending";
             effectiveSource = "db";
         }

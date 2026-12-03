@@ -92,7 +92,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             //    var mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == mpId);
             //    if (mpAccount == null)
             //    {
-            //Legacy comment translated to English.
+
             //    }
             //    MpAccountDto = _mpAccountService.Mapper.Map<MpAccountDto>(mpAccount);
             //}
@@ -243,14 +243,14 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             var tagInfo = await Senparc.Weixin.MP.AdvancedAPIs.UserTagApi.GetAsync(mpAccount.AppId);
             SenparcTrace.SendCustomLog("微信公众号存储UerTag", $"{tagInfo.tags.Count} 个\r\n{string.Join(",", tagInfo.tags.Select(z => z.name).ToArray())}");
 
-            //Legacy comment translated to English.
+
             foreach (var tag in tagInfo.tags)
             {
                 var dbUserTag = allDbUserTags.FirstOrDefault(z => z.TagId == tag.id);
 
                 UserTag_CreateOrUpdateDto tagDto;
                 tagDto = dbUserTag == null
-                //Legacy comment translated to English.
+
                 ? new UserTag_CreateOrUpdateDto()
                 {
                     Count = tag.count,
@@ -262,7 +262,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                     ;
 
                 tagDto.MpAccountId = mpId;
-                tagDto.TagId = tag.id;//Legacy comment translated to English.
+                tagDto.TagId = tag.id;
 
                 var changed = false;
 
@@ -286,7 +286,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 }
             }
 
-            //Legacy comment translated to English.
+
             var tobeRemoveTags = allDbUserTags.Where(z => !tagInfo.tags.Exists(t => t.name == z.Name));
             if (tobeRemoveTags.Count() > 0)
             {
@@ -300,7 +300,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser> newWeixinUsers = new ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser>();
 
             ConcurrentDictionary<int, Task> tasks = new ConcurrentDictionary<int, Task>();
-            var maxThreadsCount = 300;//Legacy comment translated to English.
+            var maxThreadsCount = 300;
             SenparcTrace.SendCustomLog("开始同步用户信息", $"共 {openIds.Count} 个");
             for (int i = 0; i < openIds.Count; i++)
             {
@@ -317,7 +317,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                         weixinUserDto.MpAccountId = mpId;
                         if (weixinUser != null)
                         {
-                            //Legacy comment translated to English.
+
                             var newApiWeixinUserJson = weixinUserDto.ToJson(false, new Newtonsoft.Json.JsonSerializerSettings() { ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore });
                             var oldDbWeixinUserDto = _weixinUserService.Mapper.Map<WeixinUser_UpdateFromApiDto>(weixinUser);
                             oldDbWeixinUserDto.Tagid_List = weixinUser.UserTags_WeixinUsers.Select(z => z.UserTag.TagId).ToArray();
@@ -327,21 +327,21 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                                 SenparcTrace.SendCustomLog("WeixinUserJson 变更", $"旧：{oldDbWeixinUserJson}\r\n新：{newApiWeixinUserJson}");
                                 _weixinUserService.Mapper.Map(weixinUserDto, weixinUser);
 
-                                //Legacy comment translated to English.
+
                                 weixinUser.UpdateTime();
                                 allToSaveWeixinUsers.Add(weixinUser);//update
                             }
 
-                            //Legacy comment translated to English.
+
                             foreach (var weixinTagId in user.tagid_list)
                             {
                                 var userTag = allDbUserTags.FirstOrDefault(z => z.TagId == weixinTagId);
                                 if (userTag == null)
                                 {
-                                    SenparcTrace.SendCustomLog("匹配到未同步的 TagId", "TagId：" + weixinTagId);//Legacy comment translated to English.
+                                    SenparcTrace.SendCustomLog("匹配到未同步的 TagId", "TagId：" + weixinTagId);
                                 }
 
-                                //Legacy comment translated to English.
+
                                 var userTags_WeixinUsers = weixinUser.UserTags_WeixinUsers
                                                     .FirstOrDefault(z => /*z.WeixinUserId == weixinUser.Id &&*/ z.UserTagId == userTag.Id);
                                 if (userTags_WeixinUsers == null)
@@ -354,7 +354,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                                 }
                             }
 
-                            //Legacy comment translated to English.
+
                             var tobeRemoveTagList = weixinUser.UserTags_WeixinUsers.Where(z =>
                                 {
                                     var dbUserTag = allDbUserTags.FirstOrDefault(t => t.Id == z.UserTagId);
@@ -385,14 +385,14 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 
                 if (index % maxThreadsCount == 0 || index == openIds.Count - 1)
                 {
-                    //Legacy comment translated to English.
+
                     Task.WaitAll(tasks.Values.ToArray());
-                    //Legacy comment translated to English.
+
                     foreach (var item in tasks.Values.Where(z => z.Exception != null))
                     {
                         SenparcTrace.BaseExceptionLog(item.Exception);
                     }
-                    //Legacy comment translated to English.
+
                     tasks.Clear();
                 }
             }

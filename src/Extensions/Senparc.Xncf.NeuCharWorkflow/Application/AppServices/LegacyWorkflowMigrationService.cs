@@ -167,7 +167,7 @@ public sealed class LegacyWorkflowMigrationService
             migratedVersionSourceKeys.Add(sourceKey);
         }
 
-        //Legacy comment translated to English.
+
         var allCopied = workflows.All(row => migrated.ContainsKey(row.Id));
         var allVersionsCopied = versions.All(row => migratedVersionSourceKeys.Contains($"admin-workflow-version:{row.Id}"));
         if (!allCopied || !allVersionsCopied)
@@ -249,7 +249,7 @@ public sealed class LegacyWorkflowMigrationService
         }
         catch (DbException)
         {
-            //Legacy comment translated to English.
+
             return new LegacyVersionsReadResult(new List<LegacyWorkflowVersionRow>(), false);
         }
     }

@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -70,7 +73,7 @@ namespace Senparc.Xncf.AIKernel.Models
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
         //ex. public DbSet<Color> Colors { get; set; }
 
-        //Legacy comment translated to English.
+
         // Keep provider-specific model configuration in the generated migrations.
     }
 }

@@ -1,28 +1,28 @@
 /*
- * Legacy comment translated to English.
+ * Defines the shared reactive state used by the Agents Manager Vue application.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
 var AgentsAppData = {
       devHost: 'http://pr-felixj.frp.senparc.com',
-      elSize: 'medium', //Legacy comment translated to English.
+      elSize: 'medium',
       tabsActiveName: 'first', // first(agent) second(group) third(task)
-      //Legacy comment translated to English.
+
       visible: {
         drawerAgent: false, // agent add|edit
-        drawerRemoteAgent: false, //Legacy comment translated to English.
-        dialogRemoteAgentEditor: false, //Legacy comment translated to English.
-        dialogPublishedA2A: false, //Legacy comment translated to English.
+        drawerRemoteAgent: false,
+        dialogRemoteAgentEditor: false,
+        dialogPublishedA2A: false,
         dialogGroupAgent: false, // agent adddialog
         drawerGroup: false, // group add|edit
         drawerGroupStart: false, // group start 
-        dialogAgentParameter: false, //Legacy comment translated to English.
+        dialogAgentParameter: false,
         dialogTaskDescription: false, // taskdescription
         dialogTaskEvaluation: false, // task evaluationpage
-        dialogMcpTools: false, //Legacy comment translated to English.
-        drawerFunctionBindings: false, //Legacy comment translated to English.
-        drawerMcpSelect: false, //Legacy comment translated to English.
+        dialogMcpTools: false,
+        drawerFunctionBindings: false,
+        drawerMcpSelect: false,
       },
       taskStateText: {
         0: ncfST('Frontend.AgentsManager.Waiting'),  // wait Waiting stand #3376cd
@@ -42,10 +42,10 @@ var AgentsAppData = {
       },
       taskStateIcon: {
         0: 'fas fa-clock',
-        1: 'fas fa-spinner fa-pulse',//Legacy comment translated to English.
+        1: 'fas fa-spinner fa-pulse',
         2: 'fas fa-play-circle',
         3: 'fas fa-check-circle', // el-icon-success
-        4: 'fal fa-minus-circle fa-rotate-45', //Legacy comment translated to English.
+        4: 'fal fa-minus-circle fa-rotate-45',
         5: 'fas fa-times-circle',// el-icon-error
       },
       agentStateText: {
@@ -75,7 +75,7 @@ var AgentsAppData = {
         stop: false, // disabled
         stand: false, // standby
       },
-      agentFCPVisible: false, //Legacy comment translated to English.
+      agentFCPVisible: false,
       agentFilterCriteria: [
         {
           label: ncfST('Frontend.AgentsManager.All'),
@@ -145,13 +145,13 @@ var AgentsAppData = {
       },
       knowledgeBaseOptions: [],
       knowledgeBaseOptionsLoaded: false,
-      fillCardNum: 0, //Legacy comment translated to English.
+      fillCardNum: 0,
       agentListElResizeObserver: null,
-      scrollbarAgentIndex: '', //Legacy comment translated to English.
-      agentDetails: '', //Legacy comment translated to English.
-      //Legacy comment translated to English.
+      scrollbarAgentIndex: '',
+      agentDetails: '',
+
       agentDetailsTabsActiveName: 'first', // first(group) second(task)
-      //Legacy comment translated to English.
+
       agentDetailsGroupQueryList: {
         pageIndex: 0,
         pageSize: 0,
@@ -162,8 +162,8 @@ var AgentsAppData = {
         stand: false, // standby
       },
       agentDetailsGroupList: [],
-      agentDetailsGroupShowType: '1', //Legacy comment translated to English.
-      agentDetailsGroupIndex: 0, //Legacy comment translated to English.
+      agentDetailsGroupShowType: '1',
+      agentDetailsGroupIndex: 0,
       agentDetailsGroupDetails: '',
       agentDetailsGroupTaskQueryList: {
         pageIndex: 0,
@@ -175,14 +175,14 @@ var AgentsAppData = {
         stop: false, // disabled
         stand: false, // standby
       },
-      agentGroupTaskSelection: [], //Legacy comment translated to English.
+      agentGroupTaskSelection: [],
       agentDetailsGroupTaskList: [], // group task list
       agentDetailsGroupTaskHistoryList: [],
       agentDetailsGroupDetailsTaskDetails: '',
       agentDetailsGroupTaskMemberList: [],
       agentGroupTaskMemberfilter: '',
       agentGroupTaskMemberfilterList: [],
-      //Legacy comment translated to English.
+
       agentDetailsTaskQueryList: {
         pageIndex: 0,
         pageSize: 0,
@@ -193,7 +193,7 @@ var AgentsAppData = {
         stop: false, // disabled
         stand: false, // standby
       },
-      agentDetailsTaskIndex: 0, //Legacy comment translated to English.
+      agentDetailsTaskIndex: 0,
       agentDetailsTaskList: [],
       agentDetailsTaskDetails: '',
       agentDetailsTaskHistoryList: [],
@@ -211,7 +211,7 @@ var AgentsAppData = {
         stop: false, // disabled
         stand: false, // standby
       },
-      groupFCPVisible: false, //Legacy comment translated to English.
+      groupFCPVisible: false,
       groupFilterCriteria: [
         {
           label: ncfST('Frontend.AgentsManager.All'),
@@ -241,8 +241,8 @@ var AgentsAppData = {
       groupTreeData: [],
       groupSelection: [],
       groupList: [],
-      groupShowType: '1', //Legacy comment translated to English.
-      scrollbarGroupIndex: '', //Legacy comment translated to English.
+      groupShowType: '1',
+      scrollbarGroupIndex: '',
       groupDetails: '',
       groupTaskQueryList: {
         pageIndex: 0,
@@ -273,7 +273,7 @@ var AgentsAppData = {
         stand: false, // standby
       },
       isGetGroupAgent: false,
-      groupAgentList: [], //Legacy comment translated to English.
+      groupAgentList: [],
       groupAgentTotal: 0,
       isGetGroupRemoteAgent: false,
       groupRemoteAgentList: [],
@@ -301,7 +301,7 @@ var AgentsAppData = {
         { label: ncfST('Frontend.AgentsManager.All'), value: 'all' }
       ],
       taskArchiveSavingId: 0,
-      taskFCPVisible: false, //Legacy comment translated to English.
+      taskFCPVisible: false,
       taskFilterCriteria: [
         {
           label: ncfST('Frontend.AgentsManager.All'),
@@ -324,10 +324,10 @@ var AgentsAppData = {
           checked: false
         }
       ],
-      scrollbarTaskIndex: '', //Legacy comment translated to English.
+      scrollbarTaskIndex: '',
       taskSelection: [],
       taskList: [],
-      taskDetails: '', //Legacy comment translated to English.
+      taskDetails: '',
       taskHistoryList: [],
       taskMemberList: [],
       taskMemberfilter: '',
@@ -349,24 +349,24 @@ var AgentsAppData = {
       // task task ---end
       // agent add|edit
       agentForm: {
-        id: 0, //Legacy comment translated to English.
+        id: 0,
         name: '', // name
         systemMessageType: '1',
         systemMessage: '', // 
         enable: true, // whether enabled
         description: '', // description
-        hookRobotType: 0, //Legacy comment translated to English.
-        hookRobotParameter: '', //Legacy comment translated to English.
-        avastar: '/images/AgentsManager/avatar/avatar1.png', //Legacy comment translated to English.
-        functionCallNames: '', //Legacy comment translated to English.
-        functionBindings: [], //Legacy comment translated to English.
+        hookRobotType: 0,
+        hookRobotParameter: '',
+        avastar: '/images/AgentsManager/avatar/avatar1.png',
+        functionCallNames: '',
+        functionBindings: [],
         mcpEndpoints: '', // MCP Endpoints
-        knowledgeBaseId: null, //Legacy comment translated to English.
-        modelBinding: 0, //Legacy comment translated to English.
+        knowledgeBaseId: null,
+        modelBinding: 0,
         aiModelId: null,
         connectorInstanceIds: [],
       },
-      //Legacy comment translated to English.
+
       agentSystemMessageTypeDetectionPending: false,
       agentPromptConversionLoading: false,
       agentFormRules: {
@@ -394,15 +394,15 @@ var AgentsAppData = {
       },
       // group add|edit
       groupForm: {
-        enable: true, //Legacy comment translated to English.
+        enable: true,
         name: '', // name
-        members: [], //Legacy comment translated to English.
-        remoteMembers: [], //Legacy comment translated to English.
+        members: [],
+        remoteMembers: [],
         description: '', // description
-        contextSharingMode: null, //Legacy comment translated to English.
-        adminAgentTemplateId: '', //Legacy comment translated to English.
-        enterAgentTemplateId: '', //Legacy comment translated to English.
-        includeHumanParticipant: false //Legacy comment translated to English.
+        contextSharingMode: null,
+        adminAgentTemplateId: '',
+        enterAgentTemplateId: '',
+        includeHumanParticipant: false
       },
       groupFormRules: {
         name: [
@@ -425,13 +425,13 @@ var AgentsAppData = {
       groupStartForm: {
         groupName: '', // groupname
         chatGroupId: '', // groupid
-        name: '', //Legacy comment translated to English.
+        name: '',
         aiModelId: '', // model id
         promptCommand: '', // taskdescription
-        personality: true, //Legacy comment translated to English.
-        requireHumanApproval: false, //Legacy comment translated to English.
-        humanInTheLoopLevel: 0, //Legacy comment translated to English.
-        pluginToolPermission: 0, //Legacy comment translated to English.
+        personality: true,
+        requireHumanApproval: false,
+        humanInTheLoopLevel: 0,
+        pluginToolPermission: 0,
         mcpToolPermission: 0,
         includeHumanParticipant: false,
         chatMaxRound: 20,
@@ -472,11 +472,11 @@ var AgentsAppData = {
           { required: true, message: ncfST('Frontend.AgentsManager.PleaseFillIn'), trigger: 'blur' },
         ]
       },
-      //Legacy comment translated to English.
+
       historyTimer: {},
-      //Legacy comment translated to English.
+
       taskListRetryTimer: {},
-      //Legacy comment translated to English.
+
       historyStream: {},
       historyStreamSilentTimer: {},
       historyStreamingDrafts: {},
@@ -512,16 +512,16 @@ var AgentsAppData = {
         agentStats: [],
         timelineStats: [],
       },
-      //Legacy comment translated to English.
-      agentParameterTabsValue: '', //Legacy comment translated to English.
+
+      agentParameterTabsValue: '',
       agentParameterList: [],
       // descriptioncontent
       describeContent: '',
       taskDescriptionDetails: null,
       functionCallInputVisible: false,
       functionCallInputValue: '',
-      functionCallTags: [], //Legacy comment translated to English.
-      pluginTypes: [], //Legacy comment translated to English.
+      functionCallTags: [],
+      pluginTypes: [],
       functionBindingCatalog: {
         functions: [],
         plugins: [],
@@ -532,22 +532,22 @@ var AgentsAppData = {
       functionBindingSearch: '',
       functionBindingLoading: false,
       functionBindingSaving: false,
-      agentAutoAttachXncf: false, //Legacy comment translated to English.
-      editorFormInitialSnapshots: {}, //Legacy comment translated to English.
+      agentAutoAttachXncf: false,
+      editorFormInitialSnapshots: {},
       // MCP Endpointsrelated
       mcpEndpointInputVisible: false,
       mcpEndpointNameValue: '',
       mcpEndpointUrlValue: '',
       mcpEndpointEditMode: false,
       mcpEndpointOriginalName: '',
-      mcpSelectLoading: false, //Legacy comment translated to English.
-      mcpSelectSearch: '', //Legacy comment translated to English.
-      mcpSelectMessage: '', //Legacy comment translated to English.
-      mcpModuleAvailable: false, //Legacy comment translated to English.
-      mcpEndpointOptions: [], //Legacy comment translated to English.
+      mcpSelectLoading: false,
+      mcpSelectSearch: '',
+      mcpSelectMessage: '',
+      mcpModuleAvailable: false,
+      mcpEndpointOptions: [],
       connectorOptions: [],
       connectorOptionsLoading: false,
-      currentMcpTools: [], //Legacy comment translated to English.
+      currentMcpTools: [],
       agentListViewMode: 'panel',
       agentStatisticMetric: 'totalTokens',
       agentStatisticMetricOptions: [

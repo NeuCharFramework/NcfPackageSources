@@ -69,7 +69,7 @@ public class PromptRangeAppService : AppServiceBase
 
 
     // /// <summary>
-    //Legacy comment translated to English.
+
     // /// </summary>
     // /// <param name="promptRangeId"></param>
     // /// <param name="expectedResults"></param>

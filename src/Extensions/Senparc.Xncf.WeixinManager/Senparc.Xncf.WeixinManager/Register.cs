@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;
@@ -80,7 +83,7 @@ namespace Senparc.Xncf.WeixinManager
 {
     [XncfRegister]
     [XncfOrder(5880)]
-    public partial class Register : XncfRegisterBase, IXncfRegister //Legacy comment translated to English.
+    public partial class Register : XncfRegisterBase, IXncfRegister
     {
         private static readonly XncfRegisterText RegisterText = XncfRegisterText.Create<WeixinManagerResource>(
             "Module.WeixinManager",
@@ -113,7 +116,7 @@ namespace Senparc.Xncf.WeixinManager
         {
             //services.AddScoped<PostModel>(ServiceProvider =>
             //{
-            //Legacy comment translated to English.
+
             //});
             services.AddScoped<IAiHandler, AgentAiHandler>();
             services.AddScoped<ISenparcAiSetting, SenparcAiSetting>();
@@ -147,7 +150,7 @@ namespace Senparc.Xncf.WeixinManager
             var autoCreateApi = false;//whetherautomaticgenerateAPI
             services.AddSenparcWeixin(configuration, env, autoCreateApi);
 
-            return base.AddXncfModule(services, configuration, env);//Legacy comment translated to English.
+            return base.AddXncfModule(services, configuration, env);
         }
 
     /// <inheritdoc/>
@@ -160,7 +163,7 @@ namespace Senparc.Xncf.WeixinManager
     /// <inheritdoc/>
     public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
         {
-            //Legacy comment translated to English.
+
 
             #region Legacy section
 
@@ -171,7 +174,7 @@ namespace Senparc.Xncf.WeixinManager
 
             //Note: this is a demonstration that deletes all tables created by this module during uninstallation. In production, proceed carefully and order entities by their deletion dependencies.
             var dropTableKeys = EntitySetKeys.GetEntitySetInfo(this.TryGetXncfDatabaseDbContextType).Keys.ToArray();
-            //Legacy comment translated to English.
+
             var types = new[]
             {
                 typeof(WeixinClawMessageReceipt),
@@ -199,32 +202,32 @@ namespace Senparc.Xncf.WeixinManager
     /// <inheritdoc/>
     public override IApplicationBuilder UseXncfModule(IApplicationBuilder app, IRegisterService registerService)
         {
-            //Legacy comment translated to English.
+
             _ = Task.Factory.StartNew(async () =>
             {
-                //Legacy comment translated to English.
+
                 Senparc.Weixin.WeixinRegister.UseSenparcWeixin(null, null, senparcSetting: null);
                 
-                //Legacy comment translated to English.
+
                 while (Ncf.Database.Register.UseNcfDatabaseSetted is false)
                 {
                     await Task.Delay(1000);
                 }
                 
-                //Legacy comment translated to English.
+
                 try
                 {
-                    //Legacy comment translated to English.
+
                     using (var scope = app.ApplicationServices.CreateScope())
                     {
                         var mpAccountService = scope.ServiceProvider.GetRequiredService<MpAccountService>();
                         var allMpAccount = mpAccountService.GetAllMpAccounts();
 
-                        //Legacy comment translated to English.
+
                         allMpAccount.AsParallel().ForAll(mpAccount =>
                         {
                             AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
-                            //Legacy comment translated to English.
+
                         });
                     }
                 }
@@ -247,7 +250,7 @@ namespace Senparc.Xncf.WeixinManager
             //    foreach (var neucharApiDocAssembly in WeixinApiService.WeixinApiAssemblyCollection)
             //    {
 
-            //Legacy comment translated to English.
+
             //        var verion = WeixinApiService.WeixinApiAssemblyVersions[neucharApiDocAssembly.Key]; //neucharApiDocAssembly.Value.ImageRuntimeVersion;
             //        var docName = WeixinApiService.GetDocName(neucharApiDocAssembly.Key);
 
@@ -292,7 +295,7 @@ namespace Senparc.Xncf.WeixinManager
             /// </remarks>
             public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
             {
-                //Legacy comment translated to English.
+
 
                 return;
                 string platformType;
@@ -329,14 +332,14 @@ namespace Senparc.Xncf.WeixinManager
                 {
                     if (!path.Contains(platformType))
                     {
-                        //Legacy comment translated to English.
+
                         swaggerDoc.Paths.Remove(path);
                     }
                 }
 
                 //SwaggerOperationAttribute
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 //foreach (var schema in toRemoveSchema)
                 //{
                 //    context.SchemaRepository.Schemas.Remove(schema.Key);
@@ -381,15 +384,15 @@ namespace Senparc.Xncf.WeixinManager
         //{
         //    public void Apply(OpenApiOperation operation, OperationFilterContext context)
         //    {
-        //Legacy comment translated to English.
+
         //        var authAttributes = context.MethodInfo.DeclaringType.GetCustomAttributes(true)
         //         .Union(context.MethodInfo.GetCustomAttributes(true))
         //         .OfType<AuthorizeAttribute>().Any();
 
         //        if (authAttributes)
         //        {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //            operation.Security = new List<OpenApiSecurityRequirement>
         //            {
         //                new OpenApiSecurityRequirement { { new OpenApiSecurityScheme() {  Name= "oauth2" }, new[] { "swagger_api" } }}

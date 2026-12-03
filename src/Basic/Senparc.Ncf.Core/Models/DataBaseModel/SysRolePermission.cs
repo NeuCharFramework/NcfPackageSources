@@ -36,11 +36,6 @@ namespace Senparc.Ncf.Core.Models.DataBaseModel
     [Table("SysRolePermissions")]
     public class SysRolePermission : EntityBase<int>
     {
-        /* Legacy comment translated to English.
-
-         * Legacy comment translated to English.
-
-         */
 
         /// <summary>Initializes an empty role-permission association.</summary>
         public SysRolePermission()

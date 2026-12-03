@@ -119,7 +119,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel
 
         public PromptResult(
             int llmModelId, string resultString, double costTime,
-            int robotScore, int humanScore, int finalScore, //Legacy comment translated to English.
+            int robotScore, int humanScore, int finalScore,
             TestType testType, int promptCostToken,
             int resultCostToken, int totalCostToken, string promptItemVersion, int promptItemId,
             ResultMode? mode = null, string systemMessage = null)

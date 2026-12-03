@@ -36,7 +36,7 @@
 
 ----------------------------------------------------------------*/
 
-#pragma warning disable OPENAI001 //Legacy comment translated to English.
+#pragma warning disable OPENAI001
 using Azure.AI.OpenAI;
 using Azure.Core;
 using Microsoft.Agents.AI;
@@ -105,7 +105,7 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
 
         //public static string Now(DoFuncReq reqeust)
         //{
-        //Legacy comment translated to English.
+
         //    return $"{reqeust.Str}: {DateTime.Now}";
         //}
 
@@ -193,47 +193,47 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                 //    // Arguments = ["-y", "@modelcontextprotocol/server-everything"],
                 //});
 
-                //Legacy comment translated to English.
+
                 string endpoint;
                 var selectedMcpServer = request.McpServerSelection;
 
                 if (!string.IsNullOrEmpty(selectedMcpServer) && selectedMcpServer != "Manual")
                 {
-                    //Legacy comment translated to English.
+
                     var serverParts = selectedMcpServer.Split('|');
                     if (serverParts.Length == 2)
                     {
                         var xncfName = serverParts[0];
                         var mcpRoute = serverParts[1];
 
-                        //Legacy comment translated to English.
+
                         var mcpServerInfo = Senparc.Ncf.XncfBase.XncfRegisterManager.McpServerInfoCollection.Values
                             .FirstOrDefault(s => s.XncfName == xncfName && s.McpRoute == mcpRoute);
 
                         if (mcpServerInfo != null)
                         {
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
                             endpoint = $"http://localhost:5080/{mcpServerInfo.McpRoute}/sse";
                             Console.WriteLine($"使用选中的 MCP 服务器: {mcpServerInfo.XncfName}，路由: {mcpServerInfo.McpRoute}/sse");
                         }
                         else
                         {
-                            //Legacy comment translated to English.
+
                             endpoint = "http://localhost:5080/mcp-senparc-xncf-mcp/sse";
                             Console.WriteLine($"警告：找不到选中的 MCP 服务器信息，使用默认端点");
                         }
                     }
                     else
                     {
-                        //Legacy comment translated to English.
+
                         endpoint = "http://localhost:5080/mcp-senparc-xncf-mcp/sse";
                         Console.WriteLine($"警告：无法解析选中的 MCP 服务器标识: {selectedMcpServer}，使用默认端点");
                     }
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     endpoint = request.Endpoint.IsNullOrEmpty() ? "http://localhost:5080/mcp-senparc-xncf-mcp/sse" : request.Endpoint;
                     Console.WriteLine("使用手动输入的端点");
                 }
@@ -305,23 +305,6 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
             //RequestType request
             )
         {
-            /* Legacy comment translated to English.
-
-              *
-
-              * parametersdescription：
-
-              * Legacy comment translated to English.
-
-              * Legacy comment translated to English.
-
-              * 
-
-              * Legacy comment translated to English.
-
-              * Legacy comment translated to English.
-
-              */
             RequestType request = new RequestType
             {
                 Power = power,
@@ -348,18 +331,18 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                     if (request.Number2 == 0)
                     {
                         //response.Success = false;
-                        //Legacy comment translated to English.
+
                         return McpResource.Get("MCP.Calculate.DivideByZero");
                     }
                     calcResult = calcResult / request.Number2;
                     break;
                 default:
                     //response.Success = false;
-                    //Legacy comment translated to English.
+
                     return McpResource.Format("MCP.Calculate.UnknownOperator", "未知的运算符：{0}", request.TheOperator);
             }
 
-            //Legacy comment translated to English.
+
 
             Action<int> raisePower = p =>
             {
@@ -369,7 +352,7 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
                     {
                         var oldValue = calcResult;
                         calcResult = Math.Pow(calcResult, request.Power);
-                        //Legacy comment translated to English.
+
                     }
                 }
             };
@@ -377,7 +360,7 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
             raisePower(2);
             raisePower(3);
 
-            //Legacy comment translated to English.
+
             return McpResource.Format("MCP.Calculate.Result", "【{0}】计算结果：{1}。计算过程请查看日志", request.TheOperator, calcResult);
             // });
         }
@@ -404,4 +387,4 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
 
     }
 }
-#pragma warning restore OPENAI001 //Legacy comment translated to English.
+#pragma warning restore OPENAI001

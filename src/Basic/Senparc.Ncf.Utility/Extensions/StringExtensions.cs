@@ -41,7 +41,7 @@ namespace Senparc.Ncf.Core.Extensions
         //        if (!string.IsNullOrEmpty(item.Value))
         //        {
         //            result += string.Format("<meta name=\"{0}\" content=\"{1}\" />\r\n", item.Key.ToString(),
-        //Legacy comment translated to English.
+
         //                item.Value
         //                );
         //        }
@@ -105,7 +105,6 @@ namespace Senparc.Ncf.Core.Extensions
         //}
 
         ///// <summary>
-        ///Legacy comment translated to English.
         ///// </summary>
         ///// <param name="data"></param>
         ///// <returns></returns>
@@ -122,7 +121,6 @@ namespace Senparc.Ncf.Core.Extensions
         //}
 
         ///// <summary>
-        ///Legacy comment translated to English.
         ///// </summary>
         ///// <param name="data"></param>
         ///// <returns></returns>
@@ -132,11 +130,9 @@ namespace Senparc.Ncf.Core.Extensions
         //}
 
         ///// <summary>
-        ///Legacy comment translated to English.
         ///// </summary>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
+
+
         //public static string ToJson(this object obj, int recursionDepth)
         //{
         //    //JavaScriptSerializer serializer = new JavaScriptSerializer();
@@ -152,7 +148,7 @@ namespace Senparc.Ncf.Core.Extensions
         #region Legacy section
         ///// <summary>
         ///// convert HTML code——TNT2
-        ///Legacy comment translated to English.
+        /// Stores the ex html.
         ///// </summary>
         //public static string exHTML(string ntext)
         //{

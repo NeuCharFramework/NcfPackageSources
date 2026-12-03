@@ -40,15 +40,15 @@ class Program
     {
         ".csproj", ".user", ".DS_Store", ".Development.config"
     };
-    //Legacy comment translated to English.
+
     private static readonly string[] IgnoredFileNames = new[]
     {
         "launchSettings.json", "NcfWebAdminBaseline.sln", "Dockerfile", "Dockerfile.original"
     };
-    //Legacy comment translated to English.
+
     private static readonly string[] IgnoredFilePatterns = new[]
     {
-        "-backup-"  //Legacy comment translated to English.
+        "-backup-"
     };
     /// <summary>Relative path fragments skipped during baseline sync (module-specific App_Data, etc.).</summary>
     private static readonly string[] IgnoredRelativePathFragments = new[]
@@ -56,9 +56,9 @@ class Program
         "App_Data/Senparc.Xncf.AIKernel",
         "App_Data/Senparc.Xncf.Installer",
     };
-    //Legacy comment translated to English.
+
     private static ConsoleKey? _autoUpdateChoice = null;
-    //Legacy comment translated to English.
+
     private static ConsoleKey? _autoOverwriteChoice = null;
 
     static Program()
@@ -109,7 +109,7 @@ class Program
                 ? "Mode: template-only (skip NcfWebAdminBaseline -> NCF back-end synchronization)"
                 : $"Target directory: {targetDir}");
 
-            //Legacy comment translated to English.
+
             bool hasError = false;
             if (!Directory.Exists(sourceDir))
             {
@@ -133,7 +133,7 @@ class Program
                 return;
             }
 
-            //Legacy comment translated to English.
+
             string templateSourceDir = Path.Combine(sourceDir, "Template_OrgName.Xncf.Template_XncfName");
             string templateTargetDir = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..","..", "..", "..", "..", "..", "src", "Extensions", "Senparc.Xncf.XncfBuilder", "Senparc.Xncf.XncfBuilder.Template", "templates", "template1"));
 
@@ -212,21 +212,21 @@ class Program
         if (IgnoredFolders.Any(folder => relativePath?.Contains(folder) ?? false))
             return true;
 
-        //Legacy comment translated to English.
+
         var fileName = Path.GetFileName(path);
 
-        //Legacy comment translated to English.
+
         if (IgnoredFileNames.Any(name => name.Equals(fileName, StringComparison.OrdinalIgnoreCase)))
             return true;
 
-        //Legacy comment translated to English.
+
         var extension = Path.GetExtension(path);
         if (IgnoredExtensions.Any(ext =>
             ext.Equals(extension, StringComparison.OrdinalIgnoreCase) ||
             fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
             return true;
 
-        //Legacy comment translated to English.
+
         if (extension.Equals(".sln", StringComparison.OrdinalIgnoreCase))
         {
             if (IgnoredFilePatterns.Any(pattern => fileName.Contains(pattern, StringComparison.OrdinalIgnoreCase)))
@@ -267,11 +267,11 @@ class Program
     /// <returns><see langword="true"/> when the path is excluded.</returns>
     static bool ShouldIgnoreForTemplate(string path)
     {
-        //Legacy comment translated to English.
+
         var fileName = Path.GetFileName(path);
         var extension = Path.GetExtension(path);
 
-        //Legacy comment translated to English.
+
         var templateIgnoredFolders = new[] { "bin", "obj", ".vs" };
         var templateIgnoredExtensions = new[] { ".user", ".DS_Store" };
 
@@ -280,7 +280,7 @@ class Program
         if (templateIgnoredFolders.Any(folder => relativePath?.Contains(folder) ?? false))
             return true;
 
-        //Legacy comment translated to English.
+
         if (templateIgnoredExtensions.Any(ext =>
             ext.Equals(extension, StringComparison.OrdinalIgnoreCase) ||
             fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
@@ -315,7 +315,7 @@ class Program
         string? sourceContent = null;
         string? processedContent = null;
 
-        //Legacy comment translated to English.
+
         if (Path.GetFileName(sourceFile).Equals("Register.cs", StringComparison.OrdinalIgnoreCase))
         {
             sourceContent = await File.ReadAllTextAsync(sourceFile);
@@ -336,13 +336,13 @@ class Program
 
             if (processedContent != null)
             {
-                //Legacy comment translated to English.
+
                 var targetContent = await File.ReadAllTextAsync(targetFile);
                 contentSame = processedContent == targetContent;
             }
             else
             {
-                //Legacy comment translated to English.
+
                 var sourceFileInfo = new FileInfo(sourceFile);
                 var targetFileInfo = new FileInfo(targetFile);
 
@@ -356,13 +356,13 @@ class Program
 
             if (contentSame)
             {
-                //Legacy comment translated to English.
+
                 var sourceTime = File.GetLastWriteTime(sourceFile);
                 var targetTime = File.GetLastWriteTime(targetFile);
 
                 if (sourceTime <= targetTime)
                 {
-                    //Legacy comment translated to English.
+
                     shouldCopy = false;
                     Console.ForegroundColor = ConsoleColor.Gray;
                     Console.WriteLine($"Template skipped (same): {relativePath}");
@@ -370,7 +370,7 @@ class Program
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     File.SetLastWriteTime(targetFile, sourceTime);
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.WriteLine($"Template timestamp updated: {relativePath}");
@@ -380,7 +380,7 @@ class Program
             }
             else
             {
-                //Legacy comment translated to English.
+
                 Console.ForegroundColor = ConsoleColor.Cyan;
                 Console.WriteLine($"Template content differs, overwriting: {relativePath}");
                 Console.ResetColor();
@@ -393,12 +393,12 @@ class Program
             {
                 if (processedContent != null)
                 {
-                    //Legacy comment translated to English.
+
                     await File.WriteAllTextAsync(targetFile, processedContent);
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     await FileExtensions.CopyAsync(sourceFile, targetFile, true);
                 }
 
@@ -427,7 +427,7 @@ class Program
     {
         var diff = new List<(string Line, char Type)>();
 
-        //Legacy comment translated to English.
+
         int[,] lcs = new int[sourceLines.Length + 1, targetLines.Length + 1];
         for (int i = 1; i <= sourceLines.Length; i++)
         {
@@ -444,7 +444,7 @@ class Program
             }
         }
 
-        //Legacy comment translated to English.
+
         int sourceIndex = sourceLines.Length;
         int targetIndex = targetLines.Length;
         var tempDiff = new List<(string Line, char Type)>();
@@ -461,14 +461,14 @@ class Program
             else if (targetIndex > 0 &&
                     (sourceIndex == 0 || lcs[sourceIndex, targetIndex - 1] >= lcs[sourceIndex - 1, targetIndex]))
             {
-                //Legacy comment translated to English.
+
                 tempDiff.Add((targetLines[targetIndex - 1], '-'));
                 targetIndex--;
             }
             else if (sourceIndex > 0 &&
                     (targetIndex == 0 || lcs[sourceIndex - 1, targetIndex] >= lcs[sourceIndex, targetIndex - 1]))
             {
-                //Legacy comment translated to English.
+
                 tempDiff.Add((sourceLines[sourceIndex - 1], '+'));
                 sourceIndex--;
             }
@@ -520,20 +520,20 @@ class Program
             switch (type)
             {
                 case '+':
-                    //Legacy comment translated to English.
+
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"+ {line}");  //Legacy comment translated to English.
+                    Console.WriteLine($"+ {line}");
                     hasDiff = true;
                     break;
                 case '-':
-                    //Legacy comment translated to English.
+
                     Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine($"- {line}");  //Legacy comment translated to English.
+                    Console.WriteLine($"- {line}");
                     hasDiff = true;
                     break;
                 default:
                     Console.ForegroundColor = ConsoleColor.Gray;
-                    Console.WriteLine($"  {line}");  //Legacy comment translated to English.
+                    Console.WriteLine($"  {line}");
                     break;
             }
         }
@@ -582,14 +582,14 @@ class Program
             var sourceTime = File.GetLastWriteTime(sourceFile);
             var targetTime = File.GetLastWriteTime(targetFile);
 
-            //Legacy comment translated to English.
+
             var sourceFileInfo = new FileInfo(sourceFile);
             var targetFileInfo = new FileInfo(targetFile);
             bool contentSame = false;
 
             if (sourceFileInfo.Length == targetFileInfo.Length)
             {
-                //Legacy comment translated to English.
+
                 var sourceMD5 = await FileExtensions.CalculateMD5Async(sourceFile);
                 var targetMD5 = await FileExtensions.CalculateMD5Async(targetFile);
                 contentSame = sourceMD5 == targetMD5;
@@ -597,7 +597,7 @@ class Program
 
             if (contentSame)
             {
-                //Legacy comment translated to English.
+
                 if (targetTime > sourceTime)
                 {
                     Console.WriteLine();
@@ -675,20 +675,20 @@ class Program
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     shouldCopy = true;
                     updateTimestampOnly = true;
-                    //Legacy comment translated to English.
+
                     File.SetLastWriteTime(targetFile, sourceTime);
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.WriteLine($"Updated timestamp: {relativePath}");
                     Console.ResetColor();
-                    return; //Legacy comment translated to English.
+                    return;
                 }
             }
             else
             {
-                //Legacy comment translated to English.
+
                 Console.WriteLine();
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine($"Warning: Files have different content:");
@@ -767,7 +767,7 @@ class Program
         }
         else
         {
-            //Legacy comment translated to English.
+
             shouldCopy = true;
         }
 
@@ -777,7 +777,7 @@ class Program
             {
                 if (isReverseUpdate)
                 {
-                    //Legacy comment translated to English.
+
                     await FileExtensions.CopyAsync(targetFile, sourceFile, true);
                     File.SetLastWriteTime(sourceFile, File.GetLastWriteTime(targetFile));
                     Console.ForegroundColor = ConsoleColor.Cyan;
@@ -786,7 +786,7 @@ class Program
                 }
                 else if (updateTimestampOnly)
                 {
-                    //Legacy comment translated to English.
+
                     File.SetLastWriteTime(targetFile, File.GetLastWriteTime(sourceFile));
                     Console.ForegroundColor = ConsoleColor.Yellow;
                     Console.WriteLine($"Updated timestamp: {relativePath}");
@@ -794,7 +794,7 @@ class Program
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     await FileExtensions.CopyAsync(sourceFile, targetFile, true);
                     File.SetLastWriteTime(targetFile, File.GetLastWriteTime(sourceFile));
                     Console.ForegroundColor = ConsoleColor.Green;

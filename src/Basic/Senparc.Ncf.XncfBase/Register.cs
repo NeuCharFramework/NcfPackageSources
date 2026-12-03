@@ -180,26 +180,26 @@ namespace Senparc.Ncf.XncfBase
             var hideTypeCount = 0;
             ConcurrentDictionary<Type, ScanTypeKind> types = new ConcurrentDictionary<Type, ScanTypeKind>();
 
-            //Legacy comment translated to English.
+
             //var cache = CacheStrategyFactory.GetObjectCacheStrategyInstance();
-            //Legacy comment translated to English.
+
             {
                 try
                 {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
+
+
+
                     var assemblies = AssembleScanHelper.GetAssembiles(true, dllFilePatterns: dllFilePatterns);
-                    _ = assemblies.Count; //Legacy comment translated to English.
+                    _ = assemblies.Count;
 
                     AssembleScanHelper.AddAssembleScanItem(a =>
                     {
                         //Console.WriteLine("FullName:" + a.FullName);
                         if (a.FullName.StartsWith("AutoMapper."))
                         {
-                            return;//Legacy comment translated to English.
+                            return;
                         }
 
                         scanTypesCount++;
@@ -207,14 +207,14 @@ namespace Senparc.Ncf.XncfBase
 
                         List<Exception> exceptions = new List<Exception>();
 
-                        //Legacy comment translated to English.
+
                         foreach (var t in aTypes)
                         {
                             try
                             {
                                 if (t.IsAbstract)
                                 {
-                                    continue;//Legacy comment translated to English.
+                                    continue;
                                 }
 
                                 //Console.WriteLine(t.GetType().Name);
@@ -226,7 +226,7 @@ namespace Senparc.Ncf.XncfBase
                                 //get XncfFunction
                                 //if (t.GetInterfaces().Contains(typeof(IXncfFunction)))
                                 //{
-                                //Legacy comment translated to English.
+
                                 //}
                                 //get XncfAutoConfigurationMapping
                                 if (t.GetCustomAttributes(true).FirstOrDefault(z => z is XncfAutoConfigurationMappingAttribute) != null
@@ -236,22 +236,22 @@ namespace Senparc.Ncf.XncfBase
                                 }
 
 
-                                //Legacy comment translated to English.
+
                                 if (t.IsSubclassOf(typeof(DbContext)) /*t.IsSubclassOf(typeof(XncfDatabaseDbContext))*/ &&
                                     t.GetInterface(nameof(ISenparcEntitiesDbContext)) != null &&
                                     t.GetCustomAttributes(true).FirstOrDefault(z => z is MultipleMigrationDbContextAttribute) != null)
                                 {
-                                    //Legacy comment translated to English.
+
                                     var multiDbContextAttr = t.GetCustomAttributes(true).FirstOrDefault(z => z is MultipleMigrationDbContextAttribute) as MultipleMigrationDbContextAttribute;
 
-                                    //Legacy comment translated to English.
+
                                     MultipleDatabasePool.Instance.TryAdd(multiDbContextAttr, t);
                                 }
 
                                 //configuration FunctionRender
                                 if (t.IsSubclassOf(typeof(AppServiceBase)))
                                 {
-                                    //Legacy comment translated to English.
+
                                     var methods = t.GetMethods();
                                     var hasFunctionMethod = false;
                                     foreach (var method in methods)
@@ -271,7 +271,7 @@ namespace Senparc.Ncf.XncfBase
                                 if (
                                     !t.IsAbstract && (
 
-                                    //Legacy comment translated to English.
+
                                     (t.BaseType != null && t.BaseType.IsGenericType && t.BaseType.GetGenericTypeDefinition() == typeof(ServiceBase<>))
                                     || t.IsSubclassOf(typeof(ServiceDataBase))
                                     //|| t.IsSubclassOf(typeof(AppServiceBase))
@@ -303,7 +303,7 @@ namespace Senparc.Ncf.XncfBase
 
                     }, true);
 
-                    //Legacy comment translated to English.
+
                     var currentDatabaseType = ResolveCurrentDatabaseTypeForScanLog(configuration);
                     var matrixLog = MultipleDatabasePool.Instance.BuildSupportMatrixLog(currentDatabaseType);
                     foreach (var line in matrixLog.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
@@ -319,12 +319,12 @@ namespace Senparc.Ncf.XncfBase
 
                 SetLog(sb, $"Satisfies the ScanTypeKind condition: {types.Count()}");
 
-                //Legacy comment translated to English.
+
                 {
-                    //Legacy comment translated to English.
+
                     var allTypes = types.Where(z => z.Value == ScanTypeKind.IXncfRegister/* && z.Key.GetInterfaces().Contains(typeof(IXncfRegister))*/)
                         .Select(z => z.Key);
-                    //Legacy comment translated to English.
+
                     var orderedTypes = allTypes.OrderByDescending(z =>
                     {
                         var orderAttribute = z.GetCustomAttributes(true).FirstOrDefault(attr => attr is XncfOrderAttribute) as XncfOrderAttribute;
@@ -362,7 +362,7 @@ namespace Senparc.Ncf.XncfBase
                                 }
                                 else if (multipleDatabaseType == MultipleDatabaseType.InMemory)
                                 {
-                                    //Legacy comment translated to English.
+
                                     Console.WriteLine("MultipleDatabaseType.InMemory 模式，单元测试忽略重复加载");
                                 }
                                 else
@@ -375,11 +375,11 @@ namespace Senparc.Ncf.XncfBase
                             {
                                 hideTypeCount++;
                             }
-                            XncfRegisterManager.RegisterList.Add(register);//Legacy comment translated to English.
-                            services.AddScoped(type);//Legacy comment translated to English.
+                            XncfRegisterManager.RegisterList.Add(register);
+                            services.AddScoped(type);
                                                      //foreach (var functionType in register.Functions)
                                                      //{
-                                                     //Legacy comment translated to English.
+
                                                      //}
                         }
 
@@ -443,10 +443,10 @@ namespace Senparc.Ncf.XncfBase
             services.AddScoped(typeof(DbContextOptionsBuilder));
 
             //multi-tenancy
-            services.AddScoped<RequestTenantInfo>();//Legacy comment translated to English.
+            services.AddScoped<RequestTenantInfo>();
             services.AddSingleton<IBackgroundTenantScopeFactory, BackgroundTenantScopeFactory>();
 
-            //Legacy comment translated to English.
+
             services.AddScoped<SysButtonService>();
             services.AddScoped<SysMenuService>();
             services.AddScoped<SysRoleAdminUserInfoService>();
@@ -454,7 +454,7 @@ namespace Senparc.Ncf.XncfBase
             services.AddScoped<SysRoleService>();
 
             services.ScanAssamblesForAutoDI();
-            //Legacy comment translated to English.
+
             AssembleScanHelper.RunScan(dllFilePatterns);
             //services.AddSingleton<Core.Cache.RedisProvider.IRedisProvider, Core.Cache.RedisProvider.StackExchangeRedisProvider>();
 
@@ -462,29 +462,29 @@ namespace Senparc.Ncf.XncfBase
             #region Legacy section
 
             //Console.WriteLine("----------");
-            //Legacy comment translated to English.
+
             //Console.WriteLine("----------");
-            //Legacy comment translated to English.
+
             foreach (var xncfRegister in XncfRegisterManager.RegisterList)
             {
                 xncfRegister.OnAutoMapMapping(services, configuration);
             }
 
             //Console.WriteLine("----------");
-            //Legacy comment translated to English.
+
             //Console.WriteLine("----------");
 
-            //Legacy comment translated to English.
+
             services.AddAutoMapper(z => z.AddProfile<Core.AutoMapper.SystemProfile>());
 
-            //Legacy comment translated to English.
+
             services.AddAutoMapper(z => z.AddProfile<AutoMapper.XncfModuleProfile>());
 
             #endregion
 
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             foreach (var xncfRegister in XncfRegisterManager.RegisterList)
             {
                 try
@@ -504,7 +504,7 @@ namespace Senparc.Ncf.XncfBase
                 }
             }
 
-            //Legacy comment translated to English.
+
             Ncf.Core.Config.SiteConfig.NcfCoreState.AllAddXncfModuleApplied = true;
             Ncf.Core.Config.SiteConfig.NcfCoreState.AllDatabaseXncfLoaded = true;
 
@@ -530,7 +530,7 @@ namespace Senparc.Ncf.XncfBase
             StringBuilder sb = new StringBuilder();
             SetLog(sb, "开始扫描 XncfModules");
 
-            //Legacy comment translated to English.
+
             var updatedCount = 0;
             var cache = CacheStrategyFactory.GetObjectCacheStrategyInstance();
             using (await cache.BeginCacheLockAsync("Senparc.Ncf.XncfBase.Register", "Scan").ConfigureAwait(false))
@@ -557,7 +557,7 @@ namespace Senparc.Ncf.XncfBase
                     var xncfModuleStoredDto = xncfModuleDtos.FirstOrDefault(z => z.Uid == register.Uid);
                     var xncfModuleAssemblyDto = new UpdateVersion_XncfModuleDto(register.Name, register.Uid, register.MenuName, register.Version, register.Description, register.Icon);
 
-                    //Legacy comment translated to English.
+
                     var xncfModuleService = serviceProvider.GetService<XncfModuleService>();
                     var installOrUpdate = await xncfModuleService.CheckAndUpdateVersionAsync(xncfModuleStoredDto, xncfModuleAssemblyDto).ConfigureAwait(false);
                     SetLog(sb, $"是否更新版本：{installOrUpdate?.ToString() ?? "未安装"}");
@@ -566,7 +566,7 @@ namespace Senparc.Ncf.XncfBase
                     {
                         updatedCount++;
 
-                        //Legacy comment translated to English.
+
                         await register.InstallOrUpdateAsync(serviceProvider, installOrUpdate.Value).ConfigureAwait(false);
 
                         await afterInstalledOrUpdated?.Invoke(register, installOrUpdate.Value);
@@ -620,11 +620,11 @@ namespace Senparc.Ncf.XncfBase
                 {
                     register.UseXncfModule(app, registerService);
 
-                    //Legacy comment translated to English.
 
-                    //Legacy comment translated to English.
+
+
                     if (!SiteConfig.DatabaseXncfLoaded
-                        //Legacy comment translated to English.
+
                         && register.Uid != SiteConfig.SYSTEM_XNCF_MODULE_SYSTEM_CORE_UID
                         && register is IXncfDatabase
                         )
@@ -640,7 +640,7 @@ namespace Senparc.Ncf.XncfBase
 详情：{ex.ToString()}");
                 }
 
-                //Legacy comment translated to English.
+
                 if (register is IXncfMiddleware middlewareRegister)
                 {
                     try
@@ -652,26 +652,26 @@ namespace Senparc.Ncf.XncfBase
                     }
                 }
 
-                //Legacy comment translated to English.
+
                 if (startBackgroundThreads)
                 {
                     StartXncfThread(app, register);
                 }
 
 
-                //Legacy comment translated to English.
+
                 if (register.EnableMcpServer)
                 {
                     register.UseMcpServer(app, registerService);
                 }
             }
 
-            //Legacy comment translated to English.
+
             Ncf.Core.Config.SiteConfig.NcfCoreState.AllThreadXncfLoaded = startBackgroundThreads;
             //all UseXncfModule alreadyexecutecomplete
             Ncf.Core.Config.SiteConfig.NcfCoreState.AllUseXncfModuleApplied = true;
 
-            //Legacy comment translated to English.
+
 
             if (autoRunInstall)
             {
@@ -757,31 +757,31 @@ namespace Senparc.Ncf.XncfBase
             var entityTypeConfigurationMethod = typeof(ModelBuilder).GetMethods()
                 .FirstOrDefault(z => z.Name == "ApplyConfiguration" && z.ContainsGenericParameters && z.GetParameters().SingleOrDefault()?.ParameterType.GetGenericTypeDefinition() == typeof(IEntityTypeConfiguration<>));
 
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             var xncfDatabaseDbContextList = MultipleDatabasePool.Instance.Values.SelectMany(z => z.Values);
-            //Legacy comment translated to English.
+
 
             foreach (var xncfDatabaseDbContextType in xncfDatabaseDbContextList)
             {
                 var setKeyInfoList = EntitySetKeys.GetEntitySetInfo(xncfDatabaseDbContextType).Values;
                 foreach (var setKeyInfo in setKeyInfoList)
                 {
-                    //Legacy comment translated to English.
+
                     var entityType = setKeyInfo.DbSetType;
                     if (AddedApplyedAutoConfigurationMappingEntityTypes.Contains(entityType))
                     {
-                        //Legacy comment translated to English.
+
                         continue;
                     }
                     //Console.WriteLine($"\t [{xncfDatabaseDbContextType.Name}]ApplyAllAutoConfigurationMapping handling setKeyInfo：{entityType.Name}");
 
-                    //Legacy comment translated to English.
+
                     var blankEntityTypeConfigurationType = typeof(BlankEntityTypeConfiguration<>).MakeGenericType(entityType);
-                    //Legacy comment translated to English.
+
                     var blankEntityTypeConfiguration = Activator.CreateInstance(blankEntityTypeConfigurationType);
-                    //Legacy comment translated to English.
+
                     XncfAutoConfigurationMappingList.Add(blankEntityTypeConfiguration);
                     AddedApplyedAutoConfigurationMappingEntityTypes.Add(entityType);
                 }
@@ -801,7 +801,7 @@ namespace Senparc.Ncf.XncfBase
 
                     logs.AppendLine(autoConfigurationMapping.GetType().FullName);
 
-                    //Legacy comment translated to English.
+
                     Type mappintConfigType = autoConfigurationMapping.GetType();
                     //get IEntityTypeConfiguration<Entity> interface
                     var interfaceType = mappintConfigType.GetInterfaces().FirstOrDefault(z => z.Name.StartsWith("IEntityTypeConfiguration"));
@@ -810,13 +810,13 @@ namespace Senparc.Ncf.XncfBase
                         Console.WriteLine("interfaceType 为 null（不为 IEntityTypeConfiguration）");
                         continue;
                     }
-                    //Legacy comment translated to English.
+
                     Type entityType = interfaceType.GenericTypeArguments[0];
 
-                    //Legacy comment translated to English.
+
                     //if (ApplyedAutoConfigurationMappingTypes.Contains(entityType))
                     //{
-                    //Legacy comment translated to English.
+
                     //    //continue;
                     //}
 
@@ -836,7 +836,7 @@ namespace Senparc.Ncf.XncfBase
                 SenparcTrace.SendCustomLog("监测到 ApplyAllAutoConfigurationMapping 执行", logs.ToString());
             }
 
-            //Legacy comment translated to English.
+
 
 
         }

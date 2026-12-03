@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -29,7 +32,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel;
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Chat Session Workflow.
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(NeuCharChatSessionWorkflow))]
 [Serializable]

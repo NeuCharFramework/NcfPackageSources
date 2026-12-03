@@ -17,8 +17,8 @@ using System.Linq;
 namespace Senparc.Xncf.XncfBuilder.Models.MultipleDatabase
 {
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Senparc Db Context Factory Config.
+
     /// </summary>
     internal static class SenparcDbContextFactoryConfig
     {

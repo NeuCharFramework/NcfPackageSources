@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for managing MCP plugins.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
@@ -91,21 +91,21 @@ var AgentsAppMethodsPluginMcp = {
         .map(item => item.key)
       this.$set(this.agentForm, 'functionCallNames', [...new Set(names)].join(','))
     },
-    //Legacy comment translated to English.
+
     displayedAvatars(list, limit = 5) {
       if (Array.isArray(list)) {
         return list?.slice(0, limit) ?? [];
       }
       return []
     },
-    //Legacy comment translated to English.
+
     exceededCount(list, limit = 5) {
       if (Array.isArray(list)) {
         return list.length > limit ? list.length - limit : 0;
       }
       return 0
     },
-    //Legacy comment translated to English.
+
     showFunctionCallInput() {
       this.functionCallInputVisible = true;
       this.$nextTick(_ => {
@@ -113,7 +113,7 @@ var AgentsAppMethodsPluginMcp = {
       });
     },
 
-    //Legacy comment translated to English.
+
     handleFunctionCallInputConfirm() {
       const inputValue = this.functionCallInputValue;
       if (inputValue) {
@@ -132,7 +132,7 @@ var AgentsAppMethodsPluginMcp = {
       this.functionCallInputValue = '';
     },
 
-    //Legacy comment translated to English.
+
     handleFunctionCallClose(tag) {
       const currentNames = this.getFunctionCallNamesList();
       const index = currentNames.indexOf(tag);
@@ -143,31 +143,31 @@ var AgentsAppMethodsPluginMcp = {
       this.functionCallTags = currentNames;
     },
 
-    //Legacy comment translated to English.
+
     getFunctionCallNamesList() {
       return this.agentForm.functionCallNames
         ? this.agentForm.functionCallNames.split(',').filter(x => x)
         : [];
     },
 
-    //Legacy comment translated to English.
+
     handleAutoAttachXncfChange(val) {
       if (val) {
-        //Legacy comment translated to English.
+
         const currentNames = this.getFunctionCallNamesList();
         const allNames = [...new Set([...currentNames, ...this.pluginTypes])];
         this.agentForm.functionCallNames = allNames.join(',');
       } else {
-        //Legacy comment translated to English.
+
         const currentNames = this.getFunctionCallNamesList();
         const manualNames = currentNames.filter(name => !this.pluginTypes.includes(name));
         this.agentForm.functionCallNames = manualNames.join(',');
       }
     },
     
-    //Legacy comment translated to English.
+
     async testMcpEndpoint(name, endpoint) {
-      //Legacy comment translated to English.
+
       this.$set(endpoint, 'testing', true);
       
       try {
@@ -178,29 +178,29 @@ var AgentsAppMethodsPluginMcp = {
           }
         });
         
-        //Legacy comment translated to English.
+
         console.log('MCP test response:', response);
         
-        //Legacy comment translated to English.
+
         if (response.data && response.data.success) {
-          //Legacy comment translated to English.
+
           let tools = [];
           let status = 200;
           
-          //Legacy comment translated to English.
+
           console.log('API response structure:', JSON.stringify(response.data, null, 2));
           
-          //Legacy comment translated to English.
+
           if (response.data.data) {
             console.log('data field:', response.data.data);
             
-            //Legacy comment translated to English.
+
             if (response.data.data.tools) {
             console.log('Reading tools from data.tools');
               tools = response.data.data.tools;
               status = response.data.data.status || 200;
             } 
-            //Legacy comment translated to English.
+
             else if (Array.isArray(response.data.data)) {
             console.log('The data value is already a tool list');
               tools = response.data.data;
@@ -209,13 +209,13 @@ var AgentsAppMethodsPluginMcp = {
           
           console.log('Extracted tool list:', tools);
           
-          //Legacy comment translated to English.
+
           if (!Array.isArray(tools)) {
             console.warn('Tool list is not an array; converting it to an empty list');
             tools = [];
           }
           
-          //Legacy comment translated to English.
+
           tools = tools.map(tool => ({
             name: tool.name || ncfST('Frontend.AgentsManager.UnnamedTool'),
             description: tool.description || ncfST('Frontend.AgentsManager.NoDescription'),
@@ -224,7 +224,7 @@ var AgentsAppMethodsPluginMcp = {
           
           console.log('Processed tool list:', tools);
           
-          //Legacy comment translated to English.
+
           if (!endpoint.testResult) {
             this.$set(endpoint, 'testResult', {});
           }
@@ -238,7 +238,7 @@ var AgentsAppMethodsPluginMcp = {
           
           this.$message.success(ncfST('Frontend.AgentsManager.ConnectionTestSucceeded'));
           
-          //Legacy comment translated to English.
+
           if (tools && tools.length > 0) {
             this.showMcpToolsDialog(endpoint);
           }
@@ -259,12 +259,12 @@ var AgentsAppMethodsPluginMcp = {
         this.$set(endpoint, 'testResult', testResult);
         this.$message.error(ncfST('Frontend.AgentsManager.ConnectionTestError') + ' ' + testResult.message);
       } finally {
-        //Legacy comment translated to English.
+
         this.$set(endpoint, 'testing', false);
       }
     },
     
-    //Legacy comment translated to English.
+
     async getPluginTypes() {
       try {
         const res = await serviceAM.get('/api/Senparc.Xncf.AgentsManager/AgentTemplateAppService/Xncf.AgentsManager_AgentTemplateAppService.GetPluginTypes');
@@ -369,16 +369,16 @@ var AgentsAppMethodsPluginMcp = {
       }
     },
 
-    //Legacy comment translated to English.
+
     handleAddPluginType(pluginType) {
       if (!this.agentForm.functionCallNames) {
         this.agentForm.functionCallNames = pluginType;
         this.functionCallTags = [pluginType];
       } else {
-        //Legacy comment translated to English.
+
         const currentNames = this.agentForm.functionCallNames.split(',').filter(x => x);
         if (!currentNames.includes(pluginType)) {
-          //Legacy comment translated to English.
+
           this.agentForm.functionCallNames = [...currentNames, pluginType].join(',');
           this.functionCallTags = [...currentNames, pluginType];
         }
@@ -386,7 +386,7 @@ var AgentsAppMethodsPluginMcp = {
     },
     // McpEndpoints relatedmethod
     
-    //Legacy comment translated to English.
+
     showMcpEndpointInput() {
       this.mcpEndpointInputVisible = true;
       this.mcpEndpointNameValue = '';
@@ -415,7 +415,7 @@ var AgentsAppMethodsPluginMcp = {
       });
     },
     
-    //Legacy comment translated to English.
+
     cancelMcpEndpointInput() {
       this.mcpEndpointInputVisible = false;
       this.mcpEndpointNameValue = '';
@@ -424,7 +424,7 @@ var AgentsAppMethodsPluginMcp = {
       this.mcpEndpointOriginalName = '';
     },
     
-    //Legacy comment translated to English.
+
     handleMcpEndpointInputConfirm() {
       const name = this.mcpEndpointNameValue.trim();
       const url = this.mcpEndpointUrlValue.trim();
@@ -445,17 +445,17 @@ var AgentsAppMethodsPluginMcp = {
       }
       
       if (this.mcpEndpointEditMode) {
-        //Legacy comment translated to English.
+
         if (this.mcpEndpointOriginalName !== name) {
           delete endpoints[this.mcpEndpointOriginalName];
         }
       }
       
-      //Legacy comment translated to English.
+
       endpoints[name] = { url };
       this.agentForm.mcpEndpoints = JSON.stringify(endpoints);
       
-      //Legacy comment translated to English.
+
       this.mcpEndpointInputVisible = false;
       this.mcpEndpointNameValue = '';
       this.mcpEndpointUrlValue = '';
@@ -463,14 +463,14 @@ var AgentsAppMethodsPluginMcp = {
       this.mcpEndpointOriginalName = '';
     },
     
-    //Legacy comment translated to English.
+
     openMcpSelectDrawer() {
       this.visible.drawerMcpSelect = true;
       this.mcpSelectSearch = '';
       this.loadMcpEndpointOptions();
     },
     
-    //Legacy comment translated to English.
+
     async loadMcpEndpointOptions() {
       this.mcpSelectLoading = true;
       this.mcpModuleAvailable = false;
@@ -496,7 +496,7 @@ var AgentsAppMethodsPluginMcp = {
       }
     },
     
-    //Legacy comment translated to English.
+
     isMcpOptionSelected(option) {
       if (!option) return false;
       const endpoints = this.parsedMcpEndpoints || {};
@@ -510,7 +510,7 @@ var AgentsAppMethodsPluginMcp = {
       });
     },
     
-    //Legacy comment translated to English.
+
     toggleMcpSelect(option, selected) {
       if (!option) return;
       const name = String(option.name || '').trim();
@@ -555,7 +555,7 @@ var AgentsAppMethodsPluginMcp = {
         return;
       }
       
-      //Legacy comment translated to English.
+
       if (endpoints[name]) {
         delete endpoints[name];
         this.agentForm.mcpEndpoints = Object.keys(endpoints).length > 0 
@@ -564,11 +564,11 @@ var AgentsAppMethodsPluginMcp = {
       }
     },
     
-    //Legacy comment translated to English.
+
     showMcpToolsDialog(endpoint) {
       console.log('Calling showMcpToolsDialog:', endpoint);
       
-      //Legacy comment translated to English.
+
       if (!endpoint) {
         console.error('The endpoint parameter is empty');
         this.$message.warning(ncfST('Frontend.AgentsManager.EndpointParameterIsEmpty'));
@@ -578,19 +578,19 @@ var AgentsAppMethodsPluginMcp = {
       console.log('endpoint.testResult:', endpoint.testResult);
       
       if (endpoint && endpoint.testResult && endpoint.testResult.tools) {
-        //Legacy comment translated to English.
+
         const tools = [...endpoint.testResult.tools];
         console.log('Displaying tool list:', tools);
         console.log('Tool count:', tools.length);
         
-        //Legacy comment translated to English.
+
         this.currentMcpTools = tools;
         this.visible.dialogMcpTools = true;
         
         console.log('Set currentMcpTools:', this.currentMcpTools);
         console.log('Set dialogMcpTools visible');
         
-        //Legacy comment translated to English.
+
         setTimeout(() => {
           if (!document.querySelector('.el-dialog__wrapper[aria-label="MCP tool list"]')) {
             console.warn('Dialog did not appear; using the fallback dialog');
@@ -603,7 +603,7 @@ var AgentsAppMethodsPluginMcp = {
       }
     },
 
-    //Legacy comment translated to English.
+
     showMcpToolsAlert(tools) {
       if (!tools || !tools.length) {
         this.$message.warning(ncfST('Frontend.AgentsManager.NoToolInformationAvailable'));

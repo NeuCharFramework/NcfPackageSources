@@ -21,7 +21,7 @@ namespace Senparc.Xncf.Menu.Models
             {
                 if (_rootDictionaryPath == null)
                 {
-                    var projectPath = Path.GetFullPath("..\\..\\..\\", AppContext.BaseDirectory);//Legacy comment translated to English.
+                    var projectPath = Path.GetFullPath("..\\..\\..\\", AppContext.BaseDirectory);
 
                     var webPath = Path.GetFullPath("..\\Senparc.Web",/*find the Web directory to obtain the unified database connection-string configuration*/
                                                    projectPath);

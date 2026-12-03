@@ -27,7 +27,7 @@ public partial class ResponseClass
 {
     public int StatusCode { get; set; }
 
-    //Legacy comment translated to English.
+
     public string? Message { get; set; }
     public bool IsSuccess => StatusCode >= 200 && StatusCode < 300;
 }

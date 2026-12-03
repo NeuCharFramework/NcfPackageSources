@@ -84,7 +84,7 @@ namespace Senparc.Xncf.AIAgentsHub.Tests
 
             /*
 
-            Legacy comment translated to English.
+
 
             var installService = this._serviceProvider.GetRequiredService<InstallerService>();
 
@@ -204,21 +204,21 @@ namespace Senparc.Xncf.AIAgentsHub.Tests
                 //global registration
                 .UseSenparcGlobal(env, senparcSetting, globalRegister =>
                 {
-                    if (UseRedis(senparcSetting, out var redisConfigurationStr))//Legacy comment translated to English.
+                    if (UseRedis(senparcSetting, out var redisConfigurationStr))
                     {
                         /* description：
 
-                         * Legacy comment translated to English.
 
-                        Legacy comment translated to English.
+
+
 
                          */
                         CO2NET.Cache.CsRedis.Register.SetConfigurationOption(redisConfigurationStr);
 
-                        CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow(); //Legacy comment translated to English.
-                        /*Senparc.CO2NET.Cache.CsRedis.Register.UseHashRedisNow();*/ //Legacy comment translated to English.
+                        CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow();
+                        /*Senparc.CO2NET.Cache.CsRedis.Register.UseHashRedisNow();*/
 
-                        //Legacy comment translated to English.
+
                         //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisObjectCacheStrategy.Instance);//key-value pair
                         //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisHashSetObjectCacheStrategy.Instance);//HashSet
                     }

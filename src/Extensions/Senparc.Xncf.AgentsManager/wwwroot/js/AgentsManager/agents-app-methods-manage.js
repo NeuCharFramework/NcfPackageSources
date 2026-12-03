@@ -1,18 +1,18 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for managing Agents Manager records.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
 var AgentsAppMethodsManage = {
-    //Legacy comment translated to English.
+
     handleAgentViewAll(fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute) {
         this.navigateByHash(this.buildCurrentRoute({ tab: 'first', agentId: null }))
         return
       }
       this.clearHistoryTimer()
-      this.scrollbarAgentIndex = '' //Legacy comment translated to English.
+      this.scrollbarAgentIndex = ''
       this.agentDetails = '' // clear detail data
       this.getAgentListData('agent')
       if (this.agentListViewMode === 'three') {
@@ -24,7 +24,7 @@ var AgentsAppMethodsManage = {
       }
       this.syncHashRoute({ tab: 'first', agentId: null })
     },
-    //Legacy comment translated to English.
+
     handleAgentView(item, index, fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute) {
         this.navigateByHash(this.buildCurrentRoute({ tab: 'first', agentId: item.id }))
@@ -33,11 +33,11 @@ var AgentsAppMethodsManage = {
       this.clearHistoryTimer()
       this.stopAgentGraphPolling()
       this.scrollbarAgentIndex = item.id ?? ''
-      //Legacy comment translated to English.
+
       this.resetAgentDetailsQuery()
-      //Legacy comment translated to English.
+
       this.getAgentDetailData(item.id, item)
-      //Legacy comment translated to English.
+
       if (this.agentDetailsTabsActiveName === 'first') {
         this.getGroupListData('agentGroup', item.id)
       }
@@ -46,7 +46,7 @@ var AgentsAppMethodsManage = {
       }
       this.syncHashRoute({ tab: 'first', agentId: item.id })
     },
-    //Legacy comment translated to English.
+
     resetAgentDetailsQuery() {
       this.invalidateTaskDetailRequest('agentGroupTask')
       this.invalidateTaskDetailRequest('agentTask')
@@ -72,7 +72,7 @@ var AgentsAppMethodsManage = {
       this.$set(this, 'agentDetailsGroupQueryList', this.$options.data().agentDetailsGroupQueryList)
       this.$set(this, 'agentDetailsTaskQueryList', this.$options.data().agentDetailsTaskQueryList)
     },
-    //Legacy comment translated to English.
+
     handleAgentDetailsTabsClick(tab, event) {
       this.clearHistoryTimer()
       let id = ''
@@ -86,7 +86,7 @@ var AgentsAppMethodsManage = {
         this.gettaskListData('agentTask', id)
       }
     },
-    //Legacy comment translated to English.
+
     setAgentState(stateType, item) {
       if (!stateType || !item) return
       let messageText = ''
@@ -106,7 +106,7 @@ var AgentsAppMethodsManage = {
       }
       if (!serviceURL) return
       this.$confirm(messageText, ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -140,7 +140,7 @@ var AgentsAppMethodsManage = {
         });
       });
     },
-    //Legacy comment translated to English.
+
     async setGroupState(item) {
       const group = item?.chatGroupDto || item
       if (!group || !group.id) return
@@ -281,12 +281,12 @@ var AgentsAppMethodsManage = {
 
 
 
-    //Legacy comment translated to English.
+
     filterGroupTreeNode(value, data) {
       if (!value) return true;
       return data.name.indexOf(value) !== -1;
     },
-    //Legacy comment translated to English.
+
     handleGroupTreeNodeClick(node, data, clickType) {
       // console.log('handleGroupTreeNodeClick', node, data)
       if (clickType === 'agentGroup') {
@@ -301,7 +301,7 @@ var AgentsAppMethodsManage = {
       if (clickType === 'group') {
         this.groupShowType = node.level.toString()
         if (this.groupShowType === '1') {
-          this.groupDetails = '' //Legacy comment translated to English.
+          this.groupDetails = ''
         }
         if (this.groupShowType === '2') {
           this.groupDetails = deepClone(data)
@@ -311,7 +311,7 @@ var AgentsAppMethodsManage = {
         }
       }
     },
-    //Legacy comment translated to English.
+
     handleGroupDetail(row, clickType) {
       // console.log('handleGroupDetail', row)
       if (clickType === 'agentGroup') {
@@ -323,7 +323,7 @@ var AgentsAppMethodsManage = {
         this.groupDetails = deepClone(row)
       }
     },
-    //Legacy comment translated to English.
+
     handleGroupViewAll(fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute) {
         this.navigateByHash({ tab: 'second' })
@@ -331,8 +331,8 @@ var AgentsAppMethodsManage = {
       }
       this.clearHistoryTimer()
       this.groupShowType = '1'
-      //Legacy comment translated to English.
-      this.scrollbarGroupIndex = '' //Legacy comment translated to English.
+
+      this.scrollbarGroupIndex = ''
       this.groupDetails = ''
       this.groupTaskSelection = []
       this.groupTaskList = []
@@ -345,19 +345,19 @@ var AgentsAppMethodsManage = {
       this.getGroupListData('group')
       this.syncHashRoute({ tab: 'second', groupId: null, taskId: null })
     },
-    //Legacy comment translated to English.
+
     handleGroupView(clickType, item, index = 0, fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute && (clickType === 'group' || clickType === 'groupTable')) {
         this.navigateByHash({ tab: 'second', groupId: item.id })
         return
       }
       this.clearHistoryTimer()
-      //Legacy comment translated to English.
+
       if (clickType === 'agentGroup') {
-        //Legacy comment translated to English.
+
         this.agentDetailsGroupShowType = '1'
         this.agentDetailsGroupIndex = index ?? 0
-        //Legacy comment translated to English.
+
         this.agentDetailsGroupDetails = ''
         this.agentGroupTaskSelection = []
         this.agentDetailsGroupTaskList = []
@@ -368,9 +368,9 @@ var AgentsAppMethodsManage = {
         this.agentGroupTaskMemberfilterList = []
         this.getGroupDetailData(clickType, item.id, item)
       }
-      //Legacy comment translated to English.
+
       if (clickType === 'group' || clickType === 'groupTable') {
-        //Legacy comment translated to English.
+
         this.groupShowType = '2'
         // if (clickType === 'groupTable') {
         //     const { pageIndex, pageSize } = this.groupQueryList
@@ -379,7 +379,7 @@ var AgentsAppMethodsManage = {
         //     this.scrollbarGroupIndex = index ?? 0
         // }
         this.scrollbarGroupIndex = item.id ?? ''
-        //Legacy comment translated to English.
+
         this.groupDetails = ''
         this.groupTaskSelection = []
         this.groupTaskList = []
@@ -392,7 +392,7 @@ var AgentsAppMethodsManage = {
         this.syncHashRoute({ tab: 'second', groupId: item.id, taskId: null })
       }
     },
-    //Legacy comment translated to English.
+
     toggleSelection(rows) {
       if (rows) {
         rows.forEach(row => {
@@ -402,7 +402,7 @@ var AgentsAppMethodsManage = {
         this.$refs?.groupAgentTable?.clearSelection();
       }
     },
-    //Legacy comment translated to English.
+
     handleSelectionChange(val) {
       if (!this.isGetGroupAgent) {
         const selectedIds = new Set(val.map((i) => i.id))
@@ -434,7 +434,7 @@ var AgentsAppMethodsManage = {
       }
 
     },
-    //Legacy comment translated to English.
+
     groupMembersCancel(item, index) {
       this.groupForm.members.splice(index, 1);
       const findIndex = this.groupAgentList.findIndex(i => item.id === i.id)
@@ -442,7 +442,7 @@ var AgentsAppMethodsManage = {
         this.toggleSelection([this.groupAgentList[findIndex]])
       }
     },
-    //Legacy comment translated to English.
+
     handleGroupSelectionChange(val) {
       this.groupSelection = val
     },
@@ -454,7 +454,7 @@ var AgentsAppMethodsManage = {
       if (!serviceURL) return
       // operation confirmation prompt
       this.$confirm(ncfST('Frontend.AgentsManager.DeleteThisData'), ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -469,7 +469,7 @@ var AgentsAppMethodsManage = {
               // reload data
               this.getGroupListData('group')
             } else {
-              //Legacy comment translated to English.
+
               this.handleGroupViewAll()
             }
           } else {
@@ -487,7 +487,7 @@ var AgentsAppMethodsManage = {
         });
       });
     },
-    //Legacy comment translated to English.
+
     handleGroupDeleteBatch() {
       console.log('handleGroupDeleteBatch:', this.groupSelection);
       const selectedIds = (this.groupSelection || []).map(item => item.id).filter(Boolean)
@@ -499,7 +499,7 @@ var AgentsAppMethodsManage = {
       if (!serviceURL) return
       // operation confirmation prompt
       this.$confirm(ncfST('Frontend.AgentsManager.DeleteTheSelectedDataInBatch'), ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -529,7 +529,7 @@ var AgentsAppMethodsManage = {
     },
 
 
-    //Legacy comment translated to English.
+
     handleTaskViewAll(fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute) {
         this.navigateByHash({ tab: 'third' })
@@ -548,7 +548,7 @@ var AgentsAppMethodsManage = {
       this.gettaskListData('task')
       this.syncHashRoute({ tab: 'third', taskId: null })
     },
-    //Legacy comment translated to English.
+
     handleTaskView(clickType, item = {}, index = 0, fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute && clickType === 'groupTask') {
         this.navigateByHash({ tab: 'second', groupId: item.chatGroupId || this.scrollbarGroupIndex || null, taskId: item.id })
@@ -646,7 +646,7 @@ var AgentsAppMethodsManage = {
           return undefined
       }
     },
-    //Legacy comment translated to English.
+
     returnGroup(clickType, fromHash = false) {
       if (!fromHash && !this.isApplyingHashRoute && clickType === 'groupTask') {
         const groupId = this.groupDetails?.chatGroupDto?.id || this.scrollbarGroupIndex || null
@@ -663,30 +663,30 @@ var AgentsAppMethodsManage = {
       }
       if (clickType === 'groupTask') {
         this.invalidateTaskDetailRequest(clickType)
-        this.groupShowType = '2' //Legacy comment translated to English.
+        this.groupShowType = '2'
         this.syncHashRoute({ tab: 'second', taskId: null })
         // const item = this.groupList[this.scrollbarGroupIndex]
         // this.getGroupDetailData('groupTable', item.id,this.groupDetails)
       }
     },
-    //Legacy comment translated to English.
+
     handleAgentGroupTaskSelectionChange(val) {
       this.agentGroupTaskSelection = val
     },
 
-    //Legacy comment translated to English.
+
     handleGroupTaskSelectionChange(val) {
       this.groupTaskSelection = val
     },
-    //Legacy comment translated to English.
+
     handleTaskSelectionChange(val) {
       this.taskSelection = val
     },
-    //Legacy comment translated to English.
+
     async viewAgentParameters(optype, item) {
       let baseList = []
       if (optype === 'task') {
-        //Legacy comment translated to English.
+
         if (item && item.chatGroupId) {
           await this.getTaskMemberListData('task', item.chatGroupId)
         }
@@ -762,23 +762,23 @@ var AgentsAppMethodsManage = {
           ? this.groupTaskMemberList
           : (this.groupDetails?.agentTemplateDtoList ?? [])
       }
-      //Legacy comment translated to English.
+
       this.agentParameterList = await this.buildAgentParameterList(baseList)
-      //Legacy comment translated to English.
+
       this.agentParameterTabsValue = ''
       this.visible.dialogAgentParameter = true
       this.$nextTick(() => {
         this.agentParameterTabsValue = '0'
       })
     },
-    //Legacy comment translated to English.
+
     async openAgentParameterEditor(item) {
       if (!item || item.agentKind === 'RemoteA2A' || !item.id) {
         return
       }
       await this.handleEditDrawerOpenBtn('drawerAgent', item)
     },
-    //Legacy comment translated to English.
+
     async refreshAgentParameterItem(savedAgent) {
       if (!this.visible.dialogAgentParameter || !savedAgent?.id) {
         return
@@ -797,11 +797,11 @@ var AgentsAppMethodsManage = {
           this.$set(this.agentParameterList, index, refreshed[0])
         }
       } catch (e) {
-        //Legacy comment translated to English.
+
         console.warn('refreshAgentParameterItem: refresh status failed for agent', savedAgent.id, e)
       }
     },
-    //Legacy comment translated to English.
+
     async buildAgentParameterList(baseList) {
       const result = []
       for (const agent of baseList) {
@@ -810,8 +810,8 @@ var AgentsAppMethodsManage = {
           result.push(enriched)
           continue
         }
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         try {
           const res = await serviceAM.get(
             `/api/Senparc.Xncf.AgentsManager/AgentTemplateAppService/Xncf.AgentsManager_AgentTemplateAppService.GetItemStatus?id=${agent.id}`,
@@ -829,7 +829,7 @@ var AgentsAppMethodsManage = {
         } catch (e) {
           console.warn('buildAgentParameterList: GetItemStatus failed for agent', agent.id, e)
         }
-        //Legacy comment translated to English.
+
         if (enriched.promptItemDto && enriched.promptItemDto.id) {
           try {
             const res = await serviceAM.get(
@@ -853,7 +853,7 @@ var AgentsAppMethodsManage = {
       }
       return result
     },
-    //Legacy comment translated to English.
+
     handleTaskAgain(optype, item = {}) {
       let startData = item ?? {}
       const chatGroupId = this.getGroupStartChatGroupId(startData)
@@ -871,7 +871,7 @@ var AgentsAppMethodsManage = {
       if (!serviceURL) return
       // operation confirmation prompt
       this.$confirm(ncfST('Frontend.AgentsManager.DeleteThisData'), ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -909,7 +909,7 @@ var AgentsAppMethodsManage = {
         });
       });
     },
-    //Legacy comment translated to English.
+
     handleTaskStartBatch(opType, item) {
       let selectedRows = []
       let refreshListType = 'task'
@@ -936,7 +936,7 @@ var AgentsAppMethodsManage = {
       const serviceURL = '/api/Senparc.Xncf.AgentsManager/ChatTaskAppService/Xncf.AgentsManager_ChatTaskAppService.StartBatch'
       // operation confirmation prompt
       this.$confirm(ncfST('Frontend.AgentsManager.StartTheSelectedDataInBatch'), ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -974,7 +974,7 @@ var AgentsAppMethodsManage = {
         });
       });
     },
-    //Legacy comment translated to English.
+
     handleTaskDeleteBatch(opType, item) {
       let selectedRows = []
       if (opType === 'agentGroupTaskBatch') {
@@ -998,7 +998,7 @@ var AgentsAppMethodsManage = {
       if (!serviceURL) return
       // operation confirmation prompt
       this.$confirm(ncfST('Frontend.AgentsManager.DeleteTheSelectedDataInBatch'), ncfST('Frontend.AgentsManager.ConfirmActionAlternate'), {
-        dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+        dangerouslyUseHTMLString: true,
         confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
         cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
         // type: 'warning'
@@ -1135,7 +1135,7 @@ var AgentsAppMethodsManage = {
         })
       })
     },
-    //Legacy comment translated to English.
+
     viewTaskDescription(item) {
       this.describeContent = item?.promptCommand ?? ''
       this.taskDescriptionDetails = item || null
@@ -1182,9 +1182,9 @@ var AgentsAppMethodsManage = {
         `${ncfST('Frontend.AgentsManager.CompatibleForcedApproval')}：${detail.requireHumanApproval ? ncfST('Frontend.AgentsManager.Enable') : ncfST('Frontend.AgentsManager.Disable')}`
       ].join('\n')
     },
-    //Legacy comment translated to English.
+
     taskDescriptionCopy() {
-      //Legacy comment translated to English.
+
       this.copyText('4', this.taskDescriptionCopyText()).then(() => {
         this.handleElVisibleClose('dialogTaskDescription')
       })
@@ -1194,7 +1194,7 @@ var AgentsAppMethodsManage = {
       Object.assign(this.evaluationForm, item)
       this.visible.dialogTaskEvaluation = true
     },
-    //Legacy comment translated to English.
+
     handleInputNum(val, form) {
       if (form) {
         const sliderStep = 0.1
@@ -1210,7 +1210,7 @@ var AgentsAppMethodsManage = {
         }
       }
     },
-    //Legacy comment translated to English.
+
     handleTaskFilterChange(val, listType) {
       if (listType === 'agentGroupTask') {
         // agent group task
@@ -1413,26 +1413,26 @@ var AgentsAppMethodsManage = {
       return !filterText || matchedParticipantKeys.includes(this.getParticipantKey(historyItem))
     },
 
-    //Legacy comment translated to English.
+
     scrollbarDown(refName, istouchBottom = false, isFirst = false) {
       if (!refName) return
       const scrollbar = this.$refs[refName];
       if (!scrollbar) return
       if (istouchBottom) {
-        const scrollTop = scrollbar.wrap.scrollTop; //Legacy comment translated to English.
-        const scrollHeight = scrollbar.wrap.scrollHeight; //Legacy comment translated to English.
-        const clientHeight = scrollbar.wrap.clientHeight; //Legacy comment translated to English.
+        const scrollTop = scrollbar.wrap.scrollTop;
+        const scrollHeight = scrollbar.wrap.scrollHeight;
+        const clientHeight = scrollbar.wrap.clientHeight;
         // scrollTop, scrollHeight, clientHeight
         if (scrollHeight !== clientHeight && (scrollTop + clientHeight + 30 >= scrollHeight || isFirst)) {
-          //Legacy comment translated to English.
+
           scrollbar.wrap.scrollTop = scrollbar.wrap.scrollHeight;
         }
       } else {
-        //Legacy comment translated to English.
+
         scrollbar.wrap.scrollTop = scrollbar.wrap.scrollHeight;
       }
     },
-    //Legacy comment translated to English.
+
     getTaskSenderName(taskType, historyItem) {
       const sender = this.getTaskSenderInfo(taskType, historyItem)
       if (sender && sender.name) {
@@ -1476,7 +1476,7 @@ var AgentsAppMethodsManage = {
     jumpPromptRange(urlType, item) {
       let url = ''
       if (urlType === 'promptRange') {
-        //Legacy comment translated to English.
+
         const rangeId = item?.promptRange?.id ?? ''
         const promptId = item?.id ?? ''
         if (rangeId && promptId) {
@@ -1491,7 +1491,7 @@ var AgentsAppMethodsManage = {
       if (urlType === 'modelParameter') {
         // url = `/Admin/PromptRange/Prompt?uid=C6175B8E-9F79-4053-9523-F8E4AC0C3E18`
         if (item) {
-          //Legacy comment translated to English.
+
           this.$confirm(`<div class="df">
                     <div class="df-wn flex-ac flex-js" style="width:50%">
                         <span>Top_p:</span>
@@ -1518,7 +1518,7 @@ var AgentsAppMethodsManage = {
                         <span>${item.stopSequences}</span>
                     </div>
     </div>`, ncfST('Frontend.AgentsManager.ModelParameters'), {
-            dangerouslyUseHTMLString: true, //Legacy comment translated to English.
+            dangerouslyUseHTMLString: true,
             confirmButtonText: ncfST('Frontend.AgentsManager.ConfirmAlternate'),
             cancelButtonText: ncfST('Frontend.AgentsManager.Cancel'),
             showCancelButton: false,
@@ -1530,11 +1530,11 @@ var AgentsAppMethodsManage = {
       simulationAELOperation(url)
       // openWindow(url)
     },
-    //Legacy comment translated to English.
+
     handlePromptShowName(showType, item) {
       let resultText = ''
       if (showType === '1') {
-        //Legacy comment translated to English.
+
         const itemData = item?.promptRangeDto ?? ''
         if (itemData) {
           resultText = `${itemData.alias}(${itemData.rangeName})`
@@ -1550,7 +1550,7 @@ var AgentsAppMethodsManage = {
       }
       return resultText ?? ''
     },
-    //Legacy comment translated to English.
+
     async copyText(opType, item) {
       let text = ''
       if (opType === '1') {

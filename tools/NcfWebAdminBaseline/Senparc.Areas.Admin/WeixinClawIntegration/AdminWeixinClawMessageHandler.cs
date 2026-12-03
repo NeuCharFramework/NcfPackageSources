@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -50,8 +53,8 @@ using ChatMessageRoleType = Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
 namespace Senparc.Areas.Admin.WeixinClawIntegration;
 
 /// <summary>
-///Legacy comment translated to English.
-///Legacy comment translated to English.
+/// Represents the Admin Weixin Claw Message Handler.
+
 /// </summary>
 public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
 {

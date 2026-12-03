@@ -58,6 +58,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Agents.AI;
@@ -927,7 +930,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                         }
                         else
                         {
-                            //Legacy comment translated to English.
+
                             lastUsage.OutputTokens = (long)Math.Ceiling(outputText.Length / 4.0);
                             lastUsage.TotalTokens = lastUsage.InputTokens + lastUsage.OutputTokens;
                         }
@@ -977,7 +980,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                 }
                 catch
                 {
-                    //Legacy comment translated to English.
+
                 }
 
             }
@@ -1058,7 +1061,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
                     Show = true
                 };
 
-                //Legacy comment translated to English.
+
                 if ((neucharModel.ModelType is ConfigModel.Unknown or ConfigModel.Other) &&
                     neucharModel.Name.Contains("embedding", StringComparison.OrdinalIgnoreCase))
                 {
@@ -1400,7 +1403,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Services
             // getmodel
             AIModelDto aiModelDto;
             var modelChanged = false;
-            //Legacy comment translated to English.
+
             if (currentModelDto.ConfigModelType != ConfigModelType.Chat)
             {
                 var chatModel = await base.GetObjectAsync(z => z.ConfigModelType == ConfigModelType.Chat);

@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Configuration;
@@ -99,10 +102,10 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<DesktopAdminAuthHandoffStore>();
         services.AddSingleton<INeuBellProvider, DesktopBridgeNeuBellProvider>();
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
+
         var eventTypes = GetIntegrationEventTypes().ToArray();
         foreach (var eventType in eventTypes)
         {
@@ -125,8 +128,8 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
     private static IEnumerable<Type> GetIntegrationEventTypes()
     {
         return AppDomain.CurrentDomain.GetAssemblies()
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.FullName))
             .Where(assembly =>
             {
@@ -160,7 +163,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         }
         catch
         {
-            //Legacy comment translated to English.
+
             return Array.Empty<Type>();
         }
     }

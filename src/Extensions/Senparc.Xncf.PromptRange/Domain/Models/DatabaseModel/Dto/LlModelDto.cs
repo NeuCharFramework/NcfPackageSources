@@ -76,17 +76,17 @@ namespace Senparc.Xncf.PromptRange.Models.DatabaseModel.Dto
         public bool Show { get; set; }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // public string TextCompletionModelName { get;  set; }
         //
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // public string TextEmbeddingModelName { get;  set; }
         //
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // public string OtherModelName { get;  set; }
 

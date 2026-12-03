@@ -13,25 +13,36 @@
     Modified by: Senparc - 20261119
     Change description: v0.1.1 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
+using Senparc.Ncf.Core.Security;
 
 namespace Senparc.Xncf.Connectors.Domain.Services;
 
 public sealed class ConnectorSecretProtector
 {
     public const string Prefix = "dp:";
+    private const string ProtectionPurpose = "Senparc.Xncf.Connectors.Secrets.v1";
     private readonly IDataProtector _protector;
+    private readonly PostQuantumSecretProtector _postQuantumProtector;
 
     /// <summary>
     /// Initializes a data-protection protector for connector secrets.
     /// </summary>
     /// <param name="provider">The ASP.NET Core data-protection provider.</param>
-    public ConnectorSecretProtector(IDataProtectionProvider provider)
+    public ConnectorSecretProtector(
+        IDataProtectionProvider provider,
+        IPostQuantumKeyProvider postQuantumKeys = null)
     {
-        _protector = provider.CreateProtector("Senparc.Xncf.Connectors.Secrets.v1");
+        _protector = provider.CreateProtector(ProtectionPurpose);
+        _postQuantumProtector = postQuantumKeys == null
+            ? null
+            : new PostQuantumSecretProtector(postQuantumKeys);
     }
 
     /// <summary>
@@ -40,7 +51,8 @@ public sealed class ConnectorSecretProtector
     /// <param name="plainText">The secret value to protect.</param>
     /// <returns>The prefixed protected secret.</returns>
     public string Protect(string plainText)
-        => Prefix + _protector.Protect(plainText);
+        => _postQuantumProtector?.Protect(plainText, ProtectionPurpose)
+           ?? Prefix + _protector.Protect(plainText);
 
     /// <summary>
     /// Unprotects a stored prefixed secret; values without the marker are returned unchanged.
@@ -49,12 +61,20 @@ public sealed class ConnectorSecretProtector
     /// <returns>The unprotected value or the original unmarked value.</returns>
     public string Unprotect(string stored)
     {
-        if (string.IsNullOrEmpty(stored) || !stored.StartsWith(Prefix, StringComparison.Ordinal))
+        if (string.IsNullOrEmpty(stored))
         {
             return stored;
         }
 
-        return _protector.Unprotect(stored[Prefix.Length..]);
+        if (stored.StartsWith(PostQuantumSecretProtector.Prefix, StringComparison.Ordinal))
+        {
+            return _postQuantumProtector?.Unprotect(stored, ProtectionPurpose)
+                   ?? throw new InvalidOperationException("缺少后量子密钥提供程序，无法解密 pqc:v2: 数据。");
+        }
+
+        return stored.StartsWith(Prefix, StringComparison.Ordinal)
+            ? _protector.Unprotect(stored[Prefix.Length..])
+            : stored;
     }
 
     /// <summary>
@@ -63,7 +83,9 @@ public sealed class ConnectorSecretProtector
     /// <param name="stored">The stored value to inspect.</param>
     /// <returns><see langword="true"/> when the value starts with <see cref="Prefix"/>.</returns>
     public static bool IsProtected(string? stored)
-        => !string.IsNullOrEmpty(stored) && stored.StartsWith(Prefix, StringComparison.Ordinal);
+        => !string.IsNullOrEmpty(stored)
+           && (stored.StartsWith(Prefix, StringComparison.Ordinal)
+               || stored.StartsWith(PostQuantumSecretProtector.Prefix, StringComparison.Ordinal));
 }
 
 public static class ConnectorConfigurationCodec

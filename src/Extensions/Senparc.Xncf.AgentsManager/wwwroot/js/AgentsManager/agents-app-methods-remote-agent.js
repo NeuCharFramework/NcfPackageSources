@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for remote-agent operations.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */

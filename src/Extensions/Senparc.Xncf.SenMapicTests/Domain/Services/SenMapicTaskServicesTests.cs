@@ -85,7 +85,7 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
 
             // Assert
             Assert.IsNotNull(task);
-            Assert.AreEqual(SenMapicTaskStatus.Running, task.Status);//Legacy comment translated to English.
+            Assert.AreEqual(SenMapicTaskStatus.Running, task.Status);
 
             Assert.AreEqual(name, task.Name);
             Assert.AreEqual(startUrl, task.StartUrl);
@@ -113,7 +113,7 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
             Assert.IsNotNull(result);
             Assert.AreEqual(name, result.Name);
             Assert.AreEqual(startUrl, result.StartUrl);
-            Assert.AreEqual(SenMapicTaskStatus.Waiting, result.Status); //Legacy comment translated to English.
+            Assert.AreEqual(SenMapicTaskStatus.Waiting, result.Status);
         }
 
         [TestMethod]

@@ -45,7 +45,7 @@ namespace Senparc.Ncf.Service
 
             base.SaveObject(obj);
 
-            //Legacy comment translated to English.
+
             var systemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();
             systemConfigCache.RemoveCache();
         }
@@ -57,7 +57,7 @@ namespace Senparc.Ncf.Service
 
             await base.SaveObjectAsync(obj);
 
-            //Legacy comment translated to English.
+
             var systemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();
             await systemConfigCache.RemoveCacheAsync();
             await base.SaveObjectAsync(obj);
@@ -69,7 +69,7 @@ namespace Senparc.Ncf.Service
         /// <returns>A local-time timestamp formatted as <c>yyyyMMdd-HH-mm</c>.</returns>
         public virtual string BackupDatabase()
         {
-            string timeStamp = DateTime.Now.ToString("yyyyMMdd-HH-mm");//Legacy comment translated to English.
+            string timeStamp = DateTime.Now.ToString("yyyyMMdd-HH-mm");
             return timeStamp;
         }
 

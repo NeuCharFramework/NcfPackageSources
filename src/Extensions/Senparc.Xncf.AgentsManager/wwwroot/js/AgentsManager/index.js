@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Initializes the Agents Manager Vue application.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
@@ -22,7 +22,7 @@ var app = new Vue({
   computed: AgentsAppComputed,
   watch: {},
   created() {
-    //Legacy comment translated to English.
+
     this.getPluginTypes();
     this.getKnowledgeBaseOptions();
   },

@@ -61,7 +61,7 @@ public class PromptRangeDto : DtoBase
     public string SourceUrl { get; set; }
 
     // /// <summary>
-    //Legacy comment translated to English.
+
     // /// </summary>
     // public string ExpectedResultsJson { get;  set; }
 }

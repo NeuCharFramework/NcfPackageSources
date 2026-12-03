@@ -50,25 +50,25 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //             //{
 
 
-//Legacy comment translated to English.
+
 //             List<string> urlList = urls.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries).Distinct().ToList();
 
 //             for (int i = 0; i < urlList.Count; i++)
 //             {
-//Legacy comment translated to English.
+
 //             }
 //             _domainAll = _domainAll.Replace(":", ",").Replace("/", "");
 
-//Legacy comment translated to English.
+
 //             string saveDirectory = string.Format(GlobalConfigString.SITEMAP_SAVE_FILE_PATH + "/Sitemap.bak/{0}", DateTime.Now.ToString("yyyy-MM"));
-//Legacy comment translated to English.
+
 //             _sitemapXmlFileName = FileSaveUtility.GetAvailableFileName(Path.Combine(Server.GetMapPath(saveDirectory), "sitemap-{0}-{1}.xml".With(_domainAll, DateTime.Now.ToString("yyyyMMdd"))));
 //             sitemapXmlFileName = _sitemapXmlFileName;
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
 //             if (!Directory.Exists(physicalDirPath))
 //             {
-//Legacy comment translated to English.
+
 //                 IoUtility.AddDirectorySecurity(physicalDirPath, "NETWORK SERVICE", System.Security.AccessControl.FileSystemRights.FullControl, System.Security.AccessControl.AccessControlType.Allow);
 //             }
 
@@ -96,7 +96,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //             //}
 //             //catch (Exception e)
 //             //{
-//Legacy comment translated to English.
+
 //             //    senMapic = null;
 //             //    zipFileName=null;
 //             //    reportFileName=null;
@@ -109,29 +109,29 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //         {
 //             //try
 //             //{
-//Legacy comment translated to English.
+
 //             XNamespace xmlns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 //             XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
 //             XElement root = new XElement(xmlns + "urlset");
 //             root.SetAttributeValue(XNamespace.Xmlns + "xsi", xsi);
 //             root.SetAttributeValue(xsi + "schemaLocation",
-//Legacy comment translated to English.
+
 //             foreach (var urlData in totalUrls.Where(z => z.Value.Result == (int)HttpStatusCode.OK))
 //             {
 //                 XElement urlElement = new XElement(xmlns + "url",
 //                                             new XElement(xmlns + "loc", this.EscapingUrl(urlData.Value.Url)));
-//Legacy comment translated to English.
+
 //                 if (updateDate != null)
 //                 {
 //                     urlElement.Add(new XElement(xmlns + "lastmod",
 //                        string.Format("{0}+{1}:00", ((DateTime)updateDate).ToString("s"), TimeZone.CurrentTimeZone.GetUtcOffset((DateTime)updateDate).TotalHours.ToString("00"))));
 //                 }
-//Legacy comment translated to English.
+
 //                 if (!string.IsNullOrEmpty(priority))
 //                 {
 //                     urlElement.Add(new XElement(xmlns + "priority", priority));
 //                 }
-//Legacy comment translated to English.
+
 //                 if (!string.IsNullOrEmpty(changefreq))
 //                 {
 //                     urlElement.Add(new XElement(xmlns + "changefreq", changefreq));
@@ -139,8 +139,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                 root.Add(urlElement);
 //             }
 
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
 //             var fileSavePath = FileSaveUtility.GetAvailableFileName(_sitemapXmlFileName);
 //             root.Save(fileSavePath);
 //         }
@@ -156,12 +156,12 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
 //             zipFileName = $"sitemap-{urls.Replace("http://", "+").Replace("https://", "+").Replace(":", ",")}-{DateTime.Now:yyyy-MM-dd}.zip";
 
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
 
 //             try
 //             {
-//Legacy comment translated to English.
+
 //                 using (var srTemplate = new StreamReader(Server.GetMapPath("~/App_Data/Template/SitemapReport.htm"), Encoding.UTF8))
 //                 {
 //                     _reportTemplate = srTemplate.ReadToEnd();
@@ -193,7 +193,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                     this.InsertReportTemplateValue("responsetime", averageRequestTime.TotalMilliseconds.ToString("###,###"));
 //                     this.InsertReportTemplateValue("totalpagesizekb", totalPageSizeKB.ToString("###,###.###"));
 
-//Legacy comment translated to English.
+
 //                     StringBuilder filterWords = new StringBuilder();
 //                     if (filterOmitWords != null && filterOmitWords.Count > 0)
 //                     {
@@ -211,7 +211,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                     StringBuilder failPageReport = new StringBuilder();
 //                     if (failedPageCount > 0)
 //                     {
-//Legacy comment translated to English.
+
 
 //                         foreach (var urlData in totalUrls.Where(z => z.Value.Result != (int)HttpStatusCode.OK))
 //                         {
@@ -221,7 +221,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                     }
 //                     else
 //                     {
-//Legacy comment translated to English.
+
 //                     }
 //                     this.InsertReportTemplateValue("errorpages", failPageReport.ToString());
 
@@ -231,7 +231,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                 }
 
 //                 //generatesitemap.html
-//Legacy comment translated to English.
+
 //                 using (var srTemplate = new StreamReader(Server.GetMapPath("~/App_Data/Template/SitemapHtml.htm"), Encoding.UTF8))
 //                 {
 //                     _sitemapHtmlTemplate = srTemplate.ReadToEnd();
@@ -253,7 +253,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //                     rwSitemapHtml.Write(this._sitemapHtmlTemplate);
 //                     rwSitemapHtml.Flush();
 //                     rwSitemapHtml.Close();
-//Legacy comment translated to English.
+
 //                 }
 
 //                 //recordstatisticsdata
@@ -264,7 +264,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //             }
 //             catch (Exception e)
 //             {
-//Legacy comment translated to English.
+
 //             }
 //         }
 
@@ -278,7 +278,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //         }
 
 //         /// <summary>
-//Legacy comment translated to English.
+
 //         /// </summary>
 //         /// <param name="url"></param>
 //         /// <returns></returns>
@@ -307,7 +307,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 //         {
 //             if (template.IsNullOrEmpty())
 //             {
-//Legacy comment translated to English.
+
 //             }
 
 //             template = template.Replace("{$" + valueName.ToLower() + "$}", value);

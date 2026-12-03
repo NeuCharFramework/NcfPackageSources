@@ -34,7 +34,7 @@ namespace Senparc.Xncf.XncfBuilder
 {
     [Table(Register.DATABASE_PREFIX + nameof(XncfPreviewHost))]
     [Serializable]
-    //Legacy comment translated to English.
+
     public class XncfPreviewHost : EntityBase<int>
     {
         [Required, MaxLength(128)]

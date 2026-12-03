@@ -113,7 +113,7 @@ namespace Senparc.Ncf.Core.Cache
             }
 
             Cache = CacheStrategyFactory.GetObjectCacheStrategyInstance();
-            this.CacheSetKey = cacheKey;//Legacy comment translated to English.
+            this.CacheSetKey = cacheKey;
         }
 
         #region Legacy section

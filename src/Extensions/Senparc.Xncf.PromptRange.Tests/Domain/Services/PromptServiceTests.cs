@@ -42,7 +42,7 @@
 //        #region filetype Prompt
 
 //        /// <summary>
-//Legacy comment translated to English.
+
 //        /// </summary>
 //        /// <returns></returns>
 //        [TestMethod()]
@@ -52,7 +52,7 @@
 //            var dt1 = SystemTime.Now;
 
 //            //PromptItem
-//Legacy comment translated to English.
+
 
 //            var plugins = new Dictionary<string, List<string>>()
 //            {
@@ -64,12 +64,12 @@
 //            Assert.IsNotNull(result);
 //            await Console.Out.WriteLineAsync(result);
 //            await Console.Out.WriteLineAsync();
-//Legacy comment translated to English.
+
 //        }
 
 
 //        /// <summary>
-//Legacy comment translated to English.
+
 //        /// </summary>
 //        /// <returns></returns>
 //        [TestMethod()]
@@ -79,7 +79,7 @@
 //            var dt1 = SystemTime.Now;
 
 //            //PromptItem
-//Legacy comment translated to English.
+
 
 //            var plugins = new Dictionary<string, List<string>>()
 //            {
@@ -92,7 +92,7 @@
 //            Assert.IsNotNull(result);
 //            await Console.Out.WriteLineAsync(result);
 //            await Console.Out.WriteLineAsync();
-//Legacy comment translated to English.
+
 //        }
 
 //        #endregion

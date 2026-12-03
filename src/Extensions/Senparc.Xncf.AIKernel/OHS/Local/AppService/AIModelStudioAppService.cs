@@ -49,12 +49,12 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.AppService
             this._aIModelService = aIModelService;
         }
 
-        //Legacy comment translated to English.
+
         //public async Task<StringAppResponse> RunModelAsync(AIModelStudioRequest_RunModelAsync request)
         //{
         //    return await this.GetStringResponseAsync(async (response, logger) =>
         //    {
-        //Legacy comment translated to English.
+
 
         //        var msg = new StringBuilder();
 
@@ -62,12 +62,12 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.AppService
 
         //        if (selectedItems.Count() == 0)
         //        {
-        //Legacy comment translated to English.
+
         //        }
 
         //        foreach (var selectedItem in selectedItems)
         //        {
-        //Legacy comment translated to English.
+
         //            try
         //            {
         //                var aiResult = await _aIModelService.RunModelsync(selectedItem.BindData as SenparcAiSetting, request.Prompt);

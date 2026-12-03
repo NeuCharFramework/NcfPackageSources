@@ -132,7 +132,7 @@ namespace Senparc.Xncf.SmsExtension
             var senparcSmsSetting = _serviceProvider.GetService<IOptions<SenparcSmsSetting>>();
             ISmsPlatform smsPlatform = null;
             SmsResult smsResult = SmsResult.未知错误;
-            content = $"【NCF】{content}{postfix}"; //Legacy comment translated to English.
+            content = $"【NCF】{content}{postfix}";
             smsPlatform = SmsPlatformFactory.GetSmsPlateform(senparcSmsSetting.Value.SmsAccountCORPID, senparcSmsSetting.Value.SmsAccountName, senparcSmsSetting.Value.SmsAccountPassword, senparcSmsSetting.Value.SmsAccountSubNumber);
             smsResult = smsPlatform.Send(content, phoneNumber);
             return smsResult;
@@ -176,7 +176,7 @@ namespace Senparc.Xncf.SmsExtension
             var pieceForEveryPhone = finalContent.Length / 34M;
             var integerpieceForEveryPhone = pieceForEveryPhone % 1 == 0
                 ? (int)pieceForEveryPhone
-                : (int)(pieceForEveryPhone + 1); //Legacy comment translated to English.
+                : (int)(pieceForEveryPhone + 1);
             var totalPiece = phoneCount * integerpieceForEveryPhone;
             return totalPiece;
         }

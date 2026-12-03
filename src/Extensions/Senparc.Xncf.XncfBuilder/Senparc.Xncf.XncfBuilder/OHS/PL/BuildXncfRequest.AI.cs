@@ -68,7 +68,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
             }
             catch (SenparcAiException)
             {
-                //Legacy comment translated to English.
+
 
                 aiModel.Items.Add(new SelectionItem(
                     "Default",
@@ -134,16 +134,16 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
         [JsonIgnore]
         public SelectionList AIModelOptions { get; set; } = new SelectionList(SelectionType.DropDownList, new List<SelectionItem>
         {
-            //Legacy comment translated to English.
+
         });
 
         public override async Task LoadData(IServiceProvider serviceProvider)
         {
-            //Legacy comment translated to English.
+
             var newItems = FunctionHelper.LoadXncfProjects(true, null,"Senparc.Areas.Admin");
             newItems.ForEach(z => InjectDomainOptions.Items.Add(z));
 
-            //Legacy comment translated to English.
+
             await BuildXncfRequestHelper.LoadAiModelData(serviceProvider, AIModelOptions);
 
             await base.LoadData(serviceProvider);
@@ -168,12 +168,12 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
         [JsonIgnore]
         public SelectionList AIModelOptions { get; set; } = new SelectionList(SelectionType.DropDownList, new List<SelectionItem>
         {
-            //Legacy comment translated to English.
+
         });
 
         public override async Task LoadData(IServiceProvider serviceProvider)
         {
-            //Legacy comment translated to English.
+
             await BuildXncfRequestHelper.LoadAiModelData(serviceProvider, AIModelOptions);
 
             await base.LoadData(serviceProvider);
@@ -182,17 +182,17 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
 
     //public class BuildXncf_CreateAppServiceRequest : FunctionAppRequestBase
     //{
-    //Legacy comment translated to English.
+
     //    public SelectionList InjectDomain { get; set; } = new SelectionList(SelectionType.DropDownList, new List<SelectionItem>());
 
     //    [Required]
     //    [MaxLength(250)]
-    //Legacy comment translated to English.
+
     //    public string Requirement { get; set; }
 
     //    public override async Task LoadData(IServiceProvider serviceProvider)
     //    {
-    //Legacy comment translated to English.
+
     //        var newItems = FunctionHelper.LoadXncfProjects(true, "Senparc.Areas.Admin");
     //        newItems.ForEach(z => InjectDomain.Items.Add(z));
 

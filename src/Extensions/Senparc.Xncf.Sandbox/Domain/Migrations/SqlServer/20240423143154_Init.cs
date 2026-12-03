@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Senparc.Xncf.Sandbox.Domain.Migrations.SqlServer
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Init.
     /// </summary>
     public partial class Init : Migration
     {

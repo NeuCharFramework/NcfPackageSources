@@ -106,7 +106,7 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
                 throw new Exception("相同版本模块已安装，无需重复安装！");
             }
 
-            /* Legacy comment translated to English. */
+
 
             PagedList<XncfModule> xncfModules = await base.GetObjectListAsync(1, 999, z => true, z => z.AddTime, Ncf.Core.Enums.OrderingType.Descending).ConfigureAwait(false);
 
@@ -114,7 +114,7 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
 
             //var se = _serviceProvider.GetService(typeof(BasePoolEntities_SqlServer));
 
-            //Legacy comment translated to English.
+
             InstallOrUpdate? installOrUpdateValue = null;
             var result = await Senparc.Ncf.XncfBase.Register.ScanAndInstall(xncfModuleDtos, _serviceProvider, async (register, installOrUpdate) =>
             {
@@ -126,7 +126,7 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
 
             }, uid).ConfigureAwait(false);
 
-            //Legacy comment translated to English.
+
             var installOrUpdateMsg = installOrUpdateValue.HasValue
                                         ? (installOrUpdateValue.Value == InstallOrUpdate.Install ? "安装" : "更新")
                                         : "失败";
@@ -149,14 +149,14 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
 
             if (installOrUpdate == InstallOrUpdate.Update && currentMenu != null)
             {
-                //Legacy comment translated to English.
+
                 menuDto = _sysMenuService.Value.Mapper.Map<SysMenuDto>(currentMenu);
                 menuDto.MenuName = register.MenuName;//updatemenu name
-                menuDto.Icon = register.Icon;//Legacy comment translated to English.
+                menuDto.Icon = register.Icon;
             }
             else
             {
-                //Legacy comment translated to English.
+
                 var icon = register.Icon.IsNullOrEmpty() ? "fa fa-bars" : register.Icon;
                 var order = 20;
                 switch (register.Uid)
@@ -177,9 +177,9 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
 
             if (installOrUpdate == InstallOrUpdate.Install)
             {
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
                 var administratorRoleCode = Senparc.Ncf.Service.Config.SYSROLE_ADMINISTRATOR_ROLE_CODE;
                 var sysRole = await _sysRoleService.Value.GetObjectAsync(z => z.RoleCode == administratorRoleCode);
 

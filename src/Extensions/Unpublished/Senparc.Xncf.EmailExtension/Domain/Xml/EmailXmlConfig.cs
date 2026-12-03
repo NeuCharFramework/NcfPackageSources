@@ -110,7 +110,7 @@ namespace Senparc.Xncf.EmailExtension.Domain.Xml
 
                 xml.Save(filename);
 
-                //Legacy comment translated to English.
+
                 string newPath = Path.Combine(Path.GetDirectoryName(filename), "email_bak");
                 string newFileName = Path.GetFileName(filename) +
                                      $".bak.{DateTime.Now:yyyy-MM-dd-HH-mm-ss}.{config.ToUse}.config";

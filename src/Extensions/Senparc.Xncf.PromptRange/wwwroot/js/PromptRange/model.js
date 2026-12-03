@@ -63,7 +63,7 @@ var app = new Vue({
         //}
     },
     created: function () {
-        //Legacy comment translated to English.
+
         this.getList();
     },
     methods: {

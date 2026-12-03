@@ -51,7 +51,7 @@ namespace Senparc.Xncf.Swagger.Builder
             {
                 #region WebApiEngine
 
-                //Legacy comment translated to English.
+
                 foreach (var apiAssembly in WebApiEngine.ApiAssemblyCollection)
                 {
                     var version = WebApiEngine.ApiAssemblyVersions[apiAssembly.Key]; //neucharApiDocAssembly.Value.ImageRuntimeVersion;
@@ -84,7 +84,7 @@ namespace Senparc.Xncf.Swagger.Builder
                 }
 
 
-                //Legacy comment translated to English.
+
                 //c.DocInclusionPredicate((docName, apiDesc) =>
                 //{
                 //    if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo))
@@ -99,7 +99,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
                 //    if (versions.FirstOrDefault() == null)
                 //    {
-                //Legacy comment translated to English.
+
                 //    }
 
                 //    //docName: $"{neucharApiDocAssembly.Key}-v1"
@@ -109,25 +109,26 @@ namespace Senparc.Xncf.Swagger.Builder
                 c.OrderActionsBy(z => z.RelativePath);
                 c.EnableAnnotations();
                 //c.DocumentFilter<RemoveVerbsFilter>();
-                c.CustomSchemaIds(x => x.FullName);//Legacy comment translated to English.
+                c.CustomSchemaIds(x => x.FullName);
 
-                /* Legacy comment translated to English.
 
+                /*
+                 * OAuth security configuration retained for reference until the custom authorization flow is finalized.
                 var oAuthDocName = "oauth2";// WeixinApiService.GetDocName(PlatformType.WeChat_OfficialAccount);
 
 
 
-                Legacy comment translated to English.
+
 
                 var authorizationUrl = NeuChar.App.AppStore.Config.IsDebug
 
-                                               Legacy comment translated to English.
+
 
                                                //? "http://localhost:12222/App/LoginOAuth/Authorize/1002/"
 
                                                //: "https://www.neuchar.com/App/LoginOAuth/Authorize/4664/";
 
-                                               Legacy comment translated to English.
+
 
                                                ? "http://localhost:12222/App/LoginOAuth/Authorize?appId=xxx"
 
@@ -141,7 +142,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
                     {
 
-                        Legacy comment translated to English.
+
 
                         Name = oAuthDocName,// "Authorization",
 
@@ -171,7 +172,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
 
 
-                Legacy comment translated to English.
+
 
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement()
 
@@ -188,11 +189,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
 
                 //c.OperationFilter<AuthResponsesOperationFilter>();//AuthorizeAttributefilter
-
-
-
                 */
-
 
                 #endregion
 
@@ -209,7 +206,7 @@ namespace Senparc.Xncf.Swagger.Builder
                 //    c.SwaggerDoc(version, new OpenApiInfo { Title = options.ProjectName, Version = version });
                 //}
 
-                //Legacy comment translated to English.
+
                 c.DocInclusionPredicate((docName, apiDesc) =>
                 {
                     if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo))
@@ -217,12 +214,12 @@ namespace Senparc.Xncf.Swagger.Builder
                         return false;
                     }
 
-                    //Legacy comment translated to English.
+
                     var versions = methodInfo.GetCustomAttributes(true)
                                               .OfType<SwaggerOperationAttribute>()
                                               .Select(z => z.Tags[0].Split(':')[0]);
 
-                    //Legacy comment translated to English.
+
                     if (versions?.Count() == 0)
                     {
                         versions = methodInfo.DeclaringType.GetCustomAttributes(true)
@@ -232,7 +229,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
                     if (versions?.Count() == 0)
                     {
-                        return false;//Legacy comment translated to English.
+                        return false;
                     }
 
 
@@ -242,7 +239,7 @@ namespace Senparc.Xncf.Swagger.Builder
 
 
 
-                //Legacy comment translated to English.
+
                 //c.TagActionsBy(s =>
                 //{
                 //    var controller = s.ActionDescriptor.RouteValues["controller"];

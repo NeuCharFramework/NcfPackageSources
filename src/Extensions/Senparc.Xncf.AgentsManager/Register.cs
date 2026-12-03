@@ -111,7 +111,7 @@ namespace Senparc.Xncf.AgentsManager
 
         public override string Name => "Senparc.Xncf.AgentsManager";
 
-        public override string Uid => ModuleUid;//Legacy comment translated to English.
+        public override string Uid => ModuleUid;
 
         public override string Version => "1.0.0-preview.1";//the version number is required
 
@@ -185,7 +185,7 @@ namespace Senparc.Xncf.AgentsManager
             services.AddScoped<AgentsTemplateService>();
             services.AddSingleton<PromptOptimizationAgentBridge>();
             services.AddScoped<PromptOptimizationKernelFallbackService>();
-            services.AddScoped<PromptOptimizationService>(); //Legacy comment translated to English.
+            services.AddScoped<PromptOptimizationService>();
             services.AddSingleton<ChatTaskStreamHub>();
             services.AddSingleton<ChatTaskCancellationRegistry>();
             services.AddSingleton<HumanInTheLoopRequestStore>();
@@ -212,9 +212,9 @@ namespace Senparc.Xncf.AgentsManager
                 serviceProvider.GetRequiredService<AgentTemplateChangeSetTargetHandler>());
             services.AddScoped<AgentTemplateRunner>();
             services.AddHttpClient(RemoteA2AAgentFactory.HttpClientName);
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             services.AddSingleton<IHttpMessageHandlerBuilderFilter, RemoteA2AHttpMessageHandlerBuilderFilter>();
             services.AddScoped<RemoteA2AAgentFactory>();
             services.AddHttpContextAccessor();
@@ -230,7 +230,7 @@ namespace Senparc.Xncf.AgentsManager
 
             //AI Plugins DI
             services.AddScoped<PromptCatalyzerPlugin>();
-            services.AddScoped<PromptOptimizationPlugin>();  //Legacy comment translated to English.
+            services.AddScoped<PromptOptimizationPlugin>();
             services.AddScoped<CrawlPlugin>();
             services.AddScoped<FormatorPlugin>();
             services.AddScoped<TranslatorPlugin>();
@@ -258,8 +258,8 @@ namespace Senparc.Xncf.AgentsManager
             // PromptRangeSkillPlugin is instantiated by AgentTemplateRunner with the
             // Agent's explicit Skill binding set; it must not be globally exposed.
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             app.UseWhen(context =>
             {
                 if (!HttpMethods.IsPost(context.Request.Method))

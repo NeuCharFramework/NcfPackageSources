@@ -46,6 +46,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -75,7 +78,7 @@ using Senparc.Ncf.Shared.Abstractions.Events;
 namespace Senparc.Xncf.NeuCharChat.OHS.Local.Controllers;
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Neu Char Chat Stream Controller.
 /// </summary>
 [ApiController]
 [Route("api/Senparc.Xncf.NeuCharChat/NeuCharChatStream")]
@@ -519,7 +522,7 @@ public sealed class NeuCharChatStreamController : ControllerBase
         try { await generationTask.ConfigureAwait(false); }
         catch (Exception)
         {
-            //Legacy comment translated to English.
+
         }
     }
 

@@ -68,7 +68,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
             this._serviceProvider = serviceProvider;
             this._senparcCoreSetting = senparcCoreSetting.Value;
 
-            //Legacy comment translated to English.
+
 
         }
 
@@ -176,7 +176,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                 throw;
             }
 
-            //Legacy comment translated to English.
+
             MethodCache.ClearMethodCache<ConcurrentDictionary<string, SenparcConfig>>(SenparcDatabaseConnectionConfigs.SENPARC_CONFIG_KEY);
 
             _ = SenparcDatabaseConnectionConfigs.Configs.ToJson();

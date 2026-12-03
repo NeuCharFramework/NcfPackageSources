@@ -114,12 +114,12 @@ namespace Senparc.Xncf.AgentsManager.OHS.Remote.Controllers
                     request.Context.CurrentTopP,
                     request.Context.CurrentMaxTokens);
 
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("  开始确保初始化状态...");
                 await _promptOptimizationService.EnsureInitializedAsync();
                 _logger.LogInformation("  ✅ 初始化状态确认完成");
 
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("  开始调用 OptimizePromptAsync...");
                 var result = await _promptOptimizationService.OptimizePromptAsync(
                     request.PromptCode,

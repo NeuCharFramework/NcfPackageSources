@@ -138,7 +138,7 @@ namespace Senparc.Ncf.Database
             //checkwhetherfordefaultdatabaseconfiguration（use appsettings.json file）
             if (databaseConfigurationType == typeof(BySettingDatabaseConfiguration))
             {
-                var dbType = SiteConfig.SenparcCoreSetting.DatabaseType;//Legacy comment translated to English.
+                var dbType = SiteConfig.SenparcCoreSetting.DatabaseType;
 
                 if (dbType == null)
                 {
@@ -165,8 +165,8 @@ namespace Senparc.Ncf.Database
             }
             //else if (databaseConfigurationType == typeof(DatabaseConfiguration))
             //{
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //}
 
             var databaseConfiguration = (IDatabaseConfiguration)Activator.CreateInstance(databaseConfigurationType);

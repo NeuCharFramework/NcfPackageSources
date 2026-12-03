@@ -61,7 +61,7 @@ namespace Senparc.Xncf.PromptRange
                           //new AreaPageMenuItem(GetAreaUrl(HomeUrl+"Model"),"model","fa fa-laptop"),
                            new AreaPageMenuItem(GetAreaUrl(HomeUrl+"Prompt"),"PromptRange","fa fa-laptop"),
                            new AreaPageMenuItem(GetAreaUrl(HomeUrl+"Skill"),"Skill 管理","fa fa-puzzle-piece"),
-                          //Legacy comment translated to English.
+
                      };
 
         /// <summary>

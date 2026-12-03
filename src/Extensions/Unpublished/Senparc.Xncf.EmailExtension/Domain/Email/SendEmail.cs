@@ -124,7 +124,7 @@ namespace Senparc.Ncf.Core.Email
             string smtpEmailAddress = null;
             //if (emailUserType == EmailUserType.Default && to.ToUpper().EndsWith("@QQ.COM"))
             //{
-            //Legacy comment translated to English.
+
             //    emailUserType = EmailUserType._163;
             //}
 
@@ -144,7 +144,7 @@ namespace Senparc.Ncf.Core.Email
                 m_message.From = new MailAddress(targetEmailUser.EmailAddress, targetEmailUser.DisplayName);
                 m_message.To.Add(new MailAddress(to));
                 m_message.Subject = subject;
-                m_message.IsBodyHtml = true;//Legacy comment translated to English.
+                m_message.IsBodyHtml = true;
                 m_message.Body = body;
 
                 SmtpClient m_smtpClient = new SmtpClient();
@@ -169,7 +169,7 @@ namespace Senparc.Ncf.Core.Email
                 string cacheUsed = fromCache ? "缓存" : "直接发送";
                 if (sendSuccess)
                 {
-                    //Legacy comment translated to English.
+
                     XmlDataContext xmlCtx = new XmlDataContext();
                     AutoSendEmailBak emailBak = new AutoSendEmailBak()
                     {
@@ -223,29 +223,29 @@ namespace Senparc.Ncf.Core.Email
                     throw new Exception("ToEmail参数为空");
                 }
 
-                //Legacy comment translated to English.
+
                 SentSubject = ReplaceHolderValue(sendEmailParameter, Subject);
                 SentBody = ReplaceHolderValue(sendEmailParameter, Body);
 
                 bool sendImmediatelySuccess = true;
                 if (!lineInCache)
                 {
-                    //Legacy comment translated to English.
+
                     sendImmediatelySuccess = DoSendEmail(sendEmailParameter.ToEmail, SentSubject, SentBody, sendEmailParameter.UserName, true, emailUserType, lineInCache);
                 }
 
-                //Legacy comment translated to English.
+
                 if (lineInCache || !sendImmediatelySuccess)
                 {
-                    //Legacy comment translated to English.
+
                     SendEmailCache cache = new SendEmailCache();
                     AutoSendEmail email = new AutoSendEmail
                     {
                         UserName = sendEmailParameter.UserName,
                         Address = sendEmailParameter.ToEmail,
                         Subject = SentSubject,
-                        Body = this.GetEmailTemplate(SentBody, this.UseEmailTemplate),//Legacy comment translated to English.
-                        SendCount = sendImmediately ? 0 : (Senparc.Xncf.EmailExtension.Register.MaxSendEmailTimes + 200),//Legacy comment translated to English.
+                        Body = this.GetEmailTemplate(SentBody, this.UseEmailTemplate),
+                        SendCount = sendImmediately ? 0 : (Senparc.Xncf.EmailExtension.Register.MaxSendEmailTimes + 200),
                         LastSendTime = DateTime.Now
                     };
                     bool insertSuccess = cache.InsertEmail(email);
@@ -290,7 +290,7 @@ namespace Senparc.Ncf.Core.Email
                 //    case "Int16":
                 //    case "Int32":
                 //    case "Int64":
-                //Legacy comment translated to English.
+
                 //        break;
                 //    default:
                 //        valueString = value.ToString();
@@ -340,7 +340,7 @@ namespace Senparc.Ncf.Core.Email
         {
             if (usingEmailTemplate)
             {
-                //Legacy comment translated to English.
+
                 using (var srEmailTemplate = new StreamReader(CO2NET.Utilities.ServerUtility.ContentRootMapPath("~/App_Data/Template/EmailTemplete.htm"), Encoding.UTF8))
                 {
                     string emailTemplate = srEmailTemplate.ReadToEnd();

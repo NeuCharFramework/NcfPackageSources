@@ -72,7 +72,7 @@ namespace Senparc.Xncf.ReloadPage.OHS.Hubs
             var cssToken = _fileProvider.Watch("wwwroot/**/*.css");
             var cshtmlToken = _fileProvider.Watch("**/*.cshtml");
             var tcs = new TaskCompletionSource<object>();
-            //Legacy comment translated to English.
+
             jsToken.RegisterChangeCallback(state =>
             {
                 ((TaskCompletionSource<object>)state).TrySetResult(null);

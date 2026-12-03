@@ -54,7 +54,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
 {
     public class DatabaseMigrationsAppService : AppServiceBase
     {
-        //Legacy comment translated to English.
+
         private static readonly Regex AnsiEscapeRegex = new(@"\x1B\[[0-?]*[ -/]*[@-~]", RegexOptions.Compiled);
 
         private class CommandExecutionResult
@@ -261,12 +261,12 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
                     return null;
                 }
 
-                //Legacy comment translated to English.
+
                 //var slnFilePath = Path.Combine(request.DatabasePlantPath, "..\\");
                 //commandTexts.Add($"dotnet sln {slnFilePath} add {request.ProjectPath}");
                 //commandTexts.Add($"dotnet add {request.DatabasePlantPath} reference {request.ProjectPath}");
 
-                //Legacy comment translated to English.
+
                 string projectPath;
                 string databasePlantPath;
                 try
@@ -290,16 +290,16 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
 
                 var allMigrationsSucceeded = true;
 
-                //Legacy comment translated to English.
+
                 foreach (var dbType in databaseTypes)
                 {
                     string migrationDir = GetMigrationDir(projectPath, dbType);
 
-                    //Legacy comment translated to English.
+
                     var dbContextName = request.DbContextName;
                     if (dbContextName == "[Default]")
                     {
-                        //Legacy comment translated to English.
+
                         dbContextName = FunctionHelper.GetSenparcEntitiesFilePath(projectPath, dbType);
                     }
                     else
@@ -399,7 +399,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
                     }
 
                     // --framework netcoreapp3.1
-                    //Legacy comment translated to English.
+
                 }
 
                 // Project-reference cleanup is intentionally retained as disabled
@@ -417,7 +417,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
                 //    if (File.Exists(defaultFileName) && File.Exists(pomeloFileName))
                 //    {
                 //        File.Delete(defaultFileName);
-                //Legacy comment translated to English.
+
                 //    }
                 //}
 
@@ -431,7 +431,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     try
                     {
                         logger.Append("");
@@ -447,7 +447,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
 
                                 //get Register.cs filecontent
                                 var fileContent = File.ReadAllText(registerFile);
-                                //Legacy comment translated to English.
+
                                 var result = VersionHelper.ParseFromCode(fileContent);
                                 var oldVersion = result.VersionInfo;
                                 logger.Append($"当前版本号：{oldVersion.ToString()}");

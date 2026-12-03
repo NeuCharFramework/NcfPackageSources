@@ -82,6 +82,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 expose editable Workspace permissions for existing chats
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Xncf.NeuCharChat.Domain;
@@ -2089,7 +2092,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     throw new NcfExceptionBase(_localizer["NeuCharChat.UserNotLoggedIn"]);
                 }
 
-                //Legacy comment translated to English.
+
                 var success = await _messageService.SetMessageFeedbackAsync(messageId, userId, feedback);
                 if (!success)
                 {
@@ -2246,8 +2249,8 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     .Select(module => module.Uid)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var existingModules = await _sessionModuleService.GetSessionModulesAsync(request.SessionId);
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 await _sessionModuleService.AddModulesToSessionAsync(request.SessionId, desiredModules);
                 foreach (var existingModule in existingModules.Where(module => !desiredUidSet.Contains(module.XncfModuleUid)))
                 {

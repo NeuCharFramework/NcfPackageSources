@@ -59,7 +59,7 @@ servicePR.interceptors.response.use(
         //} else
         if (response.status === 200) {
             if (response.request.responseType === 'blob' || response.request.responseType === 'arraybuffer') {
-                //Legacy comment translated to English.
+
                 return Promise.resolve(response);
             } else if (response.data.success) {
                 return Promise.resolve(response);

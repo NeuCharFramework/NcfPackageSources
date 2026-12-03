@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -48,7 +51,7 @@ namespace Senparc.Xncf.OfficeExtension
 
         public override string Name => "Senparc.Xncf.OfficeExtension";
 
-        public override string Uid => "60F17139-9074-411C-91D6-D4B239026434";//Legacy comment translated to English.
+        public override string Uid => "60F17139-9074-411C-91D6-D4B239026434";
 
         public override string Version => "1.0.1-preview.2";//the version number is required
 

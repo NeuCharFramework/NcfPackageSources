@@ -1,4 +1,4 @@
-/* Legacy comment translated to English. */
+
 (function () {
     var apiBase = '/api/Senparc.Xncf.MCP/MCPEndpointAppService/Xncf.MCP_MCPEndpointAppService';
 
@@ -88,7 +88,7 @@
                 filterText: '',
                 onlyEnabled: false,
 
-                //Legacy comment translated to English.
+
                 dialogVisible: false,
                     dialogTitle: ncfST('Frontend.Mcp.AddMCPEndpoint'),
                 saving: false,
@@ -108,17 +108,17 @@
                 },
                 endpointTypeOptions: ['sse', 'http'],
 
-                //Legacy comment translated to English.
+
                 preTestLoading: false,
                 preTestResult: null,
 
-                //Legacy comment translated to English.
+
                 testDialogVisible: false,
                 testResult: null,
                 testResultEndpointName: '',
                 expandedTools: [],
 
-                //Legacy comment translated to English.
+
                 schemaDialogVisible: false,
                 schemaTitle: '',
                 schemaText: ''

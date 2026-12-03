@@ -91,13 +91,13 @@ namespace Senparc.Xncf.MCP.Domain.Services
                 McpServerCollection[mcpServerName] = mcpServerData;
             }
 
-            //Legacy comment translated to English.
+
 
             IHost? _extraHost = mcpServerData.Host;
             CancellationTokenSource? _cts = mcpServerData.CancellationTokenSource;
             bool _isRunning = mcpServerData.IsRunning;
 
-            if (_isRunning) return;  //Legacy comment translated to English.
+            if (_isRunning) return;
             _cts = new CancellationTokenSource();
 
             _extraHost = Host.CreateDefaultBuilder()
@@ -125,11 +125,11 @@ namespace Senparc.Xncf.MCP.Domain.Services
                               })
                               .Configure(app =>
                               {
-                                  //Legacy comment translated to English.
+
                                   app.UseRouting();
 
 
-                                  //Legacy comment translated to English.
+
                                   app.UseEndpoints(endpoints =>
                                   {
 

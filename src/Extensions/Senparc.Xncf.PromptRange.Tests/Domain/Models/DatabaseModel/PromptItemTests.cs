@@ -18,27 +18,6 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.Tests
         [TestMethod()]
         public void IsPromptVersionTest()
         {
-            /* Legacy comment translated to English.
-
- * Legacy comment translated to English.
-
- * 2023.12.14.1-T1-A123，
-
- * 2023.12.14.2-T1.1-A123
-
- * 2023.12.14.3-T2.1-A123
-
- * 2023.12.14.1-T2.2-A123
-
- * 2023.12.14.1-T2.2.1-A123
-
- * Legacy comment translated to English.
-
- * 2023.12.14.1
-
- * 2023.12.14.2-T1.1
-
- */
 
             //testnormal case
             Assert.IsTrue(PromptItem.IsPromptVersion("2023.12.14.1-T1-A123"));
@@ -65,7 +44,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.Tests
         [TestMethod()]
         public void IsValidVersionSegmentTest()
         {
-            //Legacy comment translated to English.
+
             Assert.IsTrue(PromptItem.IsValidVersionSegment("2023.12.14.1-T1-A123", "2023.12.14.1-T1-A123")); // true  
             Assert.IsTrue(PromptItem.IsValidVersionSegment("2023.12.14.1-T1-A123", "2023.12.14.1-T1")); // true  
             Assert.IsTrue(PromptItem.IsValidVersionSegment("2023.12.14.1-T1.1-A123", "2023.12.14.1-T1")); // true  
@@ -96,19 +75,19 @@ namespace Senparc.Xncf.PromptRange.Domain.Models.DatabaseModel.Tests
 //
 //     var today = SystemTime.Now.DateTime;
 //
-//Legacy comment translated to English.
+
 //     var newVersion = testVersion(today, 3);
 //     Assert.AreEqual(today.Year, newVersion.Major);
 //     Assert.AreEqual(today.Month, newVersion.Minor);
 //     Assert.AreEqual(today.Day, newVersion.Patch);
-//Legacy comment translated to English.
+
 //
 //     //testpast time
 //     newVersion = testVersion(today.AddDays(-1), 4);
 //     Assert.AreEqual(today.Year, newVersion.Major);
 //     Assert.AreEqual(today.Month, newVersion.Minor);
 //     Assert.AreEqual(today.Day, newVersion.Patch);
-//Legacy comment translated to English.
+
 // }
 //
 // [TestMethod()]

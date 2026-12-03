@@ -54,7 +54,7 @@ namespace Senparc.Ncf.Database.Sqlite
         public override Action<DbContextOptionsBuilder, string, XncfDatabaseData, Action<IRelationalDbContextOptionsBuilderInfrastructure>> SetUseDatabase =>
             (optionsBuilder, connectionString, xncfDatabaseData, actionBase) =>
             {
-                //Legacy comment translated to English.
+
 
                 connectionString = SqliteDatabaseConfiguration.GetLocalConnectionString(connectionString);
 
@@ -67,7 +67,7 @@ namespace Senparc.Ncf.Database.Sqlite
 
         public override Action<IRelationalDbContextOptionsBuilderInfrastructure, XncfDatabaseData> DbContextOptionsActionExtension => (builder, xncfDatabaseData) =>
         {
-            //Legacy comment translated to English.
+
         };
 
 

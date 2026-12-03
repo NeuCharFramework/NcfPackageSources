@@ -41,9 +41,9 @@ namespace Senparc.Xncf.NeuCharChat.Tests.Domain.Services
             Assert.IsNotNull(session);
             Assert.AreEqual(owner.Id, session.UserId);
 
-            //Legacy comment translated to English.
+
             Assert.IsNotNull(await _sessionService.GetSessionByIdAsync(session.Id, owner.Id));
-            //Legacy comment translated to English.
+
             Assert.IsNull(await _sessionService.GetSessionByIdAsync(session.Id, intruder.Id));
             Assert.IsFalse(await _sessionService.ArchiveSessionAsync(session.Id, intruder.Id));
             Assert.IsFalse(await _sessionService.DeleteSessionAsync(session.Id, intruder.Id));
@@ -58,11 +58,11 @@ namespace Senparc.Xncf.NeuCharChat.Tests.Domain.Services
             var session = await _sessionService.CreateSessionAsync("消息归属测试", owner.Id);
             var message = await _messageService.AddMessageAsync(session.Id, ChatMessageRoleType.Assistant, "hello isolation");
 
-            //Legacy comment translated to English.
+
             Assert.IsNotNull(await _messageService.GetOwnedMessageAsync(message.Id, owner.Id));
             Assert.IsTrue(await _messageService.SetMessageFeedbackAsync(message.Id, owner.Id, MessageFeedbackType.Like));
 
-            //Legacy comment translated to English.
+
             Assert.IsNull(await _messageService.GetOwnedMessageAsync(message.Id, intruder.Id));
             Assert.IsFalse(await _messageService.SetMessageFeedbackAsync(message.Id, intruder.Id, MessageFeedbackType.Dislike));
             Assert.IsNull(await _messageService.GetOwnedMessageAsync(-1, owner.Id));
@@ -183,13 +183,13 @@ namespace Senparc.Xncf.NeuCharChat.Tests.Domain.Services
         {
             var appService = new SuperAdminProbeService(base._serviceProvider);
 
-            //Legacy comment translated to English.
+
             Assert.IsTrue(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(new[] { "administrator" })));
             Assert.IsTrue(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(new[] { "Administrator, operator" })));
             Assert.IsFalse(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(new[] { "Admin, operator" })));
             Assert.IsTrue(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(new[] { "ADMINISTRATOR" })));
 
-            //Legacy comment translated to English.
+
             Assert.IsFalse(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(new[] { "operator" })));
             Assert.IsFalse(appService.IsCurrentAdminSuperAdmin(BuildHttpContext(Array.Empty<string>())));
         }
@@ -227,7 +227,7 @@ namespace Senparc.Xncf.NeuCharChat.Tests.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Seed User.
         /// </summary>
         private sealed record SeedUser(int Id);
 

@@ -4,7 +4,7 @@
 
     File name: NeuCharPivotGlobalFunctionService.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260829
 
@@ -267,7 +267,7 @@ public sealed class NeuCharPivotGlobalFunctionService
             return Denied("Function 不存在、未加载或已在模块更新后移除。");
         }
 
-        //Legacy comment translated to English.
+
         var policy = _accessPolicyService.GetPolicy(
             descriptor.ModuleUid,
             descriptor.FunctionKey);

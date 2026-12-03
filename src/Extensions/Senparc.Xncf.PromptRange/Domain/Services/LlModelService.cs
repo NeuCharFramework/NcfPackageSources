@@ -64,18 +64,18 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         {
             #region validate
 
-            //Legacy comment translated to English.
+
             // if (request.ModelType == AI.AiPlatform.AzureOpenAI.ToString() || request.ModelType == AI.AiPlatform.NeuCharAI.ToString())
 
             if (request.ModelType is AiPlatform.AzureOpenAI)
             {
-                //Legacy comment translated to English.
+
                 if (string.IsNullOrWhiteSpace(request.ApiVersion) || string.IsNullOrWhiteSpace(request.Endpoint))
                 {
                     throw new NcfExceptionBase("使用AzureOpenAI时，ApiVersion和Endpoint不能为空");
                 }
 
-                //Legacy comment translated to English.
+
                 if (!string.IsNullOrWhiteSpace(request.ApiVersion) && !Constants.ApiVersionList.Contains(request.ApiVersion))
                 {
                     throw new NcfExceptionBase("ApiVersion不存在");
@@ -125,7 +125,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                     break;
                 case AIKernel.Domain.Models.ConfigModelType.TextToImage:
                     configModel = ConfigModel.TextToImage;
-                    //Legacy comment translated to English.
+
                     break;
                 case AIKernel.Domain.Models.ConfigModelType.TextEmbedding:
                 case AIKernel.Domain.Models.ConfigModelType.ImageToText:

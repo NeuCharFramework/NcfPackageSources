@@ -161,13 +161,13 @@ namespace Senparc.Ncf.Repository
             {
                 result = resultList.ToList();
             }
-            //Legacy comment translated to English.
+
             //{
-            //Legacy comment translated to English.
+
             //    //result = query.Includes(includes)
-            //Legacy comment translated to English.
+
             //    //            .Skip(skipCount).Take(pageCount)
-            //Legacy comment translated to English.
+
             //    //            .ToList();
             //    AdminLogUtility.WebLogger.Warn("EF ArgumentException", ex);
             //    throw;
@@ -226,13 +226,13 @@ namespace Senparc.Ncf.Repository
             {
                 result = resultList.ToList();
             }
-            //Legacy comment translated to English.
+
             //{
-            //Legacy comment translated to English.
+
             //    //result = query.Includes(includes)
-            //Legacy comment translated to English.
+
             //    //            .Skip(skipCount).Take(pageCount)
-            //Legacy comment translated to English.
+
             //    //            .ToList();
             //    AdminLogUtility.WebLogger.Warn("EF ArgumentException", ex);
             //    throw;
@@ -874,7 +874,7 @@ namespace Senparc.Ncf.Repository
         {
             //foreach (var obj in objs)
             //{
-            //Legacy comment translated to English.
+
             //}
             BaseDB.BaseDataContext.Set<T>().AddRange(objs);
             await this.SaveChangesAsync();

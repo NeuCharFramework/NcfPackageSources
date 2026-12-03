@@ -72,14 +72,14 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
             this._promptResultService = promptResultService;
         }
 
-        /* Legacy comment translated to English. */
+
         /*
 
 
 
         /// <summary>
 
-        Legacy comment translated to English.
+
 
         /// </summary>
 
@@ -129,7 +129,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-            Legacy comment translated to English.
+
 
             switch (buildType)
 
@@ -191,7 +191,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                         {
 
-                            Legacy comment translated to English.
+
 
                             promptResult = promptResult.Replace("&lt;", "<").Replace("&gt;", ">");
 
@@ -223,13 +223,13 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                            Legacy comment translated to English.
 
 
 
-                            Legacy comment translated to English.
 
-                            Legacy comment translated to English.
+
+
+
 
 
 
@@ -243,7 +243,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                            Legacy comment translated to English.
+
 
                             var filePlugin = new FilePlugin(_promptService.IWantToRun);
 
@@ -307,7 +307,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                         #region update SenparcEntities
 
-                        Legacy comment translated to English.
+
 
                         var filePlugin = new FilePlugin(_promptService.IWantToRun);
 
@@ -391,7 +391,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
         /// <summary>
 
-        Legacy comment translated to English.
+
 
         /// </summary>
 
@@ -419,7 +419,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                         //needdelete
 
-                        Legacy comment translated to English.
+
 
 
 
@@ -449,7 +449,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                            Legacy comment translated to English.
+
 
                         }
 
@@ -461,7 +461,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                        Legacy comment translated to English.
+
 
 
 
@@ -471,7 +471,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                     {
 
-                        Legacy comment translated to English.
+
 
                         log.AppendLine(ex.ToString());
 
@@ -509,7 +509,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                    Legacy comment translated to English.
+
 
                     var promptRangeDto = await _promptRangeService.AddAsync(promptRangeName);
 
@@ -517,7 +517,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
 
 
-                    Legacy comment translated to English.
+
 
                     var promptItemDto = new PromptItemDto()
 
@@ -553,7 +553,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                         StopSequences = "[\"#JsonResultEnd\"]",
 
-                        Legacy comment translated to English.
+
 
                         Prefix = "{{$",
 
@@ -563,51 +563,51 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services
 
                         LastRunTime = SystemTime.Now.DateTime,
 
-                        Legacy comment translated to English.
-
-Legacy comment translated to English.
-
-Legacy comment translated to English.
-
-Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -615,13 +615,13 @@ Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
+
 
 #JsonResultStart
 
 [
 
-Legacy comment translated to English.
+
 
 ]
 
@@ -653,7 +653,7 @@ namespace {{$namespace}}.Models
 
     /// <summary>
 
-    Legacy comment translated to English.
+
 
     /// </summary>
 
@@ -667,7 +667,7 @@ namespace {{$namespace}}.Models
 
         /// <summary>
 
-        Legacy comment translated to English.
+
 
         /// </summary>
 
@@ -695,7 +695,7 @@ namespace {{$namespace}}.Models
 
             {
 
-                Legacy comment translated to English.
+
 
             }
 
@@ -755,7 +755,7 @@ namespace {{$namespace}}.Models
 
 
 
-Legacy comment translated to English.
+
 
 {{$input}}
 
@@ -783,7 +783,7 @@ className:{{$className}}
 
 ",
 
-                        Legacy comment translated to English.
+
 
 
 
@@ -801,61 +801,61 @@ className:{{$className}}
 
                     await this._promptItemService.SaveObjectAsync(promptItemGenerateEntityClass);
 
-                    Legacy comment translated to English.
 
 
 
-                    Legacy comment translated to English.
+
+
 
                     promptItemDto.NickName = "GenerateEntityDtoClass";
 
-                    Legacy comment translated to English.
-
-Legacy comment translated to English.
-
-Legacy comment translated to English.
-
-Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
-Legacy comment translated to English.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
  3.1. DTO Entity：Dto/{{$className}}Dto.cs
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -863,13 +863,13 @@ Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
+
 
 #JsonResultStart
 
 [
 
-Legacy comment translated to English.
+
 
 ]
 
@@ -881,11 +881,11 @@ Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
+
+
 
 
 
@@ -901,7 +901,7 @@ namespace {{$namespace}}
 
     /// <summary>
 
-    Legacy comment translated to English.
+
 
     /// </summary>
 
@@ -913,7 +913,7 @@ namespace {{$namespace}}
 
     {
 
-        Legacy comment translated to English.
+
 
     }
 
@@ -925,7 +925,7 @@ namespace {{$namespace}}
 
 
 
-Legacy comment translated to English.
+
 
 
 
@@ -945,7 +945,7 @@ namespace {{$namespace}}.Models.Dto
 
     /// <summary>
 
-    Legacy comment translated to English.
+
 
     /// </summary>
 
@@ -953,7 +953,7 @@ namespace {{$namespace}}.Models.Dto
 
     {
 
-        Legacy comment translated to English.
+
 
     }
 
@@ -969,7 +969,7 @@ namespace {{$namespace}}.Models.Dto
 
 
 
-Legacy comment translated to English.
+
 
 ```
 
@@ -999,35 +999,35 @@ className:{{$className}}
 
                     promptItemDto.Tactic = "2";
 
-                    Legacy comment translated to English.
+
 
                     promptItemDto.StopSequences = "[\"#JsonResultEnd\"]";
 
                     promptItemDto.VariableDictJson = @"{""className"":"""",""namespace"":"""",""input"":""""}";
 
-                    Legacy comment translated to English.
+
 
                     var promptItemGenerateEntityDtoClass = new PromptItem(promptItemDto);
 
                     await this._promptItemService.SaveObjectAsync(promptItemGenerateEntityDtoClass);
 
-                    Legacy comment translated to English.
 
 
 
-                    Legacy comment translated to English.
+
+
 
                     promptItemDto.NickName = "Pluralize";
 
-                    Legacy comment translated to English.
-
-Legacy comment translated to English.
-
-Legacy comment translated to English.
 
 
 
-Legacy comment translated to English.
+
+
+
+
+
+
 
 Entity
 
@@ -1049,13 +1049,13 @@ Apple
 
                     promptItemDto.Tactic = "3";
 
-                    Legacy comment translated to English.
+
 
                     promptItemDto.StopSequences = "[\"INPUT\",\"OUTPUT\",\" #END\"]";
 
                     promptItemDto.VariableDictJson = @"{""input"":""""}";
 
-                    Legacy comment translated to English.
+
 
                     promptItemDto.MaxToken = 200;
 
@@ -1063,11 +1063,11 @@ Apple
 
                     await this._promptItemService.SaveObjectAsync(promptItemPluralize);
 
-                    Legacy comment translated to English.
 
 
 
-                    Legacy comment translated to English.
+
+
 
 
 
@@ -1077,7 +1077,7 @@ Apple
 
 
 
-                Legacy comment translated to English.
+
 
             }
 
@@ -1085,7 +1085,7 @@ Apple
 
             {
 
-                Legacy comment translated to English.
+
 
             }
 

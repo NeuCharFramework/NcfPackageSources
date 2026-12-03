@@ -12,8 +12,8 @@ namespace Senparc.Xncf.XncfBuilder.Tests
         [TestMethod]
         public void RunTest()
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             var dbContextTypes = new[]
             {
                 typeof(XncfBuilderSenparcEntities_Sqlite),
@@ -35,7 +35,7 @@ namespace Senparc.Xncf.XncfBuilder.Tests
             var allEntitySetInfo = EntitySetKeys.GetAllEntitySetInfo();
             Assert.IsTrue(allEntitySetInfo.Count > 0);
 
-            //Legacy comment translated to English.
+
             var summary = allEntitySetInfo.Values.Select(info =>
                 $"{info.SetName}: {info.DbSetType.FullName} -> " +
                 string.Join(", ", info.SenparcEntityTypes.Select(type => type.FullName)));

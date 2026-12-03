@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Microsoft.SemanticKernel;
 using Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel;
@@ -46,8 +49,7 @@ using System.Text;
 namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
 {
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Module Assistant Plugin.
     /// </summary>
     public class ModuleAssistantPlugin
     {
@@ -56,16 +58,15 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
         private readonly List<NeuCharChatSessionModule> _sessionModules;
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Initializes the plugin with the modules available in the current session.
         /// </summary>
-        ///Legacy comment translated to English.
         public ModuleAssistantPlugin(List<NeuCharChatSessionModule> sessionModules)
         {
             _sessionModules = sessionModules ?? new List<NeuCharChatSessionModule>();
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get session module list.
         /// </summary>
         [KernelFunction, Description("获取当前对话会话已关联的所有 XNCF 模块列表。当用户询问当前会话有哪些模块、关联了哪些模块时调用。")]
         public string GetSessionModuleList()
@@ -91,7 +92,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get module detail.
         /// </summary>
         [KernelFunction, Description("获取指定模块的详细信息，包括描述、版本、可用功能（FunctionRender）列表等。支持通过模块名称关键字或 UID 查询。当用户询问某个模块有哪些功能、模块说明时调用。")]
         public string GetModuleDetail(
@@ -115,7 +116,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
                 sb.AppendLine($"- **图标**: {register.Icon}");
                 sb.AppendLine($"- **支持 MCP**: {(register.EnableMcpServer ? "是" : "否")}");
 
-                //Legacy comment translated to English.
+
                 var aiCallableFunctions = Ncf.XncfBase.Register.FunctionRenderCollection.TryGetValue(register.GetType(), out var functionGroup)
                     ? functionGroup.Values
                         // This plugin is itself an AI tool. Do not advertise legacy UI-only or
@@ -144,7 +145,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the get module database info.
         /// </summary>
         [KernelFunction, Description("获取指定模块的数据库/存储结构信息，包括数据库前缀、DbContext 类型、数据表（DbSet）列表等。当用户询问模块的数据结构、数据库表、存储内容时调用。")]
         public string GetModuleDatabaseInfo(
@@ -182,7 +183,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
                             var entityType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
                             sb.AppendLine($"  * **{prop.Name}** → 实体类型：{entityType?.Name ?? "未知"}");
 
-                            //Legacy comment translated to English.
+
                             if (entityType != null)
                             {
                                 var fields = entityType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -211,7 +212,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the list all installed modules.
         /// </summary>
         [KernelFunction, Description("列出当前系统中所有已注册的 XNCF 模块（不局限于当前会话的关联模块）。当用户想了解系统整体有哪些模块、模块概览时调用。")]
         public string ListAllInstalledModules()
@@ -254,7 +255,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services.AIPlugins
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the find module.
         /// </summary>
         private NeuCharChatSessionModule FindModule(string moduleUidOrName)
         {

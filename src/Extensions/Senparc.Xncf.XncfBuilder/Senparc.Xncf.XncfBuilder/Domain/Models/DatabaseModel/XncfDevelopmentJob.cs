@@ -37,7 +37,7 @@ namespace Senparc.Xncf.XncfBuilder
 {
     [Table(Register.DATABASE_PREFIX + nameof(XncfDevelopmentJob))]
     [Serializable]
-    //Legacy comment translated to English.
+
     public class XncfDevelopmentJob : EntityBase<int>
     {
         [Required, MaxLength(64)]

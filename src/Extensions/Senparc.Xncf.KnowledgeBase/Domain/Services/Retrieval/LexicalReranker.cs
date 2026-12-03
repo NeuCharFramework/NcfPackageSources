@@ -4,7 +4,7 @@
 
     File name: LexicalReranker.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260926
 
@@ -226,11 +226,11 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services.Retrieval
         /// <returns><see langword="true"/> when the character is CJK.</returns>
         private static bool IsCjk(char ch)
         {
-            return (ch >= 0x4E00 && ch <= 0x9FFF)     //Legacy comment translated to English.
+            return (ch >= 0x4E00 && ch <= 0x9FFF)
                    || (ch >= 0x3400 && ch <= 0x4DBF)   // extension A
-                   || (ch >= 0x3040 && ch <= 0x30FF)   //Legacy comment translated to English.
-                   || (ch >= 0xAC00 && ch <= 0xD7AF)   //Legacy comment translated to English.
-                   || (ch >= 0xF900 && ch <= 0xFAFF);  //Legacy comment translated to English.
+                   || (ch >= 0x3040 && ch <= 0x30FF)
+                   || (ch >= 0xAC00 && ch <= 0xD7AF)
+                   || (ch >= 0xF900 && ch <= 0xFAFF);
         }
     }
 }

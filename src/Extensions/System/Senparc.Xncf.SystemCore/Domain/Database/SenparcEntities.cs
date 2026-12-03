@@ -92,7 +92,7 @@ namespace Senparc.Xncf.SystemCore.Domain.Database
             var dt2 = SystemTime.Now;
             Console.WriteLine("============= SenparcEntities 数据库实体注入 Start =============");
 
-            //Legacy comment translated to English.
+
             Senparc.Ncf.XncfBase.Register.ApplyAllAutoConfigurationMapping(modelBuilder);
 
             var diffDt2 = SystemTime.DiffTotalMS(dt2);
@@ -101,7 +101,7 @@ namespace Senparc.Xncf.SystemCore.Domain.Database
             Console.WriteLine();
             #endregion
 
-            //Legacy comment translated to English.
+
             base.OnModelCreating(modelBuilder);
         }
     }

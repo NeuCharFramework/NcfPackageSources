@@ -28,7 +28,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.Tests
             var aiModelService = base._serviceProvider.GetRequiredService<AIModelService>();
             var aiModel = await aiModelService.GetObjectAsync(z => true);
 
-            //Legacy comment translated to English.
+
             await chatGroupService.RunChatGroupInThread(new ChatGroupRunCommand()
             {
                 ChatGroupId = chatGroup.Id,
@@ -45,10 +45,10 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.Tests
             ChatTask? chatTask = null;
             for (int i = 0; i < 80; i++)
             {
-                //Legacy comment translated to English.
+
                 await Task.Delay(1000);
 
-                //Legacy comment translated to English.
+
                 await using (var scope = base._serviceProvider.CreateAsyncScope())
                 {
                     var chatTaskService = scope.ServiceProvider.GetRequiredService<ChatTaskService>();

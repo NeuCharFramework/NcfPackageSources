@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -51,27 +54,27 @@ using Senparc.Ncf.XncfBase.ChatTools;
 namespace Senparc.Xncf.NeuCharChat.Domain.Services
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Defines the available Neu Char Chat Mode values.
     /// </summary>
     public enum NeuCharChatMode
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Simple value.
         /// </summary>
         Simple = 0,
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Plan value.
         /// </summary>
         Plan = 1,
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Harness value.
         /// </summary>
         Harness = Plan,
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the Execute value.
         /// </summary>
         Execute = 2
     }
@@ -116,33 +119,33 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Harness Step.
     /// </summary>
     public sealed class NeuCharChatHarnessStep
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the index.
         /// </summary>
         public int Index { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the prompt.
         /// </summary>
         [JsonIgnore]
         public string Prompt { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the output.
         /// </summary>
         public string Output { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets a value indicating whether this step is final.
         /// </summary>
         public bool IsFinal { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the timed out.
         /// </summary>
         public bool TimedOut { get; set; }
     }
@@ -153,27 +156,27 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     public sealed class NeuCharChatHarnessResult
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the final text.
         /// </summary>
         public string FinalText { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the steps used.
         /// </summary>
         public int StepsUsed { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the completed.
         /// </summary>
         public bool Completed { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the reached max steps.
         /// </summary>
         public bool ReachedMaxSteps { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the steps.
         /// </summary>
         public IReadOnlyList<NeuCharChatHarnessStep> Steps { get; set; } = Array.Empty<NeuCharChatHarnessStep>();
 
@@ -427,47 +430,45 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Harness Executor.
     /// <para>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat Harness Executor.
     /// </para>
     /// </summary>
     public sealed class NeuCharChatHarnessExecutor
     {
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the continue token.
         /// </summary>
         public const string ContinueToken = "[[CONTINUE]]";
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the done token.
         /// </summary>
         public const string DoneToken = "[[DONE]]";
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the max steps.
         /// </summary>
         public int MaxSteps { get; set; } = 8;
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the timeout.
         /// </summary>
         public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(120);
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the turn executor.
         /// </summary>
         public Func<int, string, CancellationToken, Task<string>> TurnExecutor { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the run.
         /// </summary>
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
-        ///Legacy comment translated to English.
+
+        /// Stores the run.
+
+        /// Stores the run.
         public async Task<NeuCharChatHarnessResult> RunAsync(
             string firstTurnPrompt,
             string continuePrompt,
@@ -550,7 +551,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the contains token.
         /// </summary>
         public static bool ContainsToken(string text, string token)
         {
@@ -558,7 +559,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the strip markers.
         /// </summary>
         public static string StripMarkers(string text)
         {
@@ -579,7 +580,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the build protocol instructions.
         /// </summary>
         public static string BuildProtocolInstructions()
         {
@@ -592,7 +593,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the build start tail.
         /// </summary>
         public static string BuildStartTail()
         {
@@ -600,7 +601,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the build continue prompt.
         /// </summary>
         public static string BuildContinuePrompt()
         {

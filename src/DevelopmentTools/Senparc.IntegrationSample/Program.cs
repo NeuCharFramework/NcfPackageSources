@@ -23,7 +23,7 @@ using Senparc.IntegrationSample;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//Legacy comment translated to English.
+
 builder.AddNcf();
 
 var app = builder.Build();

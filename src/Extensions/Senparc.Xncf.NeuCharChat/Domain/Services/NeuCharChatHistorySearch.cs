@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using System;
 using System.Collections.Generic;
@@ -45,7 +48,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat History Search Hit.
     /// </summary>
     public sealed class NeuCharChatHistorySearchHit
     {
@@ -64,7 +67,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Neu Char Chat History Search.
     /// </summary>
     public static class NeuCharChatHistorySearch
     {
@@ -175,7 +178,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the search tool calls.
         /// </summary>
         /// <summary>
         /// Searches active owner-scoped trajectory tool-call events by tool name

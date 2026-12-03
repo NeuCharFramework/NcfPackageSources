@@ -57,7 +57,7 @@ namespace Senparc.Xncf.KnowledgeBase
         public string HomeUrl => "/Admin/KnowledgeBase/Index";
 
         public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>() {
-            //Legacy comment translated to English.
+
             new AreaPageMenuItem(GetAreaUrl($"/Admin/KnowledgeBase/Index"), KnowledgeBaseResource.Get("Area.KnowledgeBase.Management", "知识库管理"),"fa fa-bookmark-o"),
             new AreaPageMenuItem(GetAreaUrl($"/Admin/KnowledgeBase/RecallTest"), KnowledgeBaseResource.Get("Area.KnowledgeBase.RecallTest", "召回测试"),"fa fa-bookmark-o"),
         };
@@ -82,7 +82,7 @@ namespace Senparc.Xncf.KnowledgeBase
 
         public override IApplicationBuilder UseXncfModule(IApplicationBuilder app, IRegisterService registerService)
         {
-            //Legacy comment translated to English.
+
             try
             {
                 var candidates = new List<string>();
@@ -93,7 +93,7 @@ namespace Senparc.Xncf.KnowledgeBase
                 var asmLocation = Assembly.GetExecutingAssembly().Location;
                 if (!string.IsNullOrWhiteSpace(asmLocation))
                 {
-                    //Legacy comment translated to English.
+
                     candidates.Add(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(asmLocation)!, "..", "..", "..", "wwwroot")));
                 }
 

@@ -68,19 +68,19 @@ namespace Senparc.Xncf.AreasBase
                 Console.WriteLine("[IAreaRegister] " + register.Name);
                 Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
 
-                areaRegister.AuthorizeConfig(builder, env);//Legacy comment translated to English.
+                areaRegister.AuthorizeConfig(builder, env);
 
                 Console.WriteLine("[IAreaRegister] run AuthorizeConfig finished:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
 
-                eachRegsiterAction?.Invoke(areaRegister);//Legacy comment translated to English.
+                eachRegsiterAction?.Invoke(areaRegister);
             }
 
-            //Legacy comment translated to English.
+
             //AssembleScanHelper.AddAssembleScanItem(assembly =>
             //{
             //    try
             //    {
-            //Legacy comment translated to English.
+
             //        if (assembly.FullName.StartsWith("Microsoft.Data.SqlClient"))
             //        {
             //            return;
@@ -97,21 +97,21 @@ namespace Senparc.Xncf.AreasBase
             //            {
             //                Console.WriteLine("[areaRegisterTypes] run AuthorizeConfig:" + register.AreaPageMenuItems.FirstOrDefault()?.Url);
 
-            //Legacy comment translated to English.
+
 
             //                Console.WriteLine("[areaRegisterTypes] run AuthorizeConfig finished:" + register.AreaPageMenuItems.FirstOrDefault()?.Url);
 
-            //Legacy comment translated to English.
+
             //            }
             //            else
             //            {
-            //Legacy comment translated to English.
+
             //            }
             //        }
             //    }
             //    catch (Exception ex)
             //    {
-            //Legacy comment translated to English.
+
             //        var message = ex.ToString();
             //        Console.WriteLine(title);
             //        Console.WriteLine(message);
@@ -142,7 +142,7 @@ namespace Senparc.Xncf.AreasBase
             Action<IAreaRegister> eachRegsiterAction = null)
         {
             var builder = services.AddRazorPages(addRazorPagesConfig)
-             //Legacy comment translated to English.
+
              .AddNcfAreas(env, eachRegsiterAction)
              //.AddJsonOptions(options =>
              //{
@@ -171,9 +171,9 @@ namespace Senparc.Xncf.AreasBase
 
             var startEngineLog = services.StartNcfEngine(builder.Configuration, builder.Environment, dllFilePatterns);
 
-            //Legacy comment translated to English.
+
             var mvcBuilder = services.AddRazorPages(addRazorPagesConfig)
-                            //Legacy comment translated to English.
+
                             .AddNcfAreas(builder.Environment, eachRegsiterAction);
 
             return startEngineLog;

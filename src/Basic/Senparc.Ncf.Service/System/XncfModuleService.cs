@@ -57,7 +57,7 @@ namespace Senparc.Ncf.Service
         {
             if (storedDto == null)
             {
-                //Legacy comment translated to English.
+
                 var xncfModule = new XncfModule(assemblyDto.Name, assemblyDto.Uid, assemblyDto.MenuName, assemblyDto.Version, assemblyDto.Description, "", true, "", assemblyDto.Icon, Core.Enums.XncfModules_State.新增待审核);
                 xncfModule.Create();
                 await base.SaveObjectAsync(xncfModule).ConfigureAwait(false);
@@ -102,7 +102,7 @@ namespace Senparc.Ncf.Service
 
             //clear the cache
             var fullUserCache = _serviceProvider.GetService<FullXncfModuleCache>();
-            //Legacy comment translated to English.
+
             using (fullUserCache.Cache.BeginCacheLock(FullXncfModuleCache.CACHE_KEY, obj.Id.ToString()))
             {
                 fullUserCache.RemoveObject(obj.Name);
@@ -122,7 +122,7 @@ namespace Senparc.Ncf.Service
 
             //clear the cache
             var fullUserCache = _serviceProvider.GetService<FullXncfModuleCache>();
-            //Legacy comment translated to English.
+
             using (await fullUserCache.Cache.BeginCacheLockAsync(FullXncfModuleCache.CACHE_KEY, obj.Id.ToString()).ConfigureAwait(false))
             {
                 await fullUserCache.RemoveObjectAsync(obj.Name);
@@ -138,7 +138,7 @@ namespace Senparc.Ncf.Service
 
             //clear the cache
             var fullUserCache = _serviceProvider.GetService<FullXncfModuleCache>();
-            //Legacy comment translated to English.
+
             using (fullUserCache.Cache.BeginCacheLock(FullXncfModuleCache.CACHE_KEY, obj.Id.ToString()))
             {
                 fullUserCache.RemoveObject(obj.Name);
@@ -154,7 +154,7 @@ namespace Senparc.Ncf.Service
 
             //clear the cache
             var fullUserCache = _serviceProvider.GetService<FullXncfModuleCache>();
-            //Legacy comment translated to English.
+
             using (await fullUserCache.Cache.BeginCacheLockAsync(FullXncfModuleCache.CACHE_KEY, obj.Id.ToString()).ConfigureAwait(false))
             {
                 await fullUserCache.RemoveObjectAsync(obj.Name);

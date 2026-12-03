@@ -4,7 +4,7 @@
 
     File name: KnowledgeBaseRetrievalConfig.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260926
 
@@ -158,7 +158,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services.Retrieval
             }
             catch
             {
-                //Legacy comment translated to English.
+
                 return new KnowledgeBaseRetrievalConfig();
             }
         }

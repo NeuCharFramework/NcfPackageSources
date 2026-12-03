@@ -36,17 +36,17 @@ namespace Senparc.Ncf.XncfBase.VersionManager
 {
     /* GPT-4 Prompt:
 
-     Legacy comment translated to English.  
 
-     Legacy comment translated to English.  
 
-     Legacy comment translated to English.
+
+
+
 
      */
 
     public static class VersionHelper
     {
-        //Legacy comment translated to English.
+
         //private const string VersionRegex = @"^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-([a-zA-Z\d\-]+))?(?:\+([a-zA-Z\d\-]+))?$";
         //private const string VersionRegex = @"^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z\d\-]+))?(?:\.(\d+))?(?:\+([a-zA-Z\d\-]+))?$";
         //private const string VersionRegex = @"^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z\d\-]+(\.\d+)?))?(?:\+([a-zA-Z\d\-]+))?$";
@@ -79,7 +79,7 @@ namespace Senparc.Ncf.XncfBase.VersionManager
             {
                 Major = int.Parse(match.Groups[1].Value),
                 Minor = int.Parse(match.Groups[2].Value),
-                Patch = match.Groups[3].Success ? int.Parse(match.Groups[3].Value) : 0, //Legacy comment translated to English.
+                Patch = match.Groups[3].Success ? int.Parse(match.Groups[3].Value) : 0,
                 Build = match.Groups[4].Success ? int.Parse(match.Groups[4].Value) : (int?)null,
                 PreRelease = match.Groups[5].Success ? match.Groups[5].Value : null,
                 Metadata = match.Groups[7].Success ? match.Groups[7].Value : null
@@ -107,7 +107,7 @@ namespace Senparc.Ncf.XncfBase.VersionManager
 
             var major = int.Parse(match.Groups[1].Value);
             var minor = int.Parse(match.Groups[2].Value);
-            var patch = match.Groups[3].Success ? int.Parse(match.Groups[3].Value) : 0; //Legacy comment translated to English.
+            var patch = match.Groups[3].Success ? int.Parse(match.Groups[3].Value) : 0;
 
             var versionString = $"{major}.{minor}.{patch}";
 
@@ -157,23 +157,23 @@ namespace Senparc.Ncf.XncfBase.VersionManager
         /// <exception cref="NcfExceptionBase">Thrown when <paramref name="updateType"/> is unsupported.</exception>
         public static string UpdateVersionInCodeWithRoslyn(string fileContent, UpdateVersionType updateType)
         {
-            //Legacy comment translated to English.
+
             SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(fileContent);
             CompilationUnitSyntax root = syntaxTree.GetCompilationUnitRoot();
 
-            //Legacy comment translated to English.
+
             PropertyDeclarationSyntax versionProperty = root.DescendantNodes()
                 .OfType<PropertyDeclarationSyntax>()
                 .FirstOrDefault(p => p.Identifier.Text == "Version");
 
             if (versionProperty != null)
             {
-                //Legacy comment translated to English.
+
                 var oldVersionString = versionProperty.ExpressionBody.Expression.ToString().Replace("\"", "");
                 Console.WriteLine("oldVersionString:" + oldVersionString);
                 var oldVersion = Parse(oldVersionString);
 
-                //Legacy comment translated to English.
+
                 var newVersion = new VersionInfo();
 
                 switch (updateType)
@@ -198,7 +198,7 @@ namespace Senparc.Ncf.XncfBase.VersionManager
                 ArrowExpressionClauseSyntax newExpressionBody = SyntaxFactory.ArrowExpressionClause(newVersionExpression);
                 PropertyDeclarationSyntax newVersionProperty = versionProperty.WithExpressionBody(newExpressionBody);
 
-                //Legacy comment translated to English.
+
                 SyntaxNode newRoot = root.ReplaceNode(versionProperty, newVersionProperty);
                 string newContent = newRoot
                     //.NormalizeWhitespace()

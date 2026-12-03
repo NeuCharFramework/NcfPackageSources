@@ -81,7 +81,7 @@ namespace Senparc.Xncf.SenMapic.OHS.Local.PL
         [LocalizedDescription(typeof(SenMapicResource), "Parameter.Sample.Number2")]
         public int Number2 { get; set; }
 
-        [LocalizedDescription(typeof(SenMapicResource), "Parameter.Sample.OperatorRestricted")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(SenMapicResource), "Parameter.Sample.OperatorRestricted")]
         [FunctionParameterUi(ParameterType.DropDownList, nameof(OperatorOptions))]
         public string Operator { get; set; }
 
@@ -93,7 +93,7 @@ namespace Senparc.Xncf.SenMapic.OHS.Local.PL
                  new SelectionItem("÷", SenMapicResource.Get("Parameter.Operator.Divide"), SenMapicResource.Get("Parameter.Operator.Divide.Help"), false)
             });
 
-        [LocalizedDescription(typeof(SenMapicResource), "Parameter.Sample.PowerRestricted")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(SenMapicResource), "Parameter.Sample.PowerRestricted")]
         [FunctionParameterUi(ParameterType.CheckBoxList, nameof(PowerOptions))]
         public string[] Power { get; set; }
 

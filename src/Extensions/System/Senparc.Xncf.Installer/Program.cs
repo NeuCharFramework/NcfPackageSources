@@ -79,10 +79,10 @@ builder.Services.AddNcfLocalization();
 builder.Services.AddControllers().AddDapr();
 
 
-//Legacy comment translated to English.
+
 var logMsg = builder.StartWebEngine(new[] { "Senparc.Areas.Admin" });
 
-//Legacy comment translated to English.
+
 
 
 Console.WriteLine("============ logMsg =============");
@@ -122,7 +122,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions()
 
 
 
-//Legacy comment translated to English.
+
 app.UseSenparcMvcDI();
 
 //Use NCF（must）
@@ -132,7 +132,7 @@ IOptions<SenparcSetting> senparcSetting = app.Services.GetService<IOptions<Senpa
 
 // start CO2NET global registration，must！
 
-//Legacy comment translated to English.
+
 var registerService = app
 
     //global registration

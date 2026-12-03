@@ -4,7 +4,7 @@
 
     File name: Board.cshtml.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260901
 
@@ -121,7 +121,7 @@ public class BoardModel(
         var board = await _boardService.CreateBoardAsync(
             request.Name, request.PageKey, request.Description, request.Columns, adminUserId)
             .ConfigureAwait(false);
-        //Legacy comment translated to English.
+
         board = await _boardService.UpdateBoardAsync(
             board.Id,
             board.Name,
@@ -225,7 +225,7 @@ public class BoardModel(
             request.BoardId, request.Instruction, adminUserId, HttpContext.RequestAborted).ConfigureAwait(false);
         if (!success)
         {
-            //Legacy comment translated to English.
+
             return Ok(new { aiReply = aiReply ?? string.Empty }, false, message);
         }
         return Ok(new { aiReply = aiReply ?? string.Empty, board = ToBoardDto(board) });

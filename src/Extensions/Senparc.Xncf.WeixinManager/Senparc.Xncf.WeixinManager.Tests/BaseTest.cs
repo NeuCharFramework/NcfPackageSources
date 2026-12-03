@@ -75,7 +75,7 @@ namespace Senparc.Xncf.WeixinManager.Tests
             Senparc.Ncf.Core.Register.TryRegisterMiniCore(services => { });
             serviceCollection.AddSenparcGlobalServices(config);
 
-            serviceCollection.AddMemoryCache();//Legacy comment translated to English.
+            serviceCollection.AddMemoryCache();
             serviceCollection.AddRouting();
 
             serviceCollection.StartWebEngine(config, _env.Object, null);
@@ -86,7 +86,6 @@ namespace Senparc.Xncf.WeixinManager.Tests
 
             //◊‘∂Ø“¿¿µ◊¢»Î…®√Ë
             serviceCollection.ScanAssamblesForAutoDI();
-            //Legacy comment translated to English.
             AssembleScanHelper.RunScan(null);
 
 

@@ -15,7 +15,7 @@
 //    public class ServiceDataBaseTests : BaseNcfUnitTest
 //    {
 //        /// <summary>
-//Legacy comment translated to English.
+
 //        /// </summary>
 //        /// <returns></returns>
 //        [TestMethod]
@@ -25,7 +25,7 @@
 //            string dataDb = null;
 //            string senparcEntities = null;
 
-//Legacy comment translated to English.
+
 //            ServiceDataBase.AfterSaveObject = (dataBase, obj) =>
 //            {
 //                dataDb = dataBase.BaseDB.GetType().Name;
@@ -50,7 +50,7 @@
 //        }
 
 //        /// <summary>
-//Legacy comment translated to English.
+
 //        /// </summary>
 //        /// <returns></returns>
 //        [TestMethod]
@@ -58,7 +58,7 @@
 //        {
 //            List<string> result = new List<string>();
 
-//Legacy comment translated to English.
+
 //            ServiceDataBase.AfterSaveObject = (dataBase, obj) =>
 //            {
 //                if (obj is PromptRange promptRange)
@@ -87,7 +87,7 @@
 //        }
 
 //        /// <summary>
-//Legacy comment translated to English.
+
 //        /// </summary>
 //        /// <returns></returns>
 //        [TestMethod]
@@ -96,7 +96,7 @@
 //            string dataDb = null;
 //            string senparcEntities = null;
 
-//Legacy comment translated to English.
+
 //            ServiceDataBase.AfterSaveChanges = (dataBase) =>
 //            {
 //                dataDb = dataBase.BaseDB.GetType().Name;

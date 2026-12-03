@@ -96,7 +96,7 @@ namespace Senparc.Ncf.Core.Models.VD
             UserCity = userCity;
             UserDistrict = userDistrict;
 
-            //Legacy comment translated to English.
+
             topProvince = topProvince ?? new AreaXML_Provinces(-1, "", "", "");
             topCity = topCity ?? new AreaXML_Cities(-1, 0, "", "", "", 0);
             topDistrict = topDistrict ?? new AreaXML_Districts(-1, 0, "");

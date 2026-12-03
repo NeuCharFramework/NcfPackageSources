@@ -92,7 +92,7 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
                 LogUtility.WebLogger.ErrorFormat("SenparcConfigs.Configs 修改错误：" + e.Message, e);
             }
 
-            //Legacy comment translated to English.
+
             MethodCache.ClearMethodCache<ConcurrentDictionary<string, SenparcConfig>>(SenparcDatabaseConnectionConfigs.SENPARC_CONFIG_KEY);
 
             _ = SenparcDatabaseConnectionConfigs.Configs.ToJson();

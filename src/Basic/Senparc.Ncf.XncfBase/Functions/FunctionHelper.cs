@@ -82,14 +82,14 @@ namespace Senparc.Ncf.XncfBase.Functions
 
             if (ReflectionHelper.HasParameterlessConstructor(functionParameterType))
             {
-                //Legacy comment translated to English.
-                paraObj = functionParameterType.Assembly.CreateInstance(functionParameterType.FullName) as IAppRequest;//Legacy comment translated to English.
+
+                paraObj = functionParameterType.Assembly.CreateInstance(functionParameterType.FullName) as IAppRequest;
 
                 if (tryLoadData && paraObj is FunctionAppRequestBase functionRequestPara)
                 {
                     try
                     {
-                        await functionRequestPara.LoadData(serviceProvider);//Legacy comment translated to English.
+                        await functionRequestPara.LoadData(serviceProvider);
                     }
                     catch (Exception ex)
                     {
@@ -112,7 +112,7 @@ namespace Senparc.Ncf.XncfBase.Functions
                 SelectionList selectionList = null;
                 var filterable = false;
                 var allowCreate = false;
-                parameterType = ParameterType.Text;//Legacy comment translated to English.
+                parameterType = ParameterType.Text;
 
                 var functionParameterUi = prop.GetCustomAttribute<FunctionParameterUiAttribute>();
                 if (functionParameterUi != null)
@@ -176,7 +176,7 @@ namespace Senparc.Ncf.XncfBase.Functions
                 var maxLength = 0;
                 if (descriptionAttr != null && descriptionAttr.Description != null)
                 {
-                    //Legacy comment translated to English.
+
                     var descriptionAttrArr = descriptionAttr.Description.Split(new[] { "||" }, StringSplitOptions.RemoveEmptyEntries);
                     title = descriptionAttrArr[0];
                     if (descriptionAttrArr.Length > 1)
@@ -308,9 +308,9 @@ namespace Senparc.Ncf.XncfBase.Functions
 
             if (currentDir != null)
             {
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
 
                 var projectFolders = Directory.GetDirectories(currentDir, "*.XNCF.*", SearchOption.AllDirectories).ToList();
 
@@ -328,14 +328,14 @@ namespace Senparc.Ncf.XncfBase.Functions
 
                 foreach (var projectFolder in projectFolders)
                 {
-                    //Legacy comment translated to English.
+
                     var registerFilePath = Path.Combine(projectFolder, "Register.cs");
                     if (!File.Exists(registerFilePath))
                     {
-                        continue;//Legacy comment translated to English.
+                        continue;
                     }
 
-                    //Legacy comment translated to English.
+
 
                     var registerContent = File.ReadAllText(registerFilePath);
                     if (registerContent.Contains("[XncfRegister]") &&

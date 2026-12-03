@@ -28,8 +28,8 @@
             const message = Array.from(values).map(formatConsoleValue).join(' ');
             const now = Date.now();
             const signature = `${level}:${message}`;
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (signature === lastConsoleEntrySignature && now - lastConsoleEntryAt < repeatedConsoleEntryWindowMs) {
                 return;
             }
@@ -71,7 +71,7 @@
         };
     }
 
-    //Legacy comment translated to English.
+
     window.NcfAdminConsole = window.NcfAdminConsole || createAdminConsole();
 
     const footerRuntime = window.NcfAdminFooterRuntime || { owner: null };
@@ -305,7 +305,7 @@
         frameId = requestFrame(draw);
     }
 
-    //Legacy comment translated to English.
+
     const footerMixin = {
         data() {
             const parsedServerTime = Date.parse(initialState.serverTime || '');
@@ -387,8 +387,8 @@
             }
         },
         mounted() {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (!claimFooterOwnership(this)) {
                 return;
             }
@@ -399,13 +399,13 @@
             });
 
             if (initialState.embedded) {
-                //Legacy comment translated to English.
+
                 return;
             }
 
             this.bindVoiceNavDismiss();
             this.startFooterClock();
-            //Legacy comment translated to English.
+
             this.footerPageHideHandler = () => this.pauseFooter();
             this.footerPageShowHandler = () => this.resumeFooter();
             this.footerVisibilityHandler = () => {
@@ -566,12 +566,12 @@
                 this.neuBellToastExpanded = false;
             },
             closeAllNeuBellNotifications() {
-                //Legacy comment translated to English.
+
                 this.clearAllNeuBellToasts();
             },
             scheduleNeuBellToastExpiry(key) {
                 this.clearNeuBellToastTimer(key);
-                //Legacy comment translated to English.
+
                 this.neuBellToastTimers[key] = window.setTimeout(() => {
                     this.closeNeuBellToast(key);
                 }, neuBellToastDurationMs);
@@ -644,8 +644,8 @@
                 }));
                 this.neuBellProviders = nextProviders;
                 this.syncNeuBellNotifications(previousProviders, nextProviders, showNewNotifications === true);
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 this.footerAvailabilityKnown = true;
                 this.neuBellAvailable = this.neuBellProviders.length > 0;
                 if (this.neuBellAvailable && !document.hidden) {
@@ -660,7 +660,7 @@
                     return Promise.resolve();
                 }
                 if (this.footerStateRequest) {
-                    //Legacy comment translated to English.
+
                     return this.footerStateRequest;
                 }
 
@@ -706,7 +706,7 @@
                     if (this.neuBellAvailable) {
                         this.ensureNeuBellRealtime();
                     } else if (!this.footerAvailabilityKnown && !document.hidden) {
-                        //Legacy comment translated to English.
+
                         this.scheduleFooterPoll(30000, true);
                     }
                 });
@@ -738,7 +738,7 @@
                     || !this.neuBellAvailable) {
                     return;
                 }
-                //Legacy comment translated to English.
+
                 this.startNeuBellEventStream();
                 this.scheduleFooterPoll(30000, false);
             },
@@ -807,8 +807,8 @@
                 }
             },
             toggleVoiceNav() {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 if (this.voiceNavEmbedded || !window.NcfVoiceNavigation) {
                     return;
                 }
@@ -888,7 +888,7 @@
                 }
             },
             pauseFooter() {
-                //Legacy comment translated to English.
+
                 this.closeVoiceNav();
                 this.footerPaused = true;
                 stopFooterFireworks();

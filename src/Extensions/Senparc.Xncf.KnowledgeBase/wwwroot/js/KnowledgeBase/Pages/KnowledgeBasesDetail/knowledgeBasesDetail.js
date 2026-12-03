@@ -53,7 +53,7 @@ var app = new Vue({
             multipleSelection: '',
             radio: '',
             props: { multiple: true },
-            //Legacy comment translated to English.
+
             tableData:[],
             uid: '',
             fileList:[],
@@ -87,7 +87,7 @@ var app = new Vue({
                 },
                 updateLoading: false,
                 disabled: false,
-                checkStrictly: true //Legacy comment translated to English.
+                checkStrictly: true
             },
             detailDialog:
             {
@@ -106,7 +106,7 @@ var app = new Vue({
                 },
                 updateLoading: false,
                 disabled: false,
-                checkStrictly: true //Legacy comment translated to English.
+                checkStrictly: true
             }
         }
     },
@@ -114,7 +114,7 @@ var app = new Vue({
         let that = this
         that.getList();
 
-        //Legacy comment translated to English.
+
         that.checkedColumns = that.colData.filter(item => item.istrue).map(item => item.title);
     },
     watch:
@@ -184,7 +184,7 @@ var app = new Vue({
                 message: ncfST('上传失败，请重新上传')
             });
         },
-        //Legacy comment translated to English.
+
         async getList()
         {
             let that = this
@@ -198,7 +198,7 @@ var app = new Vue({
                 keyword = that.keyword;
             }
 
-            await service.get(`/Admin/KnowledgeBasesDetail/Index?handler=KnowledgeBasesDetail&pageIndex=${pageIndex}&pageSize=${pageSize}&keyword=${keyword}&orderField=${orderField}`).then(res => {//Legacy comment translated to English.
+            await service.get(`/Admin/KnowledgeBasesDetail/Index?handler=KnowledgeBasesDetail&pageIndex=${pageIndex}&pageSize=${pageSize}&keyword=${keyword}&orderField=${orderField}`).then(res => {
                 that.filterTableHeader.knowledgeBasesId = res.data.data.list.map(z => ({
                     text: z.knowledgeBasesId,
                     value: z.knowledgeBasesId
@@ -219,17 +219,17 @@ var app = new Vue({
         async getCategoryList()
         {
             let that = this
-            //Legacy comment translated to English.
+
             await service.get('/Admin/KnowledgeBasesDetail/Index?handler=KnowledgeBasesDetailCategory').then(res => {
                 that.categoryData = res.data.data.list;
             });
         },
-        //Legacy comment translated to English.
+
         handleEdit(index, row, flag)
         {
             let that = this
             that.dialog.visible = true;
-            //Legacy comment translated to English.
+
             //that.getCategoryList();
             if (flag === 'add')
             {
@@ -256,7 +256,7 @@ var app = new Vue({
             //{
             //    that.editorData = this.$refs['bodyEditor'].editor.setData(body);
             //}
-            //Legacy comment translated to English.
+
             //let x = [];
             //that.recursionFunc(row, this.categoryData, x);
             //that.dialog.data.categoryId = x;
@@ -266,7 +266,7 @@ var app = new Vue({
                 that.dialog.title = ncfST('编辑知识库管理详情');
             }
         },
-        //Legacy comment translated to English.
+
         recursionFunc(row, source, dest)
         {
             if (row.categoryId === null)
@@ -357,7 +357,7 @@ var app = new Vue({
         },
         getCurrentRow(row) {
             let that = this
-            //Legacy comment translated to English.
+
             //that.templateSelection = row;
             that.multipleSelection = row;
             //that.newsId = that.multipleSelection.id;

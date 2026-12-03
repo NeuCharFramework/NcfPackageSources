@@ -162,7 +162,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         public async Task<List<PromptResultDto>> GetByItemId(int promptItemId)
         {
             // var promptItem = await _promptItemService.GetObjectAsync(p => p.Id == promptItemId)
-            //Legacy comment translated to English.
+
 
             var resultList = (await this.GetFullListAsync(
                 p => p.PromptItemId == promptItemId,
@@ -195,12 +195,12 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             Action<PromptResultStreamEvent> onStreamEvent = null,
             PromptExecutionOptions executionOptions = null)
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //{promptItem.Content}";
             string completionPrompt = $@"{promptItem.Content}";
 
-            //Legacy comment translated to English.
+
             var promptParameter = new ChatOptions()
             {
                 Instructions = completionPrompt,
@@ -212,19 +212,19 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 StopSequences = (promptItem.StopSequences ?? "[]").GetObject<List<string>>() ?? new List<string>(),
             };
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             string systemMessage = completionPrompt;
             if (!string.IsNullOrWhiteSpace(promptItem.VariableDictJson) &&
                 !string.IsNullOrWhiteSpace(promptItem.Prefix) &&
                 !string.IsNullOrWhiteSpace(promptItem.Suffix))
             {
-                //Legacy comment translated to English.
+
                 var variableDict = (promptItem.VariableDictJson ?? "{}").GetObject<Dictionary<string, string>>()
                     ?? new Dictionary<string, string>();
                 foreach (var (key, value) in variableDict)
                 {
-                    //Legacy comment translated to English.
+
                     // for example：{{$variableName}} -> actualValue
                     string placeholder = $"{promptItem.Prefix}{key}{promptItem.Suffix}";
                     systemMessage = systemMessage.Replace(placeholder, value ?? string.Empty);
@@ -234,10 +234,10 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             var hasUserMessage = !string.IsNullOrWhiteSpace(userMessage);
             var normalizedUserMessage = hasUserMessage ? userMessage : null;
 
-            //Legacy comment translated to English.
+
             promptParameter.Instructions = hasUserMessage ? systemMessage : null;
 
-            //Legacy comment translated to English.
+
             var model = promptItem.AIModelDto
                 ?? (promptItem.ModelId <= 0
                     ? BuildModelDtoFromDefaultSetting(Senparc.AI.Config.SenparcAiSetting as SenparcAiSetting)
@@ -250,7 +250,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
             if (!string.IsNullOrWhiteSpace(promptItem.VariableDictJson))
             {
-                //Legacy comment translated to English.
+
                 if (string.IsNullOrWhiteSpace(promptItem.Prefix) || string.IsNullOrWhiteSpace(promptItem.Suffix))
                 {
                     throw new NcfExceptionBase("前后缀不能为空");
@@ -285,7 +285,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 }
             }
 
-            //Legacy comment translated to English.
+
             var runPrompt = hasUserMessage ? normalizedUserMessage : systemMessage;
             if (string.IsNullOrWhiteSpace(runPrompt))
             {
@@ -341,44 +341,44 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             var promptCostToken = usageInfo.PromptTokens;
             var resultCostToken = usageInfo.CompletionTokens;
 
-            //Legacy comment translated to English.
+
             var isChatMode = hasUserMessage;
             var resultMode = isChatMode ? ResultMode.Chat : ResultMode.Single;
 
-            //Legacy comment translated to English.
+
             var promptResult = new PromptResult(
                 promptItem.ModelId, aiOutput, SystemTime.DiffTotalMS(dt1),
                 -1, -1, -1, TestType.Text,
                 promptCostToken, resultCostToken, promptCostToken + resultCostToken,
                 promptItem.FullVersion, promptItem.Id,
                 resultMode,
-                isChatMode ? systemMessage : null); //Legacy comment translated to English.
+                isChatMode ? systemMessage : null);
 
             if (executionOptions?.PersistResult != false)
             {
                 await base.SaveObjectAsync(promptResult);
             }
 
-            //Legacy comment translated to English.
+
             if (executionOptions?.PersistResult != false &&
                 isChatMode && !string.IsNullOrWhiteSpace(normalizedUserMessage) && !string.IsNullOrWhiteSpace(aiOutput))
             {
                 var chatMessages = new List<ChatMessageDto>();
 
-                //Legacy comment translated to English.
+
                 if (chatHistory != null && chatHistory.Count > 0)
                 {
                     chatMessages.AddRange(chatHistory);
                 }
 
-                //Legacy comment translated to English.
+
                 chatMessages.Add(new ChatMessageDto { Role = "user", Content = normalizedUserMessage });
                 chatMessages.Add(new ChatMessageDto { Role = "assistant", Content = aiOutput });
 
                 await _promptResultChatService.AddChatMessagesAsync(promptResult.Id, chatMessages);
             }
 
-            //Legacy comment translated to English.
+
             if (executionOptions?.PersistResult != false &&
                 promptItem.isAIGrade && !string.IsNullOrWhiteSpace(promptItem.ExpectedResultsJson))
             {
@@ -559,7 +559,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             string scene,
             HttpClient httpClient)
         {
-            //Legacy comment translated to English.
+
             var aiSettings = _aiModelService.Value.BuildSenparcAiSetting(model, null);
             var runnerName = $"PromptRange_{promptItem.Id}";
             SenparcTrace.SendCustomLog(
@@ -1135,11 +1135,11 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 throw new NcfExceptionBase("用户消息不能为空");
             }
 
-            //Legacy comment translated to English.
+
             var promptResult = await this.GetObjectAsync(p => p.Id == promptResultId)
                 ?? throw new NcfExceptionBase($"未找到 ID 为 {promptResultId} 的 PromptResult");
 
-            //Legacy comment translated to English.
+
             if (promptResult.Mode != ResultMode.Chat)
             {
                 throw new NcfExceptionBase("只有聊天模式的 PromptResult 才能继续聊天");
@@ -1148,7 +1148,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             // get PromptItem
             var promptItem = await _promptItemService.GetAsync(promptResult.PromptItemId);
 
-            //Legacy comment translated to English.
+
             var chatHistory = await _promptResultChatService.GetByPromptResultIdAsync(promptResultId);
             // var chatHistoryForAI = chatHistory.Select(c => new ChatMessageDto
             // {
@@ -1168,21 +1168,21 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             //    StopSequences = (promptItem.StopSequences ?? "[]").GetObject<List<string>>(),
             //};
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             string completionPrompt;
             if (!string.IsNullOrWhiteSpace(promptResult.SystemMessage))
             {
-                //Legacy comment translated to English.
+
                 completionPrompt = promptResult.SystemMessage;
             }
             else
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 completionPrompt = $@"{promptItem.Content}";
 
-                //Legacy comment translated to English.
+
                 if (!string.IsNullOrWhiteSpace(promptItem.VariableDictJson) &&
                     !string.IsNullOrWhiteSpace(promptItem.Prefix) &&
                     !string.IsNullOrWhiteSpace(promptItem.Suffix))
@@ -1197,7 +1197,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 }
             }
 
-            //Legacy comment translated to English.
+
             var model = promptItem.AIModelDto
                 ?? throw new NcfExceptionBase($"找不到 PromptItem（{promptItem.FullVersion}）对应的 AI 模型配置");
 
@@ -1245,14 +1245,14 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             var costTime = SystemTime.DiffTotalMS(dt1);
             var usageInfo = PromptUsageHelper.ResolveUsage(streamUsageDetails ?? usageFromResponse);
 
-            //Legacy comment translated to English.
+
             var newChatMessages = new List<ChatMessageDto>
             {
                 new ChatMessageDto { Role = "user", Content = userMessage },
                 new ChatMessageDto { Role = "assistant", Content = aiOutput }
             };
 
-            //Legacy comment translated to English.
+
             var newChatDtos = await _promptResultChatService.AddChatMessagesAsync(promptResultId, newChatMessages);
 
             promptResult.AppendUsageAndResult(
@@ -1349,7 +1349,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             var promptItem = await _promptItemService.GetAsync(promptResult.PromptItemId)
                              ?? throw new NcfExceptionBase("找不到对应的promptItem");
 
-            //Legacy comment translated to English.
+
             await _promptItemService.UpdateExpectedResultsAsync(promptItem.Id, expectedResultList.ToJson());
 
 
@@ -1412,7 +1412,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 return MAX_SCORE;
             }
 
-            //Legacy comment translated to English.
+
 
 
             const string scorePrompt = $@"[背景]
@@ -1454,7 +1454,7 @@ Apple
 
             // getmodel
             AIModelDto aiModelDto = null;
-            //Legacy comment translated to English.
+
             if (promptItem.AIModelDto == null || promptItem.AIModelDto.ConfigModelType != ConfigModelType.Chat)
             {
                 var chatModel = await _aiModelService.Value.GetObjectAsync(z => z.ConfigModelType == ConfigModelType.Chat);
@@ -1504,10 +1504,10 @@ Apple
             var resultOutput = scoreOutput?.Trim() ?? string.Empty;
             SenparcTrace.SendCustomLog("自动打分结束", $"模型返回为{resultOutput}，花费时间{SystemTime.DiffTotalMS(dt1)}ms");
 
-            //Legacy comment translated to English.
+
             // Use regular expression to find matches
 
-            //Legacy comment translated to English.
+
             string pattern = "^(10(\\.0{1,2})?|[1-9](\\.\\d{1,2})?|0(\\.\\d{1,2})?)$";
             //@"^100(\.[0-9]{1,2})?|([0-9]{1,2})(\.[0-9]{1,2})?$";
             //"^(100(\.0{1,2})?|[1-9]?\d(\.\d{1,2})?|0(\.\d{1,2})?)$"
@@ -2090,8 +2090,8 @@ Apple
             string scene,
             Action<AgentResponseUpdate> inStreamItemProceessing = null)
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (inStreamItemProceessing != null && model?.AiPlatform == AiPlatform.NeuCharAI)
             {
                 SenparcTrace.SendCustomLog("PromptRange.AI.StreamBypass",
@@ -2133,7 +2133,7 @@ Apple
             }
             catch (Exception ex)
             {
-                //Legacy comment translated to English.
+
                 if (agentSession != null)
                 {
                     try
@@ -2150,7 +2150,7 @@ Apple
                     }
                     catch (Exception retryEx)
                     {
-                        //Legacy comment translated to English.
+
                         if (ContainsForbiddenStatus(retryEx))
                         {
                             SenparcTrace.SendCustomLog("PromptRange.AI.Fallback", $"{scene} 流式调用重试仍返回 403，降级为非流式请求。");
@@ -2162,7 +2162,7 @@ Apple
                 }
                 else if (ContainsForbiddenStatus(ex))
                 {
-                    //Legacy comment translated to English.
+
                     SenparcTrace.SendCustomLog("PromptRange.AI.Fallback", $"{scene} 流式调用返回 403，降级为非流式请求。");
                     return await RunChatDirectAsync(iWantToRun, prompt, null, model, scene);
                 }
@@ -2298,8 +2298,8 @@ Apple
             {
                 messageBuilder.Append("；检测到上游返回 403（Forbidden），通常由模型端点权限、API Key、Deployment 名称或账号配额/策略导致。");
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 var defaultSettingInfo = BuildDefaultChatSettingDiagnosticInfo();
                 if (!string.IsNullOrWhiteSpace(defaultSettingInfo))
                 {
@@ -2503,7 +2503,7 @@ Apple
                 return true;
             }
 
-            //Legacy comment translated to English.
+
             var typeName = vectorDbType.ToString();
             return string.Equals(typeName, "VolatileInMemory", StringComparison.OrdinalIgnoreCase);
         }
@@ -2666,8 +2666,8 @@ Apple
                 return;
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             iWantToRun.Kernel.EmbeddingGenerator = embeddingClient.AsIEmbeddingGenerator(null);
             SenparcTrace.SendCustomLog(
                 "PromptRange.AI.Embedding",
@@ -3642,7 +3642,7 @@ Apple
 
             if (promptResults.Count == 0)
             {
-                //Legacy comment translated to English.
+
                 return false;
             }
 

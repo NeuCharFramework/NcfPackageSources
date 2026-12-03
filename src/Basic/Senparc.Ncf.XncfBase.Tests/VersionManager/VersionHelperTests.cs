@@ -31,21 +31,21 @@ namespace Senparc.Ncf.XncfBase.VersionManager.Tests
         [TestMethod]
         public void TestParseValidVersionStrings()
         {
-            //Legacy comment translated to English.
-            ValidateParse("1.0", 1, 0, 0, null, null, null);//Legacy comment translated to English.
+
+            ValidateParse("1.0", 1, 0, 0, null, null, null);
             ValidateParse("1.0.0", 1, 0, 0, null, null, null);
             ValidateParse("2.3.4", 2, 3, 4, null, null, null);
-            ValidateParse("99.99.99", 99, 99, 99, null, null, null);//Legacy comment translated to English.
+            ValidateParse("99.99.99", 99, 99, 99, null, null, null);
 
-            //Legacy comment translated to English.
+
             ValidateParse("99.99.99.888", 99, 99, 99, 888, null, null);
 
-            //Legacy comment translated to English.
+
             ValidateParse("1.0.0-alpha", 1, 0, 0, null, "alpha", null);
             ValidateParse("1.0.0-beta.2", 1, 0, 0, null, "beta.2", null);
             ValidateParse("1.0.0-rc-1", 1, 0, 0, null, "rc-1", null);
 
-            //Legacy comment translated to English.
+
             ValidateParse("1.0.0+build.123", 1, 0, 0, null, null, "build.123");
             ValidateParse("1.0.0-alpha+build.123", 1, 0, 0, null, "alpha", "build.123");
             ValidateParse("1.0.0-rc-1+build.123", 1, 0, 0, null, "rc-1", "build.123");
@@ -54,9 +54,9 @@ namespace Senparc.Ncf.XncfBase.VersionManager.Tests
         [TestMethod]
         public void TestParseInvalidVersionStrings()
         {
-            //Legacy comment translated to English.
+
             Assert.ThrowsException<ArgumentException>(() => VersionHelper.Parse("1"));
-            //Legacy comment translated to English.
+
             Assert.ThrowsException<ArgumentException>(() => VersionHelper.Parse("1.0.0.0.0"));
             //Assert.ThrowsException<ArgumentException>(() => VersionHelper.Parse("1.0.0-alpha+build."));
             Assert.ThrowsException<ArgumentException>(() => VersionHelper.Parse("1.0.0-alpha+build!123"));
@@ -240,7 +240,7 @@ namespace Senparc.Xncf.XncfBuilder
 
             Assert.AreEqual("Version => \"0.10.1\"", result.RawVersionString);
 
-            //Legacy comment translated to English.
+
             VersionInfo newVersionInfo = new VersionInfo
             {
                 Major = oldVersionInfo.Major,
@@ -250,13 +250,13 @@ namespace Senparc.Xncf.XncfBuilder
                 Metadata = oldVersionInfo.Metadata
             };
 
-            //Legacy comment translated to English.
+
             string replacedCode = VersionHelper.ReplaceVersionInCode(code, result.RawVersionString, newVersionInfo);
             Assert.IsTrue(replacedCode.Contains("public override string Version => \"0.11.1\";//必须填写版本号"));
             //Assert.AreEqual(exceptedCode, replacedCode);
             //Console.WriteLine(replacedCode); 
 
-            //Legacy comment translated to English.
+
             string replacedCodeWithRoslyn = VersionHelper.UpdateVersionInCodeWithRoslyn(code, UpdateVersionType.MinorUpdate);
             Assert.IsTrue(replacedCodeWithRoslyn.Contains("public override string Version =>\"0.11.1\";//必须填写版本号"));
             //Assert.AreEqual(exceptedCode, replacedCodeWithRoslyn);

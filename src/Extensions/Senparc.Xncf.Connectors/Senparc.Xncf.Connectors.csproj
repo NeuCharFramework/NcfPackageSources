@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.0.0-preview.3</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Senparc.Xncf.Connectors</AssemblyName>
@@ -40,6 +40,7 @@
         [2026-12-03] v1.0.0-preview.2 Add Microsoft 365 OAuth connector and cross-platform personal token storage.
         1. Add Authorization Code with PKCE, delegated Graph actions for Outlook, Planner, and To Do, and optional self-email.
         2. Keep per-user tokens in local Data Protection storage and exclude them from database exports, logs, and UI responses.
+        [2026-12-04] Add ML-KEM-768 protected secret compatibility
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

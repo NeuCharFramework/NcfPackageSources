@@ -31,7 +31,7 @@ public class Sandbox_SandboxSessionConfigurationMapping : ConfigurationMappingWi
 {
     public override void Configure(EntityTypeBuilder<SandboxSession> builder)
     {
-        //Legacy comment translated to English.
+
         builder.Property(e => e.SessionId).IsRequired().HasMaxLength(64);
         builder.Property(e => e.TemplateKey).IsRequired().HasMaxLength(64);
         builder.Property(e => e.RuntimeHandle).HasMaxLength(128);

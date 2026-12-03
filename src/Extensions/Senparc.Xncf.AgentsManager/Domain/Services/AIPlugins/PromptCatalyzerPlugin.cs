@@ -39,9 +39,9 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
         /// </summary>
         public PromptCatalyzerPlugin()
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             _optimizationService = Senparc.CO2NET.SenparcDI.GetServiceProvider().GetRequiredService<PromptOptimizationService>();
         }
 

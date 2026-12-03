@@ -316,9 +316,9 @@ public static class AgentModelFallbackResolver
         AddApiVersionCandidate(candidates, model.ApiVersion, "AIModel");
         AddApiVersionCandidate(candidates, GetSettingApiVersion(model.AiPlatform, setting), "EffectiveSetting");
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         if (model.AiPlatform == AiPlatform.NeuCharAI
             && string.Equals(GetEndpointHost(model.Endpoint), NeuCharLegacyHost, StringComparison.OrdinalIgnoreCase))
         {
@@ -427,6 +427,6 @@ public static class AgentModelFallbackResolver
 }
 
 /// <summary>
-///Legacy comment translated to English.
+/// Represents the Api Version Compatibility Fallback.
 /// </summary>
 public sealed record ApiVersionCompatibilityFallback(string ApiVersion, string Source);

@@ -25,7 +25,7 @@ namespace Senparc.Xncf.Dapr
 {
     public class DaprClientOptions
     {
-        //Legacy comment translated to English.
+
         private int apiport;
         public int ApiPort
         {
@@ -45,7 +45,7 @@ namespace Senparc.Xncf.Dapr
                 }
             }
         }
-        //Legacy comment translated to English.
+
         private string? stateStoreName;
         public string? StateStoreName 
         {
@@ -62,7 +62,7 @@ namespace Senparc.Xncf.Dapr
             }
         }
 
-        //Legacy comment translated to English.
+
         private string? pubSubName;
         public string? PubSubName 
         {
@@ -79,7 +79,7 @@ namespace Senparc.Xncf.Dapr
             }
         }
 
-        //Legacy comment translated to English.
+
         private int daprConnectionRetryCount;
         public int DaprConnectionRetryCount
         {

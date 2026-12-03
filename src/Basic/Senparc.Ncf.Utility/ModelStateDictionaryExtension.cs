@@ -22,7 +22,7 @@ namespace Senparc.Ncf.Utility
     //public static class ModelStateDictionaryExtension
     //{
     //    /// <summary>
-    //Legacy comment translated to English.
+
     //    /// </summary>
     //    /// <param name="request"></param>
     //    /// <returns></returns>

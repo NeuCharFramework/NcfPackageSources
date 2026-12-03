@@ -55,7 +55,7 @@ namespace Senparc.Ncf.Core.Models
             }
             else
             {
-                //Legacy comment translated to English.
+
                 return "__" + "Unknown" + "_EFMigrationsHistory";
             }
         }

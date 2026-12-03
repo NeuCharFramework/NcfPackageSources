@@ -27,19 +27,19 @@
 //            TimeSpan timeSpan = DateTime.Now - dt;
 //            if (timeSpan.TotalSeconds < 59)
 //            {
-//Legacy comment translated to English.
+
 //            }
 //            else if (timeSpan.TotalMinutes < 59)
 //            {
-//Legacy comment translated to English.
+
 //            }
 //            else if (timeSpan.TotalHours < 24)
 //            {
-//Legacy comment translated to English.
+
 //            }
 //            else
 //            {
-//Legacy comment translated to English.
+
 //            }
 //            return result;
 //        }

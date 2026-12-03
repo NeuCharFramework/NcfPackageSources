@@ -69,7 +69,7 @@ namespace Microsoft.EntityFrameworkCore.Infrastructure
         // returnresult:
         //     The same builder instance so that multiple calls can be chained.
         //
-        //Legacy comment translated to English.
+
         //     See Using DbContextOptions, and The EF Core in-memory database provider for more
         //     information and examples.
         /// <summary>

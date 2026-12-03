@@ -29,7 +29,7 @@
 
 //        public PromptBuilderServiceTest()
 //        {
-//Legacy comment translated to English.
+
 //            //var promptParameter = new PromptConfigParameter()
 //            //{
 //            //    MaxTokens = 2000,
@@ -50,18 +50,18 @@
 //        {
 //            //var entityName = "MyTestClass";
 
-//Legacy comment translated to English.
+
 
 //            var projectPath = Path.Combine(System.IO.Directory.GetCurrentDirectory(), "XncfBuilderTest");
 
 //            try
 //            {
-//Legacy comment translated to English.
+
 //            }
 //            catch { }
 //            finally
 //            {
-//Legacy comment translated to English.
+
 //            }
 
 
@@ -89,7 +89,7 @@
 
 //            await Console.Out.WriteLineAsync("\n===========\n");
 
-//Legacy comment translated to English.
+
 //            var className = new Regex(@"public class (\w+)").Match(promptGroupFileContent).Groups[1].Value;
 
 //            #region Entity DTO generate

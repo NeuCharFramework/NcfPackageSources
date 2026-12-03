@@ -46,11 +46,11 @@ namespace Microsoft.EntityFrameworkCore.Metadata
             var field = Type.GetType("Microsoft.EntityFrameworkCore.Metadata.MySqlValueGenerationStrategy,Pomelo.EntityFrameworkCore.MySql").GetFields().FirstOrDefault(z => z.Name == enumName);
             if (field == null)
             {
-                //Legacy comment translated to English.
+
                 var databaseConfigurationFactory = DatabaseConfigurationFactory.Instance;
                 //currentdatabaseconfiguration
                 var currentDatabaseConfiguration = databaseConfigurationFactory.Current;
-                //Legacy comment translated to English.
+
                 throw new Senparc.Ncf.Core.Exceptions.NcfDatabaseException("程序集中未找到 MySqlValueGenerationStrategy.IdentityColumn 枚举", currentDatabaseConfiguration.GetType());
             }
             var value = field.GetValue(null);

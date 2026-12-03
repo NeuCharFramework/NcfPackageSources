@@ -160,7 +160,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Preview
 
             if (SiteConfig.SenparcCoreSetting.EnableMultiTenant)
             {
-                //Legacy comment translated to English.
+
                 var tenantScopeFactory = _tenantScopeFactory
                     ?? throw new NcfTenantException("多租户预览持久化需要 IBackgroundTenantScopeFactory。");
                 await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -181,7 +181,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Preview
                             snapshots.AddRange(tenantSnapshots);
                         },
                         cancellationToken).ConfigureAwait(false);
-                    //Legacy comment translated to English.
+
                     await using var platformScope = _serviceScopeFactory.CreateAsyncScope();
                     ApplyTenantContext(platformScope, 0);
                     snapshots.AddRange(await LoadAndInterruptCoreAsync(

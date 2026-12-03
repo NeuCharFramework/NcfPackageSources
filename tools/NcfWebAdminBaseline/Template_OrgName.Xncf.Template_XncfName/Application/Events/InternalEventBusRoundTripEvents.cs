@@ -24,13 +24,13 @@ using System;
 namespace Template_OrgName.Xncf.Template_XncfName.Application.Events
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Internal Event Bus Round Trip Request.
     /// </summary>
     public sealed record InternalEventBusRoundTripRequest(DateTime SentAtUtc)
         : IntegrationRequest<InternalEventBusRoundTripResponse>;
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Internal Event Bus Round Trip Response.
     /// </summary>
     public sealed record InternalEventBusRoundTripResponse(
         Guid RequestId,

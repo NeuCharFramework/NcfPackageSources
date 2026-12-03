@@ -365,7 +365,7 @@ namespace Senparc.Xncf.AgentsManager.Application.Dtos
 
         public override async Task LoadData(IServiceProvider serviceProvider)
         {
-            //Legacy comment translated to English.
+
             var chatGroupService = serviceProvider.GetService<ChatGroupService>();
             var chatGroups = await chatGroupService.GetFullListAsync(z => true, z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
 

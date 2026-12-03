@@ -81,7 +81,7 @@ namespace Senparc.Xncf.Swagger.Builder
                 var sortedAssembly = WebApiEngine.ApiAssemblyCollection.OrderBy(z => z.Key);
                 foreach (var co2netApiDocAssembly in sortedAssembly)
                 {
-                    //Legacy comment translated to English.
+
                     var verion = WebApiEngine.ApiAssemblyVersions[co2netApiDocAssembly.Key]; //neucharApiDocAssembly.Value.ImageRuntimeVersion;
                     var docName = WebApiEngine.GetDocName(co2netApiDocAssembly.Key);
 
@@ -107,7 +107,7 @@ namespace Senparc.Xncf.Swagger.Builder
                 if (options.ApiVersions == null) options.ApiVersions = new List<string> { "v1" };
                 foreach (var item in options.ApiVersions)
                 {
-                    var subPath = string.IsNullOrEmpty(options.AppPath) ? "" : $"/{options.AppPath}";//Legacy comment translated to English.
+                    var subPath = string.IsNullOrEmpty(options.AppPath) ? "" : $"/{options.AppPath}";
                     c.SwaggerEndpoint($"{subPath}/{options.RoutePrefix}/{item}/swagger.json", $"{item}");
                 }
                 options.UseSwaggerUIAction?.Invoke(c);
@@ -129,16 +129,16 @@ namespace Senparc.Xncf.Swagger.Builder
             {
                 var _method = context.Request.Method.ToLower();
                 var _path = context.Request.Path.Value;
-                var subPath = string.IsNullOrEmpty(options.AppPath) ? "" : $"/{options.AppPath}";//Legacy comment translated to English.
+                var subPath = string.IsNullOrEmpty(options.AppPath) ? "" : $"/{options.AppPath}";
                 #region Legacy section
-                if (_path.IndexOf($"/{options.RoutePrefix}") != 0)//Legacy comment translated to English.
+                if (_path.IndexOf($"/{options.RoutePrefix}") != 0)
                 {
                     await next();
                     return;
                 }
                 else if (_path == $"/{options.RoutePrefix}/login.html")
                 {
-                    //Legacy comment translated to English.
+
                     if (_method == "get")
                     {
                         var stream = currentAssembly.GetManifestResourceStream($"{currentAssembly.GetName().Name}.login.html");
@@ -169,7 +169,7 @@ namespace Senparc.Xncf.Swagger.Builder
                             ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(120),
                             IsPersistent = false,
                         };
-                        await context.SignOutAsync(ConfigurationHelper.SWAGGER_ATUH_COOKIE);//Legacy comment translated to English.
+                        await context.SignOutAsync(ConfigurationHelper.SWAGGER_ATUH_COOKIE);
                         await context.SignInAsync(ConfigurationHelper.SWAGGER_ATUH_COOKIE, new ClaimsPrincipal(identity), authProperties);
 
                         context.Response.Redirect($"{subPath}/{options.RoutePrefix}");
@@ -178,7 +178,7 @@ namespace Senparc.Xncf.Swagger.Builder
                 }
                 else if (_path == $"/{options.RoutePrefix}/logout")
                 {
-                    //Legacy comment translated to English.
+
                     context.Response.Cookies.Delete(ConfigurationHelper.SWAGGER_ATUH_COOKIE);
                     context.Response.Redirect($"{subPath}/{options.RoutePrefix}/login.html");
                     return;

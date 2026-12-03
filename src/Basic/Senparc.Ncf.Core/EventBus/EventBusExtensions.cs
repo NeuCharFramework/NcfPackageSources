@@ -45,12 +45,12 @@ namespace Senparc.Ncf.Core.EventBus
         {
             try
             {
-                //Legacy comment translated to English.
+
                 var options = new EventBusOptions();
                 configureOptions?.Invoke(options);
                 services.AddSingleton(options);
 
-                //Legacy comment translated to English.
+
                 services.AddSingleton<InMemoryEventBus>(sp =>
                 {
                     var logger = sp.GetService<ILogger<InMemoryEventBus>>();
@@ -60,15 +60,15 @@ namespace Senparc.Ncf.Core.EventBus
                 services.AddSingleton<IEventBus>(sp => sp.GetRequiredService<InMemoryEventBus>());
                 services.AddSingleton<IEventBusRequestClient>(sp => sp.GetRequiredService<InMemoryEventBus>());
 
-                //Legacy comment translated to English.
+
                 services.AddHostedService<EventBusHostedService>();
 
-                //Legacy comment translated to English.
+
                 if (assembliesToScan != null && assembliesToScan.Length > 0)
                 {
                     foreach (var assembly in assembliesToScan)
                     {
-                        //Legacy comment translated to English.
+
                         var handlerTypes = assembly.GetTypes()
                             .Where(t => t.IsClass && !t.IsAbstract && !t.ContainsGenericParameters &&
                                 t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>)));
@@ -80,7 +80,7 @@ namespace Senparc.Ncf.Core.EventBus
 
                             foreach (var i in interfaces)
                             {
-                                //Legacy comment translated to English.
+
                                 services.AddScoped(i, type);
                             }
                         }

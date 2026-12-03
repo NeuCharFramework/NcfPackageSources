@@ -155,19 +155,19 @@ namespace Senparc.Xncf.AgentsManagerTests
             #endregion
 
             #region Legacy section
-            //Legacy comment translated to English.
+
             var agentTemplateService = serviceProvider.GetRequiredService<AgentsTemplateService>();
             var agentTemplate = new AgentTemplate("产品经理机器人", "你是一名产品经理，负责管理和协调软件开发项目，当需要获取外部资源时，你可以向其他人寻求帮助。", true, "", promptItem.FullVersion, HookRobotType.None, "", "");
             await agentTemplateService.SaveObjectAsync(agentTemplate);
             var agentTemplate2 = new AgentTemplate("爬虫机器人", "你是一个爬虫，你负责从互联网上获取信息，并返回给用户。", true, "", promptItem2.FullVersion, HookRobotType.None, "", "", typeof(CrawlPlugin).FullName);
             await agentTemplateService.SaveObjectAsync(agentTemplate2);
 
-            //Legacy comment translated to English.
+
             var chatGroupService = serviceProvider.GetRequiredService<ChatGroupService>();
             var chatGroup = new ChatGroup("测试项目", true, ChatGroupState.Unstart, "测试项目", agentTemplate.Id, agentTemplate.Id);
             await chatGroupService.SaveObjectAsync(chatGroup);
 
-            //Legacy comment translated to English.
+
             var chatGroupMemberService = serviceProvider.GetRequiredService<ChatGroupMemberService>();
             var chatGroupMember = new ChatGroupMember(agentTemplate.Id, agentTemplate, chatGroup.Id);
             await chatGroupMemberService.SaveObjectAsync(chatGroupMember);
@@ -253,7 +253,7 @@ namespace Senparc.Xncf.AgentsManagerTests
             Assert.IsNotNull(filter);
             services.AddSingleton(filter);
 
-            //Legacy comment translated to English.
+
             services.ConfigureHttpClientDefaults(builder => builder.AddHttpMessageHandler(
                 () => new Microsoft.Extensions.Http.Resilience.ResilienceHandler()));
 
@@ -428,7 +428,7 @@ namespace Senparc.Xncf.AgentsManagerTests
         [TestMethod]
         public void PublishedA2AAgent_DeploymentNameFallback_KeepsTheSameModelBoundary()
         {
-            //Legacy comment translated to English.
+
             var source = new AIModelDto
             {
                 Id = 8,
@@ -564,8 +564,8 @@ namespace Senparc.Xncf.AgentsManagerTests
             Assert.IsNotNull(result);
             Assert.AreEqual("/team/openai/deployments/deepseek-chat/chat/completions", result.AbsolutePath);
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             var parameters = result.Query.TrimStart('?')
                 .Split('&', StringSplitOptions.RemoveEmptyEntries)
                 .ToList();
@@ -724,7 +724,7 @@ namespace Senparc.Xncf.AgentsManagerTests
         [TestMethod]
         public void PublishedA2AAgent_NeuCharLegacyApiVersionFallback_IsAvailableWhenSdkVersionIsConfigured()
         {
-            //Legacy comment translated to English.
+
             var candidates = AgentModelFallbackResolver.GetApiVersionCompatibilityFallbacks(
                 new AIModelDto
                 {
@@ -830,8 +830,8 @@ namespace Senparc.Xncf.AgentsManagerTests
 namespace Microsoft.Extensions.Http.Resilience
 {
     /// <summary>
-    ///Legacy comment translated to English.
-    ///Legacy comment translated to English.
+    /// Represents the Resilience Handler.
+
     /// </summary>
     internal sealed class ResilienceHandler : DelegatingHandler
     {

@@ -23,14 +23,14 @@
                 2: ncfT('Xncf.NewModules'),
                 3: ncfT('Xncf.PendingUpdates')
             },
-            //Legacy comment translated to English.
+
             run: {
                 data: {},
                 visible: false,
                 loading: false
             },
             runData: {
-                //Legacy comment translated to English.
+
             },
             runResult: {
                 visible: false,
@@ -41,7 +41,7 @@
                 tempId: '',
                 hasLog: false
             },
-            //Legacy comment translated to English.
+
             thread: {
                 visible: false
             },
@@ -117,8 +117,8 @@
                 return '';
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const decoder = document.createElement('textarea');
             decoder.innerHTML = String(value || '');
             return decoder.value.replace(/\\r\\n|\\n|\\r/g, '\n');

@@ -94,7 +94,7 @@ namespace Senparc.IntegrationSample.Pages
                     //var funClass = _serviceProvider.GetService(funtionBag.MethodInfo.DeclaringType) as IAppService;
                     //var funMethod = funClass.GetType().GetMethod()
 
-                    //Legacy comment translated to English.
+
                     foreach (var funtionBag in functionGroup.Values)
                     {
                         try

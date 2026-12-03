@@ -77,8 +77,8 @@ namespace Senparc.Ncf.Core.Enums
         OrderCreate,
         OrderPaySuccess,
         OrderCancelled,
-        WeixinStat, //Legacy comment translated to English.
-        AppStatusChanged, //Legacy comment translated to English.
+        WeixinStat,
+        AppStatusChanged,
     }
 
 
@@ -136,8 +136,8 @@ namespace Senparc.Ncf.Core.Enums
 //namespace Microsoft.EntityFrameworkCore.Metadata
 //{
 //    /// <summary>
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
 //    /// </summary>
 //    public enum MySqlValueGenerationStrategy
 //    {

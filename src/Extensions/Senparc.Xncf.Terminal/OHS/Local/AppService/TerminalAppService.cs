@@ -218,12 +218,12 @@ namespace Senparc.Xncf.Terminal.OHS.Local.AppService
                 var upperCmd = request.CommandLine.ToUpper();
                 switch (upperCmd)
                 {
-                    case "NCF RELEASE"://Legacy comment translated to English.
+                    case "NCF RELEASE":
                         break;
-                    case "NCF DEVELOP"://Legacy comment translated to English.
+                    case "NCF DEVELOP":
                         break;
                     default:
-                        //Legacy comment translated to English.
+
                         if (!CommandFilter(request.CommandLine))
                         {
                             logger.Append("命令不在允许范围之内");

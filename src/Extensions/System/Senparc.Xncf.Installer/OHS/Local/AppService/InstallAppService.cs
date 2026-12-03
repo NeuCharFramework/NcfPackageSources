@@ -89,7 +89,7 @@ namespace Senparc.Xncf.Installer.OHS.Local.AppService
             var httpContext = _httpContextAccessor.Value.HttpContext;
             var tenantInfo = await _tenantInfoService.CreateInitTenantInfoAsync(httpContext);
 
-            //Legacy comment translated to English.
+
             var createdRequestTenantInfo = await _tenantInfoService.SetScopedRequestTenantInfoAsync(httpContext);
 
             return await this.GetResponseAsync<AppResponseBase<TenantInfoDto>, TenantInfoDto>(async (response, logger) =>

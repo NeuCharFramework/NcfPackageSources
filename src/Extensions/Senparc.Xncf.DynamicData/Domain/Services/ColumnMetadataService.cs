@@ -56,12 +56,12 @@ namespace Senparc.Xncf.DynamicData.Domain.Services
         /// <returns>A data template containing the table's column metadata.</returns>
         public async Task<ColumnTemplate> TryCreateTableAndColumnMetaFromEntityAsync<T>()
         {
-            //Legacy comment translated to English.
+
             var tableName = typeof(T).FullName;
             var tableMetaDto = await _tableMetadataService.Value.GetTableMetadataDtoAsync(tableName);
             if (tableMetaDto == null)
             {
-                //Legacy comment translated to English.
+
                 //tableMetaDto = new TableMetadataDto()
                 //{
                 //    TableName = tableName,
@@ -74,12 +74,12 @@ namespace Senparc.Xncf.DynamicData.Domain.Services
 
                 tableMetaDto = _tableMetadataService.Value.Mapping<TableMetadataDto>(tableMeta);
 
-                //Legacy comment translated to English.
+
                 var props = typeof(T).GetProperties(BindingFlags.Instance | BindingFlags.Public);
                 List<ColumnMetadata> columns = new List<ColumnMetadata>();
                 foreach (var prop in props)
                 {
-                    //Legacy comment translated to English.
+
                     var isRequired = prop.GetCustomAttribute<RequiredAttribute>() != null;
                     var defaultAttr = prop.GetCustomAttribute<DefaultValueAttribute>();
 
@@ -101,7 +101,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Services
         public async Task<ColumnTemplate> GetColumnDtos(int tableId)
         {
             var columns = await base.GetFullListAsync(z => z.TableMetadataId == tableId);
-            //Legacy comment translated to English.
+
             var columnDtos = columns.Select(z => base.Mapper.Map<ColumnMetadataDto>(z)).ToList();
             return new ColumnTemplate(tableId, columnDtos);
         }

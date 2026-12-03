@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -85,7 +88,7 @@ namespace Senparc.Xncf.SystemCore
     /// <inheritdoc/>
     public override async Task InstallOrUpdateAsync(IServiceProvider serviceProvider, InstallOrUpdate installOrUpdate)
         {
-            //Legacy comment translated to English.
+
             //await XncfDatabaseDbContext.MigrateOnInstallAsync(serviceProvider, this);
 
             /*
@@ -102,7 +105,7 @@ namespace Senparc.Xncf.SystemCore
 
             {
 
-                Legacy comment translated to English.
+
 
 
 
@@ -116,7 +119,7 @@ namespace Senparc.Xncf.SystemCore
 
 
 
-                    Legacy comment translated to English.
+
 
                 }
 
@@ -140,7 +143,7 @@ namespace Senparc.Xncf.SystemCore
     /// <inheritdoc/>
     public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
         {
-            //Legacy comment translated to English.
+
 
             await base.UninstallAsync(serviceProvider, unsinstallFunc);
         }
@@ -160,22 +163,22 @@ namespace Senparc.Xncf.SystemCore
                 SenparcTrace.BaseExceptionLog(ex);
             }
 
-            services.AddSenparcGlobalServices(configuration);//Legacy comment translated to English.
+            services.AddSenparcGlobalServices(configuration);
 
-            //Legacy comment translated to English.
+
             services.AddSingleton(HtmlEncoder.Create(UnicodeRanges.All));
-            //Legacy comment translated to English.
+
             services.AddMemoryCache();
 
 
-            //Legacy comment translated to English.
+
             services.AddTransient(typeof(Lazy<>));
 
             services.Configure<SenparcCoreSetting>(configuration.GetSection("SenparcCoreSetting"));
 
-            //Legacy comment translated to English.
+
             //services.ScanAssamblesForAutoDI();
-            //Legacy comment translated to English.
+
             //AssembleScanHelper.RunScan();
             ////services.AddSingleton<Core.Cache.RedisProvider.IRedisProvider, Core.Cache.RedisProvider.StackExchangeRedisProvider>();
 
@@ -189,7 +192,7 @@ namespace Senparc.Xncf.SystemCore
 
             services.AddScoped<IAdminWorkContextProvider, AdminWorkContextProvider>();
 
-            //Legacy comment translated to English.
+
             //Senparc.CO2NET.WebApi.Register.OmitCategoryList.Add(Senparc.NeuChar.PlatformType.WeChat_Work.ToString());
             //Senparc.CO2NET.WebApi.Register.OmitCategoryList.Add(Senparc.NeuChar.PlatformType.WeChat_MiniProgram.ToString());
             //Senparc.CO2NET.WebApi.Register.OmitCategoryList.Add(Senparc.NeuChar.PlatformType.WeChat_Open.ToString());
@@ -210,11 +213,11 @@ namespace Senparc.Xncf.SystemCore
 
             #region Legacy section
 
-            //Legacy comment translated to English.
+
             //https://stackoverflow.com/questions/35441521/remoteipaddress-is-always-null
             app.UseHttpMethodOverride(new HttpMethodOverrideOptions
             {
-                //Legacy comment translated to English.
+
             });
 
             #endregion
@@ -232,9 +235,9 @@ namespace Senparc.Xncf.SystemCore
             {
                 z.IsBackground = true;
                 z.Start();
-            }); //Legacy comment translated to English.
+            });
 
-            //Legacy comment translated to English.
+
 
             #endregion
 

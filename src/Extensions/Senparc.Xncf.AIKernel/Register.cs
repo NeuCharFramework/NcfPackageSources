@@ -49,6 +49,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -97,7 +100,7 @@ namespace Senparc.Xncf.AIKernel
 
         public override string Name => "Senparc.Xncf.AIKernel";
 
-        public override string Uid => "796D12D8-580B-40F3-A6E8-A5D9D2EABB69";//Legacy comment translated to English.
+        public override string Uid => "796D12D8-580B-40F3-A6E8-A5D9D2EABB69";
 
         public override string Version => "1.0.0-preview.1";//the version number is required
 
@@ -123,7 +126,7 @@ namespace Senparc.Xncf.AIKernel
                     //var colorService = serviceProvider.GetService<ColorAppService>();
                     //var colorResult = await colorService.GetOrInitColorAsync();
 
-                    //Legacy comment translated to English.
+
                     #endregion
                     break;
                 case InstallOrUpdate.Update:
@@ -169,7 +172,7 @@ namespace Senparc.Xncf.AIKernel
             services.AddScoped<IAIModelInvocationExecutor, AIModelInvocationExecutor>();
             services.AddScoped<IAIModelInvocationService, AIModelInvocationService>();
 
-            //Legacy comment translated to English.
+
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenMonitorService>();
             services.AddScoped<Senparc.Xncf.AIKernel.Domain.Services.AITokenUsageService>();
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenUsageRecorder>();

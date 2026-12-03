@@ -53,7 +53,7 @@ public class PromptRangeService : ServiceBase<Models.DatabaseModel.PromptRange>
     // public async Task<PromptRangeDto> UpdateExpectedResultsAsync(int promptRangeId, string expectedResults)
     // {
     //     var promptRange = await this.GetObjectAsync(p => p.Id == promptRangeId) ??
-    //Legacy comment translated to English.
+
     //
     //     promptRange.UpdateExpectedResultsJson(expectedResults);
     //
@@ -195,7 +195,7 @@ public class PromptRangeService : ServiceBase<Models.DatabaseModel.PromptRange>
     {
         await base.DeleteObjectAsync(p => p.Id == rangeId);
 
-        //Legacy comment translated to English.
+
         var promptItemService = _serviceProvider.GetService<PromptItemService>();
 
         await promptItemService.DeleteAllAsync(p => p.RangeId == rangeId);

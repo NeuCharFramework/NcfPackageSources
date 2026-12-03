@@ -149,9 +149,9 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
                 var requestSuccess = urlData.Result == 200;
 
 
-                Legacy comment translated to English.
 
-                    Legacy comment translated to English.
+
+
 
                     $"\t URL:{item.Key.ToLower()}";
 
@@ -160,19 +160,19 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
 
                 {
 
-                    Legacy comment translated to English.
+
 
                 }
 
 
-                Legacy comment translated to English.
+
 
                 Console.WriteLine(logStr);
 
             }
 
 
-            Legacy comment translated to English.
+
 
 
             Legacy section
@@ -218,7 +218,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
                 List<string> paragraphs = new List<string>();
 
 
-Legacy comment translated to English.
+
 
                 if (file.Value.EndsWith(".md"))
 
@@ -244,7 +244,7 @@ Legacy comment translated to English.
 
                 }
 
-Legacy comment translated to English.
+
 
 
             MemoryStore:
@@ -290,7 +290,7 @@ Legacy comment translated to English.
 
                     {
 
-                        Legacy comment translated to English.
+
 
                     }
 
@@ -302,7 +302,7 @@ Legacy comment translated to English.
             });
 
 
-            Legacy comment translated to English.
+
 
             #endregion
 
@@ -311,7 +311,7 @@ Legacy comment translated to English.
             Legacy section
 
 
-            Legacy comment translated to English.
+
 
             StringBuilder results = new StringBuilder();
 
@@ -330,18 +330,18 @@ Legacy comment translated to English.
 
             var systemMessage = @$"## SystemMessage
 
-Legacy comment translated to English.
 
-Legacy comment translated to English.
+
+
 
 
 ## Rule
 
-Legacy comment translated to English.
 
- Legacy comment translated to English.
 
- Legacy comment translated to English.
+
+
+
 
 
             var iWantToRunChat = agentAiHandler.ChatConfig(parameter,
@@ -385,7 +385,7 @@ Legacy comment translated to English.
             }
 
 
-            Legacy comment translated to English.
+
 
 result：
 
@@ -397,12 +397,12 @@ result：
             Console.WriteLine();
 
 
-            Legacy comment translated to English.
 
 
-            Legacy comment translated to English.
 
-Legacy comment translated to English.
+
+
+
 
 {results.ToString()}";
 
@@ -413,7 +413,7 @@ Legacy comment translated to English.
 
             {
 
-                Legacy comment translated to English.
+
 
 
                 var originalColor = Console.ForegroundColor;//originalcolor
@@ -425,7 +425,7 @@ Legacy comment translated to English.
                     await Console.Out.WriteAsync(item.ToString());
 
 
-                    Legacy comment translated to English.
+
 
                     if (Console.ForegroundColor == originalColor)
 
@@ -451,7 +451,7 @@ Legacy comment translated to English.
                 SenparcAiResult result = await agentAiHandler.ChatAsync(iWantToRunChat, input, streamItemProceessing);
 
 
-                Legacy comment translated to English.
+
 
                 Console.ForegroundColor = originalColor;
 

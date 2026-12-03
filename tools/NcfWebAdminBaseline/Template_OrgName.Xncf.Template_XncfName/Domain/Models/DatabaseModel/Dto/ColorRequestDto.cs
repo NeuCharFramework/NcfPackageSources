@@ -33,7 +33,7 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Models.DatabaseModel.Dt
         public int Blue { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the addition note.
         /// </summary>
         public string AdditionNote { get; set; }
     }
@@ -56,7 +56,7 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Models.DatabaseModel.Dt
         public int Blue { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the addition note.
         /// </summary>
         public string AdditionNote { get; set; }
     }
@@ -71,7 +71,7 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Models.DatabaseModel.Dt
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Randomize Color Request Dto.
     /// </summary>
     public class RandomizeColorRequestDto
     {

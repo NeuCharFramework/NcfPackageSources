@@ -61,7 +61,7 @@ namespace Senparc.Xncf.XncfBuilder
         {
             services.AddScoped<BuildXncf_BuildRequest>();
 
-            //Legacy comment translated to English.
+
 
             //AutoMap mapping
             base.AddAutoMapMapping(profile =>

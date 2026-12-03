@@ -49,6 +49,9 @@
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Add daily fixed-time Workflow trigger scheduling
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;

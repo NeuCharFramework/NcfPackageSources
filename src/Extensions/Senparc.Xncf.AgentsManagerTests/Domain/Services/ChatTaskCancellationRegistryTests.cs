@@ -47,7 +47,7 @@ public class ChatTaskCancellationRegistryTests
         var first = registry.Register(104, CancellationToken.None);
         var second = registry.Register(104, CancellationToken.None);
 
-        //Legacy comment translated to English.
+
         Assert.IsTrue(first.IsCancellationRequested);
         Assert.IsFalse(second.IsCancellationRequested);
 
