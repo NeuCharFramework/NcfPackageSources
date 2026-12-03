@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261202
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

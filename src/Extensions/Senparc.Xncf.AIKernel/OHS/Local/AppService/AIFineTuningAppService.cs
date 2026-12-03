@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 #nullable enable

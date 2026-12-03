@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.1-preview.2</Version>
     <AssemblyName>Senparc.Xncf.DesktopBridge</AssemblyName>
     <RootNamespace>Senparc.Xncf.DesktopBridge</RootNamespace>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
@@ -89,6 +89,8 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
+        1. Bumped package version for downstream compatibility with updated module references.
     </PackageReleaseNotes>
   </PropertyGroup>
 

@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Review.cshtml.cs
+    File description: Senparc.Areas.Admin.Areas.Admin.Pages.Looping related implementation
+
+    Created by: Senparc - 20261203
+
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+----------------------------------------------------------------*/
+
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;

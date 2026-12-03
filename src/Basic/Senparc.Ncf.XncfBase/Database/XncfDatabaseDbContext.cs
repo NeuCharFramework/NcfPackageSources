@@ -23,7 +23,10 @@
     Change description: v0.29.1.2 Extend shared chat-tool contracts for admin task initiation.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preview.1 Extend shared chat-tool contracts for admin task initiation.
+    Change description: v1.0.1-preview.2 Extend shared chat-tool contracts for admin task initiation.
+
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 

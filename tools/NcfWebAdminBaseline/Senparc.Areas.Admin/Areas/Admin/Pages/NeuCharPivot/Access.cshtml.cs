@@ -29,6 +29,9 @@
     Modified by: Senparc - 20261202
     Change description: v1.0.0-preview.2 Expose Function method names in access-control catalog rows
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

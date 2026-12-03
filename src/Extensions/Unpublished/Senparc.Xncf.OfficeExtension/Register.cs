@@ -50,7 +50,7 @@ namespace Senparc.Xncf.OfficeExtension
 
         public override string Uid => "60F17139-9074-411C-91D6-D4B239026434";//Legacy comment translated to English.
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

@@ -55,6 +55,9 @@
     Modified by: Senparc - 20261202
     Change description: v1.0.0-preview.2 Distinguish the AdminChat ChatGroup launcher metadata
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.CodeAnalysis.CSharp;

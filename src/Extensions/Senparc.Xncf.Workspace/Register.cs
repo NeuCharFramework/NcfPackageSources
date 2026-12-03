@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Configuration;
@@ -53,7 +56,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Name => "Senparc.Xncf.Workspace";
     public override string Uid => "9D0AA0B5-1E76-4BA3-96A0-4BE1A8D6A6E7";
-    public override string Version => "1.0.0-preview.1";
+    public override string Version => "1.0.1-preview.2";
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-folder-open";
     public override string Description => RegisterText.Description;

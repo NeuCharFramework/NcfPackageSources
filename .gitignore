@@ -139,3 +139,4 @@ tools/NcfTemplateProjection/logs/*
 tools/NcfTemplateProjection/local-feed/*
 tools/NcfTemplateProjection/state/*
 .cursor/steps/*
+tools/NcfWebAdminBaseline/Senparc.Web/App_Data/AIWorkspaceVersions/*

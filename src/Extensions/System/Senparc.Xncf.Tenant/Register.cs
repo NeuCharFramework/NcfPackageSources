@@ -88,7 +88,7 @@ namespace Senparc.Xncf.Tenant
         public override string Uid => SiteConfig.SYSTEM_XNCF_TANENT_UID;// "00000000-0000-0000-0000-000000000006";
 
         /// <inheritdoc />
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         /// <inheritdoc />
         public override string MenuName => RegisterText.MenuName;

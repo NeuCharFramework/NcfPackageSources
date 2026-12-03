@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261203
+    Change description: Keep installer option loading consistent with the initial install eligibility check.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -292,15 +295,20 @@ namespace Senparc.Xncf.Instraller.Pages
         /// </returns>
         public async Task<IActionResult> OnGetDefaultOptionsAsync()
         {
-            if (SiteConfig.CheckInstallFinishedFileExisted())
-            {
-                return NotFound();
-            }
+            var installFinished = SiteConfig.CheckInstallFinishedFileExisted();
 
             try
             {
-                if (IsSystemInitialized() || await _accountInfoService.GetObjectAsync(z => true) != null)
+                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);
+                if (adminUserInfo != null)
                 {
+                    if (!installFinished && IsSystemInitialized())
+                    {
+                        SiteConfig.IsInstalling = false;
+                        await SiteConfig.SetInstallFinishedAsync();
+                        return new RedirectResult("/");
+                    }
+
                     return NotFound();
                 }
             }
@@ -319,6 +327,7 @@ namespace Senparc.Xncf.Instraller.Pages
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
 
+            SiteConfig.IsInstalling = true;
             return new JsonResult(await _installAppService.GetInstallOptionsAsync());
         }
 

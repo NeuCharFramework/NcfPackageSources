@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
-		<Version>1.0.0-preview.1</Version>
+		<Version>1.0.1-preview.2</Version>
 		<PackageReleaseNotes>[2026-07-01] v0.21.5 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
 		    [2026-07-02] v0.21.5 Updated module behavior and related support.
 		    1. Updated module behavior and related support.
@@ -127,7 +127,9 @@
         3. update Senparc.AI version and add capability profile JSON support.
         4. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         5. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
-    </PackageReleaseNotes>
+        [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
+        1. Removed obsolete documentation files from the project package contents.
+		</PackageReleaseNotes>
 		<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 		<TypeScriptToolsVersion>4.1</TypeScriptToolsVersion>
 		<UserSecretsId>d2144151-af7a-4d50-896d-4a306e594f7b</UserSecretsId>

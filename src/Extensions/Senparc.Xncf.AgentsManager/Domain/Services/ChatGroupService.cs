@@ -73,6 +73,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 #nullable enable annotations

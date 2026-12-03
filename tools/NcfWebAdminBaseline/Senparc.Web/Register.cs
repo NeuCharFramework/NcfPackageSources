@@ -35,7 +35,10 @@
     Change description: v0.39.10 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuChar
+    Change description: v1.0.1-preview.2 enhance workspace runtime capabilities in NeuChar
+
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 

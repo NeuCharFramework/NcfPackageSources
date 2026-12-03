@@ -35,7 +35,7 @@
     Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuCharChat
 
     Modified by: Senparc - 20261203
-    Change description: v1.0.0-preview.2 persist Workspace capability changes for existing chats
+    Change description: v1.0.1-preview.3 persist Workspace capability changes for existing chats
 
 ----------------------------------------------------------------*/
 

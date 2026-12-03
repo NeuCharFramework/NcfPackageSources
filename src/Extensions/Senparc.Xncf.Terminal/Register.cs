@@ -59,7 +59,7 @@ namespace Senparc.Xncf.Terminal
         /// <inheritdoc />
         public override string Uid => "600C608A-F99A-4B1B-A18E-8CE69BE8DA92";
         /// <inheritdoc />
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         /// <inheritdoc />
         public override string MenuName => RegisterText.MenuName;

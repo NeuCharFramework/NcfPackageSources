@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuCharChat
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Microsoft.EntityFrameworkCore;
 using Senparc.Xncf.NeuCharChat.ACL;
@@ -482,7 +485,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             ICollection<WorkspaceArtifactChange> changes,
             JsonElement changeElement)
         {
-            var path = GetStringProperty(changeElement, "path");
+            var path = GetStringProperty(changeElement, "path")
+                ?? GetStringProperty(changeElement, "relativePath");
             if (string.IsNullOrWhiteSpace(path))
                 return;
 

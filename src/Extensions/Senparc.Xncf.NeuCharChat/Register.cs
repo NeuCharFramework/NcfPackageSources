@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuCharChat
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -47,7 +50,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Name => "Senparc.Xncf.NeuCharChat";
     public override string Uid => "6A9C0A2B-AB1F-4C7D-9B0A-9E0C4A8F1B21";
-    public override string Version => "1.0.0-preview.1";
+    public override string Version => "1.0.1-preview.3";
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-comments";
     public override string Description => RegisterText.Description;

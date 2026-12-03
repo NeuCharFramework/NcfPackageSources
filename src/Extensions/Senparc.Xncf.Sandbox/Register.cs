@@ -79,7 +79,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "BDF12490-AA0B-41B4-ADB3-63155ED95A93";
 
-    public override string Version => "1.0.0-preview.1";
+    public override string Version => "1.0.1-preview.2";
 
     public override string MenuName => RegisterText.MenuName;
 

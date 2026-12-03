@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<TargetFrameworks>netcoreapp3.1;net8.0</TargetFrameworks>-->
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.1-preview.2</Version>
     <LangVersion>10.0</LangVersion>
     <AssemblyName>Senparc.Ncf.XncfBase</AssemblyName>
     <RootNamespace>Senparc.Ncf.XncfBase</RootNamespace>
@@ -122,6 +122,8 @@
         1. fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction.
         2. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         3. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.
+        [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
+        1. Removed obsolete documentation files from the project package contents.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

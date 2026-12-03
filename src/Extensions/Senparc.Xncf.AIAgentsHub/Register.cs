@@ -60,7 +60,7 @@ namespace Senparc.Xncf.AIAgentsHub
 
         public override string Uid => "49EFBD38-B093-46B1-9297-31FF8E6E8B29";//Legacy comment translated to English.
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

@@ -125,10 +125,12 @@
                                         <el-select v-model="installOptions.needModelList" multiple placeholder="@IR["Install.Form.ModulePlaceholder"]" filterable>
                                             <el-option v-for="item in optionsModelList"
                                                        :key="item.uid"
-                                                       :label="item.menuName"
+                                                       :label="moduleLabel(item)"
                                                        :value="item.uid">
-                                                <span style="float: left">{{ item.menuName }}</span>
-                                                <span style="float: right; color: #8492a6; font-size: 13px; padding-right: 15px;">{{ item.version }}</span>
+                                                <span style="float: left" v-text="moduleLabel(item)"></span>
+                                                <span v-if="item.version"
+                                                      style="float: right; color: #8492a6; font-size: 13px; padding-right: 15px;"
+                                                      v-text="item.version"></span>
                                             </el-option>
                                         </el-select>
                                     </el-form-item>
@@ -172,7 +174,14 @@
     <script src="~/lib/axios/axios.min.js"></script>
     <script>
         window.ncfInstallPage = {
-            currentCulture: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(currentCulture))
+            currentCulture: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(currentCulture)),
+            defaultOptions: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                systemName = Model.SystemName,
+                adminUserName = Model.AdminUserName,
+                dbConnectionString = Model.DbConnectionString,
+                needModelList = Model.NeedModelList
+            }, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))
         };
         window.ncfInstallI18n = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
         {

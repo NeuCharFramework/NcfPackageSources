@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuCharChat
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.3 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Senparc.Xncf.NeuCharChat.Domain.Services;
 using Senparc.Ncf.Core.Models;
