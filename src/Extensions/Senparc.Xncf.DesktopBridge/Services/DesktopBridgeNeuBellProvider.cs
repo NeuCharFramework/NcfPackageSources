@@ -38,7 +38,7 @@ public sealed class DesktopBridgeNeuBellProvider : INeuBellProvider
 
     public string ProviderId => ProviderIdValue;
 
-    //Legacy comment translated to English.
+
     public string ModuleUid => Register.ModuleUid;
 
     /// <summary>

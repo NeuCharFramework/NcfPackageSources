@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.AI;
@@ -110,6 +116,42 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
     }
 
     /// <summary>
+    /// Defines a tenant-aware Chat request that lets the server select a compatible model.
+    /// </summary>
+    public class AITokenMonitor_RunRoutedModelRequest
+    {
+        /// <summary>
+        /// Gets or sets an optional preferred model identifier.
+        /// </summary>
+        public int? PreferredModelId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the user prompt.
+        /// </summary>
+        public string Prompt { get; set; }
+
+        /// <summary>
+        /// Gets or sets the optional system instruction.
+        /// </summary>
+        public string SystemMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets the source label recorded with the run.
+        /// </summary>
+        public string Source { get; set; } = "RoutedChat";
+
+        /// <summary>
+        /// Gets or sets the maximum completion-token budget.
+        /// </summary>
+        public int MaxTokens { get; set; } = 2000;
+
+        /// <summary>
+        /// Gets or sets the optional sampling temperature.
+        /// </summary>
+        public float? Temperature { get; set; } = 0.7f;
+    }
+
+    /// <summary>
     /// Defines the request used to poll a token-monitor run.
     /// </summary>
     public class AITokenMonitor_GetProgressRequest
@@ -174,5 +216,20 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
         /// errorinformation
         /// </summary>
         public string Error { get; set; }
+
+        /// <summary>
+        /// Gets or sets the selected model identifier for a routed invocation.
+        /// </summary>
+        public int? SelectedModelId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the selected model alias for a routed invocation.
+        /// </summary>
+        public string SelectedModelAlias { get; set; }
+
+        /// <summary>
+        /// Gets or sets the server route reason for a routed invocation.
+        /// </summary>
+        public string RouteReason { get; set; }
     }
 }

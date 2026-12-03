@@ -4,7 +4,7 @@
     <!--<TargetFrameworks>netstandard2.1;netcoreapp3.1;net8.0</TargetFrameworks>-->
     <!--<TargetFrameworks Condition=" '$(DatabasePlant)' != 'true' ">netstandard2.1</TargetFrameworks>
     <TargetFrameworks Condition=" '$(DatabasePlant)' == 'true'">netcoreapp3.1</TargetFrameworks>-->
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.1-preview.2</Version>
     <AssemblyName>Senparc.Xncf.DatabaseToolkit</AssemblyName>
     <RootNamespace>Senparc.Xncf.DatabaseToolkit</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -92,6 +92,8 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
+        1. Bumped package version for downstream compatibility with updated module references.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

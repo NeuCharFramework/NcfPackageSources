@@ -22,7 +22,7 @@ using System;
 
 namespace Senparc.Xncf.SystemCore.Domain.Database
 {
-    //Legacy comment translated to English.
+
 
     /// <summary>
     /// The current Entities exist only to help SenparcEntities generate migration information and have no special operational purpose.

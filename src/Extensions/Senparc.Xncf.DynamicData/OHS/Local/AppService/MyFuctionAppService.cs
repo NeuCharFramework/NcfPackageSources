@@ -64,23 +64,6 @@ namespace Senparc.Xncf.DynamicData.OHS.Local.AppService
         {
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
-                /* Legacy comment translated to English.
-
-                  *
-
-                  * parametersdescription：
-
-                  * Legacy comment translated to English.
-
-                  * Legacy comment translated to English.
-
-                  * 
-
-                  * Legacy comment translated to English.
-
-                  * Legacy comment translated to English.
-
-                  */
 
                 double calcResult = request.Number1;
                 var theOperator = request.Operator;

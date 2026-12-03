@@ -49,6 +49,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Validate daily fixed-time trigger configuration
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -103,6 +109,7 @@ public sealed class NeuCharWorkflowAppService
     private readonly IAgentWorkflowReferenceValidator? _agentWorkflowReferenceValidator;
     private readonly ILogger<NeuCharWorkflowAppService> _logger;
     private readonly IServiceProvider? _serviceProvider;
+    private readonly NeuCharWorkflowDraftService _draftService;
     private readonly LoopingChangeSetService? _changeSets;
     private readonly LoopingChangeSetEvidenceService? _changeSetEvidence;
 
@@ -142,6 +149,7 @@ public sealed class NeuCharWorkflowAppService
         IEnumerable<IAgentWorkflowReferenceValidator>? agentWorkflowReferenceValidators = null,
         ILogger<NeuCharWorkflowAppService>? logger = null,
         IServiceProvider? serviceProvider = null,
+        NeuCharWorkflowDraftService? draftService = null,
         LoopingChangeSetService? changeSets = null,
         LoopingChangeSetEvidenceService? changeSetEvidence = null)
     {
@@ -161,6 +169,8 @@ public sealed class NeuCharWorkflowAppService
         _logger = logger ?? NullLogger<NeuCharWorkflowAppService>.Instance;
         _agentWorkflowReferenceValidator = agentWorkflowReferenceValidators?.FirstOrDefault();
         _serviceProvider = serviceProvider;
+        _draftService = draftService
+            ?? throw new ArgumentNullException(nameof(draftService));
         _changeSets = changeSets;
         _changeSetEvidence = changeSetEvidence;
     }
@@ -208,6 +218,138 @@ public sealed class NeuCharWorkflowAppService
             editableGraphTask.Result,
             runningCount: runningCountTask.Result,
             observedOutputSchemas: Array.Empty<NeuCharWorkflowObservedOutputSchema>());
+    }
+
+    /// <summary>
+    /// Validates and persists an owner-scoped Designer draft without changing the live Workflow.
+    /// </summary>
+    public async Task<WorkflowDraftDetail> SaveDraftAsync(
+        SaveWorkflowCommand request,
+        int adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var tenantId = GetCurrentTenantId();
+        var prepared = await PrepareWorkflowChangeAsync(request, adminUserId, cancellationToken)
+            .ConfigureAwait(false);
+        var nowUtc = DateTime.UtcNow;
+        var expiresAt = nowUtc.AddDays(7);
+        var draft = await _draftService.GetLatestAsync(
+                tenantId,
+                adminUserId,
+                request.Id > 0 ? request.Id : null,
+                nowUtc,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        if (draft == null)
+        {
+            draft = new NeuCharWorkflowDraft(
+                tenantId,
+                adminUserId,
+                request.Id > 0 ? request.Id : null,
+                prepared.Workflow.Revision,
+                prepared.Name,
+                prepared.Description,
+                prepared.GraphJson,
+                prepared.TriggerType,
+                prepared.TriggerConfigJson,
+                prepared.AutoSaveMinutes,
+                request.SaveSource ?? "auto",
+                nowUtc,
+                expiresAt);
+        }
+        else
+        {
+            draft.Update(
+                prepared.Name,
+                prepared.Description,
+                prepared.GraphJson,
+                prepared.TriggerType,
+                prepared.TriggerConfigJson,
+                prepared.AutoSaveMinutes,
+                request.SaveSource ?? "auto",
+                nowUtc,
+                expiresAt);
+        }
+
+        await _draftService.SaveObjectAsync(draft).ConfigureAwait(false);
+        return new WorkflowDraftDetail(
+            draft.Id,
+            draft.WorkflowId,
+            draft.DraftRevision,
+            draft.BaseWorkflowRevision,
+            draft.Name,
+            draft.Description,
+            draft.GraphJson,
+            draft.TriggerType,
+            draft.TriggerConfigJson,
+            draft.AutoSaveMinutes,
+            draft.Source,
+            draft.LastSavedAt,
+            draft.ExpiresAt);
+    }
+
+    /// <summary>
+    /// Returns the current non-expired Designer draft for the authenticated owner.
+    /// </summary>
+    public Task<WorkflowDraftDetail?> GetDraftAsync(
+        int? workflowId,
+        int adminUserId,
+        CancellationToken cancellationToken = default) =>
+        GetDraftCoreAsync(workflowId, adminUserId, cancellationToken);
+
+    public async Task<WorkflowDraftDetail?> GetDraftByIdAsync(
+        int draftId,
+        int adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var draft = await _draftService.GetByIdAsync(
+                GetCurrentTenantId(),
+                adminUserId,
+                draftId,
+                DateTime.UtcNow,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return draft == null
+            ? null
+            : new WorkflowDraftDetail(
+                draft.Id,
+                draft.WorkflowId,
+                draft.DraftRevision,
+                draft.BaseWorkflowRevision,
+                draft.Name,
+                draft.Description,
+                draft.GraphJson,
+                draft.TriggerType,
+                draft.TriggerConfigJson,
+                draft.AutoSaveMinutes,
+                draft.Source,
+                draft.LastSavedAt,
+                draft.ExpiresAt);
+    }
+
+    /// <summary>
+    /// Soft-deletes the current owner-scoped Designer draft.
+    /// </summary>
+    public async Task DiscardDraftAsync(
+        int? workflowId,
+        int adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var draft = await _draftService.GetLatestAsync(
+                GetCurrentTenantId(),
+                adminUserId,
+                workflowId,
+                DateTime.UtcNow,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (draft == null)
+        {
+            return;
+        }
+
+        draft.MarkDeleted();
+        await _draftService.SaveObjectAsync(draft).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -359,6 +501,41 @@ public sealed class NeuCharWorkflowAppService
                 SaveSource: "import"),
             adminUserId,
             cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Validates an interchange document and stores it as a Designer Draft only.
+    /// </summary>
+    public async Task<WorkflowDraftDetail> ImportDraftAsync(
+        string content,
+        int adminUserId,
+        WorkflowInterchangeFormat? format = null,
+        CancellationToken cancellationToken = default)
+    {
+        var preview = CreateImportPreview(content, format);
+        if (!preview.Valid || preview.Definition == null)
+        {
+            throw new WorkflowInputException(string.Join(
+                Environment.NewLine,
+                preview.Errors.Select(issue => issue.Message)));
+        }
+
+        var definition = preview.Definition;
+        return await SaveDraftAsync(
+                new SaveWorkflowCommand(
+                    0,
+                    string.IsNullOrWhiteSpace(definition.Metadata.Name)
+                        ? "Imported Workflow"
+                        : definition.Metadata.Name,
+                    definition.Metadata.Description,
+                    JsonSerializer.Serialize(definition.Graph, DesignerJsonOptions),
+                    false,
+                    definition.Trigger.Type,
+                    definition.Trigger.Config.ToJsonString(DesignerJsonOptions),
+                    SaveSource: "import"),
+                adminUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -650,6 +827,71 @@ public sealed class NeuCharWorkflowAppService
             prepared.Workflow.Revision + 1,
             ChangeSetStatus.AwaitingApproval,
             true);
+    }
+
+    /// <summary>
+    /// Stores a new Workflow draft and creates an approval-bound creation ChangeSet.
+    /// </summary>
+    public async Task<WorkflowProposalDetail> ProposeCreationAsync(
+        SaveWorkflowCommand request,
+        int adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (request == null || request.Id != 0)
+        {
+            throw new WorkflowInputException("Workflow 创建 Proposal 必须使用空的 WorkflowId。");
+        }
+        if (_changeSets == null || _changeSetEvidence == null)
+        {
+            throw new WorkflowInputException("Looping ChangeSet 服务尚未注册。");
+        }
+
+        var draft = await SaveDraftAsync(
+                request with
+                {
+                    Id = 0,
+                    Enabled = false,
+                    SaveSource = "proposal"
+                },
+                adminUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        var tenantId = GetCurrentTenantId();
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: tenantId,
+            ownerId: adminUserId,
+            actorId: adminUserId.ToString(),
+            targetType: ChangeSetTargetType.WorkflowCreation,
+            targetId: draft.Id.ToString(),
+            intent: "Create Workflow definition",
+            riskClass: CapabilityRiskClass.R1,
+            filesOrObjects: new[] { $"workflow-draft:{draft.Id}", "graph", "trigger" },
+            baseRevision: draft.DraftRevision.ToString(),
+            proposedRevision: draft.DraftRevision.ToString(),
+            diffSummary: "Validated new Workflow draft proposal.",
+            secretHandling: "Secrets remain protected placeholders until promotion.",
+            validationPlan: "Workflow graph, references, trigger, and secret validation");
+        var changeSet = await _changeSets.CreateDraftAsync(descriptor).ConfigureAwait(false);
+        await _changeSetEvidence.AddAsync(
+                changeSet.ChangeSetId,
+                "validation",
+                "passed",
+                "New Workflow draft passed server-side validation.",
+                fingerprint: null,
+                actorId: adminUserId.ToString(),
+                testName: "WorkflowCreationProposalValidation",
+                workspaceRevision: draft.DraftRevision.ToString())
+            .ConfigureAwait(false);
+        await _changeSets.TransitionAsync(changeSet, ChangeSetStatus.Planned).ConfigureAwait(false);
+        await _changeSets.TransitionAsync(changeSet, ChangeSetStatus.AwaitingApproval).ConfigureAwait(false);
+
+        return new WorkflowProposalDetail(
+            Guid.Parse(changeSet.ChangeSetId),
+            WorkflowId: 0,
+            BaseRevision: 0,
+            ProposedRevision: draft.DraftRevision,
+            ChangeSetStatus.AwaitingApproval,
+            HumanApprovalRequired: true);
     }
 
     /// <summary>
@@ -1206,7 +1448,7 @@ public sealed class NeuCharWorkflowAppService
     /// <param name="adminUserId">The administrator owner identifier.</param>
     /// <param name="cancellationToken">Token used to cancel copy persistence.</param>
     /// <returns>The copied workflow detail.</returns>
-    public async Task<WorkflowDetail> CopyReplayAsDraftAsync(
+    public async Task<WorkflowDraftDetail> CopyReplayAsDraftAsync(
         int executionLogId,
         int adminUserId,
         CancellationToken cancellationToken = default)
@@ -1216,22 +1458,20 @@ public sealed class NeuCharWorkflowAppService
         var snapshot = replay.Definition;
         var graph = _workflowEngine.ParseAndValidateGraph(snapshot.GraphJson, requireAllNodesReachable: false);
         var graphJson = JsonSerializer.Serialize(graph, DesignerJsonOptions);
-        var copy = new WorkflowEntity(CreateReplayCopyName(snapshot.Name), adminUserId);
-        copy.Update(
-            copy.Name,
-            snapshot.Description,
-            graphJson,
-            enabled: false,
-            triggerType: snapshot.TriggerType,
-            triggerConfigJson: snapshot.TriggerConfigJson,
-            nextRunAt: null,
-            autoSaveMinutes: snapshot.AutoSaveMinutes);
-        await _workflowService.SaveObjectAsync(copy).ConfigureAwait(false);
-        await SaveVersionAsync(copy, adminUserId, "replay-copy").ConfigureAwait(false);
-        await _eventPublisher.PublishAsync(copy.Id, "created-from-replay", adminUserId, cancellationToken).ConfigureAwait(false);
-        var editableGraphJson = await _workflowEngine.BuildEditableGraphJsonAsync(copy.GraphJson, cancellationToken)
+        return await SaveDraftAsync(
+                new SaveWorkflowCommand(
+                    0,
+                    CreateReplayCopyName(snapshot.Name),
+                    snapshot.Description,
+                    graphJson,
+                    false,
+                    snapshot.TriggerType,
+                    snapshot.TriggerConfigJson,
+                    snapshot.AutoSaveMinutes,
+                    SaveSource: "replay-copy"),
+                adminUserId,
+                cancellationToken)
             .ConfigureAwait(false);
-        return ToDetail(copy, editableGraphJson);
     }
 
     /// <summary>
@@ -1359,7 +1599,7 @@ public sealed class NeuCharWorkflowAppService
             .ToList();
         if (messages.Count == 0)
         {
-            //Legacy comment translated to English.
+
             messages = await RestoreChatHistoryAsync(workflowId, participantKey, cancellationToken).ConfigureAwait(false);
         }
         var greeting = string.IsNullOrWhiteSpace(config.Greeting)
@@ -1460,7 +1700,7 @@ public sealed class NeuCharWorkflowAppService
         var snapshot = _runCoordinator.GetSnapshot(runId, workflow.AdminUserId, afterSequence);
         if (snapshot == null)
         {
-            //Legacy comment translated to English.
+
             var lostMessage = "运行状态已丢失，请重新发送消息。";
             _chatSessionService.AddMessage(workflowId, participantKey, NeuCharWorkflowChatSessionService.RoleError, lostMessage);
             _chatSessionService.ClearPendingRun(workflowId, participantKey, runId);
@@ -1707,7 +1947,7 @@ public sealed class NeuCharWorkflowAppService
             }
             catch (JsonException)
             {
-                //Legacy comment translated to English.
+
             }
         }
         return normalized.Length == 0 ? "工作流已完成。" : normalized;
@@ -1789,6 +2029,39 @@ public sealed class NeuCharWorkflowAppService
         {
             await _workflowVersionService.DeleteObjectAsync(obsolete).ConfigureAwait(false);
         }
+    }
+
+    private int GetCurrentTenantId() =>
+        _serviceProvider?.GetService<RequestTenantInfo>()?.Id ?? 0;
+
+    private async Task<WorkflowDraftDetail?> GetDraftCoreAsync(
+        int? workflowId,
+        int adminUserId,
+        CancellationToken cancellationToken)
+    {
+        var draft = await _draftService.GetLatestAsync(
+                GetCurrentTenantId(),
+                adminUserId,
+                workflowId,
+                DateTime.UtcNow,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return draft == null
+            ? null
+            : new WorkflowDraftDetail(
+                draft.Id,
+                draft.WorkflowId,
+                draft.DraftRevision,
+                draft.BaseWorkflowRevision,
+                draft.Name,
+                draft.Description,
+                draft.GraphJson,
+                draft.TriggerType,
+                draft.TriggerConfigJson,
+                draft.AutoSaveMinutes,
+                draft.Source,
+                draft.LastSavedAt,
+                draft.ExpiresAt);
     }
 
     /// <summary>
@@ -2071,7 +2344,7 @@ public sealed class NeuCharWorkflowAppService
                 "chat" => NeuCharWorkflowChatConfig.Normalize(
                     request.TriggerConfigJson,
                     workflow.TriggerConfigJson).ToJson(),
-                "interval" => request.TriggerConfigJson ?? "{}",
+                "interval" => NormalizeIntervalTriggerConfig(request.TriggerConfigJson),
                 _ => "{}"
             };
         }
@@ -2110,6 +2383,72 @@ public sealed class NeuCharWorkflowAppService
             nextRun,
             autoSaveMinutes,
             unchanged);
+    }
+
+    private static string NormalizeIntervalTriggerConfig(string? triggerConfigJson)
+    {
+        JsonObject config;
+        try
+        {
+            config = JsonNode.Parse(string.IsNullOrWhiteSpace(triggerConfigJson) ? "{}" : triggerConfigJson) as JsonObject
+                ?? throw new InvalidOperationException("Interval trigger configuration must be a JSON object.");
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException("Interval trigger configuration must be valid JSON.", ex);
+        }
+
+        if (!string.Equals(config["scheduleMode"]?.GetValue<string>(), "daily", StringComparison.OrdinalIgnoreCase))
+        {
+            var seconds = config["intervalSeconds"]?.GetValue<int>() ?? 300;
+            if (seconds is < 60 or > 31_536_000)
+            {
+                throw new InvalidOperationException("Interval seconds must be between 60 and 31536000.");
+            }
+            return JsonSerializer.Serialize(new
+            {
+                scheduleMode = "interval",
+                intervalSeconds = seconds
+            });
+        }
+
+        var dailyHour = config["dailyHour"]?.GetValue<int>() ?? 9;
+        var dailyMinute = config["dailyMinute"]?.GetValue<int>() ?? 0;
+        if (dailyHour is < 0 or > 23 || dailyMinute is < 0 or > 59)
+        {
+            throw new InvalidOperationException("Daily schedule time is invalid.");
+        }
+        var timeZone = config["timeZone"]?.GetValue<string>()?.Trim();
+        if (string.IsNullOrWhiteSpace(timeZone))
+        {
+            throw new InvalidOperationException("Daily schedule time zone is required.");
+        }
+        try
+        {
+            TimeZoneInfo.FindSystemTimeZoneById(timeZone);
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            if (!TimeZoneInfo.TryConvertIanaIdToWindowsId(timeZone, out var windowsId))
+            {
+                throw new InvalidOperationException($"The time zone '{timeZone}' is not available on this host.", ex);
+            }
+            try
+            {
+                TimeZoneInfo.FindSystemTimeZoneById(windowsId);
+            }
+            catch (Exception convertedEx) when (convertedEx is TimeZoneNotFoundException or InvalidTimeZoneException)
+            {
+                throw new InvalidOperationException($"The time zone '{timeZone}' is not available on this host.", convertedEx);
+            }
+        }
+        return JsonSerializer.Serialize(new
+        {
+            scheduleMode = "daily",
+            dailyHour,
+            dailyMinute,
+            timeZone
+        });
     }
 
     /// <summary>
@@ -2393,6 +2732,21 @@ public sealed record WorkflowProposalDetail(
     int ProposedRevision,
     ChangeSetStatus Status,
     bool HumanApprovalRequired);
+
+public sealed record WorkflowDraftDetail(
+    int Id,
+    int? WorkflowId,
+    int DraftRevision,
+    int BaseWorkflowRevision,
+    string Name,
+    string? Description,
+    string GraphJson,
+    string TriggerType,
+    string TriggerConfigJson,
+    int AutoSaveMinutes,
+    string Source,
+    DateTime LastSavedAt,
+    DateTime ExpiresAt);
 
 internal sealed record PreparedWorkflowChange(
     WorkflowEntity Workflow,

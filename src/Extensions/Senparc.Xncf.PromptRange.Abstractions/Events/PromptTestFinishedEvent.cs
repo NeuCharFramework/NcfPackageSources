@@ -19,7 +19,7 @@ using Senparc.Ncf.Shared.Abstractions.Events;
 
 namespace Senparc.Xncf.PromptRange.Abstractions.Events
 {
-    //Legacy comment translated to English.
+
     public record PromptTestFinishedEvent(
         string PromptCode,
         string OriginalPrompt,

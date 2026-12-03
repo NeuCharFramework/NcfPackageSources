@@ -51,7 +51,7 @@ namespace Senparc.Ncf.Core.Cache
 
             if (!cache.CheckExisted(cacheKey))
             {
-                cache.Set(cacheKey, func(), //Legacy comment translated to English.
+                cache.Set(cacheKey, func(),
                    TimeSpan.FromSeconds(timeoutSeconds));
             }
 
@@ -76,7 +76,7 @@ namespace Senparc.Ncf.Core.Cache
         /// Removes a value from the shared method cache.
         /// </summary>
         /// <param name="cacheKey">The logical cache key.</param>
-        public static void ClearMethodCache<T>(string cacheKey) where T : class //Legacy comment translated to English.
+        public static void ClearMethodCache<T>(string cacheKey) where T : class
         {
             cacheKey = cacheKey.ToUpper();
 

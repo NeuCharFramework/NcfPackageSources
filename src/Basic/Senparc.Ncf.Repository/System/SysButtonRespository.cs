@@ -64,7 +64,7 @@ namespace Senparc.Respository
         /// <returns>The number of affected rows reported by the database provider.</returns>
         public async Task<int> DeleteButtonsByMenuId(string menuId)
         {
-            //Legacy comment translated to English.
+
             //return await _senparcEntities.Database.ExecuteSqlCommandAsync($"DELETE {nameof(_senparcEntities.SysButtons)} WHERE {nameof(SysButton.MenuId)} = {{0}}", menuId);
 
             //return await _senparcEntities.Database.ExecuteSqlRawAsync($"DELETE {nameof(_senparcEntitie.SysButtons)} WHERE {nameof(SysButton.MenuId)} = {{0}}", menuId); 

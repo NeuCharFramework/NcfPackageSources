@@ -43,7 +43,7 @@ namespace Senparc.Xncf.AIAgentsHub.OHS.Local.PL
         [LocalizedDescription(typeof(AIAgentsHubResource), "Parameter.Sample.Number2")]
         public int Number2 { get; set; }
 
-        [LocalizedDescription(typeof(AIAgentsHubResource), "Parameter.Sample.Operator")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(AIAgentsHubResource), "Parameter.Sample.Operator")]
            [FunctionParameterUi(ParameterType.DropDownList, nameof(OperatorOptions))]
            public string Operator { get; set; }
 
@@ -55,7 +55,7 @@ namespace Senparc.Xncf.AIAgentsHub.OHS.Local.PL
                  new SelectionItem("÷", AIAgentsHubResource.Get("Parameter.Operator.Divide"), AIAgentsHubResource.Get("Parameter.Operator.Divide.Help"), false)
             });
 
-        [LocalizedDescription(typeof(AIAgentsHubResource), "Parameter.Sample.Power")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(AIAgentsHubResource), "Parameter.Sample.Power")]
            [FunctionParameterUi(ParameterType.CheckBoxList, nameof(PowerOptions))]
            public string[] Power { get; set; }
 

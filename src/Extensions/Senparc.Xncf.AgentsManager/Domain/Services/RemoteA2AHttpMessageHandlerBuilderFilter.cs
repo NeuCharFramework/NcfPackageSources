@@ -48,9 +48,9 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
 
             return builder =>
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
+
                 next(builder);
 
                 if (!string.Equals(

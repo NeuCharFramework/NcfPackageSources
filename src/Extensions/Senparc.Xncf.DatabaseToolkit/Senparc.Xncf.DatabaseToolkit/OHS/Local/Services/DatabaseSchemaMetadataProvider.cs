@@ -67,8 +67,8 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
 
                     var moduleSchemas = new List<DatabaseSchemaMetadata>();
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     var entityTypes = GetEntityTypesFromModule(module);
 
                     foreach (var entityType in entityTypes)
@@ -90,12 +90,12 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
             }
             catch (Exception ex)
             {
-                //Legacy comment translated to English.
+
                 System.Diagnostics.Debug.WriteLine($"DatabaseSchemaMetadataProvider initialization error: {ex.Message}");
             }
         }
 
-        //Legacy comment translated to English.
+
         private static readonly string EntityBaseTypeName = "Senparc.Ncf.Core.Models.EntityBase";
 
         /// <summary>
@@ -123,7 +123,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
             }
             catch
             {
-                //Legacy comment translated to English.
+
             }
 
             return entityTypes;
@@ -169,7 +169,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
                     IsVisible = true
                 };
 
-                //Legacy comment translated to English.
+
                 var attributes = entityType.GetCustomAttributes();
                 var descriptionAttr = attributes.FirstOrDefault(a => a.GetType().Name == "DescriptionAttribute");
                 if (descriptionAttr != null)
@@ -186,7 +186,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
 
                 foreach (var prop in properties)
                 {
-                    //Legacy comment translated to English.
+
                     if (ShouldSkipProperty(prop.Name))
                         continue;
 
@@ -304,21 +304,21 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
             if (_schemaCache.ContainsKey(input))
                 return input;
 
-            //Legacy comment translated to English.
+
             var caseInsensitive = _schemaCache.Keys
                 .FirstOrDefault(k => string.Equals(k, input, StringComparison.OrdinalIgnoreCase));
             if (caseInsensitive != null)
                 return caseInsensitive;
 
-            //Legacy comment translated to English.
+
             var suffix = _schemaCache.Keys
                 .Where(k => k.EndsWith("." + input, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             if (suffix.Count == 1)
                 return suffix[0];
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             var registerMatches = XncfRegisterManager.RegisterList
                 .Where(r =>
                     string.Equals(r.Name, input, StringComparison.OrdinalIgnoreCase) ||
@@ -334,7 +334,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
                     return assemblyName;
             }
 
-            //Legacy comment translated to English.
+
             var contains = _schemaCache.Keys
                 .Where(k => k.Contains(input, StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -372,7 +372,7 @@ namespace Senparc.Xncf.DatabaseToolkit.OHS.Local.Services
             if (scored.Count == 0)
                 return null;
 
-            //Legacy comment translated to English.
+
             if (scored.Count == 1 || scored[1].Score < scored[0].Score)
                 return scored[0].Schema.TableName;
 

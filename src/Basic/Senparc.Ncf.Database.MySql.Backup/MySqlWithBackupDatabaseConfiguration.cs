@@ -52,7 +52,7 @@ namespace Senparc.Ncf.Database.MySql.Backup
         /// <inheritdoc />
         public override string GetBackupDatabaseSql(DbConnection dbConnection, string backupFilePath)
         {
-            //Legacy comment translated to English.
+
 
             //string constring = Senparc.Ncf.Core.Config.SenparcDatabaseConnectionConfigs.ClientConnectionString;
             //using (var conn = new MySqlClient.MySqlConnection(constring))

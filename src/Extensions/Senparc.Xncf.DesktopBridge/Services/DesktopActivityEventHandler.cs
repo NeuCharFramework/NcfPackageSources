@@ -69,7 +69,7 @@ public sealed class DesktopActivityEventHandler : IIntegrationEventHandler<IInte
         }
         catch (Exception ex)
         {
-            //Legacy comment translated to English.
+
             _logger?.LogWarning(ex, "DesktopBridge failed to map event {EventType}", @event.GetType().FullName);
         }
 

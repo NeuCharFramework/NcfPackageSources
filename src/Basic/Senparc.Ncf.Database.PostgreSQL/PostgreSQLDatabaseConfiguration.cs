@@ -110,7 +110,7 @@ namespace Senparc.Ncf.Database.PostgreSQL
                 Process cmdProcess = getNewProcess();
                 Console.WriteLine(cmd);
                 cmdProcess.StandardInput.WriteLine(cmd);
-                cmdProcess.StandardInput.WriteLine("exit");//Legacy comment translated to English.
+                cmdProcess.StandardInput.WriteLine("exit");
                 var output = cmdProcess.StandardOutput.ReadToEnd();
                 Console.WriteLine("pg_dump.exe outupt: " + output);
                 closeProcess(cmdProcess);
@@ -122,7 +122,7 @@ namespace Senparc.Ncf.Database.PostgreSQL
                 Process passwordProcess = getNewProcess();
                 Console.WriteLine(cmd);
                 passwordProcess.StandardInput.WriteLine(password);
-                passwordProcess.StandardInput.WriteLine("exit");//Legacy comment translated to English.
+                passwordProcess.StandardInput.WriteLine("exit");
                 var output = passwordProcess.StandardOutput.ReadToEnd();
                 Console.WriteLine("pg_dump.exe outupt: " + output);
                 closeProcess(passwordProcess);
@@ -135,7 +135,7 @@ namespace Senparc.Ncf.Database.PostgreSQL
         public override string GetDropTableSql(DbContext dbContext, string tableName)
         {
             //var schma = dbContext.Model.FindEntityType(type).GetSchema();
-            //Legacy comment translated to English.
+
             return $"DROP TABLE \"{tableName}\"";//CASCADE
         }
 

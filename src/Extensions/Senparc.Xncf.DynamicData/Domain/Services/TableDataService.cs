@@ -65,7 +65,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Services
         /// <returns>A data template containing empty cells for each column.</returns>
         public DataTemplate GetTableDataTemplate(ColumnTemplate columnTemplate)
         {
-            //Legacy comment translated to English.
+
             var tableDataDtos = new List<TableDataDto>();
             foreach (var columnMetadataDto in columnTemplate)
             {

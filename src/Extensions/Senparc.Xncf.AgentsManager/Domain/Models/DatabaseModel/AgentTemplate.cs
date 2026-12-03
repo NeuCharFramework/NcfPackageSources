@@ -456,11 +456,11 @@ namespace Senparc.Xncf.AgentsManager.Models.DatabaseModel
     {
         None = 0,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the We Chat Mp value.
         /// </summary>
         WeChatMp = 1,
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Represents the We Chat Work Robot value.
         /// </summary>
         WeChatWorkRobot = 2
     }

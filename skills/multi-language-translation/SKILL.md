@@ -101,7 +101,7 @@ For each `.md` file that contains Chinese content:
 
 1. **Create a Chinese copy** (backup) by copying the original file with a `.cn.md` suffix:
    - Example: `README.md` → `README.cn.md`
-   - Example: `docs/KnowledgeBase-Embedding-Implementation.md` → `docs/KnowledgeBase-Embedding-Implementation.cn.md`
+   - Example: `docs/README.md` → `docs/README.cn.md`
    - The `.cn.md` file is the preserved Chinese version — **do not modify it**.
 
 2. **Translate the source file** (the original, e.g., `README.md`) into English:

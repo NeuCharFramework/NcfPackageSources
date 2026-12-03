@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add Microsoft 365 OAuth Connector registration
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -49,7 +55,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "C4E8A1D2-7B63-4F05-9A18-2D6E0B5C7F41";
 
-    public override string Version => "1.0.0-preview.1";
+    public override string Version => "1.0.0-preview.2";
 
     public override string MenuName => RegisterText.MenuName;
 
@@ -68,6 +74,10 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<ConnectorsSenparcEntities>(serviceProvider =>
             (ConnectorsSenparcEntities)serviceProvider.GetRequiredService(TryGetXncfDatabaseDbContextType));
         services.AddScoped<ConnectorSecretProtector>();
+        services.AddHttpClient();
+        services.AddScoped<Microsoft365TokenStore>();
+        services.AddScoped<Microsoft365ConnectorService>();
+        services.AddScoped<IConnectorProvider, Microsoft365Connector>();
         services.AddScoped<ConnectorGateway>();
         services.AddScoped<IConnectorGateway>(serviceProvider => serviceProvider.GetRequiredService<ConnectorGateway>());
         services.AddScoped<ConnectorAppService>();

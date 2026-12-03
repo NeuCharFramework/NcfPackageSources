@@ -47,24 +47,24 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
     public class AutoAlertSitemapUtility
     {
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // public bool BuildOnlyOnce { get; set; }
         // public List<int> SiteMapOrderIds { get; set; }
         // public bool SendEmail { get; set; }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // private string[] notAutoSendUsername = new[] { "ZSU", "ADMIN", "GALIJIKUAI", "ANONYMITY" };
         // private string[] vipUsername = new[] { "ZSU", "ADMIN", "GALIJIKUAI", "ANONYMITY" };
         // private string saveFileDirectory;
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         // private int _autoAlertThreadInUsing = 0;
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // private int autoAlertThreadInUsing
         // {
@@ -106,7 +106,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
         // private int remainQueueOrderCount;
 
-        //Legacy comment translated to English.
+
 
         // private SenparcEntities ctx;
         // private SendEmail sendEmail;
@@ -126,22 +126,22 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         // {
         //     if (!BuildOnlyOnce)
         //     {
-        //Legacy comment translated to English.
+
         //     }
 
         //     do
         //     {
         //         _semaphorePool = new Semaphore(maxAutoAlertThread, maxAutoAlertThread);
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         //         this.BuildOnlyOnceEventHandler(null, false);
-        //Legacy comment translated to English.
+
         //         _semaphorePool.Close();
 
         //         if (!BuildOnlyOnce)
         //         {
-        //Legacy comment translated to English.
+
         //         }
         //     } while (!BuildOnlyOnce);
         // }
@@ -156,7 +156,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     if (SiteMapOrderIds == null || SiteMapOrderIds.Count == 0)
             //     {
             //         siteMapOrders = ctx.SiteMapOrderSet.Include("UserInfo")
-            //Legacy comment translated to English.
+
             //             .OrderBy(z => z.Id)
             //             .ToList();
             //     }
@@ -171,31 +171,31 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     WaitCallback waitCallback = new WaitCallback(BuidSitemapEventHandler);
             //     var allQueueOrders = siteMapOrders.Where(order =>
             //         BuildOnlyOnce
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
 
             //     int listedAllOrdersCount = allQueueOrders.Count;
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             //     if (DateTime.Now.Hour >= 7 && DateTime.Now.Hour <= 21)
             //     {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //         if (listedAllOrdersCount > takeEndCount)
             //         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             //         }
             //     }
             //     else
             //     {
-            //Legacy comment translated to English.
+
             //     }
 
-            //Legacy comment translated to English.
+
 
             //     DateTime dtStartWait = DateTime.Now;
             //     foreach (var order in queueOrders)
@@ -203,39 +203,39 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //         bool successQueuesd = ThreadPool.QueueUserWorkItem(waitCallback, order);
             //         if (successQueuesd)
             //         {
-            //Legacy comment translated to English.
+
             //         }
             //     }
 
-            //Legacy comment translated to English.
+
 
             //     while (remainQueueOrderCount > 0)
             //     {
             //         if (dtStartWait.AddMinutes(5) <= DateTime.Now)
             //         {
             //             dtStartWait = DateTime.Now;
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //         }
 
             //         Thread.Sleep(300);
             //     }
 
-            //Legacy comment translated to English.
+
             //     if (queueOrders.Count > 0 && (DateTime.Now - dtStartWait).TotalMinutes >= queueOrders.Count * 5)
             //     {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //     }
 
             //     if (autoAlertThreadInUsing > 0)
             //     {
-            //Legacy comment translated to English.
+
             //     }
             // }
             // catch (Exception e)
             // {
-            //Legacy comment translated to English.
+
             //     if (BuildOnlyOnce)
             //     {
             //         throw;
@@ -255,7 +255,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             // bool threadStarted = false;
             // try
             // {
-            //Legacy comment translated to English.
+
             //     threadStarted = true;
             //     autoAlertThreadInUsing++;
 
@@ -271,7 +271,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     string[] domains = order.Url.Split(new[] { "," }, StringSplitOptions.RemoveEmptyEntries);
             //     List<string> filterOmitKeywords = order.FilterOmitKeyWords != null ? order.FilterOmitKeyWords.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).ToList() : new List<string>();
 
-            //Legacy comment translated to English.
+
             //     var currentMaxThreadCount = vipUsername.Contains(order.UserName.ToUpper()) ? maxVipBuidThreadCount : maxBuildThreadCount;
 
             //     SenMapicEngine senMapic = new SenMapicEngine(domains, maxVipBuidThreadCount, 30,
@@ -304,7 +304,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //         AverageRequestMillisecond = Convert.ToInt32(senMapic.AverageRequestTime.TotalMilliseconds)
             //     };
 
-            //Legacy comment translated to English.
+
             //     if (!order.Downloaded.IsNullOrEmpty() && !order.Downloaded.Contains("unlimited"))
             //     {
             //         order.Downloaded = null;//cleardownloadstatusinformation  
@@ -317,33 +317,33 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     var isVip = vipUsername.Contains(order.UserName.ToUpper());
             //     if (order.MaxPageCount < 2000 && !isVip)
             //     {
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             //         if ((siteMapCollection.SuccessPages + siteMapCollection.FailPages >= oldOrderMaxPageCount)
             //             && oldOrderMaxPageCount > 0 && ((double)siteMapCollection.FailPages / oldOrderMaxPageCount) <= 0.05)
             //         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //         }
 
-            //Legacy comment translated to English.
+
             //         AwardOrPunishAverageRequestTime(siteMapCollection, order, ref awardRecord, ref punishRecord);
             //     }
             //     else if (isVip)
             //     {
-            //Legacy comment translated to English.
+
             //         if (order.MaxPageCount < siteMapCollection.SuccessPages * 1.4)
             //         {
             //             order.MaxPageCount = (int)(siteMapCollection.SuccessPages * 1.4);
             //         }
 
-            //Legacy comment translated to English.
+
             //     }
 
             //     ctx.SaveChanges();
 
-            //Legacy comment translated to English.
+
 
             //     siteMapCollection = ctx.SiteMapCollectionSet.FirstOrDefault(z => z.Guid == siteMapCollection.Guid);
 
@@ -361,7 +361,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     {
             //         //Sitemap Report
             //         string sitemapReport = new Regex(@"(?<=<!-- report start -->)([\s\W\w]*)(?=<!-- report end -->)", RegexOptions.IgnoreCase)
-            //Legacy comment translated to English.
+
             //         //string reportFilePath = Config.GlobalConfigString.GetSitemapCollectionFileName("-report", order.Id, siteMapCollection.Id, "html");
             //         zipFile.AddEntry("report.html", null, sitemapReport);
 
@@ -409,7 +409,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //     #region sendEmail
             //     if (SendEmail)
             //     {
-            //Legacy comment translated to English.
+
             //         if (awardRecord.IsNullOrEmpty())
             //         {
             //             awardRecord = "none";
@@ -429,29 +429,29 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //                 awardRecord, punishRecord);
             //         if (sendImmediately)
             //         {
-            //Legacy comment translated to English.
+
             //             sendEmail.Send(sendEmailParam, true, sendImmediately, true);
             //         }
             //         else
             //         {
-            //Legacy comment translated to English.
+
             //         }
             //     }
             //     #endregion
 
-            //Legacy comment translated to English.
+
             // }
             // catch (Exception e)
             // {
             //     try
             //     {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             //     }
             //     catch (Exception ex)
             //     {
-            //Legacy comment translated to English.
+
             //     }
 
             //     //AutoSendLogEmail.SendLogEmail(e);
@@ -480,13 +480,13 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             // {
             //     if (notAutoSendUsername.Contains(order.UserName.ToUpper()))
             //     {
-            //Legacy comment translated to English.
+
             //     }
 
-            //Legacy comment translated to English.
+
             //     if (currentLoginTime.Add(tsAllowMaxUnloginTime + TimeSpan.FromDays(15)) < order.LastCreateTime)
             //     {
-            //Legacy comment translated to English.
+
             //         SendEmail sendAlertEmail = new SendEmail(SendEmailType.SiteMap_Remove);
             //         var sendEmailParam = new SendEmailParameter_SiteMap_Remove(order.UserInfo.Email, order.UserName, order.Id, order.Url);
             //         sendAlertEmail.Send(sendEmailParam, true, true, true);
@@ -495,15 +495,15 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             //         SiteMapHandler siteMapHandler = new SiteMapHandler();
             //         siteMapHandler.RemoveSiteMapCollectionFiles(order);
 
-            //Legacy comment translated to English.
+
             //         ctx.SiteMapOrderSet.Remove(order);
 
             //         ctx.SaveChanges();
-            //Legacy comment translated to English.
+
             //     }
             //     else if (currentLoginTime.Add(tsAllowMaxUnloginTime + TimeSpan.FromDays(5)) < order.LastCreateTime)
             //     {
-            //Legacy comment translated to English.
+
             //         SendEmail sendAlertEmail = new SendEmail(SendEmailType.SiteMap_LoginExpired);
             //         var sendEmailParam = new SendEmailParameter_SiteMap_LoginExpired(order.UserInfo.Email, order.UserName, order.UserInfo.CurrentLoginTime, order.Id, order.Url);
             //         sendAlertEmail.Send(sendEmailParam, true, true, true);
@@ -515,26 +515,26 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
-        //Legacy comment translated to English.
+
         // /// <param name="order">Order</param>
         // private void AwardOrPunishAverageRequestTime(SiteMapCollection siteMapCollection, SiteMapOrder order, ref string awardRecord, ref string punishRecord)
         // {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         //     int currentAverageRequestMS = siteMapCollection.AverageRequestMillisecond;
         //     if (((currentAverageRequestMS > maxMillisecond || currentAverageRequestMS == 0) && order.MaxPageCount > 1)
         //         || currentAverageRequestMS < minMillsecond)
         //     {
-        //Legacy comment translated to English.
+
         //         var lastCollection = ctx.SiteMapCollectionSet.Include("SiteMapOrder").Where(z => z.SiteMapOrder.Id == order.Id).OrderByDescending(z => z.Id).Take(lookBackRecord).ToList();
 
-        //Legacy comment translated to English.
+
         //         if (lastCollection.Count == lookBackRecord)
         //         {
-        //Legacy comment translated to English.
+
         //             averageRequestMillisecondList.AddRange(lastCollection.Select(z => z.AverageRequestMillisecond).ToList());
         //             averageRequestMillisecondList.Add(currentAverageRequestMS);
 
@@ -542,7 +542,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //             {
         //                 if (averageRequestMillisecondList[i] <= 0)
         //                 {
-        //Legacy comment translated to English.
+
         //                 }
         //             }
 
@@ -551,20 +551,20 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //             //{
         //             //    if (z <= 0)
         //             //    {
-        //Legacy comment translated to English.
+
         //             //    }
         //             //});
         //             #endregion
 
-        //Legacy comment translated to English.
+
         //             Func<int, bool> checkAboveMaxMillisecond = (max) => averageRequestMillisecondList.Count(ms => ms > max) == averageRequestMillisecondList.Count;
         //             Func<int, bool> checkBelowMinMillisecond = (min) => averageRequestMillisecondList.Count(ms => ms < min) == averageRequestMillisecondList.Count;
 
         //             if (checkAboveMaxMillisecond(maxMillisecond))
         //             {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         //                 if (checkAboveMaxMillisecond(3000))
         //                 {
         //                     maxMS = 3000;
@@ -576,18 +576,18 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //                     cutPageCount = 20;
         //                 }
 
-        //Legacy comment translated to English.
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         //                                                 , order.Id, order.Url, averageRequestMillisecondList.Count, maxMillisecond, cutPageCount);
         //             }
         //             else if (checkBelowMinMillisecond(minMillsecond))
         //             {
         //                 order.MaxPageCount += 2;
-        //Legacy comment translated to English.
 
-        //Legacy comment translated to English.
+
+
         //                                                 , order.Id, order.Url, averageRequestMillisecondList.Count, minMillsecond);
         //             }
         //         }
@@ -595,19 +595,19 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         // }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // private void CleanStatisticsFiles()
         // {
         //     if (DateTime.Now.Day != 1)
         //     {
-        //Legacy comment translated to English.
+
         //     }
 
-        //Legacy comment translated to English.
+
 
         //     var historyDirectories = Directory.GetDirectories(Server.HttpContext.Server.MapPath("~/App_Data/SiteMap/Sitemap.bak/"))
-        //Legacy comment translated to English.
+
         //                                     .OrderBy(z => z);
 
         //     foreach (var dir in historyDirectories)
@@ -632,10 +632,10 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //             text.AppendLine("SitemapHtmlCount=" + sitemapHtmlCount);
         //             text.AppendLine("ReportCount=" + reportCount);
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
+
         //             for (int i = 1; i <= daysInMonth; i++)
         //             {
         //                 dicFilesInDay.Add(i, new List<string>());
@@ -649,52 +649,52 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //                 }
         //                 else
         //                 {
-        //Legacy comment translated to English.
+
         //                 }
         //             }
         //             //outputstatisticsresult
         //             string dayXmlCount = string.Join(",", dicFilesInDay.Select(z => z.Value.Count.ToString()).ToArray());
         //             text.AppendLine("DayXmlCount=" + dayXmlCount);
 
-        //Legacy comment translated to English.
+
         //             tw.Write(text);
         //             tw.Flush();
         //             tw.Close();
 
         //             if (totalFileCount != sitemapXmlCount + sitemapHtmlCount + reportCount)
         //             {
-        //Legacy comment translated to English.
+
         //             }
         //             else
         //             {
-        //Legacy comment translated to English.
+
         //                 try
         //                 {
-        //Legacy comment translated to English.
+
         //                     foreach (var delFile in files)
         //                     {
         //                         File.Delete(delFile);
         //                     }
-        //Legacy comment translated to English.
+
         //                 }
         //                 catch
         //                 {
         //                     LogUtility.SitemapLogger.ErrorFormat("delete{0}directoryfilefailure。", Path.GetFileName(dir));
         //                 }
-        //Legacy comment translated to English.
+
         //             }
         //         }
         //     }
-        //Legacy comment translated to English.
+
         // }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // private void AutoCheckOrderApply()
         // {
         //     SenparcEntities ctx = new SenparcEntities(Senparc.Xncf.SenMapic.Domain.Config.SenparcDatabaseConfigs.ClientConnectionString);
-        //Legacy comment translated to English.
+
         //     List<SiteMapOrder> orders = ctx.SiteMapOrderSet
         //                                     .Include("UserInfo")
         //                                     .Include("SiteMapCollections")
@@ -705,7 +705,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //                                     .Take(2).ToList();
         //     foreach (var order in orders)
         //     {
-        //Legacy comment translated to English.
+
         //         //UrlData urlData = null;
 
         //         try
@@ -717,28 +717,28 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //             if (result.Count > 0 && result.First().Value.Result == 200)
         //             {
         //                 SendEmail sendApplyPassedEmail = new Email.SendEmail(SendEmailType.SiteMap_ApplyPassed);
-        //Legacy comment translated to English.
+
         //                 SendEmailParameter_SiteMap_ApplyPassed sendEmailParam = new SendEmailParameter_SiteMap_ApplyPassed(order.UserInfo.Email, order.UserInfo.UserName, order.Id, order.Url);
         //                 sendApplyPassedEmail.Send(sendEmailParam,
         //                                             lineInCache: true,
         //                                             sendImmediately: true,
         //                                             useBackupEmail: true);
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         //                 ctx.SaveChanges();
 
-        //Legacy comment translated to English.
+
         //             }
         //             else
         //             {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //             }
         //         }
         //         catch (Exception e)
         //         {
-        //Legacy comment translated to English.
+
         //                 .With(order.Id, e.Message), e);
         //         }
         //     }
@@ -760,7 +760,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         //     var match = regex.Match(url);
         //     if (!match.Success)
         //     {
-        //Legacy comment translated to English.
+
         //     }
         //     string domain = match.Value;
 

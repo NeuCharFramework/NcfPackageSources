@@ -7,6 +7,12 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Shared.Abstractions.Looping;
@@ -40,17 +46,39 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
         string targetId,
         CancellationToken cancellationToken = default)
     {
-        var page = await _pages.GetOwnedByPageKeyAsync(targetId, ownerId).ConfigureAwait(false);
+        if (!TryParseTargetId(
+                targetId,
+                out var ownerType,
+                out var pageKey))
+        {
+            return null;
+        }
+
+        var page = await _pages.GetOwnedByPageKeyAsync(
+                pageKey,
+                ownerType,
+                ownerId)
+            .ConfigureAwait(false);
         if (page == null || (tenantId > 0 && page.TenantId != tenantId))
         {
             return null;
         }
 
+        var publishedRevision = page.PublishedRevisionId is int publishedId
+            ? await _pages.GetOwnedRevisionByIdAsync(
+                    page.Id,
+                    publishedId,
+                    ownerType,
+                    ownerId,
+                    cancellationToken)
+                .ConfigureAwait(false)
+            : null;
+
         return new ChangeSetTargetState(
             page.PageKey,
-            page.CurrentRevision.ToString(),
-            page.PublishedRevisionId is int publishedId
-                ? $"pivot-page-revision:{publishedId}"
+            publishedRevision?.Revision.ToString() ?? "0",
+            page.PublishedRevisionId is int rollbackRevisionId
+                ? $"pivot-page-revision:{rollbackRevisionId}"
                 : null);
     }
 
@@ -71,7 +99,19 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
             return new(false, "The ChangeSet id is invalid.");
         }
 
-        var page = await _pages.GetOwnedByPageKeyAsync(targetId, ownerId).ConfigureAwait(false);
+        if (!TryParseTargetId(
+                targetId,
+                out var ownerType,
+                out var pageKey))
+        {
+            return new(false, "The Pivot page target is invalid.");
+        }
+
+        var page = await _pages.GetOwnedByPageKeyAsync(
+                pageKey,
+                ownerType,
+                ownerId)
+            .ConfigureAwait(false);
         if (page == null || (tenantId > 0 && page.TenantId != tenantId))
         {
             return new(false, "The Pivot page was not found in the current scope.");
@@ -84,6 +124,7 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
         var revision = await _pages.GetOwnedRevisionAsync(
                 page.Id,
                 revisionNumber,
+                ownerType,
                 ownerId,
                 cancellationToken)
             .ConfigureAwait(false);
@@ -130,7 +171,19 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
             return new(false, "The Pivot page rollback reference is invalid.");
         }
 
-        var page = await _pages.GetOwnedByPageKeyAsync(targetId, ownerId).ConfigureAwait(false);
+        if (!TryParseTargetId(
+                targetId,
+                out var ownerType,
+                out var pageKey))
+        {
+            return new(false, "The Pivot page target is invalid.");
+        }
+
+        var page = await _pages.GetOwnedByPageKeyAsync(
+                pageKey,
+                ownerType,
+                ownerId)
+            .ConfigureAwait(false);
         if (page == null || (tenantId > 0 && page.TenantId != tenantId))
         {
             return new(false, "The Pivot page was not found in the current scope.");
@@ -139,6 +192,7 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
         var target = await _pages.GetOwnedRevisionByIdAsync(
                 page.Id,
                 revisionId,
+                ownerType,
                 ownerId,
                 cancellationToken)
             .ConfigureAwait(false);
@@ -182,5 +236,32 @@ public sealed class NeuCharPivotPageChangeSetTargetHandler :
         return value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
                int.TryParse(value[prefix.Length..], out revisionId) &&
                revisionId > 0;
+    }
+
+    private static bool TryParseTargetId(
+        string value,
+        out NeuCharPivotPageOwnerType ownerType,
+        out string pageKey)
+    {
+        ownerType = NeuCharPivotPageOwnerType.Admin;
+        pageKey = string.Empty;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var normalized = value.Trim();
+        const string userPrefix = "User:";
+        if (normalized.StartsWith(userPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            ownerType = NeuCharPivotPageOwnerType.User;
+            pageKey = normalized[userPrefix.Length..].Trim();
+        }
+        else
+        {
+            pageKey = normalized;
+        }
+
+        return !string.IsNullOrWhiteSpace(pageKey);
     }
 }

@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -92,6 +98,14 @@ namespace Senparc.Ncf.Core.Models
         }
 
         /// <summary>
+        /// Gets the tenant identifier used by the cached EF query filter.
+        /// Returning zero when tenant filtering is disabled keeps the filter
+        /// model-cache-safe without resolving a tenant for single-tenant contexts.
+        /// </summary>
+        public int CurrentTenantId =>
+            EnableMultiTenant ? TenantInfo?.Id ?? 0 : 0;
+
+        /// <summary>
         /// Stamps newly added multi-tenant entities with the current request tenant identifier.
         /// </summary>
         private void AddTenandId()
@@ -110,7 +124,6 @@ namespace Senparc.Ncf.Core.Models
                 {
                     if (!(entity is IIgnoreMulitTenant) && (entity is IMultiTenancy multiTenantEntity))
                     {
-                        ///Legacy comment translated to English.
                         //requestTenantInfo = requestTenantInfo ?? MultiTenantHelper.TryGetAndCheckRequestTenantInfo(ServiceProvider, "SenparcEntitiesDbContextBase.AddTenandId()", this);
                         multiTenantEntity.TenantId = requestTenantInfo.Id;
                     }
@@ -206,7 +219,7 @@ namespace Senparc.Ncf.Core.Models
             Console.WriteLine($"------|{new string('-', maxLength)}");
             for (int i = 0; i < types.Count; i++)
             {
-                //Legacy comment translated to English.
+
 
                 var entityType = types[i];
                 Console.WriteLine($"  {(i + 1).ToString().PadRight(4)}| {entityType.Name}");
@@ -223,7 +236,7 @@ namespace Senparc.Ncf.Core.Models
         }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Stores the set global query method info.
         /// </summary>
         private static readonly MethodInfo SetGlobalQueryMethodInfo = typeof(SenparcEntitiesBase)
             .GetMethods(BindingFlags.Public | BindingFlags.Instance)
@@ -238,16 +251,17 @@ namespace Senparc.Ncf.Core.Models
         {
             var entityBuilder = builder.Entity<T>();//.HasQueryFilter(z => !z.Flag);
 
-            //multi-tenancy
-            //Console.WriteLine($"\t DbContext:{this.GetHashCode()} \tSetGlobalQuery<{typeof(T).Name}> this.EnableMultiTenant:" + this.EnableMultiTenant + $" / SiteConfig.SenparcCoreSetting.EnableMultiTenant:{SiteConfig.SenparcCoreSetting.EnableMultiTenant}");
-            if (this.EnableMultiTenant && typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
+            // Keep tenant filtering in the cached model and make the context
+            // switch a runtime parameter; branching on EnableMultiTenant here
+            // would let the first context instance define every later query.
+            if (typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
             {
-                //Legacy comment translated to English.
-                entityBuilder.HasQueryFilter(z => z.TenantId == TenantInfo.Id && !z.Flag);
+                entityBuilder.HasQueryFilter(z =>
+                    !z.Flag && (!EnableMultiTenant || z.TenantId == CurrentTenantId));
             }
             else
             {
-                //Legacy comment translated to English.
+
                 entityBuilder.HasQueryFilter(z => !z.Flag);
             }
         }
@@ -299,7 +313,7 @@ namespace Senparc.Ncf.Core.Models
 
         //public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         //{
-        //Legacy comment translated to English.
+
         //}
     }
 }

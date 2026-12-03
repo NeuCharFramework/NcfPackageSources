@@ -7,6 +7,12 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -68,7 +74,7 @@ public sealed record TemplateProjectionProvenance
             .Where(item => !string.IsNullOrWhiteSpace(item.Key))
             .Select(item => new
             {
-                Id = item.Key.Trim(),
+                Id = NormalizePackageId(item.Key),
                 Version = NormalizeRequired(item.Value, nameof(packageVersionMap))
             })
             .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
@@ -91,4 +97,15 @@ public sealed record TemplateProjectionProvenance
         string.IsNullOrWhiteSpace(value)
             ? throw new ArgumentException("Projection provenance value is required.", parameterName)
             : value.Trim();
+
+    private static string NormalizePackageId(string value)
+    {
+        var normalized = NormalizeRequired(value, nameof(value));
+        return string.Equals(
+            normalized,
+            "Senparc.Xncf.NeuChar",
+            StringComparison.OrdinalIgnoreCase)
+            ? "Senparc.Xncf.NeuCharChat"
+            : normalized;
+    }
 }

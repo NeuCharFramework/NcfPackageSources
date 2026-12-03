@@ -93,13 +93,13 @@ var app = new Vue({
                     console.log('res.data.data.list value:', res.data && res.data.data ? res.data.data.list : 'nested data not found');
                     console.log('==================');
 
-                    //Legacy comment translated to English.
+
                     let dataList = null;
                     let totalCount = 0;
                     let dataSource = '';
 
                     if (res.data && res.data.data && res.data.data.data && res.data.data.data.list) {
-                        //Legacy comment translated to English.
+
                         dataList = res.data.data.data.list;
                         totalCount = res.data.data.data.totalCount || 0;
                         dataSource = 'NCF standard format: res.data.data.data.list';
@@ -107,19 +107,19 @@ var app = new Vue({
                         console.log('✅ List data:', dataList);
                         console.log('✅ TotalCount:', totalCount);
                     } else if (res.data && res.data.data && res.data.data.list) {
-                        //Legacy comment translated to English.
+
                         dataList = res.data.data.list;
                         totalCount = res.data.data.totalCount || 0;
                         dataSource = 'simple format: res.data.data.list';
                         console.log('✅ Usingsimple format: res.data.data.list');
                     } else if (res.data && Array.isArray(res.data)) {
-                        //Legacy comment translated to English.
+
                         dataList = res.data;
                         totalCount = res.data.length;
                         dataSource = 'array format: res.data (array)';
                         console.log('✅ Usingarray format: res.data (array)');
                     } else if (res && res.list) {
-                        //Legacy comment translated to English.
+
                         dataList = res.list;
                         totalCount = res.totalCount || 0;
                         dataSource = 'top-level format: res.list';
@@ -140,23 +140,23 @@ var app = new Vue({
                     console.log('🎯 Final totalCount:', totalCount);
                     console.log('🎯 Data source:', dataSource);
 
-                    //Legacy comment translated to English.
+
                     console.log('📋 before assignment tableData:', this.tableData);
                     console.log('📋 before assignment total:', this.total);
 
                     this.tableData = dataList || [];
                     this.total = totalCount;
 
-                    //Legacy comment translated to English.
+
                     console.log('📋 after assignment tableData:', this.tableData);
                     console.log('📋 after assignment tableData.length:', this.tableData.length);
                     console.log('📋 after assignment total:', this.total);
 
-                    //Legacy comment translated to English.
+
                     this.$forceUpdate();
                     console.log('🔄 Vueforce-updated by Vue');
 
-                    //Legacy comment translated to English.
+
                     setTimeout(() => {
                         console.log('⏰ delayed check tableData:', this.tableData);
                         console.log('⏰ delayed check tableData.length:', this.tableData ? this.tableData.length : 'null');
@@ -291,15 +291,15 @@ var app = new Vue({
             if (!date) return '';
 
             try {
-                //Legacy comment translated to English.
+
                 const d = new Date(date);
 
-                //Legacy comment translated to English.
+
                 if (isNaN(d.getTime())) {
-                    return date; //Legacy comment translated to English.
+                    return date;
                 }
 
-                //Legacy comment translated to English.
+
                 const year = d.getFullYear();
                 const month = String(d.getMonth() + 1).padStart(2, '0');
                 const day = String(d.getDate()).padStart(2, '0');
@@ -310,7 +310,7 @@ var app = new Vue({
                 return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
             } catch (error) {
                 console.warn('Date formatting failed:', error, 'Original value:', date);
-                return date; //Legacy comment translated to English.
+                return date;
             }
         },
         editColor(row) {
@@ -410,7 +410,7 @@ var app = new Vue({
             console.log('Vue instance $el:', this.$el);
             console.log('================================');
 
-            //Legacy comment translated to English.
+
             if (this.tableData && this.tableData.length === 0) {
                 console.log('Test: adding mock data');
                 this.tableData = [

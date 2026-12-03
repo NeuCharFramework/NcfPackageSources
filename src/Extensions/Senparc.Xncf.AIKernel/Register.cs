@@ -46,6 +46,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -94,7 +100,7 @@ namespace Senparc.Xncf.AIKernel
 
         public override string Name => "Senparc.Xncf.AIKernel";
 
-        public override string Uid => "796D12D8-580B-40F3-A6E8-A5D9D2EABB69";//Legacy comment translated to English.
+        public override string Uid => "796D12D8-580B-40F3-A6E8-A5D9D2EABB69";
 
         public override string Version => "1.0.0-preview.1";//the version number is required
 
@@ -120,7 +126,7 @@ namespace Senparc.Xncf.AIKernel
                     //var colorService = serviceProvider.GetService<ColorAppService>();
                     //var colorResult = await colorService.GetOrInitColorAsync();
 
-                    //Legacy comment translated to English.
+
                     #endregion
                     break;
                 case InstallOrUpdate.Update:
@@ -163,8 +169,10 @@ namespace Senparc.Xncf.AIKernel
             services.AddScoped<AIModelRouter>();
             services.AddScoped<IAIModelRouter>(serviceProvider =>
                 serviceProvider.GetRequiredService<AIModelRouter>());
+            services.AddScoped<IAIModelInvocationExecutor, AIModelInvocationExecutor>();
+            services.AddScoped<IAIModelInvocationService, AIModelInvocationService>();
 
-            //Legacy comment translated to English.
+
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenMonitorService>();
             services.AddScoped<Senparc.Xncf.AIKernel.Domain.Services.AITokenUsageService>();
             services.AddSingleton<Senparc.Xncf.AIKernel.Domain.Services.AITokenUsageRecorder>();
@@ -191,6 +199,23 @@ namespace Senparc.Xncf.AIKernel
             services.AddSingleton<IHostedService, Domain.Services.FineTuningControlPlaneSyncService>();
             services.AddScoped<Domain.Services.IFineTuningControlPlaneService,
                 Domain.Services.FineTuningControlPlaneService>();
+            services.AddScoped<Domain.Services.FineTuningDatasetProposalService>();
+            services.AddScoped<Domain.Services.FineTuningDatasetProposalBuilder>();
+            services.AddScoped<Domain.Services.FineTuningArtifactValidator>();
+            services.AddScoped<Domain.Services.IFineTuningArtifactDownloader,
+                Domain.Services.FineTuningArtifactDownloader>();
+            services.AddScoped<Domain.Services.FineTuningArtifactImportService>();
+            services.AddScoped<Domain.Services.FineTuningModelProposalService>();
+            services.AddScoped<Domain.Services.FineTuningCanaryService>();
+            services.AddScoped<Domain.Services.FineTuningRuntimeRegistryService>();
+            services.AddScoped<Domain.Services.FineTuningRuntimeReconciliationService>();
+            services.AddScoped<Domain.Services.FineTuningSelectionPolicy>();
+            services.AddScoped<Domain.Services.FineTuningModelPublishPolicy>();
+            services.AddHttpClient<Domain.Services.FineTuningInferenceRuntimeClient>();
+            services.Configure<Domain.Services.FineTuningInferenceRuntimeOptions>(
+                configuration.GetSection(Domain.Services.FineTuningInferenceRuntimeOptions.SectionName));
+            services.AddScoped<Domain.Models.FineTuning.IFineTuningWorkspaceEvidenceProvider,
+                Domain.Services.WorkspaceFineTuningEvidenceProvider>();
             services.AddScoped<Domain.Services.IFineTuningWorkerConfigurationProvider,
                 Domain.Services.FineTuningWorkerConfigurationProvider>();
             services.AddHttpContextAccessor();

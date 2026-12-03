@@ -1069,7 +1069,7 @@
             exportTags: function () { this.$message.info(fileManagerText('Frontend.FileManager.Export', 'Export')); },
             openTagRowMenu: function (row) {
                 if (!row) return;
-                //Legacy comment translated to English.
+
                 this.editTagRow(row);
             },
             loadRecycleBin: function () {
@@ -1142,20 +1142,20 @@
                 this.saveRecycleToStorage();
                 this.loadRecycleBin();
 
-                //Legacy comment translated to English.
+
                 if (this.favoriteList && this.favoriteList.list) {
                     this.favoriteList.list = this.favoriteList.list.filter(function (item) { return item.id !== row.id; });
                     this.saveFavoritesToStorage();
                     this.searchFavorites();
                 }
 
-                //Legacy comment translated to English.
+
                 if (this.homePage && this.homePage.quickAccess) {
                     this.homePage.quickAccess = this.homePage.quickAccess.filter(function (item) { return item.id !== row.id; });
                     this.saveQuickAccessToStorage();
                 }
 
-                //Legacy comment translated to English.
+
                 this.tableData = (this.tableData || []).filter(function (item) { return item.id !== row.id; });
                 if (this.total > 0) this.total -= 1;
             },
@@ -1194,7 +1194,7 @@
                     try {
                         result = unwrap(await post(pageUrl + '?handler=EmptyRecycle', { ids: ids }));
                     } catch (batchError) {
-                        //Legacy comment translated to English.
+
                         var remainingFallback = [];
                         var successFallback = 0;
                         var lastError = '';
@@ -2086,7 +2086,7 @@
                         });
                         formData.append('resourceScope', this.resourceScope);
                         if (this.currentFolderId != null) formData.append('folderId', this.currentFolderId);
-                        //Legacy comment translated to English.
+
                         formData.append('__RequestVerificationToken', getRequestVerificationToken());
                         await post(pageUrl + '?handler=Upload', formData);
                         uploadedCount += batches[batchIndex].length;

@@ -33,6 +33,36 @@
   <data name="Function.SystemManager.UpdateCloudAccount.Description" xml:space="preserve"><value>使用 NeuChar 开发者页面提供的 AppKey 和 Secret 绑定云账户并激活高级功能</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
   <data name="Function.SystemManager.ViewTempLog.Name" xml:space="preserve"><value>查看 RequestTempId 暂存日志</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
   <data name="Function.SystemManager.ViewTempLog.Description" xml:space="preserve"><value>按 AppService 返回的 RequestTempId 查询有效期内的暂存日志</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>运行安全自检</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>仅管理员可执行，对密码哈希、PQC 能力、密钥目录与 JWT 签名配置进行安全检查</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>通过</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>口令哈希</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Argon2id 哈希可正常创建与验证。</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>Argon2id 自检失败，系统无法可靠创建或验证新版密码哈希。</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>后量子加密运行时</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>当前加密提供程序的 MLKem.IsSupported 为 false；新密文将继续使用可兼容的 v1 格式。</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>部署支持 ML-KEM 的 Windows PQC 运行时或 OpenSSL 3.5+ Linux 基础镜像。</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>运行时支持 ML-KEM，但未注册后量子密钥提供程序。</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>检查 IPostQuantumKeyProvider 的依赖注入注册。</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 与后量子密钥提供程序均已启用。</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>JWT 签名密钥</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey 未配置。</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey 仍为模板占位值。</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>通过机密配置提供至少 32 字节的高熵随机密钥。</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey 短于 32 字节。</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>轮换为至少 32 字节的高熵随机密钥。</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>JWT 签名密钥长度满足当前最低要求。</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>加密密钥目录</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} 尚不存在。</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>确认应用具备持久化写入权限，并从备份恢复或轮换缺失的密钥。</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} 已存在；Windows ACL 需通过主机策略单独审计。</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} 已存在且 Unix 权限未向组或其他用户开放。</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>{0} 的组或其他用户权限过宽。</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>限制目录及私钥文件为应用账户专用权限。</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} 存在，但无法读取其访问权限。</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>由运维核查该目录的 ACL 或 Unix 权限。</value></data>
   <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>ChangeSet 目标不能为空。</value></data>
   <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>ChangeSet 意图不能为空。</value></data>
   <data name="Looping.ChangeSet.NotFound" xml:space="preserve"><value>ChangeSet 不存在或不属于当前管理员。</value></data>

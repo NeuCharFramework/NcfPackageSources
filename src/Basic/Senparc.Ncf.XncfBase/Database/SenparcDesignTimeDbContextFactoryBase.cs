@@ -64,23 +64,23 @@ namespace Senparc.Ncf.XncfBase.Database
         /// <returns>The created XNCF DbContext.</returns>
         public override TSenparcEntities GetDbContextInstance(DbContextOptions<TSenparcEntities> dbContextOptions)
         {
-            //Legacy comment translated to English.
+
             //var databaseRegister = Activator.CreateInstance(typeof(TXncfDatabaseRegister)) as TXncfDatabaseRegister;
 
-            //Legacy comment translated to English.
+
             var dbContextType = MultipleDatabasePool.Instance.GetXncfDbContextType(typeof(TXncfDatabaseRegister));
 
             var constructorParams = new List<object>() {
                 dbContextOptions
             };
 
-            //Legacy comment translated to English.
+
             if (dbContextType.GetConstructors().First().GetParameters().Length == 2)
             {
-                constructorParams.Add(SenparcDI.GetServiceProvider());//Legacy comment translated to English.
+                constructorParams.Add(SenparcDI.GetServiceProvider());
             }
 
-            //Legacy comment translated to English.
+
             var xncfSenparcEntities = Activator.CreateInstance(dbContextType, constructorParams.ToArray()) as TSenparcEntities;
             return xncfSenparcEntities;
         }
@@ -119,7 +119,7 @@ namespace Senparc.Ncf.XncfBase.Database
                 Console.WriteLine($"Version: {xncfRegister.Version}");
             }
 
-            //Legacy comment translated to English.
+
             var multipleDatabasePool = MultipleDatabasePool.Instance;
             var dbContextType = multipleDatabasePool.GetXncfDbContextType(typeof(TXncfDatabaseRegister));
             var dbContextName = dbContextType.Name;
@@ -223,15 +223,15 @@ namespace Senparc.Ncf.XncfBase.Database
             var senparcSetting = new SenparcSetting() { IsDebug = true };
             var services = serviceCollection.AddSenparcGlobalServices(config);
 
-            //Legacy comment translated to English.
+
             var env = services.BuildServiceProvider().GetService<IHostEnvironment>();
 
-            serviceCollection.AddMemoryCache();//Legacy comment translated to English.
-            //Legacy comment translated to English.
+            serviceCollection.AddMemoryCache();
+
             IRegisterService register = RegisterService.Start(senparcSetting);
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
 
             if (DatabaseConnectionStr.IsNullOrEmpty())
             {
@@ -243,13 +243,13 @@ namespace Senparc.Ncf.XncfBase.Database
             Console.WriteLine(Senparc.Ncf.Core.VersionManager.GetVersionNote(_ncfVersion, _note));
 
             Console.WriteLine("=======  Connection String  =======");
-            //Legacy comment translated to English.
+
             Console.WriteLine("Connection string loaded (sensitive value hidden).");
             Console.WriteLine("===================================");
             Console.WriteLine("");
             Console.WriteLine("=======  Start XNCF Engine  =======");
             var dt1 = DateTime.Now;
-            var startEngineRresult = Senparc.Ncf.XncfBase.Register.StartNcfEngine(serviceCollection, config, env, null);//Legacy comment translated to English.
+            var startEngineRresult = Senparc.Ncf.XncfBase.Register.StartNcfEngine(serviceCollection, config, env, null);
             if (!startEngineRresult.IsNullOrEmpty())
             {
                 Console.Write(startEngineRresult);
@@ -280,12 +280,12 @@ namespace Senparc.Ncf.XncfBase.Database
 
             CreateDbContextAction();
 
-            //Legacy comment translated to English.
+
             var builder = new DbContextOptionsBuilder<TDbContext>();
             DatabaseConfiguration.UseDatabase(builder, sqlConnection, XncfDatabaseData,
-            /* Legacy comment translated to English.*/
+
             DbContextOptionsAction);
-            //Legacy comment translated to English.
+
 
             return GetDbContextInstance(builder.Options);
         }

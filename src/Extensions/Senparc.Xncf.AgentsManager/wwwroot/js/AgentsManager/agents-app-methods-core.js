@@ -1,20 +1,20 @@
 /*
- * Legacy comment translated to English.
+ * Defines the shared core methods used by the Agents Manager Vue application.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
 var AgentsAppMethodsCore = {
-    //Legacy comment translated to English.
+
     findDest(arg1) {
-      //Legacy comment translated to English.
-      //Legacy comment translated to English.
+
+
       const str = arg1;
 
-      //Legacy comment translated to English.
+
       const regex = /^\d{4}\.\d{2}\.\d{2}\.\d+/;
 
-      //Legacy comment translated to English.
+
       if (regex.test(str)) {
         console.log(ncfST('Frontend.AgentsManager.TargetStringAlternate'));
         return true;

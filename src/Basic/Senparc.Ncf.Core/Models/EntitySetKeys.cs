@@ -67,12 +67,12 @@ namespace Senparc.Ncf.Core.Models
                 {
                     if (EntitySetKeys.DbContextStore.Contains(tryLoadDbContextType))
                     {
-                        return AllKeys;//Legacy comment translated to English.
+                        return AllKeys;
                     }
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     removeSuccess = EntitySetKeys.DbContextStore.TryTake(out tryLoadDbContextType);
                     SenparcTrace.BaseExceptionLog(new BaseException($"EntitySetKeys.DbContextStore.TryTake 失败，tryLoadDbContextType 类型：{tryLoadDbContextType.FullName}"));
                 }
@@ -82,7 +82,7 @@ namespace Senparc.Ncf.Core.Models
                     EntitySetKeys.DbContextStore.Add(tryLoadDbContextType);
                 }
 
-                //Legacy comment translated to English.
+
                 var clientProperties = tryLoadDbContextType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.GetProperty);
 
                 var properities = new List<PropertyInfo>();
@@ -98,11 +98,11 @@ namespace Senparc.Ncf.Core.Models
                             var dbSetType = prop.PropertyType.GetGenericArguments()[0];
                             if (!AllKeys.ContainsKey(dbSetType))
                             {
-                                AllKeys[dbSetType] = new SetKeyInfo(prop.Name, dbSetType, tryLoadDbContextType);//Legacy comment translated to English.
+                                AllKeys[dbSetType] = new SetKeyInfo(prop.Name, dbSetType, tryLoadDbContextType);
                             }
                             else if (!AllKeys[dbSetType].SenparcEntityTypes.Contains(tryLoadDbContextType))
                             {
-                                AllKeys[dbSetType].SenparcEntityTypes.Add(tryLoadDbContextType);//Legacy comment translated to English.
+                                AllKeys[dbSetType].SenparcEntityTypes.Add(tryLoadDbContextType);
                             }
                         }
                     }

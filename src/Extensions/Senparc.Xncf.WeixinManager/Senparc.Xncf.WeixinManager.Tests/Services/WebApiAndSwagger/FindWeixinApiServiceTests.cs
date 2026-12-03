@@ -61,7 +61,7 @@ namespace Senparc.Xncf.WeixinManager.Services.WebApiAndSwagger.Tests
                 Console.WriteLine("FindWeixinApiResultTest Test 3");
 
                 var kw = "Token";
-                PlatformType? platformType = PlatformType.WeChat_OfficialAccount;//Legacy comment translated to English.
+                PlatformType? platformType = PlatformType.WeChat_OfficialAccount;
                 bool? isAsync = true;//searchasynchronous methods
 
                 var result = finWeixinApiService.FindWeixinApiResult(platformType.ToString(), isAsync, kw);

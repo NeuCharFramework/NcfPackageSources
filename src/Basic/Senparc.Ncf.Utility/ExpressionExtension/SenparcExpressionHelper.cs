@@ -61,7 +61,7 @@ namespace Senparc.Ncf.Utility
         {
             if (ValueCompare.ExpressionBody == null)
             {
-                //Legacy comment translated to English.
+
                 Expression<Func<TEntity, bool>> returnTrue = z => true;
                 return returnTrue;
             }

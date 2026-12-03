@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -48,8 +51,8 @@ public class Register : XncfRegisterBase, IXncfRegister
     #region Legacy section
 
     public override string Name => "Senparc.Xncf.Dapr";
-    public override string Uid => "E2D87F61-BCA9-4F3E-9E5C-2A14B3F0C6D7";//Legacy comment translated to English.
-    public override string Version => "1.0.0-preview.1";//the version number is required
+    public override string Uid => "E2D87F61-BCA9-4F3E-9E5C-2A14B3F0C6D7";
+    public override string Version => "1.0.1-preview.2";//the version number is required
 
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-car";

@@ -723,6 +723,8 @@
   <data name="Frontend.NeuCharWorkflow.UnsavedChanges" xml:space="preserve"><value>Hay cambios sin guardar</value></data>
   <data name="Frontend.NeuCharWorkflow.DraftValueDisconnectedNodes" xml:space="preserve"><value>Borrador: {0} nodos desconectados</value></data>
   <data name="Frontend.NeuCharWorkflow.SavedValue" xml:space="preserve"><value>Guardado {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.DraftSavedValue" xml:space="preserve"><value>Borrador guardado {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.ProposalAwaitingApproval" xml:space="preserve"><value>Propuesta pendiente de aprobación</value></data>
   <data name="Frontend.NeuCharWorkflow.Saved" xml:space="preserve"><value>Guardado</value></data>
   <data name="Frontend.NeuCharWorkflow.NotSaved" xml:space="preserve"><value>No guardado</value></data>
 
@@ -945,4 +947,10 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>Describe el cambio mínimo que se debe aplicar</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>Describe el cambio solicitado</value></data>
   <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>La ejecución del Workflow está limitada temporalmente. Inténtalo de nuevo más tarde.</value></data>
+  <data name="Frontend.NeuCharWorkflow.ScheduleMode" xml:space="preserve"><value>Modo de programación</value></data>
+  <data name="Frontend.NeuCharWorkflow.IntervalMode" xml:space="preserve"><value>Intervalo fijo</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyMode" xml:space="preserve"><value>Diariamente a una hora fija</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>Hora diaria</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>Zona horaria</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Use un nombre de zona IANA, por ejemplo Asia/Shanghai.</value></data>
 </root>

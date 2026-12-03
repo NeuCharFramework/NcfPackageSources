@@ -1172,6 +1172,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.PostgreSQL
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("PageKey")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1189,7 +1197,7 @@ namespace Senparc.Areas.Admin.Domain.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PageKey", "AdminUserId")
+                    b.HasIndex("PageKey", "OwnerType", "OwnerId", "AdminUserId")
                         .IsUnique();
 
                     b.ToTable("ADMIN_NeuCharPivotPage");
@@ -1225,6 +1233,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.PostgreSQL
 
                     b.Property<DateTime>("LastUpdateTime")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("PageId")
                         .HasColumnType("integer");

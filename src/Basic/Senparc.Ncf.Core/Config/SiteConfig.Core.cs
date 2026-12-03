@@ -237,7 +237,7 @@ namespace Senparc.Ncf.Core.Config
         public static NcfCoreState NcfCoreState { get; } = NcfCoreState.Instance;
 
         //asyncthread
-        public static Dictionary<string, Thread> AsynThread = new Dictionary<string, Thread>(); //Legacy comment translated to English.
+        public static Dictionary<string, Thread> AsynThread = new Dictionary<string, Thread>();
 
         /// <summary>
         /// Gets the authorization scheme name used for administrator requests.

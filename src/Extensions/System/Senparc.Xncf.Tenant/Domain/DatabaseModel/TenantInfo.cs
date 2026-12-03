@@ -46,7 +46,7 @@ namespace Senparc.Xncf.Tenant.Domain.DataBaseModel
     /// Represents a tenant registration that is excluded from normal tenant filtering.
     /// </summary>
     [Table("TenantInfos")]
-    public class TenantInfo : EntityBase<int>, IIgnoreMulitTenant //Legacy comment translated to English.
+    public class TenantInfo : EntityBase<int>, IIgnoreMulitTenant
     {
         /// <summary>
         /// Gets the stable tenant GUID.

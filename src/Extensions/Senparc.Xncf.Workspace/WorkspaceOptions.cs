@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Workspace;
@@ -38,6 +44,12 @@ public sealed class WorkspaceOptions
     public const string SectionName = "SenparcXncfWorkspace";
 
     public string RootPath { get; set; } = Path.Combine("App_Data", "AIWorkspaces");
+
+    public string VersionRootPath { get; set; } = Path.Combine("App_Data", "AIWorkspaceVersions");
+
+    public int MaxFileVersions { get; set; } = 10;
+
+    public long MaxVersionFileBytes { get; set; } = 64L * 1024 * 1024;
 
     public long MaxWorkspaceBytes { get; set; } = 2L * 1024 * 1024 * 1024;
 

@@ -27,7 +27,7 @@ namespace Senparc.Xncf.Installer.Domain.Dto
         public string SystemName { get; set; }
         public string AdminUserName { get; set; }
         public string DbConnectionString { get; set; }
-        public List<string> NeedModelList { get; set; }//Legacy comment translated to English.
+        public List<string> NeedModelList { get; set; }
 
         /// <summary>
         /// UI culture selected on the install page (e.g. zh-CN, en). Used when writing module menu names.

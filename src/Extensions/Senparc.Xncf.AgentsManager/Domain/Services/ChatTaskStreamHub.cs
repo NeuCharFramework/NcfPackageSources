@@ -225,7 +225,7 @@ public sealed class ChatTaskStreamHub
             return 0;
         }
 
-        //Legacy comment translated to English.
+
         if (!string.Equals(currentItem.EventType, "chunk", StringComparison.OrdinalIgnoreCase))
         {
             return 0;

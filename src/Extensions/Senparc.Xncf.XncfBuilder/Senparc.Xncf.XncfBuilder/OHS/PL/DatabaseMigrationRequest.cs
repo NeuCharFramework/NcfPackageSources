@@ -118,11 +118,11 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
         {
             try
             {
-                //Legacy comment translated to English.
+
 
                 this.ProjectPathOptions.Items.Add(new SelectionItem("N/A", XncfBuilderResource.Get("XncfBuilder.Option.CustomPath"), "", true));
 
-                //Legacy comment translated to English.
+
                 var configService = serviceProvider.GetService<ConfigService>();
                 var config = await configService.GetObjectAsync(z => true);
                 if (config != null)
@@ -132,11 +132,11 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
                         this.DatabasePlantPath = Path.Combine(Path.GetDirectoryName(config.SlnFilePath), "Senparc.Web.DatabasePlant");
                     }
 
-                    //Legacy comment translated to English.
+
                     var projectList = FunctionHelper.LoadXncfProjects(false, null, "Senparc.Areas.Admin");
                     projectList.OrderBy(z=>z.Value).ToList().ForEach(z => ProjectPathOptions.Items.Add(z));
 
-                    //Legacy comment translated to English.
+
                     var sourceRootDir = Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "..", "..", "src");
                     Console.WriteLine("查找 Source 项目源文件根目录：" + sourceRootDir);
                     var sourceProjectList = FunctionHelper.LoadXncfProjects(false, sourceRootDir, "Senparc.Areas.Admin");

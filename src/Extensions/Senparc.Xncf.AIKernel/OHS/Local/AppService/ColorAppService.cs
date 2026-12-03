@@ -45,11 +45,11 @@
 //        {
 //            return await this.GetResponseAsync<Color_GetOrInitColorResponse>(async (response, logger) =>
 //            {
-//Legacy comment translated to English.
+
 
 //                var colorDto = await _colorService.GetOrInitColor();//getorinitializecolorparameters
 
-//Legacy comment translated to English.
+
 
 //                Color_GetOrInitColorResponse result = new(colorDto.Red, colorDto.Green, colorDto.Blue, costMs);
 

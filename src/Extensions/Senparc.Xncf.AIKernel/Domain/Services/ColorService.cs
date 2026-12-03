@@ -43,7 +43,7 @@
 //        public async Task<ColorDto> GetOrInitColor()
 //        {
 //            var color = await base.GetObjectAsync(z => true);
-//Legacy comment translated to English.
+
 //            {
 //                //create default colors
 //                ColorDto colorDto = await this.CreateNewColor().ConfigureAwait(false);

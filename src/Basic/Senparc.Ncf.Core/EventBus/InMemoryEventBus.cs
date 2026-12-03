@@ -267,7 +267,7 @@ namespace Senparc.Ncf.Core.EventBus
             }
         }
 
-        //Legacy comment translated to English.
+
         internal ChannelReader<IIntegrationEvent> Reader => _channel.Reader;
 
         private sealed class PendingRequest

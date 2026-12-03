@@ -45,7 +45,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         {
             get
             {
-                return Nested.instance;//Legacy comment translated to English.
+                return Nested.instance;
             }
         }
 

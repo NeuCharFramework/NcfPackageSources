@@ -14,24 +14,24 @@ var app = new Vue({
             optimizeDialogVisible: false,
             optimizeRequirement: '',
             optimizing: false,
-            optimizeProgressText: '',          //Legacy comment translated to English.
-            optimizeErrorText: '',             //Legacy comment translated to English.
-            autoShootAfterOptimize: true,      //Legacy comment translated to English.
-            autoAIGradeAfterShoot: false,      //Legacy comment translated to English.
+            optimizeProgressText: '',
+            optimizeErrorText: '',
+            autoShootAfterOptimize: true,
+            autoAIGradeAfterShoot: false,
             // PromptCatalyzer initializefeature
-            promptCatalyzerInitVisible: false,      //Legacy comment translated to English.
-            availableModelsForInit: [],             //Legacy comment translated to English.
-            selectedModelIdForInit: null,           //Legacy comment translated to English.
-            loadingModels: false,                   //Legacy comment translated to English.
-            initializing: false,                    //Legacy comment translated to English.
-            pageChange: false, //Legacy comment translated to English.
-            isAvg: true, //Legacy comment translated to English.
+            promptCatalyzerInitVisible: false,
+            availableModelsForInit: [],
+            selectedModelIdForInit: null,
+            loadingModels: false,
+            initializing: false,
+            pageChange: false,
+            isAvg: true,
             // configuration input ---start
-            promptField: '', //Legacy comment translated to English.
-            promptFieldOpt: [], //Legacy comment translated to English.
-            promptOpt: [], //Legacy comment translated to English.
-            modelOpt: [], //Legacy comment translated to English.
-            vectorOpt: [], //Legacy comment translated to English.
+            promptField: '',
+            promptFieldOpt: [],
+            promptOpt: [],
+            modelOpt: [],
+            vectorOpt: [],
             vectorLoading: false,
             configModelTypeLabelMap: {
                 1: 'TextCompletion',
@@ -55,11 +55,11 @@ var app = new Vue({
                 8: 'Qdrant',
                 17: 'VolatileInMemory'
             },
-            waitRefreshModel: false, //Legacy comment translated to English.
-            promptid: '',//Legacy comment translated to English.
-            modelid: '',//Legacy comment translated to English.
+            waitRefreshModel: false,
+            promptid: '',
+            modelid: '',
             content: '',// prompt inputcontent
-            remarks: '', //Legacy comment translated to English.
+            remarks: '',
             ttsForm: {
                 voice: 'alloy',
                 format: 'mp3',
@@ -79,10 +79,10 @@ var app = new Vue({
                 searchTopK: 3,
                 searchQuery: ''
             },
-            isComposing: false, //Legacy comment translated to English.
-            numsOfResults: 1, //Legacy comment translated to English.
-            numsOfResultsOpt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            isComposing: false,
+            numsOfResults: 1,
+            numsOfResultsOpt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+
             parameterViewList: [
                 {
                     tips: ncfST('Frontend.PromptRange.ControlsHowWideTheWordChoiceIsHigherValuesMakeTheGenerated'),
@@ -151,13 +151,13 @@ var app = new Vue({
                     sliderStep: 1
                 }
             ],
-            promptLeftShow: false, //Legacy comment translated to English.
-            parameterViewShow: false, //Legacy comment translated to English.
-            targetShootLoading: false, //Legacy comment translated to English.
-            dodgersLoading: false, //Legacy comment translated to English.
+            promptLeftShow: false,
+            parameterViewShow: false,
+            targetShootLoading: false,
+            dodgersLoading: false,
             // configuration input ---end
             // promptrequestparameters ---start
-            promptParamVisible: false,//Legacy comment translated to English.
+            promptParamVisible: false,
             promptParamFormLoading: false,
             promptParamForm: {
                 prefix: '',
@@ -165,7 +165,7 @@ var app = new Vue({
                 variableList: []
             },
             // promptrequestparameters ---end
-            //Legacy comment translated to English.
+
             sendBtns: [
                 {
                     text: PromptRangeSendCommand.shoot
@@ -179,16 +179,16 @@ var app = new Vue({
             ],
             sendBtnText: PromptRangeSendCommand.shoot,
             // output ---start
-            outputAverageDeci: -1,//Legacy comment translated to English.
-            outputMaxDeci: -1, //Legacy comment translated to English.
-            outputActive: '', //Legacy comment translated to English.
-            outputList: [],  //Legacy comment translated to English.
-            robotScoreLoadingMap: {}, //Legacy comment translated to English.
-            chartData: [], //Legacy comment translated to English.
-            chartInstance: null, //Legacy comment translated to English.
+            outputAverageDeci: -1,
+            outputMaxDeci: -1,
+            outputActive: '',
+            outputList: [],
+            robotScoreLoadingMap: {},
+            chartData: [],
+            chartInstance: null,
             // output ---end
             // versionrecord ---start
-            versionDrawer: false,//Legacy comment translated to English.
+            versionDrawer: false,
             versionSearchVal: '', // versionsearch
             versionTreeProps: {
                 children: 'children',
@@ -196,27 +196,27 @@ var app = new Vue({
             },
             versionTreeData: [],
             // versionrecord ---end
-            //Legacy comment translated to English.
+
             tacticalFormVisible: false,
             tacticalFormSubmitLoading: false,
             tacticalForm: {
                 tactics: 'retarget',
-                chatMode: 'chat' //Legacy comment translated to English.
+                chatMode: 'chat'
             },
-            //Legacy comment translated to English.
-            tacticalChatInput: '', //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            continueChatMode: false, //Legacy comment translated to English.
-            continueChatPromptResultId: null, //Legacy comment translated to English.
-            continueChatHistory: [], //Legacy comment translated to English.
-            continueChatPendingUserMessageId: null, //Legacy comment translated to English.
-            continueChatSystemMessage: '', //Legacy comment translated to English.
+
+            tacticalChatInput: '',
+
+            continueChatMode: false,
+            continueChatPromptResultId: null,
+            continueChatHistory: [],
+            continueChatPendingUserMessageId: null,
+            continueChatSystemMessage: '',
             continueChatUsageSummary: {
                 promptCostToken: 0,
                 resultCostToken: 0,
                 totalCostToken: 0
             },
-            systemMessageCollapse: [], //Legacy comment translated to English.
+            systemMessageCollapse: [],
             promptStreamSource: null,
             promptStreamId: '',
             promptStreaming: false,
@@ -225,28 +225,28 @@ var app = new Vue({
             promptStreamAvailable: true,
             useStreamOutput: true,
             promptStreamPreferenceStorageKey: 'PromptRange.UseStreamOutput',
-            //Legacy comment translated to English.
-            mapDialogVisible: false, //Legacy comment translated to English.
-            map3dScene: null, //Legacy comment translated to English.
-            map3dCamera: null, //Legacy comment translated to English.
-            map3dRenderer: null, //Legacy comment translated to English.
-            map3dControls: null, //Legacy comment translated to English.
-            map3dNodes: [], //Legacy comment translated to English.
-            map3dTreeData: null, //Legacy comment translated to English.
-            map3dClickHandler: null, //Legacy comment translated to English.
-            map3dAnimationId: null, //Legacy comment translated to English.
-            map3dNeedsAnimationUpdate: false, //Legacy comment translated to English.
-            map3dNodeMap: new Map(), //Legacy comment translated to English.
-            map3dLastAnimationTime: 0, //Legacy comment translated to English.
-            map3dCurrentNodes: [], //Legacy comment translated to English.
-            _map3dKeydownHandler: null, //Legacy comment translated to English.
+
+            mapDialogVisible: false,
+            map3dScene: null,
+            map3dCamera: null,
+            map3dRenderer: null,
+            map3dControls: null,
+            map3dNodes: [],
+            map3dTreeData: null,
+            map3dClickHandler: null,
+            map3dAnimationId: null,
+            map3dNeedsAnimationUpdate: false,
+            map3dNodeMap: new Map(),
+            map3dLastAnimationTime: 0,
+            map3dCurrentNodes: [],
+            _map3dKeydownHandler: null,
             // range
             fieldFormVisible: false,
             fieldFormSubmitLoading: false,
             fieldForm: {
                 alias: ''
             },
-            //Legacy comment translated to English.
+
             aiScoreFormVisible: false,
             aiScoreFormSubmitLoading: false,
             aiScoreForm: {
@@ -290,7 +290,7 @@ var app = new Vue({
                 label: 'FastAPI',
                 disabled: false
             }],
-            //Legacy comment translated to English.
+
             rules: {
                 fieldName: [
                     { required: true, message: ncfST('请输入靶场名称'), trigger: 'blur' }
@@ -346,24 +346,24 @@ var app = new Vue({
             },
             versionData: [],
             promptDetail: {},
-            uploadPluginVisible: false, //Legacy comment translated to English.
-            uploadPluginDropAreaVisible: true,//Legacy comment translated to English.
-            uploadPluginDropHover: false,//Legacy comment translated to English.
-            uploadPluginData: [], //Legacy comment translated to English.
-            jsZip: null, //Legacy comment translated to English.
-            expectedPluginVisible: false, //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            uploadPluginVisible: false,
+            uploadPluginDropAreaVisible: true,
+            uploadPluginDropHover: false,
+            uploadPluginData: [],
+            jsZip: null,
+            expectedPluginVisible: false,
+
             expectedPluginFoem: {
-                checkList: [], //Legacy comment translated to English.
+                checkList: [],
             },
             expectedPluginFieldList: [],
-            exportPluginExpandAll: false, //Legacy comment translated to English.
-            exportPluginSelectedCount: 0, //Legacy comment translated to English.
+            exportPluginExpandAll: false,
+            exportPluginSelectedCount: 0,
             defaultProps: {
                 children: 'children',
                 label: 'label'
             },
-            contentTextareaRows: 14, //Legacy comment translated to English.
+            contentTextareaRows: 14,
             dialogVisible: false,
             targetlaneName: '',
             dailogpromptOptlist: [],
@@ -371,36 +371,36 @@ var app = new Vue({
             box2Hidden: false,
             box3Hidden: false,
             lastClickedBox: null,
-            centerAreaMaximized: false, //Legacy comment translated to English.
-            rightAreaMaximized: false,  //Legacy comment translated to English.
-            isBoxVisible: true, //Legacy comment translated to English.
+            centerAreaMaximized: false,
+            rightAreaMaximized: false,
+            isBoxVisible: true,
             foldsidebarShow: false,
-            //Legacy comment translated to English.
-            leftAreaWidth: 360,    //Legacy comment translated to English.
-            centerAreaWidth: 380,  //Legacy comment translated to English.
-            isResizing: false,     //Legacy comment translated to English.
-            resizeType: null,      //Legacy comment translated to English.
-            resizeStartX: 0,       //Legacy comment translated to English.
-            resizeStartLeftWidth: 0,   //Legacy comment translated to English.
-            resizeStartCenterWidth: 0, //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            compareDialogVisible: false,  //Legacy comment translated to English.
-            comparePromptAId: null,       //Legacy comment translated to English.
-            comparePromptBId: null,       //Legacy comment translated to English.
-            comparePromptA: null,         //Legacy comment translated to English.
-            comparePromptB: null,         //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            createAgentDialogVisible: false,  //Legacy comment translated to English.
-            createAgentLoading: false,         //Legacy comment translated to English.
+
+            leftAreaWidth: 360,
+            centerAreaWidth: 380,
+            isResizing: false,
+            resizeType: null,
+            resizeStartX: 0,
+            resizeStartLeftWidth: 0,
+            resizeStartCenterWidth: 0,
+
+            compareDialogVisible: false,
+            comparePromptAId: null,
+            comparePromptBId: null,
+            comparePromptA: null,
+            comparePromptB: null,
+
+            createAgentDialogVisible: false,
+            createAgentLoading: false,
             createAgentForm: {
                 name: '',          // agentname
-                scopeType: 'full', //Legacy comment translated to English.
-                promptCode: '',    //Legacy comment translated to English.
+                scopeType: 'full',
+                promptCode: '',
                 description: '',   // description
                 functionCallNames: '' // Function Calls
             },
-            createAgentExistingList: [], //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            createAgentExistingList: [],
+
             showScrollbarThumbnails: false,
             scrollInfo: {
                 scrollTop: 0,
@@ -460,7 +460,7 @@ var app = new Vue({
             return !this.isSpeechToTextModelSelected
         },
         
-        //Legacy comment translated to English.
+
         createAgentPromptCode() {
             if (!this.promptDetail || !this.promptDetail.fullVersion) {
                 return ''
@@ -481,16 +481,16 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         availablePrompts() {
             return this.promptOpt || [];
         },
         
-        //Legacy comment translated to English.
+
         comparePromptAInfo() {
             if (!this.comparePromptA) return null;
             
-            //Legacy comment translated to English.
+
             const versionParts = this.comparePromptA.fullVersion ? this.comparePromptA.fullVersion.split('-') : [];
             
             return {
@@ -501,11 +501,11 @@ var app = new Vue({
             };
         },
         
-        //Legacy comment translated to English.
+
         comparePromptBInfo() {
             if (!this.comparePromptB) return null;
             
-            //Legacy comment translated to English.
+
             const versionParts = this.comparePromptB.fullVersion ? this.comparePromptB.fullVersion.split('-') : [];
             
             return {
@@ -516,16 +516,16 @@ var app = new Vue({
             };
         },
         
-        //Legacy comment translated to English.
+
         isSamePrompt() {
             if (!this.comparePromptA || !this.comparePromptB) return false;
             if (!this.comparePromptAId || !this.comparePromptBId) return false;
             
-            //Legacy comment translated to English.
+
             return this.comparePromptAId === this.comparePromptBId;
         },
         
-        //Legacy comment translated to English.
+
         currentTacticalInfo() {
             if (!this.promptDetail || !this.promptDetail.fullVersion) {
                 return {
@@ -534,7 +534,7 @@ var app = new Vue({
                 };
             }
             
-            //Legacy comment translated to English.
+
             // for example：2023.12.14.1-T1.2.3-A1
             const versionParts = this.promptDetail.fullVersion.split('-');
             if (versionParts.length < 2) {
@@ -546,7 +546,7 @@ var app = new Vue({
             
             // versionParts[0] = RangeName (for example：2023.12.14.1)
             // versionParts[1] = T{Tactic} (for example：T1.2.3)
-            //Legacy comment translated to English.
+
             const tacticPart = versionParts[1] || ''; // T1.2.3
             const aimingPart = versionParts[2] || ''; // A1
             
@@ -556,7 +556,7 @@ var app = new Vue({
             };
         },
         
-        //Legacy comment translated to English.
+
         nextTacticalNumbers() {
             if (!this.promptDetail || !this.promptDetail.fullVersion) {
                 return {
@@ -567,7 +567,7 @@ var app = new Vue({
                 };
             }
             
-            //Legacy comment translated to English.
+
             // for example：2023.12.14.1-T1.2.3-A1
             const versionParts = this.promptDetail.fullVersion.split('-');
             if (versionParts.length < 2) {
@@ -581,13 +581,13 @@ var app = new Vue({
             
             // versionParts[0] = RangeName
             // versionParts[1] = T{Tactic} (for example：T1.2.3)
-            //Legacy comment translated to English.
+
             let tacticPart = versionParts[1] || ''; // T1.2.3
             let aimingPart = versionParts[2] || 'A1'; // A1
             
-            //Legacy comment translated to English.
+
             if (!tacticPart.startsWith('T')) {
-                //Legacy comment translated to English.
+
                 return {
                     topTactic: 'T1',
                     parallelTactic: 'T1.2.4',
@@ -596,15 +596,15 @@ var app = new Vue({
                 };
             }
             
-            //Legacy comment translated to English.
+
             const currentAiming = aimingPart.replace(/^A/, '');
             const aimingNumber = parseInt(currentAiming) || 1;
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const tacticStr = tacticPart.replace(/^T/, ''); // 1.2.3
             if (!tacticStr || tacticStr.length === 0) {
-                //Legacy comment translated to English.
+
                 return {
                     topTactic: 'T1',
                     parallelTactic: 'T1.2.4',
@@ -613,13 +613,13 @@ var app = new Vue({
                 };
             }
             
-            //Legacy comment translated to English.
+
             const tacticNumbers = [];
             const parts = tacticStr.split('.');
             for (let i = 0; i < parts.length; i++) {
                 const num = parseInt(parts[i]);
                 if (isNaN(num)) {
-                    //Legacy comment translated to English.
+
                     return {
                         topTactic: 'T1',
                         parallelTactic: 'T1.2.4',
@@ -631,7 +631,7 @@ var app = new Vue({
             }
             
             if (tacticNumbers.length === 0) {
-                //Legacy comment translated to English.
+
                 return {
                     topTactic: 'T1',
                     parallelTactic: 'T1.2.4',
@@ -640,24 +640,24 @@ var app = new Vue({
                 };
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             const currentTopTactic = tacticNumbers[0] || 1;
             const nextTopTactic = currentTopTactic + 1;
             
-            //Legacy comment translated to English.
+
             // for example：T1.2.3 -> T1.2.4
             const nextParallelTactic = [...tacticNumbers];
             if (nextParallelTactic.length > 0) {
                 nextParallelTactic[nextParallelTactic.length - 1] = nextParallelTactic[nextParallelTactic.length - 1] + 1;
             }
             
-            //Legacy comment translated to English.
+
             // for example：T1.2.3 -> T1.2.3.1
             const nextSubTactic = [...tacticNumbers, 1];
             
-            //Legacy comment translated to English.
+
             // for example：T1.2.3-A1 -> T1.2.3-A2
             const nextAiming = aimingNumber + 1;
             
@@ -669,7 +669,7 @@ var app = new Vue({
             };
         },
         
-        //Legacy comment translated to English.
+
         detectedVariables() {
             if (!this.content) return [];
             
@@ -677,20 +677,20 @@ var app = new Vue({
             const suffix = this.promptParamForm.suffix || '';
             const variableList = this.promptParamForm.variableList || [];
             
-            //Legacy comment translated to English.
+
             if (!prefix || !suffix) return [];
             
-            //Legacy comment translated to English.
+
             const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const escapedSuffix = suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             
-            //Legacy comment translated to English.
+
             const regex = new RegExp(`${escapedPrefix}(\\w+)${escapedSuffix}`, 'g');
             
-            //Legacy comment translated to English.
+
             const definedVarNames = variableList.map(v => v.name).filter(n => n);
             
-            //Legacy comment translated to English.
+
             const variables = [];
             const seen = new Set();
             let match;
@@ -699,7 +699,7 @@ var app = new Vue({
                 const fullMatch = match[0];
                 const varName = match[1];
                 
-                //Legacy comment translated to English.
+
                 if (!seen.has(fullMatch)) {
                     seen.add(fullMatch);
                     variables.push({
@@ -724,8 +724,8 @@ var app = new Vue({
             this.$refs.versionTree.filter(val);
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         content(newVal, oldVal) {
             if (newVal === this._editorContentStamp) return;
 
@@ -733,7 +733,7 @@ var app = new Vue({
             if (!editor || this.isComposing) return;
             
             const currentText = this.getEditorText();
-            //Legacy comment translated to English.
+
             if (currentText !== newVal && newVal !== oldVal) {
                 this.$nextTick(() => {
                     if (this.isComposing || this.content !== newVal || newVal === this._editorContentStamp) {
@@ -752,20 +752,20 @@ var app = new Vue({
     },
     created() {
         this.loadPromptStreamPreference();
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         if (!this.isMacEmbeddedWebView()) {
             window.addEventListener('beforeunload', this.beforeunloadHandler);
         }
         
-        //Legacy comment translated to English.
+
         this.loadAreaWidthsFromStorage();
     },
     mounted() {
-        //Legacy comment translated to English.
+
         setTimeout(async () => {
             await this.getFieldList()
-            //Legacy comment translated to English.
+
             this.getModelOptData()
 
             this.hashChangeHandler = () => {
@@ -784,19 +784,19 @@ var app = new Vue({
             await this.applyPromptHashRoute()
           
         }, 100)
-        //Legacy comment translated to English.
+
         // this.getScoringTrendData()
-        //Legacy comment translated to English.
+
         const self = this;
         const viewElem = document.body;
         const resizeObserver = new ResizeObserver(() => {
-            //Legacy comment translated to English.
+
             if (self.chartInstance) {
                 self.chartInstance.resize();
             }
         });
         resizeObserver.observe(viewElem);
-        //Legacy comment translated to English.
+
         this.$nextTick(() => {
             const editor = this.$refs.promptEditor;
             if (editor && this.content) {
@@ -805,12 +805,12 @@ var app = new Vue({
             }
         });
         
-        //Legacy comment translated to English.
+
         this.initCodeCopyButtons();
       
     },
     beforeDestroy() {
-        //Legacy comment translated to English.
+
         window.removeEventListener('beforeunload', this.beforeunloadHandler);
         this.closePromptStream();
         if (this.hashChangeHandler) {
@@ -818,7 +818,7 @@ var app = new Vue({
             this.hashChangeHandler = null;
         }
         
-        //Legacy comment translated to English.
+
         document.removeEventListener('mousemove', this.handleResize);
         document.removeEventListener('mouseup', this.stopResize);
         this.clearHighlightTimer();
@@ -1025,7 +1025,7 @@ var app = new Vue({
                 const idStr = item.id === undefined || item.id === null ? '' : String(item.id)
                 const isStreamingTemp = idStr.indexOf('streaming_') === 0
 
-                //Legacy comment translated to English.
+
                 if (isStreamingTemp && item._generating !== true) {
                     continue
                 }
@@ -1830,9 +1830,9 @@ var app = new Vue({
             this.continueChatUsageSummary.totalCostToken = payload.totalTokens || this.continueChatUsageSummary.totalCostToken
             this.continueChatHistory = [...this.continueChatHistory]
         },
-        //Legacy comment translated to English.
+
         getTargetRangeIdFromUrl() {
-             //Legacy comment translated to English.
+
              if (!this.$route || !this.$route.query) {
                  return;
              }
@@ -1850,7 +1850,7 @@ var app = new Vue({
             if (defaultOption) {
                 this.promptField = defaultOption.value;
                
-                    //Legacy comment translated to English.
+
                   this.getPromptOptData().then(() => {
                     
                         // promptid is the last one of promptOpt
@@ -1896,13 +1896,13 @@ var app = new Vue({
                         }
 
                     })
-                    //Legacy comment translated to English.
+
                      this.getScoringTrendData()
                 
 
             }
         },
-        //Legacy comment translated to English.
+
         foldsidebar() {
             this.isBoxVisible = !this.isBoxVisible;
             if (this.foldsidebarShow) {
@@ -1915,7 +1915,7 @@ var app = new Vue({
             }
         },
       
-        //Legacy comment translated to English.
+
        
         preservePromptContentBeforeAmplification() {
             const editor = this.$refs.promptEditor;
@@ -1935,7 +1935,7 @@ var app = new Vue({
             this.clearHighlightTimer();
 
             if (this.lastClickedBox === boxClicked) {
-                //Legacy comment translated to English.
+
                 this.box1Hidden = false;
                 this.box2Hidden = false;
                 this.box3Hidden = false;
@@ -1944,23 +1944,23 @@ var app = new Vue({
                 this.lastClickedBox = null;
                 this.getScoringTrendData();
             } else {
-                //Legacy comment translated to English.
+
                 if (boxClicked === 'box1') {
-                    //Legacy comment translated to English.
+
                     this.box1Hidden = false;
-                    this.box2Hidden = true;  //Legacy comment translated to English.
-                    this.box3Hidden = true;  //Legacy comment translated to English.
+                    this.box2Hidden = true;
+                    this.box3Hidden = true;
                     this.centerAreaMaximized = false;
                     this.rightAreaMaximized = true;
                 } else if (boxClicked === 'box2') {
-                    //Legacy comment translated to English.
-                    this.box1Hidden = true;  //Legacy comment translated to English.
+
+                    this.box1Hidden = true;
                     this.box2Hidden = false;
-                    this.box3Hidden = true;  //Legacy comment translated to English.
+                    this.box3Hidden = true;
                     this.centerAreaMaximized = true;
                     this.rightAreaMaximized = false;
                 } else if (boxClicked === 'box3') {
-                    //Legacy comment translated to English.
+
                     this.box1Hidden = false;
                     this.box2Hidden = false;
                     this.box3Hidden = false;
@@ -1986,7 +1986,7 @@ var app = new Vue({
         fieldDeleteHandel(e, id) {
             // stop event propagation
             e.stopPropagation();
-            //Legacy comment translated to English.
+
             this.$confirm(ncfST('Frontend.PromptRange.ThisActionWillPermanentlyDeleteEverythingInThisRange'), ncfST('Frontend.PromptRange.Notice'), {
                 confirmButtonText: ncfST('Frontend.PromptRange.ConfirmAlternate'),
                 cancelButtonText: ncfST('Frontend.PromptRange.Cancel'),
@@ -1996,7 +1996,7 @@ var app = new Vue({
                 if (res.data.success) {
                     this.$message.success(ncfST('Frontend.PromptRange.DeletedSuccessfully'))
                     let _isReset = id == this.promptField
-                    //Legacy comment translated to English.
+
                     this.getFieldList().then(() => {
                         if (_isReset) {
                             this.promptField = ''
@@ -2015,11 +2015,11 @@ var app = new Vue({
             });
 
         },
-        //Legacy comment translated to English.
+
         promptDeleteHandel(e, id) {
             // stop event propagation
             e.stopPropagation();
-            //Legacy comment translated to English.
+
             this.$confirm(ncfST('Frontend.PromptRange.ThisWillPermanentlyDeleteThisTactic'), ncfST('Frontend.PromptRange.Notice'), {
                 confirmButtonText: ncfST('Frontend.PromptRange.ConfirmAlternate'),
                 cancelButtonText: ncfST('Frontend.PromptRange.Cancel'),
@@ -2033,7 +2033,7 @@ var app = new Vue({
                 });
             });
         },
-        //Legacy comment translated to English.
+
         promptRemarkSave() {
             let { id } = this.promptDetail
             this.btnEditHandle({
@@ -2057,25 +2057,25 @@ var app = new Vue({
       //  promptNameField(e, item) {
             // stop event propagation
           //  e.stopPropagation();
-            //Legacy comment translated to English.
-          //Legacy comment translated to English.
-           //Legacy comment translated to English.
-           //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
+
+
            // }).then(async ({ value }) => {
            //     this.btnEditHandle({ id: item.id, nickName: value })
            // }).catch(() => {
                // this.$message({
               //      type: 'info',
-             //Legacy comment translated to English.
+
            //     });
          //   });
         // },
-        //Legacy comment translated to English.
+
         promptNameRest(e,id) {
             // stop event propagation
             e.stopPropagation();
-            //Legacy comment translated to English.
+
             this.$confirm(ncfST('Frontend.PromptRange.ThisWillResetThisTacticName'), ncfST('Frontend.PromptRange.Notice'), {
                 confirmButtonText: ncfST('Frontend.PromptRange.ConfirmAlternate'),
                 cancelButtonText: ncfST('Frontend.PromptRange.Cancel'),
@@ -2089,7 +2089,7 @@ var app = new Vue({
                 });
             });
         },
-        //Legacy comment translated to English.
+
         promptNameField(e, item) {
             e.stopPropagation();
             this.targetlaneNameid = item.id;
@@ -2099,7 +2099,7 @@ var app = new Vue({
         handleSelect(item) {
             console.log(item);
         },
-        //Legacy comment translated to English.
+
         confirmtargetlaneName() {
             if(!this.targetlaneName){
                 this.$message({
@@ -2115,7 +2115,7 @@ var app = new Vue({
             const endIndex = this.targetlaneName.indexOf(suffix, startIndex);
 
             if (startIndex !== -1 && endIndex !== -1) {
-                //Legacy comment translated to English.
+
                 this.targetlaneName = this.targetlaneName.substring(startIndex + prefix.length, endIndex);
                 console.log(this.targetlaneName);
                 this.btnEditHandle({ id: this.targetlaneNameid, nickName: this.targetlaneName })
@@ -2123,7 +2123,7 @@ var app = new Vue({
                 this.dialogVisible = false
                 this.targetlaneName = ''
             } else {
-                //Legacy comment translated to English.
+
                 this.btnEditHandle({ id: this.targetlaneNameid, nickName: this.targetlaneName })
                
                 this.dialogVisible = false
@@ -2132,7 +2132,7 @@ var app = new Vue({
             }
            
         },
-        //Legacy comment translated to English.
+
         querySearch(queryString, cb) {
             let restaurants = this.dailogpromptOptlist;
             console.log(111,this.dailogpromptOptlist)
@@ -2145,7 +2145,7 @@ var app = new Vue({
                     );
                 })
                 : restaurants.filter(item => !item.label.includes(ncfST('Frontend.PromptRange.NotSetAlternate')));
-            //Legacy comment translated to English.
+
             cb(results);
         },
         createFilter(queryString) {
@@ -2155,9 +2155,9 @@ var app = new Vue({
                 return label.toLowerCase().includes(queryString.toLowerCase());
             };
         },
-        //Legacy comment translated to English.
+
         async tacticalFormSubmitBtn() {
-            //Legacy comment translated to English.
+
             if (this.continueChatMode && this.continueChatPromptResultId) {
                 // checkwhetherhasinputcontent
                 if (!this.tacticalChatInput || !this.tacticalChatInput.trim()) {
@@ -2169,7 +2169,7 @@ var app = new Vue({
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 this.continueChatSubmit(this.continueChatPromptResultId, this.tacticalChatInput.trim())
                 return
             }
@@ -2178,9 +2178,9 @@ var app = new Vue({
                 this.tacticalForm.chatMode = 'direct'
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             if (!this.tacticalForm.chatMode) {
                 this.$message({
                         message: ncfST('Frontend.PromptRange.SelectARunTestMode'),
@@ -2190,7 +2190,7 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
+
             if (this.promptid && !this.tacticalForm.tactics) {
                 this.$message({
                         message: ncfST('Frontend.PromptRange.SelectATacticEmphasis'),
@@ -2200,7 +2200,7 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
+
             if (this.supportsChatMode && this.tacticalForm.chatMode === 'chat') {
                 // checkwhetherhasinputcontent
                 if (!this.tacticalChatInput || !this.tacticalChatInput.trim()) {
@@ -2212,18 +2212,18 @@ var app = new Vue({
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 await this.executeTargetShootWithChatMessage(this.tacticalChatInput.trim())
-                //Legacy comment translated to English.
+
                 this.tacticalChatInput = ''
                 return
             }
             
-            //Legacy comment translated to English.
+
             await this.executeTargetShoot();
         },
         
-        //Legacy comment translated to English.
+
         async continueChatSubmit(promptResultId, userMessage) {
             const normalizedUserMessage = typeof userMessage === 'string' ? userMessage.trim() : ''
             if (!normalizedUserMessage) {
@@ -2257,16 +2257,16 @@ var app = new Vue({
                     }
                     this.removeContinueChatStreamingMessage()
                     
-                    //Legacy comment translated to English.
+
                     const resultIndex = this.outputList.findIndex(item => item.id === promptResultId)
                     if (resultIndex !== -1) {
                         const resultItem = this.outputList[resultIndex]
                         
-                        //Legacy comment translated to English.
+
                         const assistantMessages = this.continueChatHistory.filter(msg => msg.roleType === 2)
                         const latestAssistantMessage = assistantMessages.length > 0 ? assistantMessages[assistantMessages.length - 1] : null
                         if (latestAssistantMessage) {
-                            //Legacy comment translated to English.
+
                             const currentResult = resultItem.resultString || ''
                             const separator = currentResult ? '\n\n---\n\n' : ''
                             const newContent = `**${ncfST('用户')}**: ${normalizedUserMessage}\n\n**${ncfST('助手')}**: ${latestAssistantMessage.content}`
@@ -2279,7 +2279,7 @@ var app = new Vue({
                         }
                     }
                     
-                    //Legacy comment translated to English.
+
                     this.$forceUpdate()
                     
                     // add a button to copy code blocks
@@ -2287,7 +2287,7 @@ var app = new Vue({
                         this.addCopyButtonsToCodeBlocks();
                     });
                     
-                    //Legacy comment translated to English.
+
                     this.$nextTick(() => {
                         const container = document.getElementById('chatHistoryContainer')
                         if (container) {
@@ -2295,7 +2295,7 @@ var app = new Vue({
                         }
                     })
                     
-                    //Legacy comment translated to English.
+
                     this.tacticalChatInput = ''
                     this.$message({
                         message: ncfST('对话已追加'),
@@ -2324,9 +2324,9 @@ var app = new Vue({
             }
         },
         /*
-        * Legacy comment translated to English.
+        * Submits the current prompt for execution or draft storage.
 
-        * Legacy comment translated to English.
+
 
         */
         async targetShootHandel(isDraft = false, isSaveDirect) {
@@ -2347,12 +2347,12 @@ var app = new Vue({
                 })
                 return
             }
-            //Legacy comment translated to English.
+
             if (this.promptid && !isDraft) {
                 this.tacticalFormVisible = true
                 return
             }
-            //Legacy comment translated to English.
+
             let _isPromptDraft = false
             let _findPrompt = this.promptOpt.find(item => item.value == this.promptid)
             if (isDraft && _findPrompt) {
@@ -2364,8 +2364,8 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (!this.promptid && !isDraft) {
                 this.tacticalFormVisible = true
                 return
@@ -2374,10 +2374,10 @@ var app = new Vue({
 
             this.targetShootLoading = true
             let _postData = {
-                //Legacy comment translated to English.
-                modelid: this.modelid,//Legacy comment translated to English.
+
+                modelid: this.modelid,
                 content: this.content,// prompt inputcontent
-                note: this.remarks, //Legacy comment translated to English.
+                note: this.remarks,
                 numsOfResults: 1,
                 //numsOfResults: isDraft?this.numsOfResults:1,
                 isDraft: isDraft,
@@ -2389,7 +2389,7 @@ var app = new Vue({
             if (executionOptions) {
                 _postData.executionOptions = executionOptions
             }
-            //Legacy comment translated to English.
+
             _postData.isAIGrade = this.isAIGrade
             if (this.aiScoreForm.resultList.length > 0) {
                 let _list = this.aiScoreForm.resultList.map(item => item.value)
@@ -2406,7 +2406,7 @@ var app = new Vue({
 
             this.parameterViewList.forEach(item => {
                 console.log('item' + item);
-                //Legacy comment translated to English.
+
                 if (item.formField === 'stopSequences') {
                     //console.log("item.formField === 'stopSequences'");
                     //if (item.value) {
@@ -2427,7 +2427,7 @@ var app = new Vue({
                     _postData[item.formField] = item.value
                 }
             })
-            //Legacy comment translated to English.
+
             _postData['rangeId'] = this.promptField
 
             if (isDraft && _isPromptDraft) {
@@ -2435,7 +2435,7 @@ var app = new Vue({
                     this.targetShootLoading = false
                     if (res.data.success) {
                         this.pageChange = false
-                        //Legacy comment translated to English.
+
                         this.$message({
                             message: ncfST('保存成功！'),
                             type: 'success'
@@ -2456,7 +2456,7 @@ var app = new Vue({
                     if (res.data.success) {
                         this.pageChange = false
                         if (isDraft) {
-                            //Legacy comment translated to English.
+
                             this.$message({
                                 message: ncfST('保存成功！'),
                                 type: 'success'
@@ -2489,7 +2489,7 @@ var app = new Vue({
                             evalMaxScore = -1,
                             promptItem = {}
                         } = res.data.data || {}
-                        //Legacy comment translated to English.
+
                         let copyResultData = JSON.parse(JSON.stringify(res.data.data))
                         delete copyResultData.promptResultList
                         let vArr = copyResultData.fullVersion.split('-')
@@ -2497,11 +2497,11 @@ var app = new Vue({
                         copyResultData.promptStr = vArr[1] || ''
                         copyResultData.tacticsStr = vArr[2] || ''
                         this.promptDetail = copyResultData
-                        //Legacy comment translated to English.
+
                         this.outputAverageDeci = evalAvgScore > -1 ? evalAvgScore : -1;
-                        //Legacy comment translated to English.
+
                         this.outputMaxDeci = evalMaxScore > -1 ? evalMaxScore : -1;
-                        //Legacy comment translated to English.
+
                         this.outputList = promptResultList.map(item => this.normalizeOutputResultItem(item, id, fullVersion, promptItem))
                         
                         // add a button to copy code blocks
@@ -2509,16 +2509,16 @@ var app = new Vue({
                             this.addCopyButtonsToCodeBlocks();
                         });
                         
-                        //Legacy comment translated to English.
+
                         this.getFieldList().then(() => {
 
                             this.getPromptOptData(id)
-                            //Legacy comment translated to English.
+
                             this.getScoringTrendData()
                         })
 
                         if (this.sendBtnText !== PromptRangeSendCommand.draft && this.numsOfResults > 1) {
-                            //Legacy comment translated to English.
+
                             this.dealRapicFireHandel(this.numsOfResults - 1, id)
                         }
 
@@ -2542,7 +2542,7 @@ var app = new Vue({
         },
 
         /*
-         * Legacy comment translated to English.
+         * Implements the deal rapic fire handel behavior.
 
          */
         async dealRapicFireHandel(howmany, id) {
@@ -2563,50 +2563,50 @@ var app = new Vue({
             this.targetShootLoading = true
             this.dodgersLoading = true
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
+
             
             for (let i = 0; i < howmany; i++) {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 await this.rapidFireHandel(id, this._lastUserMessage || null);
             }
-            //Legacy comment translated to English.
+
             this.clearOutputGeneratingPlaceholder()
             this.closePromptStream()
-            //Legacy comment translated to English.
+
             this.getPromptOptData()
             this.targetShootLoading = false
             this.dodgersLoading = false
         },
-        //Legacy comment translated to English.
+
         uploadPluginCloseDialog() {
             // clearfileData
             this.uploadPluginDropAreaVisible = true
             this.uploadPluginData = []
             this.jsZip = null
         },
-        //Legacy comment translated to English.
+
         pluginDropOverHandler(e) {
             e.stopPropagation();
             e.preventDefault();
             this.uploadPluginDropHover = true;
         },
-        //Legacy comment translated to English.
+
         pluginDropEnterHandler(e) {
             e.stopPropagation();
             e.preventDefault();
             this.uploadPluginDropHover = true;
         },
-        //Legacy comment translated to English.
+
         pluginDropLeaveHandler(e) {
             e.stopPropagation();
             e.preventDefault();
             this.uploadPluginDropHover = false;
         },
-        //Legacy comment translated to English.
+
         enentPluginDrop(e) {
             this.uploadPluginDropHover = false
             let items = e.dataTransfer.items;
@@ -2616,9 +2616,9 @@ var app = new Vue({
             for (let i = 0; i <= items.length - 1; i++) {
                 let item = items[i];
                 if (item.kind === "file") {
-                    //Legacy comment translated to English.
+
                     let entry = item.webkitGetAsEntry();
-                    //Legacy comment translated to English.
+
                     this.getFileFromEntryRecursively(entry);
                 }
             }
@@ -2627,7 +2627,7 @@ var app = new Vue({
             e.stopPropagation();
             e.preventDefault();
         },
-        //Legacy comment translated to English.
+
         getFileFromEntryRecursively(entry) {
             //let _this = this
             if (entry.isFile) {
@@ -2635,20 +2635,20 @@ var app = new Vue({
                 entry.file(
                     file => {
                         //console.log('Drop file', { file, path: _path });
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         let _path = entry.fullPath
                         if (entry.fullPath.startsWith('/')) {
                             _path = entry.fullPath.slice(1)
                         }
                         this.forEachZip(file, _path);
-                        //Legacy comment translated to English.
+
                         this.uploadPluginData.push({ name: file.name, path: _path })
                     },
                     e => { console.log(e); }
                 );
             } else {
-                //Legacy comment translated to English.
+
                 let reader = entry.createReader();
                 reader.readEntries(
                     entries => {
@@ -2658,13 +2658,13 @@ var app = new Vue({
                 );
             }
         },
-        //Legacy comment translated to English.
+
         enentPluginInput() {
             let input = document.createElement("input");
             input.type = "file";
             input.setAttribute("allowdirs", "true");
             input.setAttribute("directory", "true");
-            input.setAttribute("webkitdirectory", "true"); //Legacy comment translated to English.
+            input.setAttribute("webkitdirectory", "true");
             input.multiple = false;
             document.querySelector("body").appendChild(input);
             input.click();
@@ -2675,10 +2675,10 @@ var app = new Vue({
                 if (!files) return
                 _this.uploadPluginDropAreaVisible = false
                 _this.jsZip = new JSZip();
-                //Legacy comment translated to English.
+
                 for (let i = 0; i <= files.length - 1; i++) {
                     _this.uploadPluginData.push({ name: files[i].name, path: files[i].webkitRelativePath })
-                    //Legacy comment translated to English.
+
                     _this.forEachZip(files[i], files[i].webkitRelativePath);
 
                 }
@@ -2686,10 +2686,10 @@ var app = new Vue({
                 document.querySelector("body").removeChild(input);
             };
         },
-        //Legacy comment translated to English.
+
         forEachZip(file, path) {
             //console.log('forEachZip files：', file, path)
-            //Legacy comment translated to English.
+
             let _path = path
             let _index = path.indexOf('/')
             if (_index > -1) {
@@ -2697,7 +2697,7 @@ var app = new Vue({
             }
             this.jsZip.file(`${_path}`, file);
         },
-        //Legacy comment translated to English.
+
         submitUploadPlugins() {
             let _fileData = JSON.parse(JSON.stringify(this.uploadPluginData))
             if (_fileData.length === 0) {
@@ -2707,18 +2707,18 @@ var app = new Vue({
             if (this.isPageLoading) return
             this.isPageLoading = true
             let name = _fileData[0].path.split('/')[0] || 'plugin'
-            //Legacy comment translated to English.
+
             this.jsZip.generateAsync({ type: "blob" }).then((content) => {
-                //Legacy comment translated to English.
+
                 let zipFile = new File([content], `${name}.zip`, {
                     type: "application/zip",
                 });
-                //Legacy comment translated to English.
+
                 //let isLt2M = zipFile.size / 1024 / 1024 < 80;
                 //if (!isLt2M) {
                 //    this.fileList = [];
                 //    this.$message({
-                //Legacy comment translated to English.
+
                 //        type: "warning",
                 //    });
                 //    return false;
@@ -2726,14 +2726,14 @@ var app = new Vue({
                 //    let filedata = new FormData();
                 //    // filedata.append("file", zipFile);
                 //    filedata.append("zipFile", zipFile);
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 //}
                 let filedata = new FormData();
                 // filedata.append("file", zipFile);
                 filedata.append("zipFile", zipFile);
-                this.folderHandlesubmit(filedata); //Legacy comment translated to English.
-                //Legacy comment translated to English.
+                this.folderHandlesubmit(filedata);
+
             }).catch(() => {
                 this.isPageLoading = false
             })
@@ -2773,38 +2773,38 @@ var app = new Vue({
                 this.isPageLoading = false
             })
         },
-        //Legacy comment translated to English.
+
         expectedPluginCloseDialog() {
             this.expectedPluginFoem = {
                 checkList: []
             }
-            this.expectedPluginFieldList = [] //Legacy comment translated to English.
-            this.exportPluginSelectedCount = 0 //Legacy comment translated to English.
-            this.exportPluginExpandAll = false //Legacy comment translated to English.
+            this.expectedPluginFieldList = []
+            this.exportPluginSelectedCount = 0
+            this.exportPluginExpandAll = false
             this.$refs.expectedPluginFoem.resetFields();
         },
-        //Legacy comment translated to English.
+
         async expectedPluginOpen() {
-            //Legacy comment translated to English.
+
             let _valList = this.promptFieldOpt
             let promises = [];
             for (let i = 0; i < _valList.length; i++) {
-                //Legacy comment translated to English.
+
                 promises.push(this.getPromptOptData(_valList[i].id, true));
             }
             this.expectedPluginVisible = true
             await Promise.all(promises)
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
-            //Legacy comment translated to English.
+
             this.$refs.expectedPluginTree.setCheckedKeys(this.expectedPluginFoem.checkList)
                 
-                //Legacy comment translated to English.
+
                 const checkedNodes = this.$refs.expectedPluginTree.getCheckedNodes();
                 const leafNodeKeys = [];
                 
                 checkedNodes.forEach(node => {
-                    //Legacy comment translated to English.
+
                     if (!node.children || node.children.length === 0) {
                         leafNodeKeys.push(node.idkey);
                     }
@@ -2812,69 +2812,69 @@ var app = new Vue({
                 
                 this.expectedPluginFoem.checkList = leafNodeKeys;
                 
-                //Legacy comment translated to English.
+
                 this.updateExportPluginSelectedCount()
             })
         },
-        //Legacy comment translated to English.
+
         treeCheckChange(data, currentCheck, childrenCheck) {
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
-                //Legacy comment translated to English.
+
                 if (!this.$refs.expectedPluginTree) return;
                 
                 const checkedNodes = this.$refs.expectedPluginTree.getCheckedNodes();
                 const leafNodeKeys = [];
                 
                 checkedNodes.forEach(node => {
-                    //Legacy comment translated to English.
+
                     if (!node.children || node.children.length === 0) {
                         leafNodeKeys.push(node.idkey);
                     }
                 });
                 
-                //Legacy comment translated to English.
+
                 this.expectedPluginFoem.checkList = leafNodeKeys;
                 
-                //Legacy comment translated to English.
+
                 this.updateExportPluginSelectedCount();
             });
         },
         
-        //Legacy comment translated to English.
+
         updateExportPluginSelectedCount() {
             if (!this.$refs.expectedPluginTree) {
                 this.exportPluginSelectedCount = 0;
                 return;
             }
             
-            //Legacy comment translated to English.
+
             const checkedNodes = this.$refs.expectedPluginTree.getCheckedNodes();
             const halfCheckedNodes = this.$refs.expectedPluginTree.getHalfCheckedNodes();
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             let count = 0;
             
-            //Legacy comment translated to English.
+
             checkedNodes.forEach(node => {
-                //Legacy comment translated to English.
+
                 if (!node.children || node.children.length === 0) {
                     count++;
                 }
             });
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             
             this.exportPluginSelectedCount = count;
         },
         
-        //Legacy comment translated to English.
+
         exportPluginSelectAll() {
             if (!this.$refs.expectedPluginTree) return;
             
-            //Legacy comment translated to English.
+
             const allKeys = [];
             const collectKeys = (nodes) => {
                 nodes.forEach(node => {
@@ -2886,16 +2886,16 @@ var app = new Vue({
             };
             collectKeys(this.expectedPluginFieldList);
             
-            //Legacy comment translated to English.
+
             this.$refs.expectedPluginTree.setCheckedKeys(allKeys);
             
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
                 const checkedNodes = this.$refs.expectedPluginTree.getCheckedNodes();
                 const leafNodeKeys = [];
                 
                 checkedNodes.forEach(node => {
-                    //Legacy comment translated to English.
+
                     if (!node.children || node.children.length === 0) {
                         leafNodeKeys.push(node.idkey);
                     }
@@ -2908,35 +2908,35 @@ var app = new Vue({
             this.$message.success(ncfST('Frontend.PromptRange.AllTacticsSelected'));
         },
         
-        //Legacy comment translated to English.
+
         exportPluginInvertSelection() {
             if (!this.$refs.expectedPluginTree) return;
             
-            //Legacy comment translated to English.
+
             const allLeafKeys = [];
             const collectLeafKeys = (nodes) => {
                 nodes.forEach(node => {
                     if (!node.children || node.children.length === 0) {
-                        //Legacy comment translated to English.
+
                         allLeafKeys.push(node.idkey);
                     } else {
-                        //Legacy comment translated to English.
+
                         collectLeafKeys(node.children);
                     }
                 });
             };
             collectLeafKeys(this.expectedPluginFieldList);
             
-            //Legacy comment translated to English.
+
             const currentCheckedLeafKeys = this.$refs.expectedPluginTree.getCheckedKeys(true);
             
-            //Legacy comment translated to English.
+
             const invertedLeafKeys = allLeafKeys.filter(key => !currentCheckedLeafKeys.includes(key));
             
-            //Legacy comment translated to English.
+
             this.$refs.expectedPluginTree.setCheckedKeys(invertedLeafKeys);
             
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
                 this.expectedPluginFoem.checkList = invertedLeafKeys;
                 this.updateExportPluginSelectedCount();
@@ -2945,14 +2945,14 @@ var app = new Vue({
             this.$message.success(ncfST('Frontend.PromptRange.SelectionInverted'));
         },
         
-        //Legacy comment translated to English.
+
         exportPluginClearAll() {
             if (!this.$refs.expectedPluginTree) return;
             
             this.$refs.expectedPluginTree.setCheckedKeys([]);
             this.expectedPluginFoem.checkList = [];
             
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
                 this.updateExportPluginSelectedCount();
             });
@@ -2960,11 +2960,11 @@ var app = new Vue({
             this.$message.info(ncfST('Frontend.PromptRange.AllSelectionsCleared'));
         },
         
-        //Legacy comment translated to English.
+
         exportPluginToggleExpand() {
             this.exportPluginExpandAll = !this.exportPluginExpandAll;
             
-            //Legacy comment translated to English.
+
             if (!this.$refs.expectedPluginTree) return;
             
             const tree = this.$refs.expectedPluginTree;
@@ -2977,19 +2977,19 @@ var app = new Vue({
                 }
             }
         },
-        //Legacy comment translated to English.
+
         btnExpectedPlugins() {
             this.$refs.expectedPluginFoem.validate(async (valid) => {
                 if (valid) {
-                    //Legacy comment translated to English.
+
                     //return
                     this.isPageLoading = true
-                    //Legacy comment translated to English.
+
                     let _zipname = 'plugins'
                     let _rangeIds = []
                     let _ids = []
                     this.expectedPluginFoem.checkList.forEach(item => {
-                        //Legacy comment translated to English.
+
                         if (item.indexOf('_') > -1) {
                             let _itemArr = item.split('_')
                             _ids.push(Number(_itemArr[1]))
@@ -2998,7 +2998,7 @@ var app = new Vue({
                             _rangeIds.push(Number(item))
                         }
                     })
-                    //Legacy comment translated to English.
+
                     _rangeIds = [...new Set(_rangeIds)]
                     _ids = [...new Set(_ids)]
 
@@ -3011,7 +3011,7 @@ var app = new Vue({
                         },
                         data: {
                             rangeIds: _rangeIds,//range
-                            ids: _ids//Legacy comment translated to English.
+                            ids: _ids
                         }
                     }).then((res) => {
                         this.isPageLoading = false
@@ -3020,11 +3020,11 @@ var app = new Vue({
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
-                        a.download = `${_zipname}.zip`; //Legacy comment translated to English.
-                        a.click(); //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        URL.revokeObjectURL(url); //Legacy comment translated to English.
-                        a.parentNode && a.parentNode.removeChild(a); //Legacy comment translated to English.
+                        a.download = `${_zipname}.zip`;
+                        a.click();
+
+                        URL.revokeObjectURL(url);
+                        a.parentNode && a.parentNode.removeChild(a);
                         
                         this.$message.success(ncfST('Frontend.PromptRange.ExportedSuccessfully'));
                     }).catch((error) => {
@@ -3033,7 +3033,7 @@ var app = new Vue({
                         
                         let errorMessage = ncfST('Frontend.PromptRange.FailedToExportPlugins');
                         if (error.response) {
-                            //Legacy comment translated to English.
+
                             if (error.response.status === 500) {
                                 errorMessage = ncfST('Frontend.PromptRange.ServerError') + (error.response.data?.message || ncfST('Frontend.PromptRange.FailedToExportPlugins'));
                             } else if (error.response.data && error.response.data.message) {
@@ -3050,7 +3050,7 @@ var app = new Vue({
                 }
             });
         },
-        //Legacy comment translated to English.
+
         deleteAiScoreBtn(index) {
             //console.log('delete', index)
             this.$confirm(ncfST('Frontend.PromptRange.ThisWillDeleteThisExpectedResultContinue'), ncfST('Frontend.PromptRange.Notice'), {
@@ -3069,21 +3069,21 @@ var app = new Vue({
         },
         // addrange
         addPromptField() {
-            //Legacy comment translated to English.
+
             this.fieldFormVisible = true
         },
-        //Legacy comment translated to English.
+
         changeNumsBtn(command = 1) {
             this.numsOfResults = command
         },
-        //Legacy comment translated to English.
+
         changeBtn(command) {
             this.sendBtnText = command
         },
-        //Legacy comment translated to English.
+
         clickSendBtn() {
             const command = this.sendBtnText
-            //Legacy comment translated to English.
+
             if (command === PromptRangeSendCommand.shoot) {
                 this.targetShootHandel()
             } else if (command === PromptRangeSendCommand.draft) {
@@ -3092,7 +3092,7 @@ var app = new Vue({
                 this.dealRapicFireHandel(this.numsOfResults)
             }
         },
-        //Legacy comment translated to English.
+
         isMacEmbeddedWebView() {
             const userAgent = navigator.userAgent || ''
             return /Macintosh/i.test(userAgent) &&
@@ -3100,27 +3100,27 @@ var app = new Vue({
                 !/Safari\//i.test(userAgent)
         },
         beforeunloadHandler(e) {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (this.pageChange) {
-                //Legacy comment translated to English.
+
                 let confirmationMessage = ncfST('Frontend.PromptRange.YourDataHasBeenModifiedSaveItAsADraft');
-                //Legacy comment translated to English.
+
                 e.preventDefault();
-                //Legacy comment translated to English.
+
                 e.returnValue = confirmationMessage;
                 return confirmationMessage;
             }
             //setTimeout(function () {
-            //Legacy comment translated to English.
+
             //    var modal = document.createElement("div");
-            //Legacy comment translated to English.
+
             //    var btn = document.createElement("button");
-            //Legacy comment translated to English.
+
             //    btn.onclick = function () {
-            //Legacy comment translated to English.
+
             //        e.preventDefault();
-            //Legacy comment translated to English.
+
             //        modal.remove();
             //    };
             //    modal.appendChild(btn);
@@ -3131,7 +3131,7 @@ var app = new Vue({
             let fullVersion = '';
             let label = '';
             
-            //Legacy comment translated to English.
+
             if (source === 'A' || source === 'B') {
                 const prompt = source === 'A' ? this.comparePromptA : this.comparePromptB;
                 if (!prompt || !prompt.fullVersion) {
@@ -3141,7 +3141,7 @@ var app = new Vue({
                 fullVersion = prompt.fullVersion;
                 label = ncfST('Frontend.PromptRange.PromptValueVersion', source);
             } else {
-                //Legacy comment translated to English.
+
             if (!this.promptid) {
                 this.$message.info(ncfST('Frontend.PromptRange.SelectATacticBeforeCopying'))
                 return
@@ -3160,7 +3160,7 @@ var app = new Vue({
                 : ncfST('Frontend.PromptRange.CopiedValue', fullVersion);
             await window.PromptRangeUtils.CopyHelper.copyToClipboardAsync(fullVersion, message, ncfST('Frontend.PromptRange.FailedToCopyCode'), true)
         },
-        //Legacy comment translated to English.
+
         formatDate(d) {
             var date = new Date(d);
             var YY = date.getFullYear() + '-';
@@ -3178,7 +3178,7 @@ var app = new Vue({
                 date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds();
             return YY + MM + DD + ' ' + hh + mm + ss;
         },
-        //Legacy comment translated to English.
+
         formatChatTime(d) {
             if (!d) return ''
             var date = new Date(d)
@@ -3193,14 +3193,14 @@ var app = new Vue({
             if (hours < 24) return hours + ncfST('Frontend.PromptRange.HoursAgo')
             if (days < 7) return days + ncfST('Frontend.PromptRange.DaysAgo')
             
-            //Legacy comment translated to English.
+
             var hh = (date.getHours() < 10 ? '0' + date.getHours() : date.getHours()) + ':'
             var mm = (date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes())
             var MM = (date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1) : date.getMonth() + 1) + '-'
             var DD = date.getDate() < 10 ? '0' + date.getDate() : date.getDate()
             return MM + DD + ' ' + hh + mm
         },
-        //Legacy comment translated to English.
+
         formatChatContent(content) {
             if (!content) return ''
             return this.renderSafeMarkdown(content)
@@ -3241,16 +3241,16 @@ var app = new Vue({
                 return ''
             }
         },
-        //Legacy comment translated to English.
+
         async toggleChatFeedback(chatId, feedback) {
-            //Legacy comment translated to English.
+
             if (this._isUpdatingFeedback) {
                 return
             }
             this._isUpdatingFeedback = true
             
             try {
-                //Legacy comment translated to English.
+
                 if (!chatId || chatId === 0 || chatId === '0') {
                     console.error('Invalid chatId:', chatId, 'Type:', typeof chatId)
                     console.error('Current chat history:', this.continueChatHistory)
@@ -3261,7 +3261,7 @@ var app = new Vue({
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 const numericChatId = typeof chatId === 'string' ? parseInt(chatId, 10) : chatId
                 if (isNaN(numericChatId) || numericChatId <= 0) {
                     console.error('Invalid chatId after conversion:', numericChatId, 'Original value:', chatId)
@@ -3272,7 +3272,7 @@ var app = new Vue({
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 const msgIndex = this.continueChatHistory.findIndex(msg => {
                     const msgId = typeof msg.id === 'string' ? parseInt(msg.id, 10) : msg.id
                     return msgId === numericChatId || msg.id === numericChatId || msg.id === chatId
@@ -3292,7 +3292,7 @@ var app = new Vue({
                 const currentMsg = this.continueChatHistory[msgIndex]
                 console.log('Found message:', currentMsg)
                 
-                //Legacy comment translated to English.
+
                 const msgId = typeof currentMsg.id === 'string' ? parseInt(currentMsg.id, 10) : currentMsg.id
                 if (!msgId || msgId === 0 || isNaN(msgId)) {
                     console.error('Invalid message ID:', currentMsg.id, 'Type:', typeof currentMsg.id)
@@ -3303,18 +3303,18 @@ var app = new Vue({
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 const newFeedback = currentMsg.userFeedback === feedback ? null : feedback
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 const res = await servicePR.post(`/api/Senparc.Xncf.PromptRange/PromptResultAppService/Xncf.PromptRange_PromptResultAppService.UpdateChatFeedback`, {
                     ChatId: msgId,
                     Feedback: newFeedback
                 })
                 
                 if (res.data.success) {
-                    //Legacy comment translated to English.
+
                     this.continueChatHistory[msgIndex].userFeedback = newFeedback
                     this.$forceUpdate()
                     
@@ -3336,22 +3336,22 @@ var app = new Vue({
                     type: 'error'
                 })
             } finally {
-                //Legacy comment translated to English.
+
                 this._isUpdatingFeedback = false
             }
         },
-        //Legacy comment translated to English.
+
         handleChatHistoryScroll(event) {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
         },
-        //Legacy comment translated to English.
+
         chartInitialization() {
             let scoreChart = document.getElementById('promptPage_scoreChart');
             let chartOption = {
                 tooltip: {
                     show: true,
-                    confine: true, //Legacy comment translated to English.
+                    confine: true,
                     //appendToBody: true
                     formatter: (params) => {
                         //console.log('params', params)
@@ -3379,7 +3379,7 @@ var app = new Vue({
                     name: "",
                     //axisLabel: {
                     //    show: true,
-                    //Legacy comment translated to English.
+
                     //},
                     data: this.chartData?.xData || [],
                 },
@@ -3401,117 +3401,117 @@ var app = new Vue({
                 //  grid3D
                 grid3D: {
                     show: true,
-                    boxHeight: 150, //Legacy comment translated to English.
-                    boxWidth: 400, //Legacy comment translated to English.
-                    boxDepth: 150, //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+                    boxHeight: 150,
+                    boxWidth: 400,
+                    boxDepth: 150,
+
                     environment: '#fff',
-                    //Legacy comment translated to English.
+
                     axisLine: {
-                        show: true,//Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        lineStyle: {//Legacy comment translated to English.
+                        show: true,
+
+                        lineStyle: {
                             color: 'rgba(0,0,0,0.3)',
-                            opacity: 1,//Legacy comment translated to English.
-                            width: 2//Legacy comment translated to English.
+                            opacity: 1,
+                            width: 2
                         }
                     },
-                    //Legacy comment translated to English.
+
                     axisLabel: {
-                        show: true,//Legacy comment translated to English.
-                        interval: 0,//Legacy comment translated to English.
+                        show: true,
+                        interval: 0,
                         formatter: function (v) {
                             return typeof v === 'number' ? v.toFixed(1) : v
                         },
                         textStyle: {
-                            color: '#32b8be',//Legacy comment translated to English.
+                            color: '#32b8be',
                             //color: function (value, index) {
-                            //Legacy comment translated to English.
+
                             //},
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
-                            fontSize: 12,//Legacy comment translated to English.
-                            fontWeight: '400',//Legacy comment translated to English.
+
+
+                            fontSize: 12,
+                            fontWeight: '400',
                         }
                     },
-                    //Legacy comment translated to English.
+
                     axisTick: {
-                        show: true,//Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+                        show: true,
+
+
+
                         //    color: '#000',//color
                         //    opacity: 1,
-                        //Legacy comment translated to English.
+
                         //}
                     },
-                    //Legacy comment translated to English.
+
                     splitLine: {
-                        show: true,//Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        lineStyle: {//Legacy comment translated to English.
+                        show: true,
+
+                        lineStyle: {
                             color: 'rgba(0,0,0,0.05)',
-                            opacity: 1,//Legacy comment translated to English.
-                            width: 1//Legacy comment translated to English.
+                            opacity: 1,
+                            width: 1
                         },
                         //splitArea: {
                         //    show: true,
-                        //Legacy comment translated to English.
+
                         //    areaStyle: {
                         //        color: ['rgba(250,250,250,0.2)', 'rgba(200,200,200,0.3)', 'rgba(250,250,250,0.2)', 'rgba(200,200,200,0.2)']
                         //    }
                         //},
                     },
-                    //Legacy comment translated to English.
+
                     axisPointer: {
-                        show: false,//Legacy comment translated to English.
+                        show: false,
                         // lineStyle:{
                         //     color:'#000',//color
                         //     opacity:1,
-                        //Legacy comment translated to English.
+
                         // }
                     },
-                    //Legacy comment translated to English.
+
                     viewControl: {
-                        minBeta: 0, //Legacy comment translated to English.
-                        maxBeta: 90, //Legacy comment translated to English.
-                        minAlpha: 0, //Legacy comment translated to English.
-                        maxAlpha: 90, //Legacy comment translated to English.
-                        rotateSensitivity: 10,//Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        distance: 350,//Legacy comment translated to English.
-                        alpha: 1,//Legacy comment translated to English.
-                        beta: 30,//Legacy comment translated to English.
-                        //Legacy comment translated to English.
+                        minBeta: 0,
+                        maxBeta: 90,
+                        minAlpha: 0,
+                        maxAlpha: 90,
+                        rotateSensitivity: 10,
+
+
+
+
+
+                        distance: 350,
+                        alpha: 1,
+                        beta: 30,
+
                         animation: true,
                     },
-                    //Legacy comment translated to English.
+
                     //light: {
                     //    main: {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
+
+
+
                     //    },
-                    //Legacy comment translated to English.
+
                     //        intensity: 0.3,
-                    //Legacy comment translated to English.
+
                     //    },
-                    //Legacy comment translated to English.
+
                     //    //  texture: 'pisa.hdr',
-                    //Legacy comment translated to English.
+
                     //    // exposure: 1.0
                     //    // }
                     //},
-                    //Legacy comment translated to English.
+
                     //     show:true,
                     //     bloom:{
-                    //Legacy comment translated to English.
+
                     //     }
                     // }
                 },
@@ -3524,7 +3524,7 @@ var app = new Vue({
                     _series.push({
                         type: 'bar3D',
                         name: item[0][1],
-                        data: item,    //Legacy comment translated to English.
+                        data: item,
                         itemStyle: {
                             opacity: 0.7
                         },
@@ -3534,7 +3534,7 @@ var app = new Vue({
                             formatter: function (params) {
                                 const promptItem = that.promptOpt.find(item => item.id === that.promptid)
                                 const fullVersion = promptItem ? promptItem.fullVersion : ''
-                                return params.data[3].fullVersion === fullVersion ? ncfST('Frontend.PromptRange.CurrentAlternate') : ' ';  //Legacy comment translated to English.
+                                return params.data[3].fullVersion === fullVersion ? ncfST('Frontend.PromptRange.CurrentAlternate') : ' ';
                             },
                             textStyle: {
                                 color: '#000',
@@ -3552,23 +3552,23 @@ var app = new Vue({
             chartInstance.setOption(chartOption);
             this.chartInstance = chartInstance
             chartInstance.off('click')
-            //Legacy comment translated to English.
+
             chartInstance.on('click', (params) => {
                 // console.log('click params：', params)
                 const promptItem = this.promptOpt.find(item => item.fullVersion === params.data[3].fullVersion)
                 if (promptItem) {
-                    //Legacy comment translated to English.
+
                     this.promptid = promptItem.id
-                    //Legacy comment translated to English.
+
                     this.getPromptetail(promptItem.id, true)
                     this.chartInstance.resize()
-                    //Legacy comment translated to English.
+
                     //this.getOutputList()
-                    //Legacy comment translated to English.
+
                     // this.getScoringTrendData()
                 }
             })
-            //Legacy comment translated to English.
+
             // chartInstance.on('mouseover', (params) => {
             //     //console.log('mouseover', params)
             //     if (params.seriesType !== "line3D") return
@@ -3579,23 +3579,23 @@ var app = new Vue({
             //             _scatterSeries.splice(_sFindIndex, 1)
             //         })
             //     }
-            //Legacy comment translated to English.
+
             //     _scatterSeries.push({
             //         type: 'scatter3D',
             //         name: params.seriesName,
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //         label: {
             //             show: false,  // settings label display
             //             formatter: function (params) {
-            //Legacy comment translated to English.
+
             //             }
             //         },
-            //Legacy comment translated to English.
+
             //     })
             //     chartInstance.setOption({ series: [..._series, ..._scatterSeries] });
             // })
-            //Legacy comment translated to English.
+
             // chartInstance.on('mouseout', (params) => {
             //     /*console.log('globalout', _series, _sFilter, params)*/
             //     _scatterSeries = []
@@ -3607,7 +3607,7 @@ var app = new Vue({
         formatTooltip(val) {
             return val.toFixed(1)
         },
-        //Legacy comment translated to English.
+
         async getScoringTrendData() {
             this.chartData = {
                 xData: [],
@@ -3615,7 +3615,7 @@ var app = new Vue({
                 seriesData: []
             }
             if (this.promptid) {
-                //Legacy comment translated to English.
+
                 /* /api/Senparc.Xncf.PromptRange/StatisticAppService/Xncf.PromptRange_StatisticAppService.GetLineChartDataAsync?promptItemId=${this.promptid}*/
                 let res = await servicePR.get(`/api/Senparc.Xncf.PromptRange/StatisticAppService/Xncf.PromptRange_StatisticAppService.GetLineChartDataAsync?promptItemId=${this.promptid}&isAvg=${this.isAvg}`)
                 if (res.data.success) {
@@ -3655,7 +3655,7 @@ var app = new Vue({
                         duration: 5 * 1000
                     });
                 }
-                //Legacy comment translated to English.
+
                 this.chartInitialization()
             }
 
@@ -3670,7 +3670,7 @@ var app = new Vue({
             //}
             //this.chartInstance.setOption(_setOption);
         },
-        //Legacy comment translated to English.
+
         async promptChangeHandel(val, itemKey, oldVal, fromHash = false) {
             if ((itemKey === 'promptField' || itemKey === 'promptid') && !fromHash && !this.isApplyingHashRoute) {
                 const route = this.buildPromptHashRoute({
@@ -3681,7 +3681,7 @@ var app = new Vue({
                 return;
             }
 
-            //Legacy comment translated to English.
+
             this.numsOfResults = 1
             //console.log(this.promptFieldOldVal,'|', val, '|', itemKey, '|', oldVal)
             if (itemKey === 'promptField') {
@@ -3689,15 +3689,15 @@ var app = new Vue({
                     await this.resetPageData()
                     return
                 }
-                //Legacy comment translated to English.
+
                 if (this.pageChange && this.modelid) {
-                    //Legacy comment translated to English.
+
                     this.$confirm(ncfST('Frontend.PromptRange.YourDataHasBeenModifiedSaveItAsADraft'), ncfST('Frontend.PromptRange.Notice'), {
                         confirmButtonText: ncfST('Frontend.PromptRange.Save'),
                         cancelButtonText: ncfST('Frontend.PromptRange.DoNotSave'),
                         type: 'warning'
                     }).then(() => {
-                        //Legacy comment translated to English.
+
                         this.targetShootHandel(true).then(() => {
                             this.resetPageData()
                             //console.log(333)
@@ -3744,25 +3744,25 @@ var app = new Vue({
                 }
 
                 if (this.pageChange && this.modelid) {
-                    //Legacy comment translated to English.
+
                     this.$confirm(ncfST('Frontend.PromptRange.YourDataHasBeenModifiedSaveItAsADraft'), ncfST('Frontend.PromptRange.Notice'), {
                         confirmButtonText: ncfST('Frontend.PromptRange.Save'),
                         cancelButtonText: ncfST('Frontend.PromptRange.DoNotSave'),
                         type: 'warning'
                     }).then(() => {
-                        //Legacy comment translated to English.
+
                         this.targetShootHandel(true).then(() => {
                             this.resetPageData()
                             this.getPromptetail(val, true, true)
                         })
                         // reset page-change tracking
                         this.pageChange = false
-                        //Legacy comment translated to English.
+
                         //this.getFieldList()
                     }).catch(() => {
                         // reset page-change tracking
                         this.pageChange = false
-                        //Legacy comment translated to English.
+
                         let _fitem = this.promptOpt.find(item => item.value === val)
                         if (_fitem.isDraft) {
                             this.sendBtns = [
@@ -3786,19 +3786,19 @@ var app = new Vue({
                             this.sendBtnText = PromptRangeSendCommand.rapid
                         }
 
-                        //Legacy comment translated to English.
+
                         this.aiScoreForm = {
                             resultList: []
                         }
 
-                        //Legacy comment translated to English.
+
                         this.getPromptetail(val, true, true)
 
                     });
                 } else {
                     // reset page-change tracking
                     this.pageChange = false
-                    //Legacy comment translated to English.
+
                     this.aiScoreForm = {
                         resultList: []
                     }
@@ -3824,17 +3824,17 @@ var app = new Vue({
                         ]
                         this.sendBtnText = PromptRangeSendCommand.rapid
                     }
-                    //Legacy comment translated to English.
+
                     this.getPromptetail(val, true, true)
                 }
 
             } else {
 
-                //Legacy comment translated to English.
+
                 if (itemKey === 'modelid') {
                     this.onModelSelectionChanged()
                 }
-                //Legacy comment translated to English.
+
                 this.pageChange = true
                 this.sendBtns = [
                     {
@@ -3853,11 +3853,11 @@ var app = new Vue({
             // reset page-change tracking
             this.pageChange = false
             // range
-            this.promptid = '' //Legacy comment translated to English.
+            this.promptid = ''
             this.modelid = '' // model
-            //Legacy comment translated to English.
+
             this.resetConfigurineParam(false)
-            //Legacy comment translated to English.
+
             this.resetInputPrompt()
             this.outputList = []
             this.outputAverageDeci = -1
@@ -3886,13 +3886,13 @@ var app = new Vue({
                 searchTopK: 3,
                 searchQuery: ''
             }
-            //Legacy comment translated to English.
+
             this.aiScoreForm = {
                 resultList: []
             }
             this.numsOfResults = 1
             if (this.promptField) {
-                //Legacy comment translated to English.
+
                 await this.getPromptOptData().then(() => {
                     console.log(this.promptOpt)
                     // promptid is the last one of promptOpt
@@ -3936,16 +3936,16 @@ var app = new Vue({
                     }
 
                 })
-                //Legacy comment translated to English.
+
                 await this.getScoringTrendData()
             }
 
         },
 
-        //Legacy comment translated to English.
+
         async continueChat(promptResultId, resultIndex) {
             try {
-                //Legacy comment translated to English.
+
                 const res = await servicePR.get(`/api/Senparc.Xncf.PromptRange/PromptResultAppService/Xncf.PromptRange_PromptResultAppService.GetChatHistoryWithPrompt?promptResultId=${promptResultId}`)
                 if (res.data.success) {
                     this.continueChatMode = true
@@ -3954,11 +3954,11 @@ var app = new Vue({
                     this.continueChatSystemMessage = res.data.data.promptContent || ''
                     this.syncContinueChatUsageFromResult(promptResultId)
                     
-                    //Legacy comment translated to English.
+
                     this.tacticalForm.chatMode = 'chat'
                     this.tacticalFormVisible = true
                     
-                    //Legacy comment translated to English.
+
                     this.$nextTick(() => {
                         const container = document.getElementById('chatHistoryContainer')
                         if (container) {
@@ -3968,14 +3968,14 @@ var app = new Vue({
                         this.addCopyButtonsToCodeBlocks();
                     })
                 } else {
-                    //Legacy comment translated to English.
+
                     const fallbackRes = await servicePR.get(`/api/Senparc.Xncf.PromptRange/PromptResultAppService/Xncf.PromptRange_PromptResultAppService.GetChatHistory?promptResultId=${promptResultId}`)
                     if (fallbackRes.data.success) {
                         this.continueChatMode = true
                         this.continueChatPromptResultId = promptResultId
                         this.continueChatHistory = fallbackRes.data.data || []
                         this.syncContinueChatUsageFromResult(promptResultId)
-                        //Legacy comment translated to English.
+
                         const resultItem = this.outputList.find(item => item.id === promptResultId)
                         if (resultItem && resultItem.promptId && this.promptDetail && this.promptDetail.id === resultItem.promptId) {
                             this.continueChatSystemMessage = this.promptDetail.promptContent || this.content || ''
@@ -4008,28 +4008,28 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         handleChatInputKeydown(e) {
             // Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac)
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault()
                 e.stopPropagation()
-                //Legacy comment translated to English.
+
                 this.tacticalFormSubmitBtn()
             }
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         tacticalFormCloseDialog() {
             const wasContinueChatMode = this.continueChatMode
             this.tacticalForm = {
                 tactics: 'retarget',
-                chatMode: 'chat' //Legacy comment translated to English.
+                chatMode: 'chat'
             }
-            //Legacy comment translated to English.
+
             this.tacticalChatInput = ''
-            //Legacy comment translated to English.
+
             this.continueChatMode = false
             this.continueChatPromptResultId = null
             this.continueChatHistory = []
@@ -4046,13 +4046,13 @@ var app = new Vue({
             }
             this.systemMessageCollapse = []
             if (this.$refs.tacticalForm) {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 this.$refs.tacticalForm.clearValidate();
             }
         },
         
-        //Legacy comment translated to English.
+
         openCreateAgentDialog() {
             if (!this.promptField) {
                 this.$message({
@@ -4068,7 +4068,7 @@ var app = new Vue({
                 })
                 return
             }
-            //Legacy comment translated to English.
+
             this.createAgentForm = {
                 name: this.promptDetail.nickName || this.promptDetail.fullVersion,
                 scopeType: 'full',
@@ -4078,18 +4078,18 @@ var app = new Vue({
             }
             this.createAgentExistingList = []
             this.createAgentDialogVisible = true
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
                 this.checkExistingAgentsByPromptCode()
             })
         },
 
-        //Legacy comment translated to English.
+
         onCreateAgentScopeChange() {
             this.checkExistingAgentsByPromptCode()
         },
 
-        //Legacy comment translated to English.
+
         async checkExistingAgentsByPromptCode() {
             const promptCode = this.createAgentPromptCode
             if (!promptCode) return
@@ -4101,13 +4101,13 @@ var app = new Vue({
                     this.createAgentExistingList = res.data.data || []
                 }
             } catch (e) {
-                //Legacy comment translated to English.
+
                 console.warn('Agent check failed (confirm that the AgentsManager module is installed):', e)
                 this.createAgentExistingList = []
             }
         },
 
-        //Legacy comment translated to English.
+
         async submitCreateAgent() {
             if (!this.createAgentForm.name) {
                 this.$message({ message: ncfST('请输入智能体名称'), type: 'warning' })
@@ -4119,7 +4119,7 @@ var app = new Vue({
                 return
             }
 
-            //Legacy comment translated to English.
+
             if (this.createAgentExistingList.length > 0) {
                 try {
                     await this.$confirm(
@@ -4165,7 +4165,7 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         openMapDialog() {
             if (!this.promptField) {
                 this.$message({
@@ -4175,7 +4175,7 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
+
             if (!this.promptOpt || this.promptOpt.length === 0) {
                 this.$message({
                     message: ncfST('Frontend.PromptRange.ThisRangeHasNoRunsYetRunFirstThenComeBack'),
@@ -4191,16 +4191,16 @@ var app = new Vue({
             })
         },
         
-        //Legacy comment translated to English.
+
         mapDialogClose() {
             this.destroyMap3D()
-            //Legacy comment translated to English.
+
             if (document.fullscreenElement) {
                 document.exitFullscreen()
             }
         },
 
-        //Legacy comment translated to English.
+
         resetMap3DView() {
             if (!this.map3dCamera || !this.map3dControls) return
             this.map3dCamera.position.set(30, 30, 50)
@@ -4209,10 +4209,10 @@ var app = new Vue({
             this.map3dNeedsAnimationUpdate = true
         },
 
-        //Legacy comment translated to English.
+
         fitMap3DView() {
             if (!this.map3dCamera || !this.map3dControls || !this.map3dNodes || this.map3dNodes.length === 0) return
-            //Legacy comment translated to English.
+
             let minX = Infinity, maxX = -Infinity
             let minY = Infinity, maxY = -Infinity
             let minZ = Infinity, maxZ = -Infinity
@@ -4237,7 +4237,7 @@ var app = new Vue({
             this.map3dNeedsAnimationUpdate = true
         },
 
-        //Legacy comment translated to English.
+
         toggleMap3DFullscreen() {
             const container = document.getElementById('map3dContainer')
             if (!container) return
@@ -4250,7 +4250,7 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         registerMap3DKeyboard() {
             if (this._map3dKeydownHandler) return
             const SPEED = 3
@@ -4258,7 +4258,7 @@ var app = new Vue({
                 if (!this.mapDialogVisible || !this.map3dCamera) return
                 if (e.ctrlKey || e.metaKey || e.altKey) return
 
-                //Legacy comment translated to English.
+
                 const key = (e.key || '').toLowerCase()
                 const code = e.code || ''
                 let actionKey = key
@@ -4288,7 +4288,7 @@ var app = new Vue({
                 }
 
                 let moved = false
-                //Legacy comment translated to English.
+
                 switch (actionKey) {
                     case 'w': moveBy(0, SPEED, 0); moved = true; break
                     case 's': moveBy(0, -SPEED, 0); moved = true; break
@@ -4329,15 +4329,15 @@ var app = new Vue({
             console.debug('[Map3D Keyboard] shortcut listener registered')
         },
 
-        //Legacy comment translated to English.
+
         initMap3D() {
             const container = document.getElementById('map3dContainer')
             if (!container) return
             
-            //Legacy comment translated to English.
+
             this.buildTreeData()
             
-            //Legacy comment translated to English.
+
             if (typeof THREE === 'undefined' && typeof window.THREE !== 'undefined') {
                 window.THREE = window.THREE
             }
@@ -4351,57 +4351,57 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
+
             this.map3dScene = new THREE.Scene()
-            //Legacy comment translated to English.
+
             const gradientTexture = this.createGradientBackground()
             this.map3dScene.background = gradientTexture
             
-            //Legacy comment translated to English.
+
             this.map3dScene.fog = null
             
-            //Legacy comment translated to English.
+
             const width = container.clientWidth
             const height = container.clientHeight
-            //Legacy comment translated to English.
+
             this.map3dCamera = new THREE.PerspectiveCamera(75, width / height, 0.1, 5000)
             this.map3dCamera.position.set(0, 0, 50)
             
-            //Legacy comment translated to English.
+
             this.map3dRenderer = new THREE.WebGLRenderer({ 
                 antialias: true,
                 logarithmicDepthBuffer: false,
-                precision: 'highp' //Legacy comment translated to English.
+                precision: 'highp'
             })
             this.map3dRenderer.setSize(width, height)
-            //Legacy comment translated to English.
+
             this.map3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
             container.appendChild(this.map3dRenderer.domElement)
             
-            //Legacy comment translated to English.
+
             if (typeof THREE.OrbitControls !== 'undefined') {
                 this.map3dControls = new THREE.OrbitControls(this.map3dCamera, this.map3dRenderer.domElement)
                 
-                //Legacy comment translated to English.
+
                 this.map3dControls.enableDamping = true
                 this.map3dControls.dampingFactor = 0.05
                 
-                //Legacy comment translated to English.
+
                 this.map3dControls.enableZoom = true
                 this.map3dControls.zoomSpeed = 1.2
                 this.map3dControls.minDistance = 10
-                this.map3dControls.maxDistance = 500 //Legacy comment translated to English.
+                this.map3dControls.maxDistance = 500
                 
-                //Legacy comment translated to English.
+
                 this.map3dControls.enableRotate = true
                 this.map3dControls.rotateSpeed = 0.8
                 
-                //Legacy comment translated to English.
+
                 this.map3dControls.enablePan = true
                 this.map3dControls.panSpeed = 0.8
                 this.map3dControls.screenSpacePanning = true
                 
-                //Legacy comment translated to English.
+
                 this.map3dCamera.position.set(30, 30, 50)
                 this.map3dControls.target.set(0, 0, 0)
                 this.map3dControls.update()
@@ -4409,51 +4409,51 @@ var app = new Vue({
                     console.warn('OrbitControls not found; the 3D scene cannot be controlled with the mouse')
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6) //Legacy comment translated to English.
+
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6)
             this.map3dScene.add(ambientLight)
             
-            //Legacy comment translated to English.
+
             const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.8)
             directionalLight1.position.set(20, 20, 20)
             directionalLight1.castShadow = false
             this.map3dScene.add(directionalLight1)
             
-            //Legacy comment translated to English.
-            const directionalLight2 = new THREE.DirectionalLight(0x88ccff, 0.5) //Legacy comment translated to English.
+
+            const directionalLight2 = new THREE.DirectionalLight(0x88ccff, 0.5)
             directionalLight2.position.set(-20, 10, -20)
             this.map3dScene.add(directionalLight2)
             
-            //Legacy comment translated to English.
+
             const directionalLight3 = new THREE.DirectionalLight(0xffffff, 0.4)
             directionalLight3.position.set(0, 0, 50)
             this.map3dScene.add(directionalLight3)
             
-            //Legacy comment translated to English.
-            const pointLight = new THREE.PointLight(0xffffff, 0.6, 0) //Legacy comment translated to English.
+
+            const pointLight = new THREE.PointLight(0xffffff, 0.6, 0)
             pointLight.position.set(0, 20, 0)
             this.map3dScene.add(pointLight)
             
-            //Legacy comment translated to English.
+
             this.renderTreeNodes()
             
-            //Legacy comment translated to English.
+
             this.animateMap3D()
             
-            //Legacy comment translated to English.
+
             window.addEventListener('resize', this.handleMap3DResize)
 
-            //Legacy comment translated to English.
+
             this.registerMap3DKeyboard()
 
-            //Legacy comment translated to English.
+
             this.$nextTick(() => {
                 setTimeout(() => this.fitMap3DView(), 200)
             })
         },
         
-        //Legacy comment translated to English.
+
         buildTreeData() {
             if (!this.promptOpt || this.promptOpt.length === 0) {
                 this.map3dTreeData = null
@@ -4463,12 +4463,12 @@ var app = new Vue({
             const tree = {}
             const currentPromptId = this.promptid
             
-            //Legacy comment translated to English.
+
             this.promptOpt.forEach(prompt => {
                 const fullVersion = prompt.fullVersion || prompt.label
                 if (!fullVersion) return
                 
-                //Legacy comment translated to English.
+
                 const parts = fullVersion.split('-')
                 if (parts.length < 2) return
                 
@@ -4476,7 +4476,7 @@ var app = new Vue({
                 const tacticPart = parts[1] // T1.1
                 const aimingPart = parts[2] || '' // A123
                 
-                //Legacy comment translated to English.
+
                 if (!tree[rangeName]) {
                     tree[rangeName] = {
                         type: 'range',
@@ -4490,7 +4490,7 @@ var app = new Vue({
                 
                 const rangeNode = tree[rangeName]
                 
-                //Legacy comment translated to English.
+
                 const tacticParts = tacticPart.replace('T', '').split('.')
                 let currentNode = rangeNode.children
                 let lastTacticNode = null
@@ -4499,7 +4499,7 @@ var app = new Vue({
                     const key = `T${tacticParts.slice(0, index + 1).join('.')}`
                     
                     if (!currentNode[key]) {
-                        //Legacy comment translated to English.
+
                         const parentFullPath = index > 0 
                             ? `${rangeName}-T${tacticParts.slice(0, index).join('.')}` // for example: "Range1-T2.1"
                             : rangeName // for example: "Range1"
@@ -4518,20 +4518,20 @@ var app = new Vue({
                     currentNode = currentNode[key].children
                 })
                 
-                //Legacy comment translated to English.
+
                 if (!lastTacticNode) {
                     console.warn('Tactic node not found:', tacticPart)
                     return
                 }
                 
-                //Legacy comment translated to English.
+
                 if (aimingPart) {
-                    //Legacy comment translated to English.
+
                     const aimingKey = `${tacticPart}-${aimingPart}` // for example: "T1.1-A1", "T1.2-A1"
                     if (!lastTacticNode.children[aimingKey]) {
                         lastTacticNode.children[aimingKey] = {
                             type: 'aiming',
-                            name: aimingPart.replace('A', ''), //Legacy comment translated to English.
+                            name: aimingPart.replace('A', ''),
                             fullPath: `${rangeName}-${tacticPart}-${aimingPart}`,
                             parentPath: `${rangeName}-${tacticPart}`,
                             children: {},
@@ -4546,7 +4546,7 @@ var app = new Vue({
                         isCurrent: (prompt.idkey || prompt.value) == currentPromptId
                     })
                 } else {
-                    //Legacy comment translated to English.
+
                     lastTacticNode.prompts.push({
                         id: prompt.idkey || prompt.value,
                         fullVersion: fullVersion,
@@ -4560,13 +4560,13 @@ var app = new Vue({
         },
         
         // --- optimizefeature ---
-        //Legacy comment translated to English.
+
         async checkPromptCatalyzerStatus() {
             try {
                 const response = await servicePR.get('/api/Senparc.Xncf.AgentsManager/PromptCatalyzerInitAppService/CheckStatus');
                 console.log('Complete CheckStatus response:', response);
                 
-                //Legacy comment translated to English.
+
                 if (response.data && response.data.success && response.data.data) {
                     return response.data.data.isInitialized;
                 }
@@ -4577,18 +4577,18 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         async loadAvailableModels() {
             this.loadingModels = true;
             try {
                 const response = await servicePR.get('/api/Senparc.Xncf.AgentsManager/PromptCatalyzerInitAppService/GetAvailableModels');
                 console.log('Complete GetAvailableModels response:', response);
                 
-                //Legacy comment translated to English.
+
                 if (response.data && response.data.success) {
                     this.availableModelsForInit = response.data.data.models || [];
                     
-                    //Legacy comment translated to English.
+
                     if (response.data.data.recommendedModelId) {
                         this.selectedModelIdForInit = response.data.data.recommendedModelId;
                     } else if (this.availableModelsForInit.length > 0) {
@@ -4627,7 +4627,7 @@ var app = new Vue({
 
                 console.log('Complete Initialize response:', response);
                 
-                //Legacy comment translated to English.
+
                 if (response.data && response.data.success) {
                     const initData = response.data.data || {};
                     this.$message({
@@ -4639,11 +4639,11 @@ var app = new Vue({
                     
                     this.promptCatalyzerInitVisible = false;
                     
-                    //Legacy comment translated to English.
+
                     console.log('Initialization succeeded; refreshing page data...');
                     await this.getFieldList();
                     
-                    //Legacy comment translated to English.
+
                     this.proceedWithOptimization();
                 } else {
                     this.$message.error(ncfST('Frontend.PromptRange.InitializationFailed') + ': ' + (response.data.errorMessage || ncfST('未知错误')));
@@ -4662,18 +4662,18 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         proceedWithOptimization() {
-            //Legacy comment translated to English.
+
             this.optimizeRequirement = '';
             this.optimizeErrorText = '';
             this.optimizeDialogVisible = true;
         },
         
-        //Legacy comment translated to English.
+
         async checkScoreAndSuggestOptimization(resultData, scoreType) {
             try {
-                //Legacy comment translated to English.
+
                 let finalScore = null;
                 if (resultData && typeof resultData === 'object') {
                     finalScore = resultData.finalScore;
@@ -4681,7 +4681,7 @@ var app = new Vue({
                     finalScore = resultData;
                 }
                 
-                //Legacy comment translated to English.
+
                 if (finalScore === null || finalScore === undefined || finalScore === -1) {
                     console.log(ncfST('Frontend.PromptRange.NoValidScoreWasObtainedTheOptimizationPromptWasSkipped'));
                     return;
@@ -4689,11 +4689,11 @@ var app = new Vue({
                 
                 console.log(`${scoreType} completed, final score: ${finalScore}`);
                 
-                //Legacy comment translated to English.
+
                 const optimizationThreshold = 6.0;
                 
                 if (finalScore < optimizationThreshold) {
-                    //Legacy comment translated to English.
+
                     this.$confirm(
                         ncfST('Frontend.PromptRange.TheCurrentPromptSValueIsValuePointsBelowValuePointsUse', scoreType, finalScore.toFixed(1), optimizationThreshold),
                         ncfST('Frontend.PromptRange.ImprovePromptQualityAndResults'),
@@ -4704,27 +4704,27 @@ var app = new Vue({
                             center: true
                         }
                     ).then(async () => {
-                        //Legacy comment translated to English.
+
                     console.log('User confirmed optimization');
                         await this.openOptimizeDialog();
                     }).catch(() => {
-                        //Legacy comment translated to English.
+
                     console.log('User cancelled optimization');
                     });
                 } else {
-                    //Legacy comment translated to English.
+
                     console.log(`The score ${finalScore.toFixed(1)} is high; optimization is not suggested`);
                 }
             } catch (error) {
                 console.error('Failed to check the score and suggest optimization:', error);
-                //Legacy comment translated to English.
+
             }
         },
         
-        //Legacy comment translated to English.
+
         async checkPromptAverageScoreAndSuggest() {
             try {
-                //Legacy comment translated to English.
+
                 if (!this.promptid) {
                     return;
                 }
@@ -4736,7 +4736,7 @@ var app = new Vue({
                 
                 const avgScore = selectedPrompt.evalAvgScore;
                 
-                //Legacy comment translated to English.
+
                 if (avgScore === -1 || avgScore === null || avgScore === undefined) {
                     console.log(ncfST('Frontend.PromptRange.TheCurrentPromptHasNoAverageScoreYet'));
                     return;
@@ -4744,12 +4744,12 @@ var app = new Vue({
                 
                     console.log(`Current average Prompt score: ${avgScore}`);
                 
-                //Legacy comment translated to English.
+
                 const optimizationThreshold = 6.0;
                 
-                //Legacy comment translated to English.
+
                 if (avgScore < optimizationThreshold) {
-                    //Legacy comment translated to English.
+
                     this.$notify({
                         title: ncfST('Frontend.PromptRange.ImprovePromptQualityAndResults'),
                         message: ncfST('Frontend.PromptRange.TheCurrentPromptHasAnAverageScoreOfValueConsiderUsingAI', avgScore.toFixed(1)),
@@ -4774,19 +4774,19 @@ var app = new Vue({
                 return;
             }
             
-            //Legacy comment translated to English.
+
             console.log('Checking PromptCatalyzer initialization status...');
             const isInitialized = await this.checkPromptCatalyzerStatus();
             
             if (!isInitialized) {
-                //Legacy comment translated to English.
+
                 this.$message({
                     message: ncfST('Frontend.PromptRange.FirstUseInitializePromptOptimization'),
                     type: 'info',
                     duration: 3000
                 });
                 
-                //Legacy comment translated to English.
+
                 await this.loadAvailableModels();
                 
                 if (this.availableModelsForInit.length === 0) {
@@ -4794,18 +4794,18 @@ var app = new Vue({
                     return;
                 }
                 
-                //Legacy comment translated to English.
+
                 this.promptCatalyzerInitVisible = true;
                 return;
             }
             
-            //Legacy comment translated to English.
+
                 console.log('PromptCatalyzer is initialized; opening the optimization dialog');
             this.optimizeRequirement = '';
             this.optimizeErrorText = '';
             this.optimizeDialogVisible = true;
         },
-        //Legacy comment translated to English.
+
         syncAiScoreFormFromPromptDetail() {
             if (!this.promptDetail || !this.promptDetail.expectedResultsJson) {
                 return;
@@ -4841,7 +4841,7 @@ var app = new Vue({
                 return;
             }
             
-            //Legacy comment translated to English.
+
             let promptCode = '';
             const selectedPrompt = this.promptOpt.find(item => item.value === this.promptid);
             if (selectedPrompt) {
@@ -4852,7 +4852,7 @@ var app = new Vue({
                 }
             }
             
-            //Legacy comment translated to English.
+
             if (!promptCode && this.promptDetail && this.promptDetail.fullVersion) {
                 promptCode = this.promptDetail.fullVersion;
             }
@@ -4862,14 +4862,14 @@ var app = new Vue({
                 return;
             }
 
-            //Legacy comment translated to English.
+
             const promptDetail = this.promptDetail;
             if (!promptDetail) {
                 this.$message.error(ncfST('Frontend.PromptRange.UnableToGetDetailsForTheCurrentPrompt'));
                 return;
             }
 
-            //Legacy comment translated to English.
+
             this.optimizing = true;
             this.optimizeErrorText = '';
             this.optimizeProgressText = ncfST('Frontend.PromptRange.TheAgentIsReasoningAndCallingToolsThisMayTakeSeveralMinutes');
@@ -4916,7 +4916,7 @@ var app = new Vue({
 
                     this.optimizeProgressText = ncfST('Frontend.PromptRange.TheAgentHasFinishedRefreshingTacticsAndSelectingTheNewVersion');
                     await this.getFieldList();
-                    //Legacy comment translated to English.
+
                     await this.getPromptOptData();
 
                     const code = optimizeResult.newPromptCode || optimizeResult.NewPromptCode;
@@ -4950,7 +4950,7 @@ var app = new Vue({
                     if (this.autoShootAfterOptimize) {
                         this.syncAiScoreFormFromPromptDetail();
                         this.optimizeProgressText = ncfST('Frontend.PromptRange.RunningSameAsAManualRunOutputIsVisibleOnTheMain');
-                        //Legacy comment translated to English.
+
                         const savedTactics = this.tacticalForm.tactics;
                         this.tacticalForm.tactics = 'rapid';
                         try {
@@ -5036,7 +5036,7 @@ var app = new Vue({
                 this.optimizeProgressText = '';
             }
         },
-        //Legacy comment translated to English.
+
         calculateTreeHeight(nodeData) {
             if (!nodeData || typeof nodeData !== 'object') return 0
             
@@ -5056,15 +5056,15 @@ var app = new Vue({
             return maxHeight
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         countTreeNodes(nodeData) {
             if (!nodeData || typeof nodeData !== 'object') return 0
             
             let count = 0
             Object.keys(nodeData).forEach(key => {
                 const node = nodeData[key]
-                count++ //Legacy comment translated to English.
+                count++
                 
                 const isExpanded = node.expanded !== false
                 if (isExpanded && node.children && Object.keys(node.children).length > 0) {
@@ -5075,23 +5075,23 @@ var app = new Vue({
             return count
         },
         
-        //Legacy comment translated to English.
+
         calculateScoreStatistics() {
             const scores = []
             
-            //Legacy comment translated to English.
+
             if (this.promptOpt && this.promptOpt.length > 0) {
                 this.promptOpt.forEach(prompt => {
                     let score = null
                     
-                    //Legacy comment translated to English.
+
                     if (prompt.evalMaxScore !== undefined && 
                         prompt.evalMaxScore !== null && 
                         prompt.evalMaxScore !== -1 && 
                         prompt.evalMaxScore !== '-1') {
                         score = prompt.evalMaxScore
                     }
-                    //Legacy comment translated to English.
+
                     else if (prompt.evalAvgScore !== undefined && 
                              prompt.evalAvgScore !== null && 
                              prompt.evalAvgScore !== -1 && 
@@ -5109,7 +5109,7 @@ var app = new Vue({
                 return null
             }
             
-            //Legacy comment translated to English.
+
             scores.sort((a, b) => b - a)
             
             const result = {
@@ -5117,9 +5117,9 @@ var app = new Vue({
                 min: Math.min(...scores),
                 max: Math.max(...scores),
                 count: scores.length,
-                //Legacy comment translated to English.
+
                 getPercentileRank: (score) => {
-                    //Legacy comment translated to English.
+
                     const rank = scores.filter(s => s > score).length
                     return ((scores.length - rank) / scores.length) * 100
                 }
@@ -5129,29 +5129,29 @@ var app = new Vue({
                 count: result.count,
                 max: result.max,
                 min: result.min,
-                scores: scores.slice(0, 10) //Legacy comment translated to English.
+                scores: scores.slice(0, 10)
             })
             
             return result
         },
         
-        //Legacy comment translated to English.
+
         renderTreeNodes() {
             if (!this.map3dTreeData) return
             
-            //Legacy comment translated to English.
+
             this.scoreStatistics = this.calculateScoreStatistics()
             
             this.map3dNodes = []
-            //Legacy comment translated to English.
+
             if (!this.map3dNodeMap) {
                 this.map3dNodeMap = new Map()
             }
             const raycaster = new THREE.Raycaster()
             const mouse = new THREE.Vector2()
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             let currentX = 0
             
             const renderNode = (nodeData, parentPosition, depth) => {
@@ -5161,15 +5161,15 @@ var app = new Vue({
                 
                 keys.forEach((key, index) => {
                     const node = nodeData[key]
-                    const isExpanded = node.expanded !== false //Legacy comment translated to English.
+                    const isExpanded = node.expanded !== false
                     
-                    //Legacy comment translated to English.
+
                     if (node.type === 'aiming') {
-                        return //Legacy comment translated to English.
+                        return
                     }
                     
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     let aimingChildren = {}
                     let tacticChildren = {}
                     
@@ -5184,26 +5184,26 @@ var app = new Vue({
                         })
                     }
                     
-                    //Legacy comment translated to English.
-                    const nodeSpacing = 15  //Legacy comment translated to English.
+
+                    const nodeSpacing = 15
                     
-                    //Legacy comment translated to English.
-                    const x = currentX  //Legacy comment translated to English.
-                    const y = -depth * 20   //Legacy comment translated to English.
-                    const z = 0             //Legacy comment translated to English.
+
+                    const x = currentX
+                    const y = -depth * 20
+                    const z = 0
                     
-                    //Legacy comment translated to English.
+
                     currentX += nodeSpacing
                     
                     console.log(`📍 Created T node: ${key}, position (${x}, ${y}, ${z}), depth=${depth}`)
                     
-                    //Legacy comment translated to English.
+
                     const hasCurrent = node.prompts && node.prompts.some(p => p.isCurrent)
                     
-                    //Legacy comment translated to English.
+
                     let geometry, material, glowGeometry, glowMaterial
                     if (node.type === 'range') {
-                        //Legacy comment translated to English.
+
                         geometry = new THREE.BoxGeometry(5, 5, 5)
                         material = new THREE.MeshStandardMaterial({ 
                             color: hasCurrent ? 0xff6b6b : 0x4ecdc4,
@@ -5213,7 +5213,7 @@ var app = new Vue({
                             emissiveIntensity: hasCurrent ? 0.8 : 0.1
                         })
                         
-                        //Legacy comment translated to English.
+
                         if (hasCurrent) {
                             glowGeometry = new THREE.BoxGeometry(5.5, 5.5, 5.5)
                             glowMaterial = new THREE.MeshBasicMaterial({
@@ -5224,7 +5224,7 @@ var app = new Vue({
                             })
                         }
                     } else if (node.type === 'tactic') {
-                        //Legacy comment translated to English.
+
                         // CylinderGeometry(radiusTop, radiusBottom, height, radialSegments)
                         geometry = new THREE.CylinderGeometry(2, 2, 4, 32)
                         material = new THREE.MeshStandardMaterial({ 
@@ -5235,7 +5235,7 @@ var app = new Vue({
                             emissiveIntensity: hasCurrent ? 0.9 : 0.1
                         })
                         
-                        //Legacy comment translated to English.
+
                         if (hasCurrent) {
                             glowGeometry = new THREE.CylinderGeometry(2.3, 2.3, 4.3, 32)
                             glowMaterial = new THREE.MeshBasicMaterial({
@@ -5246,18 +5246,18 @@ var app = new Vue({
                             })
                         }
                     } else {
-                        //Legacy comment translated to English.
+
                         console.error('Unexpected node type:', node.type, key)
                         return
                     }
                     
                     const mesh = new THREE.Mesh(geometry, material)
-                    //Legacy comment translated to English.
+
                     mesh.position.set(x, y, z)
                     
-                    //Legacy comment translated to English.
+
                     if (node.type === 'tactic') {
-                        mesh.rotation.x = Math.PI / 2  //Legacy comment translated to English.
+                        mesh.rotation.x = Math.PI / 2
                     }
                     
                     mesh.userData = { 
@@ -5266,21 +5266,21 @@ var app = new Vue({
                         depth, 
                         type: node.type,
                         targetPosition: { x, y, z },
-                        initialScale: 0.1 //Legacy comment translated to English.
+                        initialScale: 0.1
                     }
                     mesh.castShadow = true
                     mesh.receiveShadow = true
                     
-                    //Legacy comment translated to English.
+
                     mesh.scale.set(0.1, 0.1, 0.1)
                     
-                    //Legacy comment translated to English.
+
                     let glowMesh = null
                     if (glowGeometry && glowMaterial) {
                         glowMesh = new THREE.Mesh(glowGeometry, glowMaterial)
                         glowMesh.position.set(x, y, z)
                         
-                        //Legacy comment translated to English.
+
                         if (node.type === 'tactic') {
                             glowMesh.rotation.x = Math.PI / 2
                         }
@@ -5289,7 +5289,7 @@ var app = new Vue({
                         this.map3dScene.add(glowMesh)
                     }
                     
-                    //Legacy comment translated to English.
+
                     let labelPrefix = ''
                     let labelText = node.name
                     
@@ -5305,16 +5305,16 @@ var app = new Vue({
                         labelText = node.name.length > 15 ? node.name.substring(0, 15) + '...' : node.name
                     }
                     
-                    //Legacy comment translated to English.
+
                     const canvas = document.createElement('canvas')
                     const context = canvas.getContext('2d')
                     
-                    //Legacy comment translated to English.
-                    const prefixFontSize = hasCurrent ? 180 : 160  //Legacy comment translated to English.
-                    const mainFontSize = hasCurrent ? 280 : 240   //Legacy comment translated to English.
-                    const rangeFontSize = hasCurrent ? 220 : 190   //Legacy comment translated to English.
+
+                    const prefixFontSize = hasCurrent ? 180 : 160
+                    const mainFontSize = hasCurrent ? 280 : 240
+                    const rangeFontSize = hasCurrent ? 220 : 190
                     
-                    //Legacy comment translated to English.
+
                     if (labelPrefix === 'T') {
                         context.font = `bold ${mainFontSize}px 'Arial Black', 'Microsoft YaHei', Arial, sans-serif`
                     } else {
@@ -5322,14 +5322,14 @@ var app = new Vue({
                     }
                     const textWidth = context.measureText(labelText).width
                     
-                    const padding = 50  //Legacy comment translated to English.
-                    const borderRadius = 30  //Legacy comment translated to English.
+                    const padding = 50
+                    const borderRadius = 30
                     
-                    //Legacy comment translated to English.
+
                     canvas.width = Math.max(800, textWidth + padding * 4)
-                    canvas.height = 512  //Legacy comment translated to English.
+                    canvas.height = 512
                     
-                    //Legacy comment translated to English.
+
                     const drawRoundedRect = (x, y, width, height, radius) => {
                         context.beginPath()
                         context.moveTo(x + radius, y)
@@ -5344,22 +5344,22 @@ var app = new Vue({
                         context.closePath()
                     }
                     
-                    //Legacy comment translated to English.
+
                     context.fillStyle = hasCurrent 
-                        ? 'rgba(255, 107, 107, 0.25)'  //Legacy comment translated to English.
-                        : 'rgba(255, 255, 255, 0.15)'  //Legacy comment translated to English.
+                        ? 'rgba(255, 107, 107, 0.25)'
+                        : 'rgba(255, 255, 255, 0.15)'
                     drawRoundedRect(padding, padding, canvas.width - padding * 2, canvas.height - padding * 2, borderRadius)
                     context.fill()
                     
-                    //Legacy comment translated to English.
+
                     context.strokeStyle = hasCurrent 
-                        ? 'rgba(255, 150, 150, 0.6)'   //Legacy comment translated to English.
-                        : 'rgba(255, 255, 255, 0.3)'   //Legacy comment translated to English.
+                        ? 'rgba(255, 150, 150, 0.6)'
+                        : 'rgba(255, 255, 255, 0.3)'
                     context.lineWidth = 3
                     drawRoundedRect(padding, padding, canvas.width - padding * 2, canvas.height - padding * 2, borderRadius)
                     context.stroke()
                     
-                    //Legacy comment translated to English.
+
                     const highlightGradient = context.createLinearGradient(0, padding, 0, canvas.height / 2)
                     highlightGradient.addColorStop(0, 'rgba(255, 255, 255, 0.4)')
                     highlightGradient.addColorStop(1, 'rgba(255, 255, 255, 0)')
@@ -5367,29 +5367,29 @@ var app = new Vue({
                     drawRoundedRect(padding, padding, canvas.width - padding * 2, (canvas.height - padding * 2) / 2, borderRadius)
                     context.fill()
                     
-                    //Legacy comment translated to English.
+
                     context.textAlign = 'center'
                     context.textBaseline = 'middle'
                     context.shadowColor = 'rgba(0, 0, 0, 0.8)'
-                    context.shadowBlur = 20  //Legacy comment translated to English.
-                    context.shadowOffsetX = 5  //Legacy comment translated to English.
-                    context.shadowOffsetY = 5  //Legacy comment translated to English.
+                    context.shadowBlur = 20
+                    context.shadowOffsetX = 5
+                    context.shadowOffsetY = 5
                     
                     let mainTextY = canvas.height / 2
                     
-                    //Legacy comment translated to English.
+
                     if (labelPrefix === 'T') {
-                        //Legacy comment translated to English.
+
                         const combinedText = `T${labelText}`
                         
-                        //Legacy comment translated to English.
+
                         context.fillStyle = '#ffffff'
                         context.font = `bold ${mainFontSize}px 'Arial Black', 'Microsoft YaHei', Arial, sans-serif`
                         context.fillText(combinedText, canvas.width / 2, canvas.height / 2)
                         
                         mainTextY = canvas.height / 2
                     } else {
-                        //Legacy comment translated to English.
+
                         context.fillStyle = '#ffffff'
                         context.font = `bold ${rangeFontSize}px 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif`
                         context.fillText(labelText, canvas.width / 2, canvas.height / 2)
@@ -5397,13 +5397,13 @@ var app = new Vue({
                         mainTextY = canvas.height / 2
                     }
                     
-                    //Legacy comment translated to English.
+
                     if (node.prompts && node.prompts.length > 0) {
-                        context.font = `bold ${hasCurrent ? 110 : 96}px Arial`  //Legacy comment translated to English.
+                        context.font = `bold ${hasCurrent ? 110 : 96}px Arial`
                         context.fillStyle = 'rgba(255, 255, 255, 0.85)'
                         context.shadowBlur = 12
                         const promptText = ncfST('{0} 个结果', node.prompts.length)
-                        context.fillText(promptText, canvas.width / 2, mainTextY + 120)  //Legacy comment translated to English.
+                        context.fillText(promptText, canvas.width / 2, mainTextY + 120)
                     }
                     
                     const texture = new THREE.CanvasTexture(canvas)
@@ -5412,15 +5412,15 @@ var app = new Vue({
                         map: texture, 
                         transparent: true,
                         alphaTest: 0.1,
-                        opacity: 0 //Legacy comment translated to English.
+                        opacity: 0
                     })
                     const sprite = new THREE.Sprite(spriteMaterial)
-                    //Legacy comment translated to English.
-                    const labelZOffset = 3  //Legacy comment translated to English.
+
+                    const labelZOffset = 3
                     sprite.position.set(x, y - (node.type === 'range' ? 5 : 4), z + labelZOffset)
-                    //Legacy comment translated to English.
-                    const spriteWidth = (canvas.width / 1024) * 18  //Legacy comment translated to English.
-                    const spriteHeight = (canvas.height / 256) * 4.5  //Legacy comment translated to English.
+
+                    const spriteWidth = (canvas.width / 1024) * 18
+                    const spriteHeight = (canvas.height / 256) * 4.5
                     sprite.scale.set(spriteWidth, spriteHeight, 1)
                     sprite.userData = { 
                         node, 
@@ -5433,10 +5433,10 @@ var app = new Vue({
                     this.map3dScene.add(mesh)
                     this.map3dScene.add(sprite)
                     
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     
-                    //Legacy comment translated to English.
+
                     Object.freeze(mesh)
                     Object.freeze(sprite)
                     if (glowMesh) Object.freeze(glowMesh)
@@ -5451,7 +5451,7 @@ var app = new Vue({
                         isExpanded, 
                         position: { x, y, z }, 
                         parentPosition: parentPosition,
-                        childrenMeshes: [],  //Legacy comment translated to English.
+                        childrenMeshes: [],
                         line: null, 
                         dot: null,
                         animationProgress: 0,
@@ -5460,7 +5460,7 @@ var app = new Vue({
                     
                     this.map3dNodes.push(createdNodeData)
                     
-                    //Legacy comment translated to English.
+
                     if (!this.map3dNodeMap) {
                         this.map3dNodeMap = new Map()
                     }
@@ -5475,32 +5475,32 @@ var app = new Vue({
                         dot: null 
                     })
                     
-                    //Legacy comment translated to English.
+
                     let line = null
                     let dot = null
                     
-                    //Legacy comment translated to English.
+
                     if (isExpanded && Object.keys(aimingChildren).length > 0) {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         const currentParentNodeData = this.map3dNodes[this.map3dNodes.length - 1]
                         
                         const aimingKeys = Object.keys(aimingChildren)
-                        const aimingSpacing = 16 //Legacy comment translated to English.
+                        const aimingSpacing = 16
                         
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
+
                         
-                        const aimingNodesData = [] //Legacy comment translated to English.
+                        const aimingNodesData = []
                         
                         aimingKeys.forEach((aimingKey, aimingIndex) => {
                             const aimingNode = aimingChildren[aimingKey]
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
-                            const aimingX = x //Legacy comment translated to English.
-                            const aimingY = y //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
+                            const aimingX = x
+                            const aimingY = y
+
                             // A1: z + aimingSpacing, A2: z + 2*aimingSpacing, ...
                             const aimingZ = z + (aimingIndex + 1) * aimingSpacing
                                 
@@ -5514,24 +5514,24 @@ var app = new Vue({
                                 strategy: `A${aimingIndex + 1} ${(aimingIndex + 1) * aimingSpacing} units in front of T (facing the camera)`
                             })
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingHasCurrent = aimingNode.prompts && aimingNode.prompts.some(p => p.isCurrent)
                                 
-                                //Legacy comment translated to English.
-                                let sphereSize = 1.5  //Legacy comment translated to English.
-                                let sphereColor = 0xa8e6cf  //Legacy comment translated to English.
+
+                                let sphereSize = 1.5
+                                let sphereColor = 0xa8e6cf
                                 let emissiveColor = 0x003333
                                 let emissiveIntensity = 0.05
-                                let score = null  //Legacy comment translated to English.
+                                let score = null
                                 
-                                //Legacy comment translated to English.
+
                                 if (aimingNode.prompts && aimingNode.prompts.length > 0) {
                                     const promptId = aimingNode.prompts[0].id
                                     const fullPromptData = this.promptOpt.find(p => 
                                         (p.idkey || p.value) == promptId
                                     )
                                     
-                                    //Legacy comment translated to English.
+
                                     console.log('🔍 Aiming node score data check:', {
                                         promptId,
                                         fullPromptData,
@@ -5539,24 +5539,24 @@ var app = new Vue({
                                         finalScore: fullPromptData?.finalScore
                                     })
                                     
-                                    //Legacy comment translated to English.
-                                    //Legacy comment translated to English.
+
+
                                     if (fullPromptData) {
-                                        //Legacy comment translated to English.
+
                                         if (fullPromptData.finalScore !== undefined && 
                                             fullPromptData.finalScore !== null && 
                                             fullPromptData.finalScore !== -1 && 
                                             fullPromptData.finalScore !== '-1') {
                                             score = fullPromptData.finalScore
                                         }
-                                        //Legacy comment translated to English.
+
                                         else if (fullPromptData.evalMaxScore !== undefined && 
                                                  fullPromptData.evalMaxScore !== null && 
                                                  fullPromptData.evalMaxScore !== -1 && 
                                                  fullPromptData.evalMaxScore !== '-1') {
                                             score = fullPromptData.evalMaxScore
                                         }
-                                        //Legacy comment translated to English.
+
                                         else if (fullPromptData.evalAvgScore !== undefined && 
                                                  fullPromptData.evalAvgScore !== null && 
                                                  fullPromptData.evalAvgScore !== -1 && 
@@ -5566,7 +5566,7 @@ var app = new Vue({
                                     }
                                     
                                     if (score !== null && this.scoreStatistics) {
-                                        //Legacy comment translated to English.
+
                                         const percentile = this.scoreStatistics.getPercentileRank(score)
                                         const allScores = this.scoreStatistics.scores
                                         const rank = allScores.filter(s => s > score).length + 1
@@ -5574,41 +5574,41 @@ var app = new Vue({
                                         
                                         console.log('✅ Score:', score, 'Rank:', rank, 'Percentile:', percentile.toFixed(1) + '%', isFirst ? '🥇First place!' : '')
                                         
-                                        //Legacy comment translated to English.
+
                                         if (isFirst) {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 2.5
-                                            sphereColor = 0xb24df5  //Legacy comment translated to English.
-                                            emissiveColor = 0xff00ff  //Legacy comment translated to English.
+                                            sphereColor = 0xb24df5
+                                            emissiveColor = 0xff00ff
                                             emissiveIntensity = 0.6
                                         }
-                                        //Legacy comment translated to English.
+
                                         else if (percentile >= 80) {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 2.2
                                             sphereColor = 0x00d4aa
                                             emissiveColor = 0x00ffcc
                                             emissiveIntensity = 0.4
                                         } else if (percentile >= 60) {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 1.9
                                             sphereColor = 0x52c41a
                                             emissiveColor = 0x66ff66
                                             emissiveIntensity = 0.3
                                         } else if (percentile >= 40) {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 1.6
                                             sphereColor = 0xfaad14
                                             emissiveColor = 0xffcc00
                                             emissiveIntensity = 0.2
                                         } else if (percentile >= 20) {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 1.3
                                             sphereColor = 0xff7875
                                             emissiveColor = 0xff6666
                                             emissiveIntensity = 0.15
                                         } else {
-                                            //Legacy comment translated to English.
+
                                             sphereSize = 1.0
                                             sphereColor = 0xf5222d
                                             emissiveColor = 0xff3333
@@ -5617,14 +5617,14 @@ var app = new Vue({
                                     }
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 if (aimingHasCurrent) {
                                     sphereColor = 0xffd93d
                                     emissiveColor = 0xffaa00
                                     emissiveIntensity = 0.7
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingGeometry = new THREE.SphereGeometry(sphereSize, 24, 24)
                                 const aimingMaterial = new THREE.MeshStandardMaterial({ 
                                     color: sphereColor,
@@ -5648,16 +5648,16 @@ var app = new Vue({
                                 aimingMesh.receiveShadow = true
                                 aimingMesh.scale.set(0.1, 0.1, 0.1)
                                 
-                                //Legacy comment translated to English.
+
                                 let aimingGlowMesh = null
                                 if (score !== null && this.scoreStatistics) {
                                     const allScores = this.scoreStatistics.scores
                                     const rank = allScores.filter(s => s > score).length + 1
                                     if (rank === 1) {
-                                        //Legacy comment translated to English.
+
                                         const aimingGlowGeometry = new THREE.SphereGeometry(sphereSize * 1.3, 24, 24)
                                         const aimingGlowMaterial = new THREE.MeshBasicMaterial({
-                                            color: 0xb24df5,  //Legacy comment translated to English.
+                                            color: 0xb24df5,
                                             transparent: true,
                                             opacity: 0.35,
                                             side: THREE.BackSide
@@ -5669,31 +5669,31 @@ var app = new Vue({
                                     }
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingCanvas = document.createElement('canvas')
                                 const aimingContext = aimingCanvas.getContext('2d')
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingMatch = aimingKey.match(/-A(\d+)$/)
                                 const aimingLabelText = aimingMatch ? aimingMatch[1] : aimingNode.name
                                 
-                                //Legacy comment translated to English.
-                                const aimingPrefixFontSize = aimingHasCurrent ? 180 : 160  //Legacy comment translated to English.
-                                const aimingMainFontSize = aimingHasCurrent ? 280 : 240   //Legacy comment translated to English.
+
+                                const aimingPrefixFontSize = aimingHasCurrent ? 180 : 160
+                                const aimingMainFontSize = aimingHasCurrent ? 280 : 240
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingCombinedText = `A${aimingLabelText}`
                                 
-                                //Legacy comment translated to English.
+
                                 aimingContext.font = `bold ${aimingMainFontSize}px 'Arial Black', 'Microsoft YaHei', Arial, sans-serif`
                                 const textWidth = aimingContext.measureText(aimingCombinedText).width
                                 
-                                const aimingPadding = 50  //Legacy comment translated to English.
-                                const aimingBorderRadius = 30  //Legacy comment translated to English.
+                                const aimingPadding = 50
+                                const aimingBorderRadius = 30
                                 
-                                //Legacy comment translated to English.
+
                                 aimingCanvas.width = Math.max(800, textWidth + aimingPadding * 4)
-                                aimingCanvas.height = 512  //Legacy comment translated to English.
+                                aimingCanvas.height = 512
                                 
                                 const drawRoundedRect = (x, y, width, height, radius) => {
                                     aimingContext.beginPath()
@@ -5709,14 +5709,14 @@ var app = new Vue({
                                     aimingContext.closePath()
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 aimingContext.fillStyle = aimingHasCurrent 
                                     ? 'rgba(255, 107, 107, 0.25)' 
                                     : 'rgba(255, 255, 255, 0.15)'
                                 drawRoundedRect(aimingPadding, aimingPadding, aimingCanvas.width - aimingPadding * 2, aimingCanvas.height - aimingPadding * 2, aimingBorderRadius)
                                 aimingContext.fill()
                                 
-                                //Legacy comment translated to English.
+
                                 aimingContext.strokeStyle = aimingHasCurrent 
                                     ? 'rgba(255, 150, 150, 0.6)' 
                                     : 'rgba(255, 255, 255, 0.3)'
@@ -5724,7 +5724,7 @@ var app = new Vue({
                                 drawRoundedRect(aimingPadding, aimingPadding, aimingCanvas.width - aimingPadding * 2, aimingCanvas.height - aimingPadding * 2, aimingBorderRadius)
                                 aimingContext.stroke()
                                 
-                                //Legacy comment translated to English.
+
                                 const aimingHighlightGradient = aimingContext.createLinearGradient(0, aimingPadding, 0, aimingCanvas.height / 2)
                                 aimingHighlightGradient.addColorStop(0, 'rgba(255, 255, 255, 0.4)')
                                 aimingHighlightGradient.addColorStop(1, 'rgba(255, 255, 255, 0)')
@@ -5732,7 +5732,7 @@ var app = new Vue({
                                 drawRoundedRect(aimingPadding, aimingPadding, aimingCanvas.width - aimingPadding * 2, (aimingCanvas.height - aimingPadding * 2) / 2, aimingBorderRadius)
                                 aimingContext.fill()
                                 
-                                //Legacy comment translated to English.
+
                                 aimingContext.textAlign = 'center'
                                 aimingContext.textBaseline = 'middle'
                                 aimingContext.shadowColor = 'rgba(0, 0, 0, 0.8)'
@@ -5740,7 +5740,7 @@ var app = new Vue({
                                 aimingContext.shadowOffsetX = 5
                                 aimingContext.shadowOffsetY = 5
                                 
-                                //Legacy comment translated to English.
+
                                 aimingContext.fillStyle = '#ffffff'
                                 aimingContext.font = `bold ${aimingMainFontSize}px 'Arial Black', 'Microsoft YaHei', Arial, sans-serif`
                                 aimingContext.fillText(aimingCombinedText, aimingCanvas.width / 2, aimingCanvas.height / 2)
@@ -5754,12 +5754,12 @@ var app = new Vue({
                                     opacity: 0
                                 })
                                 const aimingSprite = new THREE.Sprite(aimingSpriteMaterial)
-                                //Legacy comment translated to English.
-                                const aimingLabelZOffset = 3  //Legacy comment translated to English.
+
+                                const aimingLabelZOffset = 3
                                 aimingSprite.position.set(aimingX, aimingY - 4, aimingZ + aimingLabelZOffset)
-                                //Legacy comment translated to English.
-                                const spriteWidth = (aimingCanvas.width / 1024) * 18  //Legacy comment translated to English.
-                                const spriteHeight = (aimingCanvas.height / 256) * 4.5  //Legacy comment translated to English.
+
+                                const spriteWidth = (aimingCanvas.width / 1024) * 18
+                                const spriteHeight = (aimingCanvas.height / 256) * 4.5
                                 aimingSprite.scale.set(spriteWidth, spriteHeight, 1)
                                 aimingSprite.userData = { 
                                     node: aimingNode, 
@@ -5772,7 +5772,7 @@ var app = new Vue({
                                 this.map3dScene.add(aimingMesh)
                                 this.map3dScene.add(aimingSprite)
                                 
-                                //Legacy comment translated to English.
+
                                 Object.freeze(aimingMesh)
                                 Object.freeze(aimingSprite)
                                 if (aimingGlowMesh) Object.freeze(aimingGlowMesh)
@@ -5812,7 +5812,7 @@ var app = new Vue({
                                 })
                             })
                             
-                            //Legacy comment translated to English.
+
                             if (currentParentNodeData) {
                                 aimingKeys.forEach(aimingKey => {
                                     const aimingChild = aimingChildren[aimingKey]
@@ -5828,12 +5828,12 @@ var app = new Vue({
                             }
                     }
                     
-                    //Legacy comment translated to English.
+
                     if (isExpanded && Object.keys(tacticChildren).length > 0) {
-                        //Legacy comment translated to English.
+
                         renderNode(tacticChildren, { x, y, z }, depth + 1)
                         
-                        //Legacy comment translated to English.
+
                         const currentNodeData = this.map3dNodes.find(n => n.key === key && n.depth === depth)
                         if (currentNodeData) {
                             Object.keys(tacticChildren).forEach(childKey => {
@@ -5852,29 +5852,29 @@ var app = new Vue({
                 })
             }
             
-            //Legacy comment translated to English.
-            currentX = 0  //Legacy comment translated to English.
+
+            currentX = 0
             Object.keys(this.map3dTreeData).forEach(key => {
                 renderNode({ [key]: this.map3dTreeData[key] }, null, 0)
             })
             
-            //Legacy comment translated to English.
+
             const rangeNodes = this.map3dNodes.filter(n => n.node.type === 'range')
             rangeNodes.forEach(rangeNodeData => {
-                //Legacy comment translated to English.
+
                 const childTacticNodes = this.map3dNodes.filter(n => 
                     n.depth === 1 && n.parentPosition && 
                     Math.abs(n.parentPosition.y - rangeNodeData.position.y) < 1
                 )
                 
                 if (childTacticNodes.length > 0) {
-                    //Legacy comment translated to English.
+
                     const childXPositions = childTacticNodes.map(n => n.position.x)
                     const minX = Math.min(...childXPositions)
                     const maxX = Math.max(...childXPositions)
                     const centerX = (minX + maxX) / 2
                     
-                    //Legacy comment translated to English.
+
                     rangeNodeData.mesh.position.x = centerX
                     if (rangeNodeData.glowMesh) {
                         rangeNodeData.glowMesh.position.x = centerX
@@ -5884,7 +5884,7 @@ var app = new Vue({
                     
                     console.log(`📦 Adjusted Range node ${rangeNodeData.key} to midpoint: ${centerX} (child range: ${minX} ~ ${maxX})`)
                     
-                    //Legacy comment translated to English.
+
                     childTacticNodes.forEach(childData => {
                         childData.parentPosition = {
                             x: centerX,
@@ -5895,7 +5895,7 @@ var app = new Vue({
                 }
             })
             
-            //Legacy comment translated to English.
+
             let maxDepth = 0
             let minX = Infinity
             let maxX = -Infinity
@@ -5905,26 +5905,26 @@ var app = new Vue({
             this.map3dNodes.forEach(nodeData => {
                 maxDepth = Math.max(maxDepth, nodeData.depth)
                 
-                //Legacy comment translated to English.
+
                 if (nodeData.node.type !== 'aiming') {
                     minX = Math.min(minX, nodeData.position.x)
                     maxX = Math.max(maxX, nodeData.position.x)
                 }
                 
-                //Legacy comment translated to English.
+
                 if (nodeData.node.type === 'aiming') {
                     minZ = Math.min(minZ, nodeData.position.z)
                     maxZ = Math.max(maxZ, nodeData.position.z)
                 }
             })
             
-            const treeWidth = maxX - minX  //Legacy comment translated to English.
-            const treeDepth = maxDepth * 20  //Legacy comment translated to English.
-            const treeZSpan = maxZ - minZ  //Legacy comment translated to English.
+            const treeWidth = maxX - minX
+            const treeDepth = maxDepth * 20
+            const treeZSpan = maxZ - minZ
             
             const treeCenterX = (maxX + minX) / 2
-            const treeCenterY = -treeDepth / 2  //Legacy comment translated to English.
-            const treeCenterZ = (maxZ + minZ) / 2  //Legacy comment translated to English.
+            const treeCenterY = -treeDepth / 2
+            const treeCenterZ = (maxZ + minZ) / 2
             
                 console.log('📐 Tree bounds calculation:', {
                 treeWidth: treeWidth.toFixed(2),
@@ -5935,31 +5935,31 @@ var app = new Vue({
                 zRange: `${minZ.toFixed(2)} ~ ${maxZ.toFixed(2)}`
             })
             
-            //Legacy comment translated to English.
+
             const treeCenter = {
                 x: treeCenterX,
                 y: treeCenterY,
                 z: treeCenterZ
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const effectiveWidth = treeWidth
             const effectiveDepth = treeDepth
             const effectiveZSpan = treeZSpan
             
-            //Legacy comment translated to English.
+
             const boundingBoxDiagonal = Math.sqrt(
                 effectiveWidth * effectiveWidth + 
                 effectiveDepth * effectiveDepth + 
                 effectiveZSpan * effectiveZSpan
             )
             
-            //Legacy comment translated to English.
+
             const nodeCount = this.map3dNodes.length
-            let distanceMultiplier = 1.2  //Legacy comment translated to English.
+            let distanceMultiplier = 1.2
             
-            //Legacy comment translated to English.
+
             if (nodeCount > 100) {
                 distanceMultiplier = 1.0
             } else if (nodeCount > 50) {
@@ -5980,21 +5980,21 @@ var app = new Vue({
                 finalDistance: cameraDistance.toFixed(2)
             })
             
-            //Legacy comment translated to English.
+
             this.createConnectionLines()
             
             if (this.map3dControls) {
                 this.map3dControls.target.set(treeCenter.x, treeCenter.y, treeCenter.z)
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
+
+
+
                 this.map3dCamera.position.set(
-                    treeCenter.x + cameraDistance * 0.4,   //Legacy comment translated to English.
-                    treeCenter.y + cameraDistance * 0.5,   //Legacy comment translated to English.
-                    treeCenter.z + cameraDistance * 0.8    //Legacy comment translated to English.
+                    treeCenter.x + cameraDistance * 0.4,
+                    treeCenter.y + cameraDistance * 0.5,
+                    treeCenter.z + cameraDistance * 0.8
                 )
                 this.map3dControls.update()
                 
@@ -6004,14 +6004,14 @@ var app = new Vue({
                 })
             }
             
-            //Legacy comment translated to English.
+
             this.startNodeAnimations()
             
-            //Legacy comment translated to English.
-            let isAnimating = false //Legacy comment translated to English.
+
+            let isAnimating = false
             
             const onMouseClick = (event) => {
-                //Legacy comment translated to English.
+
                 if (isAnimating) {
                     return
                 }
@@ -6027,23 +6027,23 @@ var app = new Vue({
                     const clickedMesh = intersects[0].object
                     const nodeData = this.map3dNodes.find(n => n.mesh === clickedMesh)
                     
-                    //Legacy comment translated to English.
+
                     if (nodeData && nodeData.node.children && Object.keys(nodeData.node.children).length > 0) {
-                        //Legacy comment translated to English.
+
                         const wasExpanded = nodeData.node.expanded !== false
                         nodeData.node.expanded = !wasExpanded
                         
-                        //Legacy comment translated to English.
+
                         isAnimating = true
                         
-                        //Legacy comment translated to English.
+
                         if (nodeData.node.expanded) {
-                            //Legacy comment translated to English.
+
                             this.animateNodesPopOut(nodeData, () => {
                                 isAnimating = false
                             })
                         } else {
-                            //Legacy comment translated to English.
+
                             this.animateNodesSuckIn(nodeData, () => {
                                 isAnimating = false
                             })
@@ -6055,7 +6055,7 @@ var app = new Vue({
             this.map3dRenderer.domElement.addEventListener('click', onMouseClick)
             this.map3dClickHandler = onMouseClick
             
-            //Legacy comment translated to English.
+
             const onMouseDoubleClick = (event) => {
                 const rect = this.map3dRenderer.domElement.getBoundingClientRect()
                 mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
@@ -6063,7 +6063,7 @@ var app = new Vue({
                 
                 raycaster.setFromCamera(mouse, this.map3dCamera)
                 
-                //Legacy comment translated to English.
+
                 const detectableObjects = []
                 this.map3dNodes.forEach(n => {
                     if (n.mesh && n.mesh.visible) {
@@ -6082,9 +6082,9 @@ var app = new Vue({
                         n.mesh === intersectedObject || n.sprite === intersectedObject
                     )
                     
-                    //Legacy comment translated to English.
+
                     if (nodeData && nodeData.node.type === 'aiming') {
-                        //Legacy comment translated to English.
+
                         if (nodeData.node.prompts && nodeData.node.prompts.length > 0) {
                             const promptId = nodeData.node.prompts[0].id
                             
@@ -6094,25 +6094,25 @@ var app = new Vue({
                                 fullPath: nodeData.node.fullPath
                             })
                             
-                            //Legacy comment translated to English.
+
                             this.mapDialogVisible = false
                             
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
+
+
                             // 1. check pageChange status
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
+
                             
-                            //Legacy comment translated to English.
+
                             const oldPromptId = this.promptid
                             
-                            //Legacy comment translated to English.
+
                             this.promptid = promptId
                             
-                            //Legacy comment translated to English.
+
                             this.promptChangeHandel(promptId, 'promptid', oldPromptId)
                         }
                     }
@@ -6122,11 +6122,11 @@ var app = new Vue({
             this.map3dRenderer.domElement.addEventListener('dblclick', onMouseDoubleClick)
             this.map3dDoubleClickHandler = onMouseDoubleClick
             
-            //Legacy comment translated to English.
-            let hoveredNode = null  //Legacy comment translated to English.
-            let currentHighlightMesh = null  //Legacy comment translated to English.
+
+            let hoveredNode = null
+            let currentHighlightMesh = null
             
-            //Legacy comment translated to English.
+
             const createTooltip = () => {
                 let tooltip = document.getElementById('map3d-tooltip')
                 if (!tooltip) {
@@ -6161,7 +6161,7 @@ var app = new Vue({
                 
                 raycaster.setFromCamera(mouse, this.map3dCamera)
                 
-                //Legacy comment translated to English.
+
                 const detectableObjects = []
                 this.map3dNodes.forEach(n => {
                     if (n.mesh && n.mesh.visible) {
@@ -6176,15 +6176,15 @@ var app = new Vue({
                 
                 if (intersects.length > 0) {
                     const intersectedObject = intersects[0].object
-                    //Legacy comment translated to English.
+
                     const nodeData = this.map3dNodes.find(n => 
                         n.mesh === intersectedObject || n.sprite === intersectedObject
                     )
                     
                     if (nodeData) {
-                        //Legacy comment translated to English.
+
                         if (hoveredNode !== nodeData) {
-                            //Legacy comment translated to English.
+
                             if (currentHighlightMesh) {
                                 this.map3dScene.remove(currentHighlightMesh)
                                 if (currentHighlightMesh.geometry) currentHighlightMesh.geometry.dispose()
@@ -6194,33 +6194,33 @@ var app = new Vue({
                             
                             hoveredNode = nodeData
                             
-                            //Legacy comment translated to English.
+
                             if (nodeData.mesh && nodeData.mesh.visible) {
                                 let highlightGeometry, highlightSize
                                 
-                                //Legacy comment translated to English.
+
                                 if (nodeData.node.type === 'range') {
-                                    //Legacy comment translated to English.
-                                    highlightSize = 5.3  //Legacy comment translated to English.
+
+                                    highlightSize = 5.3
                                     highlightGeometry = new THREE.BoxGeometry(highlightSize, highlightSize, highlightSize)
                                 } else {
-                                    //Legacy comment translated to English.
+
                                     const originalScale = nodeData.mesh.scale.x
                                     const originalGeometry = nodeData.mesh.geometry
                                     if (originalGeometry && originalGeometry.parameters && originalGeometry.parameters.radius) {
-                                        highlightSize = originalGeometry.parameters.radius * 1.15 * originalScale  //Legacy comment translated to English.
+                                        highlightSize = originalGeometry.parameters.radius * 1.15 * originalScale
                                     } else {
-                                        highlightSize = 2.5 * 1.15 * originalScale  //Legacy comment translated to English.
+                                        highlightSize = 2.5 * 1.15 * originalScale
                                     }
                                     highlightGeometry = new THREE.SphereGeometry(highlightSize, 32, 32)
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 const highlightMaterial = new THREE.MeshBasicMaterial({
-                                    color: 0xffffff,  //Legacy comment translated to English.
+                                    color: 0xffffff,
                                     transparent: true,
                                     opacity: 0.3,
-                                    side: THREE.BackSide,  //Legacy comment translated to English.
+                                    side: THREE.BackSide,
                                     depthWrite: false
                                 })
                                 
@@ -6230,7 +6230,7 @@ var app = new Vue({
                                 this.map3dScene.add(currentHighlightMesh)
                             }
                             
-                            //Legacy comment translated to English.
+
                             let tooltipContent = ''
                             const node = nodeData.node
                             
@@ -6250,17 +6250,17 @@ var app = new Vue({
                                     ${node.prompts && node.prompts.length > 0 ? `<div style="margin-top: 4px; color: #aaa;">${ncfST('{0} 个结果', node.prompts.length)}</div>` : ''}
                                 `
                             } else if (node.type === 'aiming') {
-                                //Legacy comment translated to English.
+
                                 const aimingNumber = nodeData.key.match(/-A(\d+)$/)?.[1] || nodeData.key
                                 tooltipContent = `
                                     <div style="font-weight: bold; margin-bottom: 8px; color: #a8e6cf;">${ncfST('🎲 瞄准点')}</div>
                                     <div>${ncfST('编号: A{0}', aimingNumber)}</div>
                                 `
                                 
-                                //Legacy comment translated to English.
+
                                 if (node.prompts && node.prompts.length > 0) {
                                     const promptId = node.prompts[0].id
-                                    //Legacy comment translated to English.
+
                                     const fullPromptData = this.promptOpt.find(p => 
                                         (p.idkey || p.value) == promptId
                                     )
@@ -6273,24 +6273,24 @@ var app = new Vue({
                                     })
                                     
                                     if (fullPromptData) {
-                                        //Legacy comment translated to English.
+
                                         let finalScore = null
                                         
-                                        //Legacy comment translated to English.
+
                                         if (fullPromptData.finalScore !== undefined && 
                                             fullPromptData.finalScore !== null && 
                                             fullPromptData.finalScore !== -1 && 
                                             fullPromptData.finalScore !== '-1') {
                                             finalScore = fullPromptData.finalScore
                                         }
-                                        //Legacy comment translated to English.
+
                                         else if (fullPromptData.evalMaxScore !== undefined && 
                                                  fullPromptData.evalMaxScore !== null && 
                                                  fullPromptData.evalMaxScore !== -1 && 
                                                  fullPromptData.evalMaxScore !== '-1') {
                                             finalScore = fullPromptData.evalMaxScore
                                         }
-                                        //Legacy comment translated to English.
+
                                         else if (fullPromptData.evalAvgScore !== undefined && 
                                                  fullPromptData.evalAvgScore !== null && 
                                                  fullPromptData.evalAvgScore !== -1 && 
@@ -6300,14 +6300,14 @@ var app = new Vue({
                                         
                                         console.log('✅ Tooltip score:', finalScore)
                                         
-                                        //Legacy comment translated to English.
+
                                         if (finalScore !== null) {
                                             
                                             tooltipContent += `<div style="margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 8px;">`
                                             
-                                            //Legacy comment translated to English.
+
                                             if (finalScore !== null) {
-                                                //Legacy comment translated to English.
+
                                                 let scoreColor = '#999'
                                                 let scoreSize = '20px'
                                                 let scoreEmoji = '📊'
@@ -6323,14 +6323,14 @@ var app = new Vue({
                                                     
                                                     rankText = ncfST('排名: {0}/{1}', rank, total)
                                                     
-                                                    //Legacy comment translated to English.
+
                                                     if (isFirst) {
-                                                        scoreColor = '#b24df5'  //Legacy comment translated to English.
+                                                        scoreColor = '#b24df5'
                                                         scoreSize = '26px'
                                                         scoreEmoji = '🥇'
                                                         rankBadge = `<span style="background: linear-gradient(135deg, #b24df5 0%, #da6aff 50%, #b24df5 100%); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; margin-left: 6px; font-weight: bold; box-shadow: 0 2px 8px rgba(178,77,245,0.5);">${ncfST('👑 第一名')}</span>`
                                                     }
-                                                    //Legacy comment translated to English.
+
                                                     else if (percentile >= 80) {
                                                         // Top 20%
                                                         scoreColor = '#00d4aa'
@@ -6372,14 +6372,14 @@ var app = new Vue({
                                                     </div>
                                                 `
                                                 
-                                                //Legacy comment translated to English.
+
                                                 if (rankText) {
                                                     tooltipContent += `<div style="font-size: 12px; color: #aaa; margin-bottom: 8px;">${rankText}</div>`
                                                 }
                                             }
                                             
-                                            //Legacy comment translated to English.
-                                            //Legacy comment translated to English.
+
+
                                             if (fullPromptData.evalAvgScore !== undefined && 
                                                 fullPromptData.evalAvgScore !== null && 
                                                 fullPromptData.evalAvgScore !== -1 && 
@@ -6387,7 +6387,7 @@ var app = new Vue({
                                                 tooltipContent += `<div style="font-size: 12px; color: #ccc; margin-top: 4px;">${ncfST('📊 平均分:')} <span style="color: #95e1d3;">${fullPromptData.evalAvgScore.toFixed(1)}</span></div>`
                                             }
                                             
-                                            //Legacy comment translated to English.
+
                                             if (fullPromptData.evalMaxScore !== undefined && 
                                                 fullPromptData.evalMaxScore !== null && 
                                                 fullPromptData.evalMaxScore !== -1 && 
@@ -6401,29 +6401,29 @@ var app = new Vue({
                                     }
                                 }
                                 
-                                //Legacy comment translated to English.
+
                                 tooltipContent += `<div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #999;">${ncfST('Frontend.PromptRange.DoubleClickToQuicklySelectThisTactic')}</div>`
                             }
                             
                             tooltip.innerHTML = tooltipContent
                         }
                         
-                        //Legacy comment translated to English.
+
                         tooltip.style.display = 'block'
                         tooltip.style.left = (event.clientX + 15) + 'px'
                         tooltip.style.top = (event.clientY + 15) + 'px'
                         
-                        //Legacy comment translated to English.
+
                         this.map3dRenderer.domElement.style.cursor = 'pointer'
                     }
                 } else {
-                    //Legacy comment translated to English.
+
                     if (hoveredNode) {
                         hoveredNode = null
                         tooltip.style.display = 'none'
                         this.map3dRenderer.domElement.style.cursor = 'default'
                         
-                        //Legacy comment translated to English.
+
                         if (currentHighlightMesh) {
                             this.map3dScene.remove(currentHighlightMesh)
                             if (currentHighlightMesh.geometry) currentHighlightMesh.geometry.dispose()
@@ -6438,12 +6438,12 @@ var app = new Vue({
             this.map3dMouseMoveHandler = onMouseMove
         },
         
-        //Legacy comment translated to English.
+
         createConnectionLines() {
             if (!this.map3dNodes || !this.map3dScene) return
             
             this.map3dNodes.forEach(nodeData => {
-                //Legacy comment translated to English.
+
                 if (nodeData.line) {
                     this.map3dScene.remove(nodeData.line)
                     if (nodeData.line.geometry) nodeData.line.geometry.dispose()
@@ -6457,7 +6457,7 @@ var app = new Vue({
                     nodeData.dot = null
                 }
                 
-                //Legacy comment translated to English.
+
                 if (nodeData.node.parentPath) {
                     const parentNodeData = this.map3dNodes.find(n => {
                         if (!n.node.fullPath) return false
@@ -6465,30 +6465,30 @@ var app = new Vue({
                     })
                     
                     if (parentNodeData && parentNodeData.mesh) {
-                        //Legacy comment translated to English.
+
                         nodeData.parentNodeData = parentNodeData
                         
                         const hasCurrent = nodeData.hasCurrent
                         
-                        //Legacy comment translated to English.
-                        let lineColor = 0xffffff  //Legacy comment translated to English.
+
+                        let lineColor = 0xffffff
                         
                         if (hasCurrent) {
-                            lineColor = 0xffd93d  //Legacy comment translated to English.
+                            lineColor = 0xffd93d
                         }
                         
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         const lineGeometry = new THREE.BufferGeometry()
-                        const positions = new Float32Array(6) //Legacy comment translated to English.
+                        const positions = new Float32Array(6)
                         lineGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
                         
-                        //Legacy comment translated to English.
+
                         const lineMaterial = new THREE.LineBasicMaterial({
                             color: lineColor,
                             linewidth: 2,
                             transparent: true,
-                            opacity: 0 //Legacy comment translated to English.
+                            opacity: 0
                         })
                         
                         const line = new THREE.Line(lineGeometry, lineMaterial)
@@ -6496,25 +6496,25 @@ var app = new Vue({
                         nodeData.line = line
                         nodeData.lineColor = lineColor
                         
-                        //Legacy comment translated to English.
+
                         const dotGeometry = new THREE.SphereGeometry(0.3, 8, 8)
                         const dotMaterial = new THREE.MeshStandardMaterial({ 
-                            color: 0xffffff,  //Legacy comment translated to English.
-                            emissive: hasCurrent ? 0xffd93d : 0xffffff,  //Legacy comment translated to English.
+                            color: 0xffffff,
+                            emissive: hasCurrent ? 0xffd93d : 0xffffff,
                             emissiveIntensity: hasCurrent ? 0.5 : 0.2,
                             metalness: 0.3,
                             roughness: 0.5,
                             transparent: true,
-                            opacity: 0 //Legacy comment translated to English.
+                            opacity: 0
                         })
                         const dot = new THREE.Mesh(dotGeometry, dotMaterial)
                         this.map3dScene.add(dot)
                         nodeData.dot = dot
                         
-                        //Legacy comment translated to English.
+
                         this.updateConnectionLine(nodeData)
                     } else {
-                        //Legacy comment translated to English.
+
                         console.warn('Parent node not found:', {
                             fullPath: nodeData.node.fullPath,
                             parentPath: nodeData.node.parentPath,
@@ -6522,7 +6522,7 @@ var app = new Vue({
                             key: nodeData.key
                         })
                         
-                        //Legacy comment translated to English.
+
                         if (nodeData.node.type === 'aiming') {
                             console.log('fullPath values for all nodes:', this.map3dNodes.map(n => n.node.fullPath))
                         }
@@ -6531,14 +6531,14 @@ var app = new Vue({
             })
         },
         
-        //Legacy comment translated to English.
+
         updateConnectionLine(nodeData) {
             if (!nodeData.line || !nodeData.parentNodeData) return
             
             const parentPosition = nodeData.parentNodeData.mesh.position
             const currentPosition = nodeData.mesh.position
             
-            //Legacy comment translated to English.
+
             const positions = nodeData.line.geometry.attributes.position.array
             positions[0] = parentPosition.x
             positions[1] = parentPosition.y
@@ -6548,13 +6548,13 @@ var app = new Vue({
             positions[5] = currentPosition.z
             nodeData.line.geometry.attributes.position.needsUpdate = true
             
-            //Legacy comment translated to English.
+
             if (nodeData.dot) {
                 nodeData.dot.position.set(currentPosition.x, currentPosition.y, currentPosition.z)
             }
         },
         
-        //Legacy comment translated to English.
+
         updateAllConnectionLines() {
             if (!this.map3dNodes) return
             
@@ -6565,27 +6565,27 @@ var app = new Vue({
             })
         },
         
-        //Legacy comment translated to English.
+
         startNodeAnimations() {
             if (!this.map3dNodes || this.map3dNodes.length === 0) return
             
-            const animationDuration = 500 //Legacy comment translated to English.
+            const animationDuration = 500
             const startTime = Date.now()
             
             const animate = () => {
                 const elapsed = Date.now() - startTime
                 const progress = Math.min(elapsed / animationDuration, 1)
                 
-                //Legacy comment translated to English.
+
                 const easeProgress = 1 - Math.pow(1 - progress, 3)
                 
                 this.map3dNodes.forEach((nodeData, index) => {
-                    //Legacy comment translated to English.
-                    const delay = index * 20 //Legacy comment translated to English.
+
+                    const delay = index * 20
                     const nodeProgress = Math.max(0, Math.min(1, (elapsed - delay) / animationDuration))
                     const nodeEaseProgress = 1 - Math.pow(1 - nodeProgress, 3)
                     
-                    //Legacy comment translated to English.
+
                     const scale = 0.1 + nodeEaseProgress * 0.9
                     nodeData.mesh.scale.set(scale, scale, scale)
                     
@@ -6593,7 +6593,7 @@ var app = new Vue({
                         nodeData.glowMesh.scale.set(scale, scale, scale)
                     }
                     
-                    //Legacy comment translated to English.
+
                     if (nodeData.sprite && nodeData.sprite.material) {
                         nodeData.sprite.material.opacity = nodeEaseProgress
                     }
@@ -6609,13 +6609,13 @@ var app = new Vue({
                     nodeData.animationProgress = nodeEaseProgress
                 })
                 
-                //Legacy comment translated to English.
+
                 this.updateAllConnectionLines()
                 
                 if (progress < 1) {
                     requestAnimationFrame(animate)
                 } else {
-                    //Legacy comment translated to English.
+
                     this.map3dNodes.forEach((nodeData) => {
                         nodeData.mesh.scale.set(1, 1, 1)
                         nodeData.mesh.visible = true
@@ -6654,14 +6654,14 @@ var app = new Vue({
             animate()
         },
         
-        //Legacy comment translated to English.
+
         createGradientBackground() {
             const canvas = document.createElement('canvas')
             canvas.width = 256
             canvas.height = 256
             const context = canvas.getContext('2d')
             
-            //Legacy comment translated to English.
+
             const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128)
             gradient.addColorStop(0, '#1a1a2e')
             gradient.addColorStop(0.5, '#16213e')
@@ -6675,11 +6675,11 @@ var app = new Vue({
             return texture
         },
         
-        //Legacy comment translated to English.
+
         clearMap3DScene() {
             if (!this.map3dScene) return
             
-            //Legacy comment translated to English.
+
             while(this.map3dScene.children.length > 0) {
                 const obj = this.map3dScene.children[0]
                 if (obj.geometry) obj.geometry.dispose()
@@ -6700,42 +6700,42 @@ var app = new Vue({
             this.map3dNodes = []
         },
         
-        //Legacy comment translated to English.
+
         animateMap3D() {
             if (!this.map3dRenderer || !this.map3dScene || !this.map3dCamera) return
             
             this.map3dAnimationId = requestAnimationFrame(() => this.animateMap3D())
             
-            //Legacy comment translated to English.
+
             let needsRender = false
             
-            //Legacy comment translated to English.
+
             if (this.map3dNeedsAnimationUpdate) {
                 needsRender = true
                 this.map3dNeedsAnimationUpdate = false
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dControls) {
-                //Legacy comment translated to English.
+
                 const controlsChanged = this.map3dControls.update()
                 if (controlsChanged) {
                     needsRender = true
                 }
             }
             
-            //Legacy comment translated to English.
+
             if (!this.map3dLastAnimationTime) {
                 this.map3dLastAnimationTime = Date.now()
-                this.map3dCurrentNodes = [] //Legacy comment translated to English.
+                this.map3dCurrentNodes = []
             }
             
             const now = Date.now()
-            //Legacy comment translated to English.
+
             if (now - this.map3dLastAnimationTime > 200) {
                 this.map3dLastAnimationTime = now
                 
-                //Legacy comment translated to English.
+
                 if (!this.map3dCurrentNodes || this.map3dCurrentNodes.length === 0) {
                     if (this.map3dNodes && this.map3dNodes.length > 0) {
                         this.map3dCurrentNodes = this.map3dNodes.filter(({ node }) => 
@@ -6744,10 +6744,10 @@ var app = new Vue({
                     }
                 }
                 
-                //Legacy comment translated to English.
+
                 this.updateAllConnectionLines()
                 
-                //Legacy comment translated to English.
+
                 if (this.map3dCurrentNodes && this.map3dCurrentNodes.length > 0) {
                     const time = now * 0.001
                     this.map3dCurrentNodes.forEach(({ mesh }) => {
@@ -6758,18 +6758,18 @@ var app = new Vue({
                 }
             }
             
-            //Legacy comment translated to English.
+
             if (needsRender) {
                 this.map3dRenderer.render(this.map3dScene, this.map3dCamera)
             }
         },
         
-        //Legacy comment translated to English.
+
         animateNodesPopOut(parentNodeData, onComplete) {
             if (!this.map3dScene || !this.map3dNodes) return
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const childNodes = []
             
             const collectChildren = (parentNode) => {
@@ -6781,8 +6781,8 @@ var app = new Vue({
                     if (childNodeData) {
                         childNodes.push(childNodeData)
                         
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         if (childNode.expanded !== false) {
                             collectChildren(childNode)
                         }
@@ -6797,46 +6797,46 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            const animationDuration = 250  //Legacy comment translated to English.
+
+
+            const animationDuration = 250
             const startTime = Date.now()
             
-            //Legacy comment translated to English.
+
             childNodes.forEach(childData => {
-                //Legacy comment translated to English.
+
                 if (childData.node.type === 'aiming') {
-                    //Legacy comment translated to English.
+
                     const parentData = this.map3dNodes.find(n => 
                         n.node.fullPath === childData.node.parentPath
                     )
                     
                     if (parentData && parentData.node.children) {
-                        //Legacy comment translated to English.
+
                         const aimingKeys = Object.keys(parentData.node.children).filter(k => 
                             parentData.node.children[k].type === 'aiming'
                         )
                         const aimingIndex = aimingKeys.indexOf(childData.key)
                         
                         if (aimingIndex !== -1) {
-                            const aimingSpacing = 16 //Legacy comment translated to English.
+                            const aimingSpacing = 16
                             
-                            //Legacy comment translated to English.
+
                             // A1: parentZ + aimingSpacing, A2: parentZ + 2*aimingSpacing, ...
                             const parentZ = parentData.mesh.position.z
                             const correctZ = parentZ + (aimingIndex + 1) * aimingSpacing
                             
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
                             const correctX = parentData.mesh.position.x
-                            //Legacy comment translated to English.
+
                             const correctY = parentData.mesh.position.y
                             
-                            //Legacy comment translated to English.
+
                             childData._targetPosition = {
-                                x: correctX,  //Legacy comment translated to English.
-                                y: correctY,  //Legacy comment translated to English.
-                                z: correctZ   //Legacy comment translated to English.
+                                x: correctX,
+                                y: correctY,
+                                z: correctZ
                             }
                         } else {
                             childData._targetPosition = { ...childData.position }
@@ -6845,21 +6845,21 @@ var app = new Vue({
                         childData._targetPosition = { ...childData.position }
                     }
                 } else {
-                    //Legacy comment translated to English.
+
                     childData._targetPosition = { ...childData.position }
                 }
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 if (childData.parentNodeData && childData.parentNodeData.mesh) {
-                    //Legacy comment translated to English.
+
                     childData._parentPosition = {
                         x: childData.parentNodeData.mesh.position.x,
                         y: childData.parentNodeData.mesh.position.y,
                         z: childData.parentNodeData.mesh.position.z
                     }
                 } else {
-                    //Legacy comment translated to English.
+
                     const directParentData = this.map3dNodes.find(n => 
                         n.node.fullPath === childData.node.parentPath
                     )
@@ -6870,7 +6870,7 @@ var app = new Vue({
                             z: directParentData.mesh.position.z
                         }
                     } else {
-                        //Legacy comment translated to English.
+
                         childData._parentPosition = { ...parentNodeData.position }
                     }
                 }
@@ -6880,17 +6880,17 @@ var app = new Vue({
                 const elapsed = Date.now() - startTime
                 const progress = Math.min(elapsed / animationDuration, 1)
                 
-                //Legacy comment translated to English.
+
                 const c1 = 1.70158
                 const c3 = c1 + 1
                 const easeProgress = 1 + c3 * Math.pow(progress - 1, 3) + c1 * Math.pow(progress - 1, 2)
                 
                 childNodes.forEach((childData, index) => {
-                    //Legacy comment translated to English.
-                    const delay = index * 80  //Legacy comment translated to English.
+
+                    const delay = index * 80
                     const nodeProgress = Math.max(0, Math.min(1, (elapsed - delay) / animationDuration))
                     
-                    //Legacy comment translated to English.
+
                     if (nodeProgress === 0) {
                         childData.mesh.visible = false
                         if (childData.glowMesh) childData.glowMesh.visible = false
@@ -6902,15 +6902,15 @@ var app = new Vue({
                     
                     const nodeEase = 1 + c3 * Math.pow(nodeProgress - 1, 3) + c1 * Math.pow(nodeProgress - 1, 2)
                     
-                    //Legacy comment translated to English.
+
                     const x = childData._parentPosition.x + (childData._targetPosition.x - childData._parentPosition.x) * nodeEase
                     const y = childData._parentPosition.y + (childData._targetPosition.y - childData._parentPosition.y) * nodeEase
                     const z = childData._parentPosition.z + (childData._targetPosition.z - childData._parentPosition.z) * nodeEase
                     
-                    //Legacy comment translated to English.
+
                     const scale = 0.1 + nodeEase * 0.9
                     
-                    //Legacy comment translated to English.
+
                     childData.mesh.position.set(x, y, z)
                     childData.mesh.scale.set(scale, scale, scale)
                     childData.mesh.visible = true
@@ -6940,15 +6940,15 @@ var app = new Vue({
                     }
                 })
                 
-                //Legacy comment translated to English.
+
                 this.updateAllConnectionLines()
                 
                 if (progress < 1) {
                     requestAnimationFrame(animate)
                 } else {
-                    //Legacy comment translated to English.
+
                     childNodes.forEach(childData => {
-                        //Legacy comment translated to English.
+
                         childData.mesh.position.set(childData._targetPosition.x, childData._targetPosition.y, childData._targetPosition.z)
                         childData.mesh.scale.set(1, 1, 1)
                         childData.mesh.visible = true
@@ -6990,11 +6990,11 @@ var app = new Vue({
             animate()
         },
         
-        //Legacy comment translated to English.
+
         animateNodesSuckIn(parentNodeData, onComplete) {
             if (!this.map3dScene || !this.map3dNodes) return
             
-            //Legacy comment translated to English.
+
             const childNodes = []
             const collectChildren = (node) => {
                 if (!node.children || Object.keys(node.children).length === 0) return
@@ -7004,7 +7004,7 @@ var app = new Vue({
                     const childNodeData = this.map3dNodes.find(n => n.node === childNode && n.key === childKey)
                     if (childNodeData) {
                         childNodes.push(childNodeData)
-                        //Legacy comment translated to English.
+
                         collectChildren(childNode)
                     }
                 })
@@ -7017,12 +7017,12 @@ var app = new Vue({
                 return
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            const animationDuration = 200  //Legacy comment translated to English.
+
+
+            const animationDuration = 200
             const startTime = Date.now()
             
-            //Legacy comment translated to English.
+
             childNodes.forEach(childData => {
                 childData._startPosition = {
                     x: childData.mesh.position.x,
@@ -7035,25 +7035,25 @@ var app = new Vue({
                 const elapsed = Date.now() - startTime
                 const progress = Math.min(elapsed / animationDuration, 1)
                 
-                //Legacy comment translated to English.
+
                 const easeProgress = progress * progress * progress
                 
                 childNodes.forEach((childData, index) => {
-                    //Legacy comment translated to English.
-                    const delay = (childNodes.length - index) * 60  //Legacy comment translated to English.
+
+                    const delay = (childNodes.length - index) * 60
                     const nodeProgress = Math.max(0, Math.min(1, (elapsed - delay) / animationDuration))
                     const nodeEase = nodeProgress * nodeProgress * nodeProgress
                     
-                    //Legacy comment translated to English.
+
                     const x = childData._startPosition.x + (parentNodeData.position.x - childData._startPosition.x) * nodeEase
                     const y = childData._startPosition.y + (parentNodeData.position.y - childData._startPosition.y) * nodeEase
                     const z = childData._startPosition.z + (parentNodeData.position.z - childData._startPosition.z) * nodeEase
                     
-                    //Legacy comment translated to English.
+
                     const scale = 1 - nodeEase * 0.9
                     const opacity = 1 - nodeEase
                     
-                    //Legacy comment translated to English.
+
                     childData.mesh.position.set(x, y, z)
                     childData.mesh.scale.set(scale, scale, scale)
                     
@@ -7078,13 +7078,13 @@ var app = new Vue({
                     }
                 })
                 
-                //Legacy comment translated to English.
+
                 this.updateAllConnectionLines()
                 
                 if (progress < 1) {
                     requestAnimationFrame(animate)
                 } else {
-                    //Legacy comment translated to English.
+
                     childNodes.forEach(childData => {
                         childData.mesh.visible = false
                         if (childData.glowMesh) childData.glowMesh.visible = false
@@ -7099,7 +7099,7 @@ var app = new Vue({
             animate()
         },
         
-        //Legacy comment translated to English.
+
         handleMap3DResize() {
             const container = document.getElementById('map3dContainer')
             if (!container || !this.map3dCamera || !this.map3dRenderer) return
@@ -7112,62 +7112,62 @@ var app = new Vue({
             this.map3dRenderer.setSize(width, height)
         },
         
-        //Legacy comment translated to English.
+
         destroyMap3D() {
             window.removeEventListener('resize', this.handleMap3DResize)
             
-            //Legacy comment translated to English.
+
             if (this._map3dKeydownHandler) {
                 window.removeEventListener('keydown', this._map3dKeydownHandler, true)
                 this._map3dKeydownHandler = null
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dRenderer && this.map3dRenderer.domElement && this.map3dClickHandler) {
                 this.map3dRenderer.domElement.removeEventListener('click', this.map3dClickHandler)
                 this.map3dClickHandler = null
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dRenderer && this.map3dRenderer.domElement && this.map3dDoubleClickHandler) {
                 this.map3dRenderer.domElement.removeEventListener('dblclick', this.map3dDoubleClickHandler)
                 this.map3dDoubleClickHandler = null
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dRenderer && this.map3dRenderer.domElement && this.map3dMouseMoveHandler) {
                 this.map3dRenderer.domElement.removeEventListener('mousemove', this.map3dMouseMoveHandler)
                 this.map3dMouseMoveHandler = null
             }
             
-            //Legacy comment translated to English.
+
             const tooltip = document.getElementById('map3d-tooltip')
             if (tooltip) {
                 tooltip.remove()
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dAnimationId) {
                 cancelAnimationFrame(this.map3dAnimationId)
                 this.map3dAnimationId = null
             }
             
-            //Legacy comment translated to English.
+
             if (this.map3dControls) {
                 this.map3dControls.dispose()
                 this.map3dControls = null
             }
             
-            //Legacy comment translated to English.
+
             this.clearMap3DScene()
             
-            //Legacy comment translated to English.
+
             if (this.map3dNodeMap) {
                 this.map3dNodeMap.clear()
                 this.map3dNodeMap = null
             }
             
-            //Legacy comment translated to English.
+
             this.map3dCurrentNodes = []
             
             if (this.map3dRenderer && this.map3dRenderer.domElement) {
@@ -7184,13 +7184,13 @@ var app = new Vue({
             this.map3dNodes = []
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         async executeTargetShoot() {
             await this.executeTargetShootWithChatMessage(null)
         },
         
-        //Legacy comment translated to English.
+
         async executeTargetShootWithChatMessage(userMessage) {
             if (!this.ensurePromptContentForCurrentModel()) {
                 return
@@ -7204,7 +7204,7 @@ var app = new Vue({
             const streamId = this.createPromptStreamId()
             const streamReady = await this.openPromptStream(streamId, 'shoot')
             
-            //Legacy comment translated to English.
+
             this._lastUserMessage = userMessage || null
             
             let _postData = {
@@ -7222,12 +7222,12 @@ var app = new Vue({
                 _postData.executionOptions = executionOptions
             }
             
-            //Legacy comment translated to English.
+
             if (userMessage) {
                 _postData.userMessage = userMessage
             }
             
-            //Legacy comment translated to English.
+
             if (this.continueChatMode && this.continueChatHistory.length > 0) {
                 _postData.chatHistory = this.continueChatHistory.map(msg => ({
                     role: msg.roleType === 1 ? 'user' : 'assistant',
@@ -7235,7 +7235,7 @@ var app = new Vue({
                 }))
             }
             
-            //Legacy comment translated to English.
+
             _postData.isAIGrade = this.isAIGrade
             if (this.aiScoreForm.resultList.length > 0) {
                 let _list = this.aiScoreForm.resultList.map(item => item.value)
@@ -7250,7 +7250,7 @@ var app = new Vue({
             }
             if (this.promptid) {
                 _postData.id = this.promptid
-                //Legacy comment translated to English.
+
                 if (selectedTactics === 'create-top') {
                     _postData.isTopTactic = true
                 }
@@ -7320,16 +7320,16 @@ var app = new Vue({
                         this.forceScrollResultBoxToBottom()
                     }
                     
-                    //Legacy comment translated to English.
+
                     if (promptResultList.length > 0) {
                         const firstResult = promptResultList[0]
                         if (firstResult.mode !== 2 && firstResult.mode !== 'Chat') {
-                            //Legacy comment translated to English.
+
                             this._lastUserMessage = null
                         }
                     }
                     
-                    //Legacy comment translated to English.
+
                     this.continueChatMode = false
                     this.continueChatPromptResultId = null
                     this.continueChatHistory = []
@@ -7379,7 +7379,7 @@ var app = new Vue({
             });
             return item.finalScore === item[which] ? 'warnRow' : ''
         },
-        //Legacy comment translated to English.
+
         async getVersionRecordData() {
             //find rangeName by id
 
@@ -7401,7 +7401,7 @@ var app = new Vue({
                 });
             }
         },
-        //Legacy comment translated to English.
+
         treeArrayFormat(data, child) {
             let trees = new Array();
             let fn = null;
@@ -7423,88 +7423,88 @@ var app = new Vue({
             }
             return trees
         },
-        //Legacy comment translated to English.
+
         seeVersionRecord() {
             this.versionDrawer = true
             // reload data
             this.getVersionRecordData()
         },
-        //Legacy comment translated to English.
+
         versionTreeFilterNode(value, data) {
             if (!value) return true;
             return data.label.indexOf(value) > -1;
         },
-        //Legacy comment translated to English.
+
         versionDrawerClose() {
             this.versionSearchVal = ''
         },
-        //Legacy comment translated to English.
+
         versionRecordIsPublic(itemData) {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             this.$message.warning(ncfST('Frontend.PromptRange.ComingSoon'))
         },
         // versionrecord edit
         versionRecordEdit(itemData) {
             //console.log('versionrecord edit:', itemData)
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             this.promptid = itemData.id
-            //Legacy comment translated to English.
+
             this.getPromptetail(itemData.id, true, true)
-            //Legacy comment translated to English.
+
             //this.getOutputList()
-            //Legacy comment translated to English.
+
             this.getScoringTrendData()
-            //Legacy comment translated to English.
+
             this.versionDrawer = false
         },
         // versionrecord generatecode
         versionRecordGenerateCode(itemData) {
             //console.log('versionrecord generatecode:', itemData)
-            //Legacy comment translated to English.
+
             this.$message.warning(ncfST('Frontend.PromptRange.ComingSoon'))
-            //Legacy comment translated to English.
+
         },
         // versionrecord delete
         versionRecordDelete(itemData) {
             //console.log('versionrecord delete:', itemData)
             this.$message.warning(ncfST('Frontend.PromptRange.ComingSoon'))
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
+
             //    type: 'warning'
             //}).then(() => {
-            //Legacy comment translated to English.
+
             //    this.btnDeleteHandle(itemData.id,true)
 
             //}).catch(() => {
             //    this.$message({
             //        type: 'info',
-            //Legacy comment translated to English.
+
             //    });
             //});
         },
-        //Legacy comment translated to English.
+
         versionRecordViewNotes(itemData) {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
         },
 
 
-        //Legacy comment translated to English.
+
         async getOutputList(promptId) {
             let res = await servicePR.get(`/api/Senparc.Xncf.PromptRange/PromptResultAppService/Xncf.PromptRange_PromptResultAppService.GetByItemId?promptItemId=${promptId}`)
             //console.log('getOutputList:', res)
             if (res.data.success) {
                 let { promptResults = [], promptItem = {} } = res.data.data || {}
-                //Legacy comment translated to English.
-                this.outputAverageDeci = promptItem.evalAvgScore > -1 ? promptItem.evalAvgScore : -1; //Legacy comment translated to English.
-                this.outputMaxDeci = promptItem.evalMaxScore > -1 ? promptItem.evalMaxScore : -1; //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+                this.outputAverageDeci = promptItem.evalAvgScore > -1 ? promptItem.evalAvgScore : -1;
+                this.outputMaxDeci = promptItem.evalMaxScore > -1 ? promptItem.evalMaxScore : -1;
+
+
                 this.outputList = promptResults.map(item => this.normalizeOutputResultItem(
                     item,
                     this.promptDetail?.id,
@@ -7527,7 +7527,7 @@ var app = new Vue({
                 });
             }
         },
-        //Legacy comment translated to English.
+
         async saveManualScore(item, index) {
             //console.log('manualScorVal', this.promptSelectVal, this.manualScorVal)
             if (item.scoreType === '1') {
@@ -7535,19 +7535,19 @@ var app = new Vue({
                 let res = await servicePR.post(`/api/Senparc.Xncf.PromptRange/PromptResultAppService/Xncf.PromptRange_PromptResultAppService.RobotScore?isRefresh=true&promptResultId=${item.id}`, _list)
                 if (res.data.success) {
                     //console.log('testHandel res data:', res.data.data)
-                    //Legacy comment translated to English.
+
                     this.getPromptOptData()
-                    //Legacy comment translated to English.
+
                     await this.getOutputList(item.promptId)
-                    //Legacy comment translated to English.
+
                     this.$set(this.robotScoreLoadingMap, item.id, false)
-                    //Legacy comment translated to English.
+
                     this.getScoringTrendData()
                     
-                    //Legacy comment translated to English.
+
                     await this.checkScoreAndSuggestOptimization(res.data.data || item, ncfST('Frontend.PromptRange.AIScoreAlternate'));
                 } else {
-                    //Legacy comment translated to English.
+
                     this.$set(this.robotScoreLoadingMap, item.id, false)
                     app.$message({
                         message: res.data.errorMessage || res.data.data || 'Error',
@@ -7563,14 +7563,14 @@ var app = new Vue({
                 })
                 if (res.data.success) {
                     //console.log('testHandel res data:', res.data.data)
-                    //Legacy comment translated to English.
+
                     this.getPromptOptData()
-                    //Legacy comment translated to English.
+
                     this.getOutputList(item.promptId)
-                    //Legacy comment translated to English.
+
                     this.getScoringTrendData()
                     
-                    //Legacy comment translated to English.
+
                     await this.checkScoreAndSuggestOptimization(res.data.data || item, ncfST('Frontend.PromptRange.ManualScoreAlternate'));
                 } else {
                     app.$message({
@@ -7585,16 +7585,16 @@ var app = new Vue({
         cancelManualScore(index) {
             this.outputList[index].isScoreView = false
         },
-        //Legacy comment translated to English.
+
         outputSelectSwitch(index) {
             if (this.outputActive !== '' && this.outputActive !== index) {
                 this.outputList[this.outputActive].isScoreView = false
             }
             this.outputActive = index
         },
-        //Legacy comment translated to English.
+
         showRatingView(index, scoreType) {
-            //Legacy comment translated to English.
+
             if (scoreType === '1') {
                 if (this.promptDetail.modelId) {
                     let _index = this.modelOpt.findIndex(item => item.value == this.promptDetail.modelId)
@@ -7614,7 +7614,7 @@ var app = new Vue({
                         this.outputList[index].alResultList = _listVal.map((item, index) => {
                             return item
                         })
-                        //Legacy comment translated to English.
+
                         const itemId = this.outputList[index].id
                         this.$set(this.robotScoreLoadingMap, itemId, true)
                         this.saveManualScore(this.outputList[index], index)
@@ -7625,8 +7625,8 @@ var app = new Vue({
                         })
                     }
                 } else {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     const itemId = this.outputList[index].id
                     this.$set(this.robotScoreLoadingMap, itemId, true)
                     this.saveManualScore(this.outputList[index], index)
@@ -7637,11 +7637,11 @@ var app = new Vue({
             this.outputList[index].scoreType = scoreType
             this.outputList[index].isScoreView = true
         },
-        //Legacy comment translated to English.
+
         alBtnScoring(index) {
             this.outputList[index].scoreType = '1'
         },
-        //Legacy comment translated to English.
+
         addAlScoring(index) {
             let _len = this.outputList[index].alResultList.length
             this.outputList[index].alResultList.push({
@@ -7650,7 +7650,7 @@ var app = new Vue({
                 value: ''
             })
         },
-        //Legacy comment translated to English.
+
         manualBtnScoring(index) {
             this.outputList[index].scoreType = '2'
         },
@@ -7674,7 +7674,7 @@ var app = new Vue({
             if (streamReady) {
                 postData.streamId = streamId
             }
-            //Legacy comment translated to English.
+
             if (userMessage) {
                 postData.userMessage = userMessage
             }
@@ -7694,9 +7694,9 @@ var app = new Vue({
                         });
                         return
                     }
-                    this.outputAverageDeci = res.data.data.promptItem.evalAvgScore > -1 ? res.data.data.promptItem.evalAvgScore : -1; //Legacy comment translated to English.
-                    this.outputMaxDeci = res.data.data.promptItem.evalMaxScore > -1 ? res.data.data.promptItem.evalMaxScore : -1; //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+                    this.outputAverageDeci = res.data.data.promptItem.evalAvgScore > -1 ? res.data.data.promptItem.evalAvgScore : -1;
+                    this.outputMaxDeci = res.data.data.promptItem.evalMaxScore > -1 ? res.data.data.promptItem.evalMaxScore : -1;
+
                     let latestResultId = null
                     const findExistingResultIndexById = (resultId) => {
                         if (resultId === undefined || resultId === null || resultId === '') {
@@ -7736,7 +7736,7 @@ var app = new Vue({
                             res.data.data.promptItem || {}
                         )
 
-                        //Legacy comment translated to English.
+
                         const existingIndex = findExistingResultIndexById(normalized.id)
                         if (existingIndex > -1) {
                             this.$set(this.outputList, existingIndex, normalized)
@@ -7827,9 +7827,9 @@ var app = new Vue({
             this.scrollToResultItemBottom(resultId)
         },
 
-        //Legacy comment translated to English.
+
         resetConfigurineParam(isPageChange) {
-            //Legacy comment translated to English.
+
             if (isPageChange) {
                 this.pageChange = true
                 this.sendBtns = [
@@ -7842,8 +7842,8 @@ var app = new Vue({
                 ]
                 this.sendBtnText = PromptRangeSendCommand.shoot
             }
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             this.parameterViewList = [
                 {
                     tips: ncfST('Frontend.PromptRange.ControlsHowWideTheWordChoiceIsHigherValuesMakeTheGenerated'),
@@ -7913,9 +7913,9 @@ var app = new Vue({
                 }
             ]
         },
-        //Legacy comment translated to English.
+
         parameterInputHandle(val, item) {
-            //Legacy comment translated to English.
+
             this.pageChange = true
             this.sendBtns = [
                 {
@@ -7930,17 +7930,17 @@ var app = new Vue({
             //console.log('parameterInputHandle:', val)
             let _findIdnex = this.parameterViewList.findIndex(item => item.formField === formField)
             let _findItem = this.parameterViewList[_findIdnex]
-            //Legacy comment translated to English.
+
             if (isStr) {
-                //Legacy comment translated to English.
+
             } else {
                 // if (isSlider || isStr )
-                //Legacy comment translated to English.
+
                 let _val = val.replace(/[^\d]/g, '')
                 //floor
                 _val = Math.round(_val / sliderStep) * sliderStep
                 //console.log('parameterInputHandle _val:', _val)
-                //Legacy comment translated to English.
+
                 if (_val < sliderMin) {
                     this.$set(this.parameterViewList, _findIdnex, { ..._findItem, value: item.sliderMin })
                 } else if (sliderMax === 'Infinity') {
@@ -7953,14 +7953,14 @@ var app = new Vue({
             }
 
         },
-        //Legacy comment translated to English.
+
         resetInputPrompt() {
-            //Legacy comment translated to English.
+
             this.content = ''// prompt inputcontent
             if (this.isSpeechToTextModelSelected) {
                 this.clearSpeechInput()
             }
-            //Legacy comment translated to English.
+
         },
         deleteModel(item) {
             //deletemodel confirm
@@ -7979,7 +7979,7 @@ var app = new Vue({
                                 duration: 5 * 1000
                             });
                         } else {
-                            //Legacy comment translated to English.
+
                             this.modelid = ''
                             this.getModelOptData()
                             this.$message({
@@ -8001,7 +8001,7 @@ var app = new Vue({
             this.$refs.promptParamForm.resetFields();
             this.promptParamVisible = true;
         },
-        //Legacy comment translated to English.
+
         addVariableBtn() {
             this.promptParamForm.variableList.push({
                 name: '',
@@ -8011,11 +8011,11 @@ var app = new Vue({
         toAIKernel() {
             window.location.assign('/Admin/AIKernel/Index?uid=796D12D8-580B-40F3-A6E8-A5D9D2EABB69')
         },
-        //Legacy comment translated to English.
+
         deleteVariableBtn(index) {
             this.promptParamForm.variableList.splice(index, 1)
         },
-        //Legacy comment translated to English.
+
         promptParamFormSubmit() {
             this.$refs.promptParamForm.validate(async (valid) => {
                 if (valid) {
@@ -8041,14 +8041,14 @@ var app = new Vue({
             this.waitRefreshModel = true
             await this.getModelOptData().then(() => {
                 this.waitRefreshModel = false
-                //Legacy comment translated to English.
+
                 this.$message({
                     message: ncfST('刷新完成！'),
                     type: 'success'
                 })
             })
         },
-        //Legacy comment translated to English.
+
         async getModelOptData() {
             let res = await servicePR.post('/api/Senparc.Xncf.AIKernel/AIModelAppService/Xncf.AIKernel_AIModelAppService.GetListAsync', {})
             //console.log('getModelOptData:', res)
@@ -8059,7 +8059,7 @@ var app = new Vue({
                     const configModelTypeCode = this.parseConfigModelTypeValue(item.configModelType)
                     const configModelTypeName = this.getConfigModelTypeLabel(configModelTypeCode)
 
-                    //Legacy comment translated to English.
+
                     let label = `${item.alias || ncfST('Frontend.PromptRange.Unnamed')} [${configModelTypeName}]`
                     if (item.apiVersion && item.apiVersion.trim()) {
                         label += ` v${item.apiVersion}`;
@@ -8071,17 +8071,17 @@ var app = new Vue({
                     return {
                         ...item,
                         label: label,
-                        displayName: item.alias,  //Legacy comment translated to English.
+                        displayName: item.alias,
                         selectLabel: label,
                         configModelTypeCode: configModelTypeCode,
                         configModelTypeName: configModelTypeName,
-                        deploymentDisplay: item.deploymentName, //Legacy comment translated to English.
-                        apiVersion: item.apiVersion, //Legacy comment translated to English.
+                        deploymentDisplay: item.deploymentName,
+                        apiVersion: item.apiVersion,
                         value: item.id,
                         disabled: false
                     }
                 })
-                //Legacy comment translated to English.
+
                 this.$nextTick(() => {
                     this.onModelSelectionChanged()
                 })
@@ -8268,7 +8268,7 @@ var app = new Vue({
             }
             this.$refs.modelForm.resetFields();
         },
-        //Legacy comment translated to English.
+
         modelFormSubmitBtn() {
             this.$refs.modelForm.validate(async (valid) => {
                 if (valid) {
@@ -8281,11 +8281,11 @@ var app = new Vue({
                         { customAlert: true })
                     if (res.data.success) {
                         this.modelFormSubmitLoading = false
-                        //Legacy comment translated to English.
+
                         await this.getModelOptData().then(() => {
                             this.modelid = res.data.data.id
                         })
-                        //Legacy comment translated to English.
+
                         this.$message({
                             message: ncfST('Frontend.PromptRange.AddedSuccessfully'),
                             type: 'success'
@@ -8314,7 +8314,7 @@ var app = new Vue({
             }
             this.$refs.fieldForm.resetFields();
         },
-        //Legacy comment translated to English.
+
         fieldFormSubmitBtn() {
             const that = this
             this.$refs.fieldForm.validate(async (valid) => {
@@ -8324,12 +8324,12 @@ var app = new Vue({
                     const res = await servicePR.post('/api/Senparc.Xncf.PromptRange/PromptRangeAppService/Xncf.PromptRange_PromptRangeAppService.AddAsync?alias='
                         + that.fieldForm.alias, {})
                     if (res.data.success) {
-                        //Legacy comment translated to English.
+
                         await this.getFieldList().then(() => {
                             that.promptField = res.data.data.id
                             this.resetPageData()
                         })
-                        //Legacy comment translated to English.
+
                         this.$message({
                             message: ncfST('Frontend.PromptRange.AddedSuccessfully'),
                             type: 'success'
@@ -8349,7 +8349,7 @@ var app = new Vue({
                 }
             });
         },
-        //Legacy comment translated to English.
+
         async getFieldList() {
             return await servicePR.post('/api/Senparc.Xncf.PromptRange/PromptRangeAppService/Xncf.PromptRange_PromptRangeAppService.GetListAsync', {})
                 .then(res => {
@@ -8373,7 +8373,7 @@ var app = new Vue({
         },
         renameField(e, item) {
             e.stopPropagation()
-            //Legacy comment translated to English.
+
             this.$prompt(ncfST('Frontend.PromptRange.EnterANewRangeName'), ncfST('Frontend.PromptRange.Notice'), {
                 confirmButtonText: ncfST('Frontend.PromptRange.ConfirmAlternate'),
                 cancelButtonText: ncfST('Frontend.PromptRange.Cancel'),
@@ -8402,9 +8402,9 @@ var app = new Vue({
             });
 
         },
-        //Legacy comment translated to English.
+
         async getPromptOptData(id, isExpected) {
-            //Legacy comment translated to English.
+
             const matchField = (v) => String(v) === String(this.promptField)
             let _find = this.promptFieldOpt.find(item => matchField(item.value))
             if (isExpected) {
@@ -8435,7 +8435,7 @@ var app = new Vue({
                 this.dailogpromptOptlist = _promptOpt
                 if (isExpected) {
                     this.expectedPluginFoem.checkList.push(`${_find.value}`)
-                    //Legacy comment translated to English.
+
                     this.expectedPluginFieldList.push({
                         id: _find.id,
                         label: _find.label, // rangename
@@ -8468,13 +8468,13 @@ var app = new Vue({
                 })
             }
         },
-        //Legacy comment translated to English.
+
         async getPromptetail(id, overwrite, isChart) {
             let res = await servicePR.get(`/api/Senparc.Xncf.PromptRange/PromptItemAppService/Xncf.PromptRange_PromptItemAppService.Get?id=${Number(id)}`,)
             /*console.log('getPromptetail:', res)*/
             if (res.data.success) {
                 //console.log('getPromptetail:', res.data)
-                //Legacy comment translated to English.
+
                 let copyResultData = JSON.parse(JSON.stringify(res.data.data))
                 let vArr = copyResultData.fullVersion.split('-')
                 copyResultData.promptFieldStr = vArr[0] || ''
@@ -8484,7 +8484,7 @@ var app = new Vue({
                     copyResultData.stopSequences = JSON.parse(copyResultData.stopSequences).join(',')
                 }
                 this.promptDetail = copyResultData
-                //Legacy comment translated to English.
+
                 if (copyResultData.expectedResultsJson) {
                     let expectedResultsJson = this.promptDetail.expectedResultsJson
                     if (expectedResultsJson) {
@@ -8504,15 +8504,15 @@ var app = new Vue({
                     }
                 }
                 if (overwrite) {
-                    //Legacy comment translated to English.
+
                     this.getOutputList(this.promptDetail.id)
                     if (isChart) {
-                        //Legacy comment translated to English.
+
                         this.getScoringTrendData()
                     }
 
 
-                    //Legacy comment translated to English.
+
                     let _parameterViewList = JSON.parse(JSON.stringify(this.parameterViewList))
 
                     this.parameterViewList = _parameterViewList.map(item => {
@@ -8522,10 +8522,10 @@ var app = new Vue({
                         return item
                     })
 
-                    //Legacy comment translated to English.
+
                     let _findIndex = this.modelOpt.findIndex(item => item.value === this.promptDetail.modelId)
                     if (_findIndex > -1) {
-                        //Legacy comment translated to English.
+
                         this.modelid = this.promptDetail.modelId
                     } else {
                         this.modelid = ''
@@ -8533,7 +8533,7 @@ var app = new Vue({
                     this.onModelSelectionChanged()
                     // prompt inputcontent
                     this.content = this.promptDetail.promptContent || ''
-                    //Legacy comment translated to English.
+
                     this.remarks = this.promptDetail.note || ''
                     // promptrequestparameters
                     let _promptParamForm = JSON.parse(JSON.stringify(this.promptParamForm))
@@ -8542,7 +8542,7 @@ var app = new Vue({
                     _promptParamForm.variableList = []
                     if (this.promptDetail.variableDictJson) {
                         let _variableDictJson = JSON.parse(this.promptDetail.variableDictJson)
-                        //Legacy comment translated to English.
+
                         if (Object.keys(_variableDictJson).length > 0) {
                             _promptParamForm.variableList = Object.keys(_variableDictJson).map(item => {
                                 return {
@@ -8555,7 +8555,7 @@ var app = new Vue({
                     }
                     this.promptParamForm = _promptParamForm
 
-                    //Legacy comment translated to English.
+
                     if (res.data.data.expectedResultsJson) {
                         const expectedResultsJson = JSON.parse(res.data.data.expectedResultsJson)
                         this.aiScoreForm.resultList = expectedResultsJson.map((item, index) => {
@@ -8567,7 +8567,7 @@ var app = new Vue({
                         })
                     }
                     
-                    //Legacy comment translated to English.
+
                     await this.checkPromptAverageScoreAndSuggest();
                 }
 
@@ -8587,16 +8587,16 @@ var app = new Vue({
                 url: `/api/Senparc.Xncf.PromptRange/PromptItemAppService/Xncf.PromptRange_PromptItemAppService.DeleteAsync?id=${id}`,
             });
             if (res.data.success) {
-                //Legacy comment translated to English.
+
                 if (id === this.promptid) {
                     this.resetPageData()
                 } else {
-                    //Legacy comment translated to English.
+
                     await this.getPromptOptData(this.promptid)
                 }
 
                 if (versionRecord) {
-                    //Legacy comment translated to English.
+
                     await this.getVersionRecordData()
                 }
 
@@ -8614,7 +8614,7 @@ var app = new Vue({
                 })
             }
         },
-        //Legacy comment translated to English.
+
         async btnEditHandle(item, isSave) {
 
             if (!item) return
@@ -8625,13 +8625,13 @@ var app = new Vue({
             });
             if (res.data.success) {
                 if (isSave) {
-                    //Legacy comment translated to English.
+
                     this.$message({
                         message: ncfST('Frontend.PromptRange.SavedSuccessfully'),
                         type: 'success'
                     })
                 } else {
-                    //Legacy comment translated to English.
+
                     this.getPromptOptData()
                 }
 
@@ -8644,7 +8644,7 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         aiScoreFormAddRow() {
             let _len = this.aiScoreForm.resultList.length
             this.aiScoreForm.resultList.push({
@@ -8653,7 +8653,7 @@ var app = new Vue({
                 value: ''
             })
         },
-        //Legacy comment translated to English.
+
         aiScoreFormOpenDialog() {
             let _list = this.aiScoreForm.resultList
             let _listVal = _list.filter(item => item.value)
@@ -8671,25 +8671,25 @@ var app = new Vue({
                 }
             }
             //else {
-            //Legacy comment translated to English.
+
             //    this.aiScoreForm = {
             //        resultList: [{
             //            id: 1,
-            //Legacy comment translated to English.
+
             //            value: ''
             //        }]
             //    }
             //}
-            //Legacy comment translated to English.
+
             this.aiScoreFormVisible = !this.aiScoreFormVisible
         },
-        //Legacy comment translated to English.
+
         aiScoreFormCloseDialog() {
             this.$refs.aiScoreForm.resetFields();
         },
         aiScoreFormClose() {
             this.aiScoreFormVisible = false
-            //Legacy comment translated to English.
+
             let _list = this.aiScoreForm.resultList
             let _listVal = _list.filter(item => item.value)
             let _expectedResultsJson = this.promptDetail.expectedResultsJson
@@ -8710,7 +8710,7 @@ var app = new Vue({
                 }
             }
         },
-        //Legacy comment translated to English.
+
         aiScoreFormSubmitBtn() {
             this.$refs.aiScoreForm.validate(async (valid) => {
                 if (valid) {
@@ -8726,7 +8726,7 @@ var app = new Vue({
                     });
                     this.aiScoreFormSubmitLoading = false
                     if (res.data.success) {
-                        //Legacy comment translated to English.
+
                         this.getPromptetail(this.promptid, false)
                         // disabledialog
                         this.aiScoreFormVisible = false
@@ -8742,7 +8742,7 @@ var app = new Vue({
                 }
             });
         },
-        //Legacy comment translated to English.
+
         async copyPromptResult(item, rawResult) {
             const text = rawResult ? item.resultString : item.resultStringHtml;
             await window.PromptRangeUtils.CopyHelper.copyToClipboardAsync(text, ncfST('Frontend.PromptRange.CopiedSuccessfully'), ncfST('Frontend.PromptRange.CopyFailed'), true)
@@ -8750,15 +8750,15 @@ var app = new Vue({
         
         /**
 
-         * Legacy comment translated to English.
+         * Observes prompt output areas and adds copy controls to newly rendered code blocks.
 
-         * Legacy comment translated to English.
+
 
          */
         initCodeCopyButtons() {
             const self = this;
             
-            //Legacy comment translated to English.
+
             const observer = new MutationObserver((mutations) => {
                 mutations.forEach((mutation) => {
                     if (mutation.addedNodes.length) {
@@ -8767,7 +8767,7 @@ var app = new Vue({
                 });
             });
             
-            //Legacy comment translated to English.
+
             const outputArea = document.querySelector('.outputArea_contentBox');
             const chatArea = document.querySelector('.chat-history-container');
             
@@ -8785,34 +8785,34 @@ var app = new Vue({
                 });
             }
             
-            //Legacy comment translated to English.
+
             this.addCopyButtonsToCodeBlocks();
         },
         
         /**
 
-         * Legacy comment translated to English.
+         * Adds copy-to-clipboard controls to eligible code blocks.
 
          */
         addCopyButtonsToCodeBlocks() {
             const self = this;
             
-            //Legacy comment translated to English.
+
             const codeBlocks = document.querySelectorAll(
                 '.contentRow pre:not(.copy-btn-added), .chat-message-content pre:not(.copy-btn-added)'
             );
             
             codeBlocks.forEach((pre) => {
-                //Legacy comment translated to English.
+
                 pre.classList.add('copy-btn-added');
                 
-                //Legacy comment translated to English.
+
                 const copyBtn = document.createElement('button');
                 copyBtn.className = 'code-copy-btn';
                 copyBtn.innerHTML = '<i class="el-icon-document-copy"></i> Copy';
                 copyBtn.title = ncfST('Frontend.PromptRange.CopyCode');
                 
-                //Legacy comment translated to English.
+
                 copyBtn.addEventListener('click', async function(e) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -8821,7 +8821,7 @@ var app = new Vue({
                     const codeElement = pre.querySelector('code') || pre;
                     const code = codeElement.textContent || codeElement.innerText;
                     
-                    //Legacy comment translated to English.
+
                     if (window.PromptRangeUtils && window.PromptRangeUtils.CopyHelper) {
                         const success = await window.PromptRangeUtils.CopyHelper.copyToClipboardAsync(
                             code, 
@@ -8831,34 +8831,34 @@ var app = new Vue({
                         );
                         
                         if (success) {
-                            //Legacy comment translated to English.
+
                             copyBtn.classList.add('copied');
                             copyBtn.innerHTML = '<i class="el-icon-check"></i> Copied!';
                             
-                            //Legacy comment translated to English.
+
                             setTimeout(() => {
                                 copyBtn.classList.remove('copied');
                                 copyBtn.innerHTML = '<i class="el-icon-document-copy"></i> Copy';
                             }, 2000);
                         }
                     } else {
-                        //Legacy comment translated to English.
+
                         self.fallbackCopyCode(code, copyBtn);
                     }
                 });
                 
-                //Legacy comment translated to English.
+
                 pre.appendChild(copyBtn);
             });
         },
         
         /**
 
-         * Legacy comment translated to English.
+         * Copies code through a temporary textarea fallback.
 
-         * English documentation comment.
 
-         * English documentation comment.
+
+
 
          */
         fallbackCopyCode(code, button) {
@@ -8894,7 +8894,7 @@ var app = new Vue({
                 this.$message.error(ncfST('Frontend.PromptRange.FailedToCopyCode'));
             }
         },
-        //Legacy comment translated to English.
+
         handleResultScroll(event) {
             const el = event.target;
             this.scrollInfo = {
@@ -8915,7 +8915,7 @@ var app = new Vue({
             const totalHeight = container.scrollHeight;
             const trackHeight = container.clientHeight;
             
-            //Legacy comment translated to English.
+
             let totalItemsHeight = 0;
             let currentTop = 0;
             
@@ -8928,9 +8928,9 @@ var app = new Vue({
             
             const currentHeight = items[index] ? items[index].offsetHeight : 30;
             
-            //Legacy comment translated to English.
+
             const top = (currentTop / totalHeight) * trackHeight;
-            const height = Math.max((currentHeight / totalHeight) * trackHeight, 20); //Legacy comment translated to English.
+            const height = Math.max((currentHeight / totalHeight) * trackHeight, 20);
             
             return {
                 top: top + 'px',
@@ -8948,7 +8948,7 @@ var app = new Vue({
             const containerRect = container.getBoundingClientRect();
             const itemRect = item.getBoundingClientRect();
             
-            //Legacy comment translated to English.
+
             return itemRect.top >= containerRect.top && 
                    itemRect.top <= containerRect.bottom;
         },
@@ -8982,44 +8982,44 @@ var app = new Vue({
             this.outputSelectSwitch(index);
         },
         formatTime(timeStr) {
-            //Legacy comment translated to English.
+
             if (!timeStr) return '';
             const match = timeStr.match(/(\d{2}):(\d{2}):\d{2}/);
             return match ? match[1] + ':' + match[2] : timeStr.substring(0, 10);
         },
-        //Legacy comment translated to English.
+
         getFinalScore(item) {
             if (!item) return null;
-            //Legacy comment translated to English.
+
             if (item.finalScore !== undefined && item.finalScore !== null && 
                 item.finalScore !== -1 && item.finalScore !== '-1') {
                 return item.finalScore;
             }
             return null;
         },
-        //Legacy comment translated to English.
+
         getScoreBarClass(item) {
             const score = this.getFinalScore(item);
             if (score === null) return '';
             
-            if (score >= 8) return 'score-excellent';      //Legacy comment translated to English.
-            if (score >= 6) return 'score-good';           //Legacy comment translated to English.
-            if (score >= 4) return 'score-medium';         //Legacy comment translated to English.
-            if (score >= 2) return 'score-low';            //Legacy comment translated to English.
-            return 'score-poor';                           //Legacy comment translated to English.
+            if (score >= 8) return 'score-excellent';
+            if (score >= 6) return 'score-good';
+            if (score >= 4) return 'score-medium';
+            if (score >= 2) return 'score-low';
+            return 'score-poor';
         },
-        //Legacy comment translated to English.
+
         getScoreBarStyle(item) {
             const score = this.getFinalScore(item);
             if (score === null) return { width: '0%' };
             
-            //Legacy comment translated to English.
+
             const percentage = Math.min(Math.max((score / 10) * 100, 0), 100);
             return {
                 width: percentage + '%'
             };
         },
-        //Legacy comment translated to English.
+
         getThumbnailTooltip(item) {
             if (!item) return '';
             
@@ -9027,7 +9027,7 @@ var app = new Vue({
             const score = this.getFinalScore(item);
             
             if (score !== null) {
-                //Legacy comment translated to English.
+
                 let scoreType = '';
                 if (item.finalScore === item.humanScore) {
                     scoreType = ncfST('手动评分');
@@ -9041,31 +9041,31 @@ var app = new Vue({
             
             return tooltip;
         },
-        //Legacy comment translated to English.
+
         handleOutputAreaMouseMove(event) {
             const outputArea = event.currentTarget;
             const rect = outputArea.getBoundingClientRect();
             const mouseX = event.clientX;
             
-            //Legacy comment translated to English.
+
             const relativeX = mouseX - rect.left;
             const halfWidth = rect.width / 2;
             
-            //Legacy comment translated to English.
+
             if (relativeX > halfWidth) {
                 this.showScrollbarThumbnails = true;
             } else {
                 this.showScrollbarThumbnails = false;
             }
         },
-        //Legacy comment translated to English.
+
         handleOutputAreaMouseLeave() {
             this.showScrollbarThumbnails = false;
         },
         
-        //Legacy comment translated to English.
+
         
-        //Legacy comment translated to English.
+
         loadAreaWidthsFromStorage() {
             try {
                 const savedLeftWidth = localStorage.getItem('promptPage_leftAreaWidth');
@@ -9089,7 +9089,7 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         saveAreaWidthsToStorage() {
             try {
                 localStorage.setItem('promptPage_leftAreaWidth', this.leftAreaWidth);
@@ -9099,7 +9099,7 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         startResizeLeft(event) {
             this.isResizing = true;
             this.resizeType = 'left';
@@ -9114,7 +9114,7 @@ var app = new Vue({
             event.preventDefault();
         },
         
-        //Legacy comment translated to English.
+
         startResizeRight(event) {
             this.isResizing = true;
             this.resizeType = 'right';
@@ -9129,28 +9129,28 @@ var app = new Vue({
             event.preventDefault();
         },
         
-        //Legacy comment translated to English.
+
         handleResize(event) {
             if (!this.isResizing) return;
             
             const deltaX = event.clientX - this.resizeStartX;
             
             if (this.resizeType === 'left') {
-                //Legacy comment translated to English.
+
                 let newWidth = this.resizeStartLeftWidth + deltaX;
-                newWidth = Math.max(280, Math.min(600, newWidth)); //Legacy comment translated to English.
+                newWidth = Math.max(280, Math.min(600, newWidth));
                 this.leftAreaWidth = newWidth;
             } else if (this.resizeType === 'right') {
-                //Legacy comment translated to English.
+
                 let newWidth = this.resizeStartCenterWidth + deltaX;
-                newWidth = Math.max(320, Math.min(800, newWidth)); //Legacy comment translated to English.
+                newWidth = Math.max(320, Math.min(800, newWidth));
                 this.centerAreaWidth = newWidth;
             }
             
             event.preventDefault();
         },
         
-        //Legacy comment translated to English.
+
         stopResize() {
             if (this.isResizing) {
                 this.isResizing = false;
@@ -9161,18 +9161,18 @@ var app = new Vue({
                 document.body.style.cursor = '';
                 document.body.style.userSelect = '';
                 
-                //Legacy comment translated to English.
+
                 this.saveAreaWidthsToStorage();
             }
         },
         
-        //Legacy comment translated to English.
+
         resetAreaWidths(event) {
-            //Legacy comment translated to English.
+
             this.leftAreaWidth = 360;
             this.centerAreaWidth = 380;
             
-            //Legacy comment translated to English.
+
             try {
                 localStorage.removeItem('promptPage_leftAreaWidth');
                 localStorage.removeItem('promptPage_centerAreaWidth');
@@ -9180,7 +9180,7 @@ var app = new Vue({
                 console.error('Failed to clear panel width settings:', e);
             }
             
-            //Legacy comment translated to English.
+
             if (event && event.target) {
                 event.target.classList.add('reset-animation');
                 setTimeout(() => {
@@ -9188,7 +9188,7 @@ var app = new Vue({
                 }, 600);
             }
             
-            //Legacy comment translated to English.
+
             this.$message({
                 message: ncfST('Frontend.PromptRange.RestoredToTheDefaultLayoutWidth'),
                 type: 'success',
@@ -9196,34 +9196,34 @@ var app = new Vue({
             });
         },
         
-        //Legacy comment translated to English.
+
         
-        //Legacy comment translated to English.
+
         openCompareDialog(event, item) {
-            //Legacy comment translated to English.
+
             if (event) {
                 event.stopPropagation();
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (this.promptid) {
                 this.comparePromptAId = this.promptid;
                 this.loadComparePromptA(this.promptid);
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (item && item.value) {
                 this.comparePromptBId = item.value;
                 this.loadComparePromptB(item.value);
             }
             
-            //Legacy comment translated to English.
+
             this.compareDialogVisible = true;
         },
         
-        //Legacy comment translated to English.
+
         async loadComparePromptA(id) {
             if (!id) {
                 this.comparePromptA = null;
@@ -9234,7 +9234,7 @@ var app = new Vue({
                 const data = await this.getPromptDetail(id);
                 this.comparePromptA = data;
                 
-                //Legacy comment translated to English.
+
                 if (this.comparePromptBId && id === this.comparePromptBId) {
                     this.$message({
                         message: ncfST('Frontend.PromptRange.WarningYouSelectedTheSamePromptForComparison'),
@@ -9253,7 +9253,7 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         async loadComparePromptB(id) {
             if (!id) {
                 this.comparePromptB = null;
@@ -9264,7 +9264,7 @@ var app = new Vue({
                 const data = await this.getPromptDetail(id);
                 this.comparePromptB = data;
                 
-                //Legacy comment translated to English.
+
                 if (this.comparePromptAId && id === this.comparePromptAId) {
                     this.$message({
                         message: ncfST('Frontend.PromptRange.WarningYouSelectedTheSamePromptForComparison'),
@@ -9283,7 +9283,7 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         async getPromptDetail(id) {
             const res = await servicePR.get(`/api/Senparc.Xncf.PromptRange/PromptItemAppService/Xncf.PromptRange_PromptItemAppService.Get?id=${Number(id)}`);
             
@@ -9294,39 +9294,39 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         swapComparePrompts() {
-            //Legacy comment translated to English.
+
             const tempId = this.comparePromptAId;
             this.comparePromptAId = this.comparePromptBId;
             this.comparePromptBId = tempId;
             
-            //Legacy comment translated to English.
+
             const tempData = this.comparePromptA;
             this.comparePromptA = this.comparePromptB;
             this.comparePromptB = tempData;
         },
         
-        //Legacy comment translated to English.
+
         hasScore(score) {
             return score !== null && score !== undefined && score > -1;
         },
         
-        //Legacy comment translated to English.
+
         getPromptPrefix(side) {
             const prompt = side === 'A' ? this.comparePromptA : this.comparePromptB;
             if (!prompt) return '';
             return prompt.prefix || '';
         },
         
-        //Legacy comment translated to English.
+
         getPromptSuffix(side) {
             const prompt = side === 'A' ? this.comparePromptA : this.comparePromptB;
             if (!prompt) return '';
             return prompt.suffix || '';
         },
         
-        //Legacy comment translated to English.
+
         async switchToPrompt(promptId) {
             if (!promptId) {
                 this.$message({
@@ -9338,18 +9338,18 @@ var app = new Vue({
             }
             
             try {
-                //Legacy comment translated to English.
+
                 const promptData = await this.getPromptDetail(promptId);
                 
                 if (!promptData) {
                     throw new Error(ncfST('Frontend.PromptRange.UnableToGetPromptDetails'));
                 }
                 
-                //Legacy comment translated to English.
+
                 const versionParts = promptData.fullVersion ? promptData.fullVersion.split('-') : [];
                 const targetRangeName = versionParts[0];
                 
-                //Legacy comment translated to English.
+
                 const targetRange = this.promptFieldOpt.find(item => 
                     item.label === targetRangeName || item.rangeName === targetRangeName
                 );
@@ -9358,17 +9358,17 @@ var app = new Vue({
                     throw new Error(ncfST('Frontend.PromptRange.CorrespondingRangeNotFoundValue', targetRangeName));
                 }
                 
-                //Legacy comment translated to English.
+
                 this.compareDialogVisible = false;
                 
-                //Legacy comment translated to English.
+
                 this.pageChange = false;
                 
-                //Legacy comment translated to English.
+
                 const needSwitchRange = this.promptField !== targetRange.value;
                 
                 if (needSwitchRange) {
-                    //Legacy comment translated to English.
+
                     this.promptField = targetRange.value;
                     await this.promptChangeHandel(targetRange.value, 'promptField');
                     
@@ -9376,8 +9376,8 @@ var app = new Vue({
                     await this.$nextTick();
                 }
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 const targetPrompt = this.promptOpt.find(item => 
                     item.id === promptId || item.value === promptId || item.idkey === promptId
                 );
@@ -9386,19 +9386,19 @@ var app = new Vue({
                     throw new Error(ncfST('Frontend.PromptRange.NoCorrespondingPromptWasFoundInTheCurrentRange'));
                 }
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 this.pageChange = false;
                 this.promptid = targetPrompt.value || targetPrompt.id;
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
+
+
+
                 await this.promptChangeHandel(this.promptid, 'promptid');
                 
-                //Legacy comment translated to English.
+
                 this.$message({
                     message: ncfST('Frontend.PromptRange.SwitchedToPromptValue', promptData.fullVersion),
                     type: 'success',
@@ -9415,13 +9415,13 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         hasFieldDiff(fieldA, fieldB) {
-            //Legacy comment translated to English.
+
             if (fieldA === fieldB) return false;
             if ((fieldA === null || fieldA === undefined) && (fieldB === null || fieldB === undefined)) return false;
             
-            //Legacy comment translated to English.
+
             if (typeof fieldA === 'object' && typeof fieldB === 'object') {
                 return JSON.stringify(fieldA) !== JSON.stringify(fieldB);
             }
@@ -9429,7 +9429,7 @@ var app = new Vue({
             return fieldA !== fieldB;
         },
         
-        //Legacy comment translated to English.
+
         formatVariables(variablesJson) {
             if (!variablesJson) return ncfST('Frontend.PromptRange.None');
             try {
@@ -9441,17 +9441,17 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         getContentDiffHtml(side) {
             const contentA = this.comparePromptA?.promptContent || '';
             const contentB = this.comparePromptB?.promptContent || '';
             
-            //Legacy comment translated to English.
+
             if (!contentA && !contentB) {
                 return `<span class="diff-empty">${ncfST('Frontend.PromptRange.NoContent')}</span>`;
             }
             
-            //Legacy comment translated to English.
+
             if (!contentA && side === 'A') {
                 return `<span class="diff-empty">${ncfST('Frontend.PromptRange.NoContent')}</span>`;
             }
@@ -9459,56 +9459,56 @@ var app = new Vue({
                 return `<span class="diff-empty">${ncfST('Frontend.PromptRange.NoContent')}</span>`;
             }
             
-            //Legacy comment translated to English.
+
             if (contentA === contentB) {
                 return this.escapeHtml(side === 'A' ? contentA : contentB);
             }
             
-            //Legacy comment translated to English.
+
             if (typeof Diff !== 'undefined') {
                 const diff = Diff.diffLines(contentA, contentB);
                 return this.renderDiffHtml(diff, side);
             }
             
-            //Legacy comment translated to English.
+
             return this.escapeHtml(side === 'A' ? contentA : contentB);
         },
         
-        //Legacy comment translated to English.
+
         getVariablesDiffHtml(side) {
             const varsA = this.comparePromptA?.variableDictJson || '{}';
             const varsB = this.comparePromptB?.variableDictJson || '{}';
             
-            //Legacy comment translated to English.
+
             let formattedA = varsA;
             let formattedB = varsB;
             try {
                 formattedA = JSON.stringify(JSON.parse(varsA), null, 2);
             } catch (e) {
-                //Legacy comment translated to English.
+
             }
             try {
                 formattedB = JSON.stringify(JSON.parse(varsB), null, 2);
             } catch (e) {
-                //Legacy comment translated to English.
+
             }
             
-            //Legacy comment translated to English.
+
             if (formattedA === formattedB) {
                 return this.escapeHtml(side === 'A' ? formattedA : formattedB);
             }
             
-            //Legacy comment translated to English.
+
             if (typeof Diff !== 'undefined') {
                 const diff = Diff.diffLines(formattedA, formattedB);
                 return this.renderDiffHtml(diff, side);
             }
             
-            //Legacy comment translated to English.
+
             return this.escapeHtml(side === 'A' ? formattedA : formattedB);
         },
         
-        //Legacy comment translated to English.
+
         renderDiffHtml(diff, side) {
             let html = '';
             let i = 0;
@@ -9516,12 +9516,12 @@ var app = new Vue({
             while (i < diff.length) {
                 const part = diff[i];
                 const lines = part.value.split('\n');
-                //Legacy comment translated to English.
+
                 if (lines[lines.length - 1] === '') {
                     lines.pop();
                 }
                 
-                //Legacy comment translated to English.
+
                 const nextPart = i + 1 < diff.length ? diff[i + 1] : null;
                 const isInlineDiffCandidate = 
                     part.removed && 
@@ -9531,7 +9531,7 @@ var app = new Vue({
                     nextPart.value.split('\n').filter(l => l).length === 1;
                 
                 if (isInlineDiffCandidate) {
-                    //Legacy comment translated to English.
+
                     const oldLine = lines[0];
                     const newLine = nextPart.value.split('\n').filter(l => l)[0];
                     
@@ -9541,24 +9541,24 @@ var app = new Vue({
                         html += `<span class="diff-line diff-modified">+ ${this.renderInlineDiff(oldLine, newLine, 'added')}</span>`;
                     }
                     
-                    i += 2; //Legacy comment translated to English.
+                    i += 2;
                 } else {
-                    //Legacy comment translated to English.
+
                     lines.forEach((line, lineIndex) => {
                         if (part.added) {
-                            //Legacy comment translated to English.
+
                             if (side === 'B') {
                                 html += `<span class="diff-line diff-added">+ ${this.escapeHtml(line)}</span>`;
                             }
-                            //Legacy comment translated to English.
+
                         } else if (part.removed) {
-                            //Legacy comment translated to English.
+
                             if (side === 'A') {
                                 html += `<span class="diff-line diff-removed">- ${this.escapeHtml(line)}</span>`;
                             }
-                            //Legacy comment translated to English.
+
                         } else {
-                            //Legacy comment translated to English.
+
                             html += `<span class="diff-line diff-unchanged">  ${this.escapeHtml(line)}</span>`;
                         }
                     });
@@ -9569,7 +9569,7 @@ var app = new Vue({
             return html || `<span class="diff-empty">${ncfST('Frontend.PromptRange.NoContent')}</span>`;
         },
         
-        //Legacy comment translated to English.
+
         renderInlineDiff(oldText, newText, mode) {
             if (typeof Diff === 'undefined' || !Diff.diffWords) {
                 return this.escapeHtml(mode === 'removed' ? oldText : newText);
@@ -9582,14 +9582,14 @@ var app = new Vue({
                 const escapedText = this.escapeHtml(part.value);
                 
                 if (mode === 'removed') {
-                    //Legacy comment translated to English.
+
                     if (part.removed) {
                         html += `<mark class="diff-word-removed">${escapedText}</mark>`;
                     } else if (!part.added) {
                         html += escapedText;
                     }
                 } else {
-                    //Legacy comment translated to English.
+
                     if (part.added) {
                         html += `<mark class="diff-word-added">${escapedText}</mark>`;
                     } else if (!part.removed) {
@@ -9601,22 +9601,22 @@ var app = new Vue({
             return html;
         },
         
-        //Legacy comment translated to English.
+
         escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         },
         
-        //Legacy comment translated to English.
+
         
-        //Legacy comment translated to English.
+
         getEditorText() {
             const editor = this.$refs.promptEditor;
             if (!editor) return '';
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const innerText = editor.innerText || '';
             if (innerText || !editor.textContent) {
                 return innerText;
@@ -9636,20 +9636,20 @@ var app = new Vue({
             return text;
         },
         
-        //Legacy comment translated to English.
+
         generateHighlightHTML(text) {
             if (!text) return '';
             
-            //Legacy comment translated to English.
+
             const prefix = this.promptParamForm.prefix || '';
             const suffix = this.promptParamForm.suffix || '';
             
-            //Legacy comment translated to English.
+
             console.log('[generateHighlightHTML] prefix:', prefix, 'suffix:', suffix);
             console.log('[generateHighlightHTML] variableList:', this.promptParamForm.variableList);
             
             if (!prefix || !suffix) {
-                //Legacy comment translated to English.
+
                 console.log('[generateHighlightHTML] No prefix/suffix, returning plain text');
                 return text
                     .replace(/&/g, '&amp;')
@@ -9658,7 +9658,7 @@ var app = new Vue({
                     .replace(/\n/g, '<br>');
             }
             
-            //Legacy comment translated to English.
+
             const definedVarNames = new Set();
             if (this.promptParamForm.variableList && this.promptParamForm.variableList.length > 0) {
                 this.promptParamForm.variableList.forEach(v => {
@@ -9670,13 +9670,13 @@ var app = new Vue({
             
             console.log('[generateHighlightHTML] definedVarNames:', Array.from(definedVarNames));
             
-            //Legacy comment translated to English.
+
             const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const escapedPrefix = escapeRegex(prefix);
             const escapedSuffix = escapeRegex(suffix);
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             const regex = new RegExp(`${escapedPrefix}(.+?)${escapedSuffix}`, 'g');
             
             console.log('[generateHighlightHTML] regex:', regex);
@@ -9686,40 +9686,40 @@ var app = new Vue({
             let matchCount = 0;
             let match;
             
-            //Legacy comment translated to English.
+
             while ((match = regex.exec(text)) !== null) {
                 matchCount++;
-                const fullMatch = match[0];  //Legacy comment translated to English.
-                const varName = match[1];     //Legacy comment translated to English.
+                const fullMatch = match[0];
+                const varName = match[1];
                 const offset = match.index;
                 
                 console.log(`[generateHighlightHTML] Match ${matchCount}:`, fullMatch, 'varName:', varName, 'offset:', offset);
                 
-                //Legacy comment translated to English.
+
                 const beforeText = text.substring(lastIndex, offset);
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 let processedBeforeText = beforeText
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;');
                 
-                //Legacy comment translated to English.
+
                 processedBeforeText = processedBeforeText.replace(/\n/g, '<br>');
                 result += processedBeforeText;
                 
-                //Legacy comment translated to English.
+
                 const isDefined = definedVarNames.has(varName);
                 const className = isDefined ? 'var-highlight defined' : 'var-highlight undefined';
                 
                 console.log(`[generateHighlightHTML] varName "${varName}" isDefined:`, isDefined);
                 
-                //Legacy comment translated to English.
+
                 const escapedMatch = fullMatch
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;');
-                //Legacy comment translated to English.
+
                 result += `<span class="${className}">${escapedMatch}</span>`;
                 
                 lastIndex = offset + fullMatch.length;
@@ -9727,37 +9727,37 @@ var app = new Vue({
             
             console.log('[generateHighlightHTML] Total matches:', matchCount);
             
-            //Legacy comment translated to English.
+
             const remainingText = text.substring(lastIndex);
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             let processedRemainingText = remainingText
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;');
             
-            //Legacy comment translated to English.
+
             processedRemainingText = processedRemainingText.replace(/^[ \t]+/, '');
-            //Legacy comment translated to English.
+
             processedRemainingText = processedRemainingText.replace(/\n/g, '<br>');
             result += processedRemainingText;
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             
             console.log('[generateHighlightHTML] Final HTML (first 200 chars):', result.substring(0, 200));
             
             return result;
         },
         
-        //Legacy comment translated to English.
+
         escapeRegex(str) {
             return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         saveCaretPosition() {
             const editor = this.$refs.promptEditor;
             if (!editor) return 0;
@@ -9772,45 +9772,45 @@ var app = new Vue({
             let charCount = 0;
             let found = false;
             
-            //Legacy comment translated to English.
+
             const walkNodes = (node) => {
                 if (found) return;
                 
                 if (node.nodeType === Node.TEXT_NODE) {
                     if (node === targetContainer) {
-                        //Legacy comment translated to English.
+
                         charCount += targetOffset;
                         found = true;
                         return;
                     }
-                    //Legacy comment translated to English.
+
                     const nodeLength = node.textContent ? node.textContent.length : 0;
                     charCount += nodeLength;
                 } else if (node.nodeName === 'BR') {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     if (targetContainer.nodeType === Node.ELEMENT_NODE && 
                         targetContainer === node.parentNode &&
                         targetOffset > 0) {
-                        //Legacy comment translated to English.
+
                         const brIndex = Array.from(targetContainer.childNodes).indexOf(node);
                         if (targetOffset === brIndex + 1) {
-                            //Legacy comment translated to English.
+
                             charCount += 1;
                             found = true;
                             return;
                         }
                     }
-                    //Legacy comment translated to English.
+
                     charCount += 1;
                 } else if (node.nodeType === Node.ELEMENT_NODE) {
-                    //Legacy comment translated to English.
+
                     if (node === targetContainer && targetOffset > 0) {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         for (let i = 0; i < targetOffset && i < node.childNodes.length; i++) {
                             const childNode = node.childNodes[i];
-                            //Legacy comment translated to English.
+
                             const countChildNodes = (child) => {
                                 if (child.nodeType === Node.TEXT_NODE) {
                                     return child.textContent ? child.textContent.length : 0;
@@ -9830,7 +9830,7 @@ var app = new Vue({
                         found = true;
                         return;
                     }
-                    //Legacy comment translated to English.
+
                     for (let i = 0; i < node.childNodes.length; i++) {
                         walkNodes(node.childNodes[i]);
                         if (found) return;
@@ -9845,8 +9845,8 @@ var app = new Vue({
             return charCount;
         },
         
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         restoreCaretPosition(offset) {
             const editor = this.$refs.promptEditor;
             if (!editor) return;
@@ -9858,7 +9858,7 @@ var app = new Vue({
             let charCount = 0;
             let found = false;
             
-            //Legacy comment translated to English.
+
             const walkNodes = (node) => {
                 if (found) return;
                 
@@ -9868,7 +9868,7 @@ var app = new Vue({
                     const nextCharCount = charCount + nodeLength;
                     
                     if (offset >= charCount && offset <= nextCharCount) {
-                        //Legacy comment translated to English.
+
                         const positionInNode = Math.min(offset - charCount, nodeLength);
                         range.setStart(node, positionInNode);
                         range.collapse(true);
@@ -9877,16 +9877,16 @@ var app = new Vue({
                     }
                     charCount = nextCharCount;
                 } else if (node.nodeName === 'BR') {
-                    //Legacy comment translated to English.
+
                     const nextCharCount = charCount + 1;
                     if (offset === charCount) {
-                        //Legacy comment translated to English.
+
                         range.setStartBefore(node);
                         range.collapse(true);
                         found = true;
                         return;
                     } else if (offset === nextCharCount) {
-                        //Legacy comment translated to English.
+
                         range.setStartAfter(node);
                         range.collapse(true);
                         found = true;
@@ -9894,8 +9894,8 @@ var app = new Vue({
                     }
                     charCount = nextCharCount;
                 } else if (node.nodeType === Node.ELEMENT_NODE) {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     for (let i = 0; i < node.childNodes.length; i++) {
                         walkNodes(node.childNodes[i]);
                         if (found) return;
@@ -9914,7 +9914,7 @@ var app = new Vue({
                     console.log('[restoreCaretPosition] Successfully restored to position:', offset);
                 } catch (e) {
                     console.warn('[restoreCaretPosition] Failed to restore caret position:', e);
-                    //Legacy comment translated to English.
+
                     try {
                         range.selectNodeContents(editor);
                         range.collapse(false);
@@ -9925,11 +9925,11 @@ var app = new Vue({
                     }
                 }
             } else {
-                //Legacy comment translated to English.
+
                 console.warn('[restoreCaretPosition] Could not find position', offset, ', placing at end');
                 try {
                     range.selectNodeContents(editor);
-                    range.collapse(false); //Legacy comment translated to English.
+                    range.collapse(false);
                     sel.removeAllRanges();
                     sel.addRange(range);
                 } catch (e) {
@@ -9938,7 +9938,7 @@ var app = new Vue({
             }
         },
         
-        //Legacy comment translated to English.
+
         assignContentFromEditor(text) {
             this._editorContentStamp = text;
             this.content = text;
@@ -9951,7 +9951,7 @@ var app = new Vue({
             }
         },
 
-        //Legacy comment translated to English.
+
         scheduleHighlight() {
             if (this.isComposing) {
                 console.log('[IME] highlight not scheduled because composition is active');
@@ -9970,11 +9970,11 @@ var app = new Vue({
 
         isImeKeyboardEvent(e) {
             if (!e) return false;
-            //Legacy comment translated to English.
+
             return !!(e.isComposing || e.key === 'Process' || e.keyCode === 229);
         },
 
-        //Legacy comment translated to English.
+
         captureEditorText() {
             if (this.isComposing) {
                 console.log('[IME] capture skipped during composition');
@@ -10010,7 +10010,7 @@ var app = new Vue({
         },
 
         handleCompositionUpdate(e) {
-            //Legacy comment translated to English.
+
             this.isComposing = true;
             this._imeSessionStarted = true;
             this.clearHighlightTimer();
@@ -10027,8 +10027,8 @@ var app = new Vue({
             if (this._compositionFlushTimer) {
                 clearTimeout(this._compositionFlushTimer);
             }
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             this.isComposing = true;
             this._compositionFlushTimer = setTimeout(() => {
                 this._compositionFlushTimer = null;
@@ -10036,7 +10036,7 @@ var app = new Vue({
                 this.isComposing = false;
                 console.log('[IME] composition flushed');
                 this.captureEditorText();
-                //Legacy comment translated to English.
+
                 requestAnimationFrame(() => {
                     if (this.isComposing) return;
                     const editor = this.$refs.promptEditor;
@@ -10056,13 +10056,13 @@ var app = new Vue({
                 console.log('[IME] ignore blur during composition');
                 return;
             }
-            //Legacy comment translated to English.
+
             this.clearHighlightTimer();
         },
 
         handleEditorKeyUp() {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (this.isComposing) {
                 this.clearHighlightTimer();
             }
@@ -10070,7 +10070,7 @@ var app = new Vue({
 
         armImeFallback() {
             if (this._imeFallbackTimer) clearTimeout(this._imeFallbackTimer);
-            //Legacy comment translated to English.
+
             this._imeFallbackTimer = setTimeout(() => {
                 this._imeFallbackTimer = null;
                 if (this.isComposing && !this._imeSessionStarted) {
@@ -10081,23 +10081,23 @@ var app = new Vue({
             }, 80);
         },
 
-        //Legacy comment translated to English.
+
         handlePaste(e) {
             const editor = this.$refs.promptEditor;
             if (!editor) return;
             
-            //Legacy comment translated to English.
+
             this._isPasting = true;
             
-            //Legacy comment translated to English.
+
             if (this._highlightTimer) clearTimeout(this._highlightTimer);
             
-            //Legacy comment translated to English.
+
             const sel = window.getSelection();
             let pasteStartPos = 0;
             
             if (sel.rangeCount > 0) {
-                //Legacy comment translated to English.
+
                 const range = sel.getRangeAt(0);
                 const targetContainer = range.startContainer;
                 const targetOffset = range.startOffset;
@@ -10105,7 +10105,7 @@ var app = new Vue({
                 let charCount = 0;
                 let found = false;
                 
-                //Legacy comment translated to English.
+
                 const walkNodes = (node) => {
                     if (found) return;
                     
@@ -10164,14 +10164,14 @@ var app = new Vue({
                 console.log('[handlePaste] Saved paste start position:', pasteStartPos);
             }
             
-            //Legacy comment translated to English.
+
             const pasteData = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
             const pasteTextLength = pasteData.length;
             
             console.log('[handlePaste] Paste data length:', pasteTextLength, 'pasteStartPos:', pasteStartPos);
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             requestAnimationFrame(() => {
                 setTimeout(() => {
                     this._isPasting = false;
@@ -10180,7 +10180,7 @@ var app = new Vue({
                         return;
                     }
                     
-                    //Legacy comment translated to English.
+
                     const newCaretPos = pasteStartPos + pasteTextLength;
                     
                     console.log('[handlePaste] Calculated new caret position:', newCaretPos);
@@ -10189,27 +10189,27 @@ var app = new Vue({
                         ? this.getEditorText()
                         : this.content;
                     
-                    //Legacy comment translated to English.
+
                     const contentChanged = text !== this.content;
                     
-                    //Legacy comment translated to English.
+
                     this.assignContentFromEditor(text);
                     
-                    //Legacy comment translated to English.
+
                     if (contentChanged) {
                         this.promptChangeHandel(text, 'content');
                     }
                     
-                    //Legacy comment translated to English.
+
                     this.applyHighlightWithCaretPos(newCaretPos);
                 }, 10);
             });
         },
         
-        //Legacy comment translated to English.
+
         handleKeyDown(e) {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             if (this.isImeKeyboardEvent(e) || this.isComposing) {
                 const wasComposing = this.isComposing || this._imeSessionStarted;
                 this.isComposing = true;
@@ -10221,28 +10221,28 @@ var app = new Vue({
                 return;
             }
 
-            //Legacy comment translated to English.
+
             if (e.key === 'Enter' || e.keyCode === 13) {
                 const editor = this.$refs.promptEditor;
                 if (!editor) return;
                 
-                //Legacy comment translated to English.
+
                 this._isEntering = true;
                 
-                //Legacy comment translated to English.
+
                 if (this._highlightTimer) clearTimeout(this._highlightTimer);
                 
-                //Legacy comment translated to English.
+
                 const sel = window.getSelection();
                 let enterStartPos = 0;
                 
                 if (sel.rangeCount > 0) {
-                    //Legacy comment translated to English.
+
                     enterStartPos = this.saveCaretPosition();
                     console.log('[handleKeyDown] Enter key pressed, saved position before BR insertion:', enterStartPos);
                 }
                 
-                //Legacy comment translated to English.
+
                 requestAnimationFrame(() => {
                     setTimeout(() => {
                         this._isEntering = false;
@@ -10251,7 +10251,7 @@ var app = new Vue({
                             return;
                         }
                         
-                        //Legacy comment translated to English.
+
                         const newCaretPos = enterStartPos + 1;
                         
                         console.log('[handleKeyDown] After Enter, calculated new caret position:', newCaretPos);
@@ -10260,25 +10260,25 @@ var app = new Vue({
                             ? this.getEditorText()
                             : this.content;
                         
-                        //Legacy comment translated to English.
+
                         const contentChanged = text !== this.content;
                         
-                        //Legacy comment translated to English.
+
                         this.assignContentFromEditor(text);
                         
-                        //Legacy comment translated to English.
+
                         if (contentChanged) {
                             this.promptChangeHandel(text, 'content');
                         }
                         
-                        //Legacy comment translated to English.
+
                         this.applyHighlightWithCaretPos(newCaretPos);
                     }, 10);
                 });
             }
         },
         
-        //Legacy comment translated to English.
+
         handleEditorInput(e) {
             const inputType = e && e.inputType ? String(e.inputType) : '';
             const isCompositionInput = !!(e && (e.isComposing || inputType.indexOf('Composition') !== -1));
@@ -10287,80 +10287,80 @@ var app = new Vue({
                 this.clearHighlightTimer();
                 return;
             }
-            if (this._isPasting) return;   //Legacy comment translated to English.
-            if (this._isEntering) return;  //Legacy comment translated to English.
+            if (this._isPasting) return;
+            if (this._isEntering) return;
 
             this.captureEditorText();
         },
         
-        //Legacy comment translated to English.
+
         cleanupHighlightBrTags(editor) {
             if (!editor) return;
             
             console.log('[cleanupHighlightBrTags] Starting cleanup...');
             
-            //Legacy comment translated to English.
+
             const highlightSpans = Array.from(editor.querySelectorAll('.var-highlight'));
             
             console.log('[cleanupHighlightBrTags] Found', highlightSpans.length, 'highlight spans');
             
             highlightSpans.forEach(span => {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 let prevSibling = span.previousSibling;
                 while (prevSibling) {
                     if (prevSibling.nodeType === Node.TEXT_NODE) {
                         const textContent = prevSibling.textContent;
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         if (!textContent || textContent.length === 0) {
-                            //Legacy comment translated to English.
+
                             const toRemove = prevSibling;
                             prevSibling = prevSibling.previousSibling;
                             toRemove.remove();
                         } else {
-                            //Legacy comment translated to English.
+
                             break;
                         }
                     } else {
-                        //Legacy comment translated to English.
+
                         break;
                     }
                 }
                 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 let nextSibling = span.nextSibling;
                 while (nextSibling) {
                     if (nextSibling.nodeType === Node.TEXT_NODE) {
                         const textContent = nextSibling.textContent;
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         if (!textContent || textContent.length === 0) {
-                            //Legacy comment translated to English.
+
                             const toRemove = nextSibling;
                             nextSibling = nextSibling.nextSibling;
                             toRemove.remove();
                         } else {
-                            //Legacy comment translated to English.
+
                             break;
                         }
                     } else {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         break;
                     }
                 }
             });
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             editor.normalize();
             
             console.log('[cleanupHighlightBrTags] Cleanup completed. Editor innerHTML (first 300 chars):', editor.innerHTML.substring(0, 300));
         },
         
-        //Legacy comment translated to English.
+
         applyHighlightWithCaretPos(expectedCaretPos) {
             if (this.isComposing) {
                 console.log('[IME] applyHighlightWithCaretPos blocked during composition');
@@ -10369,33 +10369,33 @@ var app = new Vue({
             const editor = this.$refs.promptEditor;
             if (!editor) return;
             
-            //Legacy comment translated to English.
+
             const hasFocus = document.activeElement === editor;
             const text = hasFocus ? this.getEditorText() : this.content;
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             this.assignContentFromEditor(text);
             
-            //Legacy comment translated to English.
+
             const html = this.generateHighlightHTML(text);
             
             // updateHTML
             editor.innerHTML = html;
             
-            //Legacy comment translated to English.
+
             requestAnimationFrame(() => {
                 if (this.isComposing) {
                     console.log('[IME] skip caret restore during composition');
                     return;
                 }
-                //Legacy comment translated to English.
+
                 this.cleanupHighlightBrTags(editor);
                 
-                //Legacy comment translated to English.
+
                 this.$nextTick(() => {
                     if (this.isComposing) return;
-                    //Legacy comment translated to English.
+
                     const currentText = editor.innerText || '';
                     const currentTextLength = currentText.length;
                     const targetPos = Math.min(expectedCaretPos, currentTextLength);
@@ -10404,12 +10404,12 @@ var app = new Vue({
                 });
             });
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
         },
         
-        //Legacy comment translated to English.
+
         applyHighlight(textOverride) {
             if (this.isComposing) {
                 console.log('[IME] applyHighlight blocked during composition');
@@ -10418,10 +10418,10 @@ var app = new Vue({
             const editor = this.$refs.promptEditor;
             if (!editor) return;
             
-            //Legacy comment translated to English.
+
             const hasFocus = document.activeElement === editor;
             
-            //Legacy comment translated to English.
+
             const text = typeof textOverride === 'string'
                 ? textOverride
                 : (hasFocus ? this.getEditorText() : this.content);
@@ -10429,66 +10429,66 @@ var app = new Vue({
                 this.assignContentFromEditor(text);
             }
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             let caretPos = 0;
             if (hasFocus) {
                 const sel = window.getSelection();
                 if (sel.rangeCount > 0) {
                     const range = sel.getRangeAt(0);
-                    //Legacy comment translated to English.
+
                     const preCaretRange = range.cloneRange();
                     preCaretRange.selectNodeContents(editor);
                     preCaretRange.setEnd(range.startContainer, range.startOffset);
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     caretPos = this.saveCaretPosition();
                 }
                 console.log('[applyHighlight] Saved caret position:', caretPos, 'text length:', text.length);
             }
             
-            //Legacy comment translated to English.
+
             const html = this.generateHighlightHTML(text);
             
             // updateHTML
             editor.innerHTML = html;
             
-            //Legacy comment translated to English.
+
             requestAnimationFrame(() => {
                 if (this.isComposing) {
                     console.log('[IME] skip highlight cleanup during composition');
                     return;
                 }
-                //Legacy comment translated to English.
+
                 this.cleanupHighlightBrTags(editor);
                 
-                //Legacy comment translated to English.
+
                 if (hasFocus && caretPos > 0) {
-                    //Legacy comment translated to English.
+
                     this.$nextTick(() => {
                         if (this.isComposing) return;
-                        //Legacy comment translated to English.
+
                         console.log('[applyHighlight] Restoring caret position:', caretPos);
                         this.restoreCaretPosition(caretPos);
                     });
                 }
             });
             
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
         },
         
-        //Legacy comment translated to English.
+
         getTargetRangeName: function(id) {
-            //Legacy comment translated to English.
+
             return window.PromptRangeUtils.NameHelper.getName(
                 this.promptFieldOpt, id, ncfST('Frontend.PromptRange.UnknownRange')
             );
         },
         
         getTargetLaneName: function(id) {
-            //Legacy comment translated to English.
+
             var lane = window.PromptRangeUtils.NameHelper.getOption(
                 this.promptOpt, id, 'idkey'
             );
@@ -10496,14 +10496,14 @@ var app = new Vue({
         },
         
         getTacticalName: function(id) {
-            //Legacy comment translated to English.
+
             return window.PromptRangeUtils.NameHelper.getName(
                 this.tacticalOpt, id, ncfST('Frontend.PromptRange.UnknownTactic')
             );
         },
         
         getModelName: function(id) {
-            //Legacy comment translated to English.
+
             return window.PromptRangeUtils.NameHelper.getName(
                 this.modelOpt, id, ncfST('Frontend.PromptRange.UnknownModel')
             );

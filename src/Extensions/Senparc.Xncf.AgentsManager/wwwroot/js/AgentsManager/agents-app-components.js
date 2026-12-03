@@ -1,10 +1,10 @@
 /*
- * Legacy comment translated to English.
+
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
-//Legacy comment translated to English.
+
 Vue.component('participant-quick-action', {
   props: {
     participant: {
@@ -78,12 +78,12 @@ Vue.component('participant-quick-action', {
   `
 })
 
-//Legacy comment translated to English.
+
 Vue.component('task-html-renderer', {
   props: ['content'],
   render(createElement) {
     return createElement('div', {
-      class: 'taskrecord-listWrap-item-content', //Legacy comment translated to English.
+      class: 'taskrecord-listWrap-item-content',
       domProps: {
         innerHTML: sanitizeTaskHtml(this.content)
       }
@@ -91,21 +91,21 @@ Vue.component('task-html-renderer', {
   }
 });
 
-//Legacy comment translated to English.
+
 Vue.directive('el-select-loadmore', {
   bind(el, binding, vnode) {
-    //Legacy comment translated to English.
+
     const SELECTWRAP_DOM = el.querySelector('.el-select-dropdown .el-select-dropdown__wrap')
     SELECTWRAP_DOM.addEventListener('scroll', function () {
       /**
 
-      * Legacy comment translated to English.
+      * Loads the next page when the select dropdown is scrolled to its end.
 
-      * Legacy comment translated to English.
 
-      * Legacy comment translated to English.
 
-      * Legacy comment translated to English.
+
+
+
 
       * ele.scrollHeight - ele.scrollTop === ele.clientHeight;
 
@@ -118,7 +118,7 @@ Vue.directive('el-select-loadmore', {
   }
 })
 
-//Legacy comment translated to English.
+
 Vue.component('load-more-select', {
   // v-el-select-loadmore="interestsLoadmore" filterable remote collapse-tags reserve-keyword :remote-method="remoteMethod" @focus="remoteMethod('',true)" @visible-change="reverseArrow"
   template: `<div :class="[direction === 'horizontal' ? 'df-wn flex-ac flex-js' : '']" style="width:100%;gap:10px;">
@@ -172,7 +172,7 @@ Vue.component('load-more-select', {
     },
     direction: {
       type: String,
-      default: 'horizontal' //Legacy comment translated to English.
+      default: 'horizontal'
     },
     chatOnly: {
       type: Boolean,
@@ -220,11 +220,11 @@ Vue.component('load-more-select', {
     // }
   },
   mounted() {
-    //Legacy comment translated to English.
+
     // const rulesDom = this.$refs['elSelectLoadMore'].$el.querySelector(
     //     '.el-input .el-input__suffix .el-input__suffix-inner .el-input__icon'
     // )
-    //Legacy comment translated to English.
+
     // rulesDom?.classList.add('el-icon-arrow-up')
     this.refreshManagementList()
   },
@@ -257,14 +257,14 @@ Vue.component('load-more-select', {
     },
     reverseArrow(flag) {
       this.optionVisible = flag
-      //Legacy comment translated to English.
+
       const rulesDom = this.$refs['elSelectLoadMore'].$el.querySelector(
         '.el-input .el-input__suffix .el-input__suffix-inner .el-input__icon'
       )
       if (flag) {
-        rulesDom.classList.add('is-reverse') //Legacy comment translated to English.
+        rulesDom.classList.add('is-reverse')
       } else {
-        rulesDom.classList.remove('is-reverse') //Legacy comment translated to English.
+        rulesDom.classList.remove('is-reverse')
       }
     },
     handleChange(e) {
@@ -278,7 +278,7 @@ Vue.component('load-more-select', {
         this.$emit('change', fintItem)
       }
     },
-    //Legacy comment translated to English.
+
     remoteMethod(query, isfocus) {
       // console.log(query, 8888, this.optionVisible,isfocus)
       if (this.optionVisible && isfocus) return
@@ -308,7 +308,7 @@ Vue.component('load-more-select', {
     // invokeinterface
     managementListOption() {
       // console.log('managementListOption',this.serviceType);
-      this.interesLoading = true //Legacy comment translated to English.
+      this.interesLoading = true
       if (this.serviceType === 'agent') {
         serviceAM.get(`/api/Senparc.Xncf.AgentsManager/AgentTemplateAppService/Xncf.AgentsManager_AgentTemplateAppService.GetList?${getInterfaceQueryStr(this.listQuery)}`)
           .then(res => {

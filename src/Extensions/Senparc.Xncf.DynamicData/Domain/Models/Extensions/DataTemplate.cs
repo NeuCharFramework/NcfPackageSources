@@ -33,7 +33,7 @@ namespace Senparc.Xncf.DynamicData.Domain.Models
 {
     public class DataTemplate
     {
-        public int TableId { get; set; } //Legacy comment translated to English.
+        public int TableId { get; set; }
         public ColumnTemplate ColumnTemplate { get; set; }
 
         public List<TableDataDto> TableDataDtos { get; set; }

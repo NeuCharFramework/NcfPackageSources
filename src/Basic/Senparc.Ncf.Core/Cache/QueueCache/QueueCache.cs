@@ -169,8 +169,8 @@ namespace Senparc.Ncf.Core.Cache
             //    var timeSpan = DateTime.Now - firstMessageContext.LastActiveTime;
             //    if (timeSpan.TotalSeconds >= _timeoutSeconds)
             //    {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             //    }
             //    else
             //    {
@@ -193,7 +193,7 @@ namespace Senparc.Ncf.Core.Cache
                 MessageQueue.Add(messageContext);
             }
 
-            messageContext.LastActiveTime = DateTime.Now;//Legacy comment translated to English.
+            messageContext.LastActiveTime = DateTime.Now;
             return key;
         }
 

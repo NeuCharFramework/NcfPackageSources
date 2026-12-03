@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -96,7 +99,7 @@ namespace Senparc.Xncf.SystemManager
     /// <inheritdoc/>
     public override async Task UninstallAsync(IServiceProvider serviceProvider, Func<Task> unsinstallFunc)
         {
-            //Legacy comment translated to English.
+
 
             await base.UninstallAsync(serviceProvider, unsinstallFunc);
         }
@@ -113,6 +116,7 @@ namespace Senparc.Xncf.SystemManager
             services.AddScoped<LoopFeedbackService>();
             services.AddSingleton<LoopProposalService>();
             services.AddScoped<LoopingChangeSetAppService>();
+            services.AddScoped<SecuritySelfCheckService>();
             return base.AddXncfModule(services, configuration, env);
         }
     }

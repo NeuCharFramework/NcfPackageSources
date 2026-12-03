@@ -21,7 +21,7 @@ using System.IO;
 
 namespace Senparc.Xncf.WeixinManager
 {
-	public partial class Register : IXncfRazorRuntimeCompilation  //Legacy comment translated to English.
+	public partial class Register : IXncfRazorRuntimeCompilation
 	{
 		#region Legacy section
 

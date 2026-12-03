@@ -32,7 +32,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models
         [Description("/:8-)")]
         墨镜 = 4,
         [Description("/::<")]
-        //Legacy comment translated to English.
+
         流泪 = 5,
         [Description("/::$")]
         羞 = 6,
@@ -49,7 +49,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models
         [Description("/::P")]
         调皮 = 12,
         [Description("/::D")]
-        //Legacy comment translated to English.
+
         呲牙 = 13,
         [Description("/::O")]
         惊讶 = 14,
@@ -222,7 +222,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models
         [Description("/:skip")]
         跳绳 = 98,
         [Description("[挥手]")]
-        挥手 = 99,//Legacy comment translated to English.
+        挥手 = 99,
         [Description("/:#-0")]
         激动 = 100,
         [Description("[街舞]")]

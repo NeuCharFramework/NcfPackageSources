@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Repository;
@@ -35,6 +41,7 @@ using WorkflowEntity = Senparc.Xncf.NeuCharWorkflow.Domain.Models.DatabaseModel.
 namespace Senparc.Xncf.NeuCharWorkflow.ACL;
 
 public interface INeuCharWorkflowRepository : IClientRepositoryBase<WorkflowEntity> { }
+public interface INeuCharWorkflowDraftRepository : IClientRepositoryBase<NeuCharWorkflowDraft> { }
 public interface INeuCharWorkflowVersionRepository : IClientRepositoryBase<NeuCharWorkflowVersion> { }
 public interface INeuCharWorkflowExecutionLogRepository : IClientRepositoryBase<NeuCharWorkflowExecutionLog> { }
 public interface INeuCharWorkflowChatMessageRepository : IClientRepositoryBase<NeuCharWorkflowChatMessage> { }
@@ -50,6 +57,19 @@ public sealed class NeuCharWorkflowRepository : ClientRepositoryBase<WorkflowEnt
     /// </summary>
     /// <param name="ncfDbData">The NCF database abstraction.</param>
     public NeuCharWorkflowRepository(INcfDbData ncfDbData) : base(ncfDbData) { }
+}
+
+public sealed class NeuCharWorkflowDraftRepository : ClientRepositoryBase<NeuCharWorkflowDraft>, INeuCharWorkflowDraftRepository
+{
+    /// <summary>
+    /// Initializes an ORM-only constructor for repository infrastructure.
+    /// </summary>
+    private NeuCharWorkflowDraftRepository() : base(null!) { }
+
+    /// <summary>
+    /// Initializes the Workflow Designer draft repository.
+    /// </summary>
+    public NeuCharWorkflowDraftRepository(INcfDbData ncfDbData) : base(ncfDbData) { }
 }
 
 public sealed class NeuCharWorkflowVersionRepository : ClientRepositoryBase<NeuCharWorkflowVersion>, INeuCharWorkflowVersionRepository

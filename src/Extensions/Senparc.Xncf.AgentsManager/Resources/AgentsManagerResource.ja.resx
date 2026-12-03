@@ -294,6 +294,9 @@
   <data name="Frontend.AgentsManager.Jobs" xml:space="preserve">
     <value>ジョブ</value>
   </data>
+  <data name="Frontend.AgentsManager.AllTasks" xml:space="preserve">
+    <value>すべてのタスク</value>
+  </data>
   <data name="Frontend.AgentsManager.LeaveGroup" xml:space="preserve">
     <value>グループを脱退</value>
   </data>
@@ -597,6 +600,9 @@
   </data>
   <data name="Frontend.AgentsManager.All" xml:space="preserve">
     <value>すべて</value>
+  </data>
+  <data name="Frontend.AgentsManager.ActiveTasks" xml:space="preserve">
+    <value>アクティブ</value>
   </data>
   <data name="Frontend.AgentsManager.Events" xml:space="preserve">
     <value>イベント</value>
@@ -1187,7 +1193,7 @@
     <value>チーム</value>
   </data>
   <data name="Studio.ActiveTasks" xml:space="preserve">
-    <value>アクティブなタスク</value>
+    <value>アクティブ</value>
   </data>
   <data name="Studio.HumanPending" xml:space="preserve">
     <value>人間の入力待ち</value>
@@ -1479,6 +1485,12 @@
   </data>
   <data name="Function.Agents.StartChatGroup.Description" xml:space="preserve">
     <value>タスクに適した既存のチャットグループを開始します。新規作成の前に既存グループを確認し、ユーザーの明示的な確認を得てください。</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Name" xml:space="preserve">
+    <value>AdminChat からチャットグループを開始</value>
+  </data>
+  <data name="Function.Agents.StartChatToolTask.Description" xml:space="preserve">
+    <value>/run-agent-group を使用して既存のチャットグループを非同期で開始し、タスク監視用メタデータを返します。</value>
   </data>
   <data name="Function.Agents.DeleteConversation.Name" xml:space="preserve">
     <value>会話を削除</value>

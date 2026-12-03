@@ -55,7 +55,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
         public IWantToRun IWantToRun { get; set; }
 
-        private string _userId = "XncfBuilder"; //Legacy comment translated to English.
+        private string _userId = "XncfBuilder";
 
         /// <summary>
         /// Initializes prompt execution with range/item persistence and AI settings.
@@ -90,7 +90,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             return IWantToRun;
         }
 
-        /* Legacy comment translated to English. */
+
 
         // The former generic prompt-result helper is retained only as historical
         // reference; current execution uses the active PromptResultService pipeline.
@@ -106,13 +106,13 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         ///// <returns></returns>
         //public async Task<T> GetPromptResultAsync<T>(ISenparcAiSetting senparcAiSetting, string input, SenparcAiArguments context = null, Dictionary<string, List<string>> pluginCollection = null, string pluginDir = null, IPromptTemplateFactory? promptTemplateFactory = null, IServiceProvider? services = null, params KernelFunction[] functionPiple)
         //{
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //    //var modelName = "text-davinci-003";//defaultusemodel
 
         //    var iWantToRun = IWantToRun ?? ReBuildKernel(senparcAiSetting);
 
-        //Legacy comment translated to English.
+
         //    //var promptParameter = new PromptConfigParameter()
         //    //{
         //    //    MaxTokens = 6000,
@@ -125,21 +125,21 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
         //    if (pluginCollection?.Count > 0)
         //    {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
 
         //        pluginDir ??= Path.Combine(System.IO.Directory.GetCurrentDirectory(), "Domain", "PromptPlugins");
 
         //        foreach (var pluginItem in pluginCollection)
         //        {
-        //Legacy comment translated to English.
 
-        //Legacy comment translated to English.
+
+
         //            var functionNames = pluginItem.Value;
 
-        //Legacy comment translated to English.
 
-        //Legacy comment translated to English.
+
+
 
         //            if (iWantToRun.Kernel.Plugins.Contains(pluginName))
         //            {
@@ -159,54 +159,54 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         //                    var promptRange = await this._promptRangeService.GetObjectAsync(z => z.Alias == pluginName || z.RangeName == pluginName);
         //                    if (promptRange == null)
         //                    {
-        //Legacy comment translated to English.
+
         //                        tryLocalPromptFile = true;
         //                    }
         //                    else
         //                    {
-        //Legacy comment translated to English.
+
         //                        var allPromptItems = await this._promptItemService
         //                            .GetObjectListAsync(0, 0,
         //                            z => z.RangeId == promptRange.Id
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //                            ,
         //                            z => z.EvalMaxScore, OrderingType.Descending);
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
+
         //                         */
 
         //                        Dictionary<string, PromptItem> filteredPromptItems = new Dictionary<string, PromptItem>();
 
         //                        foreach (var functionName in functionNames)
         //                        {
-        //Legacy comment translated to English.
+
         //                            List<PromptItem> filteredItems = null;
         //                            if (PromptItem.IsPromptVersion(functionName))
         //                            {
-        //Legacy comment translated to English.
+
         //                                filteredItems = allPromptItems
         //                                    .Where(z => PromptItem.IsValidVersionSegment(z.FullVersion, functionName))
         //                                    .ToList();
         //                            }
         //                            else
         //                            {
-        //Legacy comment translated to English.
+
         //                                filteredItems = allPromptItems
         //                                       .Where(z => z.NickName == functionName)
         //                                       .ToList();
         //                            }
 
-        //Legacy comment translated to English.
+
         //                            if (filteredItems?.Count != 0)
         //                            {
         //                                var theBestItem = filteredItems.OrderByDescending(z => z.EvalMaxScore).FirstOrDefault();
         //                                if (theBestItem != null)
         //                                {
-        //Legacy comment translated to English.
+
         //                                    filteredPromptItems.Add(functionName, theBestItem);
 
         //                                    #region Legacy section
@@ -224,8 +224,8 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         //                                            SenparcTrace.BaseExceptionLog(ex);
         //                                            if (iWantToRun.IWantToBuild.IWantToConfig.IWantTo.SenparcAiSetting == null)
         //                                            {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //                                                iWantToRun.SemanticKernelHelper.ResetSenparcAiSetting(Senparc.AI.Config.SenparcAiSetting);
         //                                            }
         //                                        }
@@ -235,7 +235,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
         //                                    PromptTemplateConfig promptTemplateConfig = new PromptTemplateConfig()
         //                                    {
-        //Legacy comment translated to English.
+
         //                                        Name = this.GetAvaliableFunctionName(theBestItem.GetAvailableName()),
         //                                        //settingsmodel parameters
         //                                        ExecutionSettings = new Dictionary<string, PromptExecutionSettings>() {
@@ -288,7 +288,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         //                kernelPlugin = iWantToRun.ImportPluginFromPromptDirectory(finalDir, pluginName).kernelPlugin;
         //            }
 
-        //Legacy comment translated to English.
+
         //            foreach (var functionName in functionNames)
         //            {
         //                if (kernelPlugin.Contains(functionName))
@@ -297,7 +297,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         //                }
         //                else
         //                {
-        //Legacy comment translated to English.
+
         //                }
 
         //            }
@@ -318,7 +318,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         //        }
         //    }
 
-        //Legacy comment translated to English.
+
         //    var request = context == null
         //        ? iWantToRun.CreateRequest(input, true, allFunctionPiple.ToArray())
         //        : iWantToRun.CreateRequest(context.KernelArguments, true, allFunctionPiple.ToArray());

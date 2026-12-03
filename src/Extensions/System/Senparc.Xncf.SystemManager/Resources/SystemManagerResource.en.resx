@@ -39,6 +39,36 @@
   <data name="Function.SystemManager.ViewTempLog.Description" xml:space="preserve">
     <value>Query a temporary log by the RequestTempId returned from AppService while it remains valid</value>
   </data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>Run security self-check</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>Administrator-only checks for password hashing, PQC capability, key directories, and JWT signing configuration</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>Password hashing</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Argon2id hashes can be created and verified successfully.</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>The Argon2id self-check failed; the system cannot reliably create or verify the new password hash format.</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>Post-quantum cryptography runtime</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>MLKem.IsSupported is false for the active cryptographic provider; new values will continue to use compatible v1 protection.</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>Deploy a Windows PQC-capable runtime or a Linux image with OpenSSL 3.5+.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>ML-KEM is supported, but no post-quantum key provider is registered.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>Verify the IPostQuantumKeyProvider dependency injection registration.</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 and the post-quantum key provider are enabled.</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>JWT signing key</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey is not configured.</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey is still a template placeholder.</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>Provide a high-entropy random key of at least 32 bytes through secure configuration.</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey is shorter than 32 bytes.</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>Rotate to a high-entropy random key of at least 32 bytes.</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>The JWT signing key meets the current minimum length.</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>Cryptographic key directory</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} does not exist yet.</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>Confirm persistent write access and restore or rotate the missing key material.</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} exists; audit Windows ACLs separately through host policy.</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} exists and its Unix permissions are not open to group or other users.</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>{0} grants overly broad group or other-user permissions.</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>Restrict the directory and private key files to the application account.</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} exists, but its permissions could not be read.</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>Have operations verify the directory ACL or Unix permissions.</value></data>
 
   <data name="Looping.ChangeSet.TargetRequired" xml:space="preserve"><value>The ChangeSet target is required.</value></data>
   <data name="Looping.ChangeSet.IntentRequired" xml:space="preserve"><value>The ChangeSet intent is required.</value></data>

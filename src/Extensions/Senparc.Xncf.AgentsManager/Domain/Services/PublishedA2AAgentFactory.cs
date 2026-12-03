@@ -82,9 +82,9 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                     A2AErrorCode.InvalidParams);
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             AgentTemplateRunResult execution;
             try
             {
@@ -239,8 +239,8 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
             PublishedA2AAgent publishedAgent,
             AgentTemplateExecutionDiagnostics diagnostics)
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             _logger.LogInformation(
                 "Published A2A run {DiagnosticId} for agent {AgentKey} (template {TemplateId}) uses {ExecutionProfile}; {ModelDescription}; credential={CredentialState}; session={SessionStrategy}; modelTransport=local-standard; modelRequest=strict-non-streaming; {ExecutionParameters}; functions={FunctionCallsEnabled}; toolCount={ToolCount}",
                 diagnosticId,

@@ -95,7 +95,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                 {
                     var result = await _promptResultService.ManualScoreAsync(request.PromptResultId, request.HumanScore);
 
-                    //Legacy comment translated to English.
+
                     await _promptResultService.UpdateEvalScoreAsync(result.PromptItemId);
 
                     return "ok";
@@ -220,19 +220,19 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
 
                     var resp = new PromptResult_ListResponse(promptItemId, promptItem, new());
                     
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     string firstUserMessage = userMessage;
                     if (string.IsNullOrWhiteSpace(firstUserMessage))
                     {
-                        //Legacy comment translated to English.
+
                         var existingResults = await _promptResultService.GetByItemId(promptItemId);
                         if (existingResults != null && existingResults.Count > 0)
                         {
                             var firstExistingResult = existingResults.OrderBy(r => r.Id).FirstOrDefault();
                             if (firstExistingResult != null && firstExistingResult.Mode == ResultMode.Chat)
                             {
-                                //Legacy comment translated to English.
+
                                 var chatHistory = await _promptResultChatService.GetByPromptResultIdAsync(firstExistingResult.Id);
                                 var firstUserChat = chatHistory?.FirstOrDefault(c => c.RoleType == ChatRoleType.User);
                                 if (firstUserChat != null && !string.IsNullOrWhiteSpace(firstUserChat.Content))
@@ -243,7 +243,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                         }
                     }
                     
-                    //Legacy comment translated to English.
+
                     ResultMode? firstResultMode = null;
                     Action<PromptResultStreamEvent> streamCallback = null;
                     if (!string.IsNullOrWhiteSpace(streamId))
@@ -261,25 +261,25 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                     
                     for (int i = 0; i < numsOfResults; i++)
                     {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         string currentUserMessage = null;
                         List<ChatMessageDto> currentChatHistory = null;
                         
                         if (i == 0)
                         {
-                            //Legacy comment translated to English.
+
                             currentUserMessage = firstUserMessage;
-                            currentChatHistory = null; //Legacy comment translated to English.
+                            currentChatHistory = null;
                         }
                         else if (firstResultMode == ResultMode.Chat && !string.IsNullOrWhiteSpace(firstUserMessage))
                         {
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
                             currentUserMessage = firstUserMessage;
-                            currentChatHistory = null; //Legacy comment translated to English.
+                            currentChatHistory = null;
                         }
-                        //Legacy comment translated to English.
+
                         
                         var result = await _promptResultService.SenparcGenerateResultAsync(
                             promptItem,
@@ -288,7 +288,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                             streamCallback,
                             executionOptions);
                         
-                        //Legacy comment translated to English.
+
                         if (i == 0)
                         {
                             firstResultMode = result.Mode;
@@ -360,23 +360,23 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
             return await this.GetResponseAsync<PromptResult_ChatHistoryWithPromptResponse>(
                 async (response, logger) =>
                 {
-                    //Legacy comment translated to English.
+
                     var chatHistory = await _promptResultChatService.GetByPromptResultIdAsync(promptResultId);
                     
                     // get PromptResult
                     var promptResult = await _promptResultService.GetObjectAsync(p => p.Id == promptResultId)
                         ?? throw new NcfExceptionBase($"未找到 ID 为 {promptResultId} 的 PromptResult");
                     
-                    //Legacy comment translated to English.
+
                     string promptContent;
                     if (!string.IsNullOrWhiteSpace(promptResult.SystemMessage))
                     {
-                        //Legacy comment translated to English.
+
                         promptContent = promptResult.SystemMessage;
                     }
                     else
                     {
-                        //Legacy comment translated to English.
+
                         var promptItem = await _promptItemService.GetAsync(promptResult.PromptItemId);
                         promptContent = promptItem.Content ?? string.Empty;
                     }

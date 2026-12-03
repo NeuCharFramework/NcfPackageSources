@@ -45,6 +45,16 @@ public class NeuCharWorkflowChangeSetProposalTests
     }
 
     [TestMethod]
+    public void WorkflowCreationTargetHandler_UsesDedicatedCreationTargetType()
+    {
+        Assert.IsTrue(typeof(IChangeSetTargetPromoter)
+            .IsAssignableFrom(typeof(NeuCharWorkflowCreationChangeSetTargetHandler)));
+        var handler = new NeuCharWorkflowCreationChangeSetTargetHandler(
+            null!, null!, null!, null!, null!);
+        Assert.AreEqual(ChangeSetTargetType.WorkflowCreation, handler.TargetType);
+    }
+
+    [TestMethod]
     public void WorkflowModuleRegistration_ResolvesOneHandlerForBothChangeSetContracts()
     {
         var services = new ServiceCollection();
@@ -56,17 +66,29 @@ public class NeuCharWorkflowChangeSetProposalTests
             Mock.Of<IHostEnvironment>());
         services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowRepository>(_ =>
             Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowRepository>());
+        services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowDraftRepository>(_ =>
+            Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowDraftRepository>());
         services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowVersionRepository>(_ =>
             Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowVersionRepository>());
+        services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowExecutionLogRepository>(_ =>
+            Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowExecutionLogRepository>());
+        services.AddScoped<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowChatMessageRepository>(_ =>
+            Mock.Of<Senparc.Xncf.NeuCharWorkflow.ACL.INeuCharWorkflowChatMessageRepository>());
 
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
         var concrete = scope.ServiceProvider
             .GetRequiredService<NeuCharWorkflowChangeSetTargetHandler>();
-        var handler = scope.ServiceProvider.GetRequiredService<IChangeSetTargetHandler>();
-        var promoter = scope.ServiceProvider.GetRequiredService<IChangeSetTargetPromoter>();
+        var handlers = scope.ServiceProvider.GetServices<IChangeSetTargetHandler>().ToList();
+        var promoters = scope.ServiceProvider.GetServices<IChangeSetTargetPromoter>().ToList();
 
-        Assert.AreSame(concrete, handler);
-        Assert.AreSame(concrete, promoter);
+        Assert.AreSame(concrete, handlers.Single(item => item.TargetType == ChangeSetTargetType.Workflow));
+        Assert.AreSame(concrete, promoters.Single(item => item.TargetType == ChangeSetTargetType.Workflow));
+        Assert.AreEqual(
+            ChangeSetTargetType.WorkflowCreation,
+            handlers.Single(item => item.TargetType == ChangeSetTargetType.WorkflowCreation).TargetType);
+        Assert.AreEqual(
+            ChangeSetTargetType.WorkflowCreation,
+            promoters.Single(item => item.TargetType == ChangeSetTargetType.WorkflowCreation).TargetType);
     }
 }

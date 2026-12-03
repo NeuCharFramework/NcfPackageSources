@@ -934,4 +934,45 @@
   <data name="Function.FineTuning.StartJob.Description" xml:space="preserve"><value>使用已批准的本地模型、数据集和训练参数创建微调任务。Worker、模型和数据集会自动载入，训练参数带有默认值，Workflow 可以按这些默认值直接运行。</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Name" xml:space="preserve"><value>验证微调 Adapter</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Description" xml:space="preserve"><value>对已成功的微调任务按选择的 CPU、CUDA 或 MLX 后端运行受限的离线测试提示；与任务记录不一致时必须明确确认。</value></data>
+  <data name="FineTuning.ProposalsTitle" xml:space="preserve"><value>数据集与模型提案</value></data>
+  <data name="FineTuning.RefreshProposals" xml:space="preserve"><value>刷新提案</value></data>
+  <data name="FineTuning.ProposalsHelp" xml:space="preserve"><value>行为证据会生成可审核的数据集提案。只有经过独立审核的提案才能启动训练或创建模型提案。</value></data>
+  <data name="FineTuning.ApprovalBoundaryNotice" xml:space="preserve"><value>审核不会直接发布模型。发布仍需创建隐藏的 AIModel 草稿、通过 Runtime 白名单校验并完成 Canary。</value></data>
+  <data name="FineTuning.BehaviorProposalTitle" xml:space="preserve"><value>创建行为数据集提案</value></data>
+  <data name="FineTuning.BehaviorProposalHelp" xml:space="preserve"><value>默认 Chat 提供程序只读取所选 owner 和 Workspace 范围内明确点赞的回复，原始对话不会返回到此页面。</value></data>
+  <data name="FineTuning.ProviderKey" xml:space="preserve"><value>提供程序 Key</value></data>
+  <data name="FineTuning.ProposalKey" xml:space="preserve"><value>提案 Key</value></data>
+  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>Workspace ID</value></data>
+  <data name="FineTuning.SourceRevision" xml:space="preserve"><value>源版本</value></data>
+  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>ChangeSet ID</value></data>
+  <data name="FineTuning.MaxExamples" xml:space="preserve"><value>最大样本数</value></data>
+  <data name="FineTuning.MaxRows" xml:space="preserve"><value>最大行数</value></data>
+  <data name="FineTuning.EvaluationRatio" xml:space="preserve"><value>评估集比例</value></data>
+  <data name="FineTuning.CreateProposal" xml:space="preserve"><value>创建提案</value></data>
+  <data name="FineTuning.DatasetProposals" xml:space="preserve"><value>数据集提案</value></data>
+  <data name="FineTuning.ApprovalState" xml:space="preserve"><value>审核状态</value></data>
+  <data name="FineTuning.TrainingState" xml:space="preserve"><value>训练状态</value></data>
+  <data name="FineTuning.Approve" xml:space="preserve"><value>批准</value></data>
+  <data name="FineTuning.Reject" xml:space="preserve"><value>拒绝</value></data>
+  <data name="FineTuning.SelectProposal" xml:space="preserve"><value>选择</value></data>
+  <data name="FineTuning.StartTraining" xml:space="preserve"><value>开始训练</value></data>
+  <data name="FineTuning.ModelProposals" xml:space="preserve"><value>模型提案</value></data>
+  <data name="FineTuning.ModelProposalHelp" xml:space="preserve"><value>只有完成的 Artifact 已导入 FileManager 后才可填写 Worker Artifact 绑定。服务端会重新验证清单、哈希、基础模型指纹和租户绑定。</value></data>
+  <data name="FineTuning.DatasetProposalId" xml:space="preserve"><value>数据集提案 ID</value></data>
+  <data name="FineTuning.JobExternalId" xml:space="preserve"><value>Worker 任务 ID</value></data>
+  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>Artifact ID</value></data>
+  <data name="FineTuning.ModelAlias" xml:space="preserve"><value>模型别名</value></data>
+  <data name="FineTuning.ModelId" xml:space="preserve"><value>模型 ID</value></data>
+  <data name="FineTuning.ExpectedBaseModel" xml:space="preserve"><value>预期基础模型</value></data>
+  <data name="FineTuning.CreateModelProposal" xml:space="preserve"><value>创建模型提案</value></data>
+  <data name="FineTuning.RuntimeAlias" xml:space="preserve"><value>推理 Runtime 别名</value></data>
+  <data name="FineTuning.NoProposals" xml:space="preserve"><value>暂无提案</value></data>
+  <data name="FineTuning.CreateDraft" xml:space="preserve"><value>创建隐藏草稿</value></data>
+  <data name="FineTuning.Publish" xml:space="preserve"><value>发布</value></data>
+  <data name="FineTuning.Rollback" xml:space="preserve"><value>回滚</value></data>
+  <data name="FineTuning.PublishState" xml:space="preserve"><value>发布状态</value></data>
+  <data name="FineTuning.ProposalCreated" xml:space="preserve"><value>提案已创建。</value></data>
+  <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>提案已更新。</value></data>
+  <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>已选择提案，可继续下一步。</value></data>
+  <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>发布前请选择推理 Runtime 别名。</value></data>
 </root>

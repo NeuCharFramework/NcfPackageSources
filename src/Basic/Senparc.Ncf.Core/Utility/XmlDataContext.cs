@@ -104,12 +104,12 @@ namespace Senparc.Ncf.Core.Utility
         /// <returns>The application-relative XML path.</returns>
         private string GetXmlFullApplicationPath(string entityName)
         {
-            Func<string, string> getFilePath = (string fileName) => DatabaseDictionary + fileName + ".config";//Legacy comment translated to English.
+            Func<string, string> getFilePath = (string fileName) => DatabaseDictionary + fileName + ".config";
 
             var fileName = FileName.IsNullOrEmpty() ? entityName : FileName;
             var origionalPath = getFilePath(fileName);
 
-            //Legacy comment translated to English.
+
             if (System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
             {
                 var tryEntityName = entityName + ".Development";
@@ -120,7 +120,7 @@ namespace Senparc.Ncf.Core.Utility
                     origionalPath = tryPath;
                 }
 
-                //Legacy comment translated to English.
+
             }
 
             return origionalPath;
@@ -191,7 +191,7 @@ namespace Senparc.Ncf.Core.Utility
                         prop.SetValue(result, bool.Parse(value), null);
                         break;
                     default:
-                        //Legacy comment translated to English.
+
                         if (prop.PropertyType.IsEnum)
                         {
                             prop.SetValue(result, Enum.Parse(prop.PropertyType, value), null);
@@ -282,7 +282,7 @@ namespace Senparc.Ncf.Core.Utility
                 {
                     int id = (int)idProp.GetValue(entity, null);
 
-                    //Legacy comment translated to English.
+
                     XElement oldElement = xml.Elements(entityName).FirstOrDefault(z => z.Element("Id").Value == id.ToString());
                     if (oldElement == null)
                     {
@@ -340,7 +340,7 @@ namespace Senparc.Ncf.Core.Utility
                 string entityName = typeof(TEntity).Name;
                 XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));
 
-                //Legacy comment translated to English.
+
                 int maxId = -1;
                 XAttribute maxIdAttr = xml.Attribute("maxId");
                 if (maxIdAttr != null)
@@ -361,7 +361,7 @@ namespace Senparc.Ncf.Core.Utility
                     {
                         value = maxId;
                         maxIdAttr.Value = maxId.ToString();
-                        prop.SetValue(entity, maxId, null); //Legacy comment translated to English.
+                        prop.SetValue(entity, maxId, null);
                     }
 
                     switch (prop.PropertyType.Name)
@@ -393,7 +393,7 @@ namespace Senparc.Ncf.Core.Utility
             try
             {
                 string entityName = typeof(TEntity).Name;
-                XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));//Legacy comment translated to English.
+                XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));
 
                 var idProp = typeof(TEntity).GetProperty("Id");
                 if (idProp == null)
@@ -402,13 +402,13 @@ namespace Senparc.Ncf.Core.Utility
                 }
 
                 int id = (int)idProp.GetValue(entity, null);
-                //Legacy comment translated to English.
+
                 XElement delElement = xml.Elements(entityName).FirstOrDefault(z => z.Element("Id").Value == id.ToString());
                 if (delElement == null)
                 {
-                    return true;//Legacy comment translated to English.
+                    return true;
                 }
-                delElement.Remove();//Legacy comment translated to English.
+                delElement.Remove();
 
                 xml.Save(this.GetMapPath(this.GetXmlFullApplicationPath(entityName)));
                 return true;
@@ -418,7 +418,7 @@ namespace Senparc.Ncf.Core.Utility
                 //XmlDataContext ctx = new XmlDataContext(_context);
                 //AutoSendEmail error = new AutoSendEmail
                 //{
-                //Legacy comment translated to English.
+
                 //    Body = e.Message + "\r\n" + e.StackTrace,
                 //    LastSendTime = DateTime.Now,
                 //    UserName = "System",
@@ -442,7 +442,7 @@ namespace Senparc.Ncf.Core.Utility
             try
             {
                 string entityName = typeof(TEntity).Name;
-                XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));//Legacy comment translated to English.
+                XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));
 
                 var idProp = typeof(TEntity).GetProperty("Id");
                 if (idProp == null)
@@ -450,11 +450,11 @@ namespace Senparc.Ncf.Core.Utility
                     throw new Exception("Id属性不存在！");
                 }
 
-                //Legacy comment translated to English.
+
                 XElement item = xml.Elements(entityName).FirstOrDefault(z => z.Element("Id").Value == id.ToString());
                 if (item == null)
                 {
-                    return null;//Legacy comment translated to English.
+                    return null;
                 }
 
                 TEntity result = ConvertXmlToEntity<TEntity>(item);
@@ -474,7 +474,7 @@ namespace Senparc.Ncf.Core.Utility
         public void RetainItems<TEntity>(int retainItemCount) where TEntity : class, new()
         {
             string entityName = typeof(TEntity).Name;
-            XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));//Legacy comment translated to English.
+            XElement xml = this.GetXElement(GetXmlFullApplicationPath(entityName));
 
             var elements = xml.Elements(entityName);
             if (elements.Count() >= retainItemCount)
@@ -492,7 +492,7 @@ namespace Senparc.Ncf.Core.Utility
         {
             string entityName = typeof(TEntity).Name;
 
-            //Legacy comment translated to English.
+
             var filePath = GetXmlFullApplicationPath(entityName);
             if (!File.Exists(filePath))
             {

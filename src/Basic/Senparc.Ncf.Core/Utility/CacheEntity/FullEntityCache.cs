@@ -50,12 +50,12 @@ namespace Senparc.Ncf.Core.Utility
                 var props = fullEntityType.GetProperties();
                 foreach (var p in props)
                 {
-                    //Legacy comment translated to English.
+
                     AutoSetCacheAttribute m = Attribute.GetCustomAttribute(p, typeof(AutoSetCacheAttribute)) as AutoSetCacheAttribute;
                     if (m != null)
                     {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         var entityProp = entityType.GetProperty(p.Name);
                         if (entityProp == null || entityProp.PropertyType != p.PropertyType)
                         {

@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -88,7 +91,7 @@ namespace Senparc.Xncf.Tenant
         public override string Uid => SiteConfig.SYSTEM_XNCF_TANENT_UID;// "00000000-0000-0000-0000-000000000006";
 
         /// <inheritdoc />
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         /// <inheritdoc />
         public override string MenuName => RegisterText.MenuName;
@@ -166,16 +169,16 @@ namespace Senparc.Xncf.Tenant
         //        var pendingMigs = await basePoolEntities.Database.GetPendingMigrationsAsync();
         //        if (pendingMigs.Count() > 0)
         //        {
-        //Legacy comment translated to English.
+
 
         //            try
         //            {
         //                var script = basePoolEntities.Database.GenerateCreateScript();
         //                SenparcTrace.SendCustomLog("senparcEntities.Database.GenerateCreateScript", script);
 
-        //Legacy comment translated to English.
 
-        //Legacy comment translated to English.
+
+
         //            }
         //            catch (Exception ex)
         //            {
@@ -207,7 +210,7 @@ namespace Senparc.Xncf.Tenant
         //        //temporarilydisablemulti-tenancystatus
         //        SiteConfig.SenparcCoreSetting.EnableMultiTenant = false;
 
-        //Legacy comment translated to English.
+
         //        success = result.success;
         //        msg = result.msg;
 

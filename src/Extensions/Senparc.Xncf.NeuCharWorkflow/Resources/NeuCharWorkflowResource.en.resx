@@ -723,6 +723,8 @@
   <data name="Frontend.NeuCharWorkflow.UnsavedChanges" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="Frontend.NeuCharWorkflow.DraftValueDisconnectedNodes" xml:space="preserve"><value>Draft: {0} disconnected nodes</value></data>
   <data name="Frontend.NeuCharWorkflow.SavedValue" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.DraftSavedValue" xml:space="preserve"><value>Draft saved {0}</value></data>
+  <data name="Frontend.NeuCharWorkflow.ProposalAwaitingApproval" xml:space="preserve"><value>Proposal awaiting approval</value></data>
   <data name="Frontend.NeuCharWorkflow.Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="Frontend.NeuCharWorkflow.NotSaved" xml:space="preserve"><value>Not saved</value></data>
 
@@ -945,4 +947,10 @@
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangeHint" xml:space="preserve"><value>Describe the smallest workflow change to apply</value></data>
   <data name="AdminChat.Command.EditWorkflow.Parameter.ChangePlaceholder" xml:space="preserve"><value>Describe the requested change</value></data>
   <data name="Runtime.ExecutionLimitReached" xml:space="preserve"><value>Workflow execution is temporarily limited. Please try again later.</value></data>
+  <data name="Frontend.NeuCharWorkflow.ScheduleMode" xml:space="preserve"><value>Schedule mode</value></data>
+  <data name="Frontend.NeuCharWorkflow.IntervalMode" xml:space="preserve"><value>Fixed interval</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyMode" xml:space="preserve"><value>Daily at a fixed time</value></data>
+  <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>Daily time</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Use an IANA time-zone name such as Asia/Shanghai. It works on Windows, macOS, and Linux.</value></data>
 </root>

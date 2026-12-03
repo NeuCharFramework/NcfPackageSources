@@ -104,4 +104,34 @@
   <data name="Error.TemplateNotFound" xml:space="preserve"><value>The connector template was not found.</value></data>
   <data name="Error.McpCreatedButTestFailed" xml:space="preserve"><value>The MCP connection was saved, but tool discovery failed: {0}</value></data>
   <data name="Error.ParameterRequired" xml:space="preserve"><value>The action requires "{0}".</value></data>
+  <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
+  <data name="Connector.M365.Description" xml:space="preserve"><value>Read the signed-in user's Outlook, Planner, and To Do data through delegated Microsoft Graph authorization.</value></data>
+  <data name="Connector.M365.ClientId" xml:space="preserve"><value>Application (client) ID</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>A public client configured for Authorization Code with PKCE. Do not enter a client secret.</value></data>
+  <data name="Connector.M365.TenantId" xml:space="preserve"><value>Directory (tenant) ID</value></data>
+  <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>Use the organization tenant ID, or organizations for a multi-tenant organizational app.</value></data>
+  <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>Read daily brief data</value></data>
+  <data name="Connector.M365.Action.DailyBrief.Description" xml:space="preserve"><value>Read normalized Outlook, Planner, and To Do data for a later Agent to summarize.</value></data>
+  <data name="Connector.M365.Action.Mail" xml:space="preserve"><value>Read Outlook mail</value></data>
+  <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Read Outlook calendar</value></data>
+  <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Read Planner tasks</value></data>
+  <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Read To Do tasks</value></data>
+  <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Send the summary to self</value></data>
+  <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Send through the signed-in user's mailbox. Separate Mail.Send authorization is required.</value></data>
+  <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Save the connector, then choose Connect Microsoft 365.</value></data>
+  <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>Connected as {0}.</value></data>
+  <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Connected as {0}</value></data>
+  <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 is not connected</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choose Connect Microsoft 365 and sign in with your own account in the system browser.</value></data>
+  <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Connect Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>Delete the Microsoft 365 token stored by this NCF installation and disconnect?</value></data>
+  <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 has been disconnected.</value></data>
+  <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Set up the Microsoft 365 connector</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>An administrator registers one public-client application. Employees sign in with their own accounts, and no client secret is distributed.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Register the app in Microsoft Entra and enable public client flows.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Add this redirect URI: {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Save the Client ID and Tenant ID, then choose Connect Microsoft 365.</value></data>
+  <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Microsoft Entra registration guide</value></data>
 </root>

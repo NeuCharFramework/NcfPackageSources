@@ -10,6 +10,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.3 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;
@@ -673,6 +679,7 @@ sealed class TemplateProjection
             ? XDocument.Load(targetPath)
             : null;
 
+        RemoveSourceOnlyImports(sourceDocument);
         var packageReferences = ReadPackageReferences(targetDocument)
             .ToDictionary(x => x.Include, StringComparer.OrdinalIgnoreCase);
         var sourcePackageReferences = ReadPackageReferences(sourceDocument)
@@ -733,14 +740,16 @@ sealed class TemplateProjection
 
         foreach (var package in sourcePackageReferences.Values)
         {
-            var effectivePackage = package;
-            if (_arguments.PackageVersionMode == "source"
-                && GetSourcePackageProjects().TryGetValue(package.Include, out var sourcePackageProject))
+            var normalizedPackageId = NormalizeSourcePackageId(package.Include);
+            var effectivePackage = package with { Include = normalizedPackageId };
+            if (_arguments.PackageVersionMode == "source")
             {
-                effectivePackage = package with
+                var sourcePackageVersion = FindSourcePackageVersion(normalizedPackageId);
+                if (!string.IsNullOrWhiteSpace(sourcePackageVersion))
                 {
-                    Version = NormalizePackageVersion(ReadPackageVersion(sourcePackageProject)) ?? package.Version
-                };
+                    effectivePackage = package with { Version = sourcePackageVersion };
+                    effectivePackage = effectivePackage with { Include = normalizedPackageId };
+                }
             }
 
             if (!packageReferences.ContainsKey(effectivePackage.Include)
@@ -750,8 +759,34 @@ sealed class TemplateProjection
             }
         }
 
+        if (_arguments.PackageVersionMode == "source")
+        {
+            foreach (var package in packageReferences.Values.ToList())
+            {
+                var normalizedPackageId = NormalizeSourcePackageId(package.Include);
+                var sourcePackageVersion = FindSourcePackageVersion(normalizedPackageId);
+                packageReferences.Remove(package.Include);
+                if (!string.IsNullOrWhiteSpace(sourcePackageVersion))
+                {
+                    packageReferences[normalizedPackageId] =
+                        package with
+                        {
+                            Include = normalizedPackageId,
+                            Version = sourcePackageVersion
+                        };
+                }
+                else
+                {
+                    packageReferences[normalizedPackageId] =
+                        package with { Include = normalizedPackageId };
+                }
+            }
+        }
+
         ReplacePackageReferences(sourceDocument, packageReferences.Values);
         MergeTargetOnlyItems(sourceDocument, targetDocument);
+        RemoveDuplicateItemEntries(sourceDocument);
+        RemoveTemplateAdminEmbeddedResourceWildcard(sourceDocument, projection.Target);
 
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), leaveOpen: true))
@@ -760,6 +795,105 @@ sealed class TemplateProjection
         }
 
         return stream.ToArray();
+    }
+
+    private static void RemoveDuplicateItemEntries(XDocument document)
+    {
+        // Target-only metadata can be merged into an existing source ItemGroup;
+        // remove exact duplicate items before the generated project reaches MSBuild.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in document.Descendants()
+                     .Where(element => element.Parent?.Name.LocalName == "ItemGroup")
+                     .ToList())
+        {
+            var key = ElementKey(item);
+            if (key == item.Name.LocalName
+                || seen.Add(key))
+            {
+                continue;
+            }
+
+            item.Remove();
+        }
+    }
+
+    private static void RemoveTemplateAdminEmbeddedResourceWildcard(
+        XDocument document,
+        string targetProject)
+    {
+        if (!targetProject.Replace('\\', '/').Equals(
+                "Senparc.Areas.Admin/Senparc.Areas.Admin.csproj",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        // Template Admin serves wwwroot through the web project; embedding the
+        // same wildcard here duplicates SDK resources and breaks manifest generation.
+        foreach (var item in document.Descendants("EmbeddedResource").ToList())
+        {
+            var include = item.Attribute("Include")?.Value.Replace('\\', '/');
+            if (string.Equals(include, "wwwroot/**/*", StringComparison.OrdinalIgnoreCase))
+            {
+                item.Remove();
+            }
+        }
+    }
+
+    private string? FindSourcePackageVersion(string packageId)
+    {
+        foreach (var projectPath in Directory.GetFiles(
+                     Path.Combine(_repoRoot, "src"),
+                     "*.csproj",
+                     SearchOption.AllDirectories))
+        {
+            if (projectPath.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                || projectPath.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var document = XDocument.Load(projectPath);
+            var projectName = Path.GetFileNameWithoutExtension(projectPath);
+            if (projectName.StartsWith("[", StringComparison.Ordinal)
+                && projectName.Contains(']'))
+            {
+                projectName = projectName[(projectName.IndexOf(']') + 1)..];
+            }
+
+            var aliases = new[]
+            {
+                document.Descendants("PackageId").FirstOrDefault()?.Value.Trim(),
+                document.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim(),
+                projectName
+            };
+            if (aliases.Any(alias => string.Equals(alias, packageId, StringComparison.OrdinalIgnoreCase)))
+            {
+                return NormalizePackageVersion(ReadPackageVersion(projectPath));
+            }
+        }
+
+        return null;
+    }
+
+    private static string NormalizeSourcePackageId(string packageId) =>
+        string.Equals(packageId, "Senparc.Xncf.NeuChar", StringComparison.OrdinalIgnoreCase)
+            ? "Senparc.Xncf.NeuCharChat"
+            : packageId;
+
+    private static void RemoveSourceOnlyImports(XDocument document)
+    {
+        foreach (var import in document.Descendants("Import").ToList())
+        {
+            var project = import.Attribute("Project")?.Value;
+            if (string.Equals(
+                    Path.GetFileName((project ?? string.Empty).Replace('\\', '/')),
+                    "Senparc.AI.AgentKernel.props",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                import.Remove();
+            }
+        }
     }
 
     private string? TryGetLocalProjectReference(
@@ -1045,6 +1179,7 @@ sealed class TemplateProjection
 
         var feedPath = ResolveRepositoryPath(_manifest.LocalPackageFeedPath);
         Directory.CreateDirectory(feedPath);
+        ClearLocalPackageFeed(feedPath);
         var solutionPath = Path.Combine(_repoRoot, "src", "NcfPackageSources.sln");
         if (!File.Exists(solutionPath))
         {
@@ -1056,14 +1191,13 @@ sealed class TemplateProjection
             "dotnet",
             new[]
             {
-                "pack",
+                "build",
                 solutionPath,
                 "--configuration",
                 "Release",
                 "--no-restore",
                 "-m:1",
-                "--output",
-                feedPath
+                "-p:CompressionEnabled=false"
             },
             _repoRoot);
         if (output.ExitCode != 0)
@@ -1076,29 +1210,19 @@ sealed class TemplateProjection
         return feedPath;
     }
 
+    private static void ClearLocalPackageFeed(string feedPath)
+    {
+        foreach (var packagePath in Directory.GetFiles(feedPath, "*.nupkg", SearchOption.TopDirectoryOnly)
+                     .Concat(Directory.GetFiles(feedPath, "*.snupkg", SearchOption.TopDirectoryOnly)))
+        {
+            File.Delete(packagePath);
+        }
+    }
+
     private void EnsureReferencedPackagesInLocalFeed(
         string feedPath,
         ProjectionResult result)
     {
-        var packageProjects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var projectPath in Directory.GetFiles(
-                     Path.Combine(_repoRoot, "src"),
-                     "*.csproj",
-                     SearchOption.AllDirectories))
-        {
-            if (projectPath.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-                || projectPath.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            var packageId = ReadPackageId(projectPath);
-            if (!string.IsNullOrWhiteSpace(packageId))
-            {
-                packageProjects[packageId] = projectPath;
-            }
-        }
-
         var referencedPackages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var project in GetProjectProjections())
         {
@@ -1115,42 +1239,26 @@ sealed class TemplateProjection
             }
         }
 
+        var builtPackageRoot = Path.Combine(_repoRoot, "src", "BuildOutPut");
         foreach (var package in referencedPackages)
         {
-            var packagePath = Path.Combine(
-                feedPath,
-                $"{package.Key}.{NormalizePackageVersion(package.Value)}.nupkg");
-            if (File.Exists(packagePath))
+            var packageFileName =
+                $"{package.Key}.{NormalizePackageVersion(package.Value)}.nupkg";
+            var feedPackagePath = Path.Combine(feedPath, packageFileName);
+            if (File.Exists(feedPackagePath))
             {
                 continue;
             }
 
-            if (!packageProjects.TryGetValue(package.Key, out var projectPath))
+            var builtPackagePath = Path.Combine(builtPackageRoot, packageFileName);
+            if (!File.Exists(builtPackagePath))
             {
                 result.Errors.Add(
-                    $"No source project was found for local package {package.Key} {package.Value}.");
+                    $"The Release build did not produce local package {package.Key} {package.Value}.");
                 continue;
             }
 
-            var output = RunProcess(
-                "dotnet",
-                new[]
-                {
-                    "pack",
-                    projectPath,
-                    "--configuration",
-                    "Release",
-                    "--no-restore",
-                    "-m:1",
-                    "--output",
-                    feedPath
-                },
-                _repoRoot);
-            if (output.ExitCode != 0)
-            {
-                result.Errors.Add(
-                    $"Local package generation failed for {package.Key}: {output.Error}");
-            }
+            File.Copy(builtPackagePath, feedPackagePath, overwrite: true);
         }
     }
 

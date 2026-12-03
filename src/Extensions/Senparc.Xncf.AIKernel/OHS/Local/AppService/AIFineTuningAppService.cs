@@ -34,12 +34,19 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 #nullable enable
 using System;
 using System.Collections.Generic;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Linq;
@@ -56,14 +63,18 @@ using Senparc.CO2NET.WebApi;
 using Senparc.Ncf.Core.AppServices;
 using Senparc.Ncf.Core.Authorization;
 using Senparc.Ncf.Core.Exceptions;
+using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Ncf.Utility;
 using Senparc.Xncf.AIKernel.Domain.Models.FineTuning;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.Xncf.AIKernel;
 using Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.AIKernel.Models;
+using Senparc.Xncf.AIKernel.Models.DatabaseModel.Dto;
 using Senparc.Xncf.AIKernel.OHS.Local.PL;
 using Senparc.Xncf.AreaBase.Admin.Filters;
+using Senparc.Xncf.FileManager.Abstractions;
 
 namespace Senparc.Xncf.AIKernel.OHS.Local.AppService;
 
@@ -86,6 +97,19 @@ public class AIFineTuningAppService : AppServiceBase
     private readonly FineTuningSecretStore _secrets;
     private readonly FineTuningRuntimeSettings _runtime;
     private readonly FineTuningWorkerSupervisor _supervisor;
+    private readonly FineTuningDatasetProposalService _proposalService;
+    private readonly FineTuningDatasetProposalBuilder _datasetProposalBuilder;
+    private readonly IReadOnlyList<IFineTuningBehaviorEvidenceProvider> _behaviorEvidenceProviders;
+    private readonly FineTuningModelProposalService _modelProposalService;
+    private readonly FineTuningArtifactValidator _artifactValidator;
+    private readonly FineTuningInferenceRuntimeClient _inferenceRuntimeClient;
+    private readonly FineTuningInferenceRuntimeOptions _inferenceRuntimeOptions;
+    private readonly FineTuningCanaryService _canaryService;
+    private readonly FineTuningRuntimeRegistryService _runtimeRegistryService;
+    private readonly FineTuningRuntimeReconciliationService _runtimeReconciliationService;
+    private readonly FineTuningSelectionPolicy _selectionPolicy;
+    private readonly IAdminWorkContextProvider _adminWorkContextProvider;
+    private readonly RequestTenantInfo _requestTenantInfo;
 
     /// <summary>
     /// Initializes the fine-tuning application service and its worker/control-plane dependencies.
@@ -108,7 +132,20 @@ public class AIFineTuningAppService : AppServiceBase
         IOptions<FineTuningWorkerOptions> workerOptions, IHttpContextAccessor context,
         ILogger<AIFineTuningAppService> logger, IFineTuningControlPlaneService controlPlane,
         FineTuningMigrationService migrationService, IFineTuningFileStore fileStore,
-        FineTuningSecretStore secrets, FineTuningRuntimeSettings runtime, FineTuningWorkerSupervisor supervisor) : base(serviceProvider)
+        FineTuningSecretStore secrets, FineTuningRuntimeSettings runtime, FineTuningWorkerSupervisor supervisor,
+        FineTuningDatasetProposalService proposalService,
+        FineTuningDatasetProposalBuilder datasetProposalBuilder,
+        IEnumerable<IFineTuningBehaviorEvidenceProvider> behaviorEvidenceProviders,
+        FineTuningModelProposalService modelProposalService,
+        FineTuningArtifactValidator artifactValidator,
+        FineTuningSelectionPolicy selectionPolicy,
+        FineTuningInferenceRuntimeClient inferenceRuntimeClient,
+        IOptions<FineTuningInferenceRuntimeOptions> inferenceRuntimeOptions,
+        FineTuningCanaryService canaryService,
+        FineTuningRuntimeRegistryService runtimeRegistryService,
+        FineTuningRuntimeReconciliationService runtimeReconciliationService,
+        IAdminWorkContextProvider adminWorkContextProvider,
+        RequestTenantInfo requestTenantInfo) : base(serviceProvider)
     {
         _worker = worker;
         _configuration = configuration;
@@ -122,6 +159,20 @@ public class AIFineTuningAppService : AppServiceBase
         _secrets = secrets;
         _runtime = runtime;
         _supervisor = supervisor;
+        _proposalService = proposalService;
+        _datasetProposalBuilder = datasetProposalBuilder;
+        _behaviorEvidenceProviders = behaviorEvidenceProviders?.ToArray()
+            ?? Array.Empty<IFineTuningBehaviorEvidenceProvider>();
+        _modelProposalService = modelProposalService;
+        _artifactValidator = artifactValidator;
+        _inferenceRuntimeClient = inferenceRuntimeClient;
+        _inferenceRuntimeOptions = inferenceRuntimeOptions.Value;
+        _canaryService = canaryService;
+        _runtimeRegistryService = runtimeRegistryService;
+        _runtimeReconciliationService = runtimeReconciliationService;
+        _selectionPolicy = selectionPolicy;
+        _adminWorkContextProvider = adminWorkContextProvider;
+        _requestTenantInfo = requestTenantInfo;
     }
 
     /// <summary>
@@ -422,6 +473,517 @@ public class AIFineTuningAppService : AppServiceBase
         });
 
     /// <summary>
+    /// Lists Dataset Proposals owned by the current administrator in the current tenant.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public Task<AppResponseBase<List<AIFineTuningDatasetProposalDto>>> GetDatasetProposalsAsync() =>
+        this.GetResponseAsync<List<AIFineTuningDatasetProposalDto>>(async (response, logger) =>
+        {
+            var ownerId = GetCurrentOwnerId();
+            var proposals = await _proposalService.GetOwnedListAsync(ownerId, CancellationToken)
+                .ConfigureAwait(false);
+            return proposals.Select(item => new AIFineTuningDatasetProposalDto(item)).ToList();
+        });
+
+    /// <summary>Lists current-tenant Dataset Proposals awaiting reviewer approval.</summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public Task<AppResponseBase<List<AIFineTuningDatasetProposalDto>>> GetPendingDatasetProposalsAsync() =>
+        this.GetResponseAsync<List<AIFineTuningDatasetProposalDto>>(async (response, logger) =>
+        {
+            var proposals = await _proposalService.GetPendingApprovalListAsync(CancellationToken)
+                .ConfigureAwait(false);
+            return proposals.Select(item => new AIFineTuningDatasetProposalDto(item)).ToList();
+        });
+
+    /// <summary>
+    /// Validates and stores generated train/evaluation JSONL as an AwaitingApproval Proposal.
+    /// Tenant and owner are taken from the current request context.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningDatasetProposalDto>> CreateDatasetProposalAsync(
+        [FromBody] FineTuningDatasetProposal_CreateRequest request) =>
+        this.GetResponseAsync<AIFineTuningDatasetProposalDto>(async (response, logger) =>
+        {
+            var ownerId = GetCurrentOwnerId();
+            var tenantId = _requestTenantInfo?.Id ?? 0;
+            var saved = await PersistDatasetProposalAsync(request, ownerId, tenantId)
+                .ConfigureAwait(false);
+            Audit("dataset-proposal-created", request.ProposalKey);
+            return new AIFineTuningDatasetProposalDto(saved);
+        });
+
+    /// <summary>
+    /// Captures explicitly approved behavior evidence from a registered module provider
+    /// and stores the resulting bounded JSONL as an AwaitingApproval Dataset Proposal.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningDatasetProposalDto>> CreateBehaviorDatasetProposalAsync(
+        [FromBody] FineTuningBehaviorDatasetProposal_CreateRequest request) =>
+        this.GetResponseAsync<AIFineTuningDatasetProposalDto>(async (response, logger) =>
+        {
+            var provider = _behaviorEvidenceProviders.SingleOrDefault(item =>
+                string.Equals(item.ProviderKey, request.ProviderKey, StringComparison.OrdinalIgnoreCase));
+            if (provider == null)
+                throw new NcfExceptionBase("The requested behavior evidence provider is not registered.");
+
+            var ownerId = GetCurrentOwnerId();
+            var tenantId = _requestTenantInfo?.Id ?? 0;
+            var snapshot = await provider.CaptureAsync(
+                new FineTuningBehaviorEvidenceRequest(
+                    tenantId,
+                    ownerId,
+                    request.WorkspaceId,
+                    request.SourceRevision,
+                    request.MaxExamples,
+                    RequireExplicitApproval: true),
+                CancellationToken).ConfigureAwait(false);
+            var built = _datasetProposalBuilder.Build(
+                snapshot,
+                request.EvaluationRatio,
+                request.MaxRows,
+                request.MaxBytes);
+            var createRequest = new FineTuningDatasetProposal_CreateRequest
+            {
+                ProposalKey = request.ProposalKey,
+                WorkspaceId = request.WorkspaceId,
+                SourceRevision = request.SourceRevision,
+                SourceSnapshotHash = built.SourceSnapshotHash,
+                SchemaVersion = "messages-v1",
+                ChangeSetId = request.ChangeSetId,
+                SourceManifestJson = JsonSerializer.Serialize(new
+                {
+                    provider = provider.ProviderKey,
+                    sourceSnapshotHash = built.SourceSnapshotHash,
+                    exampleCount = snapshot.Examples.Count,
+                    rejectedRows = snapshot.RejectedRows
+                }),
+                WarningsJson = JsonSerializer.Serialize(built.Warnings.Concat(snapshot.Warnings)),
+                LabelPolicy = "user-approved",
+                RedactionPolicy = "default-v1",
+                TrainingJsonl = built.TrainingJsonl,
+                EvaluationJsonl = built.EvaluationJsonl,
+                TrainingRows = built.TrainingRows,
+                EvaluationRows = built.EvaluationRows,
+                ExcludedRows = built.ExcludedRows + snapshot.RejectedRows
+            };
+            var saved = await PersistDatasetProposalAsync(createRequest, ownerId, tenantId)
+                .ConfigureAwait(false);
+            Audit("behavior-dataset-proposal-created", request.ProposalKey);
+            return new AIFineTuningDatasetProposalDto(saved);
+        });
+
+    /// <summary>
+    /// Approves one owner-scoped Dataset Proposal for later Worker upload.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningDatasetProposalDto>> ApproveDatasetProposalAsync(int id) =>
+        this.GetResponseAsync<AIFineTuningDatasetProposalDto>(async (response, logger) =>
+        {
+            var proposal = await _proposalService.ApproveForReviewerAsync(GetCurrentOwnerId(), id, CancellationToken)
+                .ConfigureAwait(false);
+            Audit("dataset-proposal-approved", proposal.ProposalKey);
+            return new AIFineTuningDatasetProposalDto(proposal);
+        });
+
+    /// <summary>
+    /// Rejects one owner-scoped Dataset Proposal without deleting its evidence metadata.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningDatasetProposalDto>> RejectDatasetProposalAsync(int id) =>
+        this.GetResponseAsync<AIFineTuningDatasetProposalDto>(async (response, logger) =>
+        {
+            var proposal = await _proposalService.RejectAsync(GetCurrentOwnerId(), id, CancellationToken)
+                .ConfigureAwait(false);
+            Audit("dataset-proposal-rejected", proposal.ProposalKey);
+            return new AIFineTuningDatasetProposalDto(proposal);
+        });
+
+    /// <summary>
+    /// Uploads an approved Proposal's FileManager datasets and starts one capability-checked Worker Job.
+    /// </summary>
+    /// <param name="proposalId">The owner-scoped Dataset Proposal identifier.</param>
+    /// <param name="workerAlias">The explicitly selected Worker alias.</param>
+    /// <param name="request">The base model and training parameters.</param>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<FineTuningJob>> StartApprovedDatasetProposalJobAsync(
+        int proposalId,
+        string workerAlias,
+        [FromBody] FineTuningJobRequest request) =>
+        this.GetResponseAsync<FineTuningJob>(async (response, logger) =>
+        {
+            var ownerId = GetCurrentOwnerId();
+            var proposal = await _proposalService.GetOwnedAsync(ownerId, proposalId, CancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new NcfExceptionBase("The Dataset Proposal does not exist in the current owner scope.");
+            if (proposal.TrainingFileId is null)
+                throw new NcfExceptionBase("The Dataset Proposal has no training FileManager file.");
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
+
+            var worker = await _workerService.GetEnabledAsync(workerAlias, CancellationToken)
+                .ConfigureAwait(false);
+            var health = await _worker.HealthAsync(worker.Alias, CancellationToken).ConfigureAwait(false);
+            var models = await _worker.GetModelsAsync(worker.Alias, CancellationToken).ConfigureAwait(false);
+            var trainingFile = await _fileStore.OpenReadAsync(proposal.TrainingFileId.Value, CancellationToken)
+                .ConfigureAwait(false);
+            await using (trainingFile.Content)
+            {
+                var evaluationBytes = 0L;
+                if (proposal.EvaluationFileId.HasValue)
+                {
+                    var evaluationFile = await _fileStore.OpenReadAsync(
+                        proposal.EvaluationFileId.Value, CancellationToken).ConfigureAwait(false);
+                    await using (evaluationFile.Content)
+                    {
+                        evaluationBytes = evaluationFile.Length;
+                    }
+                }
+
+                var selection = _selectionPolicy.Resolve(
+                    new FineTuningSelectionRequest(
+                        worker.Alias,
+                        request.ModelId,
+                        request.Backend ?? "",
+                        request.Method ?? "",
+                        proposal.TrainingRows + proposal.EvaluationRows,
+                        trainingFile.Length + evaluationBytes,
+                        AllowedWorkerAliases: new[] { worker.Alias }),
+                    new[]
+                    {
+                        new FineTuningWorkerSelectionCandidate(
+                            worker.Alias,
+                            worker.Enabled,
+                            true,
+                            health,
+                            models)
+                    });
+                workerAlias = selection.WorkerAlias;
+                request.ModelId = selection.ModelId;
+            }
+
+            await _proposalService.BeginTrainingSubmissionAsync(ownerId, proposalId, CancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                var trainingDataset = await UploadProposalFileAsync(
+                    workerAlias, proposal.TrainingFileId.Value, $"proposal-{proposal.Id}-train",
+                    CancellationToken).ConfigureAwait(false);
+                FineTuningDataset? evaluationDataset = null;
+                if (proposal.EvaluationFileId.HasValue)
+                {
+                    evaluationDataset = await UploadProposalFileAsync(
+                        workerAlias, proposal.EvaluationFileId.Value, $"proposal-{proposal.Id}-eval",
+                        CancellationToken).ConfigureAwait(false);
+                }
+
+                request.DatasetId = trainingDataset.Id;
+                request.EvalDatasetId = evaluationDataset?.Id;
+                var job = await _worker.CreateJobAsync(workerAlias, request, CancellationToken)
+                    .ConfigureAwait(false);
+                await MirrorJobAsync(workerAlias, job).ConfigureAwait(false);
+                await _proposalService.UpdateTrainingSubmissionAsync(ownerId, proposalId, item =>
+                    item.BindTrainingJob(
+                        workerAlias,
+                        request.ModelId,
+                        trainingDataset.Id,
+                        evaluationDataset?.Id ?? "",
+                        job.Id), CancellationToken).ConfigureAwait(false);
+                Audit("dataset-proposal-job-created", $"{proposal.ProposalKey}/{job.Id}");
+                return job;
+            }
+            catch (Exception exception)
+            {
+                await _proposalService.UpdateTrainingSubmissionAsync(ownerId, proposalId,
+                    item => item.MarkTrainingFailed(exception.Message), CancellationToken)
+                    .ConfigureAwait(false);
+                throw;
+            }
+        });
+
+    /// <summary>
+    /// Converts one approved, FileManager-backed artifact into a Model Proposal.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningModelProposalDto>> CreateFineTuningModelProposalAsync(
+        [FromBody] FineTuningModelProposal_CreateRequest request) =>
+        this.GetResponseAsync<AIFineTuningModelProposalDto>(async (response, logger) =>
+        {
+            var ownerId = GetCurrentOwnerId();
+            var dataset = await _proposalService.GetOwnedAsync(
+                    ownerId, request.DatasetProposalId, CancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new NcfExceptionBase(
+                    "The Dataset Proposal does not exist in the current owner scope.");
+
+            if (!string.Equals(dataset.ApprovalState, "Approved", StringComparison.Ordinal)
+                || !string.Equals(dataset.WorkerAlias, request.WorkerAlias, StringComparison.Ordinal)
+                || !string.Equals(dataset.JobExternalId, request.JobExternalId, StringComparison.Ordinal)
+                || !string.Equals(dataset.ChangeSetId, request.ChangeSetId, StringComparison.Ordinal))
+            {
+                throw new NcfExceptionBase(
+                    "The Dataset Proposal is not approved or its Worker, Job, or ChangeSet binding does not match.");
+            }
+
+            var artifact = await _controlPlane.FindArtifactAsync(
+                    request.WorkerAlias, request.JobExternalId, request.ArtifactExternalId, CancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new NcfExceptionBase("The requested fine-tuning artifact was not found.");
+            if (!artifact.FileId.HasValue)
+            {
+                throw new NcfExceptionBase(
+                    "The artifact is not backed by a FileManager file. Synchronize or import it before proposing a model.");
+            }
+
+            var stored = await _fileStore.OpenReadAsync(artifact.FileId.Value, CancellationToken)
+                .ConfigureAwait(false);
+            FineTuningArtifactValidationResult validation;
+            await using (stored.Content)
+            {
+                validation = _artifactValidator.Validate(
+                    stored.Content,
+                    new FineTuningArtifactValidationRequest(
+                        string.IsNullOrWhiteSpace(request.ExpectedBaseModelId)
+                            ? null
+                            : request.ExpectedBaseModelId));
+            }
+
+            if (!validation.IsPublishable
+                || string.IsNullOrWhiteSpace(validation.BaseModelId)
+                || string.IsNullOrWhiteSpace(validation.BaseModelFingerprint)
+                || string.IsNullOrWhiteSpace(validation.RuntimeKind))
+            {
+                throw new NcfExceptionBase(
+                    "The artifact is not publishable: " +
+                    string.Join(" ", validation.Errors.DefaultIfEmpty(
+                        "Required artifact provenance is missing.")));
+            }
+
+            ValidateJsonObject(request.CapabilityProfileJson, nameof(request.CapabilityProfileJson));
+            ValidateJsonObject(request.EvaluationSummaryJson, nameof(request.EvaluationSummaryJson));
+
+            var proposal = new AIFineTuningModelProposal(
+                request.ProposalKey,
+                _requestTenantInfo?.Id ?? 0,
+                ownerId,
+                dataset.Id,
+                request.ChangeSetId,
+                request.WorkerAlias,
+                request.JobExternalId,
+                request.ArtifactExternalId,
+                artifact.FileId,
+                validation.BaseModelId,
+                validation.BaseModelFingerprint,
+                validation.ContentSha256,
+                request.ModelAlias,
+                request.ModelId,
+                endpoint: string.Empty,
+                aiPlatform: "FastAPI",
+                configModelType: "Chat",
+                request.CapabilityProfileJson,
+                validation.ManifestJson,
+                request.EvaluationSummaryJson);
+
+            var saved = await _modelProposalService.CreateAsync(proposal, CancellationToken)
+                .ConfigureAwait(false);
+            Audit("fine-tuning-model-proposal-created", saved.ProposalKey);
+            return new AIFineTuningModelProposalDto(saved);
+        });
+
+    /// <summary>
+    /// Lists Model Proposals owned by the current administrator.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public Task<AppResponseBase<List<AIFineTuningModelProposalDto>>> GetFineTuningModelProposalsAsync() =>
+        this.GetResponseAsync<List<AIFineTuningModelProposalDto>>(async (response, logger) =>
+        {
+            var proposals = await _modelProposalService.GetOwnedListAsync(
+                GetCurrentOwnerId(), CancellationToken).ConfigureAwait(false);
+            return proposals.Select(item => new AIFineTuningModelProposalDto(item)).ToList();
+        });
+
+    /// <summary>Lists current-tenant Model Proposals awaiting reviewer approval.</summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public Task<AppResponseBase<List<AIFineTuningModelProposalDto>>> GetPendingFineTuningModelProposalsAsync() =>
+        this.GetResponseAsync<List<AIFineTuningModelProposalDto>>(async (response, logger) =>
+        {
+            var proposals = await _modelProposalService.GetPendingApprovalListAsync(CancellationToken)
+                .ConfigureAwait(false);
+            return proposals.Select(item => new AIFineTuningModelProposalDto(item)).ToList();
+        });
+
+    /// <summary>
+    /// Approves one Model Proposal as an independent current-tenant reviewer.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningModelProposalDto>> ApproveFineTuningModelProposalAsync(int id) =>
+        this.GetResponseAsync<AIFineTuningModelProposalDto>(async (response, logger) =>
+        {
+            var proposal = await _modelProposalService.ApproveForReviewerAsync(
+                    GetCurrentOwnerId(),
+                    id,
+                    CancellationToken)
+                .ConfigureAwait(false);
+            Audit("fine-tuning-model-proposal-approved", proposal.ProposalKey);
+            return new AIFineTuningModelProposalDto(proposal);
+        });
+
+    /// <summary>
+    /// Creates a hidden AIModel draft from an approved Model Proposal.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningModelProposalDto>> CreateFineTuningModelDraftAsync(int id) =>
+        this.GetResponseAsync<AIFineTuningModelProposalDto>(async (response, logger) =>
+        {
+            var proposal = await _modelProposalService.CreateAIModelDraftAsync(
+                GetCurrentOwnerId(), id, CancellationToken).ConfigureAwait(false);
+            Audit("fine-tuning-model-draft-created", proposal.ProposalKey);
+            return new AIFineTuningModelProposalDto(proposal);
+        });
+
+    /// <summary>
+    /// Rolls back a published Model Proposal by hiding its AIModel.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningModelProposalDto>> RollbackFineTuningModelAsync(int id) =>
+        this.GetResponseAsync<AIFineTuningModelProposalDto>(async (response, logger) =>
+        {
+            var proposal = await _modelProposalService.RollbackAsync(
+                GetCurrentOwnerId(), id, CancellationToken).ConfigureAwait(false);
+            await _runtimeRegistryService.MarkRolledBackAsync(
+                _requestTenantInfo?.Id ?? 0,
+                GetCurrentOwnerId(), id, "manual-rollback", CancellationToken)
+                .ConfigureAwait(false);
+            Audit("fine-tuning-model-rolled-back", proposal.ProposalKey);
+            return new AIFineTuningModelProposalDto(proposal);
+        });
+
+    /// <summary>
+    /// Detects owner-scoped Runtime/Proposal/AIModel inconsistencies without changing model visibility.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<FineTuningRuntimeReconciliationResult>>
+        ReconcileFineTuningRuntimeDeploymentsAsync(int maxItems = 100) =>
+        this.GetResponseAsync<FineTuningRuntimeReconciliationResult>(
+            (response, logger) => _runtimeReconciliationService.ReconcileAsync(
+                _requestTenantInfo?.Id ?? 0,
+                GetCurrentOwnerId(), maxItems, CancellationToken));
+
+    /// <summary>
+    /// Probes an allowlisted inference Runtime, executes a bounded Canary, and publishes one approved Model Proposal.
+    /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+    public Task<AppResponseBase<AIFineTuningModelProposalDto>> PublishFineTuningModelProposalAsync(
+        int id,
+        string runtimeAlias) =>
+        this.GetResponseAsync<AIFineTuningModelProposalDto>(async (response, logger) =>
+        {
+            if (!_inferenceRuntimeOptions.Enabled)
+                throw new NcfExceptionBase("Inference Runtime publication is disabled by infrastructure policy.");
+            if (string.IsNullOrWhiteSpace(runtimeAlias)
+                || !_inferenceRuntimeOptions.Profiles.TryGetValue(runtimeAlias, out var profile)
+                || !profile.Enabled)
+            {
+                throw new NcfExceptionBase("The selected inference Runtime is not configured.");
+            }
+
+            if (!TryValidateInferenceEndpoint(profile.Endpoint, _inferenceRuntimeOptions.AllowedHosts))
+                throw new NcfExceptionBase("The selected inference Runtime endpoint is not allowlisted.");
+            if (!profile.AllowsTenant(_requestTenantInfo?.Id ?? -1))
+                throw new NcfExceptionBase("The selected inference Runtime is not allowed for the current tenant.");
+            if (!_secrets.TryRead(profile.SecretAlias, out var secret))
+                throw new NcfExceptionBase("The selected inference Runtime secret is not configured.");
+
+            var ownerId = GetCurrentOwnerId();
+            var proposal = await _modelProposalService.GetOwnedAsync(ownerId, id, CancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new NcfExceptionBase("The Model Proposal does not exist in the current owner scope.");
+            var runtime = await _inferenceRuntimeClient.ProbeAsync(
+                profile.Endpoint, secret, proposal.ModelId, proposal.BaseModelFingerprint, CancellationToken)
+                .ConfigureAwait(false);
+            var deployment = await _runtimeRegistryService.RecordProbeAsync(
+                _requestTenantInfo?.Id ?? 0,
+                ownerId,
+                id,
+                runtimeAlias,
+                runtime,
+                CancellationToken).ConfigureAwait(false);
+            var leaseToken = Guid.NewGuid().ToString("N");
+            if (await _runtimeRegistryService.TryAcquireLeaseAsync(
+                    _requestTenantInfo?.Id ?? 0,
+                    ownerId, deployment.Id, leaseToken, TimeSpan.FromMinutes(10), CancellationToken)
+                .ConfigureAwait(false) == null)
+            {
+                throw new NcfExceptionBase("Another Runtime publish operation is already in progress.");
+            }
+            var canary = await _canaryService.StartAsync(
+                _requestTenantInfo?.Id ?? 0, ownerId, id, runtime, CancellationToken)
+                .ConfigureAwait(false);
+            var canaryRecorded = false;
+            try
+            {
+                var canaryResult = await _inferenceRuntimeClient.CanaryAsync(
+                    profile.Endpoint,
+                    secret,
+                    proposal.ModelId,
+                    _inferenceRuntimeOptions.CanaryRequestCount,
+                    _inferenceRuntimeOptions.CanaryMaxFailures,
+                    _inferenceRuntimeOptions.CanaryMaxResponseMilliseconds,
+                    CancellationToken).ConfigureAwait(false);
+                await _canaryService.CompleteAsync(
+                    ownerId,
+                    canary.Id,
+                    canaryResult.Passed,
+                    canaryResult.RequestCount,
+                    canaryResult.SuccessCount,
+                    canaryResult.FailureCount,
+                    canaryResult.MaxResponseMilliseconds,
+                    canaryResult.ErrorCode,
+                    CancellationToken)
+                    .ConfigureAwait(false);
+                await _runtimeRegistryService.RecordCanaryAsync(
+                    _requestTenantInfo?.Id ?? 0,
+                    ownerId,
+                    deployment.Id,
+                    leaseToken,
+                    canaryResult.Passed,
+                    canaryResult.ErrorCode,
+                    CancellationToken).ConfigureAwait(false);
+                canaryRecorded = true;
+                if (!canaryResult.Passed)
+                    throw new NcfExceptionBase("The inference Runtime Canary window failed.");
+            }
+            catch (Exception exception)
+            {
+                if (!canaryRecorded)
+                {
+                    await _canaryService.CompleteAsync(
+                        ownerId, canary.Id, false, 0, 0, 0, 0,
+                        "canary-execution-error", CancellationToken)
+                        .ConfigureAwait(false);
+                    await _runtimeRegistryService.RecordCanaryAsync(
+                        _requestTenantInfo?.Id ?? 0,
+                        ownerId, deployment.Id, leaseToken, false, "canary-execution-error",
+                        CancellationToken).ConfigureAwait(false);
+                }
+                throw;
+            }
+
+            var published = await _modelProposalService.PublishAsync(
+                ownerId,
+                id,
+                runtime,
+                runtimeAlias,
+                _inferenceRuntimeOptions.RequireCanary,
+                CancellationToken)
+                .ConfigureAwait(false);
+            await _runtimeRegistryService.MarkPublishedAsync(
+                _requestTenantInfo?.Id ?? 0,
+                ownerId, id, leaseToken, CancellationToken).ConfigureAwait(false);
+            Audit("fine-tuning-model-published", published.ProposalKey);
+            return new AIFineTuningModelProposalDto(published);
+        });
+
+    /// <summary>
     /// Lists jobs exposed by the selected worker.
     /// </summary>
     /// <param name="workerAlias">The configured worker alias.</param>
@@ -687,6 +1249,237 @@ public class AIFineTuningAppService : AppServiceBase
                 Created = generated.Created
             };
         });
+
+    private int GetCurrentOwnerId()
+    {
+        var ownerId = _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0;
+        if (ownerId <= 0)
+        {
+            throw new NcfExceptionBase("The current administrator identity is invalid.");
+        }
+
+        return ownerId;
+    }
+
+    /// <summary>
+    /// Validates, imports, and persists one Dataset Proposal without exposing its raw JSONL.
+    /// </summary>
+    private async Task<AIFineTuningDatasetProposal> PersistDatasetProposalAsync(
+        FineTuningDatasetProposal_CreateRequest request,
+        int ownerId,
+        int tenantId)
+    {
+        var validated = ValidateProposalJsonl(request);
+        if (!await _fileStore.IsAvailableAsync(CancellationToken).ConfigureAwait(false))
+        {
+            throw new InvalidOperationException("Creating a Dataset Proposal requires FileManager.");
+        }
+
+        int? trainingFileId = null;
+        int? evaluationFileId = null;
+        try
+        {
+            var trainingBytes = Encoding.UTF8.GetBytes(request.TrainingJsonl);
+            var trainingFile = await _fileStore.ImportAsync(
+                new MemoryStream(trainingBytes, writable: false),
+                $"dataset-proposal-{Guid.NewGuid():N}.train.jsonl",
+                "application/x-ndjson",
+                trainingBytes.LongLength,
+                $"AIKernel Dataset Proposal {request.ProposalKey} training data",
+                CancellationToken).ConfigureAwait(false);
+            trainingFileId = trainingFile.FileId;
+
+            if (!string.IsNullOrWhiteSpace(request.EvaluationJsonl))
+            {
+                var evaluationBytes = Encoding.UTF8.GetBytes(request.EvaluationJsonl);
+                var evaluationFile = await _fileStore.ImportAsync(
+                    new MemoryStream(evaluationBytes, writable: false),
+                    $"dataset-proposal-{Guid.NewGuid():N}.eval.jsonl",
+                    "application/x-ndjson",
+                    evaluationBytes.LongLength,
+                    $"AIKernel Dataset Proposal {request.ProposalKey} evaluation data",
+                    CancellationToken).ConfigureAwait(false);
+                evaluationFileId = evaluationFile.FileId;
+            }
+
+            var proposal = new AIFineTuningDatasetProposal(
+                request.ProposalKey,
+                tenantId,
+                ownerId,
+                request.WorkspaceId,
+                request.SourceRevision,
+                request.SourceSnapshotHash,
+                request.SchemaVersion,
+                "AwaitingApproval",
+                request.ChangeSetId,
+                request.SourceManifestJson,
+                request.WarningsJson,
+                request.LabelPolicy,
+                request.RedactionPolicy,
+                trainingFileId,
+                evaluationFileId,
+                validated.TrainingRows,
+                validated.EvaluationRows,
+                request.ExcludedRows,
+                validated.TrainingSha256,
+                validated.EvaluationSha256,
+                Sha256(request.TrainingJsonl + request.EvaluationJsonl));
+            return await _proposalService.CreateAsync(proposal, CancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            await DeleteImportedFileAsync(trainingFileId).ConfigureAwait(false);
+            await DeleteImportedFileAsync(evaluationFileId).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private static ProposalJsonlValidation ValidateProposalJsonl(
+        FineTuningDatasetProposal_CreateRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.SourceSnapshotHash.Length != 64
+            || !request.SourceSnapshotHash.All(Uri.IsHexDigit)
+            || string.IsNullOrWhiteSpace(request.ChangeSetId))
+        {
+            throw new NcfExceptionBase("Dataset Proposal provenance is invalid.");
+        }
+
+        ValidateJsonObject(request.SourceManifestJson, "source manifest");
+        ValidateJsonObject(request.WarningsJson, "warnings");
+        var training = ValidateJsonl(request.TrainingJsonl, request.TrainingRows, "training", true);
+        var evaluation = ValidateJsonl(request.EvaluationJsonl, request.EvaluationRows, "evaluation", false);
+        if (training.RowHashes.Overlaps(evaluation.RowHashes))
+        {
+            throw new NcfExceptionBase("Training and evaluation datasets must not overlap.");
+        }
+
+        return new ProposalJsonlValidation(
+            training.Rows,
+            evaluation.Rows,
+            training.Sha256,
+            evaluation.Sha256);
+    }
+
+    private static JsonlValidation ValidateJsonl(
+        string content,
+        int expectedRows,
+        string kind,
+        bool required)
+    {
+        content ??= string.Empty;
+        if (!required && string.IsNullOrWhiteSpace(content))
+        {
+            if (expectedRows != 0)
+                throw new NcfExceptionBase($"{kind} row count must be zero when its JSONL is empty.");
+            return new JsonlValidation(0, Sha256(string.Empty), new HashSet<string>());
+        }
+
+        var bytes = Encoding.UTF8.GetByteCount(content);
+        if (bytes <= 0 || bytes > FineTuningWorkerClient.MaxDatasetBytes)
+            throw new NcfExceptionBase($"{kind} JSONL exceeds the configured dataset size limit.");
+
+        var hashes = new HashSet<string>(StringComparer.Ordinal);
+        var rows = 0;
+        foreach (var line in content.Split('\n'))
+        {
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            using var document = JsonDocument.Parse(line);
+            if (!document.RootElement.TryGetProperty("messages", out var messages)
+                || messages.ValueKind != JsonValueKind.Array
+                || messages.GetArrayLength() < 2)
+            {
+                throw new NcfExceptionBase($"{kind} JSONL contains a row without a valid messages array.");
+            }
+
+            rows++;
+            hashes.Add(Sha256(line.Trim()));
+        }
+
+        if (rows != expectedRows)
+            throw new NcfExceptionBase($"{kind} JSONL row count does not match its proposal metadata.");
+        if (required && rows == 0)
+            throw new NcfExceptionBase($"{kind} JSONL must contain at least one row.");
+
+        return new JsonlValidation(rows, Sha256(content), hashes);
+    }
+
+    private static void ValidateJsonObject(string value, string name)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new NcfExceptionBase($"{name} is required.");
+        try
+        {
+            using var _ = JsonDocument.Parse(value);
+        }
+        catch (JsonException exception)
+        {
+            throw new NcfExceptionBase($"{name} must be valid JSON.", exception);
+        }
+    }
+
+    private static bool TryValidateInferenceEndpoint(string value, IEnumerable<string> allowedHosts)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var endpoint)
+            || (endpoint.Scheme != Uri.UriSchemeHttp && endpoint.Scheme != Uri.UriSchemeHttps)
+            || !string.IsNullOrEmpty(endpoint.UserInfo)
+            || !string.IsNullOrEmpty(endpoint.Query)
+            || !string.IsNullOrEmpty(endpoint.Fragment))
+        {
+            return false;
+        }
+
+        return FineTuningWorkerOptions.IsLoopbackHost(endpoint.Host)
+            || (allowedHosts ?? Array.Empty<string>())
+                .Contains(endpoint.Host, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private async Task DeleteImportedFileAsync(int? fileId)
+    {
+        if (!fileId.HasValue)
+            return;
+        try
+        {
+            await _fileStore.DeleteAsync(fileId.Value, CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to clean up Dataset Proposal FileManager file {FileId}.",
+                fileId.Value);
+        }
+    }
+
+    private async Task<FineTuningDataset> UploadProposalFileAsync(
+        string workerAlias,
+        int fileId,
+        string datasetName,
+        CancellationToken cancellationToken)
+    {
+        var stored = await _fileStore.OpenReadAsync(fileId, cancellationToken).ConfigureAwait(false);
+        await using (stored.Content)
+        {
+            return await _worker.UploadDatasetFileAsync(
+                workerAlias,
+                datasetName,
+                stored.Content,
+                stored.Length,
+                cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static string Sha256(string value) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
+
+    private sealed record JsonlValidation(int Rows, string Sha256, HashSet<string> RowHashes);
+
+    private sealed record ProposalJsonlValidation(
+        int TrainingRows,
+        int EvaluationRows,
+        string TrainingSha256,
+        string EvaluationSha256);
 
     /// <summary>
     /// Starts a configured managed fine-tuning worker process.

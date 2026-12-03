@@ -22,6 +22,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -73,6 +79,12 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
         /// Gets or sets the JSON capability profile used by capability-aware routing.
         /// </summary>
         public string CapabilityProfileJson { get; set; }
+
+        /// <summary>
+        /// Gets the infrastructure-only Runtime profile alias used for secret resolution.
+        /// </summary>
+        [JsonIgnore]
+        public string RuntimeProfileAlias { get; set; } = "";
 
 
         /// <summary>
@@ -143,6 +155,7 @@ namespace Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto
             AiPlatform = aIModel.AiPlatform;
             ConfigModelType = aIModel.ConfigModelType;
             CapabilityProfileJson = aIModel.CapabilityProfileJson;
+            RuntimeProfileAlias = aIModel.RuntimeProfileAlias;
             OrganizationId = aIModel.OrganizationId;
             ApiKey = aIModel.ApiKey;
             ApiKeyConfigured = !string.IsNullOrWhiteSpace(aIModel.ApiKey);

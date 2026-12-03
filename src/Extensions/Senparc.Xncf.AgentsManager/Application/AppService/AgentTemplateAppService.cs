@@ -64,6 +64,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http.Timeouts;
@@ -323,13 +329,13 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 {
                     try
                     {
-                        //Legacy comment translated to English.
+
                         var promptResult = await _promptItemService.GetWithVersionAsync(promptCode, isAvg: true);
                         promptTemplate = promptResult.PromptItem.Content;
                     }
                     catch (Exception ex)
                     {
-                        //Legacy comment translated to English.
+
                         return ex.Message;
                     }
                 }
@@ -394,7 +400,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     return "Human 是系统保留的特殊参与者，不能通过普通 Agent 接口创建。";
                 }
 
-                //Legacy comment translated to English.
+
                 var existingAgents = await this._agentsTemplateService.GetObjectListAsync(0, 0,
                     z => z.PromptCode != null && z.PromptCode.StartsWith(promptCode),
                     z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
@@ -760,6 +766,26 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                     }
                 }
 
+                if (existingAgent == null
+                    && agentTemplateDto.Id <= 0
+                    && _agentTemplateProposalService != null)
+                {
+                    var bootstrap = new AgentTemplateDto(
+                        agentTemplateDto.Name,
+                        "Pending AgentTemplate proposal; this placeholder is disabled.",
+                        false,
+                        agentTemplateDto.Description,
+                        $"pending-agent-{Guid.NewGuid():N}",
+                        HookRobotType.None,
+                        null);
+                    var bootstrapDto = await _agentsTemplateService
+                        .UpdateAgentTemplateAsync(0, bootstrap)
+                        .ConfigureAwait(false);
+                    existingAgent = await _agentsTemplateService
+                        .GetObjectAsync(z => z.Id == bootstrapDto.Id)
+                        .ConfigureAwait(false);
+                }
+
                 if (existingAgent != null && _agentTemplateProposalService != null)
                 {
                     var proposal = await _agentTemplateProposalService
@@ -825,9 +851,9 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                 AIModelDto aiModelDto = null;
                 var aiModelService = base.GetService<AIModelService>();
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
+
                 if (agentTemplateDto.ModelBinding == AgentModelBindingMode.ManualAiModel
                     && agentTemplateDto.AiModelId > 0)
                 {
@@ -1129,8 +1155,8 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                     throw new InvalidOperationException("手动选择 AIModel 时必须选择一个 Chat 类型模型。");
                 }
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 var humanModelService = base.GetService<AIModelService>()
                     ?? throw new InvalidOperationException("AIKernel 模块服务未启用，无法绑定 AIModel。");
                 var humanModel = await humanModelService.GetObjectAsync(z => z.Id == agentTemplateDto.AiModelId.Value)
@@ -1424,7 +1450,7 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                 catch (System.Text.Json.JsonException ex)
                 {
                     logger.Append($"解析工具列表时出错: {ex.Message}");
-                    //Legacy comment translated to English.
+
                     mcpToolList.Add(new McpTool
                     {
                         Name = "解析错误",
@@ -1509,14 +1535,14 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                     continue;
                 }
 
-                //Legacy comment translated to English.
+
                 var members = await chatGroupMemberService.GetFullListAsync(z => z.AgentTemplateId == id);
                 foreach (var member in members)
                 {
                     await chatGroupMemberService.DeleteObjectAsync(member);
                 }
 
-                //Legacy comment translated to English.
+
                 var histories = await chatGroupHistoryService.GetFullListAsync(
                     z => z.FromAgentTemplateId == id || z.ToAgentTemplateId == id);
                 foreach (var history in histories)
@@ -1524,7 +1550,7 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                     await chatGroupHistoryService.DeleteObjectAsync(history);
                 }
 
-                //Legacy comment translated to English.
+
                 var publishedA2AAgent = await publishedA2AAgentService.GetByAgentTemplateIdAsync(id);
                 if (publishedA2AAgent != null)
                 {

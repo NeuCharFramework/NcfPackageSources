@@ -69,7 +69,7 @@ public class PromptRange : EntityBase<int>
     public string SourceUrl { get; private set; }
 
     // /// <summary>
-    //Legacy comment translated to English.
+
     // /// </summary>
     // [MaxLength(200)]
     // [CanBeNull]

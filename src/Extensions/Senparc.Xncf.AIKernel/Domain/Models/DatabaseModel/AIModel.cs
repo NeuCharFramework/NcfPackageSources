@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -90,6 +96,13 @@ namespace Senparc.Xncf.AIKernel.Models
         /// </summary>
         [MaxLength(8000)]
         public string CapabilityProfileJson { get; private set; }
+
+        /// <summary>
+        /// Gets the infrastructure-only inference Runtime profile alias.
+        /// The alias is safe to persist; the corresponding secret is resolved at runtime.
+        /// </summary>
+        [MaxLength(64)]
+        public string RuntimeProfileAlias { get; private set; } = "";
 
         /// <summary>
         /// Gets the provider organization or tenant identifier, when required.
@@ -185,6 +198,46 @@ namespace Senparc.Xncf.AIKernel.Models
         public AIModel SwitchShow(bool show)
         {
             Show = show;
+            return this;
+        }
+
+        /// <summary>
+        /// Binds this model to an allowlisted inference Runtime profile without storing its secret.
+        /// </summary>
+        /// <param name="runtimeProfileAlias">The infrastructure Runtime profile alias.</param>
+        /// <returns>This model after the binding is applied.</returns>
+        public AIModel BindRuntimeProfile(string runtimeProfileAlias)
+        {
+            if (string.IsNullOrWhiteSpace(runtimeProfileAlias)
+                || runtimeProfileAlias.Length > 64)
+            {
+                throw new ArgumentException("A valid inference Runtime profile alias is required.",
+                    nameof(runtimeProfileAlias));
+            }
+
+            RuntimeProfileAlias = runtimeProfileAlias.Trim();
+            return this;
+        }
+
+        /// <summary>
+        /// Binds the published model to the endpoint that was probed and canaried.
+        /// </summary>
+        /// <param name="endpoint">The credential-free Runtime base endpoint.</param>
+        /// <returns>This model after the endpoint is bound.</returns>
+        public AIModel BindRuntimeEndpoint(string endpoint)
+        {
+            if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+                || !string.IsNullOrEmpty(uri.UserInfo)
+                || !string.IsNullOrEmpty(uri.Query)
+                || !string.IsNullOrEmpty(uri.Fragment))
+            {
+                throw new ArgumentException(
+                    "The inference Runtime endpoint must be an absolute credential-free HTTP(S) URL.",
+                    nameof(endpoint));
+            }
+
+            Endpoint = uri.ToString().TrimEnd('/');
             return this;
         }
 

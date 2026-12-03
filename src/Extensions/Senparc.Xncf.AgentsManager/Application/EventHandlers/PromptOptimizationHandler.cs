@@ -21,14 +21,14 @@
 
 ----------------------------------------------------------------*/
 
-using Senparc.Xncf.PromptRange.Abstractions.Events; //Legacy comment translated to English.
+using Senparc.Xncf.PromptRange.Abstractions.Events;
 using System.Threading.Tasks;
 using System.Threading;
 using Senparc.Ncf.Shared.Abstractions.Events;
 
 namespace Senparc.Xncf.AgentsManager.Application.EventHandlers
 {
-    //Legacy comment translated to English.
+
     public class PromptOptimizationHandler : IIntegrationEventHandler<PromptTestFinishedEvent>
     {
         /// <summary>
@@ -40,7 +40,7 @@ namespace Senparc.Xncf.AgentsManager.Application.EventHandlers
         /// <returns>A completed task after the event is observed.</returns>
         public async Task Handle(PromptTestFinishedEvent @event, CancellationToken cancellationToken)
         {
-            //Legacy comment translated to English.
+
         }
     }
 }

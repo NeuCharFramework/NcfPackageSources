@@ -31,6 +31,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -59,11 +65,15 @@ namespace Senparc.Xncf.AIKernel.Models
         public DbSet<AIFineTuningEvent> AiFineTuningEvents { get; set; }
         public DbSet<AIFineTuningArtifact> AiFineTuningArtifacts { get; set; }
         public DbSet<AIFineTuningMigration> AiFineTuningMigrations { get; set; }
+        public DbSet<AIFineTuningDatasetProposal> AiFineTuningDatasetProposals { get; set; }
+        public DbSet<AIFineTuningModelProposal> AiFineTuningModelProposals { get; set; }
+        public DbSet<AIFineTuningCanaryRun> AiFineTuningCanaryRuns { get; set; }
+        public DbSet<AIFineTuningRuntimeDeployment> AiFineTuningRuntimeDeployments { get; set; }
 
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
         //ex. public DbSet<Color> Colors { get; set; }
 
-        //Legacy comment translated to English.
+
         // Keep provider-specific model configuration in the generated migrations.
     }
 }

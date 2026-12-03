@@ -49,7 +49,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         private readonly IAdminWorkContextProvider _adminWorkContextProvider;
         private readonly ILogger<PromptOptimizationService> _logger;
         
-        //Legacy comment translated to English.
+
         private static readonly ConcurrentDictionary<string, TaskCompletionSource<PromptOptimizationResponseEvent>> _pendingRequests 
             = new ConcurrentDictionary<string, TaskCompletionSource<PromptOptimizationResponseEvent>>();
             
@@ -111,7 +111,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
             _logger.LogInformation("========== EnsureInitializedAsync 开始（细粒度检查）==========");
             _logger.LogInformation("请求的 ModelId: {ModelId}", modelId);
 
-            //Legacy comment translated to English.
+
             _logger.LogInformation("【步骤1/3】检查 PromptCatalyzer Agent 是否已存在...");
             var agent = _agentsTemplateService.GetObject(z => z.Name == "PromptCatalyzer");
             
@@ -122,7 +122,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
             {
                 _logger.LogInformation("  ✅ Agent 已存在，ID: {AgentId}, PromptCode: {PromptCode}", 
                     agent.Id, agent.SystemMessage);
-                promptCode = agent.SystemMessage;  //Legacy comment translated to English.
+                promptCode = agent.SystemMessage;
 
                 const string pluginTypeName = "Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins.PromptOptimizationPlugin";
                 if (string.IsNullOrWhiteSpace(agent.FunctionCallNames))
@@ -136,10 +136,10 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
             }
             else
             {
-                //Legacy comment translated to English.
+
                 _logger.LogInformation("  Agent 不存在，开始创建流程...");
                 
-                //Legacy comment translated to English.
+
                 var requestId = Guid.NewGuid().ToString();
                 var tcs = new TaskCompletionSource<PromptInitResponseEvent>(
                     TaskCreationOptions.RunContinuationsAsynchronously);
@@ -205,7 +205,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                     hookRobotType: HookRobotType.None,
                     hookRobotParameter: null,
                     avastar: null,
-                    functionCallNames: "Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins.PromptOptimizationPlugin",  //Legacy comment translated to English.
+                    functionCallNames: "Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins.PromptOptimizationPlugin",
                     mcpEndpoints: null
                 );
                 
@@ -217,7 +217,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                 agentCreated = true;
             }
             
-            //Legacy comment translated to English.
+
             _logger.LogInformation("【步骤3/3】检查 ChatGroup 是否已存在...");
             var chatGroup = await _chatGroupService.GetObjectAsync(z => z.Name == "PromptCatalyzer-OptimizationGroup");
             
@@ -226,7 +226,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                 _logger.LogInformation("  ✅ ChatGroup 已存在，ID: {GroupId}, Admin={AdminId}, Enter={EnterId}", 
                     chatGroup.Id, chatGroup.AdminAgentTemplateId, chatGroup.EnterAgentTemplateId);
                 
-                //Legacy comment translated to English.
+
                 if (chatGroup.AdminAgentTemplateId != agent.Id || chatGroup.EnterAgentTemplateId != agent.Id)
                 {
                     _logger.LogWarning("  ⚠️  ChatGroup 的 Agent 引用不正确，需要修复");
@@ -235,7 +235,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                     _logger.LogWarning("    当前 Enter={Current}, 应为 {Expected}", 
                         chatGroup.EnterAgentTemplateId, agent.Id);
                     
-                    //Legacy comment translated to English.
+
                 }
             }
             else
@@ -300,7 +300,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
             string userRequirement,
             OptimizationContext context)
         {
-            //Legacy comment translated to English.
+
             await EnsureInitializedAsync();
 
             var flightKey = BuildOptimizeSingleFlightKey(promptCode, userRequirement, context);
@@ -330,7 +330,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                         "Publishing PromptOptimizationRequestEvent: RequestId={RequestId}, PromptCode={PromptCode}",
                         requestId, promptCode);
 
-                    //Legacy comment translated to English.
+
                     var requestEvent = new PromptOptimizationRequestEvent(
                         requestId, 
                         promptCode, 
@@ -340,7 +340,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                         _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0);
                     await _eventBus.PublishAsync(requestEvent);
 
-                    //Legacy comment translated to English.
+
                     var timeoutTask = Task.Delay(TimeSpan.FromMinutes(15));
                     var completedTask = await Task.WhenAny(tcs.Task, timeoutTask);
 

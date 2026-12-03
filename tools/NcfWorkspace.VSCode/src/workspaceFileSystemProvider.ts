@@ -517,7 +517,7 @@ function consumeFrames(
     try {
       onEvent(JSON.parse(data) as WorkspaceChangeEvent);
     } catch {
-      //Legacy comment translated to English.
+
     }
   }
 }

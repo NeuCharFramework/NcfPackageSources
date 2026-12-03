@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for editing group-start agent assignments.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
@@ -147,7 +147,7 @@ var AgentsAppMethodsGroupStartEditor = {
     normalizeEditorSnapshotValue(value, fieldName = '') {
       if (Array.isArray(value)) {
         const normalized = value.map(item => this.normalizeEditorSnapshotValue(item))
-        //Legacy comment translated to English.
+
         if (['members', 'remoteMembers'].includes(fieldName)) {
           return normalized.sort((left, right) => {
             const leftKey = `${left?.id ?? ''}:${left?.name ?? ''}`
@@ -161,7 +161,7 @@ var AgentsAppMethodsGroupStartEditor = {
         return Object.keys(value)
           .sort()
           .reduce((result, key) => {
-            //Legacy comment translated to English.
+
             if (['memberAgentTemplateIds', 'remoteAgentIds'].includes(key)) return result
             result[key] = this.normalizeEditorSnapshotValue(value[key], key)
             return result
@@ -186,7 +186,7 @@ var AgentsAppMethodsGroupStartEditor = {
     isEditorFormDirty(btnType) {
       const visibleKey = this.getEditorVisibleKey(btnType)
       const original = this.editorFormInitialSnapshots[visibleKey]
-      //Legacy comment translated to English.
+
       return !original || original !== this.buildEditorFormSnapshot(btnType)
     },
     closeEditorForm(btnType) {
@@ -233,14 +233,14 @@ var AgentsAppMethodsGroupStartEditor = {
         this.agentSystemMessageTypeDetectionPending = false
       }
     },
-    //Legacy comment translated to English.
+
     async handleElVisibleOpenBtn(btnType, formData) {
       // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
-      //Legacy comment translated to English.
+
       let visibleKey = btnType
       // group start
       if (btnType === 'drawerGroupStart') {
-        //Legacy comment translated to English.
+
         const chatGroup = formData?.chatGroupDto || formData || {}
         const chatGroupId = chatGroup.id || chatGroup.chatGroupId || formData?.chatGroupId || ''
         this.groupStartForm.groupName = chatGroup.name || ''
@@ -271,7 +271,7 @@ var AgentsAppMethodsGroupStartEditor = {
       }
       let initialSnapshotLoader = null
       if (btnType === 'drawerGroup') {
-        //Legacy comment translated to English.
+
         initialSnapshotLoader = Promise.all([
           this.getAgentListData('groupAgent'),
           this.getRemoteAgentListData('groupRemoteAgent')
@@ -292,17 +292,17 @@ var AgentsAppMethodsGroupStartEditor = {
       }
       this.$nextTick(() => this.captureEditorFormSnapshot(visibleKey))
     },
-    //Legacy comment translated to English.
+
     handleElVisibleClose(btnType) {
       if (btnType === 'dialogAgentParameter') {
-        //Legacy comment translated to English.
+
         this.agentParameterList = []
         this.$nextTick(() => {
           this.visible[btnType] = false
         })
         return
       } else if (btnType === 'dialogTaskDescription') {
-        //Legacy comment translated to English.
+
         this.describeContent = ''
         this.taskDescriptionDetails = null
         this.$nextTick(() => {
@@ -312,7 +312,7 @@ var AgentsAppMethodsGroupStartEditor = {
       }
       if (!this.getEditorFormName(btnType)) return
 
-      //Legacy comment translated to English.
+
       if (!this.isEditorFormDirty(btnType)) {
         this.closeEditorForm(btnType)
         return
@@ -322,7 +322,7 @@ var AgentsAppMethodsGroupStartEditor = {
         .then(_ => this.closeEditorForm(btnType))
         .catch(_ => { });
     },
-    //Legacy comment translated to English.
+
     handleElVisibleSubmit(btnType) {
       // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
       let refName = '', formName = ''
@@ -354,10 +354,10 @@ var AgentsAppMethodsGroupStartEditor = {
       this.$refs[refName].validate(async (valid) => {
         if (valid) {
           const submitForm = this[formName] ?? {}
-          //Legacy comment translated to English.
+
           await this.saveSubmitFormData(btnType, submitForm)
-          //Legacy comment translated to English.
-          //Legacy comment translated to English.
+
+
           // this.visible[btnType] = false
         } else {
           console.log('error submit!!');
@@ -365,32 +365,32 @@ var AgentsAppMethodsGroupStartEditor = {
         }
       });
     },
-    //Legacy comment translated to English.
+
     handleFormValidateField(refFormEL, formName, propName, item) {
       // this[formName][propName] = item
       this.$set(this[formName], `${propName}`, item)
       this.$refs[refFormEL]?.validateField(propName, () => { })
     },
 
-    //Legacy comment translated to English.
+
     handleIdentify(e) {
 
       //debugger
       let bRes = this.findDest(e)
       if (bRes) {
         console.log('Matched')
-        //Legacy comment translated to English.
+
 
       } else {
         console.log('Not matched')
-        //Legacy comment translated to English.
+
 
       }
       console.log('Recognized event', e);
     },
 
     handleSystemMessageTypeChange(type) {
-      //Legacy comment translated to English.
+
       this.agentSystemMessageTypeDetectionPending = false
       if (String(type) === '2') {
         this.$set(this.agentForm, 'modelBinding', 2)
@@ -510,7 +510,7 @@ var AgentsAppMethodsGroupStartEditor = {
       this.$set(this.agentForm, 'systemMessageType', selectedFromPromptRange ? '1' : '2')
     },
 
-    //Legacy comment translated to English.
+
     handleTabsClick(tab, event) {
       if (!this.isApplyingHashRoute) {
         this.navigateByHash(this.buildCurrentRoute({ tab: this.tabsActiveName }))
@@ -540,7 +540,7 @@ var AgentsAppMethodsGroupStartEditor = {
       this.syncHashRoute()
     },
 
-    //Legacy comment translated to English.
+
     handleFilterChange(value, filterType) {
       console.log('handleFilterChange', filterType, value)
       if (filterType === 'agent') {
@@ -572,7 +572,7 @@ var AgentsAppMethodsGroupStartEditor = {
         this.gettaskListData('task', 1)
       }
     },
-    //Legacy comment translated to English.
+
     handleFilterCriteria(filterType, fieldType) {
       // agent
       if (filterType === 'agent') {

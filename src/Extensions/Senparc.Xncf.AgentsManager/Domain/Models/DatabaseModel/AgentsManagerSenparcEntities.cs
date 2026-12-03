@@ -74,7 +74,7 @@ namespace Senparc.Xncf.AgentsManager.Models
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
         //ex. public DbSet<Color> Colors { get; set; }
 
-        //Legacy comment translated to English.
+
         //protected override void OnModelCreating(ModelBuilder modelBuilder)
         //{
         //}

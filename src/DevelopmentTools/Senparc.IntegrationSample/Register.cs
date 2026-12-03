@@ -88,21 +88,21 @@ namespace Senparc.IntegrationSample
                 //global registration
                 .UseSenparcGlobal(env, null, globalRegister =>
                 {
-                    if (UseRedis(null, out var redisConfigurationStr))//Legacy comment translated to English.
+                    if (UseRedis(null, out var redisConfigurationStr))
                     {
                         /* description：
 
-                         * Legacy comment translated to English.
 
-                        Legacy comment translated to English.
+
+
 
                          */
                         CO2NET.Cache.CsRedis.Register.SetConfigurationOption(redisConfigurationStr);
 
-                        CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow(); //Legacy comment translated to English.
-                        /*Senparc.CO2NET.Cache.CsRedis.Register.UseHashRedisNow();*/ //Legacy comment translated to English.
+                        CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow();
+                        /*Senparc.CO2NET.Cache.CsRedis.Register.UseHashRedisNow();*/
 
-                        //Legacy comment translated to English.
+
                         //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisObjectCacheStrategy.Instance);//key-value pair
                         //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisHashSetObjectCacheStrategy.Instance);//HashSet
                     }

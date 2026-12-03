@@ -115,17 +115,17 @@ namespace Senparc.Xncf.AgentsManager.OHS.Remote.Controllers
         {
             try
             {
-                //Legacy comment translated to English.
+
                 var allModels = _aiModelService.GetFullList(z => true, z => z.Id, Ncf.Core.Enums.OrderingType.Ascending);
                 _logger.LogInformation($"数据库中共有 {allModels.Count} 个 AI Model");
                 
-                //Legacy comment translated to English.
+
                 foreach (var model in allModels)
                 {
                     _logger.LogInformation($"Model ID: {model.Id}, Alias: {model.Alias}, ConfigModelType: {model.ConfigModelType}, Show: {model.Show}");
                 }
                 
-                //Legacy comment translated to English.
+
                 var chatModels = _aiModelService
                     .GetFullList(z => z.ConfigModelType == AIKernel.Domain.Models.ConfigModelType.Chat,
                                 z => z.Id, Ncf.Core.Enums.OrderingType.Ascending)
@@ -197,7 +197,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Remote.Controllers
                     });
                 }
 
-                //Legacy comment translated to English.
+
                 var model = _aiModelService.GetObject(z => z.Id == request.ModelId.Value);
                 if (model == null)
                 {
@@ -217,7 +217,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Remote.Controllers
                     });
                 }
 
-                //Legacy comment translated to English.
+
                 var initResult = await _promptOptimizationService.EnsureInitializedAsync(request.ModelId.Value);
 
                 var result = new AppResponseBase<InitializeResponseDto>

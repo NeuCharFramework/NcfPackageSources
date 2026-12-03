@@ -105,7 +105,7 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         {
             await SaveTaskStateAsync(task, t => t.Start());
 
-            //Legacy comment translated to English.
+
             var engine = new SenMapicEngine(
                 serviceProvider: _serviceProvider,
                 urls: new[] { task.StartUrl },
@@ -115,7 +115,7 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                 maxPageCount: task.MaxPageCount
             );
 
-            //Legacy comment translated to English.
+
             _ = Task.Run(async () =>
             {
                 try

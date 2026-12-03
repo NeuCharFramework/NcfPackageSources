@@ -118,7 +118,7 @@ var app = new Vue({
       this.addFormDialogVisible = true;
     },
     addNeuCharModel() {
-      this.neuCharFormDialogVisible = true; //Legacy comment translated to English.
+      this.neuCharFormDialogVisible = true;
     },
     async copyInfo(key) {
       let copied = false

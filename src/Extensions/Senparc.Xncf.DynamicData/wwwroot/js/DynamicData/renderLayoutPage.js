@@ -12,15 +12,15 @@
 function debounce(func, wait, immediate) {
   let timeout, args, context, timestamp, result
   const later = function () {
-    //Legacy comment translated to English.
+
     const last = +new Date() - timestamp
 
-    //Legacy comment translated to English.
+
     if (last < wait && last > 0) {
       timeout = setTimeout(later, wait - last)
     } else {
       timeout = null
-      //Legacy comment translated to English.
+
       if (!immediate) {
         result = func.apply(context, args)
         if (!timeout) context = args = null
@@ -32,7 +32,7 @@ function debounce(func, wait, immediate) {
     context = this
     timestamp = +new Date()
     const callNow = immediate && !timeout
-    //Legacy comment translated to English.
+
     if (!timeout) timeout = setTimeout(later, wait)
     if (callNow) {
       result = func.apply(context, args)
@@ -73,9 +73,9 @@ function deepClone(source) {
 
 /**
 
-* Legacy comment translated to English.
+* Determines whether the supplied value is numeric.
 
-* English documentation comment.
+* Determines whether the supplied value is numeric.
 
 */
 function isNumber(val) {
@@ -85,9 +85,9 @@ function isNumber(val) {
 
 /**
 
-* Legacy comment translated to English.
+* Determines whether the supplied object has no own properties.
 
-* English documentation comment.
+* Determines whether the supplied object has no own properties.
 
 */
 function isObjEmpty(obj) {
@@ -98,9 +98,9 @@ var app = new Vue({
   data() {
     return {
       devHost: 'http://pr-felixj.frp.senparc.com',
-      elSize: 'medium', //Legacy comment translated to English.
-      layoutName: '', //Legacy comment translated to English.
-      layoutMenuActive: 0, //Legacy comment translated to English.
+      elSize: 'medium',
+      layoutName: '',
+      layoutMenuActive: 0,
       layoutMenuList: [
         {
           name: ncfST('Frontend.DynamicData.MenuOne'),
@@ -108,7 +108,7 @@ var app = new Vue({
           layoutList: []
         }
       ],
-      layoutComponentsList: [],//Legacy comment translated to English.
+      layoutComponentsList: [],
       positionClassOpt: {
         'top': 'flex-jc',
         'top-start': 'flex-js',
@@ -132,11 +132,11 @@ var app = new Vue({
 
   },
   methods: {
-    //Legacy comment translated to English.
+
     handleSwitchMenu(index) {
-      //Legacy comment translated to English.
+
       this.layoutMenuActive = index
-      //Legacy comment translated to English.
+
       this.layoutComponentsList = this.layoutMenuList[index]?.layoutList ?? []
     },
   }

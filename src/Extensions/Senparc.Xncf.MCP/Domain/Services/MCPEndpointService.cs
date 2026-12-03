@@ -164,7 +164,7 @@ namespace Senparc.Xncf.MCP.Domain.Services
             }
             catch
             {
-                //Legacy comment translated to English.
+
                 return authConfigJson;
             }
 

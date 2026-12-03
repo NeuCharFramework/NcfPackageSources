@@ -31,6 +31,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Collections.Concurrent;
@@ -57,6 +63,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly WorkspaceAgentConnectionPool _agentPool;
     private readonly WorkspaceChangeHub _changeHub;
+    private readonly WorkspaceVersionStore _versionStore;
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _streamWriteLocks = new(StringComparer.Ordinal);
     private readonly IHttpContextAccessor? _httpContextAccessor;
     private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
@@ -78,6 +85,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
         IServiceScopeFactory scopeFactory,
         WorkspaceAgentConnectionPool agentPool,
         WorkspaceChangeHub changeHub,
+        WorkspaceVersionStore versionStore,
         IHttpContextAccessor? httpContextAccessor = null)
     {
         _options = options.Value;
@@ -89,6 +97,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
         _scopeFactory = scopeFactory;
         _agentPool = agentPool;
         _changeHub = changeHub;
+        _versionStore = versionStore;
         _httpContextAccessor = httpContextAccessor;
     }
 
@@ -333,6 +342,11 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
+        if (request.Overwrite)
+        {
+            await CapturePreviousVersionAsync(workspaceId, request.RelativePath, "changed", cancellationToken)
+                .ConfigureAwait(false);
+        }
         var result = await _agentPool
             .InvokeAsync<WorkspaceWriteFileRequest, WorkspaceWriteFileResult>(
                 workspaceId,
@@ -346,6 +360,12 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
             request.RelativePath,
             result.Created ? "created" : "changed",
             etag: result.Metadata.ETag);
+        await CaptureCurrentVersionAsync(
+            workspaceId,
+            request.RelativePath,
+            request.Content,
+            result.Created ? "created" : "changed",
+            cancellationToken).ConfigureAwait(false);
         _logger.LogInformation(
             "Workspace file written through Agent: {WorkspaceId}, RelativePath={RelativePath}",
             workspaceId,
@@ -417,6 +437,15 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
                 }
             }
 
+            if (exists && request.Overwrite)
+            {
+                await CapturePreviousVersionAsync(
+                    workspaceId,
+                    request.RelativePath,
+                    "changed",
+                    cancellationToken).ConfigureAwait(false);
+            }
+
             var existingLength = exists ? new FileInfo(path).Length : 0;
             var currentBytes = GetWorkspaceBytes(workspaceRoot);
             if (request.ContentLength is { } declaredLength
@@ -477,6 +506,12 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
                     request.RelativePath,
                     exists ? "changed" : "created",
                     etag: metadata.ETag);
+                await CaptureCurrentVersionAsync(
+                    workspaceId,
+                    request.RelativePath,
+                    metadata,
+                    "created",
+                    cancellationToken).ConfigureAwait(false);
                 _logger.LogInformation(
                     "Workspace stream file written: {WorkspaceId}, RelativePath={RelativePath}, Bytes={Bytes}",
                     workspaceId,
@@ -526,6 +561,8 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
+        await CaptureEntryVersionsAsync(workspaceId, request.RelativePath, "deleted", cancellationToken)
+            .ConfigureAwait(false);
         await _agentPool
             .InvokeAsync<WorkspaceDeleteEntryRequest, WorkspaceAgentEmptyResult>(
                 workspaceId,
@@ -549,6 +586,10 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
+        await CaptureEntryVersionsAsync(workspaceId, request.SourceRelativePath, "renamed", cancellationToken)
+            .ConfigureAwait(false);
+        await CapturePreviousVersionAsync(workspaceId, request.TargetRelativePath, "changed", cancellationToken)
+            .ConfigureAwait(false);
         await _agentPool
             .InvokeAsync<WorkspaceMoveEntryRequest, WorkspaceAgentEmptyResult>(
                 workspaceId,
@@ -562,6 +603,11 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
             request.TargetRelativePath,
             "renamed",
             request.SourceRelativePath);
+        await CaptureCurrentVersionAsync(
+            workspaceId,
+            request.TargetRelativePath,
+            "renamed",
+            cancellationToken).ConfigureAwait(false);
         _logger.LogInformation(
             "Workspace entry moved through Agent: {WorkspaceId}, Source={Source}, Target={Target}",
             workspaceId,
@@ -577,6 +623,8 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
+        await CapturePreviousVersionAsync(workspaceId, request.TargetRelativePath, "changed", cancellationToken)
+            .ConfigureAwait(false);
         await _agentPool
             .InvokeAsync<WorkspaceCopyEntryRequest, WorkspaceAgentEmptyResult>(
                 workspaceId,
@@ -586,6 +634,11 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
                 cancellationToken)
             .ConfigureAwait(false);
         _changeHub.Publish(workspaceId, request.TargetRelativePath, "created");
+        await CaptureCurrentVersionAsync(
+            workspaceId,
+            request.TargetRelativePath,
+            "created",
+            cancellationToken).ConfigureAwait(false);
         _logger.LogInformation(
             "Workspace entry copied through Agent: {WorkspaceId}, Source={Source}, Target={Target}",
             workspaceId,
@@ -619,6 +672,8 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
+        await CapturePreviousVersionAsync(workspaceId, request.RelativePath, "changed", cancellationToken)
+            .ConfigureAwait(false);
         var result = await _agentPool
             .InvokeAsync<WorkspacePatchRequest, WorkspacePatchResult>(
                 workspaceId,
@@ -630,6 +685,11 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
         if (result.Applied)
         {
             _changeHub.Publish(workspaceId, request.RelativePath, "changed");
+            await CaptureCurrentVersionAsync(
+                workspaceId,
+                request.RelativePath,
+                "changed",
+                cancellationToken).ConfigureAwait(false);
         }
 
         return result;
@@ -643,7 +703,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
-        return await _agentPool
+        var result = await _agentPool
             .InvokeAsync<WorkspaceCommandRequest, WorkspaceCommandResult>(
                 workspaceId,
                 workspaceRoot,
@@ -651,6 +711,8 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
                 request,
                 cancellationToken)
             .ConfigureAwait(false);
+        await CaptureCommandVersionsAsync(workspaceId, result, cancellationToken).ConfigureAwait(false);
+        return result;
     }
 
     /// <inheritdoc />
@@ -661,7 +723,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
         EnsureWorkspaceExists(workspaceRoot);
-        return await _agentPool
+        var result = await _agentPool
             .InvokeAsync<WorkspacePythonRequest, WorkspaceCommandResult>(
                 workspaceId,
                 workspaceRoot,
@@ -669,6 +731,212 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
                 request,
                 cancellationToken)
             .ConfigureAwait(false);
+        await CaptureCommandVersionsAsync(workspaceId, result, cancellationToken).ConfigureAwait(false);
+        return result;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<WorkspaceVersionInfo>> ListVersionsAsync(
+        string workspaceId,
+        string relativePath,
+        CancellationToken cancellationToken = default)
+        => _versionStore.ListAsync(workspaceId, relativePath, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<WorkspaceVersionContent> ReadVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string versionId,
+        CancellationToken cancellationToken = default)
+        => _versionStore.ReadAsync(workspaceId, relativePath, versionId, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<WorkspaceWriteFileResult> RestoreVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string versionId,
+        string expectedCurrentETag = "",
+        CancellationToken cancellationToken = default)
+    {
+        var version = await _versionStore.ReadAsync(
+            workspaceId,
+            relativePath,
+            versionId,
+            cancellationToken).ConfigureAwait(false);
+        return await WriteFileBytesAsync(
+            workspaceId,
+            new WorkspaceWriteFileRequest(
+                relativePath,
+                version.Content,
+                Create: true,
+                Overwrite: true,
+                ExpectedETag: expectedCurrentETag ?? string.Empty),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CapturePreviousVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string changeType,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var metadata = await GetFileInfoAsync(workspaceId, relativePath, cancellationToken)
+                .ConfigureAwait(false);
+            if (metadata.IsDirectory || metadata.Length > _options.MaxVersionFileBytes)
+            {
+                return;
+            }
+
+            var content = await ReadFileBytesAsync(
+                workspaceId,
+                relativePath,
+                checked((int)Math.Min(int.MaxValue, _options.MaxVersionFileBytes)),
+                cancellationToken).ConfigureAwait(false);
+            await _versionStore.SaveAsync(
+                workspaceId,
+                relativePath,
+                content.Content,
+                changeType,
+                "application/octet-stream",
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (FileNotFoundException)
+        {
+        }
+        catch (DirectoryNotFoundException)
+        {
+        }
+    }
+
+    private async Task CaptureCurrentVersionAsync(
+        string workspaceId,
+        string relativePath,
+        byte[] content,
+        string changeType,
+        CancellationToken cancellationToken)
+    {
+        await _versionStore.SaveAsync(
+            workspaceId,
+            relativePath,
+            content,
+            changeType,
+            "application/octet-stream",
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CaptureCurrentVersionAsync(
+        string workspaceId,
+        string relativePath,
+        WorkspaceFileMetadata metadata,
+        string changeType,
+        CancellationToken cancellationToken)
+    {
+        if (metadata.IsDirectory || metadata.Length > _options.MaxVersionFileBytes)
+        {
+            return;
+        }
+
+        var content = await ReadFileBytesAsync(
+            workspaceId,
+            relativePath,
+            checked((int)Math.Min(int.MaxValue, _options.MaxVersionFileBytes)),
+            cancellationToken).ConfigureAwait(false);
+        await CaptureCurrentVersionAsync(
+            workspaceId,
+            relativePath,
+            content.Content,
+            changeType,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CaptureCurrentVersionAsync(
+        string workspaceId,
+        string relativePath,
+        string changeType,
+        CancellationToken cancellationToken)
+    {
+        var metadata = await GetFileInfoAsync(workspaceId, relativePath, cancellationToken)
+            .ConfigureAwait(false);
+        await CaptureCurrentVersionAsync(
+            workspaceId,
+            relativePath,
+            metadata,
+            changeType,
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task CaptureEntryVersionsAsync(
+        string workspaceId,
+        string relativePath,
+        string changeType,
+        CancellationToken cancellationToken)
+    {
+        var metadata = await GetFileInfoAsync(workspaceId, relativePath, cancellationToken)
+            .ConfigureAwait(false);
+        if (!metadata.IsDirectory)
+        {
+            await CapturePreviousVersionAsync(workspaceId, relativePath, changeType, cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        var entries = await ListAsync(workspaceId, relativePath, cancellationToken).ConfigureAwait(false);
+        foreach (var entry in entries)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (entry.IsDirectory)
+            {
+                await CaptureEntryVersionsAsync(workspaceId, entry.RelativePath, changeType, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            else
+            {
+                await CapturePreviousVersionAsync(workspaceId, entry.RelativePath, changeType, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task CaptureCommandVersionsAsync(
+        string workspaceId,
+        WorkspaceCommandResult result,
+        CancellationToken cancellationToken)
+    {
+        foreach (var change in result.Changes ?? Array.Empty<WorkspaceCommandChange>())
+        {
+            if (!string.IsNullOrWhiteSpace(change.BeforeContentBase64))
+            {
+                try
+                {
+                    var content = Convert.FromBase64String(change.BeforeContentBase64);
+                    await _versionStore.SaveAsync(
+                        workspaceId,
+                        change.RelativePath,
+                        content,
+                        change.ChangeType,
+                        "application/octet-stream",
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (FormatException)
+                {
+                    _logger.LogWarning(
+                        "Workspace command version content was invalid: WorkspaceId={WorkspaceId}, Path={Path}",
+                        workspaceId,
+                        change.RelativePath);
+                }
+            }
+
+            if (!string.Equals(change.ChangeType, "deleted", StringComparison.OrdinalIgnoreCase))
+            {
+                await CaptureCurrentVersionAsync(
+                    workspaceId,
+                    change.RelativePath,
+                    "changed",
+                    cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <inheritdoc />

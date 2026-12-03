@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -61,7 +64,7 @@ namespace Senparc.Xncf.AreasBase
 
         public override string Uid => SiteConfig.SYSTEM_XNCF_BASE_AREAS;// "00000000-0000-0000-0001-000000000006";
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -87,7 +90,7 @@ namespace Senparc.Xncf.AreasBase
     public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
 
-            //Legacy comment translated to English.
+
             if (env.ContentRootPath != null)
             {
                 SiteConfig.ApplicationPath = env.ContentRootPath;
@@ -104,29 +107,29 @@ namespace Senparc.Xncf.AreasBase
               .AddXmlSerializerFormatters()
               .AddJsonOptions(options =>
               {
-                  //Legacy comment translated to English.
+
                   options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
                   //options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                  //Legacy comment translated to English.
+
                   //options.SerializerSettings.ContractResolver = new DefaultContractResolver();
-                  //Legacy comment translated to English.
+
                   //options.SerializerSettings.DateFormatString = "yyyy-MM-dd";
               })
               //https://docs.microsoft.com/en-us/aspnet/core/fundamentals/app-state?view=aspnetcore-2.1&tabs=aspnetcore2x
               //.AddSessionStateTempDataProvider()
-              //Legacy comment translated to English.
+
               .AddRazorPagesOptions(options =>
               {
-                  //Legacy comment translated to English.
+
                   options.Conventions.Add(new Senparc.Ncf.AreaBase.Conventions.AutoValidateAntiForgeryTokenModelConvention());
               });
 #if DEBUG
-            //Legacy comment translated to English.
+
             if (env.IsDevelopment())
             {
                 //builder.AddRazorRuntimeCompilation(options =>
                 //{
-                //Legacy comment translated to English.
+
                 //    foreach (var razorRegister in XncfRegisterManager.RegisterList.Where(z => z is IXncfRazorRuntimeCompilation))
                 //    {
                 //        try

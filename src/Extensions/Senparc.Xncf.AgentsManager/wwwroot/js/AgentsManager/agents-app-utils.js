@@ -1,12 +1,12 @@
 /*
- * Legacy comment translated to English.
+ * Creates a debounced wrapper for the supplied function.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
 /**
 
- * Legacy comment translated to English.
+ * Creates a debounced wrapper for the supplied function.
 
  * @param {Function} func
 
@@ -20,15 +20,15 @@
 function debounce(func, wait, immediate) {
   let timeout, args, context, timestamp, result
   const later = function () {
-    //Legacy comment translated to English.
+
     const last = +new Date() - timestamp
 
-    //Legacy comment translated to English.
+
     if (last < wait && last > 0) {
       timeout = setTimeout(later, wait - last)
     } else {
       timeout = null
-      //Legacy comment translated to English.
+
       if (!immediate) {
         result = func.apply(context, args)
         if (!timeout) context = args = null
@@ -40,7 +40,7 @@ function debounce(func, wait, immediate) {
     context = this
     timestamp = +new Date()
     const callNow = immediate && !timeout
-    //Legacy comment translated to English.
+
     if (!timeout) timeout = setTimeout(later, wait)
     if (callNow) {
       result = func.apply(context, args)
@@ -53,7 +53,7 @@ function debounce(func, wait, immediate) {
 
 /**
 
-* Legacy comment translated to English.
+* Creates a deep copy of the supplied value.
 
 * @param {Object} source
 
@@ -77,9 +77,9 @@ function deepClone(source) {
 
 /**
 
-* Legacy comment translated to English.
+* Determines whether the supplied value is numeric.
 
-* English documentation comment.
+* Determines whether the supplied value is numeric.
 
 */
 function isNumber(val) {
@@ -89,9 +89,9 @@ function isNumber(val) {
 
 /**
 
-* Legacy comment translated to English.
+* Determines whether the supplied object has no own properties.
 
-* English documentation comment.
+* Determines whether the supplied object has no own properties.
 
 */
 function isObjEmpty(obj) {
@@ -100,7 +100,7 @@ function isObjEmpty(obj) {
 
 /**
 
- * Legacy comment translated to English.
+ * Opens a centered browser window and falls back to navigating the current page.
 
  * @param {Sting} url
 
@@ -123,7 +123,7 @@ function openWindow(url, title, w, h) {
   const top = ((height / 2) - (h / 2)) + dualScreenTop
   const newWindow = window.open(url, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=yes, copyhistory=no, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left)
 
-  //Legacy comment translated to English.
+
   if (newWindow && window.focus) {
     newWindow.focus()
   } else if (!newWindow) {
@@ -133,9 +133,9 @@ function openWindow(url, title, w, h) {
 
 /**
 
- * Legacy comment translated to English.
+ * Triggers a client-side download for the supplied URL.
 
- * English documentation comment.
+
 
  */
 function simulationAELOperation(url = '', name = '') {
@@ -144,7 +144,7 @@ function simulationAELOperation(url = '', name = '') {
   link.style.display = 'none'
   link.href = url
   if (name) link.download = name
-  //Legacy comment translated to English.
+
   link.click()
   link.remove()
 }
@@ -182,17 +182,17 @@ async function copyTextForEmbeddedBrowser(text) {
 
 /**
 
- * Legacy comment translated to English.
+ * Serializes defined object entries into a URL query string.
 
- * English documentation comment.
+
 
  */
 function getInterfaceQueryStr(queryObj) {
   if (!queryObj) return ''
-  //Legacy comment translated to English.
+
   return Object.entries(queryObj)
     .filter(([key, value]) => {
-      //Legacy comment translated to English.
+
       // console.log('value', typeof value)
       if (typeof value === 'string') {
         return value !== ''
@@ -224,13 +224,13 @@ function getInterfaceQueryStr(queryObj) {
 
 /**
 
- * Legacy comment translated to English.
+ * Formats a date value with the supplied token template.
 
  * @param {date} dateString
 
  * @param {string} format
 
- * English documentation comment.
+
 
  */
 function formatDate(dateString, format = 'yyyy-MM-dd HH:mm:ss') {
@@ -238,13 +238,13 @@ function formatDate(dateString, format = 'yyyy-MM-dd HH:mm:ss') {
   const dateObject = new Date(dateString);
 
   const year = dateObject.getFullYear();
-  const month = String(dateObject.getMonth() + 1).padStart(2, '0'); //Legacy comment translated to English.
+  const month = String(dateObject.getMonth() + 1).padStart(2, '0');
   const day = String(dateObject.getDate()).padStart(2, '0');
   const hours = String(dateObject.getHours()).padStart(2, '0');
   const minutes = String(dateObject.getMinutes()).padStart(2, '0');
   const seconds = String(dateObject.getSeconds()).padStart(2, '0');
 
-  //Legacy comment translated to English.
+
   return format
     .replace('yyyy', year)
     .replace('MM', month)
@@ -255,39 +255,39 @@ function formatDate(dateString, format = 'yyyy-MM-dd HH:mm:ss') {
 };
 /**
 
- * Legacy comment translated to English.
+ * Formats elapsed time into localized duration units.
 
- * English documentation comment.
 
- * English documentation comment.
 
- * English documentation comment.
+
+
+
 
  */
 function calculateDuration(startTime, endTime) {
   if (!startTime) return ''
-  //Legacy comment translated to English.
-  const startDate = new Date(startTime);
-  const endDate = endTime ? new Date(endTime) : new Date(); //Legacy comment translated to English.
 
-  //Legacy comment translated to English.
+  const startDate = new Date(startTime);
+  const endDate = endTime ? new Date(endTime) : new Date();
+
+
   const durationInMillis = endDate - startDate;
 
-  //Legacy comment translated to English.
+
   const secondsInMillis = 1000;
   const minutesInMillis = secondsInMillis * 60;
   const hoursInMillis = minutesInMillis * 60;
   const daysInMillis = hoursInMillis * 24;
-  const yearsInMillis = daysInMillis * 365; //Legacy comment translated to English.
+  const yearsInMillis = daysInMillis * 365;
 
-  //Legacy comment translated to English.
+
   const years = Math.floor(durationInMillis / yearsInMillis);
   const days = Math.floor((durationInMillis % yearsInMillis) / daysInMillis);
   const hours = Math.floor((durationInMillis % daysInMillis) / hoursInMillis);
   const minutes = Math.floor((durationInMillis % hoursInMillis) / minutesInMillis);
   const seconds = Math.floor((durationInMillis % minutesInMillis) / secondsInMillis);
 
-  //Legacy comment translated to English.
+
   let durationParts = [];
   if (years > 0) durationParts.push(ncfST('Frontend.AgentsManager.ValueYears', years));
   if (days > 0) durationParts.push(ncfST('Frontend.AgentsManager.ValueDays', days));
@@ -298,19 +298,19 @@ function calculateDuration(startTime, endTime) {
   return durationParts.join(' ');
 }
 
-//Legacy comment translated to English.
+
 function arraysEqual(arr1, arr2) {
   return JSON.stringify(arr1) === JSON.stringify(arr2);
 }
 
-//Legacy comment translated to English.
+
 function scoreFormatter(score) {
   return score === -1 ? '--' : score.toFixed(1)
 }
 
 /**
 
- * Legacy comment translated to English.
+ * Implements the func mock json behavior.
 
  */
 // function funcMockJson() {

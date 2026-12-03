@@ -45,14 +45,14 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
     public class AIModelStudioRequest_RunModelAsync : FunctionAppRequestBase
     {
         [Required]
-        [LocalizedDescription(typeof(AIKernelResource), "Parameter.AI.Model")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(AIKernelResource), "Parameter.AI.Model")]
         [FunctionParameterUi(ParameterType.CheckBoxList, nameof(ModelOptions))]
         public string[] Model { get; set; }
 
         [JsonIgnore]
         public SelectionList ModelOptions { get; set; } = new SelectionList(SelectionType.CheckBoxList, new List<SelectionItem>());
 
-        //Legacy comment translated to English.
+
 
         [Required]
         [MaxLength(1000)]
@@ -82,7 +82,7 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
                 }
             }
 
-            //Legacy comment translated to English.
+
             var aiModelService = serviceProvider.GetService<AIModelService>();
             var aiModels = await aiModelService.GetFullListAsync(z => z.Show, z => z.Alias, Ncf.Core.Enums.OrderingType.Ascending);
             foreach (var aiModel in aiModels)
@@ -91,7 +91,7 @@ namespace Senparc.Xncf.AIKernel.OHS.Local.PL
                 settings.Add(new(aiModel.Alias, setting, AIKernelResource.Get("Parameter.AI.Source.Database")));
             }
 
-            //Legacy comment translated to English.
+
             settings.ForEach(z =>
             {
                 var value = z.ModelAlias;

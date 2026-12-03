@@ -92,13 +92,13 @@ public partial class PromptItemService : ServiceBase<PromptItem>
     {
         #region validate request dto
 
-        //Legacy comment translated to English.
+
         if (request.IsTopTactic && request.IsNewTactic && request.IsNewSubTactic)
         {
             throw new NcfExceptionBase("IsTopTactic IsNewTactic IsNewSubTactic不能同时为True");
         }
 
-        //Legacy comment translated to English.
+
         request.MaxToken = request.MaxToken > 0 ? request.MaxToken : 2000;
         request.StopSequences = request.StopSequences == "" ? null : request.StopSequences;
 
@@ -115,7 +115,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
         #endregion
 
-        //Legacy comment translated to English.
+
         // var today = SystemTime.Now;
         // var todayStr = today.ToString("yyyy.MM.dd");
 
@@ -124,7 +124,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         PromptItem toSavePromptItem;
         if (request.Id == null)
         {
-            //Legacy comment translated to English.
+
             toSavePromptItem = new PromptItem(
                 rangeId: promptRange.Id,
                 rangeName: promptRange.RangeName, // $"{todayStr}.{todayPromptList.Count + 1}",
@@ -136,7 +136,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         }
         else
         {
-            //Legacy comment translated to English.
+
             // var basePrompt = await base.GetObjectAsync(p => p.Id == request.Id);
             var basePrompt = await this.GetAsync(request.Id.Value);
             // var promptRange = await _promptRangeService.GetObjectAsync(r => r.Id == basePrompt.RangeId);
@@ -145,7 +145,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
             if (request.IsTopTactic)
             {
-                //Legacy comment translated to English.
+
                 var parentTac = "";
                 List<PromptItem> fullList = await base.GetFullListAsync(p =>
                     p.RangeName == rangeName &&
@@ -169,7 +169,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
             }
             else if (request.IsNewTactic)
             {
-                //Legacy comment translated to English.
+
                 var parentTac = basePrompt.ParentTac;
                 List<PromptItem> fullList = await base.GetFullListAsync(p =>
                     p.RangeName == rangeName &&
@@ -197,7 +197,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
             }
             else if (request.IsNewSubTactic)
             {
-                //Legacy comment translated to English.
+
                 var parentTac = basePrompt.Tactic;
                 List<PromptItem> fullList = await base.GetFullListAsync(
                     p => p.RangeName == rangeName &&
@@ -222,7 +222,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                 // copy the expected result here
                 toSavePromptItem.UpdateExpectedResultsJson(basePrompt.ExpectedResultsJson, false);
             }
-            else if (request.IsNewAiming) //Legacy comment translated to English.
+            else if (request.IsNewAiming)
             {
                 List<PromptItem> fullList = await base.GetFullListAsync(p =>
                     // p.FullVersion.StartsWith(oldPrompt.FullVersion.Substring(0, oldPrompt.FullVersion.LastIndexOf('A')))
@@ -245,7 +245,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
             {
                 SenparcTrace.SendCustomLog("AddPrompt", "指示符都是false, 没有新增");
                 return basePrompt;
-                //Legacy comment translated to English.
+
                 // var promptResultService = _serviceProvider.GetService<PromptResultService>();
                 // var resultDto = await promptResultService.SenparcGenerateResultAsync(basePrompt);
             }
@@ -253,7 +253,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
         #endregion
 
-        //Legacy comment translated to English.
+
         var existPromptItem = await base.GetObjectAsync(p => p.FullVersion == toSavePromptItem.FullVersion);
         if (existPromptItem != null)
         {
@@ -289,13 +289,13 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
         var curItem = await this.GetAsync(promptItemId);
 
-        //Legacy comment translated to English.
+
         List<PromptItem> fullList = await this.GetFullListAsync(
             p => p.RangeName == curItem.RangeName && p.EvalAvgScore >= 0 && p.EvalMaxScore >= 0,
             p => p.Id,
             OrderingType.Ascending);
 
-        //Legacy comment translated to English.
+
         foreach (var promptItem in fullList)
         {
             versionHistoryList.Add(promptItem.FullVersion);
@@ -343,7 +343,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                          throw new Exception("未找到prompt");
 
 
-        //Legacy comment translated to English.
+
         List<PromptItemDto> promptItems = (await this.GetFullListAsync(
                 p => p.RangeId == promptItem.RangeId && (isAvg ? p.EvalAvgScore >= 0 : p.EvalMaxScore >= 0),
                 p => p.Id,
@@ -352,14 +352,14 @@ public partial class PromptItemService : ServiceBase<PromptItem>
             .Select(p => this.Mapper.Map<PromptItemDto>(p))
             .ToList();
 
-        //Legacy comment translated to English.
+
         var itemGroupByT = promptItems.GroupBy(p => p.Tactic.Split('.')[0])
             .ToDictionary(p => p.Key, p => p.ToList());
 
         var resp = new Statistic_TodayTacticResponse(promptItem.RangeName, DateTime.Now);
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         foreach (var (tac, itemList) in itemGroupByT)
         {
             var i = 0;
@@ -426,7 +426,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         var dto = await this.TransEntityToDtoAsync(promptItem); // this.Mapper.Map<PromptItemDto>(item);
 
         //var aiModel = await _aiModelService.GetObjectAsync(model => model.Id == dto.ModelId) ??
-        //Legacy comment translated to English.
+
 
         //dto.AIModelDto = new AIModelDto(aiModel)
         //{
@@ -450,13 +450,13 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         PromptItem promptItem;
         if (promptRangeVersion.Contains("-T") && promptRangeVersion.Contains("-A"))
         {
-            //Legacy comment translated to English.
+
             promptItem = await this.GetObjectAsync(p => p.FullVersion == promptRangeVersion) ??
                          throw new NcfExceptionBase($"找不到 {promptRangeVersion} 对应的 PromptItem");
         }
         else
         {
-            //Legacy comment translated to English.
+
 
             var searchTactic = promptRangeVersion.Contains("-T");
 
@@ -469,26 +469,26 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
             var seh = new SenparcExpressionHelper<PromptItem>();
             seh.ValueCompare
-                .AndAlso(true, z => z.RangeId == promptRange.Id/* z.RangeName == rangeName*/) //Legacy comment translated to English.
-                .AndAlso(isAvg, z => z.EvalAvgScore >= 0) //Legacy comment translated to English.
-                .AndAlso(!isAvg, z => z.EvalMaxScore >= 0); //Legacy comment translated to English.
+                .AndAlso(true, z => z.RangeId == promptRange.Id/* z.RangeName == rangeName*/)
+                .AndAlso(isAvg, z => z.EvalAvgScore >= 0)
+                .AndAlso(!isAvg, z => z.EvalMaxScore >= 0);
 
             if (searchTactic)
             {
-                //Legacy comment translated to English.
+
                 var tactic = versionSet[1];
-                seh.ValueCompare.AndAlso(true, z => z.Tactic == tactic);//Legacy comment translated to English.
+                seh.ValueCompare.AndAlso(true, z => z.Tactic == tactic);
             }
             else
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
             }
 
-            //Legacy comment translated to English.
+
             var where = seh.BuildWhereExpression();
 
-            //Legacy comment translated to English.
+
             promptItem = await this.GetObjectAsync(where,
                 p => (isAvg ? p.EvalAvgScore : p.EvalMaxScore),
                 OrderingType.Descending);
@@ -519,7 +519,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         if (needModel)
         {
             var aiModel = await _aiModelService.GetObjectAsync(model => model.Id == promptItem.ModelId);
-            //Legacy comment translated to English.
+
             if (aiModel == null)
             {
                 SenparcTrace.SendCustomLog("NotFoundException", $"找不到{promptItem.ModelId}对应的AIModel");
@@ -564,7 +564,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
     /// <returns>The normalized model configuration parameters.</returns>
     public PromptConfigParameter GetPromptConfigParameterFromAiSetting(PromptItemDto promptItem)
     {
-        //Legacy comment translated to English.
+
         var promptParameter = new PromptConfigParameter()
         {
             MaxTokens = promptItem.MaxToken > 0 ? promptItem.MaxToken : 200,
@@ -609,14 +609,14 @@ public partial class PromptItemService : ServiceBase<PromptItem>
     /// <returns>A task containing root tactic nodes and their children.</returns>
     public async Task<List<TreeNode<PromptItem_GetIdAndNameResponse>>> GenerateTacticTreeAsync(List<PromptItem> allPromptitems, string rangeName)
     {
-        //Legacy comment translated to English.
+
         List<PromptItem> fullList = allPromptitems.Where(p => p.RangeName == rangeName).ToList();
         //Console.WriteLine("fulllist:" + fullList.OrderBy(z=>z.Id).Select(z => new { z.Id, z.RangeName, z.Tactic, z.Aiming, z.FullVersion,z.ParentTac }).ToJson(true));
 
-        //Legacy comment translated to English.
+
         var rootNodeList = new List<TreeNode<PromptItem_GetIdAndNameResponse>>();
 
-        //Legacy comment translated to English.
+
         TreeNode<PromptItem_GetIdAndNameResponse> findNode(TreeNode<PromptItem_GetIdAndNameResponse> parentNode, string promptRange, string tascic)
         {
             if (parentNode == null)
@@ -629,7 +629,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                 return parentNode;
             }
 
-            //Legacy comment translated to English.
+
             for (int i = parentNode.Children.Count - 1; i >= 0; i--)
             {
                 var item = parentNode.Children[i];
@@ -647,7 +647,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         {
             var promptitem = fullList[i];
 
-            //Legacy comment translated to English.
+
             TreeNode<PromptItem_GetIdAndNameResponse> parentNode = null;
             for (int j = rootNodeList.Count - 1; j >= 0; j--)
             {
@@ -662,7 +662,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
         foreach (var promptitem in fullList)
         {
-            //Legacy comment translated to English.
+
 
             TreeNode<PromptItem_GetIdAndNameResponse> parentNode = null;
             for (int i = 0; i < rootNodeList.Count; i++)
@@ -675,18 +675,18 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                 }
             }
 
-            //Legacy comment translated to English.
+
             var newNode = new TreeNode<PromptItem_GetIdAndNameResponse>(promptitem.FullVersion, promptitem.NickName, new PromptItem_GetIdAndNameResponse(promptitem), -1);
 
             if (parentNode == null)
             {
-                //Legacy comment translated to English.
+
                 newNode.Level = 1;
                 rootNodeList.Add(newNode);
             }
             else
             {
-                //Legacy comment translated to English.
+
                 newNode.Level = parentNode.Level + 1;
                 parentNode.Children.Add(newNode);
             }
@@ -708,7 +708,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
         var promptRangeService = _promptRangeService;
 
-        //Legacy comment translated to English.
+
 
         var seh = new SenparcExpressionHelper<Models.DatabaseModel.PromptRange>();
         seh.ValueCompare.AndAlso(!promptName.IsNullOrEmpty(), z => z.RangeName == promptName);
@@ -721,11 +721,11 @@ public partial class PromptItemService : ServiceBase<PromptItem>
         const string treeBranchMark = "┣";
         const string treeBranchArrowMark = "▽";
         const string treeBranchDarkArrowMark = "▼";
-        const string treeBranchStr = treeBranchMark + "　";//Legacy comment translated to English.
-        const string treeBranchArrowStr = treeBranchArrowMark + " ";//Legacy comment translated to English.
-        const string treeBranchDarkArrowStr = treeBranchDarkArrowMark + " ";//Legacy comment translated to English.
+        const string treeBranchStr = treeBranchMark + "　";
+        const string treeBranchArrowStr = treeBranchArrowMark + " ";
+        const string treeBranchDarkArrowStr = treeBranchDarkArrowMark + " ";
 
-        //Legacy comment translated to English.
+
         Func<int, bool, bool, string> GetPrefix = (level, isTacticPoint, showArrow) =>
         {
             var prefix = string.Concat(Enumerable.Repeat(treeBranchStr, level));
@@ -740,13 +740,13 @@ public partial class PromptItemService : ServiceBase<PromptItem>
             }
         };
 
-        //Legacy comment translated to English.
+
         Func<decimal, string> GetScore = score => score < 0 ? "-" : score.ToString();
 
 
         foreach (var promptRange in allPromptRanges)
         {
-            //Legacy comment translated to English.
+
             var rangeTree = await this.GenerateTacticTreeAsync(allPromptItems, promptRange.RangeName);
 
             //Console.WriteLine("rangeTree:" + rangeTree.Select(z => new { z.Name, z.Data.FullVersion }).ToJson(true));
@@ -760,7 +760,7 @@ public partial class PromptItemService : ServiceBase<PromptItem>
 
             if (showPromptRangeNode)
             {
-                //Legacy comment translated to English.
+
                 tree.AddNode("PromptRange" + promptRange.Id, $"⊙ {promptRange.RangeName}（{promptRange.GetAvailableName()}）", promptRange.RangeName, -1, rangeTree.Count);
             }
 
@@ -772,17 +772,17 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                 TraversePromptItem(treeNode);
             }
 
-            //Legacy comment translated to English.
+
             void TraversePromptItem(TreeNode<PromptItem_GetIdAndNameResponse> treeNote)
             {
                 var versionObj = treeNote.Data.PromptItemVersion;
 
                 string lastTactic = string.Empty;
 
-                //Legacy comment translated to English.
+
                 if (showTacticNode && treeNote.Level == 1 && !addedTopNode.Contains(versionObj.Tactic))
                 {
-                    //Legacy comment translated to English.
+
                     var version = $"{versionObj.RangeName}-T{versionObj.Tactic}";
                     tree.AddNode(key: "PromptItemTactic" + treeNote.Data.PromptItemVersion.Tactic,
                                  text: GetPrefix(treeNote.Level, true, true) + version,
@@ -793,12 +793,12 @@ public partial class PromptItemService : ServiceBase<PromptItem>
                     addedTopNode.Add(versionObj.Tactic);
                 }
 
-                //Legacy comment translated to English.
+
                 var nickName = treeNote.NickName.IsNullOrEmpty() ? "" : $"{treeNote.NickName}，";
                 var text = GetPrefix(treeNote.Level, false, treeNote.Children.Count > 0) + /*$"[{treeNote.Data.Id}]" +*/ $"{treeNote.Name} ({nickName}Avg:{GetScore(treeNote.Data.EvalAvgScore)}，Max:{GetScore(treeNote.Data.EvalMaxScore)})：{treeNote.Data.PromptContent.SubString(0, 30)}";
 
                 tree.AddNode("PromptItem" + treeNote.Data.Id, text, treeNote.Data.FullVersion, treeNote.Level, treeNote.Children.Count);
-                //Legacy comment translated to English.
+
 
                 foreach (var child in treeNote.Children)
                 {

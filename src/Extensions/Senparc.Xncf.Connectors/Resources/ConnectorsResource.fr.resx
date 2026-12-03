@@ -100,4 +100,34 @@
   <data name="Error.TemplateNotFound" xml:space="preserve"><value>Le modèle de connecteur est introuvable.</value></data>
   <data name="Error.McpCreatedButTestFailed" xml:space="preserve"><value>La connexion MCP a été enregistrée, mais la découverte des outils a échoué : {0}</value></data>
   <data name="Error.ParameterRequired" xml:space="preserve"><value>L’action requiert « {0} ».</value></data>
+  <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
+  <data name="Connector.M365.Description" xml:space="preserve"><value>Lire Outlook, Planner et To Do de l’utilisateur connecté via une autorisation Microsoft Graph déléguée.</value></data>
+  <data name="Connector.M365.ClientId" xml:space="preserve"><value>ID d’application (client)</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>Client public avec Authorization Code et PKCE. Ne saisissez aucun secret client.</value></data>
+  <data name="Connector.M365.TenantId" xml:space="preserve"><value>ID de répertoire (locataire)</value></data>
+  <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>Utilisez l’ID du locataire ou organizations pour une application multilocataire.</value></data>
+  <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>Lire les données du résumé quotidien</value></data>
+  <data name="Connector.M365.Action.DailyBrief.Description" xml:space="preserve"><value>Lire les données Outlook, Planner et To Do normalisées pour un résumé ultérieur.</value></data>
+  <data name="Connector.M365.Action.Mail" xml:space="preserve"><value>Lire les e-mails Outlook</value></data>
+  <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Lire le calendrier Outlook</value></data>
+  <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Lire les tâches Planner</value></data>
+  <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Lire les tâches To Do</value></data>
+  <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Envoyer le résumé à soi-même</value></data>
+  <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Envoyer via la boîte de l’utilisateur connecté. L’autorisation Mail.Send est requise séparément.</value></data>
+  <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Enregistrez le connecteur, puis choisissez Connecter Microsoft 365.</value></data>
+  <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>Connecté sous {0}.</value></data>
+  <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Connecté sous {0}</value></data>
+  <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 n’est pas connecté</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choisissez Connecter Microsoft 365 et utilisez votre propre compte dans le navigateur.</value></data>
+  <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Connecter Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>Reconnecter</value></data>
+  <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>Supprimer le jeton Microsoft 365 local et déconnecter ?</value></data>
+  <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 a été déconnecté.</value></data>
+  <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Configurer le connecteur Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Un administrateur enregistre une application cliente publique. Chaque employé utilise son propre compte ; aucun secret client n’est distribué.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Enregistrez l’application dans Microsoft Entra et activez les flux de client public.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Ajoutez cet URI de redirection : {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Enregistrez le Client ID et le Tenant ID, puis connectez Microsoft 365.</value></data>
+  <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Guide d’enregistrement Microsoft Entra</value></data>
 </root>

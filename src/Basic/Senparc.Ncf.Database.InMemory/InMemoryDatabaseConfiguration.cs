@@ -54,7 +54,7 @@ namespace Senparc.Ncf.Database.InMemory
         public override Action<DbContextOptionsBuilder, string, XncfDatabaseData, Action<IRelationalDbContextOptionsBuilderInfrastructure>> SetUseDatabase =>
             (optionsBuilder, connectionString, xncfDatabaseData, actionBase) =>
             {
-                //Legacy comment translated to English.
+
 
                 //execute UseInMemory（must）
                 //optionsBuilder.UseInMemory(CreateInMemoryDatabase(connectionString), actionBase);
@@ -64,21 +64,21 @@ namespace Senparc.Ncf.Database.InMemory
 
         public override Action<IRelationalDbContextOptionsBuilderInfrastructure, XncfDatabaseData> DbContextOptionsActionExtension => (builder, xncfDatabaseData) =>
         {
-            //Legacy comment translated to English.
+
         };
 
 
         /// <inheritdoc />
         public override string GetBackupDatabaseSql(DbConnection dbConnection, string backupFilePath)
         {
-            //Legacy comment translated to English.
+
             return null;
         }
 
         /// <inheritdoc />
         public override string GetDropTableSql(DbContext dbContext, string tableName)
         {
-            //Legacy comment translated to English.
+
             return null;
         }
     }

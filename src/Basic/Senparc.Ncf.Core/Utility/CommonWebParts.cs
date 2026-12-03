@@ -32,7 +32,7 @@ namespace Senparc.Ncf.Core.Utility
         //#region convert HTML code public static string exHTML(string ntext)
         /////// <summary>
         /////// convert HTML code——TNT2
-        ///Legacy comment translated to English.
+        /// Gets or sets the del html.
         /////// </summary>
         ////public static string exHTML(string ntext)
         ////{
@@ -42,7 +42,7 @@ namespace Senparc.Ncf.Core.Utility
 
         ///// <summary>
         ///// convert HTML code——TNT2
-        ///Legacy comment translated to English.
+        /// Gets or sets the del html.
         ///// </summary>
         //public static string ExHTML(this string ntext)
         //{
@@ -101,30 +101,30 @@ namespace Senparc.Ncf.Core.Utility
         /// <returns>The uppercase currency text, or <c>溢出</c> when the scaled amount exceeds the supported length.</returns>
         public static string CmycurD(decimal num)
         {
-            string str1 = "零壹贰叁肆伍陆柒捌玖"; //Legacy comment translated to English.
-            string str2 = "万仟佰拾亿仟佰拾万仟佰拾元角分"; //Legacy comment translated to English.
-            string str3 = ""; //Legacy comment translated to English.
-            string str4 = ""; //Legacy comment translated to English.
-            string str5 = ""; //Legacy comment translated to English.
-            int i; //Legacy comment translated to English.
-            int j; //Legacy comment translated to English.
-            string ch1 = ""; //Legacy comment translated to English.
-            string ch2 = ""; //Legacy comment translated to English.
-            int nzero = 0; //Legacy comment translated to English.
-            int temp; //Legacy comment translated to English.
-            num = Math.Round(Math.Abs(num), 2); //Legacy comment translated to English.
-            str4 = ((long)(num * 100)).ToString(); //Legacy comment translated to English.
-            j = str4.Length; //Legacy comment translated to English.
+            string str1 = "零壹贰叁肆伍陆柒捌玖";
+            string str2 = "万仟佰拾亿仟佰拾万仟佰拾元角分";
+            string str3 = "";
+            string str4 = "";
+            string str5 = "";
+            int i;
+            int j;
+            string ch1 = "";
+            string ch2 = "";
+            int nzero = 0;
+            int temp;
+            num = Math.Round(Math.Abs(num), 2);
+            str4 = ((long)(num * 100)).ToString();
+            j = str4.Length;
             if (j > 15) { return "溢出"; }
-            str2 = str2.Substring(15 - j); //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            str2 = str2.Substring(15 - j);
+
             for (i = 0; i < j; i++)
             {
-                str3 = str4.Substring(i, 1); //Legacy comment translated to English.
-                temp = Convert.ToInt32(str3); //Legacy comment translated to English.
+                str3 = str4.Substring(i, 1);
+                temp = Convert.ToInt32(str3);
                 if (i != (j - 3) && i != (j - 7) && i != (j - 11) && i != (j - 15))
                 {
-                    //Legacy comment translated to English.
+
                     if (str3 == "0")
                     {
                         ch1 = "";
@@ -149,7 +149,7 @@ namespace Senparc.Ncf.Core.Utility
                 }
                 else
                 {
-                    //Legacy comment translated to English.
+
                     if (str3 != "0" && nzero != 0)
                     {
                         ch1 = "零" + str1.Substring(temp * 1, 1);
@@ -191,13 +191,13 @@ namespace Senparc.Ncf.Core.Utility
                 }
                 if (i == (j - 11) || i == (j - 3))
                 {
-                    //Legacy comment translated to English.
+
                     ch2 = str2.Substring(i, 1);
                 }
                 str5 = str5 + ch1 + ch2;
                 if (i == j - 1 && str3 == "0")
                 {
-                    //Legacy comment translated to English.
+
                     str5 = str5 + '整';
                 }
             }

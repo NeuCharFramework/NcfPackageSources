@@ -74,7 +74,7 @@ public class LoopingChangeSetHttpIntegrationTests
         var group = bindings.GroupBy(item => item.Value.Category).Single();
         var engine = new WebApiEngine(options => options.CopyCustomAttributes = true);
         WebApiEngine.ApiAssemblyNames[group.Key] = "LoopingChangeSetHttp_" + Guid.NewGuid().ToString("N");
-        Assert.AreEqual(5, await engine.BuildWebApi(group));
+        Assert.AreEqual(6, await engine.BuildWebApi(group));
         var apiAssembly = engine.GetApiAssembly(group.Key);
 
         var builder = WebApplication.CreateBuilder();
@@ -88,6 +88,9 @@ public class LoopingChangeSetHttpIntegrationTests
         builder.Services.AddSingleton<ILoopingChangeSetEvidenceRepository, LoopingChangeSetEvidenceRepository>();
         builder.Services.AddSingleton<LoopingChangeSetEvidenceService>();
         builder.Services.AddSingleton<LoopingChangeSetService>();
+        var target = new HttpFixtureWorkflowCreationTarget();
+        builder.Services.AddSingleton<IChangeSetTargetHandler>(target);
+        builder.Services.AddSingleton<IChangeSetTargetPromoter>(target);
         builder.Services.AddSingleton<LoopingChangeSetAppService>();
         builder.Services.AddControllers().AddApplicationPart(apiAssembly);
         builder.Services.AddAuthentication()
@@ -117,18 +120,18 @@ public class LoopingChangeSetHttpIntegrationTests
 
             using var unauthorized = await client.PostAsJsonAsync(
                 path + "CreateDraft",
-                new { targetType = ChangeSetTargetType.Agent, targetId = "agent-7", intent = "http" });
+                new { targetType = ChangeSetTargetType.WorkflowCreation, targetId = "draft-7", intent = "http" });
             Assert.AreEqual(HttpStatusCode.Unauthorized, unauthorized.StatusCode);
 
             client.DefaultRequestHeaders.Add("X-Test-User", "42");
             adminProvider.AdminUserId = 42;
             var created = await PostAsync(path + "CreateDraft", new
             {
-                targetType = ChangeSetTargetType.Agent,
-                targetId = "agent-7",
+                targetType = ChangeSetTargetType.WorkflowCreation,
+                targetId = "draft-7",
                 intent = "http",
-                baseRevision = "base",
-                proposedRevision = "next"
+                baseRevision = "0",
+                proposedRevision = "1"
             });
             var changeSetId = created.GetProperty("data").GetProperty("changeSetId").GetGuid();
             Assert.AreEqual(42, created.GetProperty("data").GetProperty("ownerId").GetInt32());
@@ -136,6 +139,11 @@ public class LoopingChangeSetHttpIntegrationTests
 
             await PostAsync(path + "Transition", new { changeSetId, status = ChangeSetStatus.Planned });
             await PostAsync(path + "Transition", new { changeSetId, status = ChangeSetStatus.AwaitingApproval });
+            var pending = await GetAsync(path + "GetPendingApprovals");
+            Assert.AreEqual(1, pending.GetProperty("data").GetArrayLength());
+            Assert.AreEqual(
+                changeSetId,
+                pending.GetProperty("data")[0].GetProperty("changeSetId").GetGuid());
 
             client.DefaultRequestHeaders.Remove("X-Test-User");
             client.DefaultRequestHeaders.Add("X-Test-User", "43");
@@ -157,6 +165,43 @@ public class LoopingChangeSetHttpIntegrationTests
                 path + "Get?changeSetId=" + changeSetId,
                 expectSuccess: false);
             Assert.IsFalse(crossOwnerGet.GetProperty("success").GetBoolean());
+
+            client.DefaultRequestHeaders.Remove("X-Test-User");
+            client.DefaultRequestHeaders.Add("X-Test-User", "42");
+            adminProvider.AdminUserId = 42;
+            await PostAsync(path + "AddEvidence", new
+            {
+                changeSetId,
+                evidenceType = "validation",
+                status = "passed",
+                summary = "HTTP fixture validation passed.",
+                testName = "WorkflowCreationHttpFixture"
+            });
+            await PostAsync(path + "Transition", new
+            {
+                changeSetId,
+                status = ChangeSetStatus.Applying
+            });
+            await PostAsync(path + "Transition", new
+            {
+                changeSetId,
+                status = ChangeSetStatus.Validating
+            });
+            await PostAsync(path + "Transition", new
+            {
+                changeSetId,
+                status = ChangeSetStatus.ReadyToPromote
+            });
+            var promoted = await PostAsync(path + "Transition", new
+            {
+                changeSetId,
+                status = ChangeSetStatus.Promoted
+            });
+            Assert.AreEqual((int)ChangeSetStatus.Promoted,
+                promoted.GetProperty("data").GetProperty("status").GetInt32());
+            Assert.IsTrue(target.Promoted);
+            Assert.AreEqual(11, target.PromotionTenantId);
+            Assert.AreEqual(42, target.PromotionOwnerId);
 
             async Task<JsonElement> PostAsync(string url, object body, bool expectSuccess = true)
             {
@@ -235,6 +280,45 @@ public class LoopingChangeSetHttpIntegrationTests
                 AdminUserId = AdminUserId,
                 UserName = AdminUserId.ToString()
             };
+        }
+    }
+
+    private sealed class HttpFixtureWorkflowCreationTarget
+        : IChangeSetTargetHandler, IChangeSetTargetPromoter
+    {
+        public ChangeSetTargetType TargetType => ChangeSetTargetType.WorkflowCreation;
+        public bool Promoted { get; private set; }
+        public int PromotionTenantId { get; private set; }
+        public int PromotionOwnerId { get; private set; }
+
+        public Task<ChangeSetTargetState?> GetCurrentAsync(
+            int tenantId,
+            int ownerId,
+            string targetId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<ChangeSetTargetState?>(
+                new ChangeSetTargetState(targetId, "0", $"workflow-draft:{targetId}"));
+
+        public Task<ChangeSetTargetOperationResult> RollbackAsync(
+            int tenantId,
+            int ownerId,
+            string targetId,
+            string rollbackReference,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ChangeSetTargetOperationResult(true, NewRevision: "deleted"));
+
+        public Task<ChangeSetTargetOperationResult> PromoteAsync(
+            int tenantId,
+            int ownerId,
+            string targetId,
+            string proposedRevision,
+            string changeSetId,
+            CancellationToken cancellationToken = default)
+        {
+            PromotionTenantId = tenantId;
+            PromotionOwnerId = ownerId;
+            Promoted = true;
+            return Task.FromResult(new ChangeSetTargetOperationResult(true, NewRevision: "1"));
         }
     }
 

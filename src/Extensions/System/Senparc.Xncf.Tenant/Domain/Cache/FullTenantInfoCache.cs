@@ -47,19 +47,8 @@ using System.Threading.Tasks;
 
 namespace Senparc.Xncf.Tenant.Domain.Cache
 {
-    /* Legacy comment translated to English.
 
-     * Legacy comment translated to English.
 
-     *  Legacy comment translated to English.
-
-     *  Legacy comment translated to English.
-
-     * Legacy comment translated to English.
-
-     */
-
-    //Legacy comment translated to English.
 
     /// <summary>
     /// Caches enabled tenant records keyed by their tenant lookup keys.
@@ -144,16 +133,16 @@ namespace Senparc.Xncf.Tenant.Domain.Cache
             }
             catch (Exception ex)
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
+
                 _senparcEntitiesMultiTenant.ResetMigrate();
                 _senparcEntitiesMultiTenant.Migrate();
 
                 SenparcTrace.SendCustomLog($"{nameof(FullTenantInfoCache)} - {nameof(UpdateAsync)} 异常", ex.ToString());
 
-                //Legacy comment translated to English.
+
             }
             finally
             {
@@ -161,7 +150,7 @@ namespace Senparc.Xncf.Tenant.Domain.Cache
             }
 
             var tenantInfoCollection = new Dictionary<string, TenantInfoDto>(StringComparer.OrdinalIgnoreCase);
-            fullList.ForEach(z => tenantInfoCollection[z.TenantKey.ToUpper()/*Legacy comment translated to English.*/] = _mapper.Map<TenantInfoDto>(z));
+            fullList.ForEach(z => tenantInfoCollection[z.TenantKey.ToUpper()] = _mapper.Map<TenantInfoDto>(z));
             await base.SetDataAsync(tenantInfoCollection, base.TimeOut, null);
 
             return await GetDataAsync();

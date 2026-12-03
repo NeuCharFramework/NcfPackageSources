@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.0.0-preview.1</Version>
+		<Version>1.0.2-preview.3</Version>
 		<PackageId>Senparc.Xncf.Installer</PackageId>
 		<AssemblyName>Senparc.Xncf.Installer</AssemblyName>
 		<RootNamespace>Senparc.Xncf.Installer</RootNamespace>
@@ -28,7 +28,12 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         2. Removed unused project references and aligned dependent module integration.
         3. Shared Senparc.AI AgentKernel package-version alignment is recorded for downstream AI integration compatibility.
-    </PackageReleaseNotes>
+        [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
+        1. Bumped package version for downstream compatibility with updated module references.
+        [2026-12-03] v1.0.2-preview.3 Fix installer option loading and module labels.
+        1. Reconciled first-install eligibility for the default-options handler.
+        2. Bootstrapped installer options from the Razor page and preserved readable module fallbacks.
+		</PackageReleaseNotes>
 		<RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
 		<Configurations>Debug;Release;Test;TemplateRelease;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>

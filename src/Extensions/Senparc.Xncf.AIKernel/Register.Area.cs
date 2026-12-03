@@ -72,7 +72,7 @@ new AreaPageMenuItem(GetAreaUrl($"/Admin/AIVector/Index"), AIKernelResource.Get(
 new AreaPageMenuItem(GetAreaUrl($"/Admin/Dashboard/Index"), AIKernelResource.Get("Area.AIKernel.Dashboard", "仪表盘"),"fa fa-dashboard"),
 new AreaPageMenuItem(GetAreaUrl($"/Admin/AITokenMonitor/Index"), AIKernelResource.Get("Area.AIKernel.TokenMonitor", "Token 监控"),"fa fa-tachometer"),
 new AreaPageMenuItem(GetAreaUrl($"/Admin/AIFineTuning/Index"), AIKernelResource.Get("FineTuning.Title", "本地模型微调"),"fa fa-cogs")
-//Legacy comment translated to English.
+
 };
 
         /// <summary>

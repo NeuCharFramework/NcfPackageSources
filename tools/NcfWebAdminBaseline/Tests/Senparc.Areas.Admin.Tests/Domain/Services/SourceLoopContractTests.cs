@@ -147,14 +147,14 @@ public class SourceLoopContractTests
             " target-commit ",
             new[]
             {
-                new KeyValuePair<string, string>("Senparc.Xncf.NeuChar", "1.0.0"),
+                new KeyValuePair<string, string>("Senparc.Xncf.NeuCharChat", "1.0.0"),
                 new KeyValuePair<string, string>("senparc.xncf.neuchar", "1.0.1")
             },
             "passed");
 
         Assert.AreEqual("source-commit", provenance.SourceCommit);
         Assert.AreEqual("target-commit", provenance.TargetCommit);
-        Assert.AreEqual("1.0.1", provenance.PackageVersionMap["Senparc.Xncf.NeuChar"]);
+        Assert.AreEqual("1.0.1", provenance.PackageVersionMap["Senparc.Xncf.NeuCharChat"]);
         Assert.AreEqual("passed", provenance.ProjectionCheckResult);
     }
 }

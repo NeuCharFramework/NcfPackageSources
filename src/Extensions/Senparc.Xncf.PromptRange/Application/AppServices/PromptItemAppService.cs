@@ -202,14 +202,14 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
 
                     var promptItemResponseDto = new PromptItem_AddResponse(savedPromptItem);
 
-                    //Legacy comment translated to English.
+
                     if (request.IsDraft)
                     {
                         return promptItemResponseDto;
                     }
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     List<Domain.Services.ChatMessageDto> chatHistory = null;
                     if (request.ChatHistory != null && request.ChatHistory.Count > 0)
                     {
@@ -220,8 +220,8 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                         }).ToList();
                     }
                     
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     ResultMode? firstResultMode = null;
                     string firstUserMessage = request.UserMessage;
                     List<Domain.Services.ChatMessageDto> firstChatHistory = chatHistory;
@@ -241,27 +241,27 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                     
                     for (var i = 0; i < request.NumsOfResults; i++)
                     {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         string currentUserMessage = null;
                         List<Domain.Services.ChatMessageDto> currentChatHistory = null;
                         
                         if (i == 0)
                         {
-                            //Legacy comment translated to English.
+
                             currentUserMessage = request.UserMessage;
                             currentChatHistory = chatHistory;
                         }
                         else if (firstResultMode == ResultMode.Chat && !string.IsNullOrWhiteSpace(firstUserMessage))
                         {
-                            //Legacy comment translated to English.
-                            //Legacy comment translated to English.
+
+
                             currentUserMessage = firstUserMessage;
-                            currentChatHistory = null; //Legacy comment translated to English.
+                            currentChatHistory = null;
                         }
-                        //Legacy comment translated to English.
+
                         
-                        //Legacy comment translated to English.
+
                         PromptResultDto promptResult = await _promptResultService.SenparcGenerateResultAsync(
                             savedPromptItem,
                             currentUserMessage,
@@ -269,7 +269,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                             streamCallback,
                             request.ExecutionOptions);
                         
-                        //Legacy comment translated to English.
+
                         if (i == 0)
                         {
                             firstResultMode = promptResult.Mode;
@@ -376,14 +376,14 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
         }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // /// <param name="promptItemId"></param>
         // /// <returns></returns>
         // [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
         // public async Task<AppResponseBase<TacticTree_GetResponse>> FindItemHistory(int promptItemId)
         // {
-        //Legacy comment translated to English.
+
         //     return await this.GetResponseAsync<TacticTree_GetResponse>(
         //         async (resp, logger) =>
         //         {
@@ -407,10 +407,10 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                     // getpromptItem
                     PromptItemDto promptItem = await _promptItemService.GetAsync(id);
 
-                    //Legacy comment translated to English.
+
                     var resp = new PromptItem_GetResponse(promptItem);
 
-                    //Legacy comment translated to English.
+
                     var resultList = await _promptResultService.GetFullListAsync(res => res.PromptItemId == promptItem.Id);
                     resp.PromptResultList.AddRange(resultList);
 
@@ -419,9 +419,9 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
         }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
-        //Legacy comment translated to English.
+
         // /// <returns></returns>
         // [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
         // public async Task<AppResponseBase<PromptItem_GetResponse>> GetByVersion(string fullVersion)
@@ -473,10 +473,10 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                 var item = await _promptItemService.GetObjectAsync(p => p.Id == request.Id) 
                         ?? throw new Exception($"未找到 id 为 {request.Id} 的 PromptItem");
                 
-                //Legacy comment translated to English.
+
                 if (!string.IsNullOrWhiteSpace(request.NickName))
                 {
-                    //Legacy comment translated to English.
+
                     var sameNameItem = await _promptItemService.GetObjectAsync(z => z.RangeId == item.RangeId && z.NickName == request.NickName);
                     if (sameNameItem != null)
                     {
@@ -487,7 +487,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
 
                 if (request.NickName != null)
                 {
-                    //Legacy comment translated to English.
+
                     item.ModifyNickName(request.NickName == "" ? null : request.NickName);
                 }
 
@@ -575,7 +575,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
         }
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // /// <param name="rangeName"></param>
         // /// <param name="isAvg"></param>
@@ -621,7 +621,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
 
 
         // /// <summary>
-        //Legacy comment translated to English.
+
         // /// </summary>
         // /// <param name="itemVersion"></param>
         // /// <returns></returns>
@@ -643,13 +643,13 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
         {
             try
             {
-                //Legacy comment translated to English.
+
                 if (!Directory.Exists(dirPath))
                 {
                     throw new NcfExceptionBase($"导出目录不存在: {dirPath}");
                 }
 
-                //Legacy comment translated to English.
+
                 var files = Directory.GetFiles(dirPath, "*", SearchOption.AllDirectories);
                 if (files.Length == 0)
                 {
@@ -667,7 +667,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                     parentDir.FullName,
                     $"{DateTimeOffset.Now.ToLocalTime():yyyyMMddHHmmss}_ExportedPlugins.zip");
 
-                //Legacy comment translated to English.
+
                 ZipFile.CreateFromDirectory(
                     dirPath,
                     filePath,
@@ -681,7 +681,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                     var byteCnt = await fileStream.ReadAsync(buffer, 0, buffer.Length);
                 }
 
-                //Legacy comment translated to English.
+
                 try
                 {
                     // delete zip file
@@ -690,7 +690,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                         File.Delete(filePath);
                     }
                     
-                    //Legacy comment translated to English.
+
                     if (Directory.Exists(dirPath))
                     {
                         Directory.Delete(dirPath, true);
@@ -698,7 +698,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                 }
                 catch (Exception ex)
                 {
-                    //Legacy comment translated to English.
+
                     Console.WriteLine($"清理临时文件失败: {ex.Message}");
                 }
 
@@ -711,7 +711,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
             }
             catch (Exception ex)
             {
-                //Legacy comment translated to English.
+
                 try
                 {
                     if (Directory.Exists(dirPath))
@@ -721,7 +721,7 @@ namespace Senparc.Xncf.PromptRange.OHS.Local.AppService
                 }
                 catch
                 {
-                    //Legacy comment translated to English.
+
                 }
 
                 throw new NcfExceptionBase($"导出 plugins 失败: {ex.Message}", ex);

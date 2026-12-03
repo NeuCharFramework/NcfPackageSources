@@ -205,7 +205,7 @@ namespace Senparc.Ncf.Core.Cache
         //{
         //    using (var ms = new MemoryStream())
         //    {
-        //Legacy comment translated to English.
+
         //        new System.Runtime.Serialization.Formatters.Binary.BinaryFormatter().Serialize(ms, value);
 
         //        return new ArraySegment<byte>(ms.GetBuffer(), 0, (int)ms.Length);
@@ -213,7 +213,6 @@ namespace Senparc.Ncf.Core.Cache
         //}
 
         ///// <summary>
-        ///Legacy comment translated to English.
         ///// </summary>
         ///// <param name="key">xxx*</param>
         ///// <returns></returns>
@@ -245,7 +244,7 @@ namespace Senparc.Ncf.Core.Cache
         {
             base.TimeOut = timeOut;
 
-            //Legacy comment translated to English.
+
             //var load = base.Data;
             //var finalCacheKey = GetFinalCacheKey(key);
             //if (base.Cache.CheckExisted(finalCacheKey))

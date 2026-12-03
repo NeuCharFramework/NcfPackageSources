@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261203
+    Change description: Keep installer option loading consistent with the initial install eligibility check.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.2-preview.3 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -59,7 +65,7 @@ using Senparc.Xncf.Installer;
 namespace Senparc.Xncf.Instraller.Pages
 {
     [AutoValidateAntiforgeryToken]
-    public class IndexModel : PageModel //Legacy comment translated to English.
+    public class IndexModel : PageModel
     {
         private readonly AdminUserInfoService _accountInfoService;
         private readonly InstallAppService _installAppService;
@@ -134,7 +140,7 @@ namespace Senparc.Xncf.Instraller.Pages
 
             if (Request.IsLocal() && !forceUpdateModule.IsNullOrEmpty())
             {
-                //Legacy comment translated to English.
+
                 Console.WriteLine("强制升级模块：" + forceUpdateModule);
 
                 SenparcTrace.SendCustomLog("强制更新模块", $"开始：{forceUpdateModule}");
@@ -150,7 +156,7 @@ namespace Senparc.Xncf.Instraller.Pages
             try
             {
                 MultipleDatabaseType = DatabaseConfigurationFactory.Instance.Current.MultipleDatabaseType;
-                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);//Legacy comment translated to English.
+                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);
                 if (adminUserInfo != null)
                 {
                     // A completed database can outlive the local marker file
@@ -179,7 +185,7 @@ namespace Senparc.Xncf.Instraller.Pages
             }
             catch (Exception ex) when (DatabaseInstallState.IsSchemaUpgradeRequired(ex))
             {
-                //Legacy comment translated to English.
+
                 return new RedirectResult("/Maintenance/DatabaseUpgrade");
             }
             catch (Exception ex) when (InstallDatabaseState.IsDatabaseUnavailableForInstallation(ex))
@@ -250,7 +256,7 @@ namespace Senparc.Xncf.Instraller.Pages
                     HttpContext.Features.Get<IRequestCultureFeature>()?.RequestCulture?.UICulture?.Name;
             }
 
-            //Legacy comment translated to English.
+
             var result = await _installAppService.InstallAsync(installRequestDto);
             if (result.Success != true)
             {
@@ -267,14 +273,14 @@ namespace Senparc.Xncf.Instraller.Pages
 
             MultiTenantEnable = SiteConfig.SenparcCoreSetting.EnableMultiTenant;
 
-            //Legacy comment translated to English.
+
             if (SiteConfig.SenparcCoreSetting.EnableMultiTenant)
             {
                 var tenantReulst = await _installAppService.GetTenantInfoAsync();
                 TenantInfoDto = tenantReulst.Data;
             }
 
-            //Legacy comment translated to English.
+
             SiteConfig.IsInstalling = false;
             await SiteConfig.SetInstallFinishedAsync();
             TenantMiddleware.FirstRunAndInstalling = false;
@@ -292,15 +298,20 @@ namespace Senparc.Xncf.Instraller.Pages
         /// </returns>
         public async Task<IActionResult> OnGetDefaultOptionsAsync()
         {
-            if (SiteConfig.CheckInstallFinishedFileExisted())
-            {
-                return NotFound();
-            }
+            var installFinished = SiteConfig.CheckInstallFinishedFileExisted();
 
             try
             {
-                if (IsSystemInitialized() || await _accountInfoService.GetObjectAsync(z => true) != null)
+                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);
+                if (adminUserInfo != null)
                 {
+                    if (!installFinished && IsSystemInitialized())
+                    {
+                        SiteConfig.IsInstalling = false;
+                        await SiteConfig.SetInstallFinishedAsync();
+                        return new RedirectResult("/");
+                    }
+
                     return NotFound();
                 }
             }
@@ -319,6 +330,7 @@ namespace Senparc.Xncf.Instraller.Pages
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
 
+            SiteConfig.IsInstalling = true;
             return new JsonResult(await _installAppService.GetInstallOptionsAsync());
         }
 

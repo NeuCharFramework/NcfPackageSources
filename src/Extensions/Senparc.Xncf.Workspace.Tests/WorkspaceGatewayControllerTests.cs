@@ -224,6 +224,24 @@ public sealed class WorkspaceGatewayControllerTests
             WorkspacePythonRequest request,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<WorkspaceVersionInfo>> ListVersionsAsync(
+            string workspaceId,
+            string relativePath,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<WorkspaceVersionContent> ReadVersionAsync(
+            string workspaceId,
+            string relativePath,
+            string versionId,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<WorkspaceWriteFileResult> RestoreVersionAsync(
+            string workspaceId,
+            string relativePath,
+            string versionId,
+            string expectedCurrentETag = "",
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Task DeleteAsync(
             string workspaceId,
             CancellationToken cancellationToken = default) => throw new NotSupportedException();

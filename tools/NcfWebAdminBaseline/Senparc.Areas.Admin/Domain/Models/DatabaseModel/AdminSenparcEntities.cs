@@ -46,6 +46,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -69,40 +75,40 @@ namespace Senparc.Areas.Admin.Domain.Models
         #region Legacy section
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the system configs.
         /// </summary>
         public DbSet<AdminUserInfo> SystemConfigs { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the admin auth configs.
         /// </summary>
         public DbSet<AdminAuthConfig> AdminAuthConfigs { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char pivot configurations.
         /// </summary>
         /// <summary>
-        ///Legacy comment translated to English.
+
         /// </summary>
         public DbSet<NeuCharPivotConfiguration> NeuCharPivotConfigurations { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char pivot functions.
         /// </summary>
         public DbSet<NeuCharPivotFunction> NeuCharPivotFunctions { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char pivot loop tasks.
         /// </summary>
         public DbSet<NeuCharPivotLoopTask> NeuCharPivotLoopTasks { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char execution logs.
         /// </summary>
         public DbSet<NeuCharExecutionLog> NeuCharExecutionLogs { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char pivot boards.
         /// </summary>
         public DbSet<NeuCharPivotBoard> NeuCharPivotBoards { get; set; }
 
@@ -117,22 +123,22 @@ namespace Senparc.Areas.Admin.Domain.Models
         public DbSet<NeuCharPivotPageRevision> NeuCharPivotPageRevisions { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu bell web hooks.
         /// </summary>
         public DbSet<NeuBellWebHook> NeuBellWebHooks { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu bell web hook logs.
         /// </summary>
         public DbSet<NeuBellWebHookLog> NeuBellWebHookLogs { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the weixin claw admin bindings.
         /// </summary>
         public DbSet<WeixinClawAdminBinding> WeixinClawAdminBindings { get; set; }
 
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the neu char function provit accesses.
         /// </summary>
         public DbSet<NeuCharFunctionProvitAccess> NeuCharFunctionProvitAccesses { get; set; }
 
@@ -175,11 +181,23 @@ namespace Senparc.Areas.Admin.Domain.Models
             modelBuilder.Entity<NeuCharPivotBoard>()
                 .HasIndex(z => z.PageKey);
             modelBuilder.Entity<NeuCharPivotPage>()
-                .HasIndex(z => new { z.PageKey, z.AdminUserId })
+                .HasIndex(z => new { z.PageKey, z.OwnerType, z.OwnerId, z.AdminUserId })
                 .IsUnique();
+            modelBuilder.Entity<NeuCharPivotPage>()
+                .Property(z => z.OwnerType)
+                .HasDefaultValue(NeuCharPivotPageOwnerType.Admin);
+            modelBuilder.Entity<NeuCharPivotPage>()
+                .Property(z => z.OwnerId)
+                .IsRequired(false);
             modelBuilder.Entity<NeuCharPivotPageRevision>()
                 .HasIndex(z => new { z.PageId, z.Revision })
                 .IsUnique();
+            modelBuilder.Entity<NeuCharPivotPageRevision>()
+                .Property(z => z.OwnerType)
+                .HasDefaultValue(NeuCharPivotPageOwnerType.Admin);
+            modelBuilder.Entity<NeuCharPivotPageRevision>()
+                .Property(z => z.OwnerId)
+                .IsRequired(false);
             modelBuilder.Entity<NeuBellWebHook>()
                 .HasIndex(z => z.ProviderFilter);
             modelBuilder.Entity<NeuBellWebHook>()

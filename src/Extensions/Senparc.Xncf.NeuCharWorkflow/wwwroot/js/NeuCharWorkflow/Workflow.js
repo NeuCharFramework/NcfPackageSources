@@ -271,6 +271,7 @@ new Vue({
             inspectorCollapsed: true,
             pinnedFunctions: [],
             editing: false,
+            draftLoaded: false,
             discardConfirming: false,
             webhookHelpVisible: false,
             workflowSettingsVisible: false,
@@ -316,11 +317,13 @@ new Vue({
             canvasSafeInsets: { left: 0, right: 0 },
             canvasZoom: 1,
             canvasViewport: { width: 0, height: 0, scrollLeft: 0, scrollTop: 0, left: 0, right: 0, bottom: 0, windowWidth: 0, windowHeight: 0 },
-            form: { id: 0, name: '', description: '', enabled: false, triggerType: 'manual', intervalSeconds: 300, webhookMethod: 'any', webhookToken: '', webhookParameters: [], chatTitle: '', chatGreeting: '', chatAllowGuest: true, autoSaveMinutes: 3, revision: 0, runningCount: 0, graph: { nodes: [], edges: [], variables: [], layout: { direction: 'vertical' } } },
+            form: { id: 0, name: '', description: '', enabled: false, triggerType: 'manual', scheduleMode: 'interval', intervalSeconds: 300, dailyTime: '09:00', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', webhookMethod: 'any', webhookToken: '', webhookParameters: [], chatTitle: '', chatGreeting: '', chatAllowGuest: true, autoSaveMinutes: 3, revision: 0, runningCount: 0, graph: { nodes: [], edges: [], variables: [], layout: { direction: 'vertical' } } },
             saveState: {
                 saving: false,
                 lastSavedSignature: '',
                 lastSavedLabel: '',
+                lastDraftSignature: '',
+                lastDraftLabel: '',
                 status: 'idle',
                 error: '',
                 autoSaveBlockedSignature: '',
@@ -459,7 +462,10 @@ new Vue({
                 description: String(this.form.description || '').trim(),
                 enabled: !!this.form.enabled,
                 triggerType: this.form.triggerType,
+                scheduleMode: this.form.scheduleMode,
                 intervalSeconds: Number(this.form.intervalSeconds || 300),
+                dailyTime: String(this.form.dailyTime || '09:00'),
+                timeZone: String(this.form.timeZone || 'UTC'),
                 webhookMethod: this.form.webhookMethod,
                 webhookToken: this.form.webhookToken,
                 webhookParameters: this.form.webhookParameters,
@@ -470,9 +476,18 @@ new Vue({
         saveDirty() {
             return this.editing && this.currentSaveSignature !== this.saveState.lastSavedSignature;
         },
+        draftDirty() {
+            return this.editing && this.currentSaveSignature !== this.saveState.lastDraftSignature;
+        },
         saveStatusText() {
             if (this.saveState.saving) return ncfWorkflowText('Frontend.NeuCharWorkflow.Saving');
             if (this.saveState.status === 'error') return this.saveState.error || ncfWorkflowText('Frontend.NeuCharWorkflow.SaveFailed');
+            if (this.saveState.status === 'awaiting-approval' && !this.draftDirty) {
+                return ncfWorkflowText('Frontend.NeuCharWorkflow.ProposalAwaitingApproval');
+            }
+            if (this.saveState.status === 'draft-saved' && !this.draftDirty) {
+                return ncfWorkflowText('Frontend.NeuCharWorkflow.DraftSavedValue').replace('{0}', this.saveState.lastDraftLabel);
+            }
             if (this.saveDirty) return ncfWorkflowText('Frontend.NeuCharWorkflow.UnsavedChanges');
             if (this.disconnectedNodes.length) return ncfWorkflowText('Frontend.NeuCharWorkflow.DraftValueDisconnectedNodes').replace('{0}', this.disconnectedNodes.length);
             if (this.saveState.lastSavedLabel) return ncfWorkflowText('Frontend.NeuCharWorkflow.SavedValue').replace('{0}', this.saveState.lastSavedLabel);
@@ -681,6 +696,11 @@ new Vue({
         this.clearRunPoll();
     },
     methods: {
+        dailyTimeFromTrigger(trigger) {
+            const hour = Math.min(23, Math.max(0, Number(trigger && trigger.dailyHour)));
+            const minute = Math.min(59, Math.max(0, Number(trigger && trigger.dailyMinute)));
+            return `${String(Number.isFinite(hour) ? hour : 9).padStart(2, '0')}:${String(Number.isFinite(minute) ? minute : 0).padStart(2, '0')}`;
+        },
         isIntervalWorkflow(item) {
             return String(item && item.triggerType || '').toLowerCase() === 'interval';
         },
@@ -725,7 +745,7 @@ new Vue({
             return ncfWorkflowText('Frontend.NeuCharWorkflow.NextRunValue').replace('{0}', `${nextRun.getFullYear()}-${pad(nextRun.getMonth() + 1)}-${pad(nextRun.getDate())} ${pad(nextRun.getHours())}:${pad(nextRun.getMinutes())}`);
         },
         emptyForm() {
-            return { id: 0, name: '', description: '', enabled: false, triggerType: 'manual', intervalSeconds: 300, webhookMethod: 'any', webhookToken: '', webhookParameters: [], chatTitle: '', chatGreeting: '', chatAllowGuest: true, autoSaveMinutes: 3, revision: 0, runningCount: 0, graph: { nodes: [], edges: [], variables: [], layout: { direction: 'vertical' } } };
+            return { id: 0, name: '', description: '', enabled: false, triggerType: 'manual', scheduleMode: 'interval', intervalSeconds: 300, dailyTime: '09:00', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', webhookMethod: 'any', webhookToken: '', webhookParameters: [], chatTitle: '', chatGreeting: '', chatAllowGuest: true, autoSaveMinutes: 3, revision: 0, runningCount: 0, graph: { nodes: [], edges: [], variables: [], layout: { direction: 'vertical' } } };
         },
         ensureGraphLayout(graph) {
             const target = graph || { nodes: [], edges: [] };
@@ -964,6 +984,23 @@ new Vue({
             const search = window.location && window.location.search;
             if (!search) return;
             const query = new URLSearchParams(search);
+            const draftId = Number(query.get('draftId'));
+            if (Number.isInteger(draftId) && draftId > 0) {
+                try {
+                    const response = await service.get(
+                        `/Admin/NeuCharWorkflow/Index?handler=Draft&draftId=${encodeURIComponent(draftId)}`);
+                    const draft = NeuCharWorkflowUi.unwrap(response);
+                    if (!draft) throw new Error(ncfWorkflowText('Frontend.NeuCharWorkflow.TheTaskOrWorkflowNoLongerExists'));
+                    this.applyImportedDraft(draft);
+                } catch (error) {
+                    this.$notify({
+                        title: ncfWorkflowText('Frontend.NeuCharWorkflow.UnableToOpenTask'),
+                        message: this.errorMessage(error, ncfWorkflowText('Frontend.NeuCharWorkflow.TheTaskOrWorkflowNoLongerExists')),
+                        type: 'warning'
+                    });
+                }
+                return;
+            }
             const workflowId = Number(query.get('workflowId'));
             const runId = String(query.get('runId') || '').trim();
             if (!Number.isInteger(workflowId) || workflowId <= 0) return;
@@ -1044,8 +1081,7 @@ new Vue({
                     format: extension
                 }, { customAlert: true });
                 const saved = NeuCharWorkflowUi.unwrap(response);
-                this.applySavedWorkflow(saved);
-                this.editing = true;
+                this.applyImportedDraft(saved);
                 await this.refreshWorkflowList();
                 this.$notify({ title: 'Workflow', message: ncfWorkflowText('Frontend.NeuCharWorkflow.ImportedAsADisabledDraftCheckTheConfigurationBeforeEnablingIt'), type: 'success' });
             } catch (error) {
@@ -1073,6 +1109,7 @@ new Vue({
         async createWorkflow() {
             if (this.editingLocked || this.saveState.saving || !await this.confirmDiscardChanges(ncfWorkflowText('Frontend.NeuCharWorkflow.NewWorkflow'))) return;
             this.form = this.emptyForm();
+            this.draftLoaded = false;
             this.syncWorkflowRoute();
             this.updateWorkflowPageTitle();
             this.observedOutputSchemas = [];
@@ -1095,6 +1132,7 @@ new Vue({
             this.webhookHelpVisible = false;
             this.loading = true;
             try {
+                this.draftLoaded = false;
                 const response = await service.get(`/Admin/NeuCharWorkflow/Index?handler=Detail&id=${id}`);
                 const item = NeuCharWorkflowUi.unwrap(response);
                 const graph = NeuCharWorkflowUi.parseJson(item.graphJson, { nodes: [], edges: [] });
@@ -1122,7 +1160,10 @@ new Vue({
                 this.form = {
                     ...item,
                     graph,
+                    scheduleMode: trigger.scheduleMode === 'daily' ? 'daily' : 'interval',
                     intervalSeconds: Number(trigger.intervalSeconds || 300),
+                    dailyTime: this.dailyTimeFromTrigger(trigger),
+                    timeZone: String(trigger.timeZone || this.form.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
                     webhookMethod: String(trigger.method || 'any').toLowerCase(),
                     webhookToken: String(trigger.token || ''),
                     webhookParameters: (trigger.parameters || []).map(parameter => ({
@@ -2576,7 +2617,9 @@ new Vue({
         },
         nodeSummary(node) {
             if (node.type === 'function') { const fn = this.findFunction(node.config); return fn ? fn.moduleName : ncfWorkflowText('Frontend.NeuCharWorkflow.FunctionUnavailableAlternate'); }
-            if (node.type === 'interval-trigger') return `${ncfWorkflowText('Frontend.NeuCharWorkflow.ValueSec').replace('{0}', this.form.intervalSeconds)}`;
+            if (node.type === 'interval-trigger') return this.form.scheduleMode === 'daily'
+                ? `${this.form.dailyTime} ${this.form.timeZone}`
+                : `${ncfWorkflowText('Frontend.NeuCharWorkflow.ValueSec').replace('{0}', this.form.intervalSeconds)}`;
             if (node.type === 'webhook-trigger') return ncfST('Frontend.NeuCharWorkflow.WaitingForAnExternalWebhookRequest');
             if (node.type === 'manual-trigger') return ncfST('Frontend.NeuCharWorkflow.RunManuallyByTheUser');
             if (node.type === 'chat-trigger') return ncfST('Frontend.NeuCharWorkflow.StartedWhenAUserSendsAMessageThroughTheChatPage');
@@ -3692,7 +3735,18 @@ new Vue({
             this.form.webhookParameters.splice(index, 1);
         },
         buildTriggerConfig() {
-            if (this.form.triggerType === 'interval') return { intervalSeconds: Number(this.form.intervalSeconds || 300) };
+            if (this.form.triggerType === 'interval') {
+                if (this.form.scheduleMode === 'daily') {
+                    const match = String(this.form.dailyTime || '09:00').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+                    return {
+                        scheduleMode: 'daily',
+                        dailyHour: match ? Number(match[1]) : 9,
+                        dailyMinute: match ? Number(match[2]) : 0,
+                        timeZone: String(this.form.timeZone || 'UTC').trim() || 'UTC'
+                    };
+                }
+                return { scheduleMode: 'interval', intervalSeconds: Number(this.form.intervalSeconds || 300) };
+            }
             if (this.form.triggerType === 'webhook') {
                 return {
                     method: String(this.form.webhookMethod || 'any').toLowerCase(),
@@ -3741,6 +3795,8 @@ new Vue({
             this.saveState.saving = false;
             this.saveState.lastSavedSignature = '';
             this.saveState.lastSavedLabel = '';
+            this.saveState.lastDraftSignature = '';
+            this.saveState.lastDraftLabel = '';
             this.saveState.status = 'idle';
             this.saveState.error = '';
             this.saveState.autoSaveBlockedSignature = '';
@@ -3748,6 +3804,8 @@ new Vue({
         markSaved() {
             this.saveState.lastSavedSignature = this.currentSaveSignature;
             this.saveState.lastSavedLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            this.saveState.lastDraftSignature = this.currentSaveSignature;
+            this.saveState.lastDraftLabel = '';
             this.saveState.status = 'saved';
             this.saveState.error = '';
             this.saveState.autoSaveBlockedSignature = '';
@@ -3765,7 +3823,7 @@ new Vue({
                 this.saveState.autoSaveBlockedSignature = '';
             }
             if (this.saveState.autoSaveBlockedSignature === signature) return;
-            if (!this.editing || !this.form.id || minutes <= 0) return;
+            if (!this.editing || (!this.form.id && !this.draftLoaded) || minutes <= 0) return;
             this.saveState.timer = window.setTimeout(this.runAutoSave, minutes * 60 * 1000);
         },
         async runAutoSave() {
@@ -3808,6 +3866,7 @@ new Vue({
             return '';
         },
         applySavedWorkflow(saved) {
+            this.draftLoaded = false;
             this.form.id = Number(saved.id || this.form.id || 0);
             this.form.revision = Number(saved.revision || this.form.revision || 0);
             window.NCF_ADMIN_FOOTER_AI_INITIAL_MESSAGE =
@@ -3816,7 +3875,10 @@ new Vue({
             if (typeof saved.enabled === 'boolean') this.form.enabled = saved.enabled;
             if (saved.triggerType) this.form.triggerType = saved.triggerType;
             const trigger = NeuCharWorkflowUi.parseJson(saved.triggerConfigJson, {});
+            this.form.scheduleMode = trigger.scheduleMode === 'daily' ? 'daily' : 'interval';
             this.form.intervalSeconds = Number(trigger.intervalSeconds || this.form.intervalSeconds || 300);
+            this.form.dailyTime = this.dailyTimeFromTrigger(trigger);
+            this.form.timeZone = String(trigger.timeZone || this.form.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
             this.form.webhookMethod = String(trigger.method || this.form.webhookMethod || 'any').toLowerCase();
             this.form.webhookToken = String(trigger.token || this.form.webhookToken || '');
             this.form.webhookParameters = (trigger.parameters || this.form.webhookParameters || []).map(parameter => ({
@@ -3841,6 +3903,48 @@ new Vue({
             this.markSaved();
             this.syncWorkflowRoute(this.form.id);
             this.updateWorkflowPageTitle();
+        },
+        applyImportedDraft(draft) {
+            const graph = NeuCharWorkflowUi.parseJson(draft.graphJson, { nodes: [], edges: [] });
+            graph.nodes = graph.nodes || [];
+            graph.edges = graph.edges || [];
+            this.ensureGraphLayout(graph);
+            const trigger = NeuCharWorkflowUi.parseJson(draft.triggerConfigJson, {});
+            this.form = {
+                ...this.emptyForm(),
+                name: String(draft.name || ''),
+                description: String(draft.description || ''),
+                triggerType: String(draft.triggerType || 'manual'),
+                scheduleMode: trigger.scheduleMode === 'daily' ? 'daily' : 'interval',
+                intervalSeconds: Number(trigger.intervalSeconds || 300),
+                dailyTime: this.dailyTimeFromTrigger(trigger),
+                timeZone: String(trigger.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
+                webhookMethod: String(trigger.method || 'any').toLowerCase(),
+                webhookToken: String(trigger.token || ''),
+                webhookParameters: (trigger.parameters || []).map(parameter => ({
+                    _id: this.makeId('webhook-parameter'),
+                    name: parameter.name || '',
+                    required: !!parameter.required,
+                    description: parameter.description || ''
+                })),
+                chatTitle: String(trigger.title || ''),
+                chatGreeting: String(trigger.greeting || ''),
+                chatAllowGuest: trigger.allowGuest !== false,
+                autoSaveMinutes: Number(draft.autoSaveMinutes ?? 3),
+                revision: Number(draft.baseWorkflowRevision || 0),
+                graph
+            };
+            this.draftLoaded = true;
+            this.editing = true;
+            this.resetSaveState();
+            this.saveState.lastDraftSignature = this.currentSaveSignature;
+            this.saveState.lastDraftLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            this.saveState.status = 'draft-saved';
+            this.scheduleAutoSave();
+            this.setSelectedNodes(graph.nodes.length ? [graph.nodes[0]] : [], { openInspector: false });
+            this.syncWorkflowRoute();
+            this.updateWorkflowPageTitle();
+            this.$nextTick(() => this.autoLayout());
         },
         syncWorkflowRoute(workflowId, runId) {
             const url = new URL(window.location.href);
@@ -3880,7 +3984,14 @@ new Vue({
             this.saveState.error = '';
             try {
                 this.syncTriggerNode();
-                const response = await service.post('/Admin/NeuCharWorkflow/Index?handler=Save', {
+                const isAutomaticDraft = !!options.automatic;
+                const isProposal = !isAutomaticDraft;
+                const handler = isAutomaticDraft
+                    ? 'SaveDraft'
+                    : 'Propose';
+                const response = await service.post(
+                    `/Admin/NeuCharWorkflow/Index?handler=${handler}`,
+                    {
                     id: this.form.id || 0,
                     name: this.form.name,
                     description: this.form.description,
@@ -3891,8 +4002,33 @@ new Vue({
                     autoSaveMinutes: this.normalizedAutoSaveMinutes(),
                     expectedRevision: this.form.id ? Number(this.form.revision || 0) : null,
                     saveSource: options.source || 'manual'
-                }, { customAlert: true });
+                    },
+                    { customAlert: true });
                 const saved = NeuCharWorkflowUi.unwrap(response);
+                if (isAutomaticDraft) {
+                    this.saveState.lastDraftSignature = saveSignature;
+                    this.saveState.lastDraftLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    this.saveState.status = 'draft-saved';
+                    this.saveState.error = '';
+                    this.scheduleAutoSave();
+                    return saved;
+                }
+                if (isProposal) {
+                    this.saveState.lastDraftSignature = saveSignature;
+                    this.saveState.lastDraftLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    this.saveState.autoSaveBlockedSignature = saveSignature;
+                    this.saveState.status = 'awaiting-approval';
+                    this.saveState.error = '';
+                    this.clearValidationIssue();
+                    if (!options.silent) {
+                        this.$notify({
+                            title: 'Workflow',
+                            message: ncfWorkflowText('Frontend.NeuCharWorkflow.ProposalAwaitingApproval'),
+                            type: 'success'
+                        });
+                    }
+                    return saved;
+                }
                 this.applySavedWorkflow(saved);
                 this.clearValidationIssue();
                 if (!options.silent) {
@@ -4153,7 +4289,7 @@ new Vue({
         async deleteWorkflow() {
             if (!this.form.id || this.editingLocked || this.saveState.saving) return;
             await service.post('/Admin/NeuCharWorkflow/Index?handler=Delete', { id: this.form.id }, { customAlert: true });
-            this.form = this.emptyForm(); this.observedOutputSchemas = []; this.editing = false; this.resetSaveState(); this.resetRunState(); await this.refreshWorkflowList();
+            this.form = this.emptyForm(); this.draftLoaded = false; this.observedOutputSchemas = []; this.editing = false; this.resetSaveState(); this.resetRunState(); await this.refreshWorkflowList();
             this.syncWorkflowRoute();
             this.updateWorkflowPageTitle();
         }

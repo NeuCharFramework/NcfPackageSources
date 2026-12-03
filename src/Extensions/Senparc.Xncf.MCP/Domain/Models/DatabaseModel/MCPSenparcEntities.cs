@@ -36,7 +36,7 @@ namespace Senparc.Xncf.MCP.Models
 
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
 
-        //Legacy comment translated to English.
+
         //protected override void OnModelCreating(ModelBuilder modelBuilder)
         //{
         //}

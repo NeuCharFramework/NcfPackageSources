@@ -3,23 +3,23 @@ var app = new Vue({
     data() {
         return {
             devHost: 'http://pr-felixj.frp.senparc.com',
-            elSize: 'medium', //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            elSize: 'medium',
+
             dataSheetList: [],
             dataSheetTotal: 0,
             queryDataSheet: {
                 page: 1,
                 size: 10
             },
-            //Legacy comment translated to English.
+
             sheetSelectId: 0,
-            //Legacy comment translated to English.
+
             sheetFormEidt:false,
             sheetForm: {
                 name: '',
                 description: ''
             },
-            //Legacy comment translated to English.
+
             newFieldDrawer: false,
             newFieldForm: {
                 name:'',
@@ -54,16 +54,16 @@ var app = new Vue({
                     { required: true, message: ncfST('Frontend.DynamicData.SelectWhetherUnique'), trigger: 'change' },
                 ],
                 //event: [
-                //Legacy comment translated to English.
+
                 //],
                 //color: [
-                //Legacy comment translated to English.
+
                 //],
                 //description: [
                 //    { required: true, message: 'please enter a valuedescription', trigger: 'blur' }
                 //]
             },
-            //Legacy comment translated to English.
+
             tableFieldList: [],
             tableFieldTotal: 0,
             queryTableField: {
@@ -73,11 +73,11 @@ var app = new Vue({
         };
     },
     computed: {
-        //Legacy comment translated to English.
+
         sheetBD() {
             return !this.sheetSelectId
         },
-        //Legacy comment translated to English.
+
         layoutBD() {
             return !this.sheetSelectId || !this.tableFieldTotal
         },
@@ -100,9 +100,9 @@ var app = new Vue({
 
     },
     methods: {
-        //Legacy comment translated to English.
+
         getDataSheetListData() {
-            //Legacy comment translated to English.
+
             const simulationData = []
             for (let i = 0; i < 10; i++) {
                 simulationData.push({
@@ -116,9 +116,9 @@ var app = new Vue({
             this.dataSheetTotal = simulationData.length
             // todo invokeinterface
         },
-        //Legacy comment translated to English.
+
         getTableFieldListData() {
-            //Legacy comment translated to English.
+
             const simulationData = []
             for (let i = 0; i < 5; i++) {
                 simulationData.push({
@@ -140,7 +140,7 @@ var app = new Vue({
             this.tableFieldTotal = simulationData.length
             // todo invokeinterface
         },
-        //Legacy comment translated to English.
+
         viewTableDetails(item) {
             if (!item) return
             this.sheetSelectId = item.id
@@ -149,7 +149,7 @@ var app = new Vue({
                 description: item.description
             }
             this.sheetFormEidt = true
-            //Legacy comment translated to English.
+
             this.getTableFieldListData()
         },
         // adddatatable
@@ -160,17 +160,17 @@ var app = new Vue({
                 description: ''
             }
             this.sheetFormEidt = false
-            //Legacy comment translated to English.
+
             this.tableFieldList = []
             this.tableFieldTotal = 0
-            //Legacy comment translated to English.
+
             //this.resetSheetForm()
         },
         // datatable baseinformationedit
         onEidtSheet() {
             this.sheetFormEidt = false
         },
-        //Legacy comment translated to English.
+
         onCancelEidtSheet() {
             const sheetFindItem = this.dataSheetList.find(item => item.id === this.sheetSelectId)
             if (sheetFindItem) {
@@ -180,9 +180,9 @@ var app = new Vue({
             }
             this.sheetFormEidt = true
         },
-        //Legacy comment translated to English.
+
         onSubmitSheet() {
-            //Legacy comment translated to English.
+
             //this.$refs.sheetElForm.validate((valid) => {
             //    if (valid) {
             //        // todo invokeinterface
@@ -204,7 +204,7 @@ var app = new Vue({
                 this.$message.error(messageText);
                 return
             }
-            //Legacy comment translated to English.
+
             if (this.sheetSelectId) {
                 const sheetFindIndex = this.dataSheetList.findIndex(item => item.id === this.sheetSelectId)
                 if (sheetFindIndex !== -1) {
@@ -228,14 +228,14 @@ var app = new Vue({
 
             this.sheetFormEidt = true
             // todo invokeinterface create this.sheetSelectId
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
         },
-        //Legacy comment translated to English.
+
         //resetSheetForm() {
         //    this.$refs.sheetElForm.resetFields();
         //}
-        //Legacy comment translated to English.
+
         handleNewFieldDrawerClose(done) {
             this.$confirm(ncfST('Frontend.DynamicData.CloseNow'))
                 .then(_ => {
@@ -246,19 +246,19 @@ var app = new Vue({
                 })
                 .catch(_ => { });
         },
-        //Legacy comment translated to English.
+
         newFieldsAdd() {
             this.newFieldDrawer = true
             // todo invokeinterface
         },
-        //Legacy comment translated to English.
+
         newFieldsEdit(row) {
             this.newFieldForm = {
                 ...row
             }
             this.newFieldDrawer = true
         },
-        //Legacy comment translated to English.
+
         newFieldsDelete(row) {
             this.$confirm(ncfST('Frontend.DynamicData.ThisWillPermanentlyDeleteThisFileContinue'), ncfST('Frontend.DynamicData.Notice'), {
                 confirmButtonText: ncfST('Frontend.DynamicData.Confirm'),
@@ -270,7 +270,7 @@ var app = new Vue({
                     message: ncfST('Frontend.DynamicData.DeletedSuccessfully')
                 });
                 // todo invokedeleteinterface
-                //Legacy comment translated to English.
+
                 // this.getTableFieldListData()
             }).catch(() => {
                 this.$message({
@@ -279,16 +279,16 @@ var app = new Vue({
                 });
             });
         },
-        //Legacy comment translated to English.
+
         autoGenerate() {
 
         },
-        //Legacy comment translated to English.
+
         submitNewField() {
-            //Legacy comment translated to English.
+
             this.$refs.newFieldElForm.validate((valid) => {
                 if (valid) {
-                    //Legacy comment translated to English.
+
                     if (this.newFieldForm.id) {
                         const fieldFindIndex = this.tableFieldList.findIndex(item => item.id === this.newFieldForm.id)
                         if (fieldFindIndex !== -1) {
@@ -303,9 +303,9 @@ var app = new Vue({
                         this.tableFieldTotal += 1
                     }
 
-                    //Legacy comment translated to English.
+
                     // this.getTableFieldListData()
-                    //Legacy comment translated to English.
+
                     this.resetNewField()
                 } else {
                     console.log('error submit!!');
@@ -313,7 +313,7 @@ var app = new Vue({
                 }
             });
         },
-        //Legacy comment translated to English.
+
         resetNewField(isClose = true) {
             Object.assign(this.newFieldForm, this.$options.data().newFieldForm)
             this.$refs.newFieldElForm.resetFields();
@@ -322,16 +322,16 @@ var app = new Vue({
             }
 
         },
-        //Legacy comment translated to English.
+
         createLayout() {
-            //Legacy comment translated to English.
+
             window.location.assign('/Admin/DynamicData/LayoutSet')
         },
-        //Legacy comment translated to English.
+
         importDataSheet() {
             // todo invokeinterface
         },
-        //Legacy comment translated to English.
+
         exportDataSheet() {
             // todo invokeinterface
         }

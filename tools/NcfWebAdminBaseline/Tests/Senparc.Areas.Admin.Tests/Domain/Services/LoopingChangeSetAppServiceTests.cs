@@ -28,6 +28,7 @@ public class LoopingChangeSetAppServiceTests
             {
                 nameof(LoopingChangeSetAppService.CreateDraft),
                 nameof(LoopingChangeSetAppService.Get),
+                nameof(LoopingChangeSetAppService.GetPendingApprovals),
                 nameof(LoopingChangeSetAppService.Transition),
                 nameof(LoopingChangeSetAppService.AddEvidence),
                 nameof(LoopingChangeSetAppService.GetEvidence)

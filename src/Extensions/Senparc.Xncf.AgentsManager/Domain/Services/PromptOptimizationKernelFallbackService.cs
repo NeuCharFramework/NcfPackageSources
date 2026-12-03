@@ -139,14 +139,14 @@ Suggested defaults: temperature {{$defTemp}}, topP {{$defTopP}}, maxTokens {{$de
                     return Fail(request.RequestId, msg);
                 }
 
-                //Legacy comment translated to English.
+
                 var avaliableModelResult = await _aiModelService.Value.GetValiableChatModel(aiModelDto);
 
                 aiModelDto = avaliableModelResult.FinalAiModelDto;
 
                 // build aiSettings by model
                 var aiSettings = avaliableModelResult.AiSetting;
-                //Legacy comment translated to English.
+
 
                 //ConfigModel configModel = _llModelService.ConvertToConfigModel(aiModelDto.ConfigModelType);
 
@@ -180,7 +180,7 @@ Suggested defaults: temperature {{$defTemp}}, topP {{$defTopP}}, maxTokens {{$de
 
                 var aiRequest = iWantToRun.CreateRequest(OptimizationPromptTemplate, iWantToRun.Kernel.AgentSession);
                 aiRequest.TempAiArguments = new SenparcAiArguments() { AgentKernelArguments = args };
-                aiRequest.RequestContent = aiRequest.ReplacePrompt();//Legacy comment translated to English.
+                aiRequest.RequestContent = aiRequest.ReplacePrompt();
 
                 _logger.LogInformation("Kernel fallback: invoking model for RequestId={RequestId}", request.RequestId);
                 var runResult = await _aiModelService.Value.RunChatWithUsageAsync(
@@ -255,8 +255,8 @@ Suggested defaults: temperature {{$defTemp}}, topP {{$defTopP}}, maxTokens {{$de
                         ? "Agent did not call CreateOptimizedPrompt; kernel fallback created a new version."
                         : $"Agent did not call CreateOptimizedPrompt; kernel fallback: {reason}";
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
 
                     return new PromptOptimizationResponseEvent(
                         request.RequestId,

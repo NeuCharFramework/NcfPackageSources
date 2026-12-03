@@ -69,7 +69,7 @@ namespace Senparc.Xncf.DynamicData
         {
             if (red < 0 || green < 0 || blue < 0)
             {
-                Random();//Legacy comment translated to English.
+                Random();
             }
             else
             {

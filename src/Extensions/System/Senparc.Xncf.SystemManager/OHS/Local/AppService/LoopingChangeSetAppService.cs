@@ -7,6 +7,12 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -112,6 +118,18 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
             }
 
             return ToDto(changeSet);
+        });
+    }
+
+    [HttpGet]
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+    public async Task<AppResponseBase<List<LoopingChangeSetDto>>> GetPendingApprovals()
+    {
+        return await this.GetResponseAsync<List<LoopingChangeSetDto>>(async (_, _) =>
+        {
+            var items = await _changeSets.GetPendingApprovalListAsync()
+                .ConfigureAwait(false);
+            return items.Select(ToDto).ToList();
         });
     }
 

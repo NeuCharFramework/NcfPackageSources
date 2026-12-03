@@ -91,12 +91,11 @@ namespace Senparc.Xncf.WeixinManager
         protected virtual Action RunBot(IServiceProvider services, RequestMessageText requestMessage) => async () =>
         {
             var dt = SystemTime.Now;
-            //Legacy comment translated to English.
 
-            ///Legacy comment translated to English.
+
             //var modelName = "gpt-35-turbo";//text-davinci-003
 
-            //Legacy comment translated to English.
+
             var iWantToRun = await WechatAiContext.GetIWantToRunAsync(services, _mpAccountDto, requestMessage.FromUserName);
             AgentAiHandler agentAiHandler = iWantToRun.AgentAiHandler;
 
@@ -116,14 +115,14 @@ namespace Senparc.Xncf.WeixinManager
             }
 
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
 
             //var sendresult = await Senparc.Weixin.MP.AdvancedAPIs.CustomApi.SendTextAsync(_mpAccountDto.AppId, requestMessage.FromUserName, resultMsg);
             //await Console.Out.WriteLineAsync(sendresult.ToJson());
 
 
-            //Legacy comment translated to English.
+
             await AfterRunBotAsync(services, requestMessage, _mpAccountDto, result, dt);
         };
 
@@ -145,13 +144,13 @@ namespace Senparc.Xncf.WeixinManager
 
             var result = await Senparc.Weixin.MP.AdvancedAPIs.CustomApi.SendTextAsync(mpAccountDto.AppId, requestMessage.FromUserName, resultMsg);
             await Console.Out.WriteLineAsync(result.ToJson());
-            //Legacy comment translated to English.
+
         }
 
         public override async Task<IResponseMessageBase> OnTextRequestAsync(RequestMessageText requestMessage)
         {
             //var responseMessage = this.CreateResponseMessage<ResponseMessageText>();
-            //Legacy comment translated to English.
+
             //return responseMessage;
 
             var services = base.ServiceProvider;
@@ -160,10 +159,10 @@ namespace Senparc.Xncf.WeixinManager
             var smqKey = "WechatBot:" + requestMessage.MsgId;
             smq.Add(smqKey, RunBot(services, requestMessage));
 
-            //Legacy comment translated to English.
+
             return this.CreateResponseMessage<ResponseMessageNoResponse>();
 
-            //Legacy comment translated to English.
+
             var reponseMessage = this.CreateResponseMessage<ResponseMessageText>();
             reponseMessage.Content = "消息已收到，正在思考中……";
             return reponseMessage;

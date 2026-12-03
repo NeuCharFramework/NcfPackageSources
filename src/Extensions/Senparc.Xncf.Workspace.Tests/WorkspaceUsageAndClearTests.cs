@@ -266,6 +266,9 @@ public sealed class WorkspaceCatalogTests
         public Task<WorkspacePatchResult> ApplyPatchAsync(string workspaceId, WorkspacePatchRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<WorkspaceCommandResult> ExecuteCommandAsync(string workspaceId, WorkspaceCommandRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<WorkspaceCommandResult> ExecutePythonAsync(string workspaceId, WorkspacePythonRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<WorkspaceVersionInfo>> ListVersionsAsync(string workspaceId, string relativePath, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<WorkspaceVersionContent> ReadVersionAsync(string workspaceId, string relativePath, string versionId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<WorkspaceWriteFileResult> RestoreVersionAsync(string workspaceId, string relativePath, string versionId, string expectedCurrentETag = "", CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task DeleteAsync(string workspaceId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         private WorkspaceDescriptor? Find(string workspaceId) => workspaceId switch

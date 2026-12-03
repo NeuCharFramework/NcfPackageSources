@@ -108,7 +108,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         throw new NcfExceptionBase("Context is required");
                     }
 
-                    //Legacy comment translated to English.
+
                     var result = await _promptOptimizationService.OptimizePromptAsync(
                         request.PromptCode,
                         request.PromptContent,

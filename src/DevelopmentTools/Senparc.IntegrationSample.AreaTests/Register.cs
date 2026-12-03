@@ -7,7 +7,7 @@ using Senparc.Ncf.XncfBase;
 namespace Senparc.IntegrationSample.AreaTests
 {
     public class Register : XncfRegisterBase,
-        IXncfRegister, //Legacy comment translated to English.
+        IXncfRegister,
         IAreaRegister //register the XNCF page interface (optional)
     {
 

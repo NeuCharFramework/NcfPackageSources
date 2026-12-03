@@ -2,9 +2,9 @@ var app = new Vue({
     el: "#app",
     data() {
         return {
-            devHost: 'http://pr-felixj.frp.senparc.com', //Legacy comment translated to English.
-            elSize: 'medium', //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            devHost: 'http://pr-felixj.frp.senparc.com',
+            elSize: 'medium',
+
             layoutList: [],
             listTotal:0,
             queryList: {
@@ -35,7 +35,7 @@ var app = new Vue({
     methods: {
         // get layoutList data
         getListData() {
-            //Legacy comment translated to English.
+
             const simulationData = []
             for (let i = 0; i < 10; i++) {
                 simulationData.push({
@@ -51,7 +51,7 @@ var app = new Vue({
             this.listTotal = simulationData.length
             // todo invokeinterface
         },
-        //Legacy comment translated to English.
+
         getStateClass(val) {
             let valFormatt = val ? val.toString() : val
             let className = ''
@@ -65,7 +65,7 @@ var app = new Vue({
             }
             return className
         },
-        //Legacy comment translated to English.
+
         getStateText(val) {
             let valFormatt = val ? val.toString() : val
             let text = ''
@@ -79,17 +79,17 @@ var app = new Vue({
             }
             return text
         },
-        //Legacy comment translated to English.
+
         createLayout() {
-            //Legacy comment translated to English.
+
             window.location.assign('/Admin/DynamicData/LayoutSet')
         },
-        //Legacy comment translated to English.
+
         copyLayout(item) {
             if (!item) return
             item.operationVisible = false
             // todo invokeinterface
-            //English documentation comment.
+
             this.$prompt(ncfST('Frontend.DynamicData.LayoutName'), ncfST('Frontend.DynamicData.CopyLayout'), {
                 confirmButtonText: ncfST('Frontend.DynamicData.Confirm'),
                 cancelButtonText: ncfST('Frontend.DynamicData.Cancel'),
@@ -103,19 +103,19 @@ var app = new Vue({
             }).catch(() => {
                 //this.$message({
                 //    type: 'info',
-                //Legacy comment translated to English.
+
                 //});
             });
         },
-        //Legacy comment translated to English.
+
         viewLayout(item) {
             if (!item) return
             item.operationVisible = false
             // todo invokeinterface
-            //Legacy comment translated to English.
+
             window.location.assign('/Admin/DynamicData/LayoutSet')
         },
-        //Legacy comment translated to English.
+
         deleteLayout(item) {
             if (!item) return
             item.operationVisible = false

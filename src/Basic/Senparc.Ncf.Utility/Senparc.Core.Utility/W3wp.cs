@@ -32,7 +32,7 @@ namespace Senparc.Ncf.Core.Utility
         /// </summary>
         private W3wp() { }
 
-        //Legacy comment translated to English.
+
 
         //public static string GetAllW3wp(string input)
         //{

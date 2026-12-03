@@ -73,6 +73,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 #nullable enable annotations
@@ -99,6 +105,7 @@ using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Repository;
 using Senparc.Ncf.Service;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Xncf.AgentsManager.ACL;
 using Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.AgentsManager.Domain.Models.DatabaseModel.Dto;
@@ -248,6 +255,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <exception cref="NcfExceptionBase">Thrown when the request fails validation.</exception>
     public Task RunChatGroupInThread(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         ValidateRunRequest(request);
         var task = RunChatGroupExecutionCoreAsync(request);
         TrackBackgroundTask(task);
@@ -262,6 +270,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <exception cref="NcfExceptionBase">Thrown when the request fails validation.</exception>
     public async Task<ChatGroupRunResult> StartChatGroupInThreadAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         ValidateRunRequest(request);
         var started = new TaskCompletionSource<ChatGroupRunResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var task = RunChatGroupExecutionCoreAsync(request, started);
@@ -347,6 +356,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <returns>A task that completes after the execution finishes.</returns>
     public Task RunChatGroupAwaitAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         return RunChatGroupExecutionCoreAsync(request);
     }
 
@@ -358,7 +368,37 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     /// <returns>A task that completes with the terminal chat-group run result.</returns>
     public Task<ChatGroupRunResult> RunChatGroupAwaitWithResultAsync(ChatGroupRunCommand request)
     {
+        FillOwnerFromCurrentAdminContext(request);
         return RunChatGroupExecutionCoreAsync(request);
+    }
+
+    /// <summary>
+    /// Fills a missing run owner from the authenticated administrator context before
+    /// the request enters background execution.
+    /// </summary>
+    /// <param name="request">The run request whose owner should be completed.</param>
+    private void FillOwnerFromCurrentAdminContext(ChatGroupRunCommand request)
+    {
+        if (request == null || request.AdminUserId > 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var adminUserId = _serviceProvider
+                .GetService<IAdminWorkContextProvider>()
+                ?.GetAdminWorkContext()
+                ?.AdminUserId ?? 0;
+            if (adminUserId > 0)
+            {
+                request.AdminUserId = adminUserId;
+            }
+        }
+        catch
+        {
+            // Background callers must provide an explicit owner when no HTTP context exists.
+        }
     }
 
     /// <summary>
@@ -375,8 +415,8 @@ public class ChatGroupService : ServiceBase<ChatGroup>
         CancellationToken cancellationToken = request.CancellationToken;
         cancellationToken.ThrowIfCancellationRequested();
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         var tenantSnapshot = RequestTenantSnapshot.Capture(_serviceProvider);
 
         IDisposable activeOptimizationScope = null;
@@ -446,7 +486,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 logger.AppendLine("Group 已配置 Human 参与者，本次任务将自动包含 Human。");
             }
 
-            //Legacy comment translated to English.
+
             if (aiModelId <= 0)
             {
                 var adminAgent = await agentTemplateService.GetObjectAsync(z => z.Id == chatGroup.AdminAgentTemplateId);
@@ -462,7 +502,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                     }
                     catch
                     {
-                        //Legacy comment translated to English.
+
                     }
                 }
             }
@@ -520,9 +560,9 @@ public class ChatGroupService : ServiceBase<ChatGroup>
             await chatTaskService.SetStatus(ChatTask_Status.Chatting, chatTask);
             chatTaskDto = chatTaskService.Mapping<ChatTaskDto>(chatTask);
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
             cancellationToken = _cancellationRegistry.Register(chatTask.Id, cancellationToken);
 
             runningKey = chatTaskService.GetChatTaskRunCacheKey(chatTask.Id);
@@ -550,7 +590,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
             }
             else if (senparcAiSetting is SenparcAiSetting defaultSetting)
             {
-                //Legacy comment translated to English.
+
                 var defaultModel = AgentModelFallbackResolver.BuildModelDtoFromSetting(defaultSetting, "AgentsManager.RequestDefault");
                 if (defaultModel != null)
                 {
@@ -812,7 +852,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
 
             #region Legacy section
 
-#pragma warning disable MAAIW001 //Legacy comment translated to English.
+#pragma warning disable MAAIW001
             Workflow workflow = AgentWorkflowBuilder
                 .CreateGroupChatBuilderWith(agents =>
                 {
@@ -1018,8 +1058,8 @@ public class ChatGroupService : ServiceBase<ChatGroup>
             StreamingRun run = null;
             try
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 run = await InProcessExecution.OffThread.RunStreamingAsync(
                     workflow,
                     new List<ChatMessage> { new(ChatRole.User, taskPrompt) },
@@ -1061,16 +1101,16 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                     }
                     else
                     {
-                        //Legacy comment translated to English.
-                        //Legacy comment translated to English.
+
+
                         startNextSuperStepWithTurnToken = true;
                     }
 
                     var hadEventsInCurrentSuperStep = false;
                     var workflowRequestReceived = false;
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     await foreach (var workflowEvent in run.WatchStreamAsync(blockOnPendingRequest: false, cancellationToken))
                     {
                         hadEventsInCurrentSuperStep = true;
@@ -1589,8 +1629,8 @@ public class ChatGroupService : ServiceBase<ChatGroup>
             {
                 if (hasRemoteParticipants || hasHumanParticipants)
                 {
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     var remoteFallbackNotice = state.WorkflowFailed
                         ? $"系统提示：混合 Agent 编排失败（{state.WorkflowFailureReason}），未执行顺序回退以避免跳过远程或 Human 参与者。"
                         : "系统提示：混合 Agent 编排未返回可展示内容，未执行顺序回退以避免跳过远程或 Human 参与者。";
@@ -1681,7 +1721,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 }
                 catch
                 {
-                    //Legacy comment translated to English.
+
                 }
             }
 
@@ -1693,7 +1733,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 }
                 catch
                 {
-                    //Legacy comment translated to English.
+
                 }
             }
 
@@ -1737,8 +1777,8 @@ public class ChatGroupService : ServiceBase<ChatGroup>
         IEnumerable<ChatGroupContextSharingMode?> remoteMemberModes,
         bool hasRemoteParticipants)
     {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         var modes = new List<ChatGroupContextSharingMode>();
         if (groupMode.HasValue)
         {
@@ -3026,7 +3066,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
 
             if (i < chunkList.Count - 1)
             {
-                //Legacy comment translated to English.
+
                 await Task.Delay(28);
             }
         }

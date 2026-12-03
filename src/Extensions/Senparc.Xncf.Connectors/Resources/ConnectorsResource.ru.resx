@@ -100,4 +100,34 @@
   <data name="Error.TemplateNotFound" xml:space="preserve"><value>Шаблон коннектора не найден.</value></data>
   <data name="Error.McpCreatedButTestFailed" xml:space="preserve"><value>Подключение MCP сохранено, но обнаружение инструментов завершилось ошибкой: {0}</value></data>
   <data name="Error.ParameterRequired" xml:space="preserve"><value>Для этого действия требуется «{0}».</value></data>
+  <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
+  <data name="Connector.M365.Description" xml:space="preserve"><value>Чтение Outlook, Planner и To Do вошедшего пользователя через делегированную авторизацию Microsoft Graph.</value></data>
+  <data name="Connector.M365.ClientId" xml:space="preserve"><value>ИД приложения (клиента)</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>Публичный клиент с Authorization Code и PKCE. Не вводите секрет клиента.</value></data>
+  <data name="Connector.M365.TenantId" xml:space="preserve"><value>ИД каталога (клиента)</value></data>
+  <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>Используйте ИД клиента организации или organizations для мультитенантного приложения.</value></data>
+  <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>Читать данные ежедневного отчёта</value></data>
+  <data name="Connector.M365.Action.DailyBrief.Description" xml:space="preserve"><value>Читать нормализованные данные Outlook, Planner и To Do для последующего суммирования.</value></data>
+  <data name="Connector.M365.Action.Mail" xml:space="preserve"><value>Читать почту Outlook</value></data>
+  <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Читать календарь Outlook</value></data>
+  <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Читать задачи Planner</value></data>
+  <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Читать задачи To Do</value></data>
+  <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Отправить отчёт себе</value></data>
+  <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Отправка из почтового ящика текущего пользователя. Требуется отдельное разрешение Mail.Send.</value></data>
+  <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Сохраните соединитель, затем выберите «Подключить Microsoft 365».</value></data>
+  <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>Подключено как {0}.</value></data>
+  <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Подключено как {0}</value></data>
+  <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 не подключён</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Выберите подключение Microsoft 365 и войдите в системном браузере своей учётной записью.</value></data>
+  <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Подключить Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>Подключить снова</value></data>
+  <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>Отключить</value></data>
+  <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>Удалить локальный токен Microsoft 365 и отключиться?</value></data>
+  <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 отключён.</value></data>
+  <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Настройка соединителя Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Администратор регистрирует одно публичное клиентское приложение. Каждый сотрудник входит под своей учётной записью, секрет клиента не распространяется.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Зарегистрируйте приложение в Microsoft Entra и включите потоки публичного клиента.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Добавьте URI перенаправления: {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Сохраните Client ID и Tenant ID, затем подключите Microsoft 365.</value></data>
+  <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Руководство по регистрации Microsoft Entra</value></data>
 </root>

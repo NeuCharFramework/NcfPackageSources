@@ -157,8 +157,8 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                          .Where(z => !string.IsNullOrWhiteSpace(z.Content))
                          .GroupBy(z => z.KnowledgeBasesId))
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 if (itemGroup.Any() && itemGroup.All(z => z.IsEmbedded))
                 {
                     result[itemGroup.Key] = KnowledgeBaseEmbeddingStatus.Legacy;
@@ -200,7 +200,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
 
             await ValidateConfigurationAsync(dto.EmbeddingModelId, dto.VectorDBId);
 
-            //Legacy comment translated to English.
+
             var retrievalConfig = dto.RetrievalConfig?.Clone().Sanitized();
             if (retrievalConfig != null && retrievalConfig.IsDefault())
             {
@@ -311,7 +311,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                 await AddFileToKnowledgeBaseAsync(knowledgeBase.Id, fileId);
             }
 
-            //Legacy comment translated to English.
+
             foreach (var obsolete in existing.Where(z => !selectedIds.Contains(z.NcfFileId.Value)))
             {
                 await _knowledgeBaseDetailService.DeleteObjectAsync(obsolete);
@@ -329,7 +329,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
             var knowledgeBase = await GetObjectAsync(z => z.Id == knowledgeBaseId)
                 ?? throw new NcfExceptionBase($"Knowledge Base with ID {knowledgeBaseId} not found.");
 
-            //Legacy comment translated to English.
+
             knowledgeBase.InvalidateEmbedding();
             await SaveObjectAsync(knowledgeBase);
             await SyncFilesAsync(knowledgeBase, fileIds ?? Array.Empty<int>());
@@ -432,11 +432,11 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                 throw new NcfExceptionBase($"Knowledge Base with ID {knowledgeBaseId} not found.");
             }
 
-            //Legacy comment translated to English.
+
             var extraction = await _ncfFileService.GetExtractedTextAsync(fileId);
             var content = extraction.Text;
 
-            //Legacy comment translated to English.
+
             knowledgeBase.InvalidateEmbedding();
             await SaveObjectAsync(knowledgeBase);
 
@@ -447,10 +447,10 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                 await _knowledgeBaseDetailService.DeleteObjectAsync(existingItem);
             }
 
-            //Legacy comment translated to English.
+
             var chunks = NcfTextChunker.Split(content, knowledgeBase.GetRetrievalConfig());
 
-            //Legacy comment translated to English.
+
             int chunkIndex = 0;
             foreach (var chunk in chunks)
             {
@@ -521,7 +521,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                     $"知识切片 {detail.Id}");
             }
 
-            //Legacy comment translated to English.
+
             foreach (var detail in validDetails)
             {
                 detail.EmbeddingSucceeded();
@@ -624,7 +624,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
                     .ToList();
             }
 
-            //Legacy comment translated to English.
+
             var vectorScores = vectorItems.Select(z => z.Score ?? 0d).ToArray();
             var lexicalScores = vectorItems.Select(z => LexicalReranker.Score(content, z.Text)).ToArray();
             var normalizedVector = LexicalReranker.NormalizeScores(vectorScores);
@@ -900,7 +900,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services
     //    [VectorStoreData(IsFullTextIndexed = true)]
     //    public string Description { get; set; }
 
-    //Legacy comment translated to English.
+
     //    public ReadOnlyMemory<float>? DescriptionEmbedding { get; set; }
 
     //    [VectorStoreData(IsIndexed = true)]

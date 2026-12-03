@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
 
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.1-preview.2</Version>
     <PackageReleaseNotes>[2026-07-04] v0.0.1 Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
         1. Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
         [2026-07-07] v0.0.2 Dependency updates from upstream modules
@@ -56,6 +56,8 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
+        [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
+        1. Removed obsolete documentation files from the project package contents.
     </PackageReleaseNotes>
     <Configurations>Debug;Release;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
   </PropertyGroup>
@@ -76,7 +78,7 @@
 
 
 
-    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="0.21.14" />
+    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="1.0.0-preview.1" />
 
     <!-- <ProjectReference Include="..\..\..\..\NcfPackageSources\src\Extensions\Senparc.Xncf.AgentsManager\Senparc.Xncf.AgentsManager.csproj" /> -->
     <!-- <ProjectReference Include="..\..\..\..\NcfPackageSources\src\Basic\Senparc.Ncf.Core\Senparc.Ncf.Core.csproj" /> -->

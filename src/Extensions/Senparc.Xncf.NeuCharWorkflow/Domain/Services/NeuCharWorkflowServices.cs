@@ -41,6 +41,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -117,6 +123,52 @@ public sealed class NeuCharWorkflowService : WorkflowClientServiceBase<WorkflowE
 
         return RepositoryBase.SavePropertiesAsync(workflow, propertyNames);
     }
+}
+
+public sealed class NeuCharWorkflowDraftService : WorkflowClientServiceBase<NeuCharWorkflowDraft>
+{
+    public NeuCharWorkflowDraftService(
+        INeuCharWorkflowDraftRepository repository,
+        IServiceProvider serviceProvider)
+        : base(repository, serviceProvider) { }
+
+    /// <summary>
+    /// Returns the newest non-expired draft for the server-bound tenant, owner, and Workflow.
+    /// </summary>
+    public async Task<NeuCharWorkflowDraft?> GetLatestAsync(
+        int tenantId,
+        int adminUserId,
+        int? workflowId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var drafts = await GetFullListAsync(
+                draft => draft.TenantId == tenantId
+                    && draft.AdminUserId == adminUserId
+                    && draft.WorkflowId == workflowId
+                    && !draft.IsDeleted
+                    && draft.ExpiresAt > nowUtc,
+                draft => draft.DraftRevision,
+                OrderingType.Descending)
+            .ConfigureAwait(false);
+        return drafts.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Loads one non-expired draft by its server-generated identifier and owner scope.
+    /// </summary>
+    public Task<NeuCharWorkflowDraft?> GetByIdAsync(
+        int tenantId,
+        int adminUserId,
+        int draftId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken = default) =>
+        GetObjectAsync(draft =>
+            draft.Id == draftId
+            && draft.TenantId == tenantId
+            && draft.AdminUserId == adminUserId
+            && !draft.IsDeleted
+            && draft.ExpiresAt > nowUtc);
 }
 
 public sealed class NeuCharWorkflowVersionService : WorkflowClientServiceBase<NeuCharWorkflowVersion>

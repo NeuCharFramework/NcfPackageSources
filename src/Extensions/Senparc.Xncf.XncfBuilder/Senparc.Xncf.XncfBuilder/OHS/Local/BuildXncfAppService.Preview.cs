@@ -67,7 +67,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.Local
                 try
                 {
                     var previewService = ServiceProvider.GetRequiredService<IXncfPreviewService>();
-                    //Legacy comment translated to English.
+
                     var ambientTenant = ServiceProvider.GetRequiredService<RequestTenantInfo>();
                     var session = await previewService.StartAsync(
                         new XncfPreviewStartOptions

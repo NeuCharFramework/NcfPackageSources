@@ -22,6 +22,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;
@@ -80,7 +86,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
                 //checkwhetherneedusedatabase
                 if (!SiteConfig.DatabaseXncfLoaded)
                 {
-                    //Legacy comment translated to English.
+
                     await _next(context);
                     return;
                 }
@@ -94,15 +100,35 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
                     AlertedTenantState = true;
                 }
 
-                //Legacy comment translated to English.
+
                 var urlPath = context.Request.Path.ToString();
                 if (!FirstRunAndInstalling && enableMultiTenant)
                 {
+                    // Tenant resolution runs before UseAuthentication in the host.
+                    // Authenticate the backend bearer when present so LoginInput
+                    // and header-less RequestHeader flows can read its TenantKey claim.
+                    var schemeProvider = context.RequestServices
+                        .GetService<IAuthenticationSchemeProvider>();
+                    if (context.Request.Headers.ContainsKey("Authorization")
+                        && context.User?.Identity?.IsAuthenticated != true
+                        && schemeProvider != null)
+                    {
+                        var bearerScheme = await schemeProvider
+                            .GetSchemeAsync("Bearer_Backend");
+                        if (bearerScheme != null)
+                        {
+                            var bearer = await context.AuthenticateAsync(bearerScheme.Name);
+                            if (bearer.Succeeded && bearer.Principal != null)
+                            {
+                                context.User = bearer.Principal;
+                            }
+                        }
+                    }
+
                     if (SiteConfig.SenparcCoreSetting.TenantRule == TenantRule.RequestHeader)
                     {
                         var hasTenantHeader = context.Request.Headers.TryGetValue("TenantKey", out var tenantKeys);
                         // This middleware runs before UseAuthentication in the host.
-                        var schemeProvider = context.RequestServices.GetService<IAuthenticationSchemeProvider>();
                         var adminScheme = schemeProvider == null
                             ? null
                             : await schemeProvider.GetSchemeAsync(SiteConfig.NcfAdminAuthorizeScheme);
@@ -134,7 +160,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
 
                     var serviceProvider = context.RequestServices;
                     var tenantInfoService = serviceProvider.GetRequiredService<TenantInfoService>();
-                    var requestTenantInfo = await tenantInfoService.SetScopedRequestTenantInfoAsync(context);//Legacy comment translated to English.
+                    var requestTenantInfo = await tenantInfoService.SetScopedRequestTenantInfoAsync(context);
                 }
             }
             catch (NcfUninstallException unInstallEx)
@@ -148,7 +174,7 @@ namespace Senparc.Xncf.Tenant.OHS.Remote
             {
                 Console.WriteLine("\t Exception from TenantMiddleware");
 
-                //Legacy comment translated to English.
+
                 SenparcTrace.BaseExceptionLog(ex);
                 throw;
             }

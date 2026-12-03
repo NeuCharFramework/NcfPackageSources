@@ -8,21 +8,21 @@ var app = new Vue({
             activeNavKey: 'list', // list | recall | guide
             defaultMSG: null,
             editorData: '',
-            elSize: 'medium', //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            elSize: 'medium',
+
             visible: {
                 drawerGroup: false, // group add|edit
-                dialogFile: false,   //Legacy comment translated to English.
-                embeddingProgress: false,  //Legacy comment translated to English.
-                embeddingResult: false,    //Legacy comment translated to English.
+                dialogFile: false,
+                embeddingProgress: false,
+                embeddingResult: false,
                 searchSettingsDrawer: false,
                 paragraphDetailDialog: false,
             },
-            //Legacy comment translated to English.
+
             selectedKnowledgeBaseId: null,
             recallContent: '',
             topK: 5,
-            recallRerankMode: '', //Legacy comment translated to English.
+            recallRerankMode: '',
             recallLoading: false,
             recallResults: [],
             lastElapsedMilliseconds: null,
@@ -30,7 +30,7 @@ var app = new Vue({
             recordPage: 1,
             recordPageSize: 5,
             paragraphDetailItem: null,
-            recallKbOptions: [], //Legacy comment translated to English.
+            recallKbOptions: [],
             embeddingProgressPercent: 0,
             embeddingProgressStatus: '',   // '' | success | exception
             embeddingProgressText: ncfST('Frontend.KnowledgeBase.Preparing'),
@@ -52,7 +52,7 @@ var app = new Vue({
             },
             _embeddingTimer: null,
             _embeddingResultTimer: null,
-            configUploadFileList: [], //Legacy comment translated to English.
+            configUploadFileList: [],
             form:
             {
                 content: ''
@@ -112,7 +112,7 @@ var app = new Vue({
             multipleSelection: '',
             radio: '',
             props: { multiple: true },
-            //Legacy comment translated to English.
+
             tableData: [],
             navigationTarget: {
                 knowledgeBaseId: 0,
@@ -168,7 +168,7 @@ var app = new Vue({
                 },
                 updateLoading: false,
                 disabled: false,
-                checkStrictly: true //Legacy comment translated to English.
+                checkStrictly: true
             },
             detailDialog:
             {
@@ -187,14 +187,14 @@ var app = new Vue({
                 },
                 updateLoading: false,
                 disabled: false,
-                checkStrictly: true //Legacy comment translated to English.
+                checkStrictly: true
             },
-            //Legacy comment translated to English.
+
             groupForm: {
                 contentType: 2, // contenttype，default「file」
-                files: [], //Legacy comment translated to English.
+                files: [],
                 content: '', // content
-                knowledgeBasesId: '' //Legacy comment translated to English.
+                knowledgeBasesId: ''
             },
             groupFormRules: {
                 name: [
@@ -223,16 +223,16 @@ var app = new Vue({
                 stop: false, // disabled
                 stand: false, // standby
             },
-            groupAgentList: [], //Legacy comment translated to English.
-            //Legacy comment translated to English.
+            groupAgentList: [],
+
             fileQueryList: {
                 pageIndex: 1,
                 pageSize: 10,
-                filter: '', //Legacy comment translated to English.
+                filter: '',
             },
-            fileListTotal: 0, //Legacy comment translated to English.
-            fileList: [], //Legacy comment translated to English.
-            fileNamesToSelect: [], //Legacy comment translated to English.
+            fileListTotal: 0,
+            fileList: [],
+            fileNamesToSelect: [],
         }
     },
     computed: {
@@ -290,7 +290,7 @@ var app = new Vue({
         // getfiledata
         that.getFileListData('file');
 
-        //Legacy comment translated to English.
+
         that.checkedColumns = that.colData.filter(item => item.istrue).map(item => item.title);
     },
     watch:
@@ -562,7 +562,7 @@ var app = new Vue({
                     message: ncfST('Frontend.KnowledgeBase.FileUploadedToFileManagement'),
                     type: 'success'
                 });
-                //Legacy comment translated to English.
+
                 that.$refs.uploadRef.clearFiles();
             } else {
                 that.$notify.error({
@@ -578,7 +578,7 @@ var app = new Vue({
                 message: ncfST('Frontend.KnowledgeBase.UploadFailedPleaseUploadAgain')
             });
         },
-        //Legacy comment translated to English.
+
         async configUploadSuccess(res, file, fileList) {
             const that = this;
             const ok = (res && (res.stateCode === 0 || res.success === true));
@@ -633,7 +633,7 @@ var app = new Vue({
             await axios.post('/api/Senparc.Xncf.AIKernel/AIVectorAppService/Xncf.AIKernel_AIVectorAppService.GetSelectionListAsync', param)
                 .then(res => {
                     const list = (res.data && res.data.data && res.data.data.data) || [];
-                    //Legacy comment translated to English.
+
                     that.vectorDBData = (Array.isArray(list) ? list : []).filter(item => that.isSupportedVectorDb(item));
                     that.vectorDBDataAll = Array.isArray(list) ? list : [];
                 })
@@ -692,7 +692,7 @@ var app = new Vue({
                     that.chatModelData = res.data.data.data;
                 })
         },
-        //Legacy comment translated to English.
+
         async getFileListData(listType, page) {
             const that = this
             if (listType === 'file') {
@@ -725,18 +725,18 @@ var app = new Vue({
                     that.$notify({ title: ncfST('Frontend.KnowledgeBase.Error'), message: ncfST('Frontend.KnowledgeBase.FailedToLoadTheResourceListPleaseTryAgainLater'), type: 'error', duration: 3000 })
                 })
         },
-        //Legacy comment translated to English.
+
         handleConfigFilePageChange(page) {
             this.fileQueryList.pageIndex = page
             this.getFileListData('file')
         },
-        //Legacy comment translated to English.
+
         handleConfigFileSizeChange(size) {
             this.fileQueryList.pageSize = size
             this.fileQueryList.pageIndex = 1
             this.getFileListData('file')
         },
-        //Legacy comment translated to English.
+
         async loadConfigKnowledgeBaseItems(knowledgeBaseId) {
             const that = this
             if (!knowledgeBaseId) {
@@ -785,7 +785,7 @@ var app = new Vue({
                 that.getFileListData('file')
             }
         },
-        //Legacy comment translated to English.
+
         async getList() {
             let that = this
             //that.uid = resizeUrl().uid
@@ -798,7 +798,7 @@ var app = new Vue({
             }
             const knowledgeBaseId = Number(that.navigationTarget?.knowledgeBaseId || 0)
 
-            await service.get(`/Admin/KnowledgeBase/Index?handler=KnowledgeBases&pageIndex=${pageIndex}&pageSize=${pageSize}&keyword=${encodeURIComponent(keyword || '')}&orderField=${encodeURIComponent(orderField || '')}&knowledgeBaseId=${knowledgeBaseId > 0 ? knowledgeBaseId : ''}`).then(res => {//Legacy comment translated to English.
+            await service.get(`/Admin/KnowledgeBase/Index?handler=KnowledgeBases&pageIndex=${pageIndex}&pageSize=${pageSize}&keyword=${encodeURIComponent(keyword || '')}&orderField=${encodeURIComponent(orderField || '')}&knowledgeBaseId=${knowledgeBaseId > 0 ? knowledgeBaseId : ''}`).then(res => {
                 that.filterTableHeader.embeddingModelId = res.data.data.list.map(z => ({
                     text: z.embeddingModelId,
                     value: z.embeddingModelId
@@ -827,12 +827,12 @@ var app = new Vue({
         },
         async getCategoryList() {
             let that = this
-            //Legacy comment translated to English.
+
             await service.get('/Admin/KnowledgeBase/Index?handler=KnowledgeBasesCategory').then(res => {
                 that.categoryData = res.data.data.list;
             });
         },
-        //Legacy comment translated to English.
+
         defaultRetrievalConfig() {
             return {
                 chunkingStrategy: 'Fixed',
@@ -844,7 +844,7 @@ var app = new Vue({
                 lexicalWeight: 0.35
             };
         },
-        //Legacy comment translated to English.
+
         normalizeRetrievalConfig(raw) {
             const defaults = this.defaultRetrievalConfig();
             if (!raw || typeof raw !== 'object') {
@@ -860,7 +860,7 @@ var app = new Vue({
                 lexicalWeight: (raw.lexicalWeight == null) ? defaults.lexicalWeight : Number(raw.lexicalWeight)
             };
         },
-        //Legacy comment translated to English.
+
         handleEdit(index, row, flag) {
             let that = this;
             that.dialog.visible = false;
@@ -883,7 +883,7 @@ var app = new Vue({
                 return;
             }
 
-            //Legacy comment translated to English.
+
             let { id, embeddingModelId, vectorDBId, chatModelId, name, content, retrievalConfig } = row;
             that.dialog.data = {
                 id: id || 0,
@@ -899,7 +899,7 @@ var app = new Vue({
                 that.dialog.title = ncfST('Frontend.KnowledgeBase.EditKnowledgeBase');
             }
         },
-        //Legacy comment translated to English.
+
         recursionFunc(row, source, dest) {
             if (row.chatModelId === null) {
                 return;
@@ -915,7 +915,7 @@ var app = new Vue({
                 }
             }
         },
-        //Legacy comment translated to English.
+
         async saveSubmitFormData(saveType, serviceForm = {}) {
             const that = this;
             if (saveType === 'drawerGroup') {
@@ -999,7 +999,7 @@ var app = new Vue({
                 }
             }
         },
-        //Legacy comment translated to English.
+
         updateData() {
             let that = this;
             that.$refs['dataForm'].validate(valid => {
@@ -1079,7 +1079,7 @@ var app = new Vue({
                 //that.dialogVote.data.newsId = that.multipleSelection[0].id;
             }
         },
-        //Legacy comment translated to English.
+
         handleConfigFileSelectionChange(val) {
             const currentPageIds = new Set((this.fileList || []).map(r => Number(r.id)))
             const preserved = (this.groupForm.files || []).filter(f => !currentPageIds.has(Number(f.id)))
@@ -1099,19 +1099,19 @@ var app = new Vue({
             //}
             that.detailDialog.visible = true;
         },
-        //Legacy comment translated to English.
+
         handleFilterChange(value, filterType) {
             if (filterType === 'groupAgent') {
                 this.groupAgentQueryList.filter = value
                 this.getAgentListData('groupAgent', 1)
             }
         },
-        //Legacy comment translated to English.
+
         handleConfigFileSearch() {
             this.fileQueryList.pageIndex = 1
             this.getFileListData('file')
         },
-        //Legacy comment translated to English.
+
         removeConfigFileSelection(row) {
             this.groupForm.files = (this.groupForm.files || []).filter(f => Number(f.id) !== Number(row.id))
             this.$nextTick(() => {
@@ -1133,7 +1133,7 @@ var app = new Vue({
         },
         getCurrentRow(row) {
             let that = this
-            //Legacy comment translated to English.
+
             //that.templateSelection = row;
             that.multipleSelection = row;
             //that.newsId = that.multipleSelection.id;
@@ -1280,7 +1280,7 @@ var app = new Vue({
                 }).catch(function () {});
             }
         },
-        //Legacy comment translated to English.
+
         handleElVisibleOpenBtn(btnType, item) {
             const that = this
             let visibleKey = btnType
@@ -1304,7 +1304,7 @@ var app = new Vue({
             }
             this.visible[visibleKey] = true
         },
-        //Legacy comment translated to English.
+
         handleElVisibleClose(btnType) {
             // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
             this.$confirm(ncfST('Frontend.KnowledgeBase.CloseWithoutSaving'))
@@ -1316,7 +1316,7 @@ var app = new Vue({
                         formName = 'groupForm'
                         this.visible[btnType] = false
 
-                        //Legacy comment translated to English.
+
                         //this.$set(this, 'groupAgentQueryList', this.$options.data().groupAgentQueryList)
                         //this.groupAgentList = []
                     }
@@ -1331,7 +1331,7 @@ var app = new Vue({
                     this.$nextTick(() => {
                         this.visible[btnType] = false
                     })
-                    //Legacy comment translated to English.
+
                     if (['drawerAgent', 'dialogGroupAgent'].includes(btnType)) {
                         this.functionCallTags = []
                         this.functionCallInputVisible = false
@@ -1340,7 +1340,7 @@ var app = new Vue({
                 })
                 .catch(_ => { });
         },
-        //Legacy comment translated to English.
+
         handleElVisibleSubmit(btnType) {
             // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
             let refName = '', formName = ''
@@ -1354,7 +1354,7 @@ var app = new Vue({
                 if (valid) {
                     //debugger
                     const submitForm = this[formName] ?? {}
-                    //Legacy comment translated to English.
+
                     this.saveSubmitFormData(btnType, submitForm)
                     //debugger
                     // this.visible[btnType] = false
@@ -1363,7 +1363,7 @@ var app = new Vue({
                 }
             });
         },
-        //Legacy comment translated to English.
+
         groupMembersCancel(item, index) {
             this.groupForm.files.splice(index, 1);
             this.$nextTick(() => {
@@ -1376,7 +1376,7 @@ var app = new Vue({
                 });
             });
         },
-        //Legacy comment translated to English.
+
         async handleEditDrawerOpenBtn(btnType, item) {
             // drawerAgent dialogGroupAgent drawerGroup drawerGroupStart
             let formName = ''
@@ -1387,13 +1387,13 @@ var app = new Vue({
 
             if (formName) {
                 if (btnType === 'drawerAgent' && item) {
-                    //Legacy comment translated to English.
+
                     const formData = item.agentTemplateDto ? { ...item.agentTemplateDto } : { ...item };
 
-                    //Legacy comment translated to English.
+
                     this.functionCallTags = formData.functionCallNames ? formData.functionCallNames.split(',').filter(Boolean) : [];
 
-                    //Legacy comment translated to English.
+
                     Object.assign(this[formName], formData);
 
                 } else if (btnType === 'drawerGroup') {
@@ -1415,7 +1415,7 @@ var app = new Vue({
                                 }
                             })
                     }
-                    //Legacy comment translated to English.
+
                     // this.getAgentListData('groupAgent')
                 } else if (btnType === 'drawerTaskStart') {
                     Object.assign(this[formName], {
@@ -1425,13 +1425,13 @@ var app = new Vue({
                 } else {
                     Object.assign(this[formName], item)
                 }
-                //Legacy comment translated to English.
+
                 // this.$set(this, `${formName}`, deepClone(item))
-                //Legacy comment translated to English.
+
                 this.handleElVisibleOpenBtn(btnType)
             }
         },
-        //Legacy comment translated to English.
+
         toggleSelection(rows) {
             if (rows) {
                 rows.forEach(row => {
@@ -1448,17 +1448,17 @@ var app = new Vue({
 
 /**
 
-* Legacy comment translated to English.
+* Serializes defined object entries into a URL query string.
 
-* English documentation comment.
+
 
 */
 function getInterfaceQueryStr(queryObj) {
     if (!queryObj) return ''
-    //Legacy comment translated to English.
+
     return Object.entries(queryObj)
         .filter(([key, value]) => {
-            //Legacy comment translated to English.
+
             if (typeof value === 'string') {
                 return value !== ''
             } else if (typeof value === 'object' && value instanceof Array) {

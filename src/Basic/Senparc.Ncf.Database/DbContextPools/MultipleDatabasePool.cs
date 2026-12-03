@@ -207,7 +207,7 @@ namespace Senparc.Ncf.Database
                 sb.AppendLine(" |");
             }
 
-            //Legacy comment translated to English.
+
             sb.AppendLine();
             if (currentDatabaseType.HasValue)
             {
@@ -267,7 +267,7 @@ namespace Senparc.Ncf.Database
         /// <exception cref="NcfDatabaseException">Thrown when the provider or registration has no mapping.</exception>
         public Type GetXncfDbContextType(Type xncfDatabaseRegisterType)
         {
-            //Legacy comment translated to English.
+
             var databaseConfigurationFactory = DatabaseConfigurationFactory.Instance;
             //currentdatabaseconfiguration
             var currentDatabaseConfiguration = databaseConfigurationFactory.Current;
@@ -276,7 +276,7 @@ namespace Senparc.Ncf.Database
 
             if (multipleDatabaseType == MultipleDatabaseType.InMemory)
             {
-                //Legacy comment translated to English.
+
                 return UnitTestPillarDbContext ?? throw new NcfExceptionBase($"当前数据库类型为 {multipleDatabaseType}，需要指定 {nameof(UnitTestPillarDbContext)}！");
             }
             else if (!this.ContainsKey(multipleDatabaseType))
@@ -316,29 +316,29 @@ namespace Senparc.Ncf.Database
 
             if (dbOptionBuilderType.GenericTypeArguments.Length > 0)
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 dbOptionBuilderType = typeof(DbContextOptionsBuilder<>);
                 //dbOptionBuilderType = typeof(RelationalDbContextOptionsBuilder<,>);
-                //Legacy comment translated to English.
+
                 dbOptionBuilderType = dbOptionBuilderType.MakeGenericType(dbContextType);
 
-                //Legacy comment translated to English.
+
                 dbOptionBuilder = Activator.CreateInstance(dbOptionBuilderType) as DbContextOptionsBuilder;
             }
             else
             {
-                //Legacy comment translated to English.
+
                 dbOptionBuilder = new DbContextOptionsBuilder();
             }
 
             //if (UnitTestDatabaseConfiguration.UnitTestPillarDbContext == null)
             {
-                //Legacy comment translated to English.
+
 
                 //getcurrentdatabaseconfiguration
                 var currentDatabasConfiguration = DatabaseConfigurationFactory.Instance.Current;
-                //Legacy comment translated to English.
+
                 currentDatabasConfiguration.UseDatabase(
                     dbOptionBuilder,
                     connectionString ?? (SenparcDatabaseConnectionConfigs.GetClientConnectionString()),
@@ -347,7 +347,7 @@ namespace Senparc.Ncf.Database
                     );
             }
 
-            //Legacy comment translated to English.
+
             T dbContext;
             if (serviceProvider == null)
             {
@@ -383,7 +383,7 @@ namespace Senparc.Ncf.Database
                 throw new NcfDatabaseException($"{nameof(xncfDatabaseRegisterType)} 参数：{xncfDatabaseRegisterType.Name} 必须实现 IXncfDatabase 接口", DatabaseConfigurationFactory.Instance.Current.GetType());
             }
 
-            //Legacy comment translated to English.
+
             var dbContextType = GetXncfDbContextType(xncfDatabaseRegisterType);
 
             return this.GetType().GetMethod(nameof(GetDbContext))

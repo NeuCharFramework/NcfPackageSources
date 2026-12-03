@@ -231,7 +231,7 @@ public sealed class NeuCharPivotLoopTaskHostedService : BackgroundService
                 continue;
             }
 
-            //Legacy comment translated to English.
+
             task.MarkStarted();
             await loopTaskService.SaveObjectAsync(task).ConfigureAwait(false);
 

@@ -335,7 +335,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
 
                 var promptItem = promptResult.PromptItem;
 
-                //Legacy comment translated to English.
+
                 var shootResult = await _promptResultService.SenparcGenerateResultAsync(
                     _promptItemService.Mapper.Map<Senparc.Xncf.PromptRange.Models.DatabaseModel.Dto.PromptItemDto>(promptItem),
                     userMessage: null,
@@ -371,7 +371,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
 
                 var promptItem = promptResult.PromptItem;
 
-                //Legacy comment translated to English.
+
                 var promptResults = await _promptResultService.GetByItemId(promptItem.Id);
                 if (promptResults == null || promptResults.Count == 0)
                 {
@@ -380,24 +380,24 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services.AIPlugins
 
                 var latestResult = promptResults.OrderByDescending(r => r.Id).First();
 
-                //Legacy comment translated to English.
+
                 var expectedResultsJson = promptItem.ExpectedResultsJson;
                 if (string.IsNullOrWhiteSpace(expectedResultsJson))
                 {
                     return "Error: No expected results configured for this prompt.";
                 }
 
-                //Legacy comment translated to English.
+
                 await _promptResultService.RobotScoringAsync(
                     latestResult.Id,
                     isRefresh: false,
                     expectedResultsJson
                 );
 
-                //Legacy comment translated to English.
+
                 await _promptResultService.UpdateEvalScoreAsync(promptItem.Id);
 
-                //Legacy comment translated to English.
+
                 var updatedPromptResult = await _promptItemService.GetWithVersionAsync(promptCode, isAvg: true);
                 var updatedItem = updatedPromptResult.PromptItem;
 

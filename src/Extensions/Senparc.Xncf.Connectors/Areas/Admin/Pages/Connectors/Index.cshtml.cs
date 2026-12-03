@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add Microsoft 365 OAuth callback guidance to Connector state
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Encodings.Web;
@@ -247,7 +253,9 @@ public sealed class Index : Senparc.Ncf.AreaBase.Admin.AdminXncfModulePageModelB
             Catalog = catalog,
             Instances = instances,
             Templates = _mcpGateway == null ? Array.Empty<ConnectorTemplate>() : ConnectorTemplateCatalog.All,
-            McpAvailable = _mcpGateway != null
+            McpAvailable = _mcpGateway != null,
+            Microsoft365CallbackUrl =
+                $"{Request.Scheme}://{Request.Host}{Request.PathBase}/Admin/Connectors/Microsoft365/OAuthCallback"
         };
     }
 }
@@ -258,6 +266,7 @@ public sealed class ConnectorAdminState
     public IReadOnlyList<ConnectorInstanceView> Instances { get; init; } = [];
     public IReadOnlyList<ConnectorTemplate> Templates { get; init; } = [];
     public bool McpAvailable { get; init; }
+    public string Microsoft365CallbackUrl { get; init; } = string.Empty;
 }
 
 public sealed class ConnectorIdInput

@@ -153,7 +153,7 @@ namespace Senparc.Ncf.XncfBase
                         var tableName = databaseDbContext.Model.FindEntityType(type).GetTableName();
 
                         #region Legacy section
-                        //Legacy comment translated to English.
+
                         ////mySenparcEntities.Colors.FromSqlRaw($"DELETE FROM [{key}]");
 
                         ///string fullTableName = $"[{tableName}]";
@@ -269,14 +269,14 @@ namespace Senparc.Ncf.XncfBase
                             var currentDatabaseConfiguration = DatabaseConfigurationFactory.Instance.Current;
 
                             //usedatabase
-                            currentDatabaseConfiguration.UseDatabase(dbOptionBuilder, Ncf.Core.Config.SenparcDatabaseConnectionConfigs.GetClientConnectionString(), new XncfDatabaseData(databaseRegister, null /*Legacy comment translated to English.*/), (b, xncfDatabaseData) =>
+                            currentDatabaseConfiguration.UseDatabase(dbOptionBuilder, Ncf.Core.Config.SenparcDatabaseConnectionConfigs.GetClientConnectionString(), new XncfDatabaseData(databaseRegister, null), (b, xncfDatabaseData) =>
                                 {
                                     // Module-specific options are applied by the database
                                     // configuration abstraction used by the host.
 
                                     currentDatabaseConfiguration.DbContextOptionsActionBase(b, xncfDatabaseData);
 
-                                    //Legacy comment translated to English.
+
                                     //b.EnableRetryOnFailure(
                                     //    maxRetryCount: 5,
                                     //    maxRetryDelay: TimeSpan.FromSeconds(5),

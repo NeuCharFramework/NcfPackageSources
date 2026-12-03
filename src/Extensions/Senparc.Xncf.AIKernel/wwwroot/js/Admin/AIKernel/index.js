@@ -62,7 +62,7 @@ var app = new Vue({
                 { value: 'BatchProcessing', label: '批处理' }
             ],
             addFormDialogVisible: false,
-            neuCharFormDialogVisible: false, //Legacy comment translated to English.
+            neuCharFormDialogVisible: false,
             addForm: {
                 alias: "",
                 "modelId": "",
@@ -79,7 +79,7 @@ var app = new Vue({
                 "maxToken": 0,
             },
             addCapabilityProfile: emptyCapabilityProfile(),
-            neuCharForm: { //Legacy comment translated to English.
+            neuCharForm: {
                 developerId: "",
                 apiKey: ""
             },
@@ -131,7 +131,7 @@ var app = new Vue({
                     { required: true, message: ncfT('AIKernel.Model.OrganizationRequired'), trigger: 'blur' }
                 ]
             },
-            neuCharRules: { //Legacy comment translated to English.
+            neuCharRules: {
                 developerId: [
                     { required: true, message: ncfT('AIKernel.Model.DeveloperIdRequired'), trigger: 'blur' }
                 ],
@@ -232,7 +232,7 @@ var app = new Vue({
             this.addFormDialogVisible = true;
         },
         addNeuCharModel() {
-            this.neuCharFormDialogVisible = true; //Legacy comment translated to English.
+            this.neuCharFormDialogVisible = true;
         },
         async copyInfo(key) {
             let copied = false
@@ -339,7 +339,7 @@ var app = new Vue({
             }
             this.addCapabilityProfile = emptyCapabilityProfile()
         },
-        clearNeuCharForm() { //Legacy comment translated to English.
+        clearNeuCharForm() {
             this.neuCharForm = {
                 developerId: "",
                 apiKey: ""

@@ -40,6 +40,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Merge branch 'Developer' of https://github.com/NeuCharFramework/NcfPackageSources into Developer
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -85,9 +88,9 @@ namespace Senparc.Xncf.XncfBuilder
 
         public override string Name => "Senparc.Xncf.XncfBuilder";
 
-        public override string Uid => "C2E1F87F-2DCE-4921-87CE-36923ED0D6EA";//Legacy comment translated to English.
+        public override string Uid => "C2E1F87F-2DCE-4921-87CE-36923ED0D6EA";
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -174,7 +177,7 @@ namespace Senparc.Xncf.XncfBuilder
                 services.AddSingleton<IHostedService, XncfPreviewPersistenceInitializerHostedService>();
             }
 
-            //Legacy comment translated to English.
+
             services.AddScoped<AIModelService>();
             services.AddScoped<AIModelAppService>();
 

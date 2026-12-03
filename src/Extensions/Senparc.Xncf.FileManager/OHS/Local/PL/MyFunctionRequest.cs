@@ -43,7 +43,7 @@ namespace Senparc.Xncf.FileManager.OHS.Local.PL
         [LocalizedDescription(typeof(FileManagerResource), "Parameter.Sample.Number2")]
         public int Number2 { get; set; }
 
-        [LocalizedDescription(typeof(FileManagerResource), "Parameter.Sample.Operator")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(FileManagerResource), "Parameter.Sample.Operator")]
            [FunctionParameterUi(ParameterType.DropDownList, nameof(OperatorOptions))]
            public string Operator { get; set; }
 
@@ -55,7 +55,7 @@ namespace Senparc.Xncf.FileManager.OHS.Local.PL
                  new SelectionItem("÷", FileManagerResource.Get("Parameter.Operator.Divide"), FileManagerResource.Get("Parameter.Operator.Divide.Help"), false)
             });
 
-        [LocalizedDescription(typeof(FileManagerResource), "Parameter.Sample.Power")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(FileManagerResource), "Parameter.Sample.Power")]
            [FunctionParameterUi(ParameterType.CheckBoxList, nameof(PowerOptions))]
            public string[] Power { get; set; }
 

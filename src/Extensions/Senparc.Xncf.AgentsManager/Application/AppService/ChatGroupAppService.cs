@@ -52,6 +52,15 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261202
+    Change description: v1.0.0-preview.2 Distinguish the AdminChat ChatGroup launcher metadata
+
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -253,12 +262,12 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             {
                 var enabledAgents = await _agentsTemplateService.GetFullListAsync(z => z.Enable, z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
 
-                //Legacy comment translated to English.
+
                 var preferredHost = await EnsurePreferredHostAgentAsync(enabledAgents, logger);
                 var adminId = preferredHost.Id;
                 var enterAgentId = preferredHost.Id;
 
-                //Legacy comment translated to English.
+
                 ChatGroup chatGroup = null;
                 var chatGroupDto = new ChatGroupDto(request.Name, true, ChatGroupState.Unstart, request.Description, adminId, enterAgentId);
                 var isNew = false;
@@ -283,12 +292,12 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         return $"未找到需要编辑的 ChatGroup，ID：{chatGroupId}";
                     }
 
-                    //Legacy comment translated to English.
+
                     chatGroupDto.Enable = chatGroup.Enable;
                     chatGroup.Update(chatGroupDto);
                 }
 
-                //Legacy comment translated to English.
+
                 var memberList = new List<ChatGroupMember>();
                 var rawMemberInputs = new List<string>();
                 rawMemberInputs.AddRange((request.Members ?? Array.Empty<string>()).Where(z => !string.IsNullOrWhiteSpace(z)));
@@ -314,7 +323,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     return "请至少提供一个群成员（支持 ID 或名称）";
                 }
 
-                //Legacy comment translated to English.
+
                 if (!memberIdList.Contains(chatGroupDto.EnterAgentTemplateId))
                 {
                     memberIdList.Add(chatGroupDto.EnterAgentTemplateId);
@@ -546,7 +555,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         /// </summary>
         /// <param name="request">The selected groups, command, model, and human-approval options.</param>
         /// <returns>A task containing operation logs and started-task metadata.</returns>
-        [FunctionRender(typeof(AgentsManagerResource), "Function.Agents.StartChatGroup.Name", "Function.Agents.StartChatGroup.Description", typeof(Register))]
+        [FunctionRender(typeof(AgentsManagerResource), "Function.Agents.StartChatToolTask.Name", "Function.Agents.StartChatToolTask.Description", typeof(Register))]
         public Task<StringAppResponse> StartChatToolTask(ChatGroup_ChatToolRunRequest request)
         {
             return this.GetStringResponseAsync(async (response, logger) =>
@@ -622,7 +631,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
         {
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
-                //Legacy comment translated to English.
+
                 if ((request.ChatGroups?.Length ?? 0) == 0)
                 {
                     return "至少选择一个组！";
@@ -713,7 +722,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 //var agentsTemplateAdmin = await _agentsTemplateService.GetAgentTemplateAsync(adminId);
                 //var agentsTemplateEnterAgent = await _agentsTemplateService.GetAgentTemplateAsync(enterAgent);
 
-                //Legacy comment translated to English.
+
                 ChatGroup chatGroup = null;
                 chatGroupDto.State = ChatGroupState.Unstart;
 
@@ -744,7 +753,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 }
                 else if (humanTemplate != null)
                 {
-                    //Legacy comment translated to English.
+
                     memberAgentTemplateIds.RemoveAll(z => z == humanTemplate.Id);
                 }
                 memberAgentTemplateIds = memberAgentTemplateIds.Distinct().ToList();
@@ -754,7 +763,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 var remoteMemberList = new List<ChatGroupRemoteMember>();
                 if (chatGroupDto.Id == 0)
                 {
-                    //Legacy comment translated to English.
+
                     chatGroup = new ChatGroup(chatGroupDto);
                     isNew = true;
                 }
@@ -774,9 +783,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
 
                 logger.Append($"ChatGroup {(isNew ? "新增" : "编辑")} 成功！");
 
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
                 if (!memberAgentTemplateIds.Contains(chatGroupDto.EnterAgentTemplateId))
                 {
                     memberAgentTemplateIds.Add(chatGroupDto.EnterAgentTemplateId);
@@ -786,7 +795,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 {
                     if (memberList.Exists(z => z.AgentTemplateId == agentId))
                     {
-                        continue;//Legacy comment translated to English.
+                        continue;
                     }
 
                     var chatGroupMemberDto = new ChatGroupMemberDto(null, chatGroup.Id, agentId);
@@ -795,7 +804,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     memberList.Add(member);
                 }
 
-                //Legacy comment translated to English.
+
                 var tobeRemove = memberList.Where(z => !memberAgentTemplateIds.Contains(z.AgentTemplateId)).ToArray();
 
                 for (var i = 0; i < tobeRemove.Length; i++) {
@@ -829,7 +838,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         ChatGroupId = chatGroup.Id,
                         RemoteAgentId = remoteAgentId,
                         Enable = true,
-                        //Legacy comment translated to English.
+
                         ContextSharingMode = ChatGroupContextSharingMode.InstructionAndKeyReplies
                     }));
                 }
@@ -1157,7 +1166,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 var seh = new SenparcExpressionHelper<ChatGroup>();
                 seh.ValueCompare
                     .AndAlso(agentTemplateId > 0, z => chatGroupIdList.Contains(z.Id));
-                //Legacy comment translated to English.
+
                 seh.ValueCompare.AndAlso(!string.IsNullOrEmpty(filter), _ => _.Name.Contains(filter));
                 var where = seh.BuildWhereExpression();
 
@@ -1217,8 +1226,8 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     }
                 }
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 var agentTemplateAppService = base.GetRequiredService<AgentTemplateAppService>();
                 await agentTemplateAppService.PopulateAgentMetadataAsync(
                     agents.Concat(roleAgentDtoList.Select(z => z.AgentTemplateDto)));
@@ -1262,9 +1271,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     throw new NcfExceptionBase("未提供聊天组启动请求。");
                 }
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
+
                 if (chatGroupId > 0)
                 {
                     request.ChatGroupId = chatGroupId;
@@ -1273,8 +1282,8 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 request.HumanRecipientUserId ??= GetCurrentAdminUserId();
                 await ValidateStudioRunRequestAsync(request);
 
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 _ = _chatGroupService.RunChatGroupInThread(ToRunCommand(request));
 
                 return logger.ToString();
@@ -1805,7 +1814,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                     return "请选择要删除的对话！";
                 }
 
-                //Legacy comment translated to English.
+
                 if (!request.ConfirmDelete)
                 {
                     return "请勾选\"确认删除\"复选框来确认删除操作！";
@@ -1843,7 +1852,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             {
                 try
                 {
-                    //Legacy comment translated to English.
+
                     var chatGroup = await _chatGroupService.GetObjectAsync(z => z.Id == chatGroupId);
                     if (chatGroup == null)
                     {
@@ -1851,15 +1860,15 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         continue;
                     }
 
-                    //Legacy comment translated to English.
+
                     var chatTaskService = base.GetRequiredService<ChatTaskService>();
                     var chatGroupHistoryService = base.GetRequiredService<ChatGroupHistoryService>();
 
-                    //Legacy comment translated to English.
+
                     var chatTasks = await chatTaskService.GetFullListAsync(z => z.ChatGroupId == chatGroupId);
                     var chatTaskIds = chatTasks.Select(z => z.Id).ToList();
 
-                    //Legacy comment translated to English.
+
                     if (chatTaskIds.Count > 0)
                     {
                         var histories = await chatGroupHistoryService.GetFullListAsync(
@@ -1884,7 +1893,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         logger.Append($"  ✓ 已删除 {chatTasks.Count} 个对话任务");
                     }
 
-                    //Legacy comment translated to English.
+
                     var members = await _chatGroupMemeberService.GetFullListAsync(z => z.ChatGroupId == chatGroupId);
                     if (members.Count > 0)
                     {
@@ -1905,7 +1914,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                         logger.Append($"  ✓ 已删除 {remoteMembers.Count} 个远程对话成员");
                     }
 
-                    //Legacy comment translated to English.
+
                     await _chatGroupService.DeleteObjectAsync(chatGroup);
                     logger.Append($"✓ 对话 '{chatGroup.Name}' 及其所有数据已删除");
 
@@ -1918,7 +1927,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
                 }
             }
 
-            //Legacy comment translated to English.
+
             logger.Append($"\n========== 删除摘要 ==========");
             logger.Append($"✓ 成功删除: {deletedCount} 个对话");
             if (errors.Count > 0)
@@ -1945,7 +1954,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
     }
 
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Agents Dashboard Overview Response.
     /// </summary>
     public class AgentsDashboardOverviewResponse
     {

@@ -189,11 +189,11 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                 throw new A2AException("A2A agent is unavailable.", A2AErrorCode.InvalidRequest);
             }
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
+
+
+
             var tenantSnapshot = RequestTenantSnapshot.Capture(httpContext?.RequestServices);
             await ValidateInboundRequestAsync(agentKey, httpContext, tenantSnapshot, cancellationToken);
             var serverCacheKey = SiteConfig.SenparcCoreSetting.EnableMultiTenant

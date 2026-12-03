@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.0-preview.2</Version>
     <AssemblyName>Senparc.Xncf.SystemManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.SystemManager</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -102,6 +102,7 @@
         4. Add owner-scoped evidence and approval operations to the Admin ChangeSet API.
         5. Add bounded tenant/owner-scoped LoopFeedback persistence and AdminOnly proposal suggestions.
         6. Keep proposal suggestions human-approved and separate from automatic publish, merge, and rollback.
+        [2026-12-04] Add administrator-only cryptographic security self-check
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

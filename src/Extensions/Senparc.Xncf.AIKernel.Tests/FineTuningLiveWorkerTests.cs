@@ -1,10 +1,13 @@
 using System.IO.Compression;
+using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Senparc.Ncf.Core.Exceptions;
 using Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.AIKernel.Models;
 using Senparc.Xncf.AIKernel.Domain.Models.FineTuning;
+using Senparc.Xncf.FileManager.Abstractions;
 
 namespace Senparc.Xncf.AIKernel.Tests;
 
@@ -90,6 +93,29 @@ public class FineTuningLiveWorkerTests
             Assert.AreEqual(8, manifest.RootElement.GetProperty("trainingRows").GetInt32());
             Assert.AreEqual(2, manifest.RootElement.GetProperty("evaluationRows").GetInt32());
         }
+
+        var importControlPlane = new RecordingControlPlane();
+        var importFileStore = new RecordingFileStore();
+        var importer = new FineTuningArtifactImportService(
+            new FineTuningArtifactDownloader(client),
+            importFileStore,
+            importControlPlane,
+            NullLogger<FineTuningArtifactImportService>.Instance);
+        var importedArtifact = await importer.ImportIfMissingAsync(
+            alias,
+            job.Id,
+            new FineTuningArtifact
+            {
+                Id = artifact.Id,
+                Name = artifact.Name,
+                Bytes = artifact.Bytes
+            },
+            jobIsActive: false,
+            token);
+        Assert.AreEqual(1, importFileStore.ImportCount);
+        Assert.IsTrue(importFileStore.ImportedBytes > 0);
+        Assert.AreEqual(77, importedArtifact.FileId);
+
         request.Name = "Typed-client cancellation smoke";
         request.MaxSteps = 100000;
         var cancelled = await client.CreateJobAsync(alias, request, token);
@@ -117,5 +143,80 @@ public class FineTuningLiveWorkerTests
 
         public Task<List<AIFineTuningWorkerDto>> GetWorkersAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new List<AIFineTuningWorkerDto> { new(profile, true) });
+    }
+
+    private sealed class RecordingFileStore : IFineTuningFileStore
+    {
+        public int ImportCount { get; private set; }
+        public long ImportedBytes { get; private set; }
+
+        public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
+
+        public async Task<FileManagerImportResult> ImportAsync(
+            Stream content,
+            string fileName,
+            string contentType,
+            long length,
+            string description,
+            CancellationToken cancellationToken = default)
+        {
+            ImportCount++;
+            ImportedBytes = 0;
+            var buffer = new byte[64 * 1024];
+            int read;
+            while ((read = await content.ReadAsync(buffer, cancellationToken)) > 0)
+                ImportedBytes += read;
+            return new FileManagerImportResult(77, fileName, contentType, ImportedBytes, "FineTuning");
+        }
+
+        public Task<FileManagerReadResult> OpenReadAsync(
+            int fileId,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task DeleteAsync(int fileId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+    }
+
+    private sealed class RecordingControlPlane : IFineTuningControlPlaneService
+    {
+        public Task<AIFineTuningArtifact> UpsertArtifactAsync(
+            AIFineTuningArtifact artifact,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(artifact);
+
+        public Task<AIFineTuningArtifact> FindArtifactAsync(
+            string workerAlias,
+            string jobExternalId,
+            string externalId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<AIFineTuningArtifact>(null!);
+
+        public Task<AIFineTuningDataset> UpsertDatasetAsync(
+            AIFineTuningDataset dataset,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<AIFineTuningJob> UpsertJobAsync(
+            AIFineTuningJob job,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<AIFineTuningEvent> UpsertEventAsync(
+            AIFineTuningEvent fineTuningEvent,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<List<int>> DeleteJobAsync(
+            string workerAlias,
+            string jobExternalId,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<AIFineTuningMigration> UpsertMigrationAsync(
+            AIFineTuningMigration migration,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

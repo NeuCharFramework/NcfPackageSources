@@ -104,7 +104,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public uint Qr_Scene { get; set; }
         /// <summary>
-        ///Legacy comment translated to English.
+        /// Gets or sets the qr scene str.
         /// </summary>
         public string Qr_Scene_Str { get; set; }
 

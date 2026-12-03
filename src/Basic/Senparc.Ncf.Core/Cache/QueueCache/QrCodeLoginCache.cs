@@ -108,7 +108,7 @@ namespace Senparc.Ncf.Core.Cache
             var value = base.Get(key, removeDataWhenExist);
             //if (value != null)
             //{
-            //Legacy comment translated to English.
+
             //}
             return value;
         }

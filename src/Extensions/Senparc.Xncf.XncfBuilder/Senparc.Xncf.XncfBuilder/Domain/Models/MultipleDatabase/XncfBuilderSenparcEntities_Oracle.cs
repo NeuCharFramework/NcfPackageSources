@@ -26,7 +26,7 @@ namespace Senparc.Xncf.XncfBuilder.Models.MultipleDatabase
         {
             base.OnModelCreating(modelBuilder);
 
-            //Legacy comment translated to English.
+
             modelBuilder.Entity<XncfPreviewTask>().Property(task => task.ErrorMessage).HasColumnType("NCLOB");
             modelBuilder.Entity<XncfPreviewTask>().Property(task => task.RecentOutput).HasColumnType("NCLOB");
         }

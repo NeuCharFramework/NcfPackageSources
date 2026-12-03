@@ -27,19 +27,48 @@ var app = new Vue({
             }
             window.location.reload();
         },
+        applyOptions(data) {
+            if (!data) {
+                return;
+            }
+
+            this.installOptions.systemName = data.systemName || "";
+            this.installOptions.adminUserName = data.adminUserName || "";
+            this.installOptions.dbConnectionString = data.dbConnectionString || "";
+            this.optionsModelList = (data.needModelList || []).map(item => {
+                var normalizedItem = Object.assign({}, item, {
+                    menuName: item.menuName || item.MenuName || item.name || item.Name || item.uid || item.Uid,
+                    uid: item.uid || item.Uid,
+                    version: item.version || item.Version,
+                    selectedByDefault: typeof item.selectedByDefault === 'boolean'
+                        ? item.selectedByDefault
+                        : item.SelectedByDefault
+                });
+                return normalizedItem;
+            });
+            this.installOptions.needModelList = this.optionsModelList
+                .filter(item => item.selectedByDefault)
+                .map(item => item.uid);
+            this.installOptions.preferredCulture = this.preferredCulture;
+        },
+        moduleLabel(item) {
+            return item && (item.menuName || item.name || item.uid) || "";
+        },
         initOptions() {
+            var defaultOptions = window.ncfInstallPage && window.ncfInstallPage.defaultOptions;
+            if (defaultOptions) {
+                console.log('[NCF Installer] Loaded default install options from page.', defaultOptions);
+                this.applyOptions(defaultOptions);
+                return;
+            }
+
             axios.get("/Install/Index?handler=DefaultOptions")
                 .then(response => {
-                    var data = response.data.result.data;
-                    this.installOptions.systemName = data.systemName;
+                    var payload = response.data || {};
+                    var result = payload.result || payload;
+                    var data = result.data || result;
                     console.log('[NCF Installer] Loaded default install options.', data);
-                    this.installOptions.adminUserName = data.adminUserName;
-                    this.installOptions.dbConnectionString = data.dbConnectionString;
-                    this.optionsModelList = data.needModelList || [];
-                    this.installOptions.needModelList = this.optionsModelList
-                        .filter(item => item.selectedByDefault)
-                        .map(item => item.uid);
-                    this.installOptions.preferredCulture = this.preferredCulture;
+                    this.applyOptions(data);
                 })
                 .catch(error => {
                     console.error((window.ncfInstallI18n && window.ncfInstallI18n.loadOptionsFailed) || 'Failed to load installation options:', error);

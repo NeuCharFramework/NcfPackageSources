@@ -29,8 +29,8 @@ await loadScript('/js/PromptRange/lib/OrbitControls.js');
 await loadScript('/js/AgentsManager/axios.js');
 await loadScript('/js/AgentsManager/studio-state.js');
 await loadScript('/js/AgentsManager/agent-3d.js');
-//Legacy comment translated to English.
-//Legacy comment translated to English.
+
+
 await loadScript('/js/AgentsManager/agents-app-utils.js');
 await loadScript('/js/AgentsManager/agents-app-data.js');
 await loadScript('/js/AgentsManager/agents-app-computed.js');

@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.1.17 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.XncfBase;
@@ -65,9 +68,9 @@ namespace Template_OrgName.Xncf.Template_XncfName
 
         public override string Name => "Template_OrgName.Xncf.Template_XncfName";
 
-        public override string Uid => "Template_Guid";//Legacy comment translated to English.
+        public override string Uid => "Template_Guid";
 
-        public override string Version => "1.1.16";//the version number is required
+        public override string Version => "1.1.17";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

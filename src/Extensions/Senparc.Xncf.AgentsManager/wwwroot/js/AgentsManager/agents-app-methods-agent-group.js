@@ -1,5 +1,5 @@
 /*
- * Legacy comment translated to English.
+ * Defines Vue methods for agent-group management.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
@@ -16,7 +16,7 @@ var AgentsAppMethodsAgentGroup = {
         this.groupAgentQueryList.pageIndex = page ?? 1
         Object.assign(queryList, this.groupAgentQueryList)
       }
-      //Legacy comment translated to English.
+
       await serviceAM.get(`/api/Senparc.Xncf.AgentsManager/AgentTemplateAppService/Xncf.AgentsManager_AgentTemplateAppService.GetList?${getInterfaceQueryStr(queryList)}`)
         .then(res => {
           const data = res?.data ?? {}
@@ -29,7 +29,7 @@ var AgentsAppMethodsAgentGroup = {
               if (agentDetail.id) {
                 this.getAgentDetailData(agentDetail.id, agentDetail)
               }
-              //Legacy comment translated to English.
+
               this.calcAgentFillNum()
 
               if (this.tabsActiveName === 'first' && this.scrollbarAgentIndex === '') {
@@ -38,11 +38,11 @@ var AgentsAppMethodsAgentGroup = {
             }
             if (listType === 'groupAgent') {
               this.$set(this, 'groupAgentList', agentData)
-              //Legacy comment translated to English.
+
               this.$nextTick(() => {
                 this.isGetGroupAgent = false
               })
-              //Legacy comment translated to English.
+
               if (this.visible.drawerGroup && this.groupForm.members.length > 0) {
                 // this.toggleSelection()
                 this.$nextTick(() => {
@@ -68,7 +68,7 @@ var AgentsAppMethodsAgentGroup = {
           this.isGetGroupAgent = false
         })
     },
-    //Legacy comment translated to English.
+
     async getAgentDetailData(id, detail = {}) {
       let taskList = []
       let groupList = []
@@ -78,7 +78,7 @@ var AgentsAppMethodsAgentGroup = {
           pageSize: 0,
           agentTemplateId: id
         }
-        //Legacy comment translated to English.
+
         await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupList?${getInterfaceQueryStr(groupQuery)}`, groupQuery)
           .then(res => {
             const data = res?.data ?? {}
@@ -140,7 +140,7 @@ var AgentsAppMethodsAgentGroup = {
         Object.assign(queryList, this.agentDetailsGroupQueryList)
       }
       // debugger
-      //Legacy comment translated to English.
+
       let agentAllList = []
       await serviceAM.get('/api/Senparc.Xncf.AgentsManager/AgentTemplateAppService/Xncf.AgentsManager_AgentTemplateAppService.GetList')
         .then(res => {
@@ -157,11 +157,11 @@ var AgentsAppMethodsAgentGroup = {
           const data = res?.data ?? {}
           if (data.success) {
             taskAllList = data?.data?.chatTaskList ?? []
-            //Legacy comment translated to English.
+
             this.groupTaskListLastNew = taskAllList[0]
           }
         })
-      //Legacy comment translated to English.
+
       await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupList?${getInterfaceQueryStr(queryList)}`, queryList)
         .then(res => {
           // debugger
@@ -182,10 +182,10 @@ var AgentsAppMethodsAgentGroup = {
             if (listType === 'group') {
               // this.groupTreeData = [{
               //     id: '0',
-              //Legacy comment translated to English.
+
               //     children: groupData
               // }]
-              this.groupSelection = [] //Legacy comment translated to English.
+              this.groupSelection = []
               this.$set(this, 'groupList', handleGroupData)
               const groupDetail = this.groupDetails?.chatGroupDto ?? {}
               // get details 
@@ -210,7 +210,7 @@ var AgentsAppMethodsAgentGroup = {
           }
         })
     },
-    //Legacy comment translated to English.
+
     async getGroupDetailData(detailType, id, detail = {}) {
       await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupItem?id=${id}`)
         .then(res => {

@@ -41,7 +41,7 @@ namespace Senparc.Xncf.XncfModuleManager.Models
         /// </summary>
         public DbSet<XncfModule> XncfModules { get; set; }
 
-        //Legacy comment translated to English.
+
         //protected override void OnModelCreating(ModelBuilder modelBuilder)
         //{
         //}

@@ -103,7 +103,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
 
         //[Required]
         //[MaxLength(36)]
-        //Legacy comment translated to English.
+
         //public string Uid { get; set; }
 
         [Required]
@@ -178,7 +178,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
             Config config = null;
             try
             {
-                //Legacy comment translated to English.
+
                 var configService = serviceProvider.GetService<ServiceBase<Config>>();
                 config = await configService.GetObjectAsync(z => true);
                 if (config != null)
@@ -237,7 +237,7 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
             //currentprogramdirectory
             var currentDir = AppDomain.CurrentDomain.BaseDirectory;
 
-            //Legacy comment translated to English.
+
             while (!IsSlnDir(currentDir) && currentDir != null)
             {
                 currentDir = Directory.GetParent(currentDir).FullName;

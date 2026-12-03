@@ -54,7 +54,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     var text = value;
                     var sb = new StringBuilder();
 
-                    //Legacy comment translated to English.
+
                     var titleMatch = Regex.Match(text, @"<title[^>]*>(.*?)</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     if (titleMatch.Success)
                     {
@@ -62,7 +62,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         sb.AppendLine();
                     }
 
-                    //Legacy comment translated to English.
+
                     var descMatch = Regex.Match(text, @"<meta\s+name=[""']description[""']\s+content=[""']([^""']*)[""']", RegexOptions.IgnoreCase);
                     if (descMatch.Success)
                     {
@@ -70,7 +70,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         sb.AppendLine();
                     }
 
-                    //Legacy comment translated to English.
+
                     var keywordsMatch = Regex.Match(text, @"<meta\s+name=[""']keywords[""']\s+content=[""']([^""']*)[""']", RegexOptions.IgnoreCase);
                     if (keywordsMatch.Success)
                     {
@@ -79,7 +79,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         sb.AppendLine();
                     }
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, 
                         @"<img[^>]+(alt=[""']([^""']*)[""'])?[^>]*(title=[""']([^""']*)[""'])?[^>]*(src=[""']([^""']*)[""'])?[^>]*>",
                         delegate(Match match)
@@ -97,7 +97,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         },
                         RegexOptions.IgnoreCase);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, 
                         @"<a\s[^>]*href=[""']([^""']*)[""'][^>]*(title=[""']([^""']*)[""'])?[^>]*>(.*?)</a>",
                         delegate(Match match)
@@ -114,53 +114,53 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         },
                         RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<h1[^>]*>(.*?)</h1>", "# $1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     text = Regex.Replace(text, @"<h2[^>]*>(.*?)</h2>", "## $1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     text = Regex.Replace(text, @"<h3[^>]*>(.*?)</h3>", "### $1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<p[^>]*>(.*?)</p>", "$1\n\n", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     text = Regex.Replace(text, @"<br[^>]*>", "  \n", RegexOptions.IgnoreCase);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<strong[^>]*>(.*?)</strong>", "**$1**", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     text = Regex.Replace(text, @"<em[^>]*>(.*?)</em>", "*$1*", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<li[^>]*>(.*?)</li>", "- $1\n", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<script[^>]*>[\s\S]*?</script>", "", RegexOptions.IgnoreCase);
                     text = Regex.Replace(text, @"<style[^>]*>[\s\S]*?</style>", "", RegexOptions.IgnoreCase);
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<!--[\s\S]*?-->", "", RegexOptions.IgnoreCase);
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<(header|footer|nav|aside)[^>]*>[\s\S]*?</\1>", "", RegexOptions.IgnoreCase);
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<div[^>]*(class|id)=['""]?(advertisement|comment|sidebar|footer|header|menu|nav)['""]\s*[^>]*>[\s\S]*?</div>", "", RegexOptions.IgnoreCase);
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<(br|p|div|h[1-6])[^>]*>", "\n", RegexOptions.IgnoreCase);
                     text = Regex.Replace(text, "<[^>]+>", "");
                     
-                    //Legacy comment translated to English.
+
                     text = WebUtility.HtmlDecode(text);
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"[\s\r\n]+", " ").Trim();
                     
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<blockquote[^>]*>(.*?)</blockquote>", "> $1\n\n", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<pre[^>]*><code[^>]*>(.*?)</code></pre>", "```\n$1\n```\n", RegexOptions.IgnoreCase | RegexOptions.Singleline);
                     text = Regex.Replace(text, @"<code[^>]*>(.*?)</code>", "`$1`", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, 
                         @"<table[^>]*>(.*?)</table>",
                         delegate(Match match)
@@ -192,16 +192,16 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         },
                         RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<hr[^>]*>", "---\n", RegexOptions.IgnoreCase);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<(del|strike)[^>]*>(.*?)</\1>", "~~$2~~", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<u[^>]*>(.*?)</u>", "__$1__", RegexOptions.IgnoreCase | RegexOptions.Singleline);
 
-                    //Legacy comment translated to English.
+
                     text = Regex.Replace(text, @"<ol[^>]*>(.*?)</ol>", delegate(Match m)
                     {
                         int counter = 1;
@@ -252,8 +252,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     {
                         return "";
                     }
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     Regex regex = new Regex(@"(?<=<title[.\w\W\s\S]*>)([.\w\W\s\S][^<]*)(?=</title>)", RegexOptions.IgnoreCase);
                     _title = regex.Match(TitleHtml).Value.Trim().Replace("\r\n", "").HtmlEncode();
                     TitleHtml = null;//clearTitleHtml
@@ -312,7 +312,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
             if (string.IsNullOrEmpty(relativeUrl))
                 return string.Empty;
 
-            //Legacy comment translated to English.
+
             if (Uri.TryCreate(relativeUrl, UriKind.Absolute, out _))
                 return relativeUrl;
 
@@ -475,9 +475,6 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
     }
 
-    /// <summary>
-    ///Legacy comment translated to English.
-    /// </summary>
     //public class SenMapicSemaphore
     //{
     //    private int count;

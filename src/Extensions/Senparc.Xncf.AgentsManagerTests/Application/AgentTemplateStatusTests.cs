@@ -10,9 +10,13 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 using Senparc.Xncf.AgentsManager.Domain.Services;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel;
+using Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models.Dto;
 using Senparc.Xncf.AgentsManager.OHS.Local.AppService;
+using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.Xncf.AgentsManager.Application.Dtos;
 using Senparc.Xncf.PromptRange.Domain.Services;
 
@@ -107,6 +111,63 @@ public class AgentTemplateStatusTests : AgentsManagerTestBase
             {
                 await agentTemplateService.DeleteObjectAsync(saved);
             }
+        }
+    }
+
+    [TestMethod]
+    public async Task SetItem_NewAgentUsesDisabledPlaceholderAndProposal()
+    {
+        var agentTemplateService = _serviceProvider.GetRequiredService<AgentsTemplateService>();
+        var aiModel = await _serviceProvider.GetRequiredService<AIModelService>()
+            .GetObjectAsync(item => true);
+        Assert.IsNotNull(aiModel);
+        var httpContextAccessor = _serviceProvider.GetRequiredService<IHttpContextAccessor>();
+        var originalHttpContext = httpContextAccessor.HttpContext;
+        httpContextAccessor.HttpContext = new DefaultHttpContext
+        {
+            RequestServices = _serviceProvider,
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.NameIdentifier, "42")],
+                "AdminCookie"))
+        };
+        var appService = new AgentTemplateAppService(
+            _serviceProvider,
+            agentTemplateService,
+            _serviceProvider.GetRequiredService<PromptItemService>(),
+            _serviceProvider.GetRequiredService<PromptRangeService>(),
+            agentTemplateProposalService: _serviceProvider.GetRequiredService<AgentTemplateProposalService>());
+
+        try
+        {
+            var response = await appService.SetItem(new AgentTemplateDto_UpdateOrCreate
+            {
+                Name = "Proposal-first new Agent regression",
+                SystemMessage = "A safe proposal-first Agent.",
+                PromptCode = "A safe proposal-first Agent.",
+                Description = "Proposal-first regression",
+                Enable = true,
+                HookRobotType = HookRobotType.None,
+                ModelBinding = AgentModelBindingMode.ManualAiModel,
+                AiModelId = aiModel.Id
+            });
+
+            Assert.IsTrue(response.Success == true, response.ErrorMessage);
+            Assert.IsNotNull(response.Data);
+            Assert.IsTrue(response.Data.Id > 0);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(response.Data.PendingChangeSetId));
+            Assert.AreEqual("AwaitingApproval", response.Data.PendingChangeStatus);
+
+            var placeholder = await agentTemplateService.GetObjectAsync(
+                item => item.Id == response.Data.Id);
+            Assert.IsNotNull(placeholder);
+            Assert.IsFalse(placeholder.Enable);
+            StringAssert.Contains(
+                placeholder.SystemMessage,
+                "Pending AgentTemplate proposal");
+        }
+        finally
+        {
+            httpContextAccessor.HttpContext = originalHttpContext;
         }
     }
 

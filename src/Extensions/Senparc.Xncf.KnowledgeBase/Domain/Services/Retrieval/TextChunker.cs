@@ -4,7 +4,7 @@
 
     File name: TextChunker.cs
     File description: Related implementation.
-    Legacy comment translated to English.
+
 
     Created by: Senparc - 20260926
 
@@ -149,7 +149,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services.Retrieval
                     continue;
                 }
 
-                //Legacy comment translated to English.
+
                 fragments.AddRange(SplitIntoFragments(paragraph, chunkSize, RecursiveSeparators, 0));
             }
 
@@ -192,7 +192,7 @@ namespace Senparc.Xncf.KnowledgeBase.Domain.Services.Retrieval
             }
             if (separatorIndex >= separators.Count)
             {
-                //Legacy comment translated to English.
+
                 for (var i = 0; i < text.Length; i += chunkSize)
                 {
                     result.Add(text.Substring(i, Math.Min(chunkSize, text.Length - i)));

@@ -115,7 +115,7 @@ namespace Senparc.Ncf.UnitTestExtension
             app.UseXncfModules(registerService);
 
             #region Legacy section
-            //Legacy comment translated to English.
+
             var dataList = seedDataBuilder?.ExecuteAsync(this._serviceProvider).GetAwaiter().GetResult();
 
             dataList ??= new DataList(Guid.Empty.ToString("N"));
@@ -125,9 +125,9 @@ namespace Senparc.Ncf.UnitTestExtension
                 GlobalDataListCollection[dataList.UUID] = dataList;
                 GlobalDataList.AddRange(dataList);
 
-                //Legacy comment translated to English.
+
                 AutoFillSeedData(seedDataBuilder, dataList);
-                //Legacy comment translated to English.
+
                 seedDataBuilder?.OnExecutedAsync(this._serviceProvider, dataList).GetAwaiter().GetResult();
             }
 
@@ -145,7 +145,7 @@ namespace Senparc.Ncf.UnitTestExtension
             {
                 var serviceProvider = scope.ServiceProvider;
                 var dbContext = serviceProvider.GetService<NcfUnitTestEntities>();
-                //Legacy comment translated to English.
+
                 foreach (var dataListKv in dataLists)
                 {
                     var type = dataListKv.Key;
@@ -156,7 +156,7 @@ namespace Senparc.Ncf.UnitTestExtension
                     var method = dbContext.GetType().GetMethod(nameof(dbContext.Set), BindingFlags.Instance | BindingFlags.Public, binder, Type.EmptyTypes, null).MakeGenericMethod(type);
                     var dbSet = method.Invoke(dbContext, null);
 
-                    //Legacy comment translated to English.
+
                     var listType = typeof(List<>).MakeGenericType(type);
                     var castMethod = typeof(Enumerable).GetMethod("Cast").MakeGenericMethod(type);
                     var toListMethod = typeof(Enumerable).GetMethod("ToList").MakeGenericMethod(type);
@@ -164,7 +164,7 @@ namespace Senparc.Ncf.UnitTestExtension
                     var castData = castMethod.Invoke(null, new object[] { dataList });
                     var listData = toListMethod.Invoke(null, new object[] { castData });
 
-                    //Legacy comment translated to English.
+
                     var addRangeMethod = dbSet.GetType().GetMethod("AddRange", new[] { listType });
                     addRangeMethod.Invoke(dbSet, new[] { listData });
 
@@ -243,16 +243,16 @@ namespace Senparc.Ncf.UnitTestExtension
             config.GetSection("SenparcSetting").Bind(_senparcSetting);
 
             ServiceCollection.AddSenparcGlobalServices(config);
-            ServiceCollection.AddMemoryCache();//Legacy comment translated to English.
+            ServiceCollection.AddMemoryCache();
 
             ActionInServiceCollection();
 
-            //Legacy comment translated to English.
+
             MultipleDatabasePool.UnitTestPillarDbContext = typeof(NcfUnitTestEntities);
 
             var result = Senparc.Ncf.XncfBase.Register.StartNcfEngine(ServiceCollection, Configuration, Env, null);
 
-            //Legacy comment translated to English.
+
             ServiceCollection.AddScoped<INcfDbData, NcfUnitTestDataDb>(s =>
             {
                 var dbContext = s.GetService<NcfUnitTestEntities>();
@@ -267,10 +267,10 @@ namespace Senparc.Ncf.UnitTestExtension
 
             ServiceCollection.AddScoped<NcfUnitTestEntities>(s =>
             {
-                //Legacy comment translated to English.
+
                 var options = new DbContextOptionsBuilder<NcfUnitTestEntities>()
                                     .UseInMemoryDatabase(databaseName: "UnitTestDb")
-                                    //Legacy comment translated to English.
+
                                     .ConfigureWarnings(warnings => warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                                     .Options;
                 var dbContext = new NcfUnitTestEntities(options, s, GlobalDataList);
@@ -287,32 +287,32 @@ namespace Senparc.Ncf.UnitTestExtension
         /// <param name="autoScanExtensionCacheStrategies">Whether extension cache strategies are scanned.</param>
         public void RegisterServiceStart(bool autoScanExtensionCacheStrategies = false)
         {
-            //Legacy comment translated to English.
+
             registerService = Senparc.CO2NET.AspNet.RegisterServices.RegisterService.Start(Env, _senparcSetting)
                 .UseSenparcGlobal(autoScanExtensionCacheStrategies);
 
-            //Legacy comment translated to English.
+
             var redisConfigurationStr = _senparcSetting.Cache_Redis_Configuration;
             var useRedis = !string.IsNullOrEmpty(redisConfigurationStr) && redisConfigurationStr != "#{Cache_Redis_Configuration}#"/*default value; disabled*/;
-            if (useRedis)//Legacy comment translated to English.
+            if (useRedis)
             {
                 /* description：
 
-                 * Legacy comment translated to English.
 
-                Legacy comment translated to English.
+
+
 
                  */
                 Senparc.CO2NET.Cache.CsRedis.Register.SetConfigurationOption(redisConfigurationStr);
                 Console.WriteLine("完成 Redis 设置");
 
-                //Legacy comment translated to English.
-                Senparc.CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow();//Legacy comment translated to English.
+
+                Senparc.CO2NET.Cache.CsRedis.Register.UseKeyValueRedisNow();
                 Console.WriteLine("启用 Redis UseKeyValue 策略");
 
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
                 //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisObjectCacheStrategy.Instance);//key-value pair
                 //CacheStrategyFactory.RegisterObjectCacheStrategy(() => RedisHashSetObjectCacheStrategy.Instance);//HashSet
             }

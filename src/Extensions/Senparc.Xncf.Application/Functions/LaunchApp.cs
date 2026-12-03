@@ -46,11 +46,11 @@ namespace Senparc.Xncf.Application.Functions
         public class LaunchApp_Parameters : IFunctionParameter
         {
         //    /// <summary>
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         //    /// </summary>
         //    [Required]
-        //Legacy comment translated to English.
+
         //    public string[] LaunchPath { get; set; } = new[] {
         //    Parameters_Path.System.ToString(),
         //    Parameters_Path.Custom.ToString()
@@ -68,7 +68,7 @@ namespace Senparc.Xncf.Application.Functions
             public string FilePath { get; set; }
         }
 
-        //Legacy comment translated to English.
+
         public override string Name => ApplicationResource.Get("Function.Application.Launch.Name");
 
         public override string Description => ApplicationResource.Get("Function.Application.Launch.Description");

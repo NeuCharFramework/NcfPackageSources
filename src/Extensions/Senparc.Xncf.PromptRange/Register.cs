@@ -78,7 +78,7 @@ namespace Senparc.Xncf.PromptRange
 
         public override string Name => "Senparc.Xncf.PromptRange";
 
-        public override string Uid => "C6175B8E-9F79-4053-9523-F8E4AC0C3E18"; //Legacy comment translated to English.
+        public override string Uid => "C6175B8E-9F79-4053-9523-F8E4AC0C3E18";
 
         public override string Version => "1.0.0-preview.1"; //the version number is required
 

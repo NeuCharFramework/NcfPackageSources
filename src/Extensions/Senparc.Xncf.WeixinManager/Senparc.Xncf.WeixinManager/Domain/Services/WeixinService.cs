@@ -71,7 +71,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             foreach (var keyValuePair in weixinFaceCahce.Data)
             {
                 var image = $"<img src=\"/Content/WeixinFace/{keyValuePair.Value}.png\" title=\"{keyValuePair.Value.ToString()}\" />";
-                //Legacy comment translated to English.
+
                 var encodedCode = keyValuePair.Key.HtmlEncode();
                 if (encodedCode != keyValuePair.Key)
                 {
@@ -90,7 +90,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         /// <returns>The normalized keyword string, or <see langword="null"/> for blank input.</returns>
         public string GetStandardKeyword(string keyword, int maxKeywordCount = 0)
         {
-            //Legacy comment translated to English.
+
             if (!keyword.IsNullOrEmpty())
             {
                 var keywords = keyword.Split(new[] { "|" }, StringSplitOptions.RemoveEmptyEntries).ToList();
@@ -160,7 +160,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 ms.Read(topBuffer, 0, 1);
                 if (topBuffer[0] == '{')
                 {
-                    //Legacy comment translated to English.
+
                     ms.Position = 0;
                     byte[] logBuffer = new byte[1024];
                     ms.Read(logBuffer, 0, logBuffer.Length);
@@ -196,7 +196,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             try
             {
                 var dt1 = DateTime.Now;
-                //Legacy comment translated to English.
+
                 var accessToken = AccessTokenContainer.TryGetAccessToken(
                     "wxbe855a981c34aa3f", "2d65ad33a2e8d03c79ecd7b035522227", true);
                 var dt2 = DateTime.Now;

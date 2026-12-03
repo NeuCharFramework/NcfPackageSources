@@ -119,17 +119,17 @@ namespace Senparc.Ncf.Core.Validator
             if (validatorEnvironment.ModelState[htmlName] != null
                 && validatorEnvironment.ModelState[htmlName].Errors.Count > 0)
             {
-                //Legacy comment translated to English.
-                //Legacy comment translated to English.
+
+
                 validatorEnvironment.ModelState[htmlName].Errors.Clear();
             }
             if (nullOrEmptyable != null && (validatorEnvironmentObject == null || string.IsNullOrEmpty(validatorEnvironmentObject.ToString().Trim())))
             {
-                if (nullOrEmptyable == true)//Legacy comment translated to English.
+                if (nullOrEmptyable == true)
                 {
-                    return null;//Legacy comment translated to English.
+                    return null;
                 }
-                else//Legacy comment translated to English.
+                else
                 {
                     var container = new ValidatorContainer<T>(validatorEnvironment, validatorEnvironmentObject, valueName, htmlName);
                     return container.NotNullOrEmpty(true);
@@ -388,7 +388,7 @@ namespace Senparc.Ncf.Core.Validator
                 }
             }
 
-            string invalidateUserName = "`~!@#$%^&*()+-=;':\",./<>?|\\";//Legacy comment translated to English.
+            string invalidateUserName = "`~!@#$%^&*()+-=;':\",./<>?|\\";
             foreach (var item in invalidateUserName)
             {
                 if (userName.Contains(item))
@@ -437,10 +437,10 @@ namespace Senparc.Ncf.Core.Validator
         /// <returns>The container, or null when stopping after failure.</returns>
         public static ValidatorContainer<T> IsMobile<T>(this ValidatorContainer<T> container, bool stopWhileFail)
         {
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
+
 
             return Regex(container, @"^(13[0-9]|15[012356789]|17[678]|18[0-9]|14[57])[0-9]{8}$", NcfCoreResource.Get("Validator.Phone", "请填写正确的电话号码！"), stopWhileFail);
         }

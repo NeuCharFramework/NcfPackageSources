@@ -103,4 +103,34 @@
   <data name="Error.TemplateNotFound" xml:space="preserve"><value>未找到连接器模板。</value></data>
   <data name="Error.McpCreatedButTestFailed" xml:space="preserve"><value>MCP 连接已保存，但工具发现失败：{0}</value></data>
   <data name="Error.ParameterRequired" xml:space="preserve"><value>该动作需要参数“{0}”。</value></data>
+  <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
+  <data name="Connector.M365.Description" xml:space="preserve"><value>通过委派 Microsoft Graph 授权读取当前登录用户的 Outlook、Planner 和 To Do 数据。</value></data>
+  <data name="Connector.M365.ClientId" xml:space="preserve"><value>应用程序（客户端）ID</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>配置为使用 PKCE 的公共客户端；不要填写 Client Secret。</value></data>
+  <data name="Connector.M365.TenantId" xml:space="preserve"><value>目录（租户）ID</value></data>
+  <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>填写组织租户 ID；多租户组织应用可填写 organizations。</value></data>
+  <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>读取每日数据摘要</value></data>
+  <data name="Connector.M365.Action.DailyBrief.Description" xml:space="preserve"><value>读取 Outlook、Planner 和 To Do 的标准化每日数据，由后续 Agent 生成摘要。</value></data>
+  <data name="Connector.M365.Action.Mail" xml:space="preserve"><value>读取 Outlook 邮件</value></data>
+  <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>读取 Outlook 日历</value></data>
+  <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>读取 Planner 任务</value></data>
+  <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>读取 To Do 任务</value></data>
+  <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>发送摘要给自己</value></data>
+  <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>通过当前用户邮箱发送邮件；需要单独的 Mail.Send 授权。</value></data>
+  <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>先保存连接器，再选择“连接 Microsoft 365”。</value></data>
+  <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>已连接为 {0}。</value></data>
+  <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>已连接为 {0}</value></data>
+  <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>尚未连接 Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>点击“连接 Microsoft 365”，在系统浏览器中用本人账号登录。</value></data>
+  <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>连接 Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>重新连接</value></data>
+  <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>断开连接</value></data>
+  <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>删除这台 NCF 保存的 Microsoft 365 Token，并断开连接？</value></data>
+  <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 已断开。</value></data>
+  <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>首次使用 Microsoft 365 连接器</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>管理员只需注册一个公共客户端应用，员工登录时只使用自己的账户，客户端密钥不会分发。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>在 Microsoft Entra 中注册应用并启用“允许公共客户端流”。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>添加这个重定向 URI：{0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>保存 Client ID 和 Tenant ID，再点击“连接 Microsoft 365”。</value></data>
+  <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Microsoft Entra 注册指南</value></data>
 </root>

@@ -66,7 +66,7 @@ namespace Senparc.Ncf.Core.Models.VD
         public new RouteData RouteData { get => base.RouteData; set => throw new NotImplementedException(); }
 
         //public RouteData RouteData { get; set; }
-        //Legacy comment translated to English.
+
         //public RouteData GetRouteData()
         //{
         //    return base.RouteData;
@@ -102,7 +102,7 @@ namespace Senparc.Ncf.Core.Models.VD
 
         public override Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
         {
-            //Legacy comment translated to English.
+
             try
             {
                 if (SiteConfig.IsInstalling)
@@ -132,7 +132,7 @@ namespace Senparc.Ncf.Core.Models.VD
             }
             catch (NcfUninstallException)
             {
-                //Legacy comment translated to English.
+
                 context.Result = new RedirectResult("/Install");
                 return Task.CompletedTask;
             }

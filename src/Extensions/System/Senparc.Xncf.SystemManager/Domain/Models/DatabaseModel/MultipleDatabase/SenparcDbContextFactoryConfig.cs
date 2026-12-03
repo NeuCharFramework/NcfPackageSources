@@ -24,8 +24,8 @@ namespace Senparc.Xncf.SystemManager.Domain.DatabaseModel
                     var projectPath = Path.GetFullPath(
                         Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     var candidates = new List<string>
                     {
                         Path.GetFullPath(Path.Combine(projectPath, "..", "Senparc.Web")),

@@ -48,7 +48,7 @@ namespace Senparc.Xncf.FileManager
         public string HomeUrl => "/Admin/FileManager/Index";
 
         public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>() {
-                         //Legacy comment translated to English.
+
                          new AreaPageMenuItem(GetAreaUrl($"/Admin/FileManager/Index"), FileManagerResource.Get("Area.FileManager.Files", "File resource management"),"fa fa-file")
         };
 

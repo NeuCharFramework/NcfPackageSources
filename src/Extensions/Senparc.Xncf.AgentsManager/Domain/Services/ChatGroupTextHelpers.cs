@@ -140,8 +140,8 @@ internal static class ChatGroupTextHelpers
             return string.Join(Environment.NewLine, textSegments);
         }
 
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
         return string.Empty;
     }
 

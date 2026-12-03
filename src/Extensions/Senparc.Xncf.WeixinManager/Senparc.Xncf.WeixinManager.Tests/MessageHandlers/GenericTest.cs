@@ -23,7 +23,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.MessageHandlers
         {
             List<MyType> s = new List<MyType> { new MyType() { { "MyKey", "MyValue" } } };
 
-            //Legacy comment translated to English.
+
             List<Dictionary<string, string>> t = s.OfType<Dictionary<string, string>>().ToList();
 
             // testoutput  

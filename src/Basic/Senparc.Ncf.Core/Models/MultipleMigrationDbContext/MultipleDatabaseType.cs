@@ -42,6 +42,6 @@ namespace Senparc.Ncf.Core.Models
         Dm,
         Other = 99999,
         //UnitTest = 100000,
-        //Legacy comment translated to English.
+
     }
 }

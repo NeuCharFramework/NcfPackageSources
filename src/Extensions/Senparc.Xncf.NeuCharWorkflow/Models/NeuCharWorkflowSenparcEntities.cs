@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +49,7 @@ public class NeuCharWorkflowSenparcEntities : XncfDatabaseDbContext
     public NeuCharWorkflowSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions) { }
 
     public DbSet<WorkflowEntity> NeuCharWorkflows { get; set; } = null!;
+    public DbSet<NeuCharWorkflowDraft> NeuCharWorkflowDrafts { get; set; } = null!;
     public DbSet<NeuCharWorkflowVersion> NeuCharWorkflowVersions { get; set; } = null!;
     public DbSet<NeuCharWorkflowExecutionLog> NeuCharWorkflowExecutionLogs { get; set; } = null!;
     public DbSet<NeuCharWorkflowChatMessage> NeuCharWorkflowChatMessages { get; set; } = null!;

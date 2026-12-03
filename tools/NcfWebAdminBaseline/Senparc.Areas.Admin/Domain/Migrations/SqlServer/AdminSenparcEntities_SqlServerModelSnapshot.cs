@@ -1172,6 +1172,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.SqlServer
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("PageKey")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1189,8 +1197,9 @@ namespace Senparc.Areas.Admin.Domain.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PageKey", "AdminUserId")
-                        .IsUnique();
+                    b.HasIndex("PageKey", "OwnerType", "OwnerId", "AdminUserId")
+                        .IsUnique()
+                        .HasFilter("[OwnerId] IS NOT NULL");
 
                     b.ToTable("ADMIN_NeuCharPivotPage");
                 });
@@ -1225,6 +1234,14 @@ namespace Senparc.Areas.Admin.Domain.Migrations.SqlServer
 
                     b.Property<DateTime>("LastUpdateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("PageId")
                         .HasColumnType("int");

@@ -49,7 +49,7 @@ public static class SandboxDocsLinks
             return EnvironmentSetupZh;
         }
 
-        //Legacy comment translated to English.
+
         if (!string.IsNullOrWhiteSpace(cultureName)
             && cultureName.StartsWith("en", StringComparison.OrdinalIgnoreCase))
         {

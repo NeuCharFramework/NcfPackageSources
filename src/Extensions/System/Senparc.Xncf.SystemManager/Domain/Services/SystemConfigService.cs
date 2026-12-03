@@ -70,7 +70,7 @@ namespace Senparc.Xncf.SystemManager.Domain.Service
 
             if (!neuCharAppKey.IsNullOrEmpty() && !neuCharAppSecret.IsNullOrEmpty())
             {
-                //Legacy comment translated to English.
+
                 var passportUrl = $"{Senparc.NeuChar.App.AppStore.Config.DefaultDomainName}/App/Api/GetPassport";
                 //Console.WriteLine("passport:" + (passportUrl));
 
@@ -144,7 +144,7 @@ namespace Senparc.Xncf.SystemManager.Domain.Service
 
             //clear the cache
             var fullSystemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();
-            //Legacy comment translated to English.
+
             using (fullSystemConfigCache.Cache.BeginCacheLock(FullSystemConfigCache.CACHE_KEY, ""))
             {
                 fullSystemConfigCache.RemoveCache();
@@ -158,7 +158,7 @@ namespace Senparc.Xncf.SystemManager.Domain.Service
 
             //clear the cache
             var fullSystemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();
-            //Legacy comment translated to English.
+
             using (await fullSystemConfigCache.Cache.BeginCacheLockAsync(FullSystemConfigCache.CACHE_KEY, ""))
             {
                 fullSystemConfigCache.RemoveCache();

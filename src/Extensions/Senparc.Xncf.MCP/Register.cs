@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Merge branch 'Developer' of https://github.com/NeuCharFramework/NcfPackageSources into Developer
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -83,9 +86,9 @@ namespace Senparc.Xncf.MCP
 
         public override string Name => "Senparc.Xncf.MCP";
 
-        public override string Uid => "149d8021-1783-4fc9-97a8-f1a1ba60245b";//Legacy comment translated to English.
+        public override string Uid => "149d8021-1783-4fc9-97a8-f1a1ba60245b";
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.1-preview.2";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -125,7 +128,7 @@ namespace Senparc.Xncf.MCP
 
             //specify the data entities to delete
 
-            //Legacy comment translated to English.
+
             var dropTableKeys = EntitySetKeys.GetEntitySetInfo(this.TryGetXncfDatabaseDbContextType).Keys.ToArray();
             await base.DropTablesAsync(serviceProvider, mySenparcEntities, dropTableKeys);
 
@@ -172,7 +175,7 @@ namespace Senparc.Xncf.MCP
 
             if (app is IEndpointRouteBuilder endpoints)
             {
-                //Legacy comment translated to English.
+
                 // var routePattern = "mcp";
                 // endpoints.MapMcp(routePattern);
 
@@ -192,7 +195,7 @@ namespace Senparc.Xncf.MCP
             //    {
             //        var configuredToken = Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.McpAccessToken;
 
-            //Legacy comment translated to English.
+
 
             //        //if (string.IsNullOrEmpty(configuredToken))
             //        //{
@@ -221,7 +224,7 @@ namespace Senparc.Xncf.MCP
             //app.UseEndpoints(endpoints =>
             //{
             //    var serviceProvider = app.ApplicationServices;
-            //Legacy comment translated to English.
+
             //    IMcpServer? server = null;
             //    SseResponseStreamTransport? transport = null;
             //    var loggerFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
@@ -230,10 +233,10 @@ namespace Senparc.Xncf.MCP
             //    var routeGroup = endpoints.MapGroup("");
             //    routeGroup.MapGet("/ncf-mcp-sse", async (HttpContext context, HttpResponse response, CancellationToken requestAborted) =>
             //    {
-            //Legacy comment translated to English.
+
             //        var configuredToken = Senparc.Ncf.Core.Config.SiteConfig.SenparcCoreSetting.McpAccessToken;
 
-            //Legacy comment translated to English.
+
 
             //        if (string.IsNullOrEmpty(configuredToken))
             //        {

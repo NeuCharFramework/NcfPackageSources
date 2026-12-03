@@ -53,14 +53,14 @@ namespace Senparc.Xncf.MCP.OHS.Local.PL
 
         public override async Task LoadData(IServiceProvider serviceProvider)
         {
-            //Legacy comment translated to English.
+
             McpServerSelectionOptions.Items.Add(new SelectionItem(
                 "Manual",
                 McpResource.Get("Parameter.MCP.Manual"),
                 McpResource.Get("Parameter.MCP.Manual.Help"),
                 true));
 
-            //Legacy comment translated to English.
+
             var mcpServers = XncfRegisterManager.McpServerInfoCollection.Values.ToList();
             
             foreach (var mcpServer in mcpServers)
@@ -75,7 +75,7 @@ namespace Senparc.Xncf.MCP.OHS.Local.PL
                     "服务器：{0}，路由：{1}",
                     mcpServer.ServerName,
                     mcpServer.McpRoute);
-                //Legacy comment translated to English.
+
                 var serverKey = $"{mcpServer.XncfName}|{mcpServer.McpRoute}";
                 
                 McpServerSelectionOptions.Items.Add(new SelectionItem(serverKey, displayText, description));

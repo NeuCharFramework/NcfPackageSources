@@ -23,7 +23,13 @@
     Change description: v0.29.1.2 Extend shared chat-tool contracts for admin task initiation.
 
     Modified by: Senparc - 20261129
-    Change description: v1.0.0-preview.1 Extend shared chat-tool contracts for admin task initiation.
+    Change description: v1.0.1-preview.2 Extend shared chat-tool contracts for admin task initiation.
+
+    Modified by: Senparc - 20261203
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
 ----------------------------------------------------------------*/
 
@@ -153,6 +159,14 @@ namespace Senparc.Ncf.XncfBase.Database
             }
         }
 
+        /// <summary>
+        /// Gets the tenant identifier used by the cached EF query filter.
+        /// Returning zero when tenant filtering is disabled keeps the filter
+        /// model-cache-safe without resolving a tenant for single-tenant contexts.
+        /// </summary>
+        public int CurrentTenantId =>
+            EnableMultiTenant ? TenantInfo?.Id ?? 0 : 0;
+
         private static readonly bool[] _migrated = { true };
 
         /// <summary>
@@ -179,15 +193,17 @@ namespace Senparc.Ncf.XncfBase.Database
         {
             var entityBuilder = builder.Entity<T>();//.HasQueryFilter(z => !z.Flag);
 
-            //multi-tenancy
-            if (this.EnableMultiTenant && typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
+            // Keep tenant filtering in the cached model and make the context
+            // switch a runtime parameter; branching on EnableMultiTenant here
+            // would let the first context instance define every later query.
+            if (typeof(IMultiTenancy).IsAssignableFrom(typeof(T)) && !(typeof(IIgnoreMulitTenant).IsAssignableFrom(typeof(T))))
             {
-                //Legacy comment translated to English.
-                entityBuilder.HasQueryFilter(z => z.TenantId == TenantInfo.Id && !z.Flag);
+                entityBuilder.HasQueryFilter(z =>
+                    !z.Flag && (!EnableMultiTenant || z.TenantId == CurrentTenantId));
             }
             else
             {
-                //Legacy comment translated to English.
+
                 entityBuilder.HasQueryFilter(z => !z.Flag);
             }
         }
@@ -328,7 +344,7 @@ namespace Senparc.Ncf.XncfBase.Database
 
             if (pendingMigs.Count() > 0)
             {
-                dbContext.ResetMigrate();//Legacy comment translated to English.
+                dbContext.ResetMigrate();
 
                 SenparcTrace.SendCustomLog("MigrateOnInstallAsync", $"dbContext.ResetMigrate() 运行完毕");
 
@@ -337,7 +353,7 @@ namespace Senparc.Ncf.XncfBase.Database
                     var script = dbContext.Database.GenerateCreateScript();
                     SenparcTrace.SendCustomLog($"MigrateOnInstallAsync", $"{dbContext.GetType().Name}.Database.GenerateCreateScript:\r\n{script}");
 
-                    dbContext.Migrate();//Legacy comment translated to English.
+                    dbContext.Migrate();
                     SenparcTrace.SendCustomLog("MigrateOnInstallAsync", $"dbContext.Migrate() 运行完毕");
                 }
                 catch (Exception ex)

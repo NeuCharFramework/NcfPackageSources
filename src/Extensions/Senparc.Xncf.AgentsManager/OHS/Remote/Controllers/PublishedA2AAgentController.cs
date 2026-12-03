@@ -67,7 +67,7 @@ namespace Senparc.Xncf.AgentsManager.OHS.Remote.Controllers
             }
             catch
             {
-                //Legacy comment translated to English.
+
                 return NotFound();
             }
         }

@@ -1,16 +1,16 @@
 /*
- * Legacy comment translated to English.
+ * Defines computed values for the Agents Manager Vue application.
  * Note: this file and the agents-app-*.js series are loaded in the order defined by three-loader.js,
  * depends on global variables (top-level classic-script vars are attached to window); do not import separately.
  */
 
 var AgentsAppComputed = {
-    //Legacy comment translated to English.
+
     availablePluginTypes() {
       if (!this.agentForm.functionCallNames) {
         return this.pluginTypes;
       }
-      //Legacy comment translated to English.
+
       const currentNames = this.agentForm.functionCallNames.split(',').filter(x => x);
       return this.pluginTypes.filter(type =>
         !currentNames.includes(type)
@@ -51,7 +51,7 @@ var AgentsAppComputed = {
         item.key
       ].some(value => String(value || '').toLowerCase().includes(keyword)))
     },
-    //Legacy comment translated to English.
+
     parsedMcpEndpoints() {
       try {
         if (!this.agentForm.mcpEndpoints) {
@@ -63,7 +63,7 @@ var AgentsAppComputed = {
         return {};
       }
     },
-    //Legacy comment translated to English.
+
     filteredMcpEndpointOptions() {
       const options = Array.isArray(this.mcpEndpointOptions) ? this.mcpEndpointOptions : []
       const keyword = String(this.mcpSelectSearch || '').trim().toLowerCase()
@@ -95,7 +95,7 @@ var AgentsAppComputed = {
       return agents
         .map(agent => {
           const value = this.getAgentStatisticMetricValue(agent)
-          //Legacy comment translated to English.
+
           const ratio = maxValue > 0 ? Math.sqrt(value / maxValue) : 0
           const span = Math.max(2, Math.min(6, Math.round(2 + ratio * 4)))
           return {

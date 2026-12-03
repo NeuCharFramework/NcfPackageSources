@@ -56,7 +56,7 @@ namespace Senparc.Xncf.AIAgentsHub.Domain.Services
         public async Task<ColorDto> GetOrInitColor()
         {
             var color = await base.GetObjectAsync(z => true);
-            if (color == null)//Legacy comment translated to English.
+            if (color == null)
             {
                 //create default colors
                 ColorDto colorDto = await this.CreateNewColor().ConfigureAwait(false);

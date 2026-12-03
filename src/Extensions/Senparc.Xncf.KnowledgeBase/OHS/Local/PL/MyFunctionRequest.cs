@@ -43,7 +43,7 @@ namespace Senparc.Xncf.KnowledgeBase.OHS.Local.PL
         [LocalizedDescription(typeof(KnowledgeBaseResource), "Parameter.Sample.Number2")]
         public int Number2 { get; set; }
 
-        [LocalizedDescription(typeof(KnowledgeBaseResource), "Parameter.Sample.Operator")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(KnowledgeBaseResource), "Parameter.Sample.Operator")]
            [FunctionParameterUi(ParameterType.DropDownList, nameof(OperatorOptions))]
            public string Operator { get; set; }
 
@@ -55,7 +55,7 @@ namespace Senparc.Xncf.KnowledgeBase.OHS.Local.PL
                  new SelectionItem("÷", KnowledgeBaseResource.Get("Parameter.Operator.Divide"), KnowledgeBaseResource.Get("Parameter.Operator.Divide.Help"), false)
             });
 
-        [LocalizedDescription(typeof(KnowledgeBaseResource), "Parameter.Sample.Power")]//Legacy comment translated to English.
+        [LocalizedDescription(typeof(KnowledgeBaseResource), "Parameter.Sample.Power")]
            [FunctionParameterUi(ParameterType.CheckBoxList, nameof(PowerOptions))]
            public string[] Power { get; set; }
 

@@ -81,7 +81,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 rangeFilePaths.Add(pluginFilePath);
             }
 
-            //Legacy comment translated to English.
+
             var commonParentPath = this.FindCommonParentPath(rangeFilePaths);
 
             return commonParentPath;
@@ -103,11 +103,11 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             
             if (pathList.Count == 1)
             {
-                //Legacy comment translated to English.
+
                 return Directory.GetParent(pathList[0])?.FullName ?? pathList[0];
             }
             
-            //Legacy comment translated to English.
+
             var normalizedPaths = pathList.Select(p => 
                 p.Replace('\\', Path.DirectorySeparatorChar)
                  .Replace('/', Path.DirectorySeparatorChar)
@@ -120,10 +120,10 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             var minLen = splitPaths.Min(sp => sp.Length);
 
             var commonPath = new List<string>();
-            for (var i = 0; i < minLen - 1; i++) //Legacy comment translated to English.
+            for (var i = 0; i < minLen - 1; i++)
             {
                 var dir = splitPaths[0][i];
-                //Legacy comment translated to English.
+
                 if (splitPaths.All(sp => string.Equals(sp[i], dir, StringComparison.OrdinalIgnoreCase)))
                 {
                     commonPath.Add(dir);
@@ -134,7 +134,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 }
             }
 
-            //Legacy comment translated to English.
+
             var result = Path.Combine(commonPath.ToArray());
             if (normalizedPaths[0].StartsWith(Path.DirectorySeparatorChar.ToString()) && 
                 !result.StartsWith(Path.DirectorySeparatorChar.ToString()))
@@ -153,29 +153,29 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         /// <returns>The range export directory.</returns>
         public async Task<string> ExportPluginsAsync(int rangeId, List<int> ids)
         {
-            //Legacy comment translated to English.
+
             var promptRange = await _promptRangeService.GetAsync(rangeId);
 
-            //Legacy comment translated to English.
+
             var rangePath = this.GetRangePath(promptRange);
 
-            //Legacy comment translated to English.
+
             var promptItemList = await this.GetFullListAsync(
                 p => p.RangeName == promptRange.RangeName
                      && (ids == null || ids.Contains(p.Id))
             );
 
-            //Legacy comment translated to English.
+
             // var itemMapByVersion = promptItemList.ToDictionary(p => p.FullVersion, p => p);
 
-            //Legacy comment translated to English.
+
             // Dictionary<string, List<PromptItem>> itemGroupByT = promptItemList.GroupBy(p => p.Tactic.Substring(0, 1))
             //     .ToDictionary(p => p.Key, p => p.ToList());
 
-            //Legacy comment translated to English.
+
             foreach (var item in promptItemList)
             {
-                //Legacy comment translated to English.
+
                 // var bestItem = itemList.MaxBy(p => isAvg ? p.EvalAvgScore : p.EvalMaxScore);
 
                 await ExportPluginWithItemAsync(item, rangePath);
@@ -217,13 +217,13 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 input_variables = new List<PromptInputVariable>()
             };
 
-            //Legacy comment translated to English.
+
             var inputVarialbes = promptItem.GetInputValiableObject();
             data.input_variables.AddRange(inputVarialbes.Select(z => new PromptInputVariable(z)));
 
             #endregion
 
-            //Legacy comment translated to English.
+
             var curPluginPath = GetSafeChildPath(
                 rangePath,
                 SanitizePathComponent(
@@ -235,12 +235,12 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
             }
             else
             {
-                //Legacy comment translated to English.
+
                 curPluginPath += $"_{DateTime.Now:yyyyMMddHHmmss}";
                 Directory.CreateDirectory(curPluginPath);
             }
 
-            //Legacy comment translated to English.
+
             // string jsonFullPath = Path.Combine(curPluginPath, "config.json");
 
             await using (var jsonFs = new FileStream(
@@ -251,12 +251,12 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 jsonFs.SetLength(0); // clearfilecontent
                 await using (var jsonSw = new StreamWriter(jsonFs, Encoding.UTF8))
                 {
-                    //Legacy comment translated to English.
+
                     await jsonSw.WriteLineAsync(JsonConvert.SerializeObject(data, Formatting.Indented));
                 }
             }
 
-            //Legacy comment translated to English.
+
             await using (var txtFs = new FileStream(
                              Path.Combine(curPluginPath, "skprompt.txt"),
                              FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite))
@@ -281,15 +281,15 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
         {
             #region Legacy section
 
-            //Legacy comment translated to English.
 
-            //Legacy comment translated to English.
+
+
             var curDir = Directory.GetCurrentDirectory();
 
             var filePathPrefix = Path.Combine(curDir, "App_Data", "Files");
 
 
-            //Legacy comment translated to English.
+
             var exportRoot = Path.GetFullPath(Path.Combine(filePathPrefix, "ExportedPluginsTemp"));
             Directory.CreateDirectory(exportRoot);
             var rangePath = GetSafeChildPath(
@@ -298,7 +298,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
             if (Directory.Exists(rangePath))
             {
-                //Legacy comment translated to English.
+
                 Directory.Delete(rangePath, true);
             }
             Directory.CreateDirectory(rangePath);
@@ -345,7 +345,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
                 Name = inputVariable.Name;
                 Description = inputVariable.Description;
                 Default = inputVariable.Default?.ToString();
-                //Legacy comment translated to English.
+
             }
         }
 
@@ -363,7 +363,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
             if (uploadedFile == null || uploadedFile.Length == 0)
                 throw new NcfExceptionBase("文件未找到");
-            //Legacy comment translated to English.
+
             if (uploadedFile.Length > MaxPluginArchiveUploadBytes)
             {
                 throw new NcfExceptionBase("文件大小超过限制（50 M）");
@@ -403,13 +403,13 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                 await ExtractPluginArchiveAsync(zipFilePath, extractDir);
 
-            //Legacy comment translated to English.
-            //Legacy comment translated to English.
+
+
             var topDirs = Directory.GetDirectories(extractDir);
             List<PromptItem> promptItems = new List<PromptItem>();
             foreach (var topDir in topDirs)
             {
-                //Legacy comment translated to English.
+
                 Console.WriteLine("topDir:" + topDir);
                 var rangeAlias = Path.GetFileName(topDir);
                 var promptRangeDto = await _promptRangeService.AddAsync(rangeAlias);
@@ -423,7 +423,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                     if (!File.Exists(configFilePath) && !File.Exists(skpromptFilePath))
                     {
-                        //Legacy comment translated to English.
+
                         continue;
                     }
 
@@ -466,10 +466,10 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                         promptItem.UpdateContent(skPrompt);
 
-                        //Legacy comment translated to English.
-                        var pattern = @"\{\{\$(.*?)\}\}";//Legacy comment translated to English.
 
-                        //Legacy comment translated to English.
+                        var pattern = @"\{\{\$(.*?)\}\}";
+
+
                         if (!Regex.IsMatch(skPrompt, pattern))
                         {
                             continue;
@@ -501,7 +501,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
 
 
-            Legacy comment translated to English.
+
 
             // var unzippedFilePath = Path.Combine(toSaveDir, zipFile.FileName.Split(".")[0], "");
 
@@ -543,13 +543,13 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                 {
 
-                    Legacy comment translated to English.
+
 
                 }
 
 
 
-                Legacy comment translated to English.
+
 
                 {
 
@@ -571,19 +571,19 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                     // {
 
-                    Legacy comment translated to English.
+
 
                     // }
 
 
 
-                    Legacy comment translated to English.
+
 
                     var promptItem = zipIdxDict[curDirName];
 
 
 
-                    Legacy comment translated to English.
+
 
                     if (curFile.Name == "config.json") // updateconfigurationfile
 
@@ -645,13 +645,13 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
 
 
-                        Legacy comment translated to English.
+
 
                         var pattern = @"\{\{\$(.*?)\}\}";
 
 
 
-                        Legacy comment translated to English.
+
 
                         if (!Regex.IsMatch(skPrompt, pattern))
 
@@ -689,7 +689,7 @@ namespace Senparc.Xncf.PromptRange.Domain.Services
 
                         continue;
 
-                        Legacy comment translated to English.
+
 
                     }
 

@@ -220,8 +220,21 @@
                                     <el-option :label="ncfST('Frontend.NeuCharWorkflow.ChatTrigger')" value="chat"></el-option>
                                 </el-select>
                             </el-form-item>
-                            <el-form-item v-if="form.triggerType==='interval'" :label="ncfST('Frontend.NeuCharWorkflow.IntervalSeconds')">
+                            <el-form-item v-if="form.triggerType==='interval'" :label="ncfST('Frontend.NeuCharWorkflow.ScheduleMode')">
+                                <el-radio-group v-model="form.scheduleMode" :disabled="editingLocked">
+                                    <el-radio-button label="interval">{{ ncfST('Frontend.NeuCharWorkflow.IntervalMode') }}</el-radio-button>
+                                    <el-radio-button label="daily">{{ ncfST('Frontend.NeuCharWorkflow.DailyMode') }}</el-radio-button>
+                                </el-radio-group>
+                            </el-form-item>
+                            <el-form-item v-if="form.triggerType==='interval' && form.scheduleMode==='interval'" :label="ncfST('Frontend.NeuCharWorkflow.IntervalSeconds')">
                                 <el-input-number v-model="form.intervalSeconds" :disabled="editingLocked" :min="60" :max="31536000" :step="60"></el-input-number>
+                            </el-form-item>
+                            <el-form-item v-if="form.triggerType==='interval' && form.scheduleMode==='daily'" :label="ncfST('Frontend.NeuCharWorkflow.DailyTime')">
+                                <el-input v-model="form.dailyTime" :disabled="editingLocked" maxlength="5" placeholder="09:00"></el-input>
+                            </el-form-item>
+                            <el-form-item v-if="form.triggerType==='interval' && form.scheduleMode==='daily'" :label="ncfST('Frontend.NeuCharWorkflow.TimeZone')">
+                                <el-input v-model="form.timeZone" :disabled="editingLocked" maxlength="100" placeholder="Asia/Shanghai"></el-input>
+                                <div class="node-config-help">{{ ncfST('Frontend.NeuCharWorkflow.TimeZoneHelp') }}</div>
                             </el-form-item>
                             <el-form-item :label="ncfST('Frontend.NeuCharWorkflow.RunStatus')">
                                 <el-switch v-model="form.enabled" :disabled="editingLocked" :active-text="ncfST('Frontend.NeuCharWorkflow.RunManuallyByTheUser')"></el-switch>

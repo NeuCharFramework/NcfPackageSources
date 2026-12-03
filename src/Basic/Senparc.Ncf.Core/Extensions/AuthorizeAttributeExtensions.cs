@@ -26,7 +26,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace Senparc.Ncf.Core.Extensions
 {
 
-    //Legacy comment translated to English.
+
 
     public class UserAuthorizeAttribute : AuthorizeAttribute
     {

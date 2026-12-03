@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261203
+    Change description: v1.0.0-preview.2 Add Microsoft 365 OAuth connection status and safe token cleanup
+
+    Modified by: Senparc - 20261204
+    Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +48,7 @@ public sealed class ConnectorGateway : IConnectorGateway
     private readonly ConnectorSecretProtector _secrets;
     private readonly ILogger<ConnectorGateway> _logger;
     private readonly IMcpEndpointGateway? _mcpGateway;
+    private readonly Microsoft365ConnectorService _microsoft365;
     private const string McpKeyPrefix = "mcp.endpoint.";
 
     /// <summary>
@@ -56,11 +63,13 @@ public sealed class ConnectorGateway : IConnectorGateway
         IEnumerable<IConnectorProvider> providers,
         ConnectorSecretProtector secrets,
         ILogger<ConnectorGateway> logger,
-        IServiceProvider serviceProvider)
+        IServiceProvider serviceProvider,
+        Microsoft365ConnectorService microsoft365)
     {
         _db = db;
         _secrets = secrets;
         _logger = logger;
+        _microsoft365 = microsoft365;
         _mcpGateway = serviceProvider.GetService<IMcpEndpointGateway>();
         _providers = providers
             .GroupBy(item => item.Describe().Key, StringComparer.OrdinalIgnoreCase)
@@ -274,6 +283,10 @@ public sealed class ConnectorGateway : IConnectorGateway
 
         entity.Flag = true;
         await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (string.Equals(entity.ConnectorKey, Microsoft365Connector.ProviderKey, StringComparison.OrdinalIgnoreCase))
+        {
+            _microsoft365.DeleteLocalToken(entity.PublicId);
+        }
         _logger.LogInformation("[Connector] deleted instance={InstanceId}", instanceId);
         return (true, ConnectorsResource.Get("Message.Deleted", "Connector deleted."));
     }
@@ -293,6 +306,14 @@ public sealed class ConnectorGateway : IConnectorGateway
         if (entity == null)
         {
             return new ConnectorTestResult(false, ConnectorsResource.Get("Error.TypeNotInstalled", "The connector does not exist or its type is not installed."));
+        }
+
+        if (string.Equals(entity.ConnectorKey, Microsoft365Connector.ProviderKey, StringComparison.OrdinalIgnoreCase))
+        {
+            var microsoft365Result = await _microsoft365.TestAsync(instanceId, cancellationToken).ConfigureAwait(false);
+            entity.RecordTest(microsoft365Result.Success, microsoft365Result.Message);
+            await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return microsoft365Result;
         }
 
         if (TryParseMcpEndpointId(entity.ConnectorKey, out var endpointId) && _mcpGateway != null)
@@ -528,6 +549,12 @@ public sealed class ConnectorGateway : IConnectorGateway
         var values = ConnectorConfigurationCodec.Read(entity.ConfigJson);
         var publicValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var secretFields = new List<string>();
+        var microsoft365Status = Microsoft365ConnectorService.ConnectorMicrosoft365Status.NotConnected;
+        if (string.Equals(entity.ConnectorKey, Microsoft365Connector.ProviderKey, StringComparison.OrdinalIgnoreCase))
+        {
+            microsoft365Status = await _microsoft365.GetStatusAsync(entity.PublicId, cancellationToken)
+                .ConfigureAwait(false);
+        }
         foreach (var field in descriptor?.Fields ?? [])
         {
             values.TryGetValue(field.Key, out var stored);
@@ -558,6 +585,10 @@ public sealed class ConnectorGateway : IConnectorGateway
             ActionKeys = ConnectorConfigurationCodec.ReadList(entity.EnabledActionsJson),
             Values = publicValues,
             SecretFields = secretFields,
+            Microsoft365Connected = microsoft365Status.Connected,
+            Microsoft365AccountName = microsoft365Status.DisplayName,
+            Microsoft365Account = microsoft365Status.UserPrincipalName,
+            Microsoft365OwnerAdminUserId = microsoft365Status.OwnerAdminUserId,
             LastTestSucceeded = entity.LastTestSucceeded,
             LastTestMessage = entity.LastTestMessage ?? string.Empty,
             LastTestedAt = entity.LastTestedAt
@@ -633,6 +664,14 @@ public sealed class ConnectorInstanceView
     public Dictionary<string, string> Values { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public List<string> SecretFields { get; set; } = [];
+
+    public bool Microsoft365Connected { get; set; }
+
+    public string? Microsoft365AccountName { get; set; }
+
+    public string? Microsoft365Account { get; set; }
+
+    public int? Microsoft365OwnerAdminUserId { get; set; }
 
     public bool? LastTestSucceeded { get; set; }
 

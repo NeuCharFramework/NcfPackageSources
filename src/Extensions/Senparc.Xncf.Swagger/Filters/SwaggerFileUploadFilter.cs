@@ -22,7 +22,7 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
-using Microsoft.OpenApi; //Legacy comment translated to English.
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System;
 using System.Collections.Generic;
@@ -64,9 +64,9 @@ namespace Senparc.Xncf.Swagger.Filters
                 var schema = mediaType.Schema;
                 if (schema == null) return;
 
-                //Legacy comment translated to English.
 
-                //Legacy comment translated to English.
+
+
                 foreach (var propName in FormFilePropertyNames)
                 {
                     if (schema.Properties.ContainsKey(propName))
@@ -75,7 +75,7 @@ namespace Senparc.Xncf.Swagger.Filters
                     }
                 }
 
-                //Legacy comment translated to English.
+
                 foreach (var fileParam in fileParameters)
                 {
                     var parameterName = fileParam.Name ?? "file";
@@ -88,14 +88,14 @@ namespace Senparc.Xncf.Swagger.Filters
                         Description = $"选择文件: {parameterName}"
                     };
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
                     schema.Properties[parameterName] = fileSchema;
 
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
-                    //Legacy comment translated to English.
+
+
+
+
                     if (schema.Required != null)
                     {
                         if (!schema.Required.Contains(parameterName))

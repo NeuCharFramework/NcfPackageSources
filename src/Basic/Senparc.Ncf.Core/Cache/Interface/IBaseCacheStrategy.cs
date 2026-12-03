@@ -31,7 +31,7 @@ namespace Senparc.Ncf.Core.Cache
     //public interface IBaseCacheStrategy
     //{
     //    /// <summary>
-    //Legacy comment translated to English.
+
     //    /// </summary>
     //    /// <param name="resourceName"></param>
     //    /// <param name="key"></param>

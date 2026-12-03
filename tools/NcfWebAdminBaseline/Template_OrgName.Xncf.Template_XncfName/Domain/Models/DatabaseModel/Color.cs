@@ -29,7 +29,7 @@ using Template_OrgName.Xncf.Template_XncfName.Domain.Models.DatabaseModel.Dto;
 namespace Template_OrgName.Xncf.Template_XncfName
 {
     /// <summary>
-    ///Legacy comment translated to English.
+    /// Represents the Color.
     /// </summary>
     [Table(Register.DATABASE_PREFIX + nameof(Color))]//a prefix is required to prevent system-wide conflicts
     [Serializable]
@@ -67,7 +67,7 @@ namespace Template_OrgName.Xncf.Template_XncfName
         {
             if (red < 0 || green < 0 || blue < 0)
             {
-                Random();//Legacy comment translated to English.
+                Random();
             }
             else
             {

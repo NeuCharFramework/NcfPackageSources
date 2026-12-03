@@ -119,7 +119,7 @@ public sealed class WeixinClawAiMessageHandler : IWeixinClawMessageHandler
         }
         catch (Exception ex)
         {
-            //Legacy comment translated to English.
+
             _logger.LogError(ex, "个人微信 AI 自动回复失败（{AccountId}/{MessageId}）。", context.AccountId, context.MessageId);
         }
     }
@@ -132,9 +132,9 @@ public sealed class WeixinClawAiMessageHandler : IWeixinClawMessageHandler
     /// <returns>The configured AI execution kernel.</returns>
     private async Task<IWantToRun> GetOrCreateIWantToRunAsync(WeixinClawAccount account, WeixinClawMessageReceivedContext context)
     {
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
         var key = $"{context.AccountId}:{context.FromUserId}-{account.PromptRangeCode}";
         if (s_iWantToRuns.TryGetValue(key, out var cached))
         {

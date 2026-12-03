@@ -33,6 +33,35 @@ var app = new Vue({
             datasetTotal: 0,
             datasetOffset: 0,
             datasetMoreBusy: false,
+            datasetProposals: [],
+            modelProposals: [],
+            proposalsPending: true,
+            proposalBusy: false,
+            behaviorProposal: {
+                providerKey: "neuchar-chat-feedback",
+                proposalKey: "",
+                workspaceId: "",
+                sourceRevision: "",
+                changeSetId: "",
+                maxExamples: 10000,
+                maxRows: 10000,
+                evaluationRatio: 0.2,
+                maxBytes: 52428800
+            },
+            modelProposal: {
+                datasetProposalId: null,
+                workerAlias: "",
+                jobExternalId: "",
+                artifactExternalId: "",
+                proposalKey: "",
+                changeSetId: "",
+                modelAlias: "",
+                modelId: "",
+                expectedBaseModelId: "",
+                capabilityProfileJson: "{\"chat\":true}",
+                evaluationSummaryJson: "{}"
+            },
+            runtimeAlias: "",
             jobs: [],
             jobsPage: 1,
             jobsTotal: 0,
@@ -86,6 +115,7 @@ var app = new Vue({
                 { id: "ft-model-prep", step: "Worker", labelKey: "ModelPreparationTitle" },
                 { id: "ft-preflight", step: "Worker", labelKey: "Preflight" },
                 { id: "ft-datasets", step: "Data", labelKey: "Datasets" },
+                { id: "ft-proposals", step: "Publish", labelKey: "ProposalsTitle" },
                 { id: "ft-training", step: "Training", labelKey: "CreateJob" },
                 { id: "ft-jobs", step: "Monitor", labelKey: "Jobs" },
                 { id: "ft-monitor", step: "Monitor", labelKey: "Monitor" },
@@ -354,6 +384,14 @@ var app = new Vue({
                 valid = Array.isArray(data) && data.every(item => this.validDataset(item));
             } else if (method === "GetDatasetsPageAsync") {
                 valid = this.validCatalogPage(data, item => this.validDataset(item));
+            } else if (["GetDatasetProposalsAsync", "GetPendingDatasetProposalsAsync"].indexOf(method) >= 0) {
+                valid = Array.isArray(data) && data.every(item => this.validDatasetProposal(item));
+            } else if (["GetFineTuningModelProposalsAsync", "GetPendingFineTuningModelProposalsAsync"].indexOf(method) >= 0) {
+                valid = Array.isArray(data) && data.every(item => this.validModelProposal(item));
+            } else if (["CreateBehaviorDatasetProposalAsync", "CreateDatasetProposalAsync", "ApproveDatasetProposalAsync", "RejectDatasetProposalAsync"].indexOf(method) >= 0) {
+                valid = this.validDatasetProposal(data);
+            } else if (["CreateFineTuningModelProposalAsync", "ApproveFineTuningModelProposalAsync", "CreateFineTuningModelDraftAsync", "PublishFineTuningModelProposalAsync", "RollbackFineTuningModelAsync"].indexOf(method) >= 0) {
+                valid = this.validModelProposal(data);
             } else if (method === "MigrateLegacyMetadataAsync") {
                 valid = this.isRecord(data) && ["Completed", "Failed", "Cancelled"].indexOf(data.status) >= 0
                     && Number.isInteger(data.datasets) && data.datasets >= 0
@@ -431,6 +469,22 @@ var app = new Vue({
                 && Number.isInteger(dataset.rows) && dataset.rows > 0
                 && typeof dataset.sha256 === "string" && typeof dataset.createdUtc === "string";
         },
+        validDatasetProposal(proposal) {
+            return this.isRecord(proposal) && Number.isInteger(proposal.id) && proposal.id > 0
+                && typeof proposal.proposalKey === "string" && typeof proposal.workspaceId === "string"
+                && typeof proposal.sourceRevision === "string" && typeof proposal.approvalState === "string"
+                && typeof proposal.changeSetId === "string" && typeof proposal.workerAlias === "string"
+                && typeof proposal.trainingState === "string" && Number.isInteger(proposal.trainingRows)
+                && Number.isInteger(proposal.evaluationRows);
+        },
+        validModelProposal(proposal) {
+            return this.isRecord(proposal) && Number.isInteger(proposal.id) && proposal.id > 0
+                && typeof proposal.proposalKey === "string" && typeof proposal.changeSetId === "string"
+                && typeof proposal.workerAlias === "string" && typeof proposal.jobExternalId === "string"
+                && typeof proposal.artifactExternalId === "string" && typeof proposal.modelAlias === "string"
+                && typeof proposal.modelId === "string" && typeof proposal.approvalState === "string"
+                && typeof proposal.publishState === "string";
+        },
         validJob(job) {
             return this.isRecord(job) && typeof job.id === "string" && typeof job.name === "string"
                 && ["Queued", "Running", "Pausing", "Paused", "Resuming", "Cancelling", "Cancelled", "Succeeded", "Failed", "Interrupted"].indexOf(job.state) >= 0
@@ -450,6 +504,13 @@ var app = new Vue({
             var isFormData = typeof FormData !== "undefined" && requestPayload instanceof FormData;
             var runtimeMethods = ["GetFineTuningRuntimeAsync", "SetFineTuningEnabledAsync"];
             var managedMethods = ["GenerateWorkerSecretAsync", "StartManagedWorkerAsync", "StopManagedWorkerAsync", "GetManagedWorkerStatusAsync"];
+            var proposalGetMethods = ["GetDatasetProposalsAsync", "GetPendingDatasetProposalsAsync",
+                "GetFineTuningModelProposalsAsync", "GetPendingFineTuningModelProposalsAsync"];
+            var proposalBodyMethods = ["CreateBehaviorDatasetProposalAsync", "CreateDatasetProposalAsync",
+                "CreateFineTuningModelProposalAsync"];
+            var proposalQueryMethods = ["ApproveDatasetProposalAsync", "RejectDatasetProposalAsync",
+                "ApproveFineTuningModelProposalAsync", "CreateFineTuningModelDraftAsync",
+                "RollbackFineTuningModelAsync", "PublishFineTuningModelProposalAsync"];
             if (managedMethods.indexOf(method) >= 0) {
                 var explicitAlias = requestPayload.workerAlias || alias;
                 if (post) {
@@ -458,6 +519,22 @@ var app = new Vue({
                 } else {
                     requestPayload = { workerAlias: explicitAlias };
                 }
+            } else if (proposalGetMethods.indexOf(method) >= 0) {
+                // Proposal endpoints are tenant/owner scoped and must not inherit a Worker query parameter.
+                requestPayload = {};
+            } else if (proposalBodyMethods.indexOf(method) >= 0) {
+                // Proposal creation requests carry all data in the validated request body.
+                if (!post) { requestPayload = {}; }
+            } else if (proposalQueryMethods.indexOf(method) >= 0) {
+                config.params = { id: requestPayload.id };
+                if (method === "PublishFineTuningModelProposalAsync") {
+                    config.params.runtimeAlias = requestPayload.runtimeAlias;
+                }
+                requestPayload = {};
+            } else if (method === "StartApprovedDatasetProposalJobAsync") {
+                config.params = { workerAlias: alias, proposalId: requestPayload.proposalId };
+                requestPayload = Object.assign({}, requestPayload);
+                delete requestPayload.proposalId;
             } else if (method !== "GetWorkersAsync" && method !== "SaveWorkerAsync" && runtimeMethods.indexOf(method) < 0) {
                 if (post) {
                     config.params = { workerAlias: alias };
@@ -490,6 +567,7 @@ var app = new Vue({
         refresh() {
             this.workersPending = true;
             this.catalogPending = true;
+            this.proposalsPending = true;
             this.loadFineTuningRuntime();
             this.requestPoll();
         },
@@ -520,6 +598,13 @@ var app = new Vue({
                             this.selectWorker();
                             return;
                         }
+                    }
+                }
+                if (this.proposalsPending) {
+                    try {
+                        await this.loadProposals();
+                    } catch (error) {
+                        errors.push(error.message);
                     }
                 }
                 if (!this.workerAlias) {
@@ -786,12 +871,15 @@ var app = new Vue({
             this.jobs = [];
             this.jobsPage = 1;
             this.jobsTotal = 0;
+            this.datasetProposals = [];
+            this.modelProposals = [];
             this.selectedId = "";
             this.clearJobDetails();
             this.form.modelId = "";
             this.form.datasetId = "";
             this.form.evalDatasetId = null;
             this.catalogPending = true;
+            this.proposalsPending = true;
             this.connectionError = "";
             this.lastConnectedUtc = null;
             this.actionError = "";
@@ -827,6 +915,148 @@ var app = new Vue({
                 this.reportAction(error);
             } finally {
                 this.datasetMoreBusy = false;
+            }
+        },
+        async loadProposals() {
+            var results = await Promise.all([
+                this.request("GetDatasetProposalsAsync"),
+                this.request("GetPendingDatasetProposalsAsync"),
+                this.request("GetFineTuningModelProposalsAsync"),
+                this.request("GetPendingFineTuningModelProposalsAsync")
+            ]);
+            var merge = (first, second) => {
+                var map = {};
+                first.concat(second).forEach(item => { map[item.id] = item; });
+                return Object.keys(map).map(id => map[id]).sort((a, b) => b.id - a.id);
+            };
+            this.datasetProposals = merge(results[0], results[1]);
+            this.modelProposals = merge(results[2], results[3]);
+            this.proposalsPending = false;
+        },
+        proposalFormReady() {
+            var form = this.behaviorProposal;
+            return form.providerKey.trim() && form.proposalKey.trim() && form.workspaceId.trim()
+                && form.sourceRevision.trim() && form.changeSetId.trim()
+                && Number.isInteger(Number(form.maxExamples)) && Number(form.maxExamples) > 0
+                && Number.isInteger(Number(form.maxRows)) && Number(form.maxRows) > 0
+                && Number(form.evaluationRatio) >= 0 && Number(form.evaluationRatio) <= 1;
+        },
+        async createBehaviorProposal() {
+            if (this.proposalBusy || !this.proposalFormReady()) { return; }
+            this.proposalBusy = true;
+            try {
+                var proposal = await this.request("CreateBehaviorDatasetProposalAsync", {
+                    providerKey: this.behaviorProposal.providerKey.trim(),
+                    proposalKey: this.behaviorProposal.proposalKey.trim(),
+                    workspaceId: this.behaviorProposal.workspaceId.trim(),
+                    sourceRevision: this.behaviorProposal.sourceRevision.trim(),
+                    changeSetId: this.behaviorProposal.changeSetId.trim(),
+                    maxExamples: Number(this.behaviorProposal.maxExamples),
+                    maxRows: Number(this.behaviorProposal.maxRows),
+                    evaluationRatio: Number(this.behaviorProposal.evaluationRatio),
+                    maxBytes: Number(this.behaviorProposal.maxBytes)
+                }, true);
+                this.datasetProposals = [proposal].concat(this.datasetProposals.filter(item => item.id !== proposal.id));
+                this.$message.success(this.t("ProposalCreated"));
+            } catch (error) {
+                this.reportAction(error);
+            } finally {
+                this.proposalBusy = false;
+            }
+        },
+        async updateDatasetProposal(proposal, action) {
+            if (this.proposalBusy || !proposal || ["ApproveDatasetProposalAsync", "RejectDatasetProposalAsync"].indexOf(action) < 0) { return; }
+            this.proposalBusy = true;
+            try {
+                var updated = await this.request(action, { id: proposal.id }, true);
+                this.datasetProposals = [updated].concat(this.datasetProposals.filter(item => item.id !== updated.id));
+                this.$message.success(this.t("ProposalUpdated"));
+            } catch (error) {
+                this.reportAction(error);
+            } finally {
+                this.proposalBusy = false;
+            }
+        },
+        useDatasetProposal(proposal) {
+            if (!proposal) { return; }
+            this.modelProposal.datasetProposalId = proposal.id;
+            this.modelProposal.workerAlias = proposal.workerAlias || this.workerAlias;
+            this.modelProposal.jobExternalId = proposal.jobExternalId || "";
+            this.modelProposal.changeSetId = proposal.changeSetId || "";
+            this.workerAlias = proposal.workerAlias || this.workerAlias;
+            this.$message.success(this.t("ProposalSelected"));
+        },
+        modelProposalFormReady() {
+            var form = this.modelProposal;
+            return Number.isInteger(Number(form.datasetProposalId)) && Number(form.datasetProposalId) > 0
+                && form.workerAlias.trim() && form.jobExternalId.trim() && form.artifactExternalId.trim()
+                && form.proposalKey.trim() && form.changeSetId.trim() && form.modelAlias.trim() && form.modelId.trim();
+        },
+        async createModelProposal() {
+            if (this.proposalBusy || !this.modelProposalFormReady()) { return; }
+            this.proposalBusy = true;
+            try {
+                var form = this.modelProposal;
+                var proposal = await this.request("CreateFineTuningModelProposalAsync", {
+                    datasetProposalId: Number(form.datasetProposalId),
+                    workerAlias: form.workerAlias.trim(),
+                    jobExternalId: form.jobExternalId.trim(),
+                    artifactExternalId: form.artifactExternalId.trim(),
+                    proposalKey: form.proposalKey.trim(),
+                    changeSetId: form.changeSetId.trim(),
+                    modelAlias: form.modelAlias.trim(),
+                    modelId: form.modelId.trim(),
+                    expectedBaseModelId: form.expectedBaseModelId.trim(),
+                    capabilityProfileJson: form.capabilityProfileJson,
+                    evaluationSummaryJson: form.evaluationSummaryJson
+                }, true);
+                this.modelProposals = [proposal].concat(this.modelProposals.filter(item => item.id !== proposal.id));
+                this.$message.success(this.t("ProposalCreated"));
+            } catch (error) {
+                this.reportAction(error);
+            } finally {
+                this.proposalBusy = false;
+            }
+        },
+        async runModelProposalAction(proposal, action) {
+            if (this.proposalBusy || !proposal) { return; }
+            if (action === "PublishFineTuningModelProposalAsync" && !this.runtimeAlias.trim()) {
+                this.reportAction(new Error(this.t("RuntimeAliasRequired")));
+                return;
+            }
+            this.proposalBusy = true;
+            try {
+                var payload = { id: proposal.id };
+                if (action === "PublishFineTuningModelProposalAsync") { payload.runtimeAlias = this.runtimeAlias.trim(); }
+                var updated = await this.request(action, payload, true);
+                this.modelProposals = [updated].concat(this.modelProposals.filter(item => item.id !== updated.id));
+                this.$message.success(this.t("ProposalUpdated"));
+            } catch (error) {
+                this.reportAction(error);
+            } finally {
+                this.proposalBusy = false;
+            }
+        },
+        async startApprovedDatasetProposal(proposal) {
+            if (this.proposalBusy || !proposal || proposal.approvalState !== "Approved") { return; }
+            if (!this.form.name.trim()) { this.form.name = "proposal-" + proposal.id; }
+            if (!this.form.modelId && proposal.baseModelId) { this.form.modelId = proposal.baseModelId; }
+            this.proposalBusy = true;
+            try {
+                var job = await this.request("StartApprovedDatasetProposalJobAsync", Object.assign({}, this.form, {
+                    proposalId: proposal.id,
+                    name: this.form.name.trim(),
+                    evalDatasetId: this.form.evalDatasetId || null,
+                    targetModules: this.form.targetModules.trim()
+                }), true, proposal.workerAlias || this.workerAlias);
+                this.jobs = [job].concat(this.jobs.filter(item => item.id !== job.id)).slice(0, 10);
+                this.jobsTotal++;
+                this.selectJob(job);
+                this.$message.success(this.t("JobSubmitted"));
+            } catch (error) {
+                this.reportAction(error);
+            } finally {
+                this.proposalBusy = false;
             }
         },
         blankWorkerEditor() {

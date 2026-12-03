@@ -75,14 +75,14 @@ namespace Senparc.Xncf.SenMapic.OHS.Local.AppService
         {
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
-        //Legacy comment translated to English.
+
         //             request.Url, 5, 10, request.Deepth, request.PageNumber, true);
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
-        //Legacy comment translated to English.
+
+
+
+
+
+
 
         //      await _senMapicTaskService.StartTaskAsync(crawTask);
 
@@ -118,23 +118,6 @@ namespace Senparc.Xncf.SenMapic.OHS.Local.AppService
         {
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
-                /* Legacy comment translated to English.
-
-                  *
-
-                  * parametersdescription：
-
-                  * Legacy comment translated to English.
-
-                  * Legacy comment translated to English.
-
-                  *
-
-                  * Legacy comment translated to English.
-
-                  * Legacy comment translated to English.
-
-                  */
 
                 double calcResult = request.Number1;
                 var theOperator = request.Operator;

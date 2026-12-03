@@ -315,7 +315,7 @@ public sealed class DesktopBridgeController : ControllerBase
         }
         catch (OperationCanceledException) when (streamCancellation.IsCancellationRequested)
         {
-            //Legacy comment translated to English.
+
         }
     }
 
@@ -375,7 +375,7 @@ public sealed class DesktopBridgeController : ControllerBase
         }
         catch (OperationCanceledException) when (streamCancellation.IsCancellationRequested)
         {
-            //Legacy comment translated to English.
+
         }
     }
 
