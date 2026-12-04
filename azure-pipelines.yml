@@ -47,11 +47,11 @@ jobs:
       restoreKeys: 'nuget'
     displayName: 'Cache NuGet Packages'
 
-  # ✅ 使用 NuGet 6.3.0
+  # ✅ NuGet 7.6+ required by external service connections using API key authentication
   - task: NuGetToolInstaller@1
-    displayName: 'Use NuGet 6.3.0'
+    displayName: 'Use NuGet 7.6.0'
     inputs:
-      versionSpec: '6.3.0'
+      versionSpec: '7.6.0'
 
   - script: |
       nuget sources remove -name nuget.org
@@ -82,9 +82,9 @@ jobs:
       custom: '--list-sdks '
 
   # - task: NuGetToolInstaller@1
-  #   displayName: 'Use NuGet 6.3.0'
+  #   displayName: 'Use NuGet 7.6.0'
   #   inputs:
-  #     versionSpec: '6.3.0'
+  #     versionSpec: '7.6.0'
   #     checkLatest: true
 
   # - task: NuGetCommand@2
@@ -114,9 +114,9 @@ jobs:
   #     configuration: '$(buildConfiguration)'
 
   # - task: NuGetToolInstaller@1
-  #   displayName: 'Use NuGet 5.2.0'
+  #   displayName: 'Use NuGet 7.6.0'
   #   inputs:
-  #     versionSpec: 5.2.0
+  #     versionSpec: '7.6.0'
   #     checkLatest: true
 
   - powershell: |

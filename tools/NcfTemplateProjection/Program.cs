@@ -1206,8 +1206,26 @@ sealed class TemplateProjection
             return null;
         }
 
+        CopyBuildOutputPackagesToLocalFeed(feedPath);
         EnsureReferencedPackagesInLocalFeed(feedPath, result);
         return feedPath;
+    }
+
+    private void CopyBuildOutputPackagesToLocalFeed(string feedPath)
+    {
+        var buildOutput = Path.Combine(_repoRoot, "src", "BuildOutPut");
+        if (!Directory.Exists(buildOutput))
+        {
+            return;
+        }
+
+        foreach (var package in Directory.GetFiles(buildOutput, "*.nupkg", SearchOption.TopDirectoryOnly))
+        {
+            File.Copy(
+                package,
+                Path.Combine(feedPath, Path.GetFileName(package)),
+                overwrite: true);
+        }
     }
 
     private static void ClearLocalPackageFeed(string feedPath)
