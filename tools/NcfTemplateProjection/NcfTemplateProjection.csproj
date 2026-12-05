@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.0.3-preview.4</Version>
     <PackageReleaseNotes>[2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
       1. chore: clean up legacy code and update project configurations.
       2. chore: update documentation and .gitignore for NcfTemplateProjection.
@@ -11,7 +11,10 @@
       [2026-12-04] v1.0.2-preview.3 Improve template projection references and documentation consistency.
       1. Refresh projection references and generated template assets.
       2. Remove obsolete documentation artifacts and align project metadata.
-    </PackageReleaseNotes>
+        [2026-12-05] v1.0.3-preview.4 Align template projection metadata with the current source layout.
+        1. Update projection and template version metadata used by generated package content.
+        2. Remove obsolete projection program code that is no longer part of the template flow.
+</PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <InvariantGlobalization>true</InvariantGlobalization>

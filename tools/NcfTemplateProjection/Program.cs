@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.0.3-preview.4 Align template projection metadata with the current source layout
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;

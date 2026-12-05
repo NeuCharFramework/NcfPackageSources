@@ -3,6 +3,12 @@
 
     File name: XncfModuleOperationService.cs
     File description: Provides shared module inventory, state, and update operations.
+
+    Created by: Senparc - 20261205
+
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Add AI-compatible batch XNCF module management
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;

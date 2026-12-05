@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.1.0-preview.3</Version>
     <AssemblyName>Senparc.Xncf.XncfModuleManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.XncfModuleManager</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -100,7 +100,10 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
-    </PackageReleaseNotes>
+        [2026-12-05] v1.1.0-preview.3 Add AI-compatible batch XNCF module management.
+        1. Add service operations and local functions for listing, enabling, disabling, and updating modules.
+        2. Expose localized module-management metadata for natural-language administration.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

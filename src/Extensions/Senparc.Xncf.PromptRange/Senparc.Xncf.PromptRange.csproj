@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.1-preview.2</Version>
     <!--<TargetFramework>net5.0</TargetFramework>-->
     <!--<RazorLangVersion>2.0</RazorLangVersion>-->
     <LangVersion>10.0</LangVersion>
@@ -191,7 +191,8 @@
         1. Store AI-generated Prompt versions as Draft records bound to a server-created ChangeSet.
         2. Add Prompt promotion and rollback target contracts.
         3. Generate six-provider PromptRange migrations with dotnet ef.
-    </PackageReleaseNotes>
+        [2026-12-05] v1.0.1-preview.2 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Debug-Dapr;Test;TemplateRelease;NcfDebugForPromptRange</Configurations>
     <DefineConstants Condition="'$(Configuration)|$(Platform)'=='NcfDebugForPromptRange|AnyCPU'">

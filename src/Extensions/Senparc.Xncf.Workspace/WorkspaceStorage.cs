@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB
+
 ----------------------------------------------------------------*/
 
 using System.Collections.Concurrent;

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.0.0-preview.3</Version>
+		<Version>1.1.0-preview.4</Version>
 		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -229,7 +229,10 @@
         1. Show the reflected method name independently from the localized Function name and technical key.
         2. Include the method name in access-control search results.
         [2026-12-04] Migrate administrator passwords to Argon2id and add post-quantum secret protection
-    </PackageReleaseNotes>
+        [2026-12-05] v1.1.0-preview.4 Add batch XNCF module management to the administration UI.
+        1. Add localized module-management controls and status presentation for batch operations.
+        2. Connect the administration page and client script to AI-compatible module actions.
+</PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->
 		<GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>

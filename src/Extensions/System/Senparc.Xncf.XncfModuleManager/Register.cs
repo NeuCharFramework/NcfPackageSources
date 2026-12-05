@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Add AI-compatible batch XNCF module management
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;

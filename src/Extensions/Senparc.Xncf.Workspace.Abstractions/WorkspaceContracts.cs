@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261205
     Change description: Increase the default complete-file read limit to 10 MiB
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Workspace.Abstractions;
