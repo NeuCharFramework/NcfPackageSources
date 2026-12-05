@@ -295,7 +295,7 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
         /// </summary>
         public async Task<StringAppResponse> GetAllXncfModulesForAi()
         {
-            return await GetStringResponseAsync(async (response, logger) =>
+            return await this.GetStringResponseAsync(async (response, logger) =>
             {
                 var modules = await _moduleOperationService.GetInstalledInventoryAsync().ConfigureAwait(false);
                 var builder = new StringBuilder();
@@ -337,7 +337,7 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
             string moduleUidOrName = null,
             bool all = false)
         {
-            return await GetStringResponseAsync(async (response, logger) =>
+            return await this.GetStringResponseAsync(async (response, logger) =>
             {
                 var normalizedOperation = operation?.Trim().ToLowerInvariant();
                 if (normalizedOperation is not ("enable" or "disable" or "update"))

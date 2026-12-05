@@ -1181,7 +1181,11 @@ sealed class TemplateProjection
             _repoRoot);
         if (output.ExitCode != 0)
         {
-            result.Errors.Add($"Local package generation failed: {output.Error}");
+            var buildDetails = string.Join(
+                Environment.NewLine,
+                new[] { output.Error, output.Output }
+                    .Where(text => !string.IsNullOrWhiteSpace(text)));
+            result.Errors.Add($"Local package generation failed:{Environment.NewLine}{buildDetails}");
             return null;
         }
 
