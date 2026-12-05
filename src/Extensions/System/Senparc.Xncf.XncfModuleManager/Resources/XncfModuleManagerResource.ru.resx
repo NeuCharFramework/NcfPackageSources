@@ -48,5 +48,17 @@
   <data name="Function.XncfManager.ViewFunctionStatus.Description" xml:space="preserve">
     <value>Показывает состояние загрузки функций текущего модуля XNCF</value>
   </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Name" xml:space="preserve">
+    <value>Получить список модулей для ИИ</value>
+  </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Description" xml:space="preserve">
+    <value>Возвращает имена, UID, состояния, доступные обновления и ошибки регистрации установленных модулей</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Name" xml:space="preserve">
+    <value>Управлять модулями XNCF</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
+    <value>Включает, отключает или обновляет все либо выбранные по названию модули</value>
+  </data>
 
 </root>

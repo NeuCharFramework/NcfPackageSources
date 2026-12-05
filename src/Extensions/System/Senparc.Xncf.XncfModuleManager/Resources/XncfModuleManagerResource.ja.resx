@@ -48,5 +48,17 @@
   <data name="Function.XncfManager.ViewFunctionStatus.Description" xml:space="preserve">
     <value>現在の XNCF モジュールの Function 読み込み状態を表示します</value>
   </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Name" xml:space="preserve">
+    <value>AI 用モジュール一覧を取得</value>
+  </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Description" xml:space="preserve">
+    <value>インストール済みモジュールの名前、UID、状態、更新情報、登録エラーを取得します</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Name" xml:space="preserve">
+    <value>XNCF モジュールを管理</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
+    <value>自然言語で指定したすべてまたは特定のモジュールを有効化、無効化、更新します</value>
+  </data>
 
 </root>

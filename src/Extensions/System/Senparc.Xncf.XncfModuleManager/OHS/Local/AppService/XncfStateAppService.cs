@@ -44,6 +44,7 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
     {
         private readonly XncfModuleServiceExtension _xncfModuleServiceExtension;
         private readonly Senparc.Ncf.Service.XncfModuleService _xncfModuleService;
+        private readonly XncfModuleOperationService _moduleOperationService;
 
         /// <summary>
         /// Initializes the XNCF module-state function service.
@@ -54,10 +55,12 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
         public XncfStateAppService(
             IServiceProvider serviceProvider,
             XncfModuleServiceExtension xncfModuleServiceExtension,
-            Senparc.Ncf.Service.XncfModuleService xncfModuleService) : base(serviceProvider)
+            Senparc.Ncf.Service.XncfModuleService xncfModuleService,
+            XncfModuleOperationService moduleOperationService) : base(serviceProvider)
         {
             _xncfModuleServiceExtension = xncfModuleServiceExtension;
             _xncfModuleService = xncfModuleService;
+            _moduleOperationService = moduleOperationService;
         }
 
         //[ApiBind]
@@ -275,6 +278,119 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
                 }
 
                 return response.Data.Replace("\r\n", "<br />");
+            });
+        }
+
+        [FunctionRender(
+            typeof(XncfModuleManagerResource),
+            "Function.XncfManager.GetAllModulesForAi.Name",
+            "Function.XncfManager.GetAllModulesForAi.Description",
+            typeof(Register))]
+        /// <summary>
+        /// Returns the installed-module inventory with separated lifecycle, update,
+        /// and runtime-registration status for AI disambiguation.
+        /// </summary>
+        public async Task<StringAppResponse> GetAllXncfModulesForAi()
+        {
+            return await GetStringResponseAsync(async (response, logger) =>
+            {
+                var modules = await _moduleOperationService.GetInstalledInventoryAsync().ConfigureAwait(false);
+                var builder = new StringBuilder();
+                builder.AppendLine($"系统共检测到 {modules.Count} 个已安装模块：");
+                foreach (var module in modules)
+                {
+                    builder.AppendLine($"- {module.MenuName} / {module.Name}");
+                    builder.AppendLine($"  UID：{module.Uid}");
+                    builder.AppendLine($"  版本：{module.Version}，可用版本：{module.AvailableVersion ?? "运行时不可用"}");
+                    builder.AppendLine($"  状态：{module.StatusCode}");
+                    if (module.HasUpdate)
+                    {
+                        builder.AppendLine($"  可更新：{module.Version} -> {module.AvailableVersion}");
+                    }
+                    if (!string.IsNullOrWhiteSpace(module.RegistrationError))
+                    {
+                        builder.AppendLine($"  异常：{module.RegistrationError}");
+                    }
+                }
+
+                response.Data = builder.ToString();
+                return response.Data;
+            });
+        }
+
+        [FunctionRender(
+            typeof(XncfModuleManagerResource),
+            "Function.XncfManager.ManageModulesForAi.Name",
+            "Function.XncfManager.ManageModulesForAi.Description",
+            typeof(Register))]
+        /// <summary>
+        /// Enables, disables, or updates all installed modules or one fuzzily resolved module.
+        /// </summary>
+        /// <param name="operation">One of enable, disable, or update.</param>
+        /// <param name="moduleUidOrName">A UID, name, menu-name, or fuzzy semantic fragment.</param>
+        /// <param name="all">Whether the operation targets every installed module.</param>
+        public async Task<StringAppResponse> ManageXncfModulesForAi(
+            string operation,
+            string moduleUidOrName = null,
+            bool all = false)
+        {
+            return await GetStringResponseAsync(async (response, logger) =>
+            {
+                var normalizedOperation = operation?.Trim().ToLowerInvariant();
+                if (normalizedOperation is not ("enable" or "disable" or "update"))
+                {
+                    response.Data = "operation 只能是 enable、disable 或 update。";
+                    return response.Data;
+                }
+
+                var matches = await _moduleOperationService.ResolveAsync(moduleUidOrName, all).ConfigureAwait(false);
+                if (!all && matches.Count == 0)
+                {
+                    var candidates = (await _moduleOperationService.GetInstalledInventoryAsync().ConfigureAwait(false))
+                        .Where(item =>
+                            string.IsNullOrWhiteSpace(moduleUidOrName)
+                            || XncfModuleOperationService.NormalizeForMatch(item.Name)
+                                .Contains(XncfModuleOperationService.NormalizeForMatch(moduleUidOrName), StringComparison.Ordinal)
+                            || XncfModuleOperationService.NormalizeForMatch(item.MenuName)
+                                .Contains(XncfModuleOperationService.NormalizeForMatch(moduleUidOrName), StringComparison.Ordinal))
+                        .Take(8)
+                        .ToList();
+                    response.Data = candidates.Count > 0
+                        ? "匹配到多个或不确定的模块，请明确选择：\r\n"
+                          + string.Join("\r\n", candidates.Select(item => $"- {item.MenuName} / {item.Name} / {item.Uid}"))
+                        : $"未找到匹配模块：{moduleUidOrName}。请先获取全部模块信息。";
+                    return response.Data;
+                }
+
+                IReadOnlyList<XncfModuleOperationResult> results = normalizedOperation switch
+                {
+                    "enable" => await _moduleOperationService
+                        .SetStateAsync(matches.Select(item => item.Uid), XncfModules_State.开放)
+                        .ConfigureAwait(false),
+                    "disable" => await _moduleOperationService
+                        .SetStateAsync(matches.Select(item => item.Uid), XncfModules_State.关闭)
+                        .ConfigureAwait(false),
+                    _ => await _moduleOperationService
+                        .UpdateAsync(matches.Where(item => item.HasUpdate).Select(item => item.Uid), false)
+                        .ConfigureAwait(false)
+                };
+
+                if (normalizedOperation == "update" && results.Count == 0)
+                {
+                    response.Data = "目标模块当前均已是最新版本，无需更新。";
+                    return response.Data;
+                }
+
+                var builder = new StringBuilder();
+                builder.AppendLine(
+                    $"模块{(normalizedOperation == "enable" ? "启用" : normalizedOperation == "disable" ? "关闭" : "更新")}完成：");
+                foreach (var result in results)
+                {
+                    builder.AppendLine($"- {(result.Success ? "成功" : "失败")}：{result.ModuleName ?? result.Uid} - {result.Message}");
+                }
+
+                response.Data = builder.ToString();
+                return response.Data;
             });
         }
     }

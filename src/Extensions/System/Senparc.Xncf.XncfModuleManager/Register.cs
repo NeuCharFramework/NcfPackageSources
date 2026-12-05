@@ -111,6 +111,8 @@ namespace Senparc.Xncf.XncfModuleManager
         public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
             services.AddScoped<XncfModuleServiceExtension>();
+            services.AddScoped<XncfModuleOperationService>();
+            AddChatToolServices(services);
 
             return base.AddXncfModule(services, configuration, env);
         }

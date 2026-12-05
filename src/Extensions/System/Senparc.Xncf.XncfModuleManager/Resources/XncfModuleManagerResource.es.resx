@@ -48,5 +48,17 @@
   <data name="Function.XncfManager.ViewFunctionStatus.Description" xml:space="preserve">
     <value>Muestra el estado de carga de funciones del módulo XNCF actual</value>
   </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Name" xml:space="preserve">
+    <value>Obtener inventario de módulos para IA</value>
+  </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Description" xml:space="preserve">
+    <value>Obtiene nombres, UID, estados, actualizaciones y errores de registro de los módulos instalados</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Name" xml:space="preserve">
+    <value>Gestionar módulos XNCF</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
+    <value>Habilita, deshabilita o actualiza todos o módulos específicos mediante nombres en lenguaje natural</value>
+  </data>
 
 </root>
