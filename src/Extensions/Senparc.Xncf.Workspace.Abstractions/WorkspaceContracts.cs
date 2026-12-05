@@ -40,9 +40,20 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: Increase the default complete-file read limit to 10 MiB
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Workspace.Abstractions;
+
+/// <summary>
+/// Defines shared defaults used by Workspace clients and runtimes.
+/// </summary>
+public static class WorkspaceLimits
+{
+    public const int DefaultMaxFileReadBytes = 10 * 1024 * 1024;
+}
 
 /// <summary>Describes a workspace's identity, owner, storage location, and access metadata.</summary>
 public sealed record WorkspaceDescriptor(
@@ -313,7 +324,7 @@ public interface IWorkspaceClient : IAsyncDisposable
     /// <returns>A task that completes with file metadata and the file bytes.</returns>
     Task<WorkspaceFileContent> ReadFileAsync(
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -483,7 +494,7 @@ public interface IWorkspaceStorage
     Task<string> ReadFileAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -509,7 +520,7 @@ public interface IWorkspaceStorage
     Task<WorkspaceFileContent> ReadFileBytesAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default);
 
     /// <summary>

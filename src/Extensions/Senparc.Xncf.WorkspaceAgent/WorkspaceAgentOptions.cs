@@ -19,7 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: Increase the default complete-file read limit to 10 MiB
+
 ----------------------------------------------------------------*/
+
+using Senparc.Xncf.Workspace.Abstractions;
 
 namespace Senparc.Xncf.WorkspaceAgent;
 
@@ -44,7 +49,7 @@ public sealed record WorkspaceAgentOptions(
     string RootPath,
     long MaxWorkspaceBytes = 2L * 1024 * 1024 * 1024,
     int MaxEntriesPerList = 5000,
-    int MaxFileReadBytes = 2 * 1024 * 1024,
+    int MaxFileReadBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
     int MaxFileWriteBytes = 10 * 1024 * 1024,
     int MaxSearchFileBytes = 4 * 1024 * 1024,
     int MaxSearchFiles = 10_000,

@@ -786,7 +786,6 @@ sealed class TemplateProjection
         ReplacePackageReferences(sourceDocument, packageReferences.Values);
         MergeTargetOnlyItems(sourceDocument, targetDocument);
         RemoveDuplicateItemEntries(sourceDocument);
-        RemoveTemplateAdminEmbeddedResourceWildcard(sourceDocument, projection.Target);
 
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), leaveOpen: true))
@@ -814,29 +813,6 @@ sealed class TemplateProjection
             }
 
             item.Remove();
-        }
-    }
-
-    private static void RemoveTemplateAdminEmbeddedResourceWildcard(
-        XDocument document,
-        string targetProject)
-    {
-        if (!targetProject.Replace('\\', '/').Equals(
-                "Senparc.Areas.Admin/Senparc.Areas.Admin.csproj",
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        // Template Admin serves wwwroot through the web project; embedding the
-        // same wildcard here duplicates SDK resources and breaks manifest generation.
-        foreach (var item in document.Descendants("EmbeddedResource").ToList())
-        {
-            var include = item.Attribute("Include")?.Value.Replace('\\', '/');
-            if (string.Equals(include, "wwwroot/**/*", StringComparison.OrdinalIgnoreCase))
-            {
-                item.Remove();
-            }
         }
     }
 

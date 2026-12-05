@@ -103,6 +103,19 @@ public class NeuCharChatAttachmentTests
     public void Cleanup() => _services.Dispose();
 
     [TestMethod]
+    public void ReadLimits_UseTenMiBDefaultAndHonorWorkspaceOverride()
+    {
+        Assert.AreEqual(10 * 1024 * 1024, WorkspaceLimits.DefaultMaxFileReadBytes);
+        Assert.AreEqual(10 * 1024 * 1024, new WorkspaceOptions().MaxFileReadBytes);
+        Assert.AreEqual(10 * 1024 * 1024, _reader.ReadLimit);
+        Assert.AreEqual(10 * 1024 * 1024, _attachments.UploadLimit);
+
+        var configured = new WorkspaceOptions { MaxFileReadBytes = 6 * 1024 * 1024 };
+        using var reader = new WorkspaceDocumentReader(Options.Create(configured));
+        Assert.AreEqual(6 * 1024 * 1024, reader.ReadLimit);
+    }
+
+    [TestMethod]
     public async Task Upload_PreservesOriginalAndAllowsExplicitUserUploadInReadOnlyAiSession()
     {
         var bytes = Encoding.UTF8.GetBytes("Hello 中文\nSecond paragraph.");

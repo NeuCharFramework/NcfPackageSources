@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.4</Version>
+    <Version>1.0.2-preview.5</Version>
     <AssemblyName>Senparc.Xncf.NeuCharChat</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharChat</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -36,6 +36,9 @@
       [2026-12-04] v1.0.2-preview.4 Improve chat task tracking, archived labels, and source documentation consistency.
       1. Propagate task ownership across chat workflows and improve archived task display labels.
       2. Refresh module localization, references, and project metadata.
+      [2026-12-05] v1.0.2-preview.5 Update workspace attachment limits and localized vision controls.
+      1. Add coverage for the default and configured workspace read limits.
+      2. Localize the NeuCharChat vision authorization controls.
     </PackageReleaseNotes>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>..\..\BuildOutPut\Senparc.Xncf.NeuCharChat.XML</DocumentationFile>

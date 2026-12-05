@@ -88,7 +88,7 @@ public sealed class WorkspaceClientFactory : IWorkspaceClientFactory
         /// <inheritdoc />
         public Task<WorkspaceFileContent> ReadFileAsync(
             string relativePath,
-            int maxBytes = 2 * 1024 * 1024,
+            int maxBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
             CancellationToken cancellationToken = default)
         {
             EnsureRead();

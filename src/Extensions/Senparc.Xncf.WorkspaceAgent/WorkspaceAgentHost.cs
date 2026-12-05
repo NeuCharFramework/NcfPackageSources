@@ -316,7 +316,7 @@ public static class WorkspaceAgentHost
             root,
             GetLong(values, "max-workspace-bytes", 2L * 1024 * 1024 * 1024),
             GetInt(values, "max-entries", 5000),
-            GetInt(values, "max-read-bytes", 2 * 1024 * 1024),
+            GetInt(values, "max-read-bytes", WorkspaceLimits.DefaultMaxFileReadBytes),
             GetInt(values, "max-write-bytes", 10 * 1024 * 1024),
             GetInt(values, "max-search-file-bytes", 4 * 1024 * 1024),
             GetInt(values, "max-search-files", 10_000),

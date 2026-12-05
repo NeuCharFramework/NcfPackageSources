@@ -252,7 +252,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     public async Task<string> ReadFileAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = Abstractions.WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default)
     {
         var file = await ReadFileBytesAsync(
@@ -285,7 +285,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     public async Task<WorkspaceFileContent> ReadFileBytesAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = Abstractions.WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default)
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);
