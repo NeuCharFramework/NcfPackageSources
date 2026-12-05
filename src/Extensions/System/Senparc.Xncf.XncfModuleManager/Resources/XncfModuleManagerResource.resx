@@ -60,5 +60,10 @@
   <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
     <value>按自然语言可解析的名称启用、关闭或更新全部或指定模块</value>
   </data>
+  <data name="AdminChat.Command.ManageModules" xml:space="preserve"><value>管理 XNCF 模块</value></data>
+  <data name="AdminChat.Command.ManageModulesHint" xml:space="preserve"><value>开启、关闭或更新全部或指定模块</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.Request" xml:space="preserve"><value>模块操作</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestHint" xml:space="preserve"><value>例如：关闭知识库模块、升级所有模块</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestPlaceholder" xml:space="preserve"><value>用自然语言描述需要执行的模块操作</value></data>
 
 </root>

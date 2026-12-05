@@ -6,6 +6,30 @@ NCF 后端 Template 内容。
 旧的 `NcfWebAdminSyncTool` 仍然保留，作为兼容入口。新的修改应优先使用这个
 确定性工具链。
 
+## 运行环境
+
+NCF 当前主要使用 .NET 10。投影工具和旧版同步工具也统一以 `net10.0` 构建，
+因此运行前请确认已安装 .NET 10 SDK：
+
+```bash
+dotnet --version
+```
+
+源码解决方案、`NcfWebAdminBaseline` 以及工具链应使用同一代 .NET SDK。不要用
+`.NET 8` SDK 运行本工具后再用 `.NET 10` 构建源码包，以免出现不一致的还原、
+生成资产或运行时行为。
+
+首次运行或 NuGet 缓存不完整时，先执行：
+
+```bash
+dotnet restore src/NcfPackageSources.sln
+dotnet build src/NcfPackageSources.sln \
+  --configuration Release \
+  --no-restore \
+  -m:1 \
+  -p:CompressionEnabled=false
+```
+
 ## 命令
 
 在 `NcfPackageSources` 仓库根目录执行：
@@ -47,12 +71,20 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 当前的 `Senparc.Xncf.NeuCharChat`，不会复制旧的 stale artifact；它不会修改数据库，
 也不会生成或执行 Migration。
 
+如果看到 `Microsoft.TemplateEngine.*.dll` 不存在或
+`GenerateDepsFile` 失败，通常是全局 NuGet 缓存目录不完整。删除对应的损坏包
+缓存目录后重新执行 `dotnet restore src/NcfPackageSources.sln`，确认包目录中的
+`lib/netstandard2.0` 文件实际存在，再重新运行上述构建命令。
+
 ## 安全行为
 
 - `plan` 只输出计划，不修改文件。
 - `check` 只检查差异，发现投影漂移时返回失败。
 - `generate` 默认拒绝覆盖存在未提交修改的目标仓库。
 - `--allow-dirty-target` 是显式的强制选项，使用前必须先检查目标差异。
+- 如果上一次 `generate` 已经按预期修改了目标仓库，后续运行仍可能因这些文件
+  相对目标仓库 Git HEAD 尚未提交而被判定为 dirty。请先审查并提交/暂存这些修改，
+  或在确认差异安全后显式使用 `--allow-dirty-target`。
 - `generate` 默认会删除投影所有权范围内、但源目录已经不存在的文件。
   如需保留这些文件，可使用 `--no-prune`。
 - 投影状态写入 Template 之外的 `tools/NcfTemplateProjection/state/`；

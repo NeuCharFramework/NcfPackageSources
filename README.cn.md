@@ -96,7 +96,8 @@ src/NcfPackageSources_Include_NcfWebAdminBaseline.sln
 | `tools/BuildXncfBuilderTemplate/` | 准备 `Senparc.Xncf.XncfBuilder.Template` 的占位符 |
 | `docs/` | 架构说明、实现指南、迁移记录和故障排查文档 |
 | `skills/` | 用于创建、维护、打包和升级 XNCF 模块的仓库工作流 |
-| `azure-pipelines.yml` | Release 构建、包验证和 NuGet 发布流水线 |
+| `.github/workflows/publish-nuget.yml` | Release 构建、包验证和基于 OIDC 的 NuGet 发布 |
+| `azure-pipelines.yml` | 原有 Azure DevOps 发布流水线，本次保持不变作为 Plan B |
 
 更多详情请查看[扩展模块说明](src/Extensions/readme.md)和[工具说明](tools/readme.cn.md)。
 
@@ -229,7 +230,11 @@ Workspace NativeAgent 默认禁止执行。Docker 是受支持的隔离执行方
 
 ## 打包和发布
 
-Azure DevOps 流水线以 Release 配置构建 `src/NcfPackageSources.sln`。启用 `GeneratePackageOnBuild` 的项目会生成 `.nupkg`，随后由流水线自动发现并推送到 NuGet.org。
+GitHub Actions 是正式的 NuGet 发布入口。工作流以 Release 配置构建
+`src/NcfPackageSources.sln`，通过 GitHub OIDC 使用 NuGet Trusted Publishing。
+启用 `GeneratePackageOnBuild` 的项目会生成 `.nupkg`，工作流先验证并上传构建
+产物，再由受保护的发布 Job 推送到 NuGet.org。GitHub 与 NuGet.org 后台配置请
+参阅 [GitHub NuGet Trusted Publishing 操作文档](docs/GitHub-NuGet-Trusted-Publishing.md)。
 
 新增可发布包时：
 
@@ -241,7 +246,11 @@ Azure DevOps 流水线以 Release 配置构建 `src/NcfPackageSources.sln`。启
 
 只添加项目引用不会为被引用项目生成 NuGet 包。如果依赖未加入解决方案，MSBuild 可能回退到其他配置并跳过仅在 Release 时执行的打包。
 
-流水线会在推送前验证必需抽象包经 MSBuild 求值得到的包 ID、版本和输出路径。验证或构建失败会阻止发布。已经存在的版本通过 `--skip-duplicate` 跳过，因此修复缺失包后可以安全重新运行流水线。
+工作流会在发布前验证解决方案中每个启用了 Release 自动打包项目的包 ID、
+版本和输出路径。验证或构建失败会阻止发布。已经存在的版本通过
+`--skip-duplicate` 跳过，因此修复缺失包后可以安全重新运行。原有 Azure
+DevOps 发布流水线保持不变作为 Plan B；切换期间不得同时启用 GitHub Actions
+和 Azure DevOps 自动发布。
 
 ## 贡献指南
 

@@ -164,6 +164,63 @@ public sealed class XncfModuleOperationService
         return results;
     }
 
+    public async Task<IReadOnlyList<XncfModuleOperationResult>> InstallAndEnableAsync(
+        IEnumerable<string> uids)
+    {
+        var normalizedUids = NormalizeUids(uids);
+        var results = new List<XncfModuleOperationResult>(normalizedUids.Count);
+
+        foreach (var uid in normalizedUids)
+        {
+            var result = new XncfModuleOperationResult { Uid = uid };
+            try
+            {
+                var register = XncfRegisterManager.RegisterList.FirstOrDefault(item =>
+                    string.Equals(item.Uid, uid, StringComparison.OrdinalIgnoreCase)
+                    && !item.IgnoreInstall);
+                if (register == null)
+                {
+                    throw new InvalidOperationException($"未找到可安装模块 Register：{uid}");
+                }
+
+                result.ModuleName = register.MenuName;
+                var existing = await _moduleService.GetObjectAsync(item => item.Uid == uid).ConfigureAwait(false);
+                if (existing != null)
+                {
+                    result.Success = false;
+                    result.PreviousState = (int)existing.State;
+                    result.FinalState = (int)existing.State;
+                    result.Message = "模块已安装，无需重复安装。";
+                    results.Add(result);
+                    continue;
+                }
+
+                await _moduleService.InstallModuleAsync(uid, true).ConfigureAwait(false);
+                var installed = await _moduleService.GetObjectAsync(item => item.Uid == uid).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException($"模块 {register.MenuName} 安装后记录丢失。");
+
+                if (installed.State != XncfModules_State.开放)
+                {
+                    installed.UpdateState(XncfModules_State.开放);
+                    await _moduleService.SaveObjectAsync(installed).ConfigureAwait(false);
+                }
+
+                result.Success = installed.State == XncfModules_State.开放;
+                result.FinalState = (int)installed.State;
+                result.Message = result.Success ? "模块安装并启用成功。" : "模块安装成功，但未能启用。";
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.Message = ex.Message;
+            }
+
+            results.Add(result);
+        }
+
+        return results;
+    }
+
     public async Task<IReadOnlyList<XncfModuleInventoryItem>> ResolveAsync(string query, bool all)
     {
         var inventory = await GetInstalledInventoryAsync().ConfigureAwait(false);

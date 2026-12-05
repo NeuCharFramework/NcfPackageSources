@@ -27,8 +27,12 @@ public partial class Register : IChatTool
             new ChatToolDefinition
             {
                 Command = "/manage-modules",
-                Label = "管理 XNCF 模块",
-                Hint = "开启、关闭或更新全部或指定模块",
+                Label = XncfModuleManagerResource.Get(
+                    "AdminChat.Command.ManageModules",
+                    "管理 XNCF 模块"),
+                Hint = XncfModuleManagerResource.Get(
+                    "AdminChat.Command.ManageModulesHint",
+                    "开启、关闭或更新全部或指定模块"),
                 ModuleName = MenuName,
                 ModuleUid = Uid,
                 Parameters = new[]
@@ -36,9 +40,15 @@ public partial class Register : IChatTool
                     new ChatToolParameterDefinition
                     {
                         Name = "request",
-                        Label = "模块操作",
-                        Hint = "例如：关闭知识库模块、升级所有模块",
-                        Placeholder = "用自然语言描述需要执行的模块操作",
+                        Label = XncfModuleManagerResource.Get(
+                            "AdminChat.Command.ManageModules.Parameter.Request",
+                            "模块操作"),
+                        Hint = XncfModuleManagerResource.Get(
+                            "AdminChat.Command.ManageModules.Parameter.RequestHint",
+                            "例如：关闭知识库模块、升级所有模块"),
+                        Placeholder = XncfModuleManagerResource.Get(
+                            "AdminChat.Command.ManageModules.Parameter.RequestPlaceholder",
+                            "用自然语言描述需要执行的模块操作"),
                         IsPositional = true,
                         Required = true,
                         Order = 1

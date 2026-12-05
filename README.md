@@ -96,7 +96,8 @@ Use the first solution for package development and the second when a change must
 | `tools/BuildXncfBuilderTemplate/` | Prepares `Senparc.Xncf.XncfBuilder.Template` placeholders |
 | `docs/` | Architecture notes, implementation guides, migration notes, and troubleshooting documents |
 | `skills/` | Repository-maintained workflows for creating, maintaining, packaging, and upgrading XNCF modules |
-| `azure-pipelines.yml` | Release build, package validation, and NuGet publishing pipeline |
+| `.github/workflows/publish-nuget.yml` | Release build, package validation, and OIDC-based NuGet publishing |
+| `azure-pipelines.yml` | Existing Azure DevOps publishing pipeline retained unchanged as Plan B |
 
 See [the extensions overview](src/Extensions/readme.md) and [the tools overview](tools/readme.md) for additional details.
 
@@ -229,7 +230,12 @@ Browse package versions on the [Senparc NuGet profile](https://www.nuget.org/pro
 
 ## Packaging and Publishing
 
-The Azure DevOps pipeline builds `src/NcfPackageSources.sln` in Release mode. Projects with `GeneratePackageOnBuild` enabled produce `.nupkg` files, which the pipeline discovers and pushes to NuGet.org.
+GitHub Actions is the canonical NuGet publishing path. The workflow builds
+`src/NcfPackageSources.sln` in Release mode and uses NuGet Trusted Publishing
+through GitHub OIDC. Projects with `GeneratePackageOnBuild` enabled produce
+`.nupkg` files, which are validated and uploaded before the protected publish job
+runs. See [GitHub NuGet Trusted Publishing](docs/GitHub-NuGet-Trusted-Publishing.md)
+for GitHub and NuGet.org setup.
 
 When adding a package:
 
@@ -241,7 +247,12 @@ When adding a package:
 
 A project reference alone does not create a NuGet package for the referenced project. If a dependency is missing from the solution, MSBuild may fall back to another configuration and skip Release-only packaging.
 
-The pipeline validates the evaluated package ID, version, and output path for required abstraction packages before it pushes anything. Validation or build failures stop publishing. Existing versions are skipped with `--skip-duplicate`, so the pipeline can be rerun after a missing package has been fixed.
+The workflow validates the package ID, version, and output path for every
+solution project that enables automatic Release packaging. Validation or build
+failures stop the release. Existing versions are skipped with `--skip-duplicate`,
+so the workflow can be rerun after a missing package has been fixed. The Azure
+DevOps pipeline is retained unchanged as Plan B. Do not enable automatic
+publishing through both GitHub Actions and Azure DevOps at the same time.
 
 ## Contributing
 
