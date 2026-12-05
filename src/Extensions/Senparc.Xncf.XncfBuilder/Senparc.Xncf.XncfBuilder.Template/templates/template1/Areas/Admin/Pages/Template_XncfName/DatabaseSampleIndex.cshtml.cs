@@ -18,6 +18,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

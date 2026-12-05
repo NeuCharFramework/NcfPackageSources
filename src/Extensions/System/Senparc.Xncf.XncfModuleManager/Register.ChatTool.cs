@@ -9,6 +9,9 @@
     Modified by: Senparc - 20261205
     Change description: v1.1.0-preview.3 Add AI-compatible batch XNCF module management
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.5 refactor inventory item handling and improve error reporting in package generation
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;

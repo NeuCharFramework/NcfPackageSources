@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261205
     Change description: v1.0.3-preview.4 Align template projection metadata with the current source layout
 
+    Modified by: Senparc - 20261206
+    Change description: v1.0.4-preview.6 refactor inventory item handling and improve error reporting in package generation
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;

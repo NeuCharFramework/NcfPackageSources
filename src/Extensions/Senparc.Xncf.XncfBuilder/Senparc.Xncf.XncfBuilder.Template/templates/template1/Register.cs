@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.1.17 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.XncfBase;

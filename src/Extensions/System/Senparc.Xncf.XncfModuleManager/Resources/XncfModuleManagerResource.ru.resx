@@ -60,5 +60,10 @@
   <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
     <value>Включает, отключает или обновляет все либо выбранные по названию модули</value>
   </data>
+  <data name="AdminChat.Command.ManageModules" xml:space="preserve"><value>Управление модулями XNCF</value></data>
+  <data name="AdminChat.Command.ManageModulesHint" xml:space="preserve"><value>Включить, отключить или обновить все либо выбранные модули</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.Request" xml:space="preserve"><value>Операция с модулем</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestHint" xml:space="preserve"><value>Например: отключить модуль Knowledge Base или обновить все модули</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestPlaceholder" xml:space="preserve"><value>Опишите операцию с модулем на естественном языке</value></data>
 
 </root>

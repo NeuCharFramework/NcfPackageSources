@@ -60,5 +60,10 @@
   <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
     <value>Habilita, deshabilita o actualiza todos o módulos específicos mediante nombres en lenguaje natural</value>
   </data>
+  <data name="AdminChat.Command.ManageModules" xml:space="preserve"><value>Gestionar módulos XNCF</value></data>
+  <data name="AdminChat.Command.ManageModulesHint" xml:space="preserve"><value>Habilitar, deshabilitar o actualizar todos o módulos seleccionados</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.Request" xml:space="preserve"><value>Operación del módulo</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestHint" xml:space="preserve"><value>Por ejemplo: deshabilitar el módulo Knowledge Base o actualizar todos los módulos</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestPlaceholder" xml:space="preserve"><value>Describa en lenguaje natural la operación del módulo</value></data>
 
 </root>

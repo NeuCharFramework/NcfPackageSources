@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.6 update workspace attachment limits and localize vision controls
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

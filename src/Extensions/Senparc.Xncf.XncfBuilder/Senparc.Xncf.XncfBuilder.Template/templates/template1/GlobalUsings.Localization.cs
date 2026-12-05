@@ -22,5 +22,8 @@
     Modified by: Senparc - 20261124
     Change description: v1.1.15 Integrated localization, tooling, and runtime improvements across the module.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 global using Template_OrgName.Xncf.Template_XncfName;

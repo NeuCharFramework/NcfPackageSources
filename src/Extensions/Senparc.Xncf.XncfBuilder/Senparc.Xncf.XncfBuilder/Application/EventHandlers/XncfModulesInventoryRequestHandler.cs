@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
 
+    Modified by: Senparc - 20261206
+    Change description: v1.0.2-preview.3 refactor inventory item handling and improve error reporting in package generation
+
 ----------------------------------------------------------------*/
 
 using System;
