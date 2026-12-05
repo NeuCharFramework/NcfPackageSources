@@ -9,6 +9,9 @@
     Modified by: Senparc - 20261119
     Change description: v1.1.15 Localized XNCF Builder tools and template surfaces
 
+    Modified by: Senparc - 20261124
+    Change description: v1.1.15 Integrated localization, tooling, and runtime improvements across the module.
+
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
 
@@ -45,10 +48,10 @@ namespace Template_OrgName.Xncf.Template_XncfName
         public Type TryGetXncfDatabaseDbContextType => MultipleDatabasePool.Instance.GetXncfDbContextType(this);
 
         /// <summary>
-        /// Applies module-specific Entity Framework Core model configuration.
-        /// Convention and attribute-based mappings are sufficient for the template sample.
+        /// Applies template database model configuration. The sample currently
+        /// relies on automatic mapping attributes and adds no manual configuration.
         /// </summary>
-        /// <param name="modelBuilder">The model builder supplied by Entity Framework Core.</param>
+        /// <param name="modelBuilder">The Entity Framework model builder.</param>
         public void OnModelCreating(ModelBuilder modelBuilder)
         {
             //after implementing the [XncfAutoConfigurationMapping] attribute, this runs automatically and no manual registration is needed
@@ -56,11 +59,10 @@ namespace Template_OrgName.Xncf.Template_XncfName
         }
 
         /// <summary>
-        /// Registers template-specific database services.
-        /// Add module entity registrations here when a generated module introduces
-        /// services that are not covered by the standard XNCF registration pipeline.
+        /// Registers template database services. The generated sample has no
+        /// additional explicit service registrations at this point.
         /// </summary>
-        /// <param name="services">The application service collection.</param>
+        /// <param name="services">The application dependency-injection collection.</param>
         public void AddXncfDatabaseModule(IServiceCollection services)
         {
             //DOT REMOVE OR MODIFY THIS LINE - Entities Point

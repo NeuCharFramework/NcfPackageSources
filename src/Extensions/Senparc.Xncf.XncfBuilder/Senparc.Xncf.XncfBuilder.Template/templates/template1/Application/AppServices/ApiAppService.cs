@@ -36,10 +36,6 @@ namespace Template_OrgName.Xncf.Template_XncfName.Application.AppServices
 {
     public class ApiAppService : AppServiceBase
     {
-        /// <summary>
-        /// Initializes the sample API application service.
-        /// </summary>
-        /// <param name="serviceProvider">The dependency provider used by the base application service.</param>
         public ApiAppService(IServiceProvider serviceProvider) : base(serviceProvider)
         {
         }
@@ -54,10 +50,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Application.AppServices
          */
 
         /// <summary>
-        /// Demonstrates a minimal asynchronous application-service endpoint that returns a
-        /// successful integer response after the sample operation completes.
+        /// Demonstrates exposing an application-service method as a Web API endpoint.
+        /// The sample waits briefly and returns the fixed demonstration value <c>200</c>.
         /// </summary>
-        /// <returns>A response whose data value is the sample status value.</returns>
+        /// <returns>A response containing the demonstration integer.</returns>
         [ApiBind]
         public async Task<AppResponseBase<int>> MyApi()
         {
@@ -69,13 +65,12 @@ namespace Template_OrgName.Xncf.Template_XncfName.Application.AppServices
         }
 
         /// <summary>
-        /// Demonstrates a POST endpoint that receives a complex request, deliberately exercises
-        /// application-service exception handling, and sets custom response state codes.
+        /// Demonstrates a POST application-service endpoint with a complex request,
+        /// exception handling, and custom response status codes.
         /// </summary>
-        /// <param name="request">The request containing the values included in the exception message.</param>
-        /// <returns>A string response whose state reflects the handled exception.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when the request is <see langword="null"/>.</exception>
-        /// <exception cref="NcfExceptionBase">Thrown by the sample operation before the application-service exception handler handles it.</exception>
+        /// <param name="request">The custom request whose names are included in the demonstration exception message.</param>
+        /// <returns>A string response whose error handler records the thrown exception.</returns>
+        /// <exception cref="NcfExceptionBase">Always thrown inside the demonstration callback to exercise exception handling.</exception>
         [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
         public async Task<StringAppResponse> MyCustomApi(Api_MyCustomApiRequest request)
         {

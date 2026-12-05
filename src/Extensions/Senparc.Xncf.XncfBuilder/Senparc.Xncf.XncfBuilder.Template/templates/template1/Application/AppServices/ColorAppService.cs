@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261119
     Change description: v1.1.15 Localized XNCF Builder tools and template surfaces
 
+    Modified by: Senparc - 20261124
+    Change description: v1.1.15 Integrated localization, tooling, and runtime improvements across the module.
+
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
 
@@ -36,9 +39,6 @@ namespace Template_OrgName.Xncf.Template_XncfName.Application.AppServices
     {
         private readonly ColorService _colorService;
 
-        /// <summary>Initializes the template color application service.</summary>
-        /// <param name="serviceProvider">The dependency provider.</param>
-        /// <param name="colorService">The color service.</param>
         public ColorAppService(IServiceProvider serviceProvider, ColorService colorService) : base(serviceProvider)
         {
             this._colorService = colorService;
@@ -46,9 +46,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Application.AppServices
 
 
         /// <summary>
-        /// Gets the stored color or initializes one and returns its RGB values.
+        /// Retrieves the persisted sample color or initializes one through the domain service,
+        /// then returns its RGB values and elapsed lookup time.
         /// </summary>
-        /// <returns>An application response containing color values and elapsed time.</returns>
+        /// <returns>A response containing the initialized color and operation duration.</returns>
         public async Task<AppResponseBase<Color_GetOrInitColorResponse>> GetOrInitColorAsync()
         {
             return await this.GetResponseAsync<Color_GetOrInitColorResponse>(async (response, logger) =>

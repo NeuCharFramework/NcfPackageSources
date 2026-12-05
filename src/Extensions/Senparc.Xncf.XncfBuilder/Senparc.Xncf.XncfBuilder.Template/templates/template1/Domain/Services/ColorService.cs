@@ -9,6 +9,9 @@
     Modified by: Senparc - 20261119
     Change description: v1.1.15 Localized XNCF Builder tools and template surfaces
 
+    Modified by: Senparc - 20261124
+    Change description: v1.1.15 Integrated localization, tooling, and runtime improvements across the module.
+
     Modified by: Senparc - 20261127
     Change description: v1.1.16 Improve source documentation, headers, and module metadata consistency.
 
@@ -28,16 +31,20 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
 {
     public class ColorService : ServiceBase<Color>
     {
-        /// <summary>Initializes color persistence.</summary>
+        /// <summary>
+        /// Initializes the sample-color persistence service.
+        /// </summary>
         /// <param name="repo">The color repository.</param>
-        /// <param name="serviceProvider">The dependency provider.</param>
+        /// <param name="serviceProvider">The dependency provider passed to the base service.</param>
         public ColorService(IRepositoryBase<Color> repo, IServiceProvider serviceProvider)
             : base(repo, serviceProvider)
         {
         }
 
-        /// <summary>Creates and persists a random color.</summary>
-        /// <returns>The created color DTO.</returns>
+        /// <summary>
+        /// Creates and persists a new color using the entity's default-channel behavior.
+        /// </summary>
+        /// <returns>The newly persisted color DTO.</returns>
         public async Task<ColorDto> CreateNewColor()
         {
             Color color = new Color(-1, -1, -1);
@@ -46,7 +53,9 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
             return colorDto;
         }
 
-        /// <summary>Loads the newest color or creates the initial color.</summary>
+        /// <summary>
+        /// Retrieves the available color or creates the initial record when the table is empty.
+        /// </summary>
         /// <returns>The existing or newly created color DTO.</returns>
         public async Task<ColorDto> GetOrInitColor()
         {
@@ -61,8 +70,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
             return base.Mapper.Map<ColorDto>(color);
         }
 
-        /// <summary>Brightens the newest persisted color.</summary>
-        /// <returns>The updated color DTO.</returns>
+        /// <summary>
+        /// Increases the newest persisted color channels and returns the updated DTO.
+        /// </summary>
+        /// <returns>The brightened color DTO.</returns>
         public async Task<ColorDto> Brighten()
         {
             //TODO: add sorting to the asynchronous method
@@ -72,8 +83,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
             return base.Mapper.Map<ColorDto>(obj);
         }
 
-        /// <summary>Darkens the newest persisted color.</summary>
-        /// <returns>The updated color DTO.</returns>
+        /// <summary>
+        /// Decreases the newest persisted color channels and returns the updated DTO.
+        /// </summary>
+        /// <returns>The darkened color DTO.</returns>
         public async Task<ColorDto> Darken()
         {
             //TODO: add sorting to the asynchronous method
@@ -83,8 +96,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Domain.Services
             return base.Mapper.Map<ColorDto>(obj);
         }
 
-        /// <summary>Replaces the newest persisted color with a random color.</summary>
-        /// <returns>The updated color DTO.</returns>
+        /// <summary>
+        /// Replaces the newest persisted color channels with generated values.
+        /// </summary>
+        /// <returns>The randomized color DTO.</returns>
         public async Task<ColorDto> Random()
         {
             //TODO: add sorting to the asynchronous method
