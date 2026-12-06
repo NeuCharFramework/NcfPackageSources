@@ -8,4 +8,19 @@
     <None Remove="README.md;readme.md;$(PackageReadmeSourceFile)" />
     <None Include="$(PackageReadmeSourceFile)" Pack="true" PackagePath="$(PackageReadmeFile)" />
   </ItemGroup>
+
+  <!--
+    Keep publishable NCF/XNCF package files in one source-level feed while
+    keeping each project's binaries and XML documentation in its own bin
+    directory. Command-line PackageOutputPath remains authoritative in CI.
+  -->
+  <Target Name="ConfigureSenparcPackagePaths"
+          BeforeTargets="PrepareForBuild;Pack"
+          Condition="$([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Ncf.')) Or $([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Xncf.'))">
+    <PropertyGroup>
+      <OutputPath>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/</OutputPath>
+      <DocumentationFile>$(OutputPath)$(AssemblyName).xml</DocumentationFile>
+      <PackageOutputPath Condition="'$(PackageOutputPath)' == ''">$(MSBuildThisFileDirectory)BuildOutPut/</PackageOutputPath>
+    </PropertyGroup>
+  </Target>
 </Project>

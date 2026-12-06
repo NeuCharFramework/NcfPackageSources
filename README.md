@@ -96,7 +96,7 @@ Use the first solution for package development and the second when a change must
 | `tools/BuildXncfBuilderTemplate/` | Prepares `Senparc.Xncf.XncfBuilder.Template` placeholders |
 | `docs/` | Architecture notes, implementation guides, migration notes, and troubleshooting documents |
 | `skills/` | Repository-maintained workflows for creating, maintaining, packaging, and upgrading XNCF modules |
-| `.github/workflows/publish-nuget.yml` | Release build, package validation, and OIDC-based NuGet publishing |
+| `.github/workflows/nuget-publish.yml` | Release build, package validation, and OIDC-based NuGet publishing |
 | `azure-pipelines.yml` | Existing Azure DevOps publishing pipeline retained unchanged as Plan B |
 
 See [the extensions overview](src/Extensions/readme.md) and [the tools overview](tools/readme.md) for additional details.

@@ -96,7 +96,7 @@ src/NcfPackageSources_Include_NcfWebAdminBaseline.sln
 | `tools/BuildXncfBuilderTemplate/` | 准备 `Senparc.Xncf.XncfBuilder.Template` 的占位符 |
 | `docs/` | 架构说明、实现指南、迁移记录和故障排查文档 |
 | `skills/` | 用于创建、维护、打包和升级 XNCF 模块的仓库工作流 |
-| `.github/workflows/publish-nuget.yml` | Release 构建、包验证和基于 OIDC 的 NuGet 发布 |
+| `.github/workflows/nuget-publish.yml` | Release 构建、包验证和基于 OIDC 的 NuGet 发布 |
 | `azure-pipelines.yml` | 原有 Azure DevOps 发布流水线，本次保持不变作为 Plan B |
 
 更多详情请查看[扩展模块说明](src/Extensions/readme.md)和[工具说明](tools/readme.cn.md)。

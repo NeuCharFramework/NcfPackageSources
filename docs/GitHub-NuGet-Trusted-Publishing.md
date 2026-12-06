@@ -1,6 +1,6 @@
 # 使用 GitHub Actions 发布 NuGet 包
 
-当前仓库以 [GitHub Actions 发布工作流](../.github/workflows/publish-nuget.yml)
+当前仓库以 [GitHub Actions 发布工作流](../.github/workflows/nuget-publish.yml)
 作为迁移后的 NuGet.org 发布入口。该流程使用 NuGet Trusted Publishing 和
 GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
 `azure-pipelines.yml` 保持不变，作为切换后的 Plan B。
@@ -9,7 +9,7 @@ GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
 
 仓库内的发布条件已经具备：
 
-- `.github/workflows/publish-nuget.yml` 已纳入 Git 版本控制，没有被
+- `.github/workflows/nuget-publish.yml` 已纳入 Git 版本控制，没有被
   `.gitignore` 忽略。
 - Workflow 请求最小的 `contents: read` 权限；仅发布 Job 额外拥有
   `id-token: write`。
@@ -89,7 +89,7 @@ GitHub Actions 运行。Workflow 已自行声明最小权限，不需要给工�
 | --- | --- |
 | Repository Owner | `NeuCharFramework` |
 | Repository | `NcfPackageSources` |
-| Workflow File | `publish-nuget.yml` |
+| Workflow File | `nuget-publish.yml` |
 | Environment | `nuget-production` |
 
 Workflow File 只填写文件名，不要填写 `.github/workflows/` 路径。
