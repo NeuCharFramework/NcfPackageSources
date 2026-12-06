@@ -60,6 +60,12 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 
 The packages are written to `tools/NcfTemplateProjection/local-feed/`.
 
+During `--pack-local-packages`, the tool prints timestamped progress messages.
+It reports the start and completion of restore/build, completed projects,
+warnings/errors, and the elapsed time for each external process. This makes a
+long restore or build distinguishable from a stalled process while keeping
+the complete process output available when a step fails.
+
 If `GenerateDepsFile` reports that a `Microsoft.TemplateEngine.*.dll` is
 missing, the global NuGet package cache is incomplete. Remove the affected
 package version, run `dotnet restore ... --force --no-cache`, and verify that

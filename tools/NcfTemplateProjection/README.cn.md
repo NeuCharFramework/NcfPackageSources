@@ -64,6 +64,10 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 
 生成的包会写入 `tools/NcfTemplateProjection/local-feed/`。
 
+执行 `--pack-local-packages` 时，工具会输出带时间戳的关键进度，包括还原/构建
+开始与结束、已完成的项目、警告/错误以及每个外部进程的耗时。这样可以判断长时间
+等待是在正常还原或编译，还是进程确实停止；步骤失败时仍会保留完整进程输出。
+
 该选项使用 `dotnet build --configuration Release --no-restore` 生成当前源码包，
 并关闭静态 Web Assets 压缩的中间产物生成，再按投影引用复制精确版本的 `.nupkg`
 到本地 feed。这样可以避免再次执行 `dotnet pack` 时重新计算跨项目静态资源而产生

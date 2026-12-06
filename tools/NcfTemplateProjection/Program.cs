@@ -484,6 +484,7 @@ sealed class TemplateProjection
 
     public ProjectionResult Generate()
     {
+        LogProgress("Preparing projection plan...");
         var files = BuildFilePlan();
         var projects = GetProjectProjections();
         var versionConfig = ReadVersionConfig();
@@ -520,6 +521,7 @@ sealed class TemplateProjection
             .ToList();
         if (!_arguments.AllowDirtyTarget && targetStatus.Count > 0)
         {
+            LogProgress($"Target validation stopped: {targetStatus.Count} uncommitted path(s) require review.");
             result.Errors.Add(
                 "Target repository has uncommitted changes. Review them first or pass " +
                 "--allow-dirty-target explicitly.");
@@ -530,6 +532,7 @@ sealed class TemplateProjection
         string? localPackageFeed = null;
         if (_arguments.PackLocalPackages)
         {
+            LogProgress("Local package generation started.");
             localPackageFeed = PackLocalPackages(result);
             if (result.Errors.Count > 0)
             {
@@ -543,8 +546,11 @@ sealed class TemplateProjection
                     localPackageFeed);
                 return result;
             }
+
+            LogProgress($"Local packages are ready: {localPackageFeed}");
         }
 
+        LogProgress("Validating projection ownership and orphan files...");
         AddUnmappedProjectWarnings(result);
         AddOrphanWarnings(result, files);
         if (result.Errors.Count > 0)
@@ -560,6 +566,7 @@ sealed class TemplateProjection
             return result;
         }
 
+        LogProgress($"Writing {files.Count} source file(s)...");
         foreach (var file in files)
         {
             WriteFile(Path.Combine(_targetRoot, file.RelativePath), file.Content);
@@ -567,6 +574,7 @@ sealed class TemplateProjection
 
         // A second pass makes a fresh target canonical when target-only project
         // metadata is merged into source-based project files.
+        LogProgress($"Writing {projects.Count} transformed project file(s)...");
         for (var pass = 0; pass < 2; pass++)
         {
             foreach (var project in projects)
@@ -579,9 +587,11 @@ sealed class TemplateProjection
 
         if (_arguments.Prune)
         {
+            LogProgress("Pruning owned target files that are no longer in the source...");
             PruneOwnedFiles(result, files);
         }
 
+        LogProgress("Updating projection state, template metadata, and solution...");
         RemoveLegacyTargetMarker();
         WriteProjectionState(newVersion);
         UpdateTemplateProject(versionConfig, newVersion, result);
@@ -604,6 +614,7 @@ sealed class TemplateProjection
             result,
             localPackageFeed);
         result.Summary += " completed successfully.";
+        LogProgress("Projection completed successfully.");
 
         return result;
     }
@@ -1180,7 +1191,8 @@ sealed class TemplateProjection
                 "--no-cache",
                 "--ignore-failed-sources"
             },
-            _repoRoot);
+            _repoRoot,
+            "Restoring source solution packages");
         if (restore.ExitCode != 0)
         {
             var restoreDetails = string.Join(
@@ -1203,7 +1215,8 @@ sealed class TemplateProjection
                 "-m:1",
                 "-p:CompressionEnabled=false"
             },
-            _repoRoot);
+            _repoRoot,
+            "Building source solution and producing local packages");
         if (output.ExitCode != 0)
         {
             var buildDetails = string.Join(
@@ -1451,7 +1464,11 @@ sealed class TemplateProjection
                 arguments.Add(localProject.SolutionFolder);
             }
 
-            var output = RunProcess("dotnet", arguments, _targetRepositoryRoot);
+            var output = RunProcess(
+                "dotnet",
+                arguments,
+                _targetRepositoryRoot,
+                $"Adding {localProject.ProjectFile} to target solution");
             if (output.ExitCode != 0)
             {
                 result.Errors.Add(
@@ -1528,8 +1545,11 @@ sealed class TemplateProjection
     private static ProcessResult RunProcess(
         string fileName,
         IEnumerable<string> arguments,
-        string workingDirectory)
+        string workingDirectory,
+        string operation)
     {
+        var stopwatch = Stopwatch.StartNew();
+        LogProgress($"{operation} started...");
         var startInfo = new ProcessStartInfo
         {
             FileName = fileName,
@@ -1546,10 +1566,59 @@ sealed class TemplateProjection
 
         using var process = Process.Start(startInfo)
             ?? throw new InvalidOperationException($"Unable to start process '{fileName}'.");
-        var output = process.StandardOutput.ReadToEnd();
-        var error = process.StandardError.ReadToEnd();
+        var output = new StringBuilder();
+        var error = new StringBuilder();
+        var outputTask = ReadProcessStreamAsync(process.StandardOutput, output, isError: false);
+        var errorTask = ReadProcessStreamAsync(process.StandardError, error, isError: true);
+
         process.WaitForExit();
-        return new ProcessResult(process.ExitCode, output, error);
+        Task.WaitAll(outputTask, errorTask);
+        stopwatch.Stop();
+        LogProgress(
+            $"{operation} finished with exit code {process.ExitCode} " +
+            $"in {stopwatch.Elapsed:hh\\:mm\\:ss}.");
+        return new ProcessResult(process.ExitCode, output.ToString(), error.ToString());
+    }
+
+    private static async Task ReadProcessStreamAsync(
+        StreamReader reader,
+        StringBuilder buffer,
+        bool isError)
+    {
+        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
+        {
+            buffer.AppendLine(line);
+            if (isError || IsKeyProcessLine(line))
+            {
+                LogProgress(line, isError);
+            }
+        }
+    }
+
+    private static bool IsKeyProcessLine(string line) =>
+        line.Contains(" -> ", StringComparison.Ordinal)
+        || line.Contains("Restored", StringComparison.OrdinalIgnoreCase)
+        || line.Contains("restore", StringComparison.OrdinalIgnoreCase)
+        || line.Contains("还原", StringComparison.Ordinal)
+        || line.Contains("已成功", StringComparison.Ordinal)
+        || line.Contains("warning", StringComparison.OrdinalIgnoreCase)
+        || line.Contains("error", StringComparison.OrdinalIgnoreCase)
+        || line.Contains("警告", StringComparison.Ordinal)
+        || line.Contains("错误", StringComparison.Ordinal);
+
+    private static void LogProgress(string message, bool isError = false)
+    {
+        var prefix = $"[{DateTime.Now:HH:mm:ss}]";
+        if (isError)
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+        }
+
+        Console.WriteLine($"{prefix} {message}");
+        if (isError)
+        {
+            Console.ResetColor();
+        }
     }
 
     private sealed record ProcessResult(int ExitCode, string Output, string Error);
