@@ -53,7 +53,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Name => "Senparc.Xncf.NeuCharChat";
     public override string Uid => "6A9C0A2B-AB1F-4C7D-9B0A-9E0C4A8F1B21";
-    public override string Version => "1.0.2-preview.4";
+    public override string Version => "1.1.0-preview.6";
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-comments";
     public override string Description => RegisterText.Description;

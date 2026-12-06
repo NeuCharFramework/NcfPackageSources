@@ -4,7 +4,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <PackageReleaseNotes>[2026-07-01] v0.0.1 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
         [2026-07-02] v0.0.1 Updated module behavior and related support.
         1. Updated module behavior and related support.
@@ -74,7 +74,8 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
         1. Removed obsolete documentation files from the project package contents.
-    </PackageReleaseNotes>
+        [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
+</PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsAspireHost>true</IsAspireHost>

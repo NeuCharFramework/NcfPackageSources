@@ -48,5 +48,22 @@
   <data name="Function.XncfManager.ViewFunctionStatus.Description" xml:space="preserve">
     <value>View Function loading status for the current XNCF module</value>
   </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Name" xml:space="preserve">
+    <value>Get module inventory for AI</value>
+  </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Description" xml:space="preserve">
+    <value>Get installed module names, UIDs, state, updates, and Register errors</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Name" xml:space="preserve">
+    <value>Manage XNCF modules</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
+    <value>Enable, disable, or update all or specifically resolved modules by natural-language name</value>
+  </data>
+  <data name="AdminChat.Command.ManageModules" xml:space="preserve"><value>Manage XNCF modules</value></data>
+  <data name="AdminChat.Command.ManageModulesHint" xml:space="preserve"><value>Enable, disable, or update all or selected modules</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.Request" xml:space="preserve"><value>Module operation</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestHint" xml:space="preserve"><value>For example: disable Knowledge Base, or update all modules</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestPlaceholder" xml:space="preserve"><value>Describe the module operation in natural language</value></data>
 
 </root>

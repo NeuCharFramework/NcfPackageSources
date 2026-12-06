@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.3</Version>
+    <Version>1.0.2-preview.4</Version>
     <AssemblyName>Senparc.Xncf.MCP</AssemblyName>
     <RootNamespace>Senparc.Xncf.MCP</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -122,7 +122,8 @@
         [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-04] Add ML-KEM-768 endpoint secret protection compatibility
-    </PackageReleaseNotes>
+        [2026-12-05] v1.0.2-preview.4 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

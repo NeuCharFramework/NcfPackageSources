@@ -9,6 +9,12 @@
     Modified by: Senparc - 20261119
     Change description: v1.1.15 Localized XNCF Builder tools and template surfaces
 
+    Modified by: Senparc - 20261124
+    Change description: v1.1.15 Integrated localization, tooling, and runtime improvements across the module.
+
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;

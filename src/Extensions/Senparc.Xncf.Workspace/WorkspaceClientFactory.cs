@@ -16,6 +16,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB
+
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.3 chore: update package versions and release notes across multiple projects
+
 ----------------------------------------------------------------*/
 
 using Senparc.Xncf.Workspace.Abstractions;
@@ -88,7 +94,7 @@ public sealed class WorkspaceClientFactory : IWorkspaceClientFactory
         /// <inheritdoc />
         public Task<WorkspaceFileContent> ReadFileAsync(
             string relativePath,
-            int maxBytes = 2 * 1024 * 1024,
+            int maxBytes = WorkspaceLimits.DefaultMaxFileReadBytes,
             CancellationToken cancellationToken = default)
         {
             EnsureRead();

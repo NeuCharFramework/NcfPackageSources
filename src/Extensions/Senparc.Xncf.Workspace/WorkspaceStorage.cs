@@ -37,6 +37,12 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB
+
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.3 chore: update package versions and release notes across multiple projects
+
 ----------------------------------------------------------------*/
 
 using System.Collections.Concurrent;
@@ -252,7 +258,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     public async Task<string> ReadFileAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = Abstractions.WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default)
     {
         var file = await ReadFileBytesAsync(
@@ -285,7 +291,7 @@ public sealed class WorkspaceStorage : IWorkspaceStorage
     public async Task<WorkspaceFileContent> ReadFileBytesAsync(
         string workspaceId,
         string relativePath,
-        int maxBytes = 2 * 1024 * 1024,
+        int maxBytes = Abstractions.WorkspaceLimits.DefaultMaxFileReadBytes,
         CancellationToken cancellationToken = default)
     {
         var workspaceRoot = GetWorkspaceRoot(workspaceId);

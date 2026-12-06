@@ -25,6 +25,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB
+
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.3 chore: update package versions and release notes across multiple projects
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
@@ -316,7 +322,7 @@ public static class WorkspaceAgentHost
             root,
             GetLong(values, "max-workspace-bytes", 2L * 1024 * 1024 * 1024),
             GetInt(values, "max-entries", 5000),
-            GetInt(values, "max-read-bytes", 2 * 1024 * 1024),
+            GetInt(values, "max-read-bytes", WorkspaceLimits.DefaultMaxFileReadBytes),
             GetInt(values, "max-write-bytes", 10 * 1024 * 1024),
             GetInt(values, "max-search-file-bytes", 4 * 1024 * 1024),
             GetInt(values, "max-search-files", 10_000),

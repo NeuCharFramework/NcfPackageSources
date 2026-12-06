@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -34,10 +37,13 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
 
         private readonly ColorService _colorService;
         private readonly IServiceProvider _serviceProvider;
-        /// <summary>Initializes the sample database page.</summary>
+
+        /// <summary>
+        /// Initializes the database-sample page and captures the active database provider.
+        /// </summary>
         /// <param name="serviceProvider">The request service provider.</param>
-        /// <param name="colorService">The color service.</param>
-        /// <param name="xncfModuleService">The lazy XNCF module service.</param>
+        /// <param name="colorService">The sample-color service.</param>
+        /// <param name="xncfModuleService">The lazy module service required by the base page.</param>
         public DatabaseSample(IServiceProvider serviceProvider, ColorService colorService, Lazy<XncfModuleService> xncfModuleService)
             : base(xncfModuleService)
         {
@@ -49,8 +55,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
             MultipleDatabaseType = currentDatabaseConfiguration.MultipleDatabaseType;
         }
 
-        /// <summary>Loads the newest color, creating one when absent.</summary>
-        /// <returns>A task that completes after page state is loaded.</returns>
+        /// <summary>
+        /// Loads the newest sample color, creating one when no record exists.
+        /// </summary>
+        /// <returns>A task that completes after <see cref="ColorDto"/> is populated.</returns>
         public async Task OnGetAsync()
         {
             var color = _colorService.GetObject(z => true, z => z.Id, OrderingType.Descending);
@@ -59,8 +67,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
                         : _colorService.Mapper.Map<ColorDto>(color);
         }
 
-        /// <summary>Returns current color and module metadata as JSON.</summary>
-        /// <returns>An HTTP 200 JSON result.</returns>
+        /// <summary>
+        /// Returns the current sample color and module metadata.
+        /// </summary>
+        /// <returns>An HTTP 200 result containing the sample data.</returns>
         public IActionResult OnGetDetail()
         {
             var color = _colorService.GetObject(z => true, z => z.Id, OrderingType.Descending);
@@ -68,23 +78,29 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
             return Ok(new { colorDto, XncfModuleDto });
         }
 
-        /// <summary>Brightens the stored color.</summary>
-        /// <returns>An HTTP 200 result with the updated color.</returns>
+        /// <summary>
+        /// Brightens the persisted sample color and returns the updated DTO.
+        /// </summary>
+        /// <returns>An HTTP 200 result containing the brightened color.</returns>
         public async Task<IActionResult> OnGetBrightenAsync()
         {
             var colorDto = await _colorService.Brighten().ConfigureAwait(false);
             return Ok(colorDto);
         }
 
-        /// <summary>Darkens the stored color.</summary>
-        /// <returns>An HTTP 200 result with the updated color.</returns>
+        /// <summary>
+        /// Darkens the persisted sample color and returns the updated DTO.
+        /// </summary>
+        /// <returns>An HTTP 200 result containing the darkened color.</returns>
         public async Task<IActionResult> OnGetDarkenAsync()
         {
             var colorDto = await _colorService.Darken().ConfigureAwait(false);
             return Ok(colorDto);
         }
-        /// <summary>Generates and persists a random color.</summary>
-        /// <returns>An HTTP 200 result with the updated color.</returns>
+        /// <summary>
+        /// Randomizes the persisted sample color and returns the updated DTO.
+        /// </summary>
+        /// <returns>An HTTP 200 result containing the randomized color.</returns>
         public async Task<IActionResult> OnGetRandomAsync()
         {
             var colorDto = await _colorService.Random().ConfigureAwait(false);

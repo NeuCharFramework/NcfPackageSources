@@ -597,7 +597,7 @@
                                 @@click="isWorkspacePreviewableAttachment(attachment) ? openWorkspaceArtifact(attachment) : downloadWorkspaceEntry(attachment.relativePath)">
                                 <i :class="attachment.previewKind === '3d' ? 'fa fa-cube' : workspaceFileIcon(attachment.relativePath)"></i>
                                 <span>{{ attachment.name }}</span>
-                                <small v-if="attachment.useVision">视觉</small>
+                                <small v-if="attachment.useVision">@AR["Frontend.Admin.Vision"]</small>
                             </button>
                         </div>
                         <div v-if="messageWorkspaceArtifacts(message).length" class="chat-workspace-change-summary">
@@ -811,8 +811,8 @@
                         </div>
                         <el-checkbox v-if="attachment.contentType.indexOf('image/') === 0"
                             v-model="attachment.useVision" :disabled="!attachment.canUseVision || isCurrentSessionRunning"
-                            title="仅本轮授权发送压缩图片给视觉模型，可能产生额外 Token。"
-                            @@change="validatePendingVision(attachment)">视觉</el-checkbox>
+                            title="@AR["Frontend.Admin.AuthorizeSendingACompressedImageToTheVisionModelForThisTurn"]"
+                            @@change="validatePendingVision(attachment)">@AR["Frontend.Admin.Vision"]</el-checkbox>
                         <button type="button" :disabled="isCurrentSessionRunning || workspaceUploading" title="从本轮移除并删除 Workspace 文件"
                             @@click="removePendingAttachment(attachment)"><i class="el-icon-close"></i></button>
                     </div>

@@ -556,6 +556,22 @@
   <data name="Xncf.NewModules" xml:space="preserve"><value>Новые модули</value></data>
   <data name="Xncf.InstalledModules" xml:space="preserve"><value>Установленные модули</value></data>
   <data name="Xncf.PendingUpdates" xml:space="preserve"><value>Модули, ожидающие обновления</value></data>
+  <data name="Xncf.ChatManage" xml:space="preserve"><value>Управление через чат</value></data>
+  <data name="Xncf.StatusFilter" xml:space="preserve"><value>Фильтр по состоянию</value></data>
+  <data name="Xncf.StatusUpdateAvailable" xml:space="preserve"><value>Доступно обновление</value></data>
+  <data name="Xncf.StatusPendingReview" xml:space="preserve"><value>Ожидает проверки</value></data>
+  <data name="Xncf.StatusAbnormal" xml:space="preserve"><value>Аномальное</value></data>
+  <data name="Xncf.BatchEnable" xml:space="preserve"><value>Включить выбранные</value></data>
+  <data name="Xncf.BatchDisable" xml:space="preserve"><value>Отключить выбранные</value></data>
+  <data name="Xncf.BatchState.SelectedCount" xml:space="preserve"><value>Выбрано модулей: {0}</value></data>
+  <data name="Xncf.BatchState.SelectAtLeastOne" xml:space="preserve"><value>Выберите хотя бы один установленный модуль.</value></data>
+  <data name="Xncf.BatchState.EnableConfirm" xml:space="preserve"><value>Включить выбранные модули ({0})?</value></data>
+  <data name="Xncf.BatchState.DisableConfirm" xml:space="preserve"><value>Отключить выбранные модули ({0})?</value></data>
+  <data name="Xncf.BatchState.Title" xml:space="preserve"><value>Пакетное изменение состояния модулей</value></data>
+  <data name="Xncf.BatchState.Result" xml:space="preserve"><value>Результат пакетного включения/отключения</value></data>
+  <data name="Xncf.BatchState.Summary" xml:space="preserve"><value>Обработано модулей: {0}; успешно: {1}; с ошибкой: {2}.</value></data>
+  <data name="Xncf.BatchState.NoResult" xml:space="preserve"><value>Результат пакетной операции не получен.</value></data>
+  <data name="Xncf.BatchState.RequestFailed" xml:space="preserve"><value>Не удалось выполнить запрос на пакетное изменение состояния.</value></data>
   <data name="Xncf.BatchUpdateAndEnable" xml:space="preserve"><value>Обновить и включить выбранные</value></data>
   <data name="Xncf.BatchUpdate.SelectedCount" xml:space="preserve"><value>Выбрано модулей: {0}</value></data>
   <data name="Xncf.BatchUpdate.SelectAtLeastOne" xml:space="preserve"><value>Выберите хотя бы один модуль, ожидающий обновления.</value></data>
@@ -1688,4 +1704,14 @@
   <data name="UserPivot.PublishApproved" xml:space="preserve"><value>Опубликовать утверждённую версию</value></data>
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>Перед публикацией требуется независимое утверждение.</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>Опубликовано после независимой проверки.</value></data>
+  <data name="Xncf.InstallAndEnable" xml:space="preserve"><value>Установить и включить</value></data>
+  <data name="Xncf.BatchInstallAndEnable" xml:space="preserve"><value>Установить и включить выбранные модули</value></data>
+  <data name="Xncf.BatchInstall.SelectedCount" xml:space="preserve"><value>Выбрано модулей: {0}</value></data>
+  <data name="Xncf.BatchInstall.SelectAtLeastOne" xml:space="preserve"><value>Выберите хотя бы один новый модуль.</value></data>
+  <data name="Xncf.BatchInstall.Confirm" xml:space="preserve"><value>Установить и включить выбранные модули ({0} шт.)?</value></data>
+  <data name="Xncf.BatchInstall.Title" xml:space="preserve"><value>Пакетная установка модулей</value></data>
+  <data name="Xncf.BatchInstall.Result" xml:space="preserve"><value>Результат пакетной установки</value></data>
+  <data name="Xncf.BatchInstall.Summary" xml:space="preserve"><value>Обработано модулей: {0}; успешно: {1}, с ошибками: {2}.</value></data>
+  <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Результат пакетной установки не получен.</value></data>
+  <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>Запрос пакетной установки и включения завершился ошибкой.</value></data>
 </root>

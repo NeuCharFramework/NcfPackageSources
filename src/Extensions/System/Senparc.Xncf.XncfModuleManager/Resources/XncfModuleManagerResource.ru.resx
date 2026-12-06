@@ -48,5 +48,22 @@
   <data name="Function.XncfManager.ViewFunctionStatus.Description" xml:space="preserve">
     <value>Показывает состояние загрузки функций текущего модуля XNCF</value>
   </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Name" xml:space="preserve">
+    <value>Получить список модулей для ИИ</value>
+  </data>
+  <data name="Function.XncfManager.GetAllModulesForAi.Description" xml:space="preserve">
+    <value>Возвращает имена, UID, состояния, доступные обновления и ошибки регистрации установленных модулей</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Name" xml:space="preserve">
+    <value>Управлять модулями XNCF</value>
+  </data>
+  <data name="Function.XncfManager.ManageModulesForAi.Description" xml:space="preserve">
+    <value>Включает, отключает или обновляет все либо выбранные по названию модули</value>
+  </data>
+  <data name="AdminChat.Command.ManageModules" xml:space="preserve"><value>Управление модулями XNCF</value></data>
+  <data name="AdminChat.Command.ManageModulesHint" xml:space="preserve"><value>Включить, отключить или обновить все либо выбранные модули</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.Request" xml:space="preserve"><value>Операция с модулем</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestHint" xml:space="preserve"><value>Например: отключить модуль Knowledge Base или обновить все модули</value></data>
+  <data name="AdminChat.Command.ManageModules.Parameter.RequestPlaceholder" xml:space="preserve"><value>Опишите операцию с модулем на естественном языке</value></data>
 
 </root>

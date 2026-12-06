@@ -18,6 +18,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -35,27 +38,27 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
     {
         private readonly ColorService _colorService;
 
-        /// <summary>Initializes the template database sample page.</summary>
-        /// <param name="xncfModuleService">The lazy XNCF module service.</param>
-        /// <param name="colorService">The sample color service.</param>
         public DatabaseSampleIndex(Lazy<XncfModuleService> xncfModuleService, ColorService colorService) : base(xncfModuleService)
         {
             _colorService = colorService;
         }
 
-        /// <summary>Initializes the database sample index request.</summary>
+        /// <summary>
+        /// Handles the initial sample database page request.
+        /// </summary>
         public void OnGet()
         {
         }
 
         /// <summary>
-        /// Returns a paged color list for the template sample grid.
+        /// Returns a paged list of sample colors using the requested sort expression.
+        /// Database failures are converted into a failed JSON response.
         /// </summary>
-        /// <param name="keyword">Optional search keyword.</param>
-        /// <param name="orderField">The textual order expression.</param>
-        /// <param name="pageIndex">The page index.</param>
-        /// <param name="pageSize">The page size.</param>
-        /// <returns>An HTTP JSON result containing the color page.</returns>
+        /// <param name="keyword">Reserved search text for the sample list.</param>
+        /// <param name="orderField">The service-supported sort expression.</param>
+        /// <param name="pageIndex">The one-based page number.</param>
+        /// <param name="pageSize">The maximum number of rows per page.</param>
+        /// <returns>An <see cref="OkObjectResult"/> containing paging metadata and color rows.</returns>
         public async Task<IActionResult> OnGetColorListAsync(string keyword, string orderField, int pageIndex, int pageSize)
         {
             try
@@ -112,11 +115,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
         }
 
         /// <summary>
-        /// Creates a color from the submitted RGB values and returns the persisted color data.
-        /// Validation and persistence failures are converted into an unsuccessful JSON result.
+        /// Creates and persists a sample color from the JSON request.
         /// </summary>
-        /// <param name="request">The RGB values and optional note to persist.</param>
-        /// <returns>An HTTP 200 JSON result describing the creation outcome.</returns>
+        /// <param name="request">The RGB and note values for the new color.</param>
+        /// <returns>An <see cref="OkObjectResult"/> indicating success or a localized failure message.</returns>
         public async Task<IActionResult> OnPostCreateColorAsync([FromBody] CreateColorRequestDto request)
         {
             try
@@ -142,10 +144,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
         }
 
         /// <summary>
-        /// Updates an existing color's RGB values and note, returning the updated record.
+        /// Loads and updates an existing sample color from the JSON request.
         /// </summary>
-        /// <param name="request">The color identifier and replacement values.</param>
-        /// <returns>An HTTP 200 JSON result describing the update outcome.</returns>
+        /// <param name="request">The identifier and replacement RGB/note values.</param>
+        /// <returns>An <see cref="OkObjectResult"/> indicating success or a localized failure message.</returns>
         public async Task<IActionResult> OnPostUpdateColorAsync([FromBody] UpdateColorRequestDto request)
         {
             try
@@ -179,10 +181,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
         }
 
         /// <summary>
-        /// Permanently deletes an existing color record.
+        /// Deletes the sample color identified by the JSON request.
         /// </summary>
         /// <param name="request">The identifier of the color to delete.</param>
-        /// <returns>An HTTP 200 JSON result describing the deletion outcome.</returns>
+        /// <returns>An <see cref="OkObjectResult"/> indicating success or a localized failure message.</returns>
         public async Task<IActionResult> OnPostDeleteColorAsync([FromBody] DeleteColorRequestDto request)
         {
             try
@@ -212,10 +214,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
         }
 
         /// <summary>
-        /// Replaces an existing color with newly generated RGB values and persists the change.
+        /// Generates and persists a new random RGB value for an existing sample color.
         /// </summary>
         /// <param name="request">The identifier of the color to randomize.</param>
-        /// <returns>An HTTP 200 JSON result describing the randomization outcome.</returns>
+        /// <returns>An <see cref="OkObjectResult"/> containing the randomized color or a failure message.</returns>
         public async Task<IActionResult> OnPostRandomizeColorAsync([FromBody] RandomizeColorRequestDto request)
         {
             try
@@ -247,10 +249,10 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
         }
 
         /// <summary>
-        /// Loads one color record and returns its persisted values and metadata.
+        /// Retrieves one sample color by identifier for the edit view.
         /// </summary>
-        /// <param name="id">The color identifier.</param>
-        /// <returns>An HTTP 200 JSON result containing the color details or an error message.</returns>
+        /// <param name="id">colorID</param>
+        /// <returns>An <see cref="OkObjectResult"/> containing the color data or a failure message.</returns>
         public async Task<IActionResult> OnGetColorDetailAsync(int id)
         {
             try

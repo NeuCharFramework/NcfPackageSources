@@ -28,6 +28,12 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261205
+    Change description: v1.1.0-preview.3 Add AI-compatible batch XNCF module management
+
+    Modified by: Senparc - 20261206
+    Change description: v1.1.0-preview.5 refactor inventory item handling and improve error reporting in package generation
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -111,6 +117,8 @@ namespace Senparc.Xncf.XncfModuleManager
         public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
             services.AddScoped<XncfModuleServiceExtension>();
+            services.AddScoped<XncfModuleOperationService>();
+            AddChatToolServices(services);
 
             return base.AddXncfModule(services, configuration, env);
         }

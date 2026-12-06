@@ -22,6 +22,7 @@ jobs:
   build:
     name: Build and collect NuGet packages
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     concurrency:
       group: nuget-package-build-${{ github.ref }}
       cancel-in-progress: true
@@ -52,7 +53,7 @@ jobs:
             --maxcpucount:1 \
             -p:PackageOutputPath="$PACKAGE_DIRECTORY"
 
-      - name: Validate required abstraction packages
+      - name: Validate generated NuGet packages
         shell: bash
         run: |
           set -euo pipefail
@@ -63,6 +64,8 @@ jobs:
             "Senparc.Xncf.MCP.Abstractions"
             "Senparc.Xncf.Workspace.Abstractions"
             "Senparc.Xncf.Connectors.Abstractions"
+            "Senparc.Xncf.Installer"
+            "Senparc.Xncf.Installer.Interface"
           )
 
           for package_id in "${required_packages[@]}"; do
@@ -72,13 +75,44 @@ jobs:
             fi
           done
 
-          package_count="$(find "$PACKAGE_DIRECTORY" -maxdepth 1 -type f -name '*.nupkg' | wc -l | tr -d ' ')"
-          if [[ "$package_count" -eq 0 ]]; then
-            echo "::error::No NuGet packages were generated."
-            exit 1
-          fi
+          projects_file="$(mktemp)"
+          dotnet sln src/NcfPackageSources.sln list | grep '\.csproj$' > "$projects_file"
+          validated_count=0
 
-          echo "Validated $package_count NuGet package(s)."
+          while IFS= read -r project; do
+            properties="$(
+              dotnet msbuild "src/$project" \
+                -p:Configuration="$BUILD_CONFIGURATION" \
+                -p:PackageOutputPath="$PACKAGE_DIRECTORY" \
+                -getProperty:GeneratePackageOnBuild,IsPackable,PackageId,PackageVersion
+            )"
+
+            generate_on_build="$(jq -r '.Properties.GeneratePackageOnBuild // ""' <<< "$properties")"
+            if [[ "$generate_on_build" != "true" ]]; then
+              continue
+            fi
+
+            is_packable="$(jq -r '.Properties.IsPackable // ""' <<< "$properties")"
+            package_id="$(jq -r '.Properties.PackageId // ""' <<< "$properties")"
+            package_version="$(jq -r '.Properties.PackageVersion // ""' <<< "$properties")"
+
+            if [[ "$is_packable" != "true" || -z "$package_id" || -z "$package_version" ]]; then
+              echo "::error::Invalid packaging properties for $project."
+              exit 1
+            fi
+
+            package_path="$PACKAGE_DIRECTORY/$package_id.$package_version.nupkg"
+            if [[ ! -f "$package_path" ]]; then
+              echo "::error::Expected package was not generated: $package_path"
+              exit 1
+            fi
+
+            ((validated_count += 1))
+          done < "$projects_file"
+          rm -f "$projects_file"
+
+          package_count="$(find "$PACKAGE_DIRECTORY" -maxdepth 1 -type f -name '*.nupkg' | wc -l | tr -d ' ')"
+          echo "Validated $validated_count packable project(s) and $package_count generated NuGet package(s)."
           find "$PACKAGE_DIRECTORY" -maxdepth 1 -type f -name '*.nupkg' -printf '%f\n' | sort
 
       - name: Upload NuGet packages
@@ -98,6 +132,7 @@ jobs:
        github.ref == 'refs/heads/master' &&
        vars.ENABLE_GITHUB_NUGET_PUBLISH == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     environment: nuget-production
     concurrency:
       group: nuget-production
@@ -145,11 +180,14 @@ jobs:
 
           for package in "${packages[@]}"; do
             echo "Publishing $(basename "$package")"
-            dotnet nuget push "$package" \
+            if ! dotnet nuget push "$package" \
               --source "https://api.nuget.org/v3/index.json" \
               --api-key "$NUGET_API_KEY" \
               --skip-duplicate \
-              --timeout 3600
+              --timeout 3600; then
+              echo "::error::Failed to publish $(basename "$package")."
+              exit 1
+            fi
           done
 
           {

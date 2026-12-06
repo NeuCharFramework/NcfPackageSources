@@ -25,6 +25,7 @@
     "**/App_Data/WeChat_OfficialAccount/**",
     "**/App_Data/Database/**",
     "**/.playwright-cli/**",
+    "**/Properties/launchSettings.json",
     "**/appsettings.Development.json",
     "**/*.Development.config",
     "TestResults/**"

@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261206
+    Change description: v1.1.17 Integrate localization, tooling, and runtime improvements across the module
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Service;
@@ -22,14 +25,14 @@ namespace Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages
 {
     public class Index : Senparc.Ncf.AreaBase.Admin.AdminXncfModulePageModelBase
     {
-        /// <summary>Initializes the template module index page.</summary>
-        /// <param name="xncfModuleService">The lazy XNCF module service.</param>
         public Index(Lazy<XncfModuleService> xncfModuleService) : base(xncfModuleService)
         {
 
         }
 
-        /// <summary>Initializes the template module index request.</summary>
+        /// <summary>
+        /// Handles the template module administration page GET request.
+        /// </summary>
         public void OnGet()
         {
         }

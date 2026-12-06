@@ -1,90 +1,187 @@
-# GitHub NuGet Trusted Publishing
+# 使用 GitHub Actions 发布 NuGet 包
 
-This repository can build and publish `Senparc.Ncf.*` and `Senparc.Xncf.*`
-packages through `.github/workflows/publish-nuget.yml`.
+当前仓库以 [GitHub Actions 发布工作流](../.github/workflows/nuget-publish.yml)
+作为迁移后的 NuGet.org 发布入口。该流程使用 NuGet Trusted Publishing 和
+GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
+`azure-pipelines.yml` 保持不变，作为切换后的 Plan B。
 
-The workflow uses GitHub OIDC and the official `NuGet/login` action. It does
-not require a long-lived NuGet API key in the repository.
+## 当前仓库状态
 
-## Workflow Behavior
+仓库内的发布条件已经具备：
 
-The workflow:
+- `.github/workflows/nuget-publish.yml` 已纳入 Git 版本控制，没有被
+  `.gitignore` 忽略。
+- Workflow 请求最小的 `contents: read` 权限；仅发布 Job 额外拥有
+  `id-token: write`。
+- Workflow 只推送 `Senparc.Ncf.*` 和 `Senparc.Xncf.*` 包，并使用
+  `--skip-duplicate`。
+- 发布使用受保护的 GitHub Environment `nuget-production`。
+- `azure-pipelines.yml` 本次不修改，继续作为可恢复使用的 Plan B。
+  切换期间不要让 GitHub 与 Azure DevOps Pipeline 同时发布。
 
-1. Restores and builds `src/NcfPackageSources.sln` with .NET 10 in Release
-   configuration.
-2. Collects packages under `artifacts/packages`.
-3. Verifies the required abstraction packages were generated.
-4. Uploads the package directory as a GitHub Actions artifact.
-5. Publishes only when explicitly enabled.
+仓库无法替管理员完成 NuGet.org Trusted Publishing Policy、GitHub
+Environment、Secret 和 Repository Variable 的后台创建。首次切换时必须按
+下面的步骤配置这些后台项。
 
-Publishing is enabled in either of these cases:
+## 工作流行为
 
-- A manual `workflow_dispatch` run has `publish=true`.
-- A push to `master` has the repository variable
-  `ENABLE_GITHUB_NUGET_PUBLISH=true`.
+| 触发方式 | 构建并生成包 | 发布到 NuGet.org |
+| --- | --- | --- |
+| Pull Request 合入 `master` 的目标检查 | 是 | 否 |
+| Push 到 `master` | 是 | 仅当仓库变量 `ENABLE_GITHUB_NUGET_PUBLISH=true` |
+| 手动运行 Actions，`publish=false` | 是 | 否 |
+| 手动运行 Actions，`publish=true` | 是 | 是，且经过 Environment 审批 |
 
-Pull requests and ordinary pushes build packages but do not publish them.
-Publishing uses the protected GitHub environment `nuget-production` and a
-non-cancellable concurrency group so two production publishes cannot overlap.
+构建步骤以 Release 配置构建 `src/NcfPackageSources.sln`，把
+`.nupkg` 汇总到构建产物目录，并逐个核验所有启用了
+`GeneratePackageOnBuild=true` 的项目。Workflow 还会明确检查关键抽象包和
+Installer 包是否生成，然后上传构建产物供人工检查。
 
-## Required Configuration
+## 一、GitHub 后台配置
 
-### GitHub
+### 1. 创建 Environment
 
-Create the `nuget-production` environment and configure:
+进入 GitHub 仓库：
 
-- Required reviewers, if human approval is desired.
-- Deployment branch restrictions for the intended release branch.
-- The environment secret `NUGET_USER`, containing the nuget.org profile name,
-  not an email address and not an API key.
+1. 打开 **Settings → Environments**。
+2. 点击 **New environment**，名称必须填写 `nuget-production`。
+3. 建议配置以下保护规则：
+   - **Required reviewers**：至少设置一个负责人，正式发布前必须审批。
+   - 防止发起者自行审批：多人维护时建议启用。
+   - **Deployment branches and tags**：限制为 `master`。
+4. 在该 Environment 中创建 Secret：
+   - Name：`NUGET_USER`
+   - Value：NuGet.org 的**用户名（Profile name）**
 
-The publish job requires `id-token: write` and receives the temporary NuGet
-credential from `NuGet/login`.
+`NUGET_USER` 不是电子邮箱，也不是 API Key。该 Secret 只用于
+`NuGet/login` 识别 NuGet.org 账户；真正用于推送的短期 Key 由 OIDC
+交换得到，有效期很短，不应保存。
 
-### NuGet
+### 2. 创建可选的自动发布开关
 
-Create a Trusted Publishing policy that matches the actual repository and
-workflow:
+首次验证时可以不创建下面的变量，先只使用手动发布。准备开放
+`master` 推送后自动发布时：
 
-| Field | Value |
+1. 打开 **Settings → Secrets and variables → Actions → Variables**。
+2. 新建 Repository variable：
+   - Name：`ENABLE_GITHUB_NUGET_PUBLISH`
+   - Value：`true`
+
+将值改为 `false` 或删除变量即可立即停止自动发布。手动运行时选择
+`publish=true` 不依赖此变量，但仍受 Environment 审批控制。
+
+### 3. 保持 Actions 权限
+
+进入 **Settings → Actions → General → Workflow permissions**，保证仓库允许
+GitHub Actions 运行。Workflow 已自行声明最小权限，不需要给工作流全局写权限。
+
+## 二、NuGet.org 后台配置
+
+首次配置或迁移账户时执行：
+
+1. 使用拥有这些包发布权限的账户登录 <https://www.nuget.org/>。
+2. 点击右上角用户名，进入 **Trusted Publishing**。
+3. 选择 **Add new policy**。
+4. Policy Owner 选择实际拥有这些包的个人用户或组织。
+5. 按下表填写 GitHub 策略：
+
+| 字段 | 值 |
 | --- | --- |
-| Repository owner | `NeuCharFramework` |
+| Repository Owner | `NeuCharFramework` |
 | Repository | `NcfPackageSources` |
-| Workflow file | `publish-nuget.yml` |
+| Workflow File | `nuget-publish.yml` |
 | Environment | `nuget-production` |
 
-Limit policy scopes to the package IDs that this repository is allowed to
-publish, normally `Senparc.Ncf.*` and `Senparc.Xncf.*`.
+Workflow File 只填写文件名，不要填写 `.github/workflows/` 路径。
+Environment 必须与 GitHub Job 和 Trusted Publishing Policy 完全一致。
 
-## Safe Verification Order
+### 配置 Policy Scopes
 
-1. Run the workflow without publishing and inspect the build artifact.
-2. Verify that the required packages and versions are correct.
-3. Perform one controlled manual publish with `publish=true`.
-4. Confirm the package owner, version, and contents on nuget.org.
-5. Only after a successful controlled publish, set
-   `ENABLE_GITHUB_NUGET_PUBLISH=true`.
+使用尽可能小的包范围。建议配置允许：
 
-Do not enable GitHub and Azure DevOps automatic publishing at the same time.
-Keep `azure-pipelines.yml` until the new path has completed a real release and
-the rollback path has been tested.
+- `Senparc.Ncf.*`
+- `Senparc.Xncf.*`
 
-## Security Rules
+如 NuGet.org UI 要求逐项填写，请确认当前账户对这些包拥有相应权限，并至少
+允许：
 
-- Never commit a NuGet API key, OIDC token, or deployment token.
-- Do not print the temporary `NUGET_API_KEY` in logs.
-- Keep publishing behind the protected environment and required reviewers.
-- Keep package scopes narrow.
-- Do not treat a successful package build as proof that a package was
-  published or consumed successfully.
+- 发布新包；
+- 发布已有包的新版本。
 
-## Rollback
+不要授予与此仓库无关的包前缀。NuGet.org 只允许发布不存在的新版本，已经
+发布的版本不能覆盖。
 
-If automatic publishing fails:
+### 私有仓库或首个策略
 
-1. Set `ENABLE_GITHUB_NUGET_PUBLISH` to `false` or remove it.
-2. Re-enable the controlled Azure DevOps path if it is still available.
-3. Fix the OIDC policy, environment, package scope, or version.
-4. Publish a new package version after verification.
+GitHub 仓库被 NuGet 识别前，新策略可能处于最长 7 天的临时激活状态。必须在
+窗口内完成一次成功发布，使 NuGet 记录稳定的 GitHub 仓库与所有者身份。
+若窗口过期，可在 NuGet.org 后台重新启动激活窗口后重试。
 
-NuGet package versions cannot be overwritten.
+## 三、首次验证与切换
+
+按以下顺序执行，不要直接开启自动发布：
+
+1. 提交并合入本次 Workflow 和文档改动。
+2. 在 GitHub **Actions → Build and publish NuGet packages** 中点击
+   **Run workflow**。
+3. Branch 选择 `master`，`publish` 保持 `false`。
+4. 确认 Build 成功，并下载 `nuget-packages-*` artifact。
+5. 检查包版本、依赖、README、图标、程序集及静态/嵌入资源。
+6. 再次手动运行 Workflow，将 `publish` 设置为 `true`。
+7. 在 Environment 审批等待时，确认提交、版本和包产物无误，然后批准。
+8. 在 NuGet.org 搜索被更新的包，确认版本、所有者和包内容。
+9. 确认成功后再将
+   `ENABLE_GITHUB_NUGET_PUBLISH` 设置为 `true`。
+10. 在 Azure DevOps 后台停用原发布 Pipeline 的自动触发。保留
+    `azure-pipelines.yml`、变量组和历史记录不变，以便失败时快速回退。
+
+NuGet 包版本不可覆盖。如果首次推送部分失败，先修复原因，再提升受影响包的
+版本后重试；不要重复使用已经成功发布的版本。
+
+## 日常发布
+
+1. 更新需要发布项目的版本和 `PackageReleaseNotes`。
+2. 确认所有待发布项目及必要抽象项目仍位于
+   `src/NcfPackageSources.sln`，且 Release 映射允许构建。
+3. 创建 PR，等待 GitHub Actions 的构建校验。
+4. 合入 `master`。
+5. 根据发布策略：
+   - 自动发布开启时，`master` push 会触发发布；
+   - 未开启自动发布时，手动运行 Workflow 并将 `publish=true`。
+6. 在 Actions 的 Environment 部署记录和 NuGet.org 中核对最终结果。
+
+## 故障排查
+
+| 现象 | 检查项 |
+| --- | --- |
+| Publish Job 未运行 | 检查事件类型、`publish` 输入以及 `ENABLE_GITHUB_NUGET_PUBLISH` |
+| 等待批准 | 在 Actions 的 Environment deployment 中完成审批 |
+| OIDC/401/403 | 核对 `NUGET_USER`、Policy Owner、Repository Owner/Repository/Workflow/Environment |
+| 包范围拒绝 | 核对 Trusted Publishing Policy Scopes 是否包含实际 Package ID |
+| 409 或 `already exists` | 版本已发布；提高版本后重新构建，不要尝试覆盖 |
+| 缺少 `.nupkg` | 检查项目是否在解决方案中，以及 Release 下 `GeneratePackageOnBuild` 是否为 `true` |
+| GitHub 和 Azure 同时运行 | 在 GitHub 与 NuGet.org 配置完成并验证后，在 Azure DevOps 后台停用原 Pipeline 自动触发，不能让两条链路同时发布 |
+
+## 回滚
+
+1. 将 `ENABLE_GITHUB_NUGET_PUBLISH` 改为 `false` 或删除。
+2. 手动运行 Workflow 时也将 `publish` 保持为 `false`。
+3. 修复 Environment、Trusted Publishing Policy、包范围或版本配置。
+4. 若需恢复 Plan B，在 Azure DevOps 后台重新启用原 Pipeline，并确认原有
+   Library 变量组与 Service/Agent 权限仍有效。不要修改仓库中的 API Key
+   发布配置，也不要让 Azure 与 GitHub 同时启用。
+5. 验证修复后使用一个尚未发布的新版本重新发布。
+
+## 安全要求
+
+- 不提交 NuGet API Key、GitHub OIDC Token 或其他部署凭据。
+- 不在日志中打印 `NUGET_API_KEY` 或 `NuGet/login` 的输出。
+- 保留 `nuget-production` 审批和部署分支限制。
+- Trusted Publishing Scope 只覆盖当前仓库拥有的包前缀。
+- 构建成功只代表包生成成功，不代表 NuGet.org 已经接受并可供下载。
+
+官方参考：
+
+- [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+- [NuGet/login Action](https://github.com/NuGet/login)
+- [GitHub deployment environments](https://docs.github.com/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)

@@ -4,7 +4,7 @@
     <OutputType>Exe</OutputType>
     <UseAppHost>false</UseAppHost>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.1.0-preview.3</Version>
     <AssemblyName>Senparc.Xncf.WorkspaceAgent</AssemblyName>
     <RootNamespace>Senparc.Xncf.WorkspaceAgent</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -42,7 +42,10 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
         1. Removed obsolete documentation files from the project package contents.
-    </PackageReleaseNotes>
+        [2026-12-05] v1.1.0-preview.3 Increase the default Workspace complete-file read limit to 10 MiB.
+        1. Align agent startup defaults with the shared Workspace complete-file read limit.
+        2. Keep command-line and configured runtime behavior consistent with Workspace clients.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

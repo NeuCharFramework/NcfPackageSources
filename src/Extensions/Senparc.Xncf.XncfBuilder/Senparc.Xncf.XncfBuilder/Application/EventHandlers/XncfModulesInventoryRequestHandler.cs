@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
 
+    Modified by: Senparc - 20261206
+    Change description: v1.0.2-preview.3 refactor inventory item handling and improve error reporting in package generation
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -31,6 +34,7 @@ using Senparc.Ncf.XncfBase;
 using Senparc.Ncf.Shared.Abstractions.Events;
 using Senparc.Xncf.XncfBuilder.Abstractions.Events;
 using Senparc.Xncf.XncfModuleManager.Domain.Services;
+using InventoryItem = Senparc.Xncf.XncfBuilder.Abstractions.Events.XncfModuleInventoryItem;
 
 namespace Senparc.Xncf.XncfBuilder.Application.EventHandlers
 {
@@ -66,15 +70,15 @@ namespace Senparc.Xncf.XncfBuilder.Application.EventHandlers
                     .OrderBy(z => z.MenuName)
                     .ToList();
 
-                var installed = new List<XncfModuleInventoryItem>();
-                var notInstalled = new List<XncfModuleInventoryItem>();
+                var installed = new List<InventoryItem>();
+                var notInstalled = new List<InventoryItem>();
 
                 foreach (var reg in registers)
                 {
                     var mod = dbModules.FirstOrDefault(m => m.Uid == reg.Uid);
                     if (mod != null && string.Equals(mod.Version, reg.Version, StringComparison.Ordinal))
                     {
-                        installed.Add(new XncfModuleInventoryItem(
+                        installed.Add(new InventoryItem(
                             reg.MenuName,
                             reg.Name,
                             reg.Uid,
@@ -87,7 +91,7 @@ namespace Senparc.Xncf.XncfBuilder.Application.EventHandlers
                         var stateDesc = mod == null
                             ? "未安装"
                             : $"未对齐（库版本 {mod.Version}，程序集版本 {reg.Version}）";
-                        notInstalled.Add(new XncfModuleInventoryItem(
+                        notInstalled.Add(new InventoryItem(
                             reg.MenuName,
                             reg.Name,
                             reg.Uid,
@@ -113,8 +117,8 @@ namespace Senparc.Xncf.XncfBuilder.Application.EventHandlers
                     @event.RequestId,
                     false,
                     ex.Message,
-                    Array.Empty<XncfModuleInventoryItem>(),
-                    Array.Empty<XncfModuleInventoryItem>());
+                    Array.Empty<InventoryItem>(),
+                    Array.Empty<InventoryItem>());
                 await _eventBus.PublishDerivedAsync(response, @event, cancellationToken).ConfigureAwait(false);
             }
         }
