@@ -20,7 +20,7 @@
     Change description: v1.0.3-preview.4 Align template projection metadata with the current source layout
 
     Modified by: Senparc - 20261206
-    Change description: v1.0.4-preview.6 refactor inventory item handling and improve error reporting in package generation
+    Change description: v1.0.4-preview.7 repair local package restore and recognize already-generated target files
 
 ----------------------------------------------------------------*/
 
@@ -516,6 +516,7 @@ sealed class TemplateProjection
                 path.Replace('\\', '/'),
                 markerRelativePath,
                 StringComparison.OrdinalIgnoreCase))
+            .Where(path => !IsExpectedGeneratedTargetPath(path, files, projects))
             .ToList();
         if (!_arguments.AllowDirtyTarget && targetStatus.Count > 0)
         {
@@ -1169,6 +1170,27 @@ sealed class TemplateProjection
             return null;
         }
 
+        var restore = RunProcess(
+            "dotnet",
+            new[]
+            {
+                "restore",
+                solutionPath,
+                "--force",
+                "--no-cache",
+                "--ignore-failed-sources"
+            },
+            _repoRoot);
+        if (restore.ExitCode != 0)
+        {
+            var restoreDetails = string.Join(
+                Environment.NewLine,
+                new[] { restore.Error, restore.Output }
+                    .Where(text => !string.IsNullOrWhiteSpace(text)));
+            result.Errors.Add($"Local package restore failed:{Environment.NewLine}{restoreDetails}");
+            return null;
+        }
+
         var output = RunProcess(
             "dotnet",
             new[]
@@ -1195,6 +1217,47 @@ sealed class TemplateProjection
         CopyBuildOutputPackagesToLocalFeed(feedPath);
         EnsureReferencedPackagesInLocalFeed(feedPath, result);
         return feedPath;
+    }
+
+    private bool IsExpectedGeneratedTargetPath(
+        string repositoryRelativePath,
+        IReadOnlyCollection<PlannedFile> files,
+        IReadOnlyCollection<ProjectProjection> projects)
+    {
+        var normalizedPath = repositoryRelativePath.Replace('\\', '/');
+        foreach (var file in files)
+        {
+            var targetPath = Path.GetRelativePath(
+                    _targetRepositoryRoot,
+                    Path.Combine(_targetRoot, file.RelativePath))
+                .Replace('\\', '/');
+            if (string.Equals(targetPath, normalizedPath, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(_targetRoot, file.RelativePath))
+                && ContentsEqual(
+                    file.Content,
+                    File.ReadAllBytes(Path.Combine(_targetRoot, file.RelativePath))))
+            {
+                return true;
+            }
+        }
+
+        foreach (var project in projects)
+        {
+            var targetPath = Path.GetRelativePath(
+                    _targetRepositoryRoot,
+                    Path.Combine(_targetRoot, project.Target))
+                .Replace('\\', '/');
+            if (string.Equals(targetPath, normalizedPath, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(Path.Combine(_targetRoot, project.Target))
+                && ContentsEqual(
+                    BuildProjectFile(project),
+                    File.ReadAllBytes(Path.Combine(_targetRoot, project.Target))))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void CopyBuildOutputPackagesToLocalFeed(string feedPath)

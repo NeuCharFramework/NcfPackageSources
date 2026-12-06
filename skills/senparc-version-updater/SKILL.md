@@ -1,6 +1,6 @@
 ---
 name: senparc-version-updater
-description: Update version metadata for Senparc-prefixed .NET projects. Use when Codex needs to update package versions in .csproj files (preferring .net10+ variants), propagate changed shared .props imports to all importing projects, summarize project changes since the merge-base against master/main, add standardized English changelog headers to changed .cs files, append PackageReleaseNotes entries, and recursively bump versions for referencing projects.
+description: Update version metadata for Senparc-prefixed .NET projects. Use when Codex needs to update package versions in .csproj files (preferring .net10+ variants), propagate changed shared .props imports to all importing projects, summarize project changes since the merge-base against master/main, synchronize changed RESX localization keys across languages, add standardized English changelog headers to changed .cs files, append PackageReleaseNotes entries, and recursively bump versions for referencing projects.
 ---
 
 # Senparc Version Updater
@@ -31,6 +31,7 @@ Use the output JSON as the source of truth for:
 6. Direct update roots (`dependency_roots`) and recursive dependent `.csproj` files that need passive version bumps.
 7. Comparison baseline metadata (`master/main` branch ref and merge-base commit).
 8. Test projects excluded from version updates (`skipped_test_csprojs`). File and `.props` mappings may still include them for impact reporting.
+9. Changed `.resx` files, grouped by resource family, for localization key synchronization. Resource files are included in the repository-wide change scope even when their project is not the selected primary project.
 
 All changelog headers, `PackageReleaseNotes` summaries and details, dependency notes, and other text inserted by this skill must be written in English.
 
@@ -160,7 +161,23 @@ In every `.csproj` in `changed_csprojs` (the selected primary must also satisfy 
 
 If `<PackageReleaseNotes>` does not exist, create it under the first `<PropertyGroup>` and match surrounding indentation.
 
-### 6) Propagate Version Bumps To Referencing Projects
+### 6) Synchronize Changed Localization Resources
+
+For every resource family containing a changed `.resx` file in the scanner's repository-wide `changed_files` union:
+
+1. Group files by the invariant resource filename after removing the culture suffix. For example, `AdminResource.resx`, `AdminResource.en.resx`, and `AdminResource.zh-CN.resx` belong to one family.
+2. Treat the culture-neutral `.resx` file without a suffix as the canonical key set. Do not compare only the files changed in the working tree; include every sibling language file in that family.
+3. Parse every family member as XML before editing. A malformed `.resx`, undeclared XML entity, or duplicate `<data name="...">` must stop the workflow and be reported.
+4. Compare the complete `<data name="...">` key sets:
+   - Every language file must contain every key in the canonical file.
+   - Report and resolve extra keys in language files rather than silently ignoring them.
+   - Preserve existing key order and surrounding metadata where possible.
+5. For each missing key, add a translated `<value>` in every affected language file. Use the canonical value only as a temporary fallback when an approved translation is unavailable, and report such fallback values for follow-up; never leave an absent or empty resource value.
+6. Check format placeholders (`{0}`, `{1}`, and so on) in every translation against the canonical value. Do not change placeholder counts or names.
+7. Keep this synchronization limited to resource families present in the current change scope. Do not rewrite unrelated legacy localization gaps.
+8. Include localization additions or corrections in the owning non-test project's `<PackageReleaseNotes>` when they change user-visible behavior.
+
+### 7) Propagate Version Bumps To Referencing Projects
 
 For all projects in `dependent_csprojs`, starting from every project in `dependency_roots`:
 
@@ -172,7 +189,7 @@ For all projects in `dependent_csprojs`, starting from every project in `depende
 
 Process the union of dependency layers from all direct roots, from nearest dependents to farthest dependents, and avoid cycles with a visited set. Do not calculate dependents from an unrelated `primary_csproj` when other projects are the actual changed roots.
 
-### 7) Validate Before Finish
+### 8) Validate Before Finish
 
 Validate:
 
@@ -190,7 +207,11 @@ Validate:
 12. In every edited `.csproj`, dated release-note blocks are ordered from oldest to newest, and each block retains its original detail lines.
 13. No test project's `<Version>` was changed, added, or removed; any reordered existing test-project notes retain their content.
 14. No auto-generated file under `Domain/Migrations/<DatabaseName>/` received a new changelog header, while every non-test project containing such a change has a current-window `<PackageReleaseNotes>` update.
-15. Optional: run project build/tests before commit.
+15. Every changed `.resx` family has been discovered from the repository-wide change union and checked against its culture-neutral canonical file.
+16. Every changed `.resx` family member parses as XML and contains the same complete `<data name="...">` key set, with no duplicate keys.
+17. Every localized value added or changed preserves the canonical resource's format placeholders; any temporary fallback translation is explicitly reported.
+18. Localization changes are reflected in the owning non-test project's current-window release-note block when user-visible behavior changed.
+19. Optional: run project build/tests before commit.
 
 ## Learnings
 
