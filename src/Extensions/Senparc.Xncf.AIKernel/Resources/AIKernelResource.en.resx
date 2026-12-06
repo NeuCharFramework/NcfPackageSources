@@ -949,4 +949,9 @@
   <data name="Function.FineTuning.StartJob.Description" xml:space="preserve"><value>Create a fine-tuning job with an approved local model, dataset, and training parameters. Worker, model, and dataset load automatically, and Workflow can run with the defaults.</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Name" xml:space="preserve"><value>Validate fine-tuning adapter</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Description" xml:space="preserve"><value>Run a bounded offline test prompt for a successful fine-tuning job on the selected CPU, CUDA, or MLX backend; explicitly confirm when it differs from the job record.</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>Training objective</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>One Training Studio page covers the shared data, review, monitoring and publishing flow. Preference and RL objectives remain disabled until the selected Worker reports a compatible trainer.</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>Supervised SFT</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>Preference optimization</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>Reinforcement learning</value></data>
 </root>

@@ -115,11 +115,11 @@ var app = new Vue({
                 { id: "ft-model-prep", step: "Worker", labelKey: "ModelPreparationTitle" },
                 { id: "ft-preflight", step: "Worker", labelKey: "Preflight" },
                 { id: "ft-datasets", step: "Data", labelKey: "Datasets" },
-                { id: "ft-proposals", step: "Publish", labelKey: "ProposalsTitle" },
                 { id: "ft-training", step: "Training", labelKey: "CreateJob" },
                 { id: "ft-jobs", step: "Monitor", labelKey: "Jobs" },
                 { id: "ft-monitor", step: "Monitor", labelKey: "Monitor" },
                 { id: "ft-publish", step: "Publish", labelKey: "Artifacts" },
+                { id: "ft-proposals", step: "Publish", labelKey: "ProposalsTitle" },
                 { id: "ft-events", step: "Monitor", labelKey: "Events" }
             ],
             locatedStep: "",
@@ -141,6 +141,12 @@ var app = new Vue({
                 ]
             },
             advancedOpen: [],
+            trainingObjective: "sft",
+            trainingObjectives: [
+                { value: "sft", labelKey: "ObjectiveSft", available: true },
+                { value: "preference", labelKey: "ObjectivePreference", available: false },
+                { value: "rl", labelKey: "ObjectiveRl", available: false }
+            ],
             form: {
                 name: "", modelId: "", datasetId: "", evalDatasetId: null,
                 backend: "cpu", method: "lora", epochs: 1, maxSteps: 10,

@@ -14,13 +14,33 @@
     keeping each project's binaries and XML documentation in its own bin
     directory. Command-line PackageOutputPath remains authoritative in CI.
   -->
-  <Target Name="ConfigureSenparcPackagePaths"
-          BeforeTargets="PrepareForBuild;Pack"
-          Condition="$([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Ncf.')) Or $([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Xncf.'))">
-    <PropertyGroup>
-      <OutputPath>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/</OutputPath>
-      <DocumentationFile>$(OutputPath)$(AssemblyName).xml</DocumentationFile>
-      <PackageOutputPath Condition="'$(PackageOutputPath)' == ''">$(MSBuildThisFileDirectory)BuildOutPut/</PackageOutputPath>
-    </PropertyGroup>
+  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('Senparc.Ncf.')) Or $([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('Senparc.Xncf.'))">
+    <OutputPath>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/</OutputPath>
+    <DocumentationFile>$(IntermediateOutputPath)$(AssemblyName).xml</DocumentationFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)BuildOutPut/</PackageOutputPath>
+  </PropertyGroup>
+
+  <Target Name="CopyDocumentationFileToOutputPath"
+          AfterTargets="CoreCompile"
+          Condition="'$(DocumentationFile)' != '' And Exists('$(DocumentationFile)')">
+    <ItemGroup>
+      <_DocumentationOutputFile Include="$(OutputPath)$(AssemblyName).xml" />
+    </ItemGroup>
+    <Copy SourceFiles="$(DocumentationFile)"
+          DestinationFiles="@(_DocumentationOutputFile)"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="NormalizeDocumentationPackageOutput"
+          BeforeTargets="_GetBuildOutputFilesWithTfm"
+          Condition="'$(DocumentationFile)' != ''">
+    <ItemGroup>
+      <DocumentationProjectOutputGroupOutput Remove="@(DocumentationProjectOutputGroupOutput)"
+                                             Condition="'%(TargetPath)' == '$(AssemblyName).xml'" />
+      <DocumentationProjectOutputGroupOutput Include="$(DocumentationFile)"
+                                             FinalOutputPath="$(OutputPath)$(AssemblyName).xml"
+                                             TargetPath="$(AssemblyName).xml"
+                                             IsKeyOutput="true" />
+    </ItemGroup>
   </Target>
 </Project>

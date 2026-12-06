@@ -23,6 +23,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Senparc.Xncf.AIKernel.Abstractions.Training;
 using Senparc.Xncf.AIKernel.Domain.Models.FineTuning;
 using Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel;
 
@@ -31,7 +32,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services;
 /// <summary>
 /// Converts explicitly approved Chat replies into bounded Fine-Tuning evidence.
 /// </summary>
-public sealed class NeuCharChatFineTuningEvidenceProvider : IFineTuningBehaviorEvidenceProvider
+public sealed class NeuCharChatFineTuningEvidenceProvider :
+    IFineTuningBehaviorEvidenceProvider,
+    ITrainingEvidenceSource
 {
     private readonly NeuCharChatSessionService _sessions;
     private readonly NeuCharChatMessageService _messages;
@@ -46,6 +49,19 @@ public sealed class NeuCharChatFineTuningEvidenceProvider : IFineTuningBehaviorE
 
     /// <inheritdoc />
     public string ProviderKey => "neuchar-chat-feedback";
+
+    /// <inheritdoc />
+    public IReadOnlyList<TrainingSourceCapability> Capabilities { get; } =
+        new[]
+        {
+            new TrainingSourceCapability(
+                TrainingEvidenceKind.Conversation,
+                new[]
+                {
+                    TrainingObjective.SupervisedFineTuning,
+                    TrainingObjective.PreferenceOptimization
+                })
+        };
 
     /// <inheritdoc />
     public async Task<FineTuningWorkspaceEvidenceSnapshot> CaptureAsync(
@@ -150,6 +166,57 @@ public sealed class NeuCharChatFineTuningEvidenceProvider : IFineTuningBehaviorE
             examples,
             skippedUnapproved,
             warnings);
+    }
+
+    /// <inheritdoc />
+    public async Task<TrainingEvidenceSnapshot> CaptureAsync(
+        TrainingCaptureRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request == null)
+            throw new ArgumentNullException(nameof(request));
+
+        var legacy = await CaptureAsync(
+            new FineTuningBehaviorEvidenceRequest(
+                request.Scope.TenantId,
+                request.Scope.OwnerId,
+                request.Scope.WorkspaceId,
+                request.Scope.SourceRevision,
+                request.MaxItems,
+                request.RequireExplicitApproval),
+            cancellationToken).ConfigureAwait(false);
+
+        var items = legacy.Examples
+            .Select(example => new TrainingEvidenceItem(
+                example.EvidenceId,
+                TrainingEvidenceKind.Conversation,
+                request.Scope,
+                example.SourceHash,
+                example.UserContent,
+                example.AssistantContent,
+                new[]
+                {
+                    new TrainingCandidate(example.EvidenceId, example.AssistantContent)
+                },
+                Array.Empty<TrainingTrajectoryStep>(),
+                example.SystemContent))
+            .ToList();
+        var feedback = legacy.Examples
+            .Where(example => example.Approval == FineTuningEvidenceApproval.UserApproved)
+            .Select(example => new TrainingFeedback(
+                example.EvidenceId,
+                TrainingFeedbackKind.Like,
+                CandidateId: example.EvidenceId,
+                LabelerId: request.Scope.OwnerId.ToString(),
+                CreatedUtc: DateTimeOffset.UtcNow))
+            .ToList();
+
+        return new TrainingEvidenceSnapshot(
+            request.Scope,
+            legacy.SourceSnapshotHash,
+            items,
+            feedback,
+            legacy.Warnings);
     }
 
     private static FineTuningWorkspaceEvidenceSnapshot EmptySnapshot(

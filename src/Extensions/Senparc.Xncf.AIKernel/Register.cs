@@ -201,6 +201,7 @@ namespace Senparc.Xncf.AIKernel
                 Domain.Services.FineTuningControlPlaneService>();
             services.AddScoped<Domain.Services.FineTuningDatasetProposalService>();
             services.AddScoped<Domain.Services.FineTuningDatasetProposalBuilder>();
+            services.AddScoped<Domain.Services.TrainingDatasetCompiler>();
             services.AddScoped<Domain.Services.FineTuningArtifactValidator>();
             services.AddScoped<Domain.Services.IFineTuningArtifactDownloader,
                 Domain.Services.FineTuningArtifactDownloader>();

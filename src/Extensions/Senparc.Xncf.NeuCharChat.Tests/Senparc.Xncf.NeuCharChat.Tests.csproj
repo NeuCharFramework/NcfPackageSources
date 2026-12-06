@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.UnitTestExtension\Senparc.Ncf.UnitTestExtension.csproj" />
+    <ProjectReference Include="..\Senparc.Xncf.AIKernel.Abstractions\Senparc.Xncf.AIKernel.Abstractions.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.NeuCharChat\Senparc.Xncf.NeuCharChat.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.NeuCharWorkflow\Senparc.Xncf.NeuCharWorkflow.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.MCP\Senparc.Xncf.MCP.csproj" />

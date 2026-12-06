@@ -27,6 +27,7 @@ class JobRequest(StrictModel):
     modelId: str
     datasetId: str
     evalDatasetId: str | None = None
+    objective: Literal["sft"] = "sft"
     backend: Literal["cpu", "cuda", "mlx"] = "cpu"
     method: Literal["lora", "qlora"] = "lora"
     epochs: int = Field(default=1, ge=1, le=100)

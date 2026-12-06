@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Version>1.0.0-preview.2</Version>
@@ -272,13 +272,15 @@
         [2026-12-05] v1.0.0-preview.2 Publish FineTuning behavior evidence contracts required by NeuCharChat.
         1. Include IFineTuningBehaviorEvidenceProvider and FineTuningWorkspaceEvidenceSnapshot in the published assembly.
         2. Keep NeuCharChat registration compatible with the packaged AIKernel assembly.
+        [2026-12-06] v1.0.0-preview.2 Add unified Training Studio contracts and deterministic multi-objective dataset compilation.
+        1. Preserve the existing SFT and Dataset Proposal workflow while adding preference and rewarded-trajectory formats.
+        2. Keep Worker capability negotiation authoritative before future Preference/RL job submission.
     </PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-    <OutputPath>..\..\BuildOutPut</OutputPath>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)..\..\Senparc.AI.AgentKernel.props" />
   <ItemGroup>
@@ -322,6 +324,7 @@
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.DatabasePlant\Senparc.Ncf.DatabasePlant.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.XncfBase\Senparc.Ncf.XncfBase.csproj" />
+    <ProjectReference Include="..\Senparc.Xncf.AIKernel.Abstractions\Senparc.Xncf.AIKernel.Abstractions.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.FileManager.Abstractions\Senparc.Xncf.FileManager.Abstractions.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.Workspace.Abstractions\Senparc.Xncf.Workspace.Abstractions.csproj" />
     <!--<ProjectReference Include="..\..\Basic\Senparc.Ncf.Core.Abstractions\Senparc.Ncf.Core.Abstractions.csproj" />-->

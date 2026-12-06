@@ -427,6 +427,15 @@
         <el-card id="ft-training" class="ft-card" data-ft-section="ft-training" data-ft-step="Training">
             <div slot="header"><h2>{{ t('CreateJob') }}</h2></div>
             <el-form :model="form" label-position="top" @@submit.native.prevent="createJob">
+                <el-form-item :label="t('TrainingObjective')" class="ft-objective">
+                    <el-radio-group v-model="trainingObjective" :aria-label="t('TrainingObjective')">
+                        <el-radio-button v-for="objective in trainingObjectives" :key="objective.value"
+                                         :label="objective.value" :disabled="!objective.available">
+                            {{ t(objective.labelKey) }}
+                        </el-radio-button>
+                    </el-radio-group>
+                    <p class="ft-muted">{{ t('TrainingObjectiveHelp') }}</p>
+                </el-form-item>
                 <div class="ft-form-grid">
                     <el-form-item :label="t('JobName')">
                         <el-input v-model="form.name" maxlength="100" :aria-label="t('JobName')"></el-input>

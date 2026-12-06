@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.0-preview.6</Version>
+    <Version>1.1.0-preview.7</Version>
     <AssemblyName>Senparc.Xncf.NeuCharChat</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharChat</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'TemplateRelease'">true</GeneratePackageOnBuild>
-    <OutputPath Condition="'$(Configuration)' == 'Release' OR '$(Configuration)' == 'TemplateRelease'">..\..\BuildOutPut\</OutputPath>
     <Description>NeuCharChat AI conversation module for NCF administration.</Description>
     <Copyright>Senparc</Copyright>
     <PackageTags>Senparc,NeuCharFramework,NCF,NeuCharChat,AI,conversation</PackageTags>
@@ -41,9 +40,9 @@
       2. Localize the NeuCharChat vision authorization controls.
       [2026-12-06] v1.1.0-preview.6 update workspace attachment limits and localize vision controls
       1. Updated workspace attachment limits and localized vision controls.
+      [2026-12-06] v1.1.0-preview.7 fix duplicate XML documentation in NuGet package
+      1. Keep generated XML documentation in the project output directory and pack it exactly once.
     </PackageReleaseNotes>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <DocumentationFile>..\..\BuildOutPut\Senparc.Xncf.NeuCharChat.XML</DocumentationFile>
     <Configurations>Debug;Release;Test</Configurations>
     <NoWarn>$(NoWarn);MEAI001;MAAI001</NoWarn>
   </PropertyGroup>
@@ -72,6 +71,7 @@
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.Service\Senparc.Ncf.Service.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.Shared.Abstractions\Senparc.Ncf.Shared.Abstractions.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.XncfBase\Senparc.Ncf.XncfBase.csproj" />
+    <ProjectReference Include="..\Senparc.Xncf.AIKernel.Abstractions\Senparc.Xncf.AIKernel.Abstractions.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.AIKernel\Senparc.Xncf.AIKernel.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.FileManager.Abstractions\Senparc.Xncf.FileManager.Abstractions.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.FileManager\Senparc.Xncf.FileManager.csproj" />

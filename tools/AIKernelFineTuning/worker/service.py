@@ -136,7 +136,7 @@ class Worker:
         paused = self.store.paused_count()
         return dict(status="ok" if not self.stopping else "stopping", version=VERSION,
                     capabilities=self.capabilities, activeJobs=active, queuedJobs=queued,
-                    pausedJobs=paused, storeId=self.store.store_id)
+                    pausedJobs=paused, storeId=self.store.store_id, objectives=["sft"])
 
     def validation(self, job_id):
         job = self.store.job(job_id)

@@ -42,6 +42,8 @@ public sealed class FineTuningJobRequest
     public string DatasetId { get; set; } = "";
     [StringLength(128)]
     public string? EvalDatasetId { get; set; }
+    [Required, RegularExpression("^(sft|preference|rl)$")]
+    public string Objective { get; set; } = "sft";
     [Required, RegularExpression("^(cpu|cuda|mlx)$")]
     public string? Backend { get; set; } = "cpu";
     [Required, RegularExpression("^(lora|qlora)$")]
@@ -119,6 +121,7 @@ public sealed class FineTuningHealth
     public string Version { get; set; } = "";
     [JsonRequired]
     public List<FineTuningCapability> Capabilities { get; set; } = new();
+    public List<string> Objectives { get; set; } = new();
     [JsonRequired]
     public int ActiveJobs { get; set; }
     [JsonRequired]
