@@ -73,7 +73,7 @@ namespace Template_OrgName.Xncf.Template_XncfName
 
         public override string Uid => "Template_Guid";
 
-        public override string Version => "1.1.17";//the version number is required
+        public override string Version => "Template_Version";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

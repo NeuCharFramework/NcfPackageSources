@@ -9,6 +9,13 @@
     <None Include="$(PackageReadmeSourceFile)" Pack="true" PackagePath="$(PackageReadmeFile)" />
   </ItemGroup>
 
+  <PropertyGroup Condition="$([System.String]::Copy('$(AssemblyName)').StartsWith('Senparc.Ncf.')) Or $([System.String]::Copy('$(AssemblyName)').StartsWith('Senparc.Xncf.'))">
+    <OutputPath>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <TargetPath>$(OutDir)$(TargetFileName)</TargetPath>
+    <DocumentationFile>$(OutputPath)$(AssemblyName).xml</DocumentationFile>
+  </PropertyGroup>
+
   <!--
     Keep publishable NCF/XNCF package files in one source-level feed while
     keeping each project's binaries and XML documentation in its own bin
@@ -18,8 +25,6 @@
           BeforeTargets="PrepareForBuild;Pack"
           Condition="$([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Ncf.')) Or $([System.String]::Copy('$(PackageId)').StartsWith('Senparc.Xncf.'))">
     <PropertyGroup>
-      <OutputPath>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(TargetFramework)/</OutputPath>
-      <DocumentationFile>$(OutputPath)$(AssemblyName).xml</DocumentationFile>
       <PackageOutputPath Condition="'$(PackageOutputPath)' == ''">$(MSBuildThisFileDirectory)BuildOutPut/</PackageOutputPath>
     </PropertyGroup>
   </Target>

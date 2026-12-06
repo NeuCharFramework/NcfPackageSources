@@ -33,8 +33,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Senparc.CO2NET;
 using Senparc.Ncf.Core.AppServices;
 using Senparc.Ncf.Core.Enums;
@@ -342,6 +345,12 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
         {
             return await this.GetStringResponseAsync(async (response, logger) =>
             {
+                if (!IsCurrentAdminSuperAdmin())
+                {
+                    response.Data = "仅超级管理员可执行模块操作。";
+                    return response.Data;
+                }
+
                 var normalizedOperation = operation?.Trim().ToLowerInvariant();
                 if (normalizedOperation is not ("enable" or "disable" or "update"))
                 {
@@ -377,7 +386,7 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
                         .SetStateAsync(matches.Select(item => item.Uid), XncfModules_State.关闭)
                         .ConfigureAwait(false),
                     _ => await _moduleOperationService
-                        .UpdateAsync(matches.Where(item => item.HasUpdate).Select(item => item.Uid), false)
+                        .UpdateAsync(matches.Where(item => item.HasUpdate || !item.IsRegistered).Select(item => item.Uid), false)
                         .ConfigureAwait(false)
                 };
 
@@ -398,6 +407,20 @@ namespace Senparc.Xncf.XncfModuleManager.OHS.Local.AppService
                 response.Data = builder.ToString();
                 return response.Data;
             });
+        }
+
+        private bool IsCurrentAdminSuperAdmin()
+        {
+            var claims = ServiceProvider.GetService<IHttpContextAccessor>()?.HttpContext?.User?.Claims
+                ?? Enumerable.Empty<Claim>();
+            return claims
+                .Where(claim => claim.Type == ClaimTypes.Role)
+                .SelectMany(claim => claim.Value?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>())
+                .Select(role => role.Trim())
+                .Any(role => string.Equals(
+                    role,
+                    Senparc.Ncf.Service.Config.SYSROLE_ADMINISTRATOR_ROLE_CODE,
+                    StringComparison.OrdinalIgnoreCase));
         }
     }
 }

@@ -87,7 +87,7 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 - `generate` 默认拒绝覆盖存在未提交修改的目标仓库。
 - `--allow-dirty-target` 是显式的强制选项，使用前必须先检查目标差异。
 - 如果上一次 `generate` 已经按预期修改了目标仓库，后续运行仍可能因这些文件
-  相对目标仓库 Git HEAD 尚未提交而被判定为 dirty。请先审查并提交/暂存这些修改，
+  相对目标仓库 Git HEAD 尚未提交而被判定为 dirty。请先审查并提交这些修改，
   或在确认差异安全后显式使用 `--allow-dirty-target`。
 - `generate` 默认会删除投影所有权范围内、但源目录已经不存在的文件。
   如需保留这些文件，可使用 `--no-prune`。
