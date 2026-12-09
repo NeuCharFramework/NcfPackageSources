@@ -113,17 +113,21 @@ public static class NeuCharChatLegacyDataMigration
             var source = Quote(quote, "ADMIN_" + table.Source);
             var destination = Quote(quote, "NEUCHARCHAT_" + table.Target);
             var columns = string.Join(", ", table.Columns.Select(column => Quote(quote, column)));
-            var conflictPredicates = new[] { "Id" }
-                .Concat(table.ConflictColumns)
-                .Select(column =>
-                    $"new_rows.{Quote(quote, column)} = old_rows.{Quote(quote, column)}");
+            var conflictPredicate = $"new_rows.{Quote(quote, "Id")} = old_rows.{Quote(quote, "Id")}";
+            if (table.ConflictColumns.Count > 0)
+            {
+                var compositeKeyPredicate = string.Join(" AND ", table.ConflictColumns.Select(column =>
+                    $"new_rows.{Quote(quote, column)} = old_rows.{Quote(quote, column)}"));
+                conflictPredicate += $" OR ({compositeKeyPredicate})";
+            }
+
             var statement = $"""
                 INSERT INTO {destination} ({columns})
                 SELECT {columns}
                 FROM {source} old_rows
                 WHERE NOT EXISTS (
                     SELECT 1 FROM {destination} new_rows
-                    WHERE {string.Join(" OR ", conflictPredicates)});
+                    WHERE {conflictPredicate});
                 """;
 
             if (providerName.Contains("SqlServer", StringComparison.OrdinalIgnoreCase))
