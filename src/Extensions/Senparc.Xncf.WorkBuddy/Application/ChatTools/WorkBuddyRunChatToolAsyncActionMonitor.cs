@@ -1,0 +1,48 @@
+using Senparc.Ncf.XncfBase.ChatTools;
+using Senparc.Xncf.WorkBuddy.Domain.Services;
+
+namespace Senparc.Xncf.WorkBuddy.Application.ChatTools;
+
+public sealed class WorkBuddyRunChatToolAsyncActionMonitor(
+    WorkBuddyRunService runs) : IChatToolAsyncActionMonitor
+{
+    public bool Supports(ChatToolAsyncAction action)
+        => action != null
+           && string.Equals(action.ActionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<ChatToolAsyncActionState> GetStateAsync(
+        ChatToolAsyncAction action,
+        CancellationToken cancellationToken = default)
+    {
+        var snapshot = await runs.GetAsync(action.Target, action.OwnerId, cancellationToken).ConfigureAwait(false);
+        if (snapshot == null)
+        {
+            return new ChatToolAsyncActionState(
+                action.ActionType,
+                action.Target,
+                "failed",
+                true,
+                "WorkBuddy run was not found or is not accessible.",
+                null);
+        }
+
+        var terminal = snapshot.Status is Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Completed
+            or Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Failed
+            or Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Cancelled;
+        var status = snapshot.Status switch
+        {
+            Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Completed => "completed",
+            Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Failed => "failed",
+            Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Cancelled => "cancelled",
+            Senparc.AI.WorkBuddy.WorkBuddyRunStatus.Waiting => "waiting-human",
+            _ => "running"
+        };
+        return new ChatToolAsyncActionState(
+            action.ActionType,
+            action.Target,
+            status,
+            terminal,
+            snapshot.Error ?? snapshot.Output ?? $"WorkBuddy {snapshot.Status}.",
+            snapshot.Output);
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AdminChat.Function.StartWorkBuddy" xml:space="preserve"><value>Start WorkBuddy task</value></data>
+  <data name="AdminChat.Function.StartWorkBuddyDescription" xml:space="preserve"><value>Start a bounded task through the configured WorkBuddy HTTP API.</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatus" xml:space="preserve"><value>Get WorkBuddy status</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatusDescription" xml:space="preserve"><value>Read the status and output of a WorkBuddy run.</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddy" xml:space="preserve"><value>Cancel WorkBuddy run</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddyDescription" xml:space="preserve"><value>Cancel a running WorkBuddy task.</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessions" xml:space="preserve"><value>List WorkBuddy sessions</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessionsDescription" xml:space="preserve"><value>List sessions from the configured WorkBuddy account.</value></data>
+</root>
