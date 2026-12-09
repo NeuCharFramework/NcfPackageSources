@@ -954,4 +954,5 @@
   <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>Supervised SFT</value></data>
   <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>Preference optimization</value></data>
   <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>Reinforcement learning</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>The selected Worker does not advertise this training objective.</value></data>
 </root>

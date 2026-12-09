@@ -589,4 +589,10 @@
   <data name="Function.FineTuning.StartJob.Description" xml:space="preserve"><value>Crea una tarea de fine-tuning con un modelo local aprobado, un conjunto de datos y parámetros de entrenamiento. El Worker, el modelo y los datos se cargan automáticamente.</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Name" xml:space="preserve"><value>Validar adaptador de fine-tuning</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Description" xml:space="preserve"><value>Ejecuta una prueba offline limitada para una tarea de fine-tuning completada en el backend CPU, CUDA o MLX seleccionado; confirma explícitamente cuando difiera del registro.</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>Objetivo de entrenamiento</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>Una página de Training Studio cubre el flujo compartido de datos, revisión, supervisión y publicación. Los objetivos de preferencia y RL permanecen deshabilitados hasta que el Worker seleccionado informe de un entrenador compatible.</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>SFT supervisado</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>Optimización de preferencias</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>Aprendizaje por refuerzo</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>El Worker seleccionado no anuncia este objetivo de entrenamiento.</value></data>
 </root>

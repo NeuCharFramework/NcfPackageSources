@@ -980,4 +980,5 @@
   <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>监督微调 SFT</value></data>
   <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>偏好优化</value></data>
   <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>强化学习 RL</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>所选 Worker 尚未声明支持该训练目标。</value></data>
 </root>

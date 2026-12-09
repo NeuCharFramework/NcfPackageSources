@@ -51,6 +51,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Senparc.Xncf.Connectors.Abstractions\Senparc.Xncf.Connectors.Abstractions.csproj" />
+    <ProjectReference Include="..\Senparc.Xncf.WorkBuddy\Senparc.Xncf.WorkBuddy.csproj" />
     <ProjectReference Include="..\Senparc.Xncf.MCP.Abstractions\Senparc.Xncf.MCP.Abstractions.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.DatabasePlant\Senparc.Ncf.DatabasePlant.csproj" />

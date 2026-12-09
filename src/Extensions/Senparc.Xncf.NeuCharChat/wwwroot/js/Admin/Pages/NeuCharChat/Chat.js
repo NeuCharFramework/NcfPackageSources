@@ -2427,6 +2427,16 @@ var chatApp = new Vue({
 
     agentTaskUrl(attachment, embedded) {
       if (!this.isMessageAsyncAction(attachment)) return '';
+      if (attachment.actionType === 'workbuddy-run') {
+        const query = new URLSearchParams();
+        if (attachment.actionTarget) query.set('runId', attachment.actionTarget);
+        if (embedded) {
+          query.set('embedded', '1');
+          query.set('ncfTab', '1');
+          query.set('preview', '1');
+        }
+        return `/Admin/WorkBuddy/Index?${query.toString()}`;
+      }
       if (attachment.actionType === 'workflow-run') {
         const query = new URLSearchParams();
         if (attachment.actionOwnerId) query.set('workflowId', String(attachment.actionOwnerId));
@@ -2451,11 +2461,14 @@ var chatApp = new Vue({
 
     isMessageAsyncAction(attachment) {
       return !!attachment
-        && (attachment.actionType === 'agents-task' || attachment.actionType === 'workflow-run')
+        && (attachment.actionType === 'agents-task'
+          || attachment.actionType === 'workflow-run'
+          || attachment.actionType === 'workbuddy-run')
         && !!(attachment.actionTarget || attachment.actionTargetId);
     },
 
     messageActionTypeLabel(attachment) {
+      if (attachment && attachment.actionType === 'workbuddy-run') return 'WorkBuddy Run';
       return ncfT(attachment && attachment.actionType === 'workflow-run'
         ? 'NeuCharChat.Action.WorkflowRun'
         : 'NeuCharChat.Action.AgentTask');

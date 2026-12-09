@@ -430,7 +430,7 @@
                 <el-form-item :label="t('TrainingObjective')" class="ft-objective">
                     <el-radio-group v-model="trainingObjective" :aria-label="t('TrainingObjective')">
                         <el-radio-button v-for="objective in trainingObjectives" :key="objective.value"
-                                         :label="objective.value" :disabled="!objective.available">
+                                         :label="objective.value" :disabled="!objectiveAvailable(objective.value)">
                             {{ t(objective.labelKey) }}
                         </el-radio-button>
                     </el-radio-group>

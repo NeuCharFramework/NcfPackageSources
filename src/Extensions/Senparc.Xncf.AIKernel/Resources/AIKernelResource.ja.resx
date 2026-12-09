@@ -589,4 +589,10 @@
   <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>提案を更新しました。</value></data>
   <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>次の手順用に提案を選択しました。</value></data>
   <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>公開する前に推論 Runtime エイリアスを選択してください。</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>トレーニング目標</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>1つの Training Studio ページで、データ、レビュー、監視、公開の共通フローを扱います。選択した Worker が互換性のあるトレーナーを報告するまで、Preference と RL の目標は無効です。</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>教師あり SFT</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>選好最適化</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>強化学習</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>選択した Worker はこのトレーニング目標をサポートしていません。</value></data>
 </root>

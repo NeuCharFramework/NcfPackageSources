@@ -143,12 +143,12 @@ var app = new Vue({
             advancedOpen: [],
             trainingObjective: "sft",
             trainingObjectives: [
-                { value: "sft", labelKey: "ObjectiveSft", available: true },
-                { value: "preference", labelKey: "ObjectivePreference", available: false },
-                { value: "rl", labelKey: "ObjectiveRl", available: false }
+                { value: "sft", labelKey: "ObjectiveSft" },
+                { value: "preference", labelKey: "ObjectivePreference" },
+                { value: "rl", labelKey: "ObjectiveRl" }
             ],
             form: {
-                name: "", modelId: "", datasetId: "", evalDatasetId: null,
+                name: "", modelId: "", datasetId: "", evalDatasetId: null, objective: "sft",
                 backend: "cpu", method: "lora", epochs: 1, maxSteps: 10,
                 learningRate: 0.0002, batchSize: 1, gradientAccumulationSteps: 1,
                 maxSequenceLength: 256, loraRank: 8, loraAlpha: 16, loraDropout: 0.05,
@@ -225,6 +225,7 @@ var app = new Vue({
             if (!this.health) { return this.t("AwaitingHealth"); }
             if (this.health.status !== "ok") { return this.t("WorkerNotReady"); }
             if (!this.health.storeId) { return this.t("WorkerVersionMismatch"); }
+            if (!this.objectiveAvailable(this.trainingObjective)) { return this.t("ObjectiveUnavailable"); }
             var capability = this.health.capabilities.find(cap => cap.backend === this.form.backend);
             if (!capability || !capability.available) {
                 return this.t("BackendUnavailable") + (capability && capability.reason ? ": " + capability.reason : "");
@@ -1314,6 +1315,11 @@ var app = new Vue({
             var cap = this.health.capabilities.find(item => item.backend === this.form.backend);
             return !!cap && cap.available && cap.methods.indexOf(method) >= 0;
         },
+        objectiveAvailable(objective) {
+            if (objective === "sft") { return true; }
+            return !!this.health && Array.isArray(this.health.objectives)
+                && this.health.objectives.indexOf(objective) >= 0;
+        },
         reportAction(error) {
             this.actionError = error.message || this.t("ActionError");
             this.$message.error(this.actionError);
@@ -1467,6 +1473,7 @@ var app = new Vue({
         validateForm() {
             if (!this.connectionHealthy) { throw new Error(this.t("Error.NotConnected")); }
             if (this.compatibilityError) { throw new Error(this.compatibilityError); }
+            this.form.objective = this.trainingObjective;
             if (!this.form.name.trim() || !this.models.some(model => model.id === this.form.modelId)
                 || !this.datasets.some(dataset => dataset.id === this.form.datasetId)) {
                 throw new Error(this.t("Error.JobRequired"));

@@ -589,4 +589,10 @@
   <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>Предложение обновлено.</value></data>
   <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>Предложение выбрано для следующего шага.</value></data>
   <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>Перед публикацией выберите псевдоним Runtime вывода.</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>Цель обучения</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>Одна страница Training Studio охватывает общий процесс работы с данными, проверкой, мониторингом и публикацией. Цели preference и RL остаются отключёнными, пока выбранный Worker не сообщит о совместимом тренере.</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>Обучение с учителем SFT</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>Оптимизация предпочтений</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>Обучение с подкреплением</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>Выбранный Worker не сообщает о поддержке этой цели обучения.</value></data>
 </root>

@@ -128,6 +128,21 @@ test("event monitor layout can switch and expand", () => {
     assert.equal(app.eventExpanded, false);
 });
 
+test("Training Studio keeps one objective selector and gates future objectives by Worker capability", () => {
+    const { app } = instance();
+    const page = fs.readFileSync(path.join(root, "Areas/Admin/Pages/AIFineTuning/Index.cshtml"), "utf8");
+    const script = fs.readFileSync(path.join(root, "wwwroot/js/Admin/AIFineTuning/index.js"), "utf8");
+    assert.equal(app.trainingObjective, "sft");
+    assert.equal(app.objectiveAvailable("sft"), true);
+    app.health = { status: "ok", storeId: "same-store", objectives: ["sft"] };
+    assert.equal(app.objectiveAvailable("preference"), false);
+    app.health.objectives.push("rl");
+    assert.equal(app.objectiveAvailable("rl"), true);
+    assert.match(page, /TrainingObjective/);
+    assert.match(script, /ObjectivePreference/);
+    assert.match(script, /ObjectiveRl/);
+});
+
 test("polling cannot overlap and reconnect uses the persisted event cursor", async () => {
     const { app, timers } = instance();
     const gate = deferred();
@@ -270,6 +285,10 @@ test("section navigation follows the pointer or text caret and validation result
     assert.ok(page.includes("ft-section-rail"));
     assert.ok(page.includes("ft-validation-prompt"));
     assert.ok(css.includes("position: sticky"));
+    assert.ok(css.includes(".ft-workflow.is-stuck .ft-workflow-copy > span {"));
+    assert.ok(css.includes("visibility: hidden;"));
+    assert.ok(css.includes("overflow-anchor: none;"));
+    assert.ok(!css.includes(".ft-workflow.is-stuck .ft-workflow-copy > span { display: none; }"));
     assert.ok(css.includes(".ft-validation-result pre { max-height: 280px;"));
     assert.ok(css.includes(".ft-validation-prompt { max-height: 120px;"));
 

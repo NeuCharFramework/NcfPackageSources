@@ -1,0 +1,19 @@
+{
+  "rewardPolicyId": "support-json-v1",
+  "version": 1,
+  "formula": {
+    "taskSuccess": 0.6,
+    "humanScoreNormalized": 0.25,
+    "safetyApproved": 0.15,
+    "schemaFailurePenalty": -0.25,
+    "safetyFailurePenalty": -0.75
+  },
+  "normalization": "humanScoreNormalized = (humanScore - 5) / 5",
+  "clamp": [-1.0, 1.0],
+  "notes": [
+    "This policy is a reproducible example, not a production safety policy.",
+    "Reward policy changes require a new version and a new evaluation report.",
+    "A safety failure cannot be repaired by a high human score.",
+    "Reward = 0.6*taskSuccess + 0.25*humanScoreNormalized + 0.15*safetyApproved + penalties."
+  ]
+}

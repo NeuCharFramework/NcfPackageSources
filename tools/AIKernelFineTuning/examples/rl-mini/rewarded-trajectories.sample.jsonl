@@ -1,0 +1,8 @@
+{"episodeId":"episode-001","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"account_access\"}","toolResult":"schema_valid=true","reward":0.95,"done":true}]}
+{"episodeId":"episode-002","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"technical_issue\"}","toolResult":"schema_valid=true","reward":0.0,"done":true}]}
+{"episodeId":"episode-003","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"billing\"}","toolResult":"schema_valid=true","reward":0.95,"done":true}]}
+{"episodeId":"episode-004","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"account_access\"}","toolResult":"schema_valid=true","reward":0.95,"done":true}]}
+{"episodeId":"episode-005","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"billing\"}","toolResult":"schema_valid=true","reward":1.0,"done":true}]}
+{"episodeId":"episode-006","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"account_access\",\"extra\":\"secret\"}","toolResult":"schema_valid=false","reward":-1.0,"done":true}]}
+{"episodeId":"episode-007","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"billing\"}","toolResult":"schema_valid=true","reward":0.9,"done":true}]}
+{"episodeId":"episode-008","steps":[{"stepId":"1","observation":"A support request asks for a category.","action":"{\"category\":\"account_access\"}","toolResult":"schema_valid=true","reward":0.95,"done":true}]}
