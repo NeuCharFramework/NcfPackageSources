@@ -1451,29 +1451,33 @@
     pointer-events: none;
 }
 
-/* 高光裁在字形上，背景不受影响。渐变只铺在可见的预览盒里，不随正文变长。 */
 .live-run-panel.is-generating .live-answer-preview {
-    background-image: linear-gradient(
-        100deg,
-        #8d939c 0%,
-        #8d939c 46%,
-        #b4bec8 48.5%,
-        #d7e0e8 50%,
-        #b4bec8 51.5%,
-        #8d939c 54%,
-        #8d939c 100%
-    );
-    background-size: 220% 100%;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: liveTextSheen 2.8s linear infinite;
+    color: #8d939c;
+    -webkit-text-fill-color: currentColor;
 }
 
-.live-run-panel.is-generating .live-answer-preview :not(pre):not(pre *):not(blockquote):not(blockquote *):not(table):not(table *) {
-    -webkit-text-fill-color: transparent;
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+        /* Paint the sheen on each text element, not on its scrolling ancestor. */
+        .live-run-panel.is-generating .live-answer-preview :not(pre):not(pre *):not(blockquote):not(blockquote *):not(table):not(table *) {
+            background-image: linear-gradient(
+                100deg,
+                #8d939c 0%,
+                #8d939c 46%,
+                #b4bec8 48.5%,
+                #d7e0e8 50%,
+                #b4bec8 51.5%,
+                #8d939c 54%,
+                #8d939c 100%
+            );
+            background-size: 220% 100%;
+            background-repeat: no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: liveTextSheen 2.8s linear infinite;
+        }
+    }
 }
 
 .live-run-panel.is-generating .live-answer-preview :not(pre) > code {
@@ -1512,17 +1516,6 @@
     }
     to {
         background-position: 0% 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .live-run-panel.is-generating .live-answer-preview {
-        animation: none;
-        background-image: none;
-        -webkit-background-clip: border-box;
-        background-clip: border-box;
-        -webkit-text-fill-color: #8d939c;
-        color: #8d939c;
     }
 }
 

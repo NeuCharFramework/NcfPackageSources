@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Senparc.AI;
 using Senparc.AI.AgentKernel;
@@ -15,6 +16,7 @@ using Senparc.Xncf.AIKernel.Domain.Models;
 using Senparc.Xncf.AIKernel.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.Xncf.AIKernel.Models;
+using Senparc.Xncf.AIKernel.OHS.Local.PL;
 using Senparc.Xncf.NeuCharChat.Domain.Services;
 
 namespace Senparc.Xncf.NeuCharChat.Tests.Domain.Services;
@@ -65,6 +67,51 @@ public class NeuCharChatAiSettingTests : TestBase
             settingProperty.SetValue(null, originalSetting);
             XncfRegisterManager.RegisterList = originalRegisters;
         }
+    }
+
+    [TestMethod]
+    public async Task OutputLimit_UsesConfiguredModelLimitAndTreatsZeroAsUnspecified()
+    {
+        var model = new AIModel("deployment", "http://localhost", AiPlatform.FastAPI,
+            "", "", "", "", 8192, "model", "test-model", ConfigModelType.Chat);
+        var modelService = new Mock<AIModelService>(null!, new ServiceCollection().BuildServiceProvider());
+        modelService.Setup(item => item.GetObjectAsync(It.IsAny<Expression<Func<AIModel, bool>>>(), It.IsAny<string[]>()))
+            .ReturnsAsync(() => model);
+        using var provider = new ServiceCollection().AddSingleton(modelService.Object).BuildServiceProvider();
+        var service = new NeuCharChatAiService(null!, null!, null!, null!, provider, NullLogger<NeuCharChatAiService>.Instance);
+        var method = typeof(NeuCharChatAiService).GetMethod("ResolveOutputTokenLimitAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        async Task<int> Resolve(int modelId, int requested) =>
+            await (Task<int>)method.Invoke(service, [modelId, requested])!;
+
+        Assert.AreEqual(8192, await Resolve(1, 32000));
+        Assert.AreEqual(4000, await Resolve(1, 4000));
+        Assert.AreEqual(32000, await Resolve(0, 32000));
+        model = new AIModel("deployment", "http://localhost", AiPlatform.FastAPI,
+            "", "", "", "", 0, "model", "test-model", ConfigModelType.Chat);
+        Assert.AreEqual(32000, await Resolve(1, 32000));
+    }
+
+    [TestMethod]
+    public async Task HarnessContext_UsesConfiguredWindowAndRejectsImpossibleOutput()
+    {
+        var model = new AIModel(new AIModel_CreateOrEditRequest
+        {
+            Alias = "model", ModelId = "test-model", AiPlatform = AiPlatform.FastAPI,
+            ConfigModelType = ConfigModelType.Chat,
+            CapabilityProfileJson = """{"contextWindowTokens":65536}"""
+        });
+        var modelService = new Mock<AIModelService>(null!, new ServiceCollection().BuildServiceProvider());
+        modelService.Setup(item => item.GetObjectAsync(It.IsAny<Expression<Func<AIModel, bool>>>(), It.IsAny<string[]>()))
+            .ReturnsAsync(model);
+        using var provider = new ServiceCollection().AddSingleton(modelService.Object).BuildServiceProvider();
+        var service = new NeuCharChatAiService(null!, null!, null!, null!, provider, NullLogger<NeuCharChatAiService>.Instance);
+        var method = typeof(NeuCharChatAiService).GetMethod("ResolveHarnessContextWindowAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        Task<int> Resolve(int output) => (Task<int>)method.Invoke(service, [1, output])!;
+
+        Assert.AreEqual(65536, await Resolve(32000));
+        await Assert.ThrowsExceptionAsync<NcfExceptionBase>(() => Resolve(65536));
     }
 
     [TestMethod]

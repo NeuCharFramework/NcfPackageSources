@@ -731,7 +731,7 @@
   <data name="Trace.TypeException" xml:space="preserve"><value>异常</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs" xml:space="preserve"><value>分析系统日志</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogsHint" xml:space="preserve"><value>指定 --date=yyyyMMdd，并输入分析问题</value></data>
-  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;能力&gt; on|off · /maxtoken 256-8000</value></data>
+  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;能力&gt; on|off · /maxtoken 256-1000000</value></data>
   <data name="Trace.AI.OverviewName" xml:space="preserve"><value>获取系统日志概览</value></data>
   <data name="Trace.AI.OverviewDescription" xml:space="preserve"><value>按日期返回脱敏后的日志总量、类型、异常聚合和时间范围；适合作为分析的第一步。</value></data>
   <data name="Trace.AI.SearchName" xml:space="preserve"><value>搜索系统日志</value></data>
@@ -1675,7 +1675,8 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>描述要调查的现象或证据</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>请输入分析问题</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>显示可用命令</value></data>
-  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>建议范围 256–8000</value></data>
+  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>范围 256–1000000，受模型限制</value></data>
+  <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken 必须是 256 到 1000000 之间的整数。</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ 导航 · Tab/Enter 选择 · 1–9 快速选择</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.FileChanges" xml:space="preserve"><value>本轮修改了 {0} 个文件</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.Created" xml:space="preserve"><value>新增</value></data>

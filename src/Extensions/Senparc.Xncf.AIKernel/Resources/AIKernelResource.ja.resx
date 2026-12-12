@@ -131,6 +131,8 @@
   <data name="Vector.CancelDelete" xml:space="preserve"><value>削除をキャンセルしました</value></data>
   <data name="Area.DatabaseSample" xml:space="preserve"><value>データベース操作例</value></data>
   <data name="Title.Home" xml:space="preserve"><value>AIKernel ホーム</value></data>
+  <data name="Model.MaxOutputTokens" xml:space="preserve"><value>最大出力トークン</value></data>
+  <data name="Model.MaxOutputTokensHelp" xml:space="preserve"><value>Chat のモデル応答ごとの上限。0 は追加制限なし。プロバイダーの上限は適用されます。</value></data>
   <data name="Model.AddTitle" xml:space="preserve"><value>モデルを追加</value></data>
   <data name="Model.EditTitle" xml:space="preserve"><value>モデルを編集</value></data>
   <data name="Model.ImportNeuChar" xml:space="preserve"><value>NeuCharAI クラウドモデル能力をインポート</value></data>

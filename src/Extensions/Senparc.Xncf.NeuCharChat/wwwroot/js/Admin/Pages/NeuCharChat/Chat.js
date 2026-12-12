@@ -373,11 +373,11 @@ var chatApp = new Vue({
         {
           command: '/maxtoken',
           label: adminChatText('NeuCharChat.Command.MaxToken', 'Set output limit'),
-          hint: adminChatText('NeuCharChat.Command.MaxTokenHint', 'Recommended 256–8000'),
+          hint: adminChatText('NeuCharChat.Command.MaxTokenHint', 'Range 256–1000000; model limits apply'),
           values: [],
           parameters: [{
             name: 'tokens', label: adminChatText('NeuCharChat.Command.MaxToken', 'Token limit'),
-            hint: '256–8000', placeholder: '2000', prefix: '', required: true, isPositional: true,
+            hint: '256–1000000', placeholder: '2000', prefix: '', required: true, isPositional: true,
             allowFreeform: true, hasOptionsProvider: false,
             options: [256, 1000, 2000, 4000, 8000].map(value => ({ value: String(value), label: String(value), description: '' }))
           }]
@@ -3173,6 +3173,7 @@ var chatApp = new Vue({
     async runTrajectoryAction(action, payload) {
       const sessionId = this.currentSessionId;
       if (!sessionId || this.sessionRuns[sessionId] || (this.isSending && this.runningSessionId === sessionId)) return;
+      const aiModelId = this.normalizeAiModelId(this.currentSessionAiModelId);
       const run = this.beginSessionRun(sessionId, this.messageList);
       this.runningSessionId = sessionId;
       this.runningMessages = run.messages;
@@ -3185,12 +3186,15 @@ var chatApp = new Vue({
       this.isAIResponding = true;
       try {
         const method = action === 'fork' ? 'ForkTrajectoryAsync' : 'ResumeTrajectoryAsync';
-        const response = await service.post(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.${method}`, payload);
+        const response = await service.post(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.${method}`, { ...payload, aiModelId });
         if (!(response.data && response.data.success && response.data.data)) {
           throw new Error(response.data && response.data.errorMessage ? response.data.errorMessage : '任务执行失败');
         }
         const data = response.data.data;
         const harness = data.harness || {};
+        if (action === 'fork' && data.sessionId) {
+          this.setSessionAiModelId(data.sessionId, aiModelId);
+        }
         this.reportMemoryUpdate(data.memoryUpdateStatus, data.memoryUsage, data.sessionId || sessionId, data.memoryUpdateResult);
         await this.loadSessionList();
         if (this.currentSessionId !== sessionId) return;
@@ -3243,7 +3247,8 @@ var chatApp = new Vue({
           toolName: approval.toolName,
           argumentsJson: approval.argumentsJson || '{}',
           approved,
-          reason: approval.reason || (approved ? '管理员允许执行' : '管理员拒绝执行')
+          reason: approval.reason || (approved ? '管理员允许执行' : '管理员拒绝执行'),
+          aiModelId: this.normalizeAiModelId(this.currentSessionAiModelId)
         });
         if (!(response.data && response.data.success && response.data.data)) {
           throw new Error(response.data && response.data.errorMessage ? response.data.errorMessage : '审批处理失败');
@@ -3324,7 +3329,7 @@ var chatApp = new Vue({
     buildHarnessOptions() {
       return {
         maxIterations: Math.max(1, Math.min(64, Number(this.harnessMaxIterations) || 32)),
-        maxOutputTokens: Math.max(256, Math.min(8000, Number(this.chatMaxOutputTokens) || 2000)),
+        maxOutputTokens: Math.max(256, Math.min(1000000, Number(this.chatMaxOutputTokens) || 2000)),
         disableTodoProvider: !this.harnessCapabilities.todo,
         disableCompaction: !this.harnessCapabilities.compaction,
         enableFileMemory: !!this.harnessCapabilities.fileMemory,
@@ -3769,15 +3774,15 @@ var chatApp = new Vue({
           .join(' · ');
         const coreHelp = ncfT(
           'NeuCharChat.Command.HelpSummary',
-          '/mode simple|plan|execute · /maxiterations 1-64 · /harness <capability> on|off · /maxtoken 256-8000');
+          '/mode simple|plan|execute · /maxiterations 1-64 · /harness <capability> on|off · /maxtoken 256-1000000');
         this.$message.info(moduleCommands ? `${coreHelp} · ${moduleCommands}` : coreHelp);
         event.preventDefault();
         return true;
       }
       if (command === '/maxtoken') {
         const value = Number(argument);
-        if (!Number.isInteger(value) || value < 256 || value > 8000) {
-          this.$message.error('maxtoken 必须是 256 到 8000 之间的整数。');
+        if (!Number.isInteger(value) || value < 256 || value > 1000000) {
+          this.$message.error(ncfT('NeuCharChat.Command.MaxTokenRangeError'));
           event.preventDefault();
           return true;
         }

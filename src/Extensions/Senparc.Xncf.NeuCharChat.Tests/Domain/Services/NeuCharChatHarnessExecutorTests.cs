@@ -33,6 +33,16 @@ public class NeuCharChatHarnessExecutorTests
         Assert.IsTrue(options.DisableCompaction);
     }
 
+    [TestMethod]
+    public void HarnessOptions_AllowsOutputAbovePreviousLimit()
+    {
+        var options = NeuCharChatHarnessOptions.Normalize(new NeuCharChatHarnessOptions
+        {
+            MaxOutputTokens = 32000
+        });
+        Assert.AreEqual(32000, options.MaxOutputTokens);
+    }
+
     private static NeuCharChatHarnessExecutor NewExecutor(string[] outputs, int maxSteps = 8, TimeSpan? timeout = null)
     {
         var i = 0;

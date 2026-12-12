@@ -1,5 +1,6 @@
 ﻿@page
 @model Senparc.Xncf.NeuCharChat.Pages.NeuCharChat.ChatModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider ChatFileVersions
 @{
     ViewData["Title"] = AR["Admin.Home.AiTitle"];
     Layout = "_Layout_Vue";
@@ -7,7 +8,7 @@
 
 @section Style {
     <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharChat/ChatLauncher.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharChat/Chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="@ChatFileVersions.AddFileVersionToPath(ViewContext.HttpContext.Request.PathBase, Url.Content("~/css/Admin/Pages/NeuCharChat/Chat.css"))" />
 }
 
 @section breadcrumbs {
@@ -941,7 +942,7 @@
                                             </div>
                                             <div class="chat-harness-number-row">
                                                 <span>{{ ncfT('NeuCharChat.Settings.MaxOutputTokens') }}</span>
-                                                <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="8000" :step="256" :disabled="isCurrentSessionRunning"></el-input-number>
+                                                <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="1000000" :step="256" :disabled="isCurrentSessionRunning"></el-input-number>
                                             </div>
                                             <div class="chat-harness-option-grid">
                                                 <el-checkbox v-for="item in harnessOptionItems" :key="'chat-harness-' + item.key"
@@ -1167,7 +1168,7 @@
                                                 </div>
                                                 <div class="chat-harness-number-row">
                                                     <span>{{ ncfT('NeuCharChat.Settings.MaxOutputTokens') }}</span>
-                                                    <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="8000" :step="256"></el-input-number>
+                                                    <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="1000000" :step="256"></el-input-number>
                                                 </div>
                                                 <div class="chat-harness-option-grid">
                                                     <el-checkbox v-for="item in harnessOptionItems" :key="'launcher-harness-' + item.key"

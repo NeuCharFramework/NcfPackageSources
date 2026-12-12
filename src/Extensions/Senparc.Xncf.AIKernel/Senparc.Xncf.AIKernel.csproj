@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.0.1-preview.2</Version>
     <AssemblyName>Senparc.Xncf.AIKernel</AssemblyName>
     <RootNamespace>Senparc.Xncf.AIKernel</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -276,6 +276,7 @@
         1. Preserve the existing SFT and Dataset Proposal workflow while adding preference and rewarded-trajectory formats.
         2. Keep Worker capability negotiation authoritative before future Preference/RL job submission.
         3. Synchronize Training Studio objective labels and guidance across all supported resource languages.
+        [2026-12-12] Explain the existing model output token limit in the AIKernel model editor.
     </PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>

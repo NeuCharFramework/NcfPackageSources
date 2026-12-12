@@ -131,6 +131,8 @@
   <data name="Vector.CancelDelete" xml:space="preserve"><value>Удаление отменено</value></data>
   <data name="Area.DatabaseSample" xml:space="preserve"><value>Пример работы с базой данных</value></data>
   <data name="Title.Home" xml:space="preserve"><value>Главная AIKernel</value></data>
+  <data name="Model.MaxOutputTokens" xml:space="preserve"><value>Максимум выходных токенов</value></data>
+  <data name="Model.MaxOutputTokensHelp" xml:space="preserve"><value>Лимит на ответ модели Chat; 0 не добавляет ограничение. Лимиты провайдера сохраняются.</value></data>
   <data name="Model.AddTitle" xml:space="preserve"><value>Добавить модель</value></data>
   <data name="Model.EditTitle" xml:space="preserve"><value>Изменить модель</value></data>
   <data name="Model.ImportNeuChar" xml:space="preserve"><value>Импорт облачных моделей NeuCharAI</value></data>

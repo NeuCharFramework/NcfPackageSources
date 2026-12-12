@@ -131,6 +131,8 @@
   <data name="Vector.CancelDelete" xml:space="preserve"><value>已取消删除</value></data>
   <data name="Area.DatabaseSample" xml:space="preserve"><value>数据库操作示例</value></data>
   <data name="Title.Home" xml:space="preserve"><value>AIKernel 首页</value></data>
+  <data name="Model.MaxOutputTokens" xml:space="preserve"><value>最大输出 Token</value></data>
+  <data name="Model.MaxOutputTokensHelp" xml:space="preserve"><value>Chat 单次模型响应的上限；0 表示不额外限制，实际仍受模型约束。</value></data>
   <data name="Model.AddTitle" xml:space="preserve"><value>添加模型</value></data>
   <data name="Model.EditTitle" xml:space="preserve"><value>编辑模型</value></data>
   <data name="Model.ImportNeuChar" xml:space="preserve"><value>导入 NeuCharAI 云端模型算力</value></data>

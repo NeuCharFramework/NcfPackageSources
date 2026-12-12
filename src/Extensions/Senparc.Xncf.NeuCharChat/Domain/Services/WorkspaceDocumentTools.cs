@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261212
+    Change description: Increase the bounded per-turn workspace reading budget.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -39,7 +42,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services;
 
 internal sealed class WorkspaceToolBudget
 {
-    public const int MaxCharacters = 16000;
+    public const int MaxCharacters = 64000;
     private int _used;
     /// <summary>
     /// Serializes a tool result while atomically enforcing the per-turn character budget.
@@ -57,7 +60,7 @@ internal sealed class WorkspaceToolBudget
         {
             var previous = Volatile.Read(ref _used);
             if (text.Length > MaxCharacters - previous)
-                throw new InvalidOperationException("本轮 Workspace 资料输出已达 16000 字符限额。请停止继续读取，明确告知资料尚未读完，或请用户缩小范围／下一轮继续。");
+                throw new InvalidOperationException($"本轮 Workspace 资料输出将超过 {MaxCharacters} 字符限额（剩余 {MaxCharacters - previous} 字符）。请缩小本次读取范围；若已无法继续，请说明未读完的内容及下一次读取的位置。");
             if (Interlocked.CompareExchange(ref _used, previous + text.Length, previous) == previous) return text;
         }
     }
