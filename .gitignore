@@ -144,3 +144,4 @@ tools/NcfWebAdminBaseline/Senparc.Web/App_Data/AIWorkspaceVersions/*
 __pycache__/
 *.py[cod]
 *$py.class
+tools/NcfSimulatedSite/

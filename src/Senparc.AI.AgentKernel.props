@@ -1,8 +1,8 @@
 <Project>
   <PropertyGroup>
-    <SenparcAiVersion>0.27.4</SenparcAiVersion>
-    <SenparcAiKernelVersion>0.29.1</SenparcAiKernelVersion>
-    <SenparcAiAgentsVersion>0.7.3</SenparcAiAgentsVersion>
+    <SenparcAiVersion>0.27.4.1</SenparcAiVersion>
+    <SenparcAiKernelVersion>0.29.1.1</SenparcAiKernelVersion>
+    <SenparcAiAgentsVersion>0.7.3.1</SenparcAiAgentsVersion>
     <SenparcAiAgentKernelVersion>0.1.18-preview.1</SenparcAiAgentKernelVersion>
     <MicrosoftAgentsAiVersion>1.28.0</MicrosoftAgentsAiVersion>
     <MicrosoftAgentsAiHarnessVersion>1.28.0</MicrosoftAgentsAiHarnessVersion>
