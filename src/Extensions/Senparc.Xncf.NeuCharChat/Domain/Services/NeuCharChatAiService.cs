@@ -79,6 +79,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261212
+    Change description: Resolve selected AIKernel models independently of the default AI platform.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -2413,19 +2416,19 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// </exception>
         private async Task<(SenparcAiSetting setting, string modelIdentifier)> ResolveChatSettingAsync(int aiModelId)
         {
-            var defaultSetting = Senparc.AI.Config.SenparcAiSetting as SenparcAiSetting;
-            if (defaultSetting == null)
-            {
-                throw new NcfExceptionBase("未读取到 SenparcAiSetting，请检查 appsettings.json 配置。");
-            }
-
-            if (defaultSetting.AiPlatform == AiPlatform.UnSet)
-            {
-                throw new NcfExceptionBase("SenparcAiSetting.AiPlatform 仍为 UnSet，请先在 appsettings.json 中设置可用平台。");
-            }
-
             if (aiModelId <= 0)
             {
+                var defaultSetting = Senparc.AI.Config.SenparcAiSetting as SenparcAiSetting;
+                if (defaultSetting == null)
+                {
+                    throw new NcfExceptionBase("未读取到 SenparcAiSetting，请检查 appsettings.json 配置。");
+                }
+
+                if (defaultSetting.AiPlatform == AiPlatform.UnSet)
+                {
+                    throw new NcfExceptionBase("SenparcAiSetting.AiPlatform 仍为 UnSet，请先在 appsettings.json 中设置可用平台。");
+                }
+
                 return (defaultSetting, ResolveModelIdentifier(defaultSetting));
             }
 
