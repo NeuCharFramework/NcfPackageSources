@@ -151,6 +151,11 @@ namespace Senparc.Areas.Admin.Domain.Models
         public DbSet<AdminChatTrajectoryEvent> AdminChatTrajectoryEvents { get; set; }
         public DbSet<AdminChatMemoryState> AdminChatMemoryStates { get; set; }
 
+        /// <summary>
+        /// Gets the explicit dev identity bindings.
+        /// </summary>
+        public DbSet<DevIdentityBinding> DevIdentityBindings { get; set; }
+
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
 
         #endregion
@@ -212,6 +217,12 @@ namespace Senparc.Areas.Admin.Domain.Models
                 .HasIndex(z => new { z.Enabled, z.EnableNeuBell });
             modelBuilder.Entity<NeuCharFunctionProvitAccess>()
                 .HasIndex(z => new { z.ModuleUid, z.FunctionKey })
+                .IsUnique();
+            modelBuilder.Entity<DevIdentityBinding>()
+                .HasIndex(z => new { z.Issuer, z.Subject, z.TenantKey })
+                .IsUnique();
+            modelBuilder.Entity<DevIdentityBinding>()
+                .HasIndex(z => new { z.AdminUserId, z.Issuer, z.TenantKey })
                 .IsUnique();
 
             // Preserve historical AdminChat indexes so new migrations remain scoped

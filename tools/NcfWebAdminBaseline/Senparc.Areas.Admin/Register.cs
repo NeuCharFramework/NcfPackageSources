@@ -301,6 +301,8 @@ namespace Senparc.Areas.Admin
 
             services.AddScoped<IWeixinClawAdminBindingRepository, WeixinClawAdminBindingRepository>();
             services.AddScoped<WeixinClawAdminBindingService>();
+            services.AddScoped<IDevIdentityBindingRepository, DevIdentityBindingRepository>();
+            services.AddScoped<DevIdentityBindingService>();
             services.AddScoped<AdminWeixinClawMessageHandler>();
             services.AddScoped<Senparc.Xncf.WeixinManager.WeixinClaw.IWeixinClawMessageHandler>(
                 serviceProvider => serviceProvider.GetRequiredService<AdminWeixinClawMessageHandler>());

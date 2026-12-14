@@ -2,8 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.1</Version>
+    <Version>1.0.2-preview.1</Version>
     <PackageReleaseNotes>
+[2026-12-14] Add dev identity binding validation and multi-database migration tests.
 [2026-07-07] v0.0.1 Dependency updates from upstream modules
 1. Dependency update from Senparc.Areas.Admin to 0.0.5
 [2026-07-17] v0.0.2 synchronize upstream project versions and adopt shared localization capabilities
@@ -81,6 +82,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.10" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0-preview-23577-04" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.1" />

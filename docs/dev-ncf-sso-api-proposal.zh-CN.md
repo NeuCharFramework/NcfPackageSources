@@ -205,12 +205,14 @@ dev 交付：接口文档及 discovery、迁移与配置、权限/错误说明�
 
 - Baseline 首次安装由宿主指定必需模块：AIKernel、FileManager、PromptRange、Workspace、MCP、AgentsManager、NeuCharChat。安装服务在连接字符串变更和管理员创建之前验证模块存在，并自动加入用户省略的必需模块；界面默认选择并禁用这些选项。系统模块和其他宿主保留原来的安装策略。NeuCharWorkflow、KnowledgeBase、Connectors 等扩展仍可按需选择，不因为代码引用就认定是基础对话的必需模块。
 - 必需模块及其顺序配置在 [`Program.cs`](../tools/NcfWebAdminBaseline/Senparc.Web/Program.cs)，通用选择校验在 [`InstallerModuleRequirements.cs`](../src/Extensions/System/Senparc.Xncf.Installer/Domain/Services/InstallerModuleRequirements.cs)；该规则只约束**首次安装**，不是安装后的卸载限制，也不会自动修改已有系统。
+- NCF 端已加入显式 dev 身份绑定的持久化核心：`issuer + subject + tenant` 规范化、管理员归属校验、绑定/查找/撤销服务、管理员与身份的数据库唯一约束，以及六种数据库迁移。该核心不改变现有本地登录协议，也不接受邮箱、手机号、名称或未经验证的 token 作为身份。
+- NCF 端单元测试已覆盖 HTTPS issuer 规范化、非法 issuer 拒绝及数据库唯一索引；dev 端 OIDC/device authorization、真实 HTTP 联调和管理员登录页面仍属于后续阶段。
 - [`SystemConfigService.cs`](../src/Extensions/System/Senparc.Xncf.SystemManager/Domain/Services/SystemConfigService.cs) 的同步与异步保存日志不再序列化配置及凭据。既有数据库中的密钥并未因此加密，历史日志也不会自动清除。
 - 必需模块合并、缺失及选项映射有单元测试；同步/异步配置日志有凭据脱敏测试；安装界面的选项映射和错误显示有 Node 测试。
 
 ### 未实现，不能宣称已完成
 
-- **dev 登录及管理员绑定尚未实现**：包括 Web OIDC、设备授权、安装期身份关联、绑定/解绑、登录入口、会话绑定、多租户隔离、数据库唯一约束和各数据库 migration。当前 NCF 本地管理员登录不受影响。
+- **dev 登录及管理员绑定尚未完整实现**：NCF 当前仅完成可复用的身份绑定持久化核心；Web OIDC、设备授权、安装期身份关联、绑定/解绑页面、登录入口、会话绑定及真实 dev 联调仍未实现。当前 NCF 本地管理员登录不受影响。
 - **dev、NeuChar 和 AI 自动供应尚未实现**：无生产 API、SDK 调用、实例凭据存储、加密迁移、轮换或撤销。上文接口是待双方实现并确认的草案，不是现有 dev 承诺；也尚未修改或克隆 NeuChar SDK、创建 SDK 分支或生成本地 NuGet。
 - 安装前访问者权限验证和安装期绑定的安全机制需要单独完成。设备码和公开客户端 ID 不能解决未经授权的首次安装问题。
 - 本次没有进行真实 dev 联调或完整的全新数据库安装测试。升级到新的工作环境后，需先确认宿主启动时这些必需程序集均已扫描到，再用隔离数据库测试全新安装、缺少模块、不传模块、重复请求和安装后启动。
@@ -220,7 +222,7 @@ dev 交付：接口文档及 discovery、迁移与配置、权限/错误说明�
 1. 在 dev 项目实现并审查第 3–8 节，保留旧站点协议。提供测试环境的可信 issuer、discovery、公共 client ID、支持的 grant 与 scope；不要在交接文档中放入密码或密钥。
 2. 确认 NeuChar 和 AI 提供的实例专属凭据及其调用方式、权限、失效和恢复语义；若不能发放受限凭据，先实现受限代理或专属令牌，不能把开发者主密钥下发到每个实例。
 3. 实现 SDK 后，使用模拟 HTTP 和时钟测试协议成功、失败、取消、重放及超时；随后实现 NCF 后端、迁移、安装和登录界面，确保第 8 节的隔离及安全测试通过。
-4. 当前仓库的目标测试命令：
+4. 当前仓库的目标测试命令（新增 `DevIdentityBindingTests`；若仓库其他项目存在独立编译错误，应单独记录，不得将其误报为 SSO 测试通过）：
 
    ```bash
    dotnet test tools/NcfWebAdminBaseline/Tests/Senparc.Areas.Admin.Tests/Senparc.Areas.Admin.Tests.csproj --filter 'FullyQualifiedName~InstallerModuleRequirementsTests|FullyQualifiedName~SystemConfigLoggingTests' -p:UseCheckedInXncfBuilderGeneratedCode=true
