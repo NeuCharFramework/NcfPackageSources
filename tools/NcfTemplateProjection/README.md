@@ -22,13 +22,24 @@ For a first run, or when the NuGet cache is incomplete, restore and build the
 source solution first:
 
 ```bash
-dotnet restore src/NcfPackageSources.sln
+dotnet restore src/NcfPackageSources.sln -p:Configuration=Release
 dotnet build src/NcfPackageSources.sln \
   --configuration Release \
   --no-restore \
   -m:1 \
   -p:CompressionEnabled=false
 ```
+
+Restore and build must use the same configuration. The template project is
+disabled in the solution's default Debug configuration, so a default restore
+followed by a Release build with `--no-restore` fails with `NETSDK1004` because
+its `obj/project.assets.json` is missing.
+
+Release builds place generated NCF/XNCF NuGet packages in `src/BuildOutPut/`
+by default, so it can be configured as a local NuGet source. DLLs and other
+build outputs remain in each project's `bin/` directory. Override the package
+directory for `dotnet build` or `dotnet run` with
+`-p:PackageOutputPath=/absolute/path/to/directory`.
 
 ## Commands
 
@@ -68,7 +79,7 @@ the complete process output available when a step fails.
 
 If `GenerateDepsFile` reports that a `Microsoft.TemplateEngine.*.dll` is
 missing, the global NuGet package cache is incomplete. Remove the affected
-package version, run `dotnet restore ... --force --no-cache`, and verify that
+package version, run `dotnet restore src/NcfPackageSources.sln -p:Configuration=Release --force --no-cache`, and verify that
 the package's `lib/netstandard2.0` DLL exists before building again.
 
 Version changes are explicit:

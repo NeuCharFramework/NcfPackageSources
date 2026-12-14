@@ -160,6 +160,7 @@ NuGet 包版本不可覆盖。如果首次推送部分失败，先修复原因�
 | 包范围拒绝 | 核对 Trusted Publishing Policy Scopes 是否包含实际 Package ID |
 | 409 或 `already exists` | 版本已发布；提高版本后重新构建，不要尝试覆盖 |
 | 缺少 `.nupkg` | 检查项目是否在解决方案中，以及 Release 下 `GeneratePackageOnBuild` 是否为 `true` |
+| `NETSDK1004` / 缺少 `project.assets.json` | 还原与构建必须使用相同配置；Release 构建前执行 `dotnet restore src/NcfPackageSources.sln -p:Configuration=Release`，避免跳过仅在 Release 启用的模板项目 |
 | GitHub 和 Azure 同时运行 | 在 GitHub 与 NuGet.org 配置完成并验证后，在 Azure DevOps 后台停用原 Pipeline 自动触发，不能让两条链路同时发布 |
 
 ## 回滚
