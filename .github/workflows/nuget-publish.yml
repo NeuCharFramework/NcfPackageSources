@@ -80,7 +80,7 @@ jobs:
           ' <<< "$properties" > /dev/null
 
       - name: Restore solution
-        run: dotnet restore src/NcfPackageSources.sln
+        run: dotnet restore src/NcfPackageSources.sln -p:Configuration="$BUILD_CONFIGURATION"
 
       - name: Build solution and generate packages
         shell: bash

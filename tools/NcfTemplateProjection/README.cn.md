@@ -22,13 +22,17 @@ dotnet --version
 首次运行或 NuGet 缓存不完整时，先执行：
 
 ```bash
-dotnet restore src/NcfPackageSources.sln
+dotnet restore src/NcfPackageSources.sln -p:Configuration=Release
 dotnet build src/NcfPackageSources.sln \
   --configuration Release \
   --no-restore \
   -m:1 \
   -p:CompressionEnabled=false
 ```
+
+还原和构建必须使用相同配置。模板项目未在解决方案默认的 Debug 配置中启用，
+仅执行默认还原后再以 Release 和 `--no-restore` 构建，会因缺少
+`obj/project.assets.json` 而出现 `NETSDK1004`。
 
 Release 构建默认将生成的 NCF/XNCF NuGet 包集中写入 `src/BuildOutPut/`，
 可将该目录配置为本地 NuGet 源；DLL 等编译产物仍位于各项目的 `bin/`。
@@ -82,7 +86,7 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 
 如果看到 `Microsoft.TemplateEngine.*.dll` 不存在或
 `GenerateDepsFile` 失败，通常是全局 NuGet 缓存目录不完整。删除对应的损坏包
-缓存目录后重新执行 `dotnet restore src/NcfPackageSources.sln`，确认包目录中的
+缓存目录后重新执行 `dotnet restore src/NcfPackageSources.sln -p:Configuration=Release`，确认包目录中的
 `lib/netstandard2.0` 文件实际存在，再重新运行上述构建命令。
 
 ## 安全行为

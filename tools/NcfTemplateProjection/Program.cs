@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261206
     Change description: v1.0.4-preview.7 repair local package restore and recognize already-generated target files
 
+    Modified by: Senparc - 20261214
+    Change description: v1.0.5-preview.6 Restore source packages with the Release build configuration.
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;
@@ -1187,6 +1190,7 @@ sealed class TemplateProjection
             {
                 "restore",
                 solutionPath,
+                "-p:Configuration=Release",
                 "--force",
                 "--no-cache",
                 "--ignore-failed-sources"
