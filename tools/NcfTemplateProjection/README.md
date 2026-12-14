@@ -51,6 +51,10 @@ tools/NcfTemplateProjection/run-template-projection.sh check
 tools/NcfTemplateProjection/run-template-projection.sh generate
 ```
 
+Do not use `sudo`. If the local script lacks execute permission, run
+`chmod +x tools/NcfTemplateProjection/run-template-projection.sh` first, or
+prefix the commands with `bash` instead.
+
 The default target is the sibling repository:
 
 ```text
