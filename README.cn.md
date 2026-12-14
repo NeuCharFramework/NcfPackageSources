@@ -3,6 +3,7 @@
 # NcfPackageSources
 
 [![Build Status](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_apis/build/status/NeuCharFramework.NcfPackageSources?branchName=master)](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_build/latest?definitionId=48&branchName=master)
+[![Build and publish NuGet packages](https://github.com/NeuCharFramework/NcfPackageSources/actions/workflows/nuget-publish.yml/badge.svg)](https://github.com/NeuCharFramework/NcfPackageSources/actions/workflows/nuget-publish.yml)
 
 [English](README.md) | 中文
 
@@ -200,10 +201,10 @@ Workspace NativeAgent 默认禁止执行。Docker 是受支持的隔离执行方
 
 ### 扩展模块
 
-主要扩展包包括：
+以下按类别列出 Release 发布工作流生成的全部扩展包：
 
-- AI 与智能体：`Senparc.Xncf.AIKernel`、`Senparc.Xncf.AIAgentsHub`、`Senparc.Xncf.AgentsManager`、`Senparc.Xncf.PromptRange`、`Senparc.Xncf.KnowledgeBase`
-- 集成能力：`Senparc.Xncf.Connectors`、`Senparc.Xncf.MCP`、`Senparc.Xncf.Dapr`、`Senparc.Xncf.FileManager`、`Senparc.Xncf.DesktopBridge`
+- AI 与智能体：`Senparc.Xncf.AIKernel`、`Senparc.Xncf.AIAgentsHub`、`Senparc.Xncf.AgentsManager`、`Senparc.Xncf.NeuCharChat`、`Senparc.Xncf.PromptRange`、`Senparc.Xncf.KnowledgeBase`
+- 集成能力：`Senparc.Xncf.Connectors`、`Senparc.Xncf.MCP`、`Senparc.Xncf.Dapr`、`Senparc.Xncf.FileManager`、`Senparc.Xncf.DesktopBridge`、`Senparc.Xncf.WorkBuddy`
 - 编排与运行时：`Senparc.Xncf.NeuCharWorkflow`、`Senparc.Xncf.Sandbox`、`Senparc.Xncf.Workspace`、`Senparc.Xncf.WorkspaceAgent`
 - 数据与管理：`Senparc.Xncf.DynamicData`、`Senparc.Xncf.DatabaseToolkit`、`Senparc.Xncf.FirmwareUpdate`、`Senparc.Xncf.WeixinManager`、`Senparc.Xncf.SenMapic`
 - 开发工具：`Senparc.Xncf.XncfBuilder`、`Senparc.Xncf.XncfBuilder.Template`、`Senparc.Xncf.Terminal`、`Senparc.Xncf.Swagger`
