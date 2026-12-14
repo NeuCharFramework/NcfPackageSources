@@ -81,6 +81,19 @@ ReportDatabaseUpgradeProgress("应用构建器创建完成，正在注册 NCF �
 
 
 builder.AddNcf();
+builder.Services.Configure<Senparc.Xncf.Installer.Domain.Services.InstallerModuleRequirements>(options =>
+{
+    options.RequiredModuleUids = new()
+    {
+        new Senparc.Xncf.AIKernel.Register().Uid,
+        new Senparc.Xncf.FileManager.Register().Uid,
+        new Senparc.Xncf.PromptRange.Register().Uid,
+        new Senparc.Xncf.Workspace.Register().Uid,
+        new Senparc.Xncf.MCP.Register().Uid,
+        new Senparc.Xncf.AgentsManager.Register().Uid,
+        new Senparc.Xncf.NeuCharChat.Register().Uid
+    };
+});
 ReportDatabaseUpgradeProgress("NCF 服务注册完成，正在注册基础服务……");
 
 

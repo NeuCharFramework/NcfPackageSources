@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261214
+    Change description: Avoid logging system configuration credentials.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;
@@ -140,7 +143,7 @@ namespace Senparc.Xncf.SystemManager.Domain.Service
         public override void SaveObject(SystemConfig obj)
         {
             base.SaveObject(obj);
-            LogUtility.WebLogger.InfoFormat("SystemConfig 被编辑：{0}", obj.ToJson());
+            LogUtility.WebLogger.InfoFormat("SystemConfig 被编辑（ID：{0}）", obj.Id);
 
             //clear the cache
             var fullSystemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();
@@ -154,7 +157,7 @@ namespace Senparc.Xncf.SystemManager.Domain.Service
         public override async Task SaveObjectAsync(SystemConfig obj)
         {
             await base.SaveObjectAsync(obj);
-            LogUtility.WebLogger.InfoFormat("SystemConfig 被编辑：{0}", obj.ToJson());
+            LogUtility.WebLogger.InfoFormat("SystemConfig 被编辑（ID：{0}）", obj.Id);
 
             //clear the cache
             var fullSystemConfigCache = _serviceProvider.GetService<FullSystemConfigCache>();

@@ -81,6 +81,12 @@
   <data name="Install.Form.ModuleList" xml:space="preserve">
     <value>默认需要的安装模块(安装完成后可以继续安装或卸载)</value>
   </data>
+  <data name="Install.Form.RequiredModulesHint" xml:space="preserve">
+    <value>灰色选项为系统必需模块，安装时无法取消。</value>
+  </data>
+  <data name="Install.Form.RequiredModulesUnavailable" xml:space="preserve">
+    <value>所需安装模块不可用，请检查应用部署及系统日志后重试。</value>
+  </data>
   <data name="Install.Form.ModulePlaceholder" xml:space="preserve">
     <value>请选择</value>
   </data>

@@ -81,6 +81,12 @@
   <data name="Install.Form.ModuleList" xml:space="preserve">
     <value>Modules par défaut à installer (gérables après installation)</value>
   </data>
+  <data name="Install.Form.RequiredModulesHint" xml:space="preserve">
+    <value>Les options désactivées sont obligatoires pendant l’installation.</value>
+  </data>
+  <data name="Install.Form.RequiredModulesUnavailable" xml:space="preserve">
+    <value>Un module requis est indisponible. Vérifiez le déploiement et les journaux système.</value>
+  </data>
   <data name="Install.Form.ModulePlaceholder" xml:space="preserve">
     <value>Veuillez choisir</value>
   </data>

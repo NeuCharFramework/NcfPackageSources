@@ -81,6 +81,12 @@
   <data name="Install.Form.ModuleList" xml:space="preserve">
     <value>Модули для установки по умолчанию (можно изменить после установки)</value>
   </data>
+  <data name="Install.Form.RequiredModulesHint" xml:space="preserve">
+    <value>Недоступные для выбора модули обязательны при установке.</value>
+  </data>
+  <data name="Install.Form.RequiredModulesUnavailable" xml:space="preserve">
+    <value>Обязательный модуль недоступен. Проверьте развёртывание и системные журналы.</value>
+  </data>
   <data name="Install.Form.ModulePlaceholder" xml:space="preserve">
     <value>Пожалуйста, выберите</value>
   </data>

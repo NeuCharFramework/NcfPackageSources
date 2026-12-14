@@ -81,6 +81,12 @@
   <data name="Install.Form.ModuleList" xml:space="preserve">
     <value>デフォルトでインストールするモジュール（インストール後に管理可能）</value>
   </data>
+  <data name="Install.Form.RequiredModulesHint" xml:space="preserve">
+    <value>無効な項目は必須モジュールのため、インストール時に解除できません。</value>
+  </data>
+  <data name="Install.Form.RequiredModulesUnavailable" xml:space="preserve">
+    <value>必須モジュールが利用できません。デプロイとシステムログを確認してください。</value>
+  </data>
   <data name="Install.Form.ModulePlaceholder" xml:space="preserve">
     <value>選択してください</value>
   </data>

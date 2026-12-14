@@ -42,7 +42,8 @@ var app = new Vue({
                     version: item.version || item.Version,
                     selectedByDefault: typeof item.selectedByDefault === 'boolean'
                         ? item.selectedByDefault
-                        : item.SelectedByDefault
+                        : item.SelectedByDefault,
+                    isRequired: typeof item.isRequired === 'boolean' ? item.isRequired : item.IsRequired
                 });
                 return normalizedItem;
             });
@@ -131,7 +132,10 @@ var app = new Vue({
                 document.getElementById('app').innerHTML = res.data;
             }).catch(error => {
                 this.installStarted = false;
-                document.getElementById('app').innerHTML = ((window.ncfInstallI18n && window.ncfInstallI18n.failedPrefix) || 'Install failed:') + error;
+                var detail = error.response && typeof error.response.data === 'string'
+                    ? error.response.data
+                    : error.message;
+                document.getElementById('app').textContent = ((window.ncfInstallI18n && window.ncfInstallI18n.failedPrefix) || 'Install failed:') + ' ' + detail;
             });
             return true;
         }
