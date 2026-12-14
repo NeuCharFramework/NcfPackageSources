@@ -3,7 +3,7 @@
 当前仓库以 [GitHub Actions 发布工作流](../.github/workflows/nuget-publish.yml)
 作为迁移后的 NuGet.org 发布入口。该流程使用 NuGet Trusted Publishing 和
 GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
-`azure-pipelines.yml` 保持不变，作为切换后的 Plan B。
+`azure-pipelines.yml` 保留原发布逻辑并同步主分支名称，作为切换后的 Plan B。
 
 ## 当前仓库状态
 
@@ -16,7 +16,7 @@ GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
 - Workflow 只推送 `Senparc.Ncf.*` 和 `Senparc.Xncf.*` 包，并使用
   `--skip-duplicate`。
 - 发布使用受保护的 GitHub Environment `nuget-publish`。
-- `azure-pipelines.yml` 本次不修改，继续作为可恢复使用的 Plan B。
+- `azure-pipelines.yml` 跟随主分支 `main`，继续作为可恢复使用的 Plan B。
   切换期间不要让 GitHub 与 Azure DevOps Pipeline 同时发布。
 
 仓库无法替管理员完成 NuGet.org Trusted Publishing Policy、GitHub
@@ -27,8 +27,8 @@ Environment、Secret 和 Repository Variable 的后台创建。首次切换时�
 
 | 触发方式 | 构建并生成包 | 发布到 NuGet.org |
 | --- | --- | --- |
-| Pull Request 合入 `master` 的目标检查 | 是 | 否 |
-| Push 到 `master` | 是 | 仅当仓库变量 `ENABLE_GITHUB_NUGET_PUBLISH=true` |
+| Pull Request 合入 `main` 的目标检查 | 是 | 否 |
+| Push 到 `main` | 是 | 仅当仓库变量 `ENABLE_GITHUB_NUGET_PUBLISH=true` |
 | 手动运行 Actions，`publish=false` | 是 | 否 |
 | 手动运行 Actions，`publish=true` | 是 | 是，且经过 Environment 审批 |
 
@@ -48,7 +48,7 @@ Installer 包是否生成，然后上传构建产物供人工检查。
 3. 建议配置以下保护规则：
    - **Required reviewers**：至少设置一个负责人，正式发布前必须审批。
    - 防止发起者自行审批：多人维护时建议启用。
-   - **Deployment branches and tags**：限制为 `master`。
+   - **Deployment branches and tags**：限制为 `main`。
 4. 在该 Environment 中创建 Secret：
    - Name：`NUGET_USER`
    - Value：NuGet.org 的**用户名（Profile name）**
@@ -57,10 +57,17 @@ Installer 包是否生成，然后上传构建产物供人工检查。
 `NuGet/login` 识别 NuGet.org 账户；真正用于推送的短期 Key 由 OIDC
 交换得到，有效期很短，不应保存。
 
+主分支从 `master` 更名为 `main` 后，还需在 GitHub 后台检查 Environment 的
+部署分支规则、Rulesets / Branch protection，以及引用分支名称的外部自动化。
+若 Azure DevOps 使用 UI 覆盖 YAML 触发器或设置了默认分支，也需同步为 `main`；
+作为备用的 Azure Pipeline 应继续保持自动触发停用，避免双重发布。
+NuGet Trusted Publishing Policy 的仓库、Workflow File 和 Environment 未改变时，
+无需因分支更名而修改该策略。
+
 ### 2. 创建可选的自动发布开关
 
 首次验证时可以不创建下面的变量，先只使用手动发布。准备开放
-`master` 推送后自动发布时：
+`main` 推送后自动发布时：
 
 1. 打开 **Settings → Secrets and variables → Actions → Variables**。
 2. 新建 Repository variable：
@@ -124,7 +131,7 @@ GitHub 仓库被 NuGet 识别前，新策略可能处于最长 7 天的临时激
 1. 提交并合入本次 Workflow 和文档改动。
 2. 在 GitHub **Actions → Build and publish NuGet packages** 中点击
    **Run workflow**。
-3. Branch 选择 `master`，`publish` 保持 `false`。
+3. Branch 选择 `main`，`publish` 保持 `false`。
 4. 确认 Build 成功，并下载 `nuget-packages-*` artifact。
 5. 检查包版本、依赖、README、图标、程序集及静态/嵌入资源。
 6. 再次手动运行 Workflow，将 `publish` 设置为 `true`。
@@ -133,7 +140,7 @@ GitHub 仓库被 NuGet 识别前，新策略可能处于最长 7 天的临时激
 9. 确认成功后再将
    `ENABLE_GITHUB_NUGET_PUBLISH` 设置为 `true`。
 10. 在 Azure DevOps 后台停用原发布 Pipeline 的自动触发。保留
-    `azure-pipelines.yml`、变量组和历史记录不变，以便失败时快速回退。
+    `azure-pipelines.yml`、变量组和历史记录，以便失败时快速回退。
 
 NuGet 包版本不可覆盖。如果首次推送部分失败，先修复原因，再提升受影响包的
 版本后重试；不要重复使用已经成功发布的版本。
@@ -144,9 +151,9 @@ NuGet 包版本不可覆盖。如果首次推送部分失败，先修复原因�
 2. 确认所有待发布项目及必要抽象项目仍位于
    `src/NcfPackageSources.sln`，且 Release 映射允许构建。
 3. 创建 PR，等待 GitHub Actions 的构建校验。
-4. 合入 `master`。
+4. 合入 `main`。
 5. 根据发布策略：
-   - 自动发布开启时，`master` push 会触发发布；
+   - 自动发布开启时，`main` push 会触发发布；
    - 未开启自动发布时，手动运行 Workflow 并将 `publish=true`。
 6. 在 Actions 的 Environment 部署记录和 NuGet.org 中核对最终结果。
 

@@ -2,7 +2,7 @@
 
 # NcfPackageSources
 
-[![Build Status](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_apis/build/status/NeuCharFramework.NcfPackageSources?branchName=master)](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_build/latest?definitionId=48&branchName=master)
+[![Build Status](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_apis/build/status/NeuCharFramework.NcfPackageSources?branchName=main)](https://mysenparc.visualstudio.com/NCF-and-PackageResources/_build/latest?definitionId=48&branchName=main)
 [![Build and publish NuGet packages](https://github.com/NeuCharFramework/NcfPackageSources/actions/workflows/nuget-publish.yml/badge.svg)](https://github.com/NeuCharFramework/NcfPackageSources/actions/workflows/nuget-publish.yml)
 
 [English](README.md) | 中文
