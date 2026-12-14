@@ -15,7 +15,7 @@ GitHub OIDC。GitHub 发布路径不保存长期有效的 NuGet API Key；原
   `id-token: write`。
 - Workflow 只推送 `Senparc.Ncf.*` 和 `Senparc.Xncf.*` 包，并使用
   `--skip-duplicate`。
-- 发布使用受保护的 GitHub Environment `nuget-production`。
+- 发布使用受保护的 GitHub Environment `nuget-publish`。
 - `azure-pipelines.yml` 本次不修改，继续作为可恢复使用的 Plan B。
   切换期间不要让 GitHub 与 Azure DevOps Pipeline 同时发布。
 
@@ -39,12 +39,12 @@ Installer 包是否生成，然后上传构建产物供人工检查。
 
 ## 一、GitHub 后台配置
 
-### 1. 创建 Environment
+### 1. 配置 Environment
 
 进入 GitHub 仓库：
 
 1. 打开 **Settings → Environments**。
-2. 点击 **New environment**，名称必须填写 `nuget-production`。
+2. 选择已有的 `nuget-publish` Environment；如果不存在，则创建该名称的 Environment。
 3. 建议配置以下保护规则：
    - **Required reviewers**：至少设置一个负责人，正式发布前必须审批。
    - 防止发起者自行审批：多人维护时建议启用。
@@ -90,7 +90,7 @@ GitHub Actions 运行。Workflow 已自行声明最小权限，不需要给工�
 | Repository Owner | `NeuCharFramework` |
 | Repository | `NcfPackageSources` |
 | Workflow File | `nuget-publish.yml` |
-| Environment | `nuget-production` |
+| Environment | `nuget-publish` |
 
 Workflow File 只填写文件名，不要填写 `.github/workflows/` 路径。
 Environment 必须与 GitHub Job 和 Trusted Publishing Policy 完全一致。
@@ -177,7 +177,7 @@ NuGet 包版本不可覆盖。如果首次推送部分失败，先修复原因�
 
 - 不提交 NuGet API Key、GitHub OIDC Token 或其他部署凭据。
 - 不在日志中打印 `NUGET_API_KEY` 或 `NuGet/login` 的输出。
-- 保留 `nuget-production` 审批和部署分支限制。
+- 保留 `nuget-publish` 审批和部署分支限制。
 - Trusted Publishing Scope 只覆盖当前仓库拥有的包前缀。
 - 构建成功只代表包生成成功，不代表 NuGet.org 已经接受并可供下载。
 

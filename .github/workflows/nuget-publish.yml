@@ -173,7 +173,7 @@ jobs:
        vars.ENABLE_GITHUB_NUGET_PUBLISH == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    environment: nuget-production
+    environment: nuget-publish
     concurrency:
       group: nuget-production
       cancel-in-progress: false

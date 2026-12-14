@@ -49,6 +49,10 @@ tools/NcfTemplateProjection/run-template-projection.sh check
 tools/NcfTemplateProjection/run-template-projection.sh generate
 ```
 
+无需使用 `sudo`。如果本地脚本缺少可执行权限，可以先执行
+`chmod +x tools/NcfTemplateProjection/run-template-projection.sh`，或者将上述命令
+改为以 `bash tools/NcfTemplateProjection/run-template-projection.sh` 开头。
+
 默认目标为同级仓库：
 
 ```text
