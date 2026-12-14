@@ -88,6 +88,9 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 当前的 `Senparc.Xncf.NeuCharChat`，不会复制旧的 stale artifact；它不会修改数据库，
 也不会生成或执行 Migration。
 
+源码模式遇到同名项目时，优先使用 `src/NcfPackageSources.sln` 中的项目版本；
+若仍有多个候选项目，工具会报错并列出路径，不会随机选择版本。
+
 如果看到 `Microsoft.TemplateEngine.*.dll` 不存在或
 `GenerateDepsFile` 失败，通常是全局 NuGet 缓存目录不完整。删除对应的损坏包
 缓存目录后重新执行 `dotnet restore src/NcfPackageSources.sln -p:Configuration=Release`，确认包目录中的

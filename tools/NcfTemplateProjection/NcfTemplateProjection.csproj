@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.5-preview.6</Version>
+    <Version>1.0.6-preview.6</Version>
     <PackageReleaseNotes>[2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
       1. chore: clean up legacy code and update project configurations.
       2. chore: update documentation and .gitignore for NcfTemplateProjection.
@@ -20,6 +20,7 @@
         1. Refactored inventory item handling and improved error reporting during package generation.
         2. Updated the projection tool's package metadata for the current template and module changes.
         [2026-12-14] Restore source packages with the Release build configuration so template projects have assets before building.
+        [2026-12-14] Resolve source package versions from solution projects instead of obsolete duplicate projects.
     </PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

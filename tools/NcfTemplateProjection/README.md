@@ -75,6 +75,10 @@ tools/NcfTemplateProjection/run-template-projection.sh generate \
 
 The packages are written to `tools/NcfTemplateProjection/local-feed/`.
 
+When multiple projects match a package, source mode prefers the project in
+`src/NcfPackageSources.sln`. If multiple candidates remain, it reports their
+paths instead of choosing a version arbitrarily.
+
 During `--pack-local-packages`, the tool prints timestamped progress messages.
 It reports the start and completion of restore/build, completed projects,
 warnings/errors, and the elapsed time for each external process. This makes a

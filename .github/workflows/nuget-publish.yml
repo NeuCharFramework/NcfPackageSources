@@ -3,10 +3,10 @@ name: Build and publish NuGet packages
 on:
   pull_request:
     branches:
-      - master
+      - main
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
     inputs:
       publish:
@@ -169,7 +169,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.publish == true) ||
       (github.event_name == 'push' &&
-       github.ref == 'refs/heads/master' &&
+       github.ref == 'refs/heads/main' &&
        vars.ENABLE_GITHUB_NUGET_PUBLISH == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 90
