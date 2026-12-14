@@ -6,6 +6,7 @@
   "generatedMarkerFile": ".ncf-template-projection.json",
   "versionConfigPath": "tools/NcfTemplateProjection/template-version.json",
   "templateProjectPath": "src/NCF.Template.csproj",
+  "sourceSolutionPath": "NcfWebAdminBaseline.sln",
   "solutionPath": "src/back-end/NCF.sln",
   "logDirectory": "tools/NcfTemplateProjection/logs",
   "localPackageFeedPath": "tools/NcfTemplateProjection/local-feed",
@@ -19,6 +20,9 @@
     "Senparc.Web/App_Data/Senparc.Xncf.Installer/**",
     "Senparc.Web/App_Data/OpenAiImageTemp/**",
     "Senparc.Web/App_Data/AIWorkspaces/**",
+    "**/App_Data/AIWorkspaceVersions/**",
+    "**/DataProtection-Keys/**",
+    "**/App_Data/install-finished.txt",
     "Senparc.Web/App_Data/PromptRange/**",
     "**/App_Data/Files/**",
     "**/App_Data/ApiDocXml/**",
@@ -28,7 +32,17 @@
     "**/Properties/launchSettings.json",
     "**/appsettings.Development.json",
     "**/*.Development.config",
+    "**/.idea/**",
+    "**/TestResults/**",
+    "**/PublishProfiles/**",
+    "**/*.tmp",
+    "**/*.tmp.*",
+    "**/*.log",
     "TestResults/**"
+  ],
+  "obsoleteTargetPaths": [
+    "Tools/GenerateDbMigration/**",
+    "testapphost/**"
   ],
   "ownedPrefixes": [
     ""

@@ -37,7 +37,7 @@ cat > "$test_root/baseline/App.csproj" <<'EOF'
 <Project><ItemGroup><PackageReference Include="Senparc.Xncf.Sample" Version="0.1.0" /><PackageReference Include="Senparc.Xncf.Fallback" Version="0.1.0" /></ItemGroup></Project>
 EOF
 cat > "$test_root/manifest.json" <<'EOF'
-{"sourceRoot":"baseline","targetRoot":"target","targetRepositoryRoot":"target","versionConfigPath":"version.json","logDirectory":"logs","stateDirectory":"state","projects":[{"source":"App.csproj","target":"App.csproj"}]}
+{"sourceRoot":"baseline","targetRoot":"target","targetRepositoryRoot":"target","templateProjectPath":"","versionConfigPath":"version.json","logDirectory":"logs","stateDirectory":"state","projects":[{"source":"App.csproj","target":"App.csproj"}]}
 EOF
 printf '%s\n' '{"currentVersion":"1.0.0"}' > "$test_root/version.json"
 
@@ -57,7 +57,7 @@ fi
 
 repo_root="$(cd "$tool_root/../.." && pwd)"
 cat > "$test_root/manifest.json" <<EOF
-{"sourceRoot":"$test_root/baseline","targetRoot":"$test_root/target","targetRepositoryRoot":"$test_root/target","versionConfigPath":"$test_root/version.json","logDirectory":"$test_root/logs","stateDirectory":"$test_root/state","projects":[{"source":"App.csproj","target":"App.csproj"}]}
+{"sourceRoot":"$test_root/baseline","targetRoot":"$test_root/target","targetRepositoryRoot":"$test_root/target","templateProjectPath":"","versionConfigPath":"$test_root/version.json","logDirectory":"$test_root/logs","stateDirectory":"$test_root/state","projects":[{"source":"App.csproj","target":"App.csproj"}]}
 EOF
 cat > "$test_root/baseline/App.csproj" <<'EOF'
 <Project><ItemGroup><PackageReference Include="Senparc.Xncf.DynamicData" Version="0.1.0" /></ItemGroup></Project>
