@@ -52,6 +52,19 @@ jobs:
               exit 1
               ;;
           esac
+          for project in \
+            src/Basic/Senparc.Ncf.Log/Senparc.Ncf.Log.csproj \
+            src/Extensions/Senparc.Xncf.FileManager.Abstractions/Senparc.Xncf.FileManager.Abstractions.csproj; do
+            default_package_path="$(
+              dotnet msbuild "$project" \
+                -p:Configuration="$BUILD_CONFIGURATION" \
+                -getProperty:PackageOutputPath
+            )"
+            if [[ "${default_package_path%/}" != "$GITHUB_WORKSPACE/src/BuildOutPut" ]]; then
+              echo "::error::Unexpected default package path for $project: $default_package_path"
+              exit 1
+            fi
+          done
           properties="$(
             dotnet msbuild src/Basic/Senparc.Ncf.Log/Senparc.Ncf.Log.csproj \
               -p:Configuration="$BUILD_CONFIGURATION" \

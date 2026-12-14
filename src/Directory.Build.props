@@ -7,6 +7,11 @@
 		<!--<Net35FrameworkPathOverride>$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v3.5\Profile\Client;$(WINDIR)\Microsoft.NET\Framework\v2.0.50727</Net35FrameworkPathOverride>-->
 	</PropertyGroup>
 
+	<!-- Set this before the SDK supplies its own PackageOutputPath default. -->
+	<PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('Senparc.Ncf.')) Or $([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('Senparc.Xncf.'))">
+		<PackageOutputPath Condition="'$(PackageOutputPath)' == ''">$(MSBuildThisFileDirectory)BuildOutPut/</PackageOutputPath>
+	</PropertyGroup>
+
 	<PropertyGroup>
 		<!-- Optional: Publish the repository URL in the built .nupkg (in the NuSpec <Repository> element) -->
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>

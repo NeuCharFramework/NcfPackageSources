@@ -30,6 +30,12 @@ dotnet build src/NcfPackageSources.sln \
   -p:CompressionEnabled=false
 ```
 
+Release builds place generated NCF/XNCF NuGet packages in `src/BuildOutPut/`
+by default, so it can be configured as a local NuGet source. DLLs and other
+build outputs remain in each project's `bin/` directory. Override the package
+directory for `dotnet build` or `dotnet run` with
+`-p:PackageOutputPath=/absolute/path/to/directory`.
+
 ## Commands
 
 From the `NcfPackageSources` repository root:

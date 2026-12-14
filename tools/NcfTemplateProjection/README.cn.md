@@ -30,6 +30,11 @@ dotnet build src/NcfPackageSources.sln \
   -p:CompressionEnabled=false
 ```
 
+Release 构建默认将生成的 NCF/XNCF NuGet 包集中写入 `src/BuildOutPut/`，
+可将该目录配置为本地 NuGet 源；DLL 等编译产物仍位于各项目的 `bin/`。
+需要更改包目录时，可在 `dotnet build` 或 `dotnet run` 中传入
+`-p:PackageOutputPath=/绝对路径/到/目录`。
+
 ## 命令
 
 在 `NcfPackageSources` 仓库根目录执行：
