@@ -1,5 +1,6 @@
 ﻿@page
 @model Senparc.Xncf.NeuCharChat.Pages.NeuCharChat.ChatModel
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider ChatFileVersions
 @{
     ViewData["Title"] = AR["Admin.Home.AiTitle"];
     Layout = "_Layout_Vue";
@@ -7,7 +8,7 @@
 
 @section Style {
     <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharChat/ChatLauncher.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharChat/Chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="@ChatFileVersions.AddFileVersionToPath(ViewContext.HttpContext.Request.PathBase, Url.Content("~/css/Admin/Pages/NeuCharChat/Chat.css"))" />
 }
 
 @section breadcrumbs {
@@ -525,6 +526,13 @@
             </div>
 
             <div class="messages-stage" v-if="currentSessionId">
+            <button v-if="pinnedUserMessageId && messageRail.find(item => item.id === pinnedUserMessageId)"
+                    type="button" class="chat-pinned-user-message"
+                    :aria-label="ncfT('NeuCharChat.Rail.Jump')"
+                    @@click="scrollToUserMessage(pinnedUserMessageId)">
+                <i class="fa fa-user" aria-hidden="true"></i>
+                <span>{{ messageRail.find(item => item.id === pinnedUserMessageId).full }}</span>
+            </button>
             <div class="messages-container" ref="messagesContainer" v-loading="loadingMessages"
                  @@scroll="updateActiveUserMarker"
                  @@mouseup="handleMessageSelectionEnd"
@@ -571,6 +579,27 @@
                                 <i class="el-icon-document-copy" aria-hidden="true"></i>
                                 <span>@AR["NeuCharChat.Copy"]</span>
                             </button>
+                        </div>
+                        <div v-if="message.roleType === 1 && message.trajectoryId && !isManageMode" class="chat-process">
+                            <button type="button" class="chat-process-toggle"
+                                    :aria-expanded="!!message.timelineExpanded"
+                                    @@click="toggleMessageTimeline(message)">
+                                <i class="fa fa-check-circle-o" aria-hidden="true"></i>
+                                <span>{{ ncfT('NeuCharChat.Timeline.Process') }}</span>
+                                <small v-if="message.trajectoryEvents && message.trajectoryEvents.length">{{ message.trajectoryEvents.length }}</small>
+                                <i :class="message.timelineExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
+                            </button>
+                            <div v-if="message.timelineExpanded" class="chat-process-events" v-loading="message.timelineLoading">
+                                <button v-for="event in (message.trajectoryEvents || [])"
+                                        :key="event.id || event.correlationId || event.sequence"
+                                        type="button" class="chat-process-event"
+                                        @@click="openTrajectory(message.trajectoryId, event.sequence)">
+                                    <i class="fa fa-circle" aria-hidden="true"></i>
+                                    <strong>{{ trajectoryEventLabel(event.eventType) }}</strong>
+                                    <span v-if="event.name">{{ event.name }}</span>
+                                    <small v-if="event.content">{{ compactTaskText(event.content, 180) }}</small>
+                                </button>
+                            </div>
                         </div>
                         <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
                             class="message-text" :content="message.content" :references="message.promptReferences"
@@ -941,7 +970,7 @@
                                             </div>
                                             <div class="chat-harness-number-row">
                                                 <span>{{ ncfT('NeuCharChat.Settings.MaxOutputTokens') }}</span>
-                                                <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="8000" :step="256" :disabled="isCurrentSessionRunning"></el-input-number>
+                                                <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="1000000" :step="256" :disabled="isCurrentSessionRunning"></el-input-number>
                                             </div>
                                             <div class="chat-harness-option-grid">
                                                 <el-checkbox v-for="item in harnessOptionItems" :key="'chat-harness-' + item.key"
@@ -1167,7 +1196,7 @@
                                                 </div>
                                                 <div class="chat-harness-number-row">
                                                     <span>{{ ncfT('NeuCharChat.Settings.MaxOutputTokens') }}</span>
-                                                    <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="8000" :step="256"></el-input-number>
+                                                    <el-input-number v-model="chatMaxOutputTokens" size="mini" :min="256" :max="1000000" :step="256"></el-input-number>
                                                 </div>
                                                 <div class="chat-harness-option-grid">
                                                     <el-checkbox v-for="item in harnessOptionItems" :key="'launcher-harness-' + item.key"

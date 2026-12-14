@@ -1,0 +1,144 @@
+using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Senparc.Ncf.Core.AppServices;
+using Senparc.Ncf.Core.WorkContext.Provider;
+using Senparc.Ncf.XncfBase.FunctionRenders;
+using Senparc.Xncf.WorkBuddy.Domain.Services;
+
+namespace Senparc.Xncf.WorkBuddy.Application.ChatTools;
+
+public sealed class WorkBuddyChatToolAppService(
+    IServiceProvider serviceProvider,
+    WorkBuddyRunService runs,
+    IConfiguration configuration,
+    IAdminWorkContextProvider adminWorkContextProvider) : AppServiceBase(serviceProvider)
+{
+    private readonly WorkBuddyRunService _runs = runs;
+    private readonly IConfiguration _configuration = configuration;
+    private readonly IAdminWorkContextProvider _adminWorkContextProvider = adminWorkContextProvider;
+
+    [FunctionRender(
+        typeof(WorkBuddyResource),
+        "AdminChat.Function.StartWorkBuddy",
+        "Start a WorkBuddy task.",
+        typeof(Register))]
+    public Task<StringAppResponse> StartWorkBuddy(WorkBuddyChatRunRequest request)
+    {
+        return this.GetStringResponseAsync(async (_, logger) =>
+        {
+            if (string.IsNullOrWhiteSpace(request?.Prompt))
+            {
+                return "prompt is required.";
+            }
+
+            var ownerId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
+            var options = WorkBuddyConnectionOptions.From(new Dictionary<string, string>
+            {
+                ["baseAddress"] = _configuration["WorkBuddy:BaseAddress"] ?? "http://127.0.0.1:8080",
+                ["apiPrefix"] = _configuration["WorkBuddy:ApiPrefix"] ?? "/api/v1",
+                ["bearerToken"] = _configuration["WorkBuddy:BearerToken"] ?? string.Empty,
+                ["timeoutSeconds"] = _configuration["WorkBuddy:TimeoutSeconds"] ?? "60"
+            });
+            var run = await _runs.StartAsync(
+                options,
+                new Senparc.AI.WorkBuddy.WorkBuddyRunRequest
+                {
+                    Prompt = request.Prompt,
+                    SessionId = request.SessionId,
+                    WorkingDirectory = request.WorkingDirectory
+                },
+                ownerId).ConfigureAwait(false);
+            logger.Append(JsonSerializer.Serialize(new
+            {
+                kind = "admin-chat-action",
+                actions = new[]
+                {
+                    new
+                    {
+                        type = "workbuddy-run",
+                        task = new
+                        {
+                            RunId = run.Id,
+                            Prompt = run.Prompt,
+                            Status = run.Status.ToString(),
+                            OwnerId = ownerId
+                        }
+                    }
+                }
+            }));
+            return logger.GetLogs();
+        });
+    }
+
+    [FunctionRender(
+        typeof(WorkBuddyResource),
+        "AdminChat.Function.GetWorkBuddyStatus",
+        "Read a WorkBuddy run status.",
+        typeof(Register))]
+    public Task<StringAppResponse> GetWorkBuddyStatus(WorkBuddyChatStatusRequest request)
+    {
+        return this.GetStringResponseAsync(async (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(request?.RunId))
+            {
+                return "runId is required.";
+            }
+
+            var ownerId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
+            var result = await _runs.GetAsync(request.RunId, ownerId).ConfigureAwait(false);
+            return result == null ? "WorkBuddy run was not found." : JsonSerializer.Serialize(result);
+        });
+    }
+
+    [FunctionRender(
+        typeof(WorkBuddyResource),
+        "AdminChat.Function.CancelWorkBuddy",
+        "Cancel a WorkBuddy run.",
+        typeof(Register))]
+    public Task<StringAppResponse> CancelWorkBuddy(WorkBuddyChatStatusRequest request)
+    {
+        return this.GetStringResponseAsync(async (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(request?.RunId))
+            {
+                return "runId is required.";
+            }
+
+            var ownerId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
+            var cancelled = await _runs.CancelAsync(request.RunId, ownerId).ConfigureAwait(false);
+            return JsonSerializer.Serialize(new { request.RunId, cancelled });
+        });
+    }
+
+    [FunctionRender(
+        typeof(WorkBuddyResource),
+        "AdminChat.Function.ListWorkBuddySessions",
+        "List WorkBuddy sessions.",
+        typeof(Register))]
+    public Task<StringAppResponse> ListWorkBuddySessions()
+    {
+        return this.GetStringResponseAsync(async (_, _) =>
+        {
+            var options = WorkBuddyConnectionOptions.From(new Dictionary<string, string>
+            {
+                ["baseAddress"] = _configuration["WorkBuddy:BaseAddress"] ?? "http://127.0.0.1:8080",
+                ["apiPrefix"] = _configuration["WorkBuddy:ApiPrefix"] ?? "/api/v1",
+                ["bearerToken"] = _configuration["WorkBuddy:BearerToken"] ?? string.Empty,
+                ["timeoutSeconds"] = _configuration["WorkBuddy:TimeoutSeconds"] ?? "60"
+            });
+            return JsonSerializer.Serialize(await _runs.ListSessionsAsync(options).ConfigureAwait(false));
+        });
+    }
+}
+
+public sealed class WorkBuddyChatRunRequest
+{
+    public string Prompt { get; set; } = string.Empty;
+    public string? SessionId { get; set; }
+    public string? WorkingDirectory { get; set; }
+}
+
+public sealed class WorkBuddyChatStatusRequest
+{
+    public string? RunId { get; set; }
+}

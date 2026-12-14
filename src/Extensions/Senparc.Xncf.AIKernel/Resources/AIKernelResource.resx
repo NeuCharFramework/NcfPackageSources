@@ -131,6 +131,8 @@
   <data name="Vector.CancelDelete" xml:space="preserve"><value>已取消删除</value></data>
   <data name="Area.DatabaseSample" xml:space="preserve"><value>数据库操作示例</value></data>
   <data name="Title.Home" xml:space="preserve"><value>AIKernel 首页</value></data>
+  <data name="Model.MaxOutputTokens" xml:space="preserve"><value>最大输出 Token</value></data>
+  <data name="Model.MaxOutputTokensHelp" xml:space="preserve"><value>Chat 单次模型响应的上限；0 表示不额外限制，实际仍受模型约束。</value></data>
   <data name="Model.AddTitle" xml:space="preserve"><value>添加模型</value></data>
   <data name="Model.EditTitle" xml:space="preserve"><value>编辑模型</value></data>
   <data name="Model.ImportNeuChar" xml:space="preserve"><value>导入 NeuCharAI 云端模型算力</value></data>
@@ -974,4 +976,10 @@
   <data name="Function.FineTuning.StartJob.Description" xml:space="preserve"><value>使用已批准的本地模型、数据集和训练参数创建微调任务。Worker、模型和数据集会自动载入，训练参数带有默认值，Workflow 可以按这些默认值直接运行。</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Name" xml:space="preserve"><value>验证微调 Adapter</value></data>
   <data name="Function.FineTuning.ValidateAdapter.Description" xml:space="preserve"><value>对已成功的微调任务按选择的 CPU、CUDA 或 MLX 后端运行受限的离线测试提示；与任务记录不一致时必须明确确认。</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>Training objective</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>One Training Studio page covers the shared data, review, monitoring and publishing flow. Preference and RL objectives remain disabled until the selected Worker reports a compatible trainer.</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>Supervised SFT</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>Preference optimization</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>Reinforcement learning</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>The selected Worker does not advertise this training objective.</value></data>
 </root>

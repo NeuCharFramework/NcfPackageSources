@@ -273,7 +273,7 @@ var app = new Vue({
                     this.addForm.capabilityProfileJson = this.serializeCapabilityProfile(this.addCapabilityProfile)
                     this.addForm.aiPlatform = parseInt(this.addForm.aiPlatform)
                     this.addForm.configModelType = parseInt(this.addForm.configModelType)
-                    this.addForm.maxToken = parseInt(this.addForm.maxToken)
+                    this.addForm.maxToken = this.addForm.maxToken == null ? 0 : this.addForm.maxToken
                     await service.post('/api/Senparc.Xncf.AIKernel/AIModelAppService/Xncf.AIKernel_AIModelAppService.CreateAsync', {
                         ...this.addForm
                     }
@@ -369,7 +369,7 @@ var app = new Vue({
                     this.editForm.capabilityProfileJson = this.serializeCapabilityProfile(this.editCapabilityProfile)
                     this.editForm.aiPlatform = parseInt(this.editForm.aiPlatform)
                     this.editForm.configModelType = parseInt(this.editForm.configModelType)
-                    this.editForm.maxToken = parseInt(this.editForm.maxToken)
+                    this.editForm.maxToken = this.editForm.maxToken == null ? 0 : this.editForm.maxToken
                     // clear empty value  
                     for (const key in this.editForm) {
                         if (this.editForm.hasOwnProperty(key)) {

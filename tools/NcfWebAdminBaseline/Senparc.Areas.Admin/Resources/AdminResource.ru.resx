@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>Открытые страницы</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>Обновить текущую вкладку</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Закрыть вкладку</value>
   </data>
@@ -1714,4 +1715,5 @@
   <data name="Xncf.BatchInstall.Summary" xml:space="preserve"><value>Обработано модулей: {0}; успешно: {1}, с ошибками: {2}.</value></data>
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Результат пакетной установки не получен.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>Запрос пакетной установки и включения завершился ошибкой.</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Не удалось перенести черновик. Повторите попытку; исходное окно не изменено.</value></data>
 </root>

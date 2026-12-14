@@ -633,6 +633,26 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                 });
                             }
                         }
+                        else if (string.Equals(actionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var runId = TryGetString(task, "RunId");
+                            if (!string.IsNullOrWhiteSpace(runId))
+                            {
+                                var ownerId = TryGetInt32(task, "OwnerId", out var parsedOwnerId)
+                                    ? parsedOwnerId
+                                    : 0;
+                                actions.Add(new NeuCharChatAttachment
+                                {
+                                    Name = "WorkBuddy",
+                                    ActionType = "workbuddy-run",
+                                    ActionOwnerId = ownerId,
+                                    ActionTarget = runId,
+                                    PreviewKind = "action",
+                                    Notice = "Open the WorkBuddy run session",
+                                    CreatedAt = DateTimeOffset.UtcNow
+                                });
+                            }
+                        }
                     }
                     foreach (var property in element.EnumerateObject())
                     {

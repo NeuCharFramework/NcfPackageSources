@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>Pages ouvertes</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>Actualiser l’onglet actif</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Fermer l'onglet</value>
   </data>
@@ -1714,4 +1715,5 @@
   <data name="Xncf.BatchInstall.Summary" xml:space="preserve"><value>{0} modules traités : {1} réussis et {2} échoués.</value></data>
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Aucun résultat d’installation par lots n’a été renvoyé.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La demande d’installation et d’activation par lots a échoué.</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Impossible de transférer le brouillon. Réessayez ; la fenêtre d’origine reste inchangée.</value></data>
 </root>

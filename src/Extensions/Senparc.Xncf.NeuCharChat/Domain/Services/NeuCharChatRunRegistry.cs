@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261213
+    Change description: Track owner-scoped run outcomes and snapshots for safe reconnect.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -40,9 +43,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services;
 public sealed class NeuCharChatRunRegistry
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private static readonly TimeSpan FinishedVisibility = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan FinishedVisibility = TimeSpan.FromMinutes(5);
     private readonly ConcurrentDictionary<int, NeuCharChatRun> _runs = new();
-    private readonly ConcurrentDictionary<int, DateTimeOffset> _finishedAt = new();
+    private readonly ConcurrentDictionary<int, (int UserId, DateTimeOffset Time, string Event, string Payload, string RequestId)> _finishedAt = new();
 
     /// <summary>
     /// Initializes the in-memory run registry and cancels active runs when the host stops.
@@ -63,9 +66,9 @@ public sealed class NeuCharChatRunRegistry
     /// <param name="sessionId">The chat session identifier.</param>
     /// <param name="userId">The owning administrator identifier.</param>
     /// <returns>The new run, or <see langword="null"/> when the session already has a run.</returns>
-    public NeuCharChatRun TryBegin(int sessionId, int userId)
+    public NeuCharChatRun TryBegin(int sessionId, int userId, string requestId = "")
     {
-        var run = new NeuCharChatRun(sessionId, userId);
+        var run = new NeuCharChatRun(sessionId, userId, requestId);
         if (!_runs.TryAdd(sessionId, run))
         {
             run.Cancellation.Dispose();
@@ -121,14 +124,15 @@ public sealed class NeuCharChatRunRegistry
         var run = Find(sessionId, userId);
         if (run == null)
         {
-            var justFinished = _finishedAt.TryGetValue(sessionId, out var finishedAt)
-                && DateTimeOffset.UtcNow - finishedAt <= FinishedVisibility;
-            return new NeuCharChatRunStatus(false, justFinished, "", "", "");
+            var justFinished = _finishedAt.TryGetValue(sessionId, out var finished)
+                && finished.UserId == userId && DateTimeOffset.UtcNow - finished.Time <= FinishedVisibility;
+            return new NeuCharChatRunStatus(false, justFinished, "", "", "",
+                justFinished ? finished.Event : "", justFinished ? finished.Payload : "", justFinished ? finished.RequestId : "");
         }
 
         lock (run.Gate)
         {
-            return new NeuCharChatRunStatus(true, false, run.AssistantText, run.ThinkingText, run.StatusText);
+            return new NeuCharChatRunStatus(true, false, run.AssistantText, run.ThinkingText, run.StatusText, "", "", run.RequestId);
         }
     }
 
@@ -147,11 +151,15 @@ public sealed class NeuCharChatRunRegistry
         string snapshot;
         lock (run.Gate)
         {
-            run.Subscribers.Add(channel);
+            if (run.Closed)
+                channel.Writer.TryComplete();
+            else
+                run.Subscribers.Add(channel);
             snapshot = JsonSerializer.Serialize(new
             {
                 text = run.AssistantText,
                 thinking = run.ThinkingText,
+                trajectoryId = run.TrajectoryId,
                 status = string.IsNullOrEmpty(run.StatusText) ? "任务仍在执行…" : run.StatusText
             }, JsonOptions);
         }
@@ -176,6 +184,11 @@ public sealed class NeuCharChatRunRegistry
         lock (run.Gate)
         {
             mutate?.Invoke(run);
+            if (eventName is "done" or "error" or "cancelled")
+            {
+                run.TerminalEvent = eventName;
+                run.TerminalPayload = json;
+            }
             targets = run.Subscribers.ToArray();
         }
 
@@ -200,8 +213,8 @@ public sealed class NeuCharChatRunRegistry
             targets = run.Subscribers.ToArray();
         }
 
+        _finishedAt[run.SessionId] = (run.UserId, DateTimeOffset.UtcNow, run.TerminalEvent, run.TerminalPayload, run.RequestId);
         _runs.TryRemove(run.SessionId, out _);
-        _finishedAt[run.SessionId] = DateTimeOffset.UtcNow;
         foreach (var target in targets)
             target.Writer.TryComplete();
         run.Cancellation.Dispose();
@@ -215,27 +228,33 @@ public sealed class NeuCharChatRun
     /// </summary>
     /// <param name="sessionId">The chat session identifier.</param>
     /// <param name="userId">The owning administrator identifier.</param>
-    public NeuCharChatRun(int sessionId, int userId)
+    public NeuCharChatRun(int sessionId, int userId, string requestId = "")
     {
         SessionId = sessionId;
         UserId = userId;
+        RequestId = requestId;
         Cancellation = new CancellationTokenSource();
     }
 
     public int SessionId { get; }
     public int UserId { get; }
+    public string RequestId { get; }
     public CancellationTokenSource Cancellation { get; }
     public object Gate { get; } = new();
     public List<Channel<string>> Subscribers { get; } = new();
     public string AssistantText { get; set; } = "";
     public string ThinkingText { get; set; } = "";
     public string StatusText { get; set; } = "";
+    public int TrajectoryId { get; set; }
     public bool Closed { get; set; }
+    public string TerminalEvent { get; set; } = "";
+    public string TerminalPayload { get; set; } = "";
     public CancellationToken Token => Cancellation.Token;
 }
 
 public sealed record NeuCharChatRunStatus(
-    bool Running, bool JustFinished, string Text, string Thinking, string Status);
+    bool Running, bool JustFinished, string Text, string Thinking, string Status,
+    string TerminalEvent, string TerminalPayload, string RequestId);
 
 public sealed class NeuCharChatRunListener : IDisposable
 {

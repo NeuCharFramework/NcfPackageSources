@@ -182,7 +182,7 @@
         this.batchInstall.resultVisible = true;
         try {
           await this.getList();
-          getNavMenu();
+          await window.ncfRefreshAdminMenu();
         } catch (refreshError) {
           console.error(ncfT('Xncf.BatchUpdate.RefreshFailed'), refreshError);
           this.$message.warning(ncfT('Xncf.BatchUpdate.RefreshFailed'));
@@ -266,7 +266,7 @@
         this.batchState.resultVisible = true;
         try {
           await this.getList();
-          getNavMenu();
+          await window.ncfRefreshAdminMenu();
         } catch (refreshError) {
           console.error(ncfT('Xncf.BatchUpdate.RefreshFailed'), refreshError);
           this.$message.warning(ncfT('Xncf.BatchUpdate.RefreshFailed'));
@@ -330,7 +330,7 @@
         this.batchUpdate.resultVisible = true;
         try {
           await this.getList();
-          getNavMenu();
+          await window.ncfRefreshAdminMenu();
         } catch (refreshError) {
           console.error(ncfT('Xncf.BatchUpdate.RefreshFailed'), refreshError);
           this.$message.warning(ncfT('Xncf.BatchUpdate.RefreshFailed'));

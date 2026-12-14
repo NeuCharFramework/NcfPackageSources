@@ -131,6 +131,8 @@
   <data name="Vector.CancelDelete" xml:space="preserve"><value>已取消删除</value></data>
   <data name="Area.DatabaseSample" xml:space="preserve"><value>数据库操作示例</value></data>
   <data name="Title.Home" xml:space="preserve"><value>AIKernel 首页</value></data>
+  <data name="Model.MaxOutputTokens" xml:space="preserve"><value>最大输出 Token</value></data>
+  <data name="Model.MaxOutputTokensHelp" xml:space="preserve"><value>Chat 单次模型响应的上限；0 表示不额外限制，实际仍受模型约束。</value></data>
   <data name="Model.AddTitle" xml:space="preserve"><value>添加模型</value></data>
   <data name="Model.EditTitle" xml:space="preserve"><value>编辑模型</value></data>
   <data name="Model.ImportNeuChar" xml:space="preserve"><value>导入 NeuCharAI 云端模型算力</value></data>
@@ -975,4 +977,10 @@
   <data name="FineTuning.ProposalUpdated" xml:space="preserve"><value>提案已更新。</value></data>
   <data name="FineTuning.ProposalSelected" xml:space="preserve"><value>已选择提案，可继续下一步。</value></data>
   <data name="FineTuning.RuntimeAliasRequired" xml:space="preserve"><value>发布前请选择推理 Runtime 别名。</value></data>
+  <data name="FineTuning.TrainingObjective" xml:space="preserve"><value>训练目标</value></data>
+  <data name="FineTuning.TrainingObjectiveHelp" xml:space="preserve"><value>同一个训练中心页面统一数据、审核、监控和发布流程。Preference 与 RL 会在所选 Worker 报告对应训练器后开放。</value></data>
+  <data name="FineTuning.ObjectiveSft" xml:space="preserve"><value>监督微调 SFT</value></data>
+  <data name="FineTuning.ObjectivePreference" xml:space="preserve"><value>偏好优化</value></data>
+  <data name="FineTuning.ObjectiveRl" xml:space="preserve"><value>强化学习 RL</value></data>
+  <data name="FineTuning.ObjectiveUnavailable" xml:space="preserve"><value>所选 Worker 尚未声明支持该训练目标。</value></data>
 </root>

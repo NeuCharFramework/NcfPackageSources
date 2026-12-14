@@ -109,6 +109,8 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<NeuCharChatTrajectoryEventService>();
         services.AddScoped<Senparc.Xncf.AIKernel.Domain.Models.FineTuning.IFineTuningBehaviorEvidenceProvider,
             NeuCharChatFineTuningEvidenceProvider>();
+        services.AddScoped<Senparc.Xncf.AIKernel.Abstractions.Training.ITrainingEvidenceSource,
+            NeuCharChatFineTuningEvidenceProvider>();
         services.AddScoped<NeuCharChatAiService>();
         services.AddSingleton<OllamaModelCapabilityService>();
         services.AddHttpClient(OllamaModelCapabilityService.HttpClientName, client =>

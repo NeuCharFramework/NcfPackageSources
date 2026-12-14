@@ -28,6 +28,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Senparc.Ncf.Core.Exceptions;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models;
+using Senparc.Xncf.MCP.Domain.Services;
 using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -46,6 +47,7 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
         private readonly ILoggerFactory _loggerFactory;
+        private readonly McpEndpointUrlPolicy _urlPolicy;
 
         /// <summary>Initializes the remote A2A factory.</summary>
         /// <param name="httpClientFactory">The named HTTP client factory.</param>
@@ -54,11 +56,13 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         public RemoteA2AAgentFactory(
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
-            ILoggerFactory loggerFactory)
+            ILoggerFactory loggerFactory,
+            McpEndpointUrlPolicy? urlPolicy = null)
         {
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
             _loggerFactory = loggerFactory;
+            _urlPolicy = urlPolicy ?? new McpEndpointUrlPolicy();
         }
 
         /// <summary>Creates an AI agent backed by a remote A2A endpoint.</summary>
@@ -67,7 +71,8 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         /// <returns>The resolved remote AI agent.</returns>
         public async Task<AIAgent> CreateAsync(RemoteAgent remoteAgent, CancellationToken cancellationToken = default)
         {
-            var resolver = CreateResolver(remoteAgent, out var httpClient);
+            var (resolver, httpClient) = await CreateResolverAsync(remoteAgent, cancellationToken)
+                .ConfigureAwait(false);
             var options = new A2AAgentOptions
             {
                 Id = BuildParticipantKey(remoteAgent.Id),
@@ -89,7 +94,8 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         /// <returns>A localized success message containing the card name when available.</returns>
         public async Task<string> TestConnectionAsync(RemoteAgent remoteAgent, CancellationToken cancellationToken = default)
         {
-            var resolver = CreateResolver(remoteAgent, out _);
+            var (resolver, _) = await CreateResolverAsync(remoteAgent, cancellationToken)
+                .ConfigureAwait(false);
             var card = await resolver.GetAgentCardAsync(cancellationToken);
             var cardName = card?.Name;
             return string.IsNullOrWhiteSpace(cardName)
@@ -107,10 +113,11 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
         /// applies authentication, and builds the A2A Agent Card resolver.
         /// </summary>
         /// <param name="remoteAgent">The remote Agent configuration.</param>
-        /// <param name="httpClient">Receives the configured HTTP client.</param>
         /// <returns>The configured Agent Card resolver.</returns>
         /// <exception cref="NcfExceptionBase">Thrown when protocol, URL, or authentication configuration is invalid.</exception>
-        private A2ACardResolver CreateResolver(RemoteAgent remoteAgent, out HttpClient httpClient)
+        private async Task<(A2ACardResolver Resolver, HttpClient Client)> CreateResolverAsync(
+            RemoteAgent remoteAgent,
+            CancellationToken cancellationToken)
         {
             if (remoteAgent == null)
             {
@@ -128,12 +135,22 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                 throw new NcfExceptionBase("远程 Agent 的 A2A 地址必须是有效的 HTTP 或 HTTPS 地址。");
             }
 
-            httpClient = _httpClientFactory.CreateClient(HttpClientName);
+            var validation = await _urlPolicy.ValidateAsync(remoteAgent.AgentCardUrl, cancellationToken)
+                .ConfigureAwait(false);
+            if (!validation.Allowed)
+            {
+                throw new NcfExceptionBase(
+                    validation.ErrorMessage ?? "远程 Agent 的 A2A 地址不允许访问。");
+            }
+
+            var httpClient = _httpClientFactory.CreateClient(HttpClientName);
             httpClient.Timeout = TimeSpan.FromSeconds(remoteAgent.TimeoutSeconds <= 0 ? 60 : remoteAgent.TimeoutSeconds);
             ApplyAuthentication(remoteAgent, httpClient);
 
             var (baseUrl, agentCardPath) = SplitAgentCardUrl(configuredUri);
-            return new A2ACardResolver(baseUrl, httpClient, agentCardPath, logger: null);
+            return (
+                new A2ACardResolver(baseUrl, httpClient, agentCardPath, logger: null),
+                httpClient);
         }
 
         /// <summary>

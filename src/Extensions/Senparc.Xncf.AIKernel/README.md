@@ -14,6 +14,7 @@
 - Synchronizes model metadata from NeuChar services when explicitly requested.
 - Provides an administrator-only local fine-tuning console with validated JSONL datasets, worker preflight, durable jobs, loss/resource telemetry, cancellation and downloadable adapters.
 - Connects to an independent authenticated Python worker: CPU/CUDA PEFT training in restricted containers, or native Apple Silicon MLX training. Training is disabled until explicitly configured.
+- Provides a unified Training Studio contract for supervised examples, human preference labels, and agent trajectory evidence. The existing SFT Worker remains the only enabled submit path until a compatible Preference/RL trainer is advertised by the Worker.
 - Supports NCF's multi-database context variants and localized module metadata.
 
 ## Installation
@@ -89,6 +90,8 @@ Module pages load `_AIKernelLocalizationScripts` rather than the Admin host's ge
 模块页面使用专属 `_AIKernelLocalizationScripts`，避免与 Admin 宿主同名 partial 冲突而显示资源键。尚未配置 Worker 时展示操作引导，真实 API 故障仍显示错误。更新模块后需重新构建并重启宿主。
 
 Functionality is the acceptance criterion, not the appearance of the UI. The backend validates offline models/data, executes real adapter updates/evaluation, persists jobs/events and exports compatible artifacts. The UI consumes Worker 1.1+ paging APIs to expose records beyond the legacy first 100 and uses persistent `storeId` to invalidate cached resources when storage changes. Legacy array endpoints remain available for existing clients. The global switch blocks NCF access; it does not terminate running Worker children.
+
+The Training Studio now uses one shared objective selector and control-plane vocabulary. `Senparc.Xncf.AIKernel.Abstractions.Training` is the module boundary for Chat, PromptRange, and Agents evidence. SFT compiles approved responses to `messages-v1`; Preference compiles unambiguous candidate rankings to `preference-v1`; RL compiles rewarded agent steps to `trajectory-v1`. These formats are validated before a future Worker algorithm is enabled, and an unavailable objective is not submitted as an SFT job.
 
 验收以功能为中心，不以页面外观代替训练正确性。后端负责离线模型/数据校验、真实适配器更新与验证、任务/事件持久化及兼容产物导出。UI 使用 Worker 1.1+ 分页接口操作超过旧接口最近 100 条的历史，并以持久化 `storeId` 在存储变化时清空旧资源缓存。旧数组接口保留兼容。全局开关阻断 NCF 接入，并不终止已运行的 Worker 子进程。
 

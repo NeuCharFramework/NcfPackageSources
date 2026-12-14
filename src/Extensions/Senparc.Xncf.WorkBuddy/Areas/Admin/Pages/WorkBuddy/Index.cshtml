@@ -1,0 +1,178 @@
+@page
+@model Senparc.Xncf.WorkBuddy.Areas.Admin.Pages.WorkBuddy.Index
+@{
+    ViewData["Title"] = "WorkBuddy";
+    Layout = "_Layout_Vue";
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    .wb-shell { display:flex; flex-direction:column; gap:18px; }
+    .wb-grid { display:grid; grid-template-columns:minmax(280px, 360px) minmax(0, 1fr); gap:18px; }
+    .wb-panel { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:18px; }
+    .wb-panel h2 { margin:0 0 14px; font-size:18px; }
+    .wb-muted { color:#667085; font-size:13px; line-height:1.5; }
+    .wb-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .wb-output { min-height:300px; max-height:520px; overflow:auto; white-space:pre-wrap; background:#101828; color:#d0d5dd; border-radius:6px; padding:14px; font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .wb-status { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    @@media (max-width: 860px) { .wb-grid { grid-template-columns:1fr; } }
+</style>
+
+<div class="wb-shell">
+    <section class="wb-panel">
+        <h1><i class="fa fa-terminal"></i> WorkBuddy</h1>
+        <p class="wb-muted">测试 WorkBuddy HTTP API，启动任务并查看实时运行状态。Token 仅用于当前测试，不会显示在结果中。</p>
+    </section>
+
+    <div class="wb-grid">
+        <section class="wb-panel">
+            <h2>连接配置</h2>
+            <el-form label-position="top" size="small">
+                <el-form-item label="API 地址">
+                    <el-input v-model="form.baseAddress" placeholder="http://127.0.0.1:8080"></el-input>
+                </el-form-item>
+                <el-form-item label="API 前缀">
+                    <el-input v-model="form.apiPrefix" placeholder="/api/v1"></el-input>
+                </el-form-item>
+                <el-form-item label="Bearer Token">
+                    <el-input v-model="form.bearerToken" type="password" show-password></el-input>
+                </el-form-item>
+                <el-form-item label="超时秒数">
+                    <el-input-number v-model="form.timeoutSeconds" :min="5" :max="600"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <div class="wb-actions">
+                <el-button type="primary" icon="el-icon-connection" :loading="busy" @@click="testConnection">测试连接</el-button>
+                <el-button icon="el-icon-s-order" :loading="busy" @@click="loadSessions">读取 Sessions</el-button>
+            </div>
+            <p class="wb-muted" style="margin-top:12px;">{{ connectionMessage }}</p>
+            <div v-if="sessions.length" style="margin-top:12px;">
+                <el-tag v-for="session in sessions" :key="session.id" size="mini" style="margin:3px;">
+                    {{ session.name || session.id }}
+                </el-tag>
+            </div>
+        </section>
+
+        <section class="wb-panel">
+            <h2>运行测试</h2>
+            <el-form label-position="top" size="small">
+                <el-form-item label="Prompt">
+                    <el-input v-model="run.prompt" type="textarea" :rows="5" placeholder="请让 WorkBuddy 执行一个受控任务"></el-input>
+                </el-form-item>
+                <el-form-item label="Session ID">
+                    <el-input v-model="run.sessionId" placeholder="可选"></el-input>
+                </el-form-item>
+                <el-form-item label="工作目录">
+                    <el-input v-model="run.workingDirectory" placeholder="可选"></el-input>
+                </el-form-item>
+            </el-form>
+            <div class="wb-actions">
+                <el-button type="success" icon="el-icon-caret-right" :loading="busy" @@click="startRun">启动 Run</el-button>
+                <el-button v-if="activeRun.id" type="danger" plain icon="el-icon-close" @@click="cancelRun">取消 Run</el-button>
+            </div>
+            <div v-if="activeRun.id" class="wb-status" style="margin-top:16px;">
+                <strong>{{ activeRun.id }}</strong>
+                <el-tag :type="statusType(activeRun.status)">{{ activeRun.status }}</el-tag>
+            </div>
+            <p class="wb-muted">{{ activeRun.error || activeRun.output || '尚未启动任务。' }}</p>
+            <div class="wb-output">{{ eventText }}</div>
+        </section>
+    </div>
+</div>
+
+@section scripts {
+<script>
+(() => {
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    const initialRunId = '@Model.InitialRunId';
+    new Vue({
+        el: '#app',
+        data: {
+            busy: false,
+            timer: null,
+            connectionMessage: '',
+            sessions: [],
+            eventText: '',
+            form: { baseAddress: 'http://127.0.0.1:8080', apiPrefix: '/api/v1', bearerToken: '', timeoutSeconds: 60 },
+            run: { prompt: '', sessionId: '', workingDirectory: '' },
+            activeRun: { id: '', status: '', output: '', error: '', events: [] }
+        },
+        mounted() {
+            if (initialRunId) {
+                this.activeRun.id = initialRunId;
+                this.poll();
+            }
+        },
+        beforeDestroy() { if (this.timer) clearTimeout(this.timer); },
+        methods: {
+            body(extra) {
+                return Object.assign({}, this.form, extra || {});
+            },
+            async post(handler, payload) {
+                const response = await fetch(`?handler=${handler}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                    body: JSON.stringify(payload)
+                });
+                return response.json();
+            },
+            async testConnection() {
+                this.busy = true;
+                try {
+                    const result = await this.post('Test', this.form);
+                    this.connectionMessage = result.success
+                        ? `连接成功：${JSON.stringify(result.capabilities)}`
+                        : (result.message || '连接失败');
+                } finally { this.busy = false; }
+            },
+            async loadSessions() {
+                this.busy = true;
+                try {
+                    const result = await this.post('Sessions', this.form);
+                    this.sessions = result.success ? result.sessions : [];
+                    this.connectionMessage = result.success ? `已读取 ${this.sessions.length} 个 Session` : result.message;
+                } finally { this.busy = false; }
+            },
+            async startRun() {
+                if (!this.run.prompt.trim()) {
+                    this.$message.error('请输入 Prompt');
+                    return;
+                }
+                this.busy = true;
+                try {
+                    const result = await this.post('Run', this.body(this.run));
+                    if (!result.success) {
+                        this.$message.error(result.message || '启动失败');
+                        return;
+                    }
+                    this.activeRun = result.run;
+                    this.eventText = '';
+                    this.poll();
+                } finally { this.busy = false; }
+            },
+            async poll() {
+                if (!this.activeRun.id) return;
+                const result = await fetch(`?handler=Status&runId=${encodeURIComponent(this.activeRun.id)}`);
+                const payload = await result.json();
+                if (!payload.success) return;
+                this.activeRun = payload.run;
+                this.eventText = (payload.run.events || []).map(item => `[${item.status}] ${item.text || item.error || item.eventType || ''}`).join('\n');
+                if (!['completed', 'failed', 'cancelled'].includes(String(payload.run.status).toLowerCase())) {
+                    this.timer = setTimeout(() => this.poll(), 1200);
+                }
+            },
+            async cancelRun() {
+                await this.post('Cancel', { runId: this.activeRun.id });
+                await this.poll();
+            },
+            statusType(status) {
+                return String(status).toLowerCase() === 'completed' ? 'success'
+                    : String(status).toLowerCase() === 'failed' ? 'danger'
+                    : String(status).toLowerCase() === 'cancelled' ? 'info' : 'warning';
+            }
+        }
+    });
+})();
+</script>
+}

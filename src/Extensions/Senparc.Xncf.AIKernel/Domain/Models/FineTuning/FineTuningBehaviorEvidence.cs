@@ -18,6 +18,7 @@
 #nullable enable
 using System.Threading;
 using System.Threading.Tasks;
+using Senparc.Xncf.AIKernel.Abstractions.Training;
 
 namespace Senparc.Xncf.AIKernel.Domain.Models.FineTuning;
 
@@ -35,7 +36,7 @@ public sealed record FineTuningBehaviorEvidenceRequest(
 /// <summary>
 /// Provides bounded behavior evidence without approving or publishing a Dataset Proposal.
 /// </summary>
-public interface IFineTuningBehaviorEvidenceProvider
+public interface IFineTuningBehaviorEvidenceProvider : ITrainingEvidenceSource
 {
     /// <summary>
     /// Gets the stable provider key used by the administrative API.

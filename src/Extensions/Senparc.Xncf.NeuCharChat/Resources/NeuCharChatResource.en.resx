@@ -731,7 +731,7 @@
   <data name="Trace.TypeException" xml:space="preserve"><value>Exception</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs" xml:space="preserve"><value>Analyze system logs</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogsHint" xml:space="preserve"><value>Specify --date=yyyyMMdd and enter an analysis question</value></data>
-  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;capability&gt; on|off · /maxtoken 256-8000</value></data>
+  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;capability&gt; on|off · /maxtoken 256-1000000</value></data>
   <data name="Trace.AI.OverviewName" xml:space="preserve"><value>Get system log overview</value></data>
   <data name="Trace.AI.OverviewDescription" xml:space="preserve"><value>Return redacted totals, types, grouped exceptions, and time range for a date; use as the first analysis step.</value></data>
   <data name="Trace.AI.SearchName" xml:space="preserve"><value>Search system logs</value></data>
@@ -1632,7 +1632,9 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>Describe the symptom or evidence to investigate</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Enter an analysis question</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>Display available commands</value></data>
-  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Recommended range 256–8000</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>Execution process</value></data>
+  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Range 256–1000000; model limits apply</value></data>
+  <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken must be an integer from 256 to 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ navigate · Tab/Enter select · 1–9 quick select</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.FileChanges" xml:space="preserve"><value>{0} files changed in this turn</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.Created" xml:space="preserve"><value>Added</value></data>
@@ -1661,4 +1663,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>Only a super administrator can change Workspace permissions.</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>The current chat is not linked to a Workspace.</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>The Workspace does not exist or is unavailable.</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Connection lost; the task outcome is unknown. Check the conversation and trajectory before resending; tools may already have run.</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Wait for the attachment upload to finish before switching pages.</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Could not restore the chat draft. Check the original window.</value></data>
 </root>

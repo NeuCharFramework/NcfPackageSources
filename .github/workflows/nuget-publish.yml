@@ -39,6 +39,33 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Verify .NET SDK and package output paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet --info
+          sdk_version="$(dotnet --version)"
+          case "$sdk_version" in
+            10.*) ;;
+            *)
+              echo "::error::This workflow requires a .NET 10 SDK, but found $sdk_version."
+              exit 1
+              ;;
+          esac
+          properties="$(
+            dotnet msbuild src/Basic/Senparc.Ncf.Log/Senparc.Ncf.Log.csproj \
+              -p:Configuration="$BUILD_CONFIGURATION" \
+              -p:PackageOutputPath="$PACKAGE_DIRECTORY" \
+              -getProperty:OutputPath,DocumentationFile,PackageOutputPath
+          )"
+          echo "$properties"
+          jq -e '
+            .Properties.OutputPath | contains("/src/Basic/Senparc.Ncf.Log/bin/Release/net10.0/")
+          ' <<< "$properties" > /dev/null
+          jq -e --arg package_directory "$PACKAGE_DIRECTORY" '
+            (.Properties.PackageOutputPath | rtrimstr("/")) == ($package_directory | rtrimstr("/"))
+          ' <<< "$properties" > /dev/null
+
       - name: Restore solution
         run: dotnet restore src/NcfPackageSources.sln
 

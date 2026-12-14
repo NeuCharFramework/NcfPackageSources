@@ -304,7 +304,7 @@ public class NeuCharChatAttachmentTests
         var read = tools.Single(tool => tool.Name == "workspace_document_read");
         var used = found.Length;
         var exhausted = false;
-        for (var index = 0; index < 10; index++)
+        for (var index = 0; index < 20; index++)
         {
             try
             {
@@ -322,7 +322,8 @@ public class NeuCharChatAttachmentTests
             }
         }
         Assert.IsTrue(exhausted);
-        Assert.IsTrue(used <= 16000);
+        Assert.IsTrue(used > 16000);
+        Assert.IsTrue(used <= 64000);
         var binaryResult = (await tools.Single(tool => tool.Name == "workspace_read")
             .InvokeAsync(new AIFunctionArguments { ["relativePath"] = "binary.pdf" }))!.ToString();
         using var binaryJson = JsonDocument.Parse(binaryResult);

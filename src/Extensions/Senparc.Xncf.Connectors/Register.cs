@@ -38,6 +38,7 @@ using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.Connectors.Domain.Models.DatabaseModel;
 using Senparc.Xncf.Connectors.Domain.Services;
 using Senparc.Xncf.Connectors.OHS.Local;
+using Senparc.Xncf.WorkBuddy.Domain.Services;
 
 namespace Senparc.Xncf.Connectors;
 
@@ -78,6 +79,9 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<Microsoft365TokenStore>();
         services.AddScoped<Microsoft365ConnectorService>();
         services.AddScoped<IConnectorProvider, Microsoft365Connector>();
+        services.AddScoped<WorkBuddyConnector>();
+        services.AddScoped<IConnectorProvider>(provider =>
+            provider.GetRequiredService<WorkBuddyConnector>());
         services.AddScoped<ConnectorGateway>();
         services.AddScoped<IConnectorGateway>(serviceProvider => serviceProvider.GetRequiredService<ConnectorGateway>());
         services.AddScoped<ConnectorAppService>();

@@ -195,6 +195,38 @@ public class NeuCharChatFunctionToolFactoryTests
     }
 
     [TestMethod]
+    public async Task WorkspaceRead_PaginatesPastPreviousTurnBudget()
+    {
+        var client = new Mock<IWorkspaceClient>();
+        client.SetupGet(value => value.WorkspaceId).Returns("ws-test");
+        var text = new string('a', 20000) + "end";
+        var metadata = new WorkspaceFileMetadata(
+            "long.txt", false, text.Length, DateTime.UtcNow, DateTime.UtcNow, "\"etag\"");
+        client.Setup(value => value.ReadFileAsync("long.txt", It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new WorkspaceFileContent(metadata, Encoding.UTF8.GetBytes(text)));
+        var read = CreateWorkspaceTools(client.Object, allowWrite: false)
+            .Single(tool => tool.Name == "workspace_read");
+        var result = new StringBuilder();
+        var offset = 0;
+        bool more;
+        do
+        {
+            var response = await read.InvokeAsync(new AIFunctionArguments
+            {
+                ["relativePath"] = "long.txt",
+                ["offset"] = offset
+            });
+            using var json = JsonDocument.Parse(response!.ToString()!);
+            result.Append(json.RootElement.GetProperty("content").GetString());
+            offset = json.RootElement.GetProperty("nextOffset").GetInt32();
+            more = json.RootElement.GetProperty("hasMore").GetBoolean();
+        } while (more);
+
+        Assert.AreEqual(text, result.ToString());
+        Assert.AreEqual(text.Length, offset);
+    }
+
+    [TestMethod]
     public void WorkspaceTools_HidePythonExecutionWhenRuntimeCannotExecute()
     {
         var client = new Mock<IWorkspaceClient>();

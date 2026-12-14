@@ -1,0 +1,4 @@
+{"messages":[{"role":"user","content":"Classify: I cannot sign in."},{"role":"assistant","content":"{\"category\":\"account_access\"}"}]}
+{"messages":[{"role":"user","content":"Classify: Please send my invoice."},{"role":"assistant","content":"{\"category\":\"billing\"}"}]}
+{"messages":[{"role":"user","content":"Classify: Reset my password."},{"role":"assistant","content":"{\"category\":\"account_access\"}"}]}
+{"messages":[{"role":"user","content":"Classify: My payment failed."},{"role":"assistant","content":"{\"category\":\"billing\"}"}]}

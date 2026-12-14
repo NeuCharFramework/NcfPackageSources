@@ -1451,29 +1451,33 @@
     pointer-events: none;
 }
 
-/* 高光裁在字形上，背景不受影响。渐变只铺在可见的预览盒里，不随正文变长。 */
 .live-run-panel.is-generating .live-answer-preview {
-    background-image: linear-gradient(
-        100deg,
-        #8d939c 0%,
-        #8d939c 46%,
-        #b4bec8 48.5%,
-        #d7e0e8 50%,
-        #b4bec8 51.5%,
-        #8d939c 54%,
-        #8d939c 100%
-    );
-    background-size: 220% 100%;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: liveTextSheen 2.8s linear infinite;
+    color: #8d939c;
+    -webkit-text-fill-color: currentColor;
 }
 
-.live-run-panel.is-generating .live-answer-preview :not(pre):not(pre *):not(blockquote):not(blockquote *):not(table):not(table *) {
-    -webkit-text-fill-color: transparent;
+@media (prefers-reduced-motion: no-preference) {
+    @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+        /* Paint the sheen on each text element, not on its scrolling ancestor. */
+        .live-run-panel.is-generating .live-answer-preview :not(pre):not(pre *):not(blockquote):not(blockquote *):not(table):not(table *) {
+            background-image: linear-gradient(
+                100deg,
+                #8d939c 0%,
+                #8d939c 46%,
+                #b4bec8 48.5%,
+                #d7e0e8 50%,
+                #b4bec8 51.5%,
+                #8d939c 54%,
+                #8d939c 100%
+            );
+            background-size: 220% 100%;
+            background-repeat: no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: liveTextSheen 2.8s linear infinite;
+        }
+    }
 }
 
 .live-run-panel.is-generating .live-answer-preview :not(pre) > code {
@@ -1512,17 +1516,6 @@
     }
     to {
         background-position: 0% 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .live-run-panel.is-generating .live-answer-preview {
-        animation: none;
-        background-image: none;
-        -webkit-background-clip: border-box;
-        background-clip: border-box;
-        -webkit-text-fill-color: #8d939c;
-        color: #8d939c;
     }
 }
 
@@ -4608,6 +4601,74 @@ body.is-resizing-chat-sidebar iframe {
     flex: 1;
     min-height: 0;
 }
+
+.chat-pinned-user-message {
+    position: absolute;
+    z-index: 6;
+    top: 6px;
+    left: 48px;
+    right: 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    background: rgba(245, 249, 255, .97);
+    color: #35506e;
+    box-shadow: 0 2px 8px rgba(30, 55, 85, .1);
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-pinned-user-message span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.4;
+}
+
+.chat-process {
+    margin-bottom: 12px;
+    color: #64748b;
+}
+
+.chat-process-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.chat-process-events {
+    max-height: 320px;
+    overflow: auto;
+    margin: 4px 0 0 7px;
+    padding-left: 14px;
+    border-left: 1px solid #dce4ef;
+}
+
+.chat-process-event {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-process-event > i { font-size: 7px; color: #87a5c9; }
+.chat-process-event small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-process-event:hover { color: #409eff; }
 
 .messages-stage > .messages-container {
     position: relative;

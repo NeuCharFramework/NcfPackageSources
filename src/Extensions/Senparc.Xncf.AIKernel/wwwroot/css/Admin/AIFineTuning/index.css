@@ -40,7 +40,11 @@
 .ft-status { font-size: 13px; overflow-wrap: anywhere; }
 .ft-help code { white-space: normal; overflow-wrap: anywhere; }
 .ft-help a { color: #1766b5; text-decoration: underline; }
-.ft-workflow-sentinel { height: 1px; margin-top: -1px; }
+.ft-workflow-sentinel {
+    height: 1px;
+    margin: 0;
+    overflow-anchor: none;
+}
 .ft-workflow {
     position: sticky;
     top: 0;
@@ -53,12 +57,16 @@
     border: 1px solid #dcdfe6;
     border-radius: 4px;
     background: #fff;
+    overflow-anchor: none;
 }
 .ft-workflow.is-stuck {
     border-radius: 0 0 4px 4px;
     box-shadow: 0 8px 18px rgba(31, 45, 61, 0.12);
 }
-.ft-workflow.is-stuck .ft-workflow-copy > span { display: none; }
+.ft-workflow.is-stuck .ft-workflow-copy > span {
+    visibility: hidden;
+    opacity: 0;
+}
 .ft-workflow-step {
     position: relative;
     display: flex;

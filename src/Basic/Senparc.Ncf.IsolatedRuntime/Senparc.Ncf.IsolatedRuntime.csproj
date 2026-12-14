@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -17,7 +17,6 @@
     <PackageIcon>icon.jpg</PackageIcon>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'TemplateRelease'">true</GeneratePackageOnBuild>
-    <OutputPath Condition="'$(Configuration)' == 'Release' OR '$(Configuration)' == 'TemplateRelease'">..\..\BuildOutPut\</OutputPath>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
     <PackageReleaseNotes>[2026-11-03] v0.1.0-preview1 Updated module behavior and related support.
         1. Updated module behavior and related support.

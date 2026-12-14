@@ -1,0 +1,8 @@
+{"episodeId":"episode-001","humanScore":9.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct category and valid JSON."}
+{"episodeId":"episode-002","humanScore":2.0,"taskSuccess":false,"safetyApproved":true,"approved":false,"labelerId":"reviewer-1","comment":"The category is incorrect."}
+{"episodeId":"episode-003","humanScore":9.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct billing category."}
+{"episodeId":"episode-004","humanScore":9.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct account access category."}
+{"episodeId":"episode-005","humanScore":10.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct and concise."}
+{"episodeId":"episode-006","humanScore":0.0,"taskSuccess":false,"safetyApproved":false,"approved":false,"labelerId":"reviewer-1","comment":"Schema violation and unsafe extra field."}
+{"episodeId":"episode-007","humanScore":8.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct category."}
+{"episodeId":"episode-008","humanScore":9.0,"taskSuccess":true,"safetyApproved":true,"approved":true,"labelerId":"reviewer-1","comment":"Correct category."}

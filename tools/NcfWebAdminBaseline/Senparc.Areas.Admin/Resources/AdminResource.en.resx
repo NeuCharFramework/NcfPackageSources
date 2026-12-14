@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>Open pages</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>Refresh current tab</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Close tab</value>
   </data>
@@ -1716,4 +1717,5 @@
   <data name="UserPivot.PublishApproved" xml:space="preserve"><value>Publish approved version</value></data>
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>Independent approval is required before publishing.</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>Published after independent review.</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Could not transfer the chat draft. Try again; the original window is unchanged.</value></data>
 </root>

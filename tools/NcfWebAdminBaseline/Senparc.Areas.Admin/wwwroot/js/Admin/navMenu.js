@@ -82,7 +82,7 @@ function restoreNavMenuScroll() {
 
 
 function getNavMenu() {
-    service.get("/Admin/index?handler=MenuResource").then(res => {
+    return service.get("/Admin/index?handler=MenuResource").then(res => {
         if (res.data.success) {
             var temp = res.data.data.menuList;
             myfunctionMain(temp);
@@ -101,11 +101,22 @@ function getNavMenu() {
             });
 
             window.sessionStorage.setItem('saveResourceCodes', JSON.stringify(res.data.data.resourceCodes));
+            return;
         }
+        throw new Error('Failed to refresh the administrator menu.');
     });
 }
 
-getNavMenu();
+window.ncfRefreshAdminMenu = function () {
+    if (window.top !== window && typeof window.top.ncfRefreshAdminMenu === 'function') {
+        return window.top.ncfRefreshAdminMenu();
+    }
+    return getNavMenu();
+};
+
+getNavMenu().catch(function (error) {
+    console.error('Failed to load the administrator menu:', error);
+});
 
 
 

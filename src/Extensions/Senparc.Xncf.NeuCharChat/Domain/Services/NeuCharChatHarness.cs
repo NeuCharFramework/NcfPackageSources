@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261212
+    Change description: Allow larger user-selected model output limits.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -108,7 +111,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 MaxOutputTokens = Math.Clamp(
                     options.MaxOutputTokens > 0 ? options.MaxOutputTokens : fallbackOutputTokens,
                     256,
-                    8000),
+                    1000000),
                 DisableTodoProvider = options.DisableTodoProvider,
                 DisableCompaction = options.DisableCompaction,
                 EnableFileMemory = options.EnableFileMemory,

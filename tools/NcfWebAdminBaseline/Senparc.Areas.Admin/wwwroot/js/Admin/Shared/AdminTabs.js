@@ -1455,6 +1455,20 @@
             publish(activateTab(snapshot(), id), 'activate');
         };
 
+        root.ncfRefreshActiveAdminTab = function () {
+            var activeId = String(snapshot().activeId || '');
+            var frames = root.document.querySelectorAll('.admin-tab-frame');
+            var frame = Array.from(frames).find(function (item) {
+                return item.getAttribute('data-tab-id') === activeId;
+            });
+            if (!frame || !frame.contentWindow) {
+                console.error('[NCF][AdminTabs] Active iframe is unavailable:', activeId);
+                return false;
+            }
+            frame.contentWindow.location.reload();
+            return true;
+        };
+
         root.ncfReturnAdminTabToSource = function (id) {
             var result = returnToSource(snapshot(), id, root.location.href);
             if (!result.handled) {
@@ -1544,6 +1558,11 @@
                 root.ncfActivateAdminTab(id);
             }
         };
+        root.Vue.prototype.ncfRefreshActiveAdminTab = function () {
+            if (typeof root.ncfRefreshActiveAdminTab === 'function') {
+                root.ncfRefreshActiveAdminTab();
+            }
+        };
         root.Vue.prototype.ncfReturnAdminTabToSource = function (id) {
             if (typeof root.ncfReturnAdminTabToSource === 'function') {
                 root.ncfReturnAdminTabToSource(id);
@@ -1572,6 +1591,7 @@
             }
         };
         root.Vue.prototype.ncfAdminTabCloseLabel = textOf('close', '关闭');
+        root.Vue.prototype.ncfAdminTabRefreshLabel = textOf('refresh', '刷新当前标签');
         root.Vue.prototype.ncfAdminTabBackToSourceLabel = textOf('backToSource', '返回来源');
         root.Vue.prototype.ncfAdminTabCurrentPageLabel = textOf('currentPage', '当前页面');
         root.Vue.prototype.ncfAdminTabScrollLeftLabel = textOf('scrollLeft', '向左查看标签');

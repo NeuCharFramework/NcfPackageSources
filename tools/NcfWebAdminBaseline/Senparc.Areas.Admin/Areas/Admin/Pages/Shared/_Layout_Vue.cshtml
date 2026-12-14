@@ -144,6 +144,12 @@
                             </el-breadcrumb>
                         </div>
                         <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled">
+                            <button v-if="Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId"
+                                    type="button" class="admin-page-tabs-arrow"
+                                    :title="ncfAdminTabRefreshLabel" :aria-label="ncfAdminTabRefreshLabel"
+                                    @@click="ncfRefreshActiveAdminTab">
+                                <i class="el-icon-refresh"></i>
+                            </button>
                             <button type="button"
                                     class="admin-page-tabs-arrow"
                                     v-show="Store.state.adminTabs.canScrollLeft || Store.state.adminTabs.canScrollRight"
@@ -281,6 +287,7 @@
                                     v-show="tab.id === Store.state.adminTabs.activeId"
                                     :key="tab.id"
                                     class="admin-tab-frame"
+                                    :data-tab-id="tab.id"
                                     :src="tab.frameUrl"
                                     :title="tab.title"
                                     @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
@@ -463,6 +470,8 @@
         window.NCF_ADMIN_TABS_TEXT = {
             home: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Home"].Value)),
             close: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Close"].Value)),
+            refresh: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Refresh"].Value)),
+            chatHandoffFailed: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Chat.HandoffFailed"].Value)),
             scrollLeft: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.ScrollLeft"].Value)),
             scrollRight: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.ScrollRight"].Value)),
             list: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.List"].Value)),

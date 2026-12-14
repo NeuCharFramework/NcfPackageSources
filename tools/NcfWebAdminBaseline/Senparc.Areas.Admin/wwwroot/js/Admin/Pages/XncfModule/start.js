@@ -844,6 +844,7 @@
         async updataState(state) {
             const id = this.data.xncfModule.id;
             const res = await service.get(`/Admin/XncfModule/Start?handler=ChangeState&id=${id}&tostate=${state}`);
+            await window.ncfRefreshAdminMenu();
             window.location.reload();
         },
         // 更新版本
@@ -857,7 +858,7 @@
             const id = this.data.xncfModule.id;
             const res = await service.post(`/Admin/XncfModule/Start?handler=Delete&id=${id}`);
             window.sessionStorage.setItem('setNavMenuActive', ncfT('Xncf.Title'));
-            getNavMenu();
+            await window.ncfRefreshAdminMenu();
             setTimeout(function () {
                 window.location.href = '/Admin/XncfModule/Index';
             }, 100);

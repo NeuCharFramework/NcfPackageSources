@@ -729,7 +729,7 @@
   <data name="Trace.TypeException" xml:space="preserve"><value>Исключение</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs" xml:space="preserve"><value>Анализ системных журналов</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogsHint" xml:space="preserve"><value>Укажите --date=yyyyMMdd и вопрос для анализа</value></data>
-  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;возможность&gt; on|off · /maxtoken 256-8000</value></data>
+  <data name="NeuCharChat.Command.HelpSummary" xml:space="preserve"><value>/mode simple|plan|execute · /maxiterations 1-64 · /harness &lt;возможность&gt; on|off · /maxtoken 256-1000000</value></data>
   <data name="Trace.AI.OverviewName" xml:space="preserve"><value>Получить обзор системного журнала</value></data>
   <data name="Trace.AI.OverviewDescription" xml:space="preserve"><value>Возвращает скрытые итоги, типы, сгруппированные ошибки и период; используйте первым шагом.</value></data>
   <data name="Trace.AI.SearchName" xml:space="preserve"><value>Поиск в системных журналах</value></data>
@@ -1630,7 +1630,9 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>Опишите симптом или сведения для проверки</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Введите вопрос для анализа</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>Показать доступные команды</value></data>
-  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Рекомендуемый диапазон 256–8000</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>Процесс выполнения</value></data>
+  <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Диапазон 256–1000000; действуют ограничения модели</value></data>
+  <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken должен быть целым числом от 256 до 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ переход · Tab/Enter выбор · 1–9 быстрый выбор</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.FileChanges" xml:space="preserve"><value>В этом ходе изменено файлов: {0}</value></data>
   <data name="NeuCharChat.WorkspaceArtifact.Created" xml:space="preserve"><value>Добавлен</value></data>
@@ -1659,4 +1661,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>Изменять права Workspace может только суперадминистратор.</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>К текущему чату не подключён Workspace.</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>Workspace не существует или недоступен.</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Соединение прервано, результат неизвестен. Перед повторной отправкой проверьте разговор и историю выполнения: инструменты могли уже выполниться.</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Дождитесь загрузки вложения перед переходом на другую страницу.</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Не удалось восстановить черновик. Проверьте исходное окно.</value></data>
 </root>

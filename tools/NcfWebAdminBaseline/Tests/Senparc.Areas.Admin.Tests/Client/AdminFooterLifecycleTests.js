@@ -383,19 +383,30 @@ async function run() {
     capturedMixin.beforeDestroy.call(duplicateLayoutRoot);
     assert.strictEqual(eventSourceCloseCount, 2);
 
+    const stored = new Map();
+    window.sessionStorage = { setItem(key, value) { stored.set(key, value); } };
+    window.crypto = { randomUUID: () => 'handoff-test' };
+    window.NCF_ADMIN_TABS_TEXT = { chatHandoffFailed: 'Draft transfer failed' };
+    const draft = { currentSessionId: 18, modeValue: 2, inputMessage: 'long prompt',
+        chatMaxOutputTokens: 32000, pendingAttachments: [{ relativePath: 'file.txt' }] };
     document.querySelector = () => ({
-        contentWindow: { location: { search: '?embedded=1&sessionId=18&mode=0&footer=9', hash: '#session-18' } }
+        contentWindow: { chatApp: { exportChatHandoff: () => draft },
+            location: { search: '?embedded=1&sessionId=18', hash: '#session-18' } }
     });
     window.location = { href: '' };
     createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat?sessionId=18&mode=0#session-18',
-        'Opening the full Chat page must keep the footer dialog session.');
-    document.querySelector = () => ({ contentWindow: { location: { search: '', hash: '#session-27' } } });
-    createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat?sessionId=27#session-27');
+    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat?sessionId=18&mode=2&handoff=handoff-test#session-18');
+    assert.deepStrictEqual(JSON.parse(stored.get('ncf.chat.handoff.handoff-test')), draft);
     document.querySelector = () => null;
-    createViewModel(layoutElement).openFullAdminChat();
-    assert.strictEqual(window.location.href, '/Admin/NeuCharChat/Chat');
+    const failed = createViewModel(layoutElement);
+    let errorMessage = '';
+    failed.$message = { error(message) { errorMessage = message; } };
+    failed.footerAiDialogVisible = true;
+    window.location.href = '';
+    failed.openFullAdminChat();
+    assert.ok(errorMessage);
+    assert.strictEqual(window.location.href, '');
+    assert.strictEqual(failed.footerAiDialogVisible, true);
 
     process.stdout.write('AdminFooter lifecycle tests passed.\n');
 }

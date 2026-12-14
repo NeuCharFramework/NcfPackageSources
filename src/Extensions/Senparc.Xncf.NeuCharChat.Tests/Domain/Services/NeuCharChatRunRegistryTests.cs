@@ -42,6 +42,24 @@ public class NeuCharChatRunRegistryTests
         registry.Finish(restarted);
     }
 
+    [TestMethod]
+    public void FinishedOutcomeIsOwnerScopedAndPreservesFailure()
+    {
+        var registry = new NeuCharChatRunRegistry(new TestLifetime());
+        var run = registry.TryBegin(3, 9, "request-1")!;
+        registry.Publish(run, "error", "{\"message\":\"failed\"}");
+        registry.Finish(run);
+
+        var status = registry.GetStatus(3, 9);
+        Assert.IsTrue(status.JustFinished);
+        Assert.AreEqual("error", status.TerminalEvent);
+        Assert.AreEqual("request-1", status.RequestId);
+        StringAssert.Contains(status.TerminalPayload, "failed");
+        Assert.IsFalse(registry.GetStatus(3, 8).JustFinished);
+        using var lateListener = registry.Listen(run);
+        Assert.IsTrue(lateListener.Channel.Reader.Completion.IsCompleted);
+    }
+
     private sealed class TestLifetime : IHostApplicationLifetime
     {
         public CancellationToken ApplicationStarted => CancellationToken.None;
