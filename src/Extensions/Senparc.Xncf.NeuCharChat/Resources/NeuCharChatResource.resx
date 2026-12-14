@@ -1675,6 +1675,7 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>描述要调查的现象或证据</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>请输入分析问题</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>显示可用命令</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>执行过程</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>范围 256–1000000，受模型限制</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken 必须是 256 到 1000000 之间的整数。</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ 导航 · Tab/Enter 选择 · 1–9 快速选择</value></data>
@@ -1705,4 +1706,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>只有超级管理员可以修改 Workspace 权限。</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>当前会话未绑定 Workspace。</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>Workspace 不存在或不可用。</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>连接中断，无法确认任务是否完成。请先检查会话和执行轨迹，确认后再决定是否重新发送；工具操作可能已经执行。</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>请等待附件上传完成后再切换页面。</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>无法恢复对话草稿，请返回原窗口检查。</value></data>
 </root>

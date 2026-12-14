@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.4-preview.7</Version>
+    <Version>1.1.5-preview.7</Version>
     <AssemblyName>Senparc.Xncf.NeuCharChat</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharChat</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -46,6 +46,7 @@
       [2026-12-12] Paint the streaming text sheen on Markdown elements instead of their scrolling container, with readable fallbacks and versioned stylesheet loading.
       [2026-12-12] Preserve the selected chat model when approving, resuming, or branching Harness tasks.
       [2026-12-12] Expand configurable output limits and bounded Workspace document reading, and safely retry explicit model output-limit rejections.
+      [2026-12-13] Improve chat process visibility, draft handoff, and safe reconnection to existing runs.
     </PackageReleaseNotes>
     <Configurations>Debug;Release;Test</Configurations>
     <NoWarn>$(NoWarn);MEAI001;MAAI001</NoWarn>

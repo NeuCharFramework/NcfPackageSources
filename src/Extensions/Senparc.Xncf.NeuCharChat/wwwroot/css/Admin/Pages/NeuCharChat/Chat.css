@@ -4602,6 +4602,74 @@ body.is-resizing-chat-sidebar iframe {
     min-height: 0;
 }
 
+.chat-pinned-user-message {
+    position: absolute;
+    z-index: 6;
+    top: 6px;
+    left: 48px;
+    right: 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    background: rgba(245, 249, 255, .97);
+    color: #35506e;
+    box-shadow: 0 2px 8px rgba(30, 55, 85, .1);
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-pinned-user-message span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.4;
+}
+
+.chat-process {
+    margin-bottom: 12px;
+    color: #64748b;
+}
+
+.chat-process-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.chat-process-events {
+    max-height: 320px;
+    overflow: auto;
+    margin: 4px 0 0 7px;
+    padding-left: 14px;
+    border-left: 1px solid #dce4ef;
+}
+
+.chat-process-event {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-process-event > i { font-size: 7px; color: #87a5c9; }
+.chat-process-event small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-process-event:hover { color: #409eff; }
+
 .messages-stage > .messages-container {
     position: relative;
     flex: 1;

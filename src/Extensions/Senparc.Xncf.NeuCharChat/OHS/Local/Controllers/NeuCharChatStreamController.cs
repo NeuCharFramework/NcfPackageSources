@@ -49,6 +49,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261213
+    Change description: Identify reconnecting runs and expose their owner-scoped outcomes.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -160,7 +163,9 @@ public sealed class NeuCharChatStreamController : ControllerBase
             return;
         }
 
-        var run = _runs.TryBegin(request.SessionId, userId);
+        var requestId = Request.Headers["X-Ncf-Chat-Run-Id"].ToString();
+        if (requestId.Length > 128) requestId = "";
+        var run = _runs.TryBegin(request.SessionId, userId, requestId);
         if (run == null)
         {
             Response.StatusCode = StatusCodes.Status409Conflict;
@@ -326,7 +331,10 @@ public sealed class NeuCharChatStreamController : ControllerBase
             justFinished = status.JustFinished,
             text = status.Text,
             thinking = status.Thinking,
-            status = status.Status
+            status = status.Status,
+            terminalEvent = status.TerminalEvent,
+            terminalPayload = status.TerminalPayload,
+            requestId = status.RequestId
         });
     }
 
@@ -353,7 +361,7 @@ public sealed class NeuCharChatStreamController : ControllerBase
     /// <param name="sessionId">The chat session identifier.</param>
     /// <param name="cancellationToken">Token used to cancel the observer connection.</param>
     [HttpGet("attach")]
-    public async Task Attach(int sessionId, CancellationToken cancellationToken)
+    public async Task Attach(int sessionId, string requestId, CancellationToken cancellationToken)
     {
         var userId = GetCurrentAdminUserInfoId();
         if (userId <= 0)
@@ -368,7 +376,7 @@ public sealed class NeuCharChatStreamController : ControllerBase
         }
 
         var run = _runs.Find(sessionId, userId);
-        if (run == null)
+        if (run == null || !string.IsNullOrEmpty(requestId) && !string.Equals(run.RequestId, requestId, StringComparison.Ordinal))
         {
             Response.StatusCode = StatusCodes.Status204NoContent;
             return;
@@ -419,6 +427,7 @@ public sealed class NeuCharChatStreamController : ControllerBase
             case "assistant-phase":
                 return await EmitAsync(run, "assistant-phase", liveEvent, clientConnected, state =>
                 {
+                    if (liveEvent.TrajectoryId > 0) state.TrajectoryId = liveEvent.TrajectoryId;
                     var reasoning = liveEvent.TrajectoryEvent?.EventType == "TextReasoningContent";
                     if (reasoning)
                     {
@@ -433,7 +442,11 @@ public sealed class NeuCharChatStreamController : ControllerBase
                 });
             case "trajectory-event":
                 return await EmitAsync(run, "trajectory-event", liveEvent, clientConnected,
-                    state => state.StatusText = "正在处理任务…");
+                    state =>
+                    {
+                        if (liveEvent.TrajectoryId > 0) state.TrajectoryId = liveEvent.TrajectoryId;
+                        state.StatusText = "正在处理任务…";
+                    });
             case "async-action":
                 return await EmitAsync(run, "async-action", liveEvent, clientConnected,
                     state => state.StatusText = liveEvent.ActionState?.Status switch

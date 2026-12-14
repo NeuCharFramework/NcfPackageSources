@@ -470,23 +470,36 @@
                 let sessionId = 0;
                 let mode = '';
                 const iframe = document.querySelector('.admin-footer-ai-dialog iframe');
+                let handoffId = '';
                 try {
+                    const chat = iframe && iframe.contentWindow && iframe.contentWindow.chatApp;
+                    if (!chat || typeof chat.exportChatHandoff !== 'function') {
+                        throw new Error(window.NCF_ADMIN_TABS_TEXT.chatHandoffFailed);
+                    }
+                    const handoff = chat.exportChatHandoff();
+                    sessionId = Number(handoff.currentSessionId) || 0;
+                    mode = String(handoff.modeValue);
+                    handoffId = (window.crypto && window.crypto.randomUUID)
+                        ? window.crypto.randomUUID()
+                        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+                    window.sessionStorage.setItem('ncf.chat.handoff.' + handoffId, JSON.stringify(handoff));
                     const location = iframe && iframe.contentWindow && iframe.contentWindow.location;
-                    if (location) {
+                    if (location && !sessionId) {
                         sessionId = Number(this.embeddedAdminChatValue(location.search, 'sessionId'));
-                        mode = this.embeddedAdminChatValue(location.search, 'mode');
                         if (!Number.isInteger(sessionId) || sessionId <= 0) {
                             const hash = String(location.hash || '').match(/session[=-](\d+)/i);
                             sessionId = hash ? Number(hash[1]) : 0;
                         }
                     }
                 } catch (error) {
-                    sessionId = 0;
-                    mode = '';
+                    console.error('Unable to transfer Chat draft:', error);
+                    this.$message.error(error.message || window.NCF_ADMIN_TABS_TEXT.chatHandoffFailed);
+                    return;
                 }
                 const params = [];
                 if (Number.isInteger(sessionId) && sessionId > 0) params.push('sessionId=' + sessionId);
-                if (mode === '0' || mode === '1') params.push('mode=' + mode);
+                if (mode === '0' || mode === '1' || mode === '2') params.push('mode=' + mode);
+                params.push('handoff=' + encodeURIComponent(handoffId));
                 const chatUrl = '/Admin/NeuCharChat/Chat'
                     + (params.length ? '?' + params.join('&') : '')
                     + (Number.isInteger(sessionId) && sessionId > 0 ? '#session-' + sessionId : '');

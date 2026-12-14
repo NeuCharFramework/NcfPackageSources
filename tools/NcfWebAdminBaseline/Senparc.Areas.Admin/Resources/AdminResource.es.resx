@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>Páginas abiertas</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>Actualizar pestaña actual</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Cerrar pestaña</value>
   </data>
@@ -1714,4 +1715,5 @@
   <data name="Xncf.BatchInstall.Summary" xml:space="preserve"><value>Se procesaron {0} módulos: {1} correctos y {2} fallidos.</value></data>
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>No se devolvió ningún resultado de instalación por lotes.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La solicitud de instalación y habilitación por lotes falló.</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>No se pudo transferir el borrador. Inténtelo de nuevo; la ventana original no ha cambiado.</value></data>
 </root>

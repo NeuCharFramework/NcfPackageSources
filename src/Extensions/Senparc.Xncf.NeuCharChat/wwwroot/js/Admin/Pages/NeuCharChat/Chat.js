@@ -440,6 +440,7 @@ var chatApp = new Vue({
       messageRail: [],
       messageRailOpen: false,
       messageRailActiveId: 0,
+      pinnedUserMessageId: 0,
       messageRailMenuTop: 0,
       messageRailMenuHover: false,
       messageRailCloseTimer: null,
@@ -842,6 +843,19 @@ var chatApp = new Vue({
 
     this.currentSessionAiModelId = this.getSessionAiModelId(this.currentSessionId);
     this.launcherAiModelId = this.currentSessionAiModelId;
+    const handoffId = new URLSearchParams(window.location.search || '').get('handoff');
+    let chatHandoff = null;
+    if (handoffId) {
+      try {
+        const key = 'ncf.chat.handoff.' + handoffId;
+        const saved = sessionStorage.getItem(key);
+        if (!saved) throw new Error(ncfT('NeuCharChat.HandoffFailed'));
+        chatHandoff = JSON.parse(saved);
+      } catch (error) {
+        console.error('Unable to restore Chat draft:', error);
+        this.$message.error(error.message);
+      }
+    }
     this.loadSidebarPreferences();
 
     this.loadAiModelOptions();
@@ -852,6 +866,7 @@ var chatApp = new Vue({
     
       if (this.currentSessionId > 0) {
       this.loadSessionDetail().then(async () => {
+        if (chatHandoff) await this.consumeChatHandoff(chatHandoff, handoffId);
         this.loadTrajectoryList();
         await this.resumeNeuCharChatRun();
         if (this.pendingReferenceRestore) await this.pendingReferenceRestore;
@@ -862,6 +877,8 @@ var chatApp = new Vue({
           this.pendingInitialSend = false;
         }
       });
+    } else if (chatHandoff) {
+      this.$nextTick(() => this.consumeChatHandoff(chatHandoff, handoffId));
     }
   },
   beforeDestroy() {
@@ -889,6 +906,60 @@ var chatApp = new Vue({
     this.unbindPromptShottingSelectionDismiss();
   },
   methods: {
+    exportChatHandoff() {
+      if (this.workspaceUploading) throw new Error(ncfT('NeuCharChat.HandoffUploading'));
+      const fields = [
+        'currentSessionId', 'inputMessage', 'chatInputText', 'chatMode', 'launcherChatMode',
+        'currentSessionAiModelId', 'launcherAiModelId', 'chatMaxOutputTokens', 'harnessMaxIterations',
+        'harnessCapabilities', 'launcherUseMemory', 'launcherMemoryMode', 'memoryMode',
+        'selectedWorkspaceId', 'workspaceWriteEnabled', 'workspaceCliEnabled',
+        'selectedModules', 'selectedModuleUids', 'selectedWorkflows', 'selectedWorkflowIds',
+        'editingSessionWorkspaceWriteEnabled', 'editingSessionWorkspaceCliEnabled',
+        'currentSessionWorkspacePopoverVisible', 'moduleSelectorSessionId', 'moduleSelectorVisible'
+      ];
+      const state = {};
+      fields.forEach(key => { state[key] = this[key]; });
+      state.modeValue = this.chatModeValue(this.currentSessionId ? this.chatMode : this.launcherChatMode);
+      state.pendingAttachments = this.pendingAttachments.map(({ localPreviewUrl, ...attachment }) => attachment);
+      state.promptReferences = this.capturePromptReferences(
+        this.currentSessionId ? 'promptMessageInput' : 'promptLauncherInput');
+      return state;
+    },
+
+    async restoreChatHandoff(state) {
+      if ((Number(state.currentSessionId) || 0) !== (Number(this.currentSessionId) || 0)) {
+        throw new Error(ncfT('NeuCharChat.HandoffFailed'));
+      }
+      const fields = [
+        'inputMessage', 'chatInputText', 'chatMode', 'launcherChatMode',
+        'currentSessionAiModelId', 'launcherAiModelId', 'chatMaxOutputTokens', 'harnessMaxIterations',
+        'harnessCapabilities', 'launcherUseMemory', 'launcherMemoryMode', 'memoryMode',
+        'selectedWorkspaceId', 'workspaceWriteEnabled', 'workspaceCliEnabled',
+        'selectedModules', 'selectedModuleUids', 'selectedWorkflows', 'selectedWorkflowIds',
+        'pendingAttachments', 'editingSessionWorkspaceWriteEnabled', 'editingSessionWorkspaceCliEnabled',
+        'currentSessionWorkspacePopoverVisible', 'moduleSelectorSessionId', 'moduleSelectorVisible'
+      ];
+      fields.forEach(key => {
+        if (Object.prototype.hasOwnProperty.call(state, key)) this[key] = state[key];
+      });
+      await this.$nextTick();
+      if (state.promptReferences && state.promptReferences.length) {
+        await this.restorePromptReferences(
+          this.currentSessionId ? 'promptMessageInput' : 'promptLauncherInput', state.promptReferences);
+      }
+    },
+    async consumeChatHandoff(state, handoffId) {
+      try {
+        await this.restoreChatHandoff(state);
+        sessionStorage.removeItem('ncf.chat.handoff.' + handoffId);
+        const url = new URL(window.location.href);
+        url.searchParams.delete('handoff');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch (error) {
+        console.error('Unable to restore Chat draft:', error);
+        this.$message.error(error.message);
+      }
+    },
     typeInitialMessage(message) {
       const value = String(message || '');
       const target = this.currentSessionId > 0 ? 'inputMessage' : 'chatInputText';
@@ -3052,7 +3123,27 @@ var chatApp = new Vue({
       this.loadTrajectoryList();
     },
 
-    async openTrajectory(trajectoryId) {
+    async toggleMessageTimeline(message) {
+      const expanded = !message.timelineExpanded;
+      this.$set(message, 'timelineExpanded', expanded);
+      if (!expanded || message.timelineLoaded) return;
+      this.$set(message, 'timelineLoading', true);
+      try {
+        const response = await service.get(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetTrajectoryAsync?trajectoryId=${message.trajectoryId}`);
+        if (!(response.data && response.data.success && response.data.data)) {
+          throw new Error(response.data && response.data.errorMessage || 'Trajectory loading failed.');
+        }
+        this.$set(message, 'trajectoryEvents', response.data.data.events || []);
+        this.$set(message, 'timelineLoaded', true);
+      } catch (error) {
+        console.error('Unable to load message trajectory:', error);
+        this.$message.error(error.message);
+      } finally {
+        this.$set(message, 'timelineLoading', false);
+      }
+    },
+
+    async openTrajectory(trajectoryId, targetSequence) {
       if (!trajectoryId) return;
       const sessionId = this.currentSessionId;
       const sequence = ++this.trajectoryDetailSequence;
@@ -3066,6 +3157,10 @@ var chatApp = new Vue({
           this.selectedTrajectory = response.data.data.trajectory;
           this.selectedTrajectoryEvents = response.data.data.events || [];
           this.stopTrajectoryReplay(true);
+          if (targetSequence) {
+            const index = this.selectedTrajectoryEvents.findIndex(event => event.sequence === targetSequence);
+            if (index >= 0) this.moveToReplayIndex(index);
+          }
         }
       } catch (error) {
         if (sessionId !== this.currentSessionId || sequence !== this.trajectoryDetailSequence) return;
@@ -4399,6 +4494,10 @@ var chatApp = new Vue({
         write('liveAssistantText', payload && payload.text ? payload.text : '');
         write('liveThinkingText', payload && payload.thinking ? payload.thinking : '');
         write('liveStatusText', payload && payload.status ? payload.status : '任务仍在执行…');
+        if (payload && payload.trajectoryId) {
+          write('liveTrajectoryId', payload.trajectoryId);
+          this.restoreLiveTrajectory(payload.trajectoryId, sessionId);
+        }
         this.updateActiveTask({ preview: read('liveAssistantText'), status: '执行中' }, sessionId);
         this.scrollLivePreviewToBottom(sessionId);
         return;
@@ -4453,11 +4552,7 @@ var chatApp = new Vue({
       if (eventName === 'trajectory-event') {
         if (payload && payload.trajectoryId) write('liveTrajectoryId', payload.trajectoryId);
         if (payload && payload.trajectoryEvent) {
-          if (payload.trajectoryEvent.eventType === 'assistant.text') {
-            this.upsertLiveTrajectoryEvent(payload.trajectoryEvent, sessionId);
-          } else {
-            read('liveTrajectoryEvents').push(payload.trajectoryEvent);
-          }
+          this.upsertLiveTrajectoryEvent(payload.trajectoryEvent, sessionId);
           const eventType = payload.trajectoryEvent.eventType || '';
           if (eventType === 'assistant.text') {
             this.updateActiveTask({
@@ -4528,7 +4623,9 @@ var chatApp = new Vue({
 
       if (eventName === 'error') {
         this.finishActiveTask('失败', sessionId);
-        throw new Error(payload && payload.message ? payload.message : '对话执行失败');
+        const error = new Error(payload && payload.message ? payload.message : '对话执行失败');
+        error.name = 'NeuCharChatTerminalError';
+        throw error;
       }
     },
 
@@ -4556,6 +4653,25 @@ var chatApp = new Vue({
       else events.push(event);
     },
 
+    async restoreLiveTrajectory(trajectoryId, sessionId) {
+      try {
+        const response = await service.get(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetTrajectoryAsync?trajectoryId=${trajectoryId}`);
+        if (!response.data || !response.data.success || !response.data.data) {
+          throw new Error(response.data && response.data.errorMessage || 'Trajectory loading failed.');
+        }
+        const run = this.sessionRuns[sessionId];
+        if (!run || run.liveTrajectoryId !== trajectoryId) return;
+        const live = run.liveTrajectoryEvents.slice();
+        run.liveTrajectoryEvents.splice(0, run.liveTrajectoryEvents.length);
+        (response.data.data.events || []).forEach(event => this.upsertLiveTrajectoryEvent(event, sessionId));
+        live.forEach(event => this.upsertLiveTrajectoryEvent(event, sessionId));
+        run.liveTrajectoryEvents.sort((a, b) => (a.sequence || Number.MAX_SAFE_INTEGER) - (b.sequence || Number.MAX_SAFE_INTEGER));
+      } catch (error) {
+        console.error('Unable to restore the live trajectory:', error);
+        showNeuCharChatMessage(this, 'error', error.message);
+      }
+    },
+
     async consumeNeuCharChatStream(requestData, tempMessageId, signal, streamUrl) {
       const attached = !!streamUrl;
       const response = await fetch(streamUrl || '/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/send', {
@@ -4563,15 +4679,18 @@ var chatApp = new Vue({
         credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest'
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-Ncf-Chat-Run-Id': requestData.clientRunId || ''
         },
         body: attached ? undefined : JSON.stringify(requestData),
         signal
       });
-      if (response.status === 204) return;
+      if (response.status === 204) return false;
       if (!response.ok || !response.body) {
         const data = (response.headers.get('content-type') || '').includes('json') ? await response.json() : null;
-        throw new Error((data && (data.errorMessage || data.message || data.title)) || `流式接口请求失败 (${response.status})`);
+        const error = new Error((data && (data.errorMessage || data.message || data.title)) || `流式接口请求失败 (${response.status})`);
+        error.name = 'NeuCharChatHttpError';
+        throw error;
       }
 
       const reader = response.body.getReader();
@@ -4611,6 +4730,56 @@ var chatApp = new Vue({
       }
       if (buffer.trim()) consumeBlock(buffer);
       if (!streamDone) throw new Error('流式接口未正常结束');
+      return true;
+    },
+
+    async consumeNeuCharChatStreamWithRecovery(requestData, tempMessageId, signal, streamUrl) {
+      try {
+        if (await this.consumeNeuCharChatStream(requestData, tempMessageId, signal, streamUrl)) return;
+      } catch (error) {
+        if (signal && signal.aborted || ['AbortError', 'NeuCharChatCancelled', 'NeuCharChatTerminalError', 'NeuCharChatHttpError'].includes(error.name)) throw error;
+        console.warn('NeuCharChat stream disconnected; checking the existing run.', error);
+      }
+
+      const sessionId = requestData.sessionId;
+      for (const delay of [1000, 2000, 4000, 8000]) {
+        await new Promise(resolve => setTimeout(resolve, delay));
+        if (signal && signal.aborted) {
+          const error = new Error('Request aborted');
+          error.name = 'AbortError';
+          throw error;
+        }
+        try {
+          const response = await fetch(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/status?sessionId=${sessionId}`, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal
+          });
+          if (!response.ok) throw new Error(`Status request failed (${response.status})`);
+          const status = await response.json();
+          if (requestData.clientRunId && status.requestId !== requestData.clientRunId) continue;
+          if (status.running) {
+            if (await this.consumeNeuCharChatStream(requestData, tempMessageId, signal,
+              `/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/attach?sessionId=${sessionId}&requestId=${encodeURIComponent(status.requestId || '')}`)) return;
+          } else if (status.justFinished && status.terminalEvent) {
+            const payload = status.terminalPayload ? JSON.parse(status.terminalPayload) : {};
+            if (status.terminalEvent === 'done') {
+              if (Number(this.currentSessionId) === Number(sessionId)) {
+                await this.loadSessionDetail(false);
+                await this.loadTrajectoryList();
+              }
+              return;
+            }
+            this.handleLiveStreamEvent(status.terminalEvent, payload, tempMessageId, sessionId);
+          }
+        } catch (error) {
+          if (signal && signal.aborted || ['AbortError', 'NeuCharChatCancelled', 'NeuCharChatTerminalError'].includes(error.name)) throw error;
+          console.warn('NeuCharChat reconnect failed.', error);
+        }
+      }
+      const error = new Error(ncfT('NeuCharChat.RunOutcomeUnknown'));
+      error.name = 'NeuCharChatOutcomeUnknown';
+      throw error;
     },
 
     async stopCurrentRequest() {
@@ -4655,6 +4824,16 @@ var chatApp = new Vue({
       if (status.justFinished) {
         console.debug('NeuCharChat 任务刚在后台完成，刷新消息。', sessionId);
         await this.loadSessionDetail(false);
+        if (status.terminalEvent === 'error') {
+          let message = ncfT('NeuCharChat.AgentReplyFailed');
+          try {
+            const payload = JSON.parse(status.terminalPayload || '{}');
+            message = payload.message || message;
+          } catch (error) {
+            console.error('Unable to parse the completed run outcome:', error);
+          }
+          showNeuCharChatMessage(this, 'error', message);
+        }
       }
       if (!status.running || this.currentSessionId !== sessionId || this.sessionRuns[sessionId]) return;
       console.debug('NeuCharChat 任务仍在后台执行，重新连接。', sessionId, status.status || '');
@@ -4674,7 +4853,7 @@ var chatApp = new Vue({
       run.controller = controller;
       this.activeRequestController = controller;
       try {
-        await this.consumeNeuCharChatStream(
+        await this.consumeNeuCharChatStreamWithRecovery(
           { sessionId },
           null,
           controller ? controller.signal : undefined,
@@ -4765,6 +4944,8 @@ var chatApp = new Vue({
       try {
         const requestData = {
           sessionId: this.currentSessionId,
+          clientRunId: window.crypto && window.crypto.randomUUID
+            ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
           aiModelId: this.normalizeAiModelId(this.currentSessionAiModelId),
           content: messageContent,
           promptReferences,
@@ -4777,7 +4958,7 @@ var chatApp = new Vue({
           }))
         };
 
-        await this.consumeNeuCharChatStream(
+        await this.consumeNeuCharChatStreamWithRecovery(
           requestData,
           tempMessageId,
           requestController ? requestController.signal : undefined
@@ -4791,7 +4972,7 @@ var chatApp = new Vue({
           if (this.currentSessionId === sendingSessionId) this.scrollToBottom();
         });
       } catch (error) {
-        if (this.currentSessionId === sendingSessionId) this.pendingAttachments = sendingAttachments;
+        if (this.currentSessionId === sendingSessionId && error.name !== 'NeuCharChatOutcomeUnknown') this.pendingAttachments = sendingAttachments;
         const owned = this.sessionRuns[sendingSessionId];
         const wasAborted = (error && error.name === 'AbortError')
           || (requestController && requestController.signal.aborted);
@@ -4814,6 +4995,15 @@ var chatApp = new Vue({
             if (this.currentSessionId === sendingSessionId) await this.loadTrajectoryList();
           }
           this.$message.info('本次请求已终止');
+        } else if (error.name === 'NeuCharChatOutcomeUnknown') {
+          this.finishActiveTask('状态未知', sendingSessionId);
+          showNeuCharChatMessage(this, 'error', error.message);
+          if (this.currentSessionId === sendingSessionId) {
+            this.inputMessage = messageContent;
+            this.restorePromptReferences('promptMessageInput', promptReferences);
+            await this.loadSessionDetail(false);
+            await this.loadTrajectoryList();
+          }
         } else {
           this.finishActiveTask('失败', sendingSessionId);
           console.error('发送消息异常:', error);
@@ -5377,14 +5567,27 @@ var chatApp = new Vue({
 
     updateActiveUserMarker() {
       const container = this.$refs.messagesContainer;
-      if (!container || !this.messageRail.length) return;
+      if (!container || !this.messageRail.length) {
+        this.pinnedUserMessageId = 0;
+        return;
+      }
       const line = container.scrollTop + 48;
       let active = this.messageRail[0].id;
+      let candidate = null;
+      let previous = null;
+      const containerTop = container.getBoundingClientRect().top;
       this.messageRail.forEach(marker => {
         const selector = `[data-message-id="${window.CSS && CSS.escape ? CSS.escape(String(marker.id)) : String(marker.id)}"]`;
         const element = container.querySelector(selector);
-        if (element && element.offsetTop <= line) active = marker.id;
+        if (element && element.offsetTop <= line) {
+          active = marker.id;
+          previous = candidate;
+          candidate = { marker, element };
+        }
       });
+      const pinned = [candidate, previous].find(item =>
+        item && item.element.getBoundingClientRect().bottom <= containerTop);
+      this.pinnedUserMessageId = pinned ? pinned.marker.id : 0;
       if (this.messageRailActiveId === active) return;
       this.messageRailActiveId = active;
       if (this.messageRailOpen && !this.messageRailMenuHover) this.$nextTick(() => this.scrollRailMenuToActive());

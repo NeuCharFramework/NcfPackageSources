@@ -1630,6 +1630,7 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>Опишите симптом или сведения для проверки</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Введите вопрос для анализа</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>Показать доступные команды</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>Процесс выполнения</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Диапазон 256–1000000; действуют ограничения модели</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken должен быть целым числом от 256 до 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ переход · Tab/Enter выбор · 1–9 быстрый выбор</value></data>
@@ -1660,4 +1661,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>Изменять права Workspace может только суперадминистратор.</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>К текущему чату не подключён Workspace.</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>Workspace не существует или недоступен.</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Соединение прервано, результат неизвестен. Перед повторной отправкой проверьте разговор и историю выполнения: инструменты могли уже выполниться.</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Дождитесь загрузки вложения перед переходом на другую страницу.</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Не удалось восстановить черновик. Проверьте исходное окно.</value></data>
 </root>

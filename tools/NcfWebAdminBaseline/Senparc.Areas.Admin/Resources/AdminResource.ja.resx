@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>開いているページ</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>現在のタブを更新</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>タブを閉じる</value>
   </data>
@@ -1714,4 +1715,5 @@
   <data name="Xncf.BatchInstall.Summary" xml:space="preserve"><value>{0} 個のモジュールを処理しました：成功 {1} 個、失敗 {2} 個。</value></data>
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>一括インストールの結果を取得できませんでした。</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>モジュールの一括インストールと有効化に失敗しました。</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>下書きを転送できませんでした。元のウィンドウはそのままです。再試行してください。</value></data>
 </root>

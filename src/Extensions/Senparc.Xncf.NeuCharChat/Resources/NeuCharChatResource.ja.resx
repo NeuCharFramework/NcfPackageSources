@@ -1630,6 +1630,7 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>調査する症状や証拠を説明</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>分析内容を入力</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>利用可能なコマンドを表示</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>実行プロセス</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>範囲 256–1000000（モデルの制限が適用されます）</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken は 256 から 1000000 の整数にしてください。</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ 移動 · Tab/Enter 選択 · 1–9 クイック選択</value></data>
@@ -1660,4 +1661,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>スーパー管理者のみが Workspace 権限を変更できます。</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>現在のチャットに Workspace が関連付けられていません。</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>Workspace が存在しないか利用できません。</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>接続が切断され、タスクの結果を確認できません。再送する前に会話と実行履歴を確認してください。ツールは既に実行された可能性があります。</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>ページを切り替える前に添付ファイルのアップロード完了をお待ちください。</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>チャットの下書きを復元できません。元のウィンドウを確認してください。</value></data>
 </root>

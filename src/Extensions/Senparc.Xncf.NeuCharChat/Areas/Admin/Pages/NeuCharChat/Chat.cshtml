@@ -526,6 +526,13 @@
             </div>
 
             <div class="messages-stage" v-if="currentSessionId">
+            <button v-if="pinnedUserMessageId && messageRail.find(item => item.id === pinnedUserMessageId)"
+                    type="button" class="chat-pinned-user-message"
+                    :aria-label="ncfT('NeuCharChat.Rail.Jump')"
+                    @@click="scrollToUserMessage(pinnedUserMessageId)">
+                <i class="fa fa-user" aria-hidden="true"></i>
+                <span>{{ messageRail.find(item => item.id === pinnedUserMessageId).full }}</span>
+            </button>
             <div class="messages-container" ref="messagesContainer" v-loading="loadingMessages"
                  @@scroll="updateActiveUserMarker"
                  @@mouseup="handleMessageSelectionEnd"
@@ -572,6 +579,27 @@
                                 <i class="el-icon-document-copy" aria-hidden="true"></i>
                                 <span>@AR["NeuCharChat.Copy"]</span>
                             </button>
+                        </div>
+                        <div v-if="message.roleType === 1 && message.trajectoryId && !isManageMode" class="chat-process">
+                            <button type="button" class="chat-process-toggle"
+                                    :aria-expanded="!!message.timelineExpanded"
+                                    @@click="toggleMessageTimeline(message)">
+                                <i class="fa fa-check-circle-o" aria-hidden="true"></i>
+                                <span>{{ ncfT('NeuCharChat.Timeline.Process') }}</span>
+                                <small v-if="message.trajectoryEvents && message.trajectoryEvents.length">{{ message.trajectoryEvents.length }}</small>
+                                <i :class="message.timelineExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
+                            </button>
+                            <div v-if="message.timelineExpanded" class="chat-process-events" v-loading="message.timelineLoading">
+                                <button v-for="event in (message.trajectoryEvents || [])"
+                                        :key="event.id || event.correlationId || event.sequence"
+                                        type="button" class="chat-process-event"
+                                        @@click="openTrajectory(message.trajectoryId, event.sequence)">
+                                    <i class="fa fa-circle" aria-hidden="true"></i>
+                                    <strong>{{ trajectoryEventLabel(event.eventType) }}</strong>
+                                    <span v-if="event.name">{{ event.name }}</span>
+                                    <small v-if="event.content">{{ compactTaskText(event.content, 180) }}</small>
+                                </button>
+                            </div>
                         </div>
                         <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
                             class="message-text" :content="message.content" :references="message.promptReferences"

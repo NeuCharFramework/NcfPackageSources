@@ -1632,6 +1632,7 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionHint" xml:space="preserve"><value>Describe the symptom or evidence to investigate</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Enter an analysis question</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>Display available commands</value></data>
+  <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>Execution process</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Range 256–1000000; model limits apply</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken must be an integer from 256 to 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ navigate · Tab/Enter select · 1–9 quick select</value></data>
@@ -1662,4 +1663,7 @@
   <data name="NeuCharChat.WorkspaceSettingsSuperAdminOnly" xml:space="preserve"><value>Only a super administrator can change Workspace permissions.</value></data>
   <data name="NeuCharChat.SessionWorkspaceMissing" xml:space="preserve"><value>The current chat is not linked to a Workspace.</value></data>
   <data name="NeuCharChat.SessionWorkspaceUnavailable" xml:space="preserve"><value>The Workspace does not exist or is unavailable.</value></data>
+  <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Connection lost; the task outcome is unknown. Check the conversation and trajectory before resending; tools may already have run.</value></data>
+  <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Wait for the attachment upload to finish before switching pages.</value></data>
+  <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Could not restore the chat draft. Check the original window.</value></data>
 </root>

@@ -46,6 +46,14 @@ Use document indexes and searches to locate relevant sections, follow
 continuation point if the budget is exhausted. This budget does not enlarge the
 model's context window; large files can still require multiple turns.
 
+Closing a chat observer does not cancel its active server-side run. After a
+connection interruption, the browser checks and reattaches to the same run
+without resending the request or replaying tools. Harness events are persisted
+and can be inspected through the trajectory view. If the run outcome cannot be
+confirmed, check the conversation and trajectory before retrying: tools may
+already have executed. Active runs and recent completion status are held in
+server memory, so a server restart does not resume a run from a checkpoint.
+
 The module can be packed with:
 
 ```bash

@@ -154,6 +154,7 @@
   <data name="Admin.Tabs.List" xml:space="preserve">
     <value>已打开的页面</value>
   </data>
+  <data name="Admin.Tabs.Refresh" xml:space="preserve"><value>刷新当前标签</value></data>
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>关闭标签</value>
   </data>
@@ -1758,4 +1759,5 @@
   <data name="UserPivot.PublishApproved" xml:space="preserve"><value>发布已批准版本</value></data>
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>必须先经过独立审批才能发布。</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>已在独立审批后发布。</value></data>
+  <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>无法转移对话草稿，请稍后重试；原窗口内容仍保留。</value></data>
 </root>

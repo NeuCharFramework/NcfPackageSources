@@ -85,6 +85,9 @@
     Modified by: Senparc - 20261212
     Change description: Apply model output limits, retry explicit provider rejections safely, and guide paged Workspace reading.
 
+    Modified by: Senparc - 20261213
+    Change description: Separate streamed assistant phases in the saved response.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -1287,11 +1290,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                             phaseEventType = string.Empty;
                         }
 
-                        output.Append(update.Text);
                         if (string.IsNullOrEmpty(phaseKey))
                         {
+                            if (output.Length > 0) output.Append("\n\n");
                             phaseKey = $"assistant-phase-{Guid.NewGuid():N}";
                         }
+                        output.Append(update.Text);
 
                         phaseEventType = "assistant.text";
                         phaseText.Append(update.Text);
@@ -1343,11 +1347,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                     phaseEventType = string.Empty;
                                 }
 
-                                output.Append(textContent.Text);
                                 if (string.IsNullOrEmpty(phaseKey))
                                 {
+                                    if (output.Length > 0) output.Append("\n\n");
                                     phaseKey = $"assistant-phase-{Guid.NewGuid():N}";
                                 }
+                                output.Append(textContent.Text);
 
                                 phaseEventType = "assistant.text";
                                 phaseText.Append(textContent.Text);
