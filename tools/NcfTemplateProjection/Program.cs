@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261214
     Change description: v1.0.5-preview.6 Restore source packages with the Release build configuration.
 
+    Modified by: Senparc - 20261214
+    Change description: v1.0.6-preview.6 Resolve source package versions from solution projects.
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;
@@ -381,7 +384,8 @@ sealed class TemplateProjection
     private readonly string _targetRoot;
     private readonly string _targetRepositoryRoot;
     private readonly ProjectionArguments _arguments;
-    private Dictionary<string, string>? _sourcePackageProjects;
+    private Dictionary<string, List<string>>? _sourcePackageProjects;
+    private HashSet<string>? _solutionProjectPaths;
 
     public TemplateProjection(
         ProjectionManifest manifest,
@@ -839,38 +843,21 @@ sealed class TemplateProjection
 
     private string? FindSourcePackageVersion(string packageId)
     {
-        foreach (var projectPath in Directory.GetFiles(
-                     Path.Combine(_repoRoot, "src"),
-                     "*.csproj",
-                     SearchOption.AllDirectories))
+        var sourceProjects = GetSourcePackageProjects();
+        if (!sourceProjects.TryGetValue(packageId, out var matches))
         {
-            if (projectPath.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
-                || projectPath.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            var document = XDocument.Load(projectPath);
-            var projectName = Path.GetFileNameWithoutExtension(projectPath);
-            if (projectName.StartsWith("[", StringComparison.Ordinal)
-                && projectName.Contains(']'))
-            {
-                projectName = projectName[(projectName.IndexOf(']') + 1)..];
-            }
-
-            var aliases = new[]
-            {
-                document.Descendants("PackageId").FirstOrDefault()?.Value.Trim(),
-                document.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim(),
-                projectName
-            };
-            if (aliases.Any(alias => string.Equals(alias, packageId, StringComparison.OrdinalIgnoreCase)))
-            {
-                return NormalizePackageVersion(ReadPackageVersion(projectPath));
-            }
+            return null;
         }
 
-        return null;
+        var solutionMatches = matches.Where(path => _solutionProjectPaths!.Contains(path)).ToList();
+        var candidates = solutionMatches.Count > 0 ? solutionMatches : matches;
+        if (candidates.Count != 1)
+        {
+            throw new InvalidDataException(
+                $"Multiple source projects match package {packageId}: {string.Join(", ", candidates)}");
+        }
+
+        return NormalizePackageVersion(ReadPackageVersion(candidates[0]));
     }
 
     private static string NormalizeSourcePackageId(string packageId) =>
@@ -1365,16 +1352,26 @@ sealed class TemplateProjection
         return string.Join('.', pieces) + suffix;
     }
 
-    private Dictionary<string, string> GetSourcePackageProjects()
+    private Dictionary<string, List<string>> GetSourcePackageProjects()
     {
         if (_sourcePackageProjects != null)
         {
             return _sourcePackageProjects;
         }
 
-        _sourcePackageProjects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var sourceRoot = Path.Combine(_repoRoot, "src");
+        var solutionPath = Path.Combine(sourceRoot, "NcfPackageSources.sln");
+        _solutionProjectPaths = File.ReadLines(solutionPath)
+            .Select(line => Regex.Match(line, "^Project\\([^\\r\\n]*?\\)\\s*=\\s*\"[^\"]*\",\\s*\"([^\"]+\\.csproj)\"", RegexOptions.IgnoreCase))
+            .Where(match => match.Success)
+            .Select(match => Path.GetFullPath(Path.Combine(
+                sourceRoot,
+                match.Groups[1].Value.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar))))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        _sourcePackageProjects = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var projectPath in Directory.GetFiles(
-                     Path.Combine(_repoRoot, "src"),
+                     sourceRoot,
                      "*.csproj",
                      SearchOption.AllDirectories))
         {
@@ -1384,12 +1381,31 @@ sealed class TemplateProjection
                 continue;
             }
 
-            var packageId = ReadPackageId(projectPath);
-            if (!string.IsNullOrWhiteSpace(packageId)
-                && (packageId.StartsWith("Senparc.Ncf.", StringComparison.OrdinalIgnoreCase)
-                    || packageId.StartsWith("Senparc.Xncf.", StringComparison.OrdinalIgnoreCase)))
+            var document = XDocument.Load(projectPath);
+            var projectName = Path.GetFileNameWithoutExtension(projectPath);
+            if (projectName.StartsWith("[", StringComparison.Ordinal)
+                && projectName.Contains(']'))
             {
-                _sourcePackageProjects[packageId] = projectPath;
+                projectName = projectName[(projectName.IndexOf(']') + 1)..];
+            }
+
+            var aliases = new[]
+            {
+                document.Descendants("PackageId").FirstOrDefault()?.Value.Trim(),
+                document.Descendants("AssemblyName").FirstOrDefault()?.Value.Trim(),
+                projectName
+            };
+            foreach (var alias in aliases.OfType<string>()
+                         .Where(alias => !string.IsNullOrWhiteSpace(alias))
+                         .Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (!_sourcePackageProjects.TryGetValue(alias, out var projects))
+                {
+                    projects = [];
+                    _sourcePackageProjects.Add(alias, projects);
+                }
+
+                projects.Add(projectPath);
             }
         }
 
