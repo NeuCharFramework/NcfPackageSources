@@ -28,9 +28,16 @@
     Modified by: Senparc - 20261214
     Change description: v1.0.6-preview.6 Resolve source package versions from solution projects.
 
+    Modified by: Senparc - 20261214
+    Change description: v1.0.7-preview.6 Validate standalone template dependencies and exclude runtime artifacts.
+
+    Modified by: Senparc - 20261215
+    Change description: Remove obsolete source packages from projected target projects.
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -308,12 +315,15 @@ sealed class ProjectionManifest
     public string GeneratedMarkerFile { get; init; } = ".ncf-template-projection.json";
     public string VersionConfigPath { get; init; } = "tools/NcfTemplateProjection/template-version.json";
     public string TemplateProjectPath { get; init; } = "src/NCF.Template.csproj";
+    public string SourceSolutionPath { get; init; } = string.Empty;
     public string SolutionPath { get; init; } = "src/back-end/NCF.sln";
     public string LogDirectory { get; init; } = "tools/NcfTemplateProjection/logs";
     public string LocalPackageFeedPath { get; init; } = "tools/NcfTemplateProjection/local-feed";
     public string StateDirectory { get; init; } = "tools/NcfTemplateProjection/state";
     public string StateFileName { get; init; } = "last-projection.json";
     public List<string> IgnoredRelativePaths { get; init; } = [];
+    public List<string> ObsoleteTargetPaths { get; init; } = [];
+    public List<string> ObsoletePackageReferences { get; init; } = [];
     public List<string> PreservedTargetPaths { get; init; } = [];
     public List<string> OwnedPrefixes { get; init; } = [];
     public List<ProjectProjection> Projects { get; init; } = [];
@@ -486,6 +496,8 @@ sealed class TemplateProjection
         }
 
         CheckTemplateProject(version, result);
+        ValidateTargetReferences(result);
+        CheckSolution(result);
         return result;
     }
 
@@ -560,6 +572,7 @@ sealed class TemplateProjection
         LogProgress("Validating projection ownership and orphan files...");
         AddUnmappedProjectWarnings(result);
         AddOrphanWarnings(result, files);
+        ValidateTemplateProjectExists(result);
         if (result.Errors.Count > 0)
         {
             WriteGenerationLog(
@@ -603,6 +616,7 @@ sealed class TemplateProjection
         WriteProjectionState(newVersion);
         UpdateTemplateProject(versionConfig, newVersion, result);
         UpdateSolution(result);
+        ValidateTargetReferences(result);
         if (result.Errors.Count > 0)
         {
             WriteGenerationLog(previousVersion, versionConfig, newVersion, files, projects, result);
@@ -673,6 +687,10 @@ sealed class TemplateProjection
     private bool ShouldIgnore(string relativePath)
     {
         var normalized = relativePath.Replace('\\', '/');
+        if (MatchesAny(normalized, _manifest.ObsoleteTargetPaths))
+        {
+            return true;
+        }
         if (normalized.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".sln", StringComparison.OrdinalIgnoreCase)
             || normalized.EndsWith(".user", StringComparison.OrdinalIgnoreCase)
@@ -741,7 +759,8 @@ sealed class TemplateProjection
             var sourceProjectPath = ResolveProjectReference(sourcePath, include);
             if (!File.Exists(sourceProjectPath))
             {
-                continue;
+                throw new InvalidDataException(
+                    $"{projection.Source}: project reference does not resolve: {include}");
             }
 
             var packageId = ReadPackageId(sourceProjectPath);
@@ -757,7 +776,8 @@ sealed class TemplateProjection
 
             if (string.IsNullOrWhiteSpace(packageVersion))
             {
-                continue;
+                throw new InvalidDataException(
+                    $"{projection.Source}: project reference has no package version: {include}");
             }
 
             packageReferences[packageId] = new PackageReference(packageId, packageVersion);
@@ -806,6 +826,13 @@ sealed class TemplateProjection
                         package with { Include = normalizedPackageId };
                 }
             }
+        }
+
+        foreach (var package in packageReferences.Keys
+                     .Where(IsObsoletePackageReference)
+                     .ToList())
+        {
+            packageReferences.Remove(package);
         }
 
         ReplacePackageReferences(sourceDocument, packageReferences.Values);
@@ -1042,7 +1069,7 @@ sealed class TemplateProjection
                 var referencedPath = ResolveProjectReference(sourcePath, include);
                 if (!File.Exists(referencedPath))
                 {
-                    result.Warnings.Add(
+                    result.Errors.Add(
                         $"{project.Source}: project reference does not resolve: {include}");
                     continue;
                 }
@@ -1116,13 +1143,12 @@ sealed class TemplateProjection
 
     private void CheckTemplateProject(TemplateVersionConfig version, ProjectionResult result)
     {
-        var path = Path.Combine(_targetRepositoryRoot, _manifest.TemplateProjectPath);
-        if (!File.Exists(path))
+        if (!ValidateTemplateProjectExists(result))
         {
-            result.Warnings.Add($"Template project not available for version check: {path}");
             return;
         }
 
+        var path = Path.Combine(_targetRepositoryRoot, _manifest.TemplateProjectPath);
         var expected = BuildTemplateProjectFile(version.CurrentVersion);
         if (!ContentsEqual(expected, File.ReadAllBytes(path)))
         {
@@ -1130,25 +1156,36 @@ sealed class TemplateProjection
         }
     }
 
+    private bool ValidateTemplateProjectExists(ProjectionResult result)
+    {
+        if (string.IsNullOrWhiteSpace(_manifest.TemplateProjectPath))
+        {
+            return false;
+        }
+
+        var path = Path.Combine(_targetRepositoryRoot, _manifest.TemplateProjectPath);
+        if (File.Exists(path))
+        {
+            return true;
+        }
+
+        result.Errors.Add(
+            $"Template packaging project is missing: {path}. Restore the complete NCF checkout, " +
+            "or set templateProjectPath to an empty string for backend-only projection.");
+        return false;
+    }
+
     private void UpdateTemplateProject(
         TemplateVersionConfig version,
         string newVersion,
         ProjectionResult result)
     {
-        var path = Path.Combine(_targetRepositoryRoot, _manifest.TemplateProjectPath);
-        if (!File.Exists(path))
+        if (!ValidateTemplateProjectExists(result))
         {
-            if (_arguments.VersionBump != "none")
-            {
-                result.Errors.Add($"Cannot apply version bump; template project is missing: {path}");
-            }
-            else
-            {
-                result.Warnings.Add($"Template project not updated because it is missing: {path}");
-            }
             return;
         }
 
+        var path = Path.Combine(_targetRepositoryRoot, _manifest.TemplateProjectPath);
         WriteFile(path, BuildTemplateProjectFile(newVersion, path));
     }
 
@@ -1302,8 +1339,9 @@ sealed class TemplateProjection
             var document = XDocument.Load(stream);
             foreach (var package in ReadPackageReferences(document))
             {
-                if (package.Include.StartsWith("Senparc.Ncf.", StringComparison.OrdinalIgnoreCase)
-                    || package.Include.StartsWith("Senparc.Xncf.", StringComparison.OrdinalIgnoreCase))
+                if (!IsObsoletePackageReference(package.Include)
+                    && (package.Include.StartsWith("Senparc.Ncf.", StringComparison.OrdinalIgnoreCase)
+                        || package.Include.StartsWith("Senparc.Xncf.", StringComparison.OrdinalIgnoreCase)))
                 {
                     referencedPackages[package.Include] = package.Version;
                 }
@@ -1332,6 +1370,10 @@ sealed class TemplateProjection
             File.Copy(builtPackagePath, feedPackagePath, overwrite: true);
         }
     }
+
+    private bool IsObsoletePackageReference(string packageId) =>
+        _manifest.ObsoletePackageReferences.Any(obsolete =>
+            string.Equals(obsolete, packageId, StringComparison.OrdinalIgnoreCase));
 
     private static string? NormalizePackageVersion(string? version)
     {
@@ -1423,6 +1465,23 @@ sealed class TemplateProjection
         }
 
         packageVersion.Value = version;
+        var exclusions = _manifest.IgnoredRelativePaths
+            .Concat(_manifest.ObsoleteTargetPaths)
+            .Select(pattern => Path.GetRelativePath(Path.GetDirectoryName(path)!, _targetRoot)
+                .Replace('\\', '/') + "/" + pattern)
+            .ToList();
+        if (exclusions.Count > 0)
+        {
+            var group = document.Root!.Elements("ItemGroup")
+                .FirstOrDefault(element => element.Attribute("Label")?.Value == "ProjectionExclusions");
+            if (group == null)
+            {
+                group = new XElement("ItemGroup", new XAttribute("Label", "ProjectionExclusions"));
+                document.Root.Add(group);
+            }
+
+            group.ReplaceNodes(new XElement("Content", new XAttribute("Remove", string.Join(';', exclusions))));
+        }
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(
                    stream,
@@ -1437,11 +1496,198 @@ sealed class TemplateProjection
 
     private void UpdateSolution(ProjectionResult result)
     {
+        if (!string.IsNullOrWhiteSpace(_manifest.SourceSolutionPath))
+        {
+            WriteFile(
+                Path.Combine(_targetRepositoryRoot, _manifest.SolutionPath),
+                BuildSolutionFile());
+            return;
+        }
+
         if (_manifest.LocalProjects.Count == 0)
         {
             return;
         }
 
+        UpdateLocalProjects(result);
+    }
+
+    private byte[] BuildSolutionFile()
+    {
+        var sourceSolution = Path.Combine(_sourceRoot, _manifest.SourceSolutionPath);
+        var targetSolution = Path.Combine(_targetRepositoryRoot, _manifest.SolutionPath);
+        var projections = GetProjectProjections().ToDictionary(
+            project => Path.GetFullPath(Path.Combine(
+                project.SourceRoot.Equals("repository", StringComparison.OrdinalIgnoreCase) ? _repoRoot : _sourceRoot,
+                project.Source)),
+            project => Path.GetFullPath(Path.Combine(_targetRoot, project.Target)),
+            StringComparer.OrdinalIgnoreCase);
+        var removedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var includedProjects = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var text = Regex.Replace(
+            File.ReadAllText(sourceSolution),
+            """^Project\("(?<type>[^"]+)"\) = "(?<name>[^"]+)", "(?<path>[^"]+)", "(?<id>[^"]+)"\r?\n.*?^EndProject[^\S\r\n]*(?:\r?\n|$)""",
+            match =>
+            {
+                if (match.Groups["type"].Value.Equals(
+                        "{2150E333-8FDC-42A3-9474-1A3956D46DE8}", StringComparison.OrdinalIgnoreCase))
+                {
+                    return match.Value;
+                }
+
+                var sourceProject = ResolveProjectReference(sourceSolution, match.Groups["path"].Value);
+                if (!projections.TryGetValue(sourceProject, out var targetProject))
+                {
+                    removedIds.Add(match.Groups["id"].Value);
+                    return string.Empty;
+                }
+
+                var relative = Path.GetRelativePath(Path.GetDirectoryName(targetSolution)!, targetProject)
+                    .Replace('/', '\\');
+                includedProjects.Add(targetProject);
+                return match.Value.Replace(
+                    $"\"{match.Groups["path"].Value}\"", $"\"{relative}\"", StringComparison.Ordinal);
+            },
+            RegexOptions.Multiline | RegexOptions.Singleline);
+        text = string.Join('\n', text.Split('\n')
+            .Where(line => !removedIds.Any(id => line.Contains(id, StringComparison.OrdinalIgnoreCase))));
+        var configurations = new StringBuilder();
+        var nestedProjects = new StringBuilder();
+        foreach (var project in GetProjectProjections())
+        {
+            var targetProject = Path.GetFullPath(Path.Combine(_targetRoot, project.Target));
+            if (!includedProjects.Add(targetProject))
+            {
+                continue;
+            }
+
+            var relative = Path.GetRelativePath(Path.GetDirectoryName(targetSolution)!, targetProject)
+                .Replace('/', '\\');
+            var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(relative))[..16])
+                .ToString("B").ToUpperInvariant();
+            var entry = $"Project(\"{{9A19103F-16F7-4668-BE54-9A1E7A4F7556}}\") = " +
+                $"\"{Path.GetFileNameWithoutExtension(targetProject)}\", \"{relative}\", \"{id}\"\nEndProject\n";
+            var localProject = _manifest.LocalProjects.FirstOrDefault(local =>
+                Path.GetFullPath(Path.Combine(_targetRoot, local.Target, local.ProjectFile)) == targetProject);
+            if (!string.IsNullOrWhiteSpace(localProject?.SolutionFolder))
+            {
+                var folderName = localProject.SolutionFolder;
+                var folder = Regex.Match(text,
+                    "^Project\\(\"\\{2150E333-8FDC-42A3-9474-1A3956D46DE8\\}\"\\) = \"" +
+                    Regex.Escape(folderName) + "\", \"[^\"]+\", \"(?<id>[^\"]+)\"",
+                    RegexOptions.Multiline | RegexOptions.IgnoreCase);
+                var folderId = folder.Success ? folder.Groups["id"].Value
+                    : new Guid(SHA256.HashData(Encoding.UTF8.GetBytes("folder:" + folderName))[..16])
+                        .ToString("B").ToUpperInvariant();
+                if (!folder.Success)
+                {
+                    entry = $"Project(\"{{2150E333-8FDC-42A3-9474-1A3956D46DE8}}\") = " +
+                        $"\"{folderName}\", \"{folderName}\", \"{folderId}\"\nEndProject\n" + entry;
+                }
+
+                nestedProjects.AppendLine($"\t\t{id} = {folderId}");
+            }
+
+            text = Regex.Replace(text, "^Global\\r?$", _ => entry + "Global", RegexOptions.Multiline);
+            foreach (var configuration in new[] { "Debug", "Release" })
+            {
+                configurations.AppendLine($"\t\t{id}.{configuration}|Any CPU.ActiveCfg = {configuration}|Any CPU");
+                configurations.AppendLine($"\t\t{id}.{configuration}|Any CPU.Build.0 = {configuration}|Any CPU");
+            }
+        }
+
+        text = Regex.Replace(text,
+            @"(^[^\S\r\n]*GlobalSection\(ProjectConfigurationPlatforms\) = postSolution\r?\n)",
+            match => match.Value + configurations,
+            RegexOptions.Multiline);
+        if (nestedProjects.Length > 0)
+        {
+            if (text.Contains("GlobalSection(NestedProjects)", StringComparison.Ordinal))
+            {
+                text = Regex.Replace(text, @"(^[^\S\r\n]*GlobalSection\(NestedProjects\) = preSolution\r?\n)",
+                    match => match.Value + nestedProjects, RegexOptions.Multiline);
+            }
+            else
+            {
+                text = Regex.Replace(text, "^EndGlobal\\r?$",
+                    _ => "\tGlobalSection(NestedProjects) = preSolution\n" + nestedProjects +
+                        "\tEndGlobalSection\nEndGlobal", RegexOptions.Multiline);
+            }
+        }
+        return Encoding.UTF8.GetBytes(text);
+    }
+
+    private void CheckSolution(ProjectionResult result)
+    {
+        if (string.IsNullOrWhiteSpace(_manifest.SourceSolutionPath))
+        {
+            return;
+        }
+
+        var path = Path.Combine(_targetRepositoryRoot, _manifest.SolutionPath);
+        if (!File.Exists(path) || !ContentsEqual(BuildSolutionFile(), File.ReadAllBytes(path)))
+        {
+            result.Errors.Add($"Target solution differs: {_manifest.SolutionPath}");
+        }
+    }
+
+    private void ValidateTargetReferences(ProjectionResult result)
+    {
+        foreach (var path in Directory.GetFiles(_targetRoot, "*.csproj", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(_targetRoot, path).Replace('\\', '/');
+            if (relative.Split('/').Any(part => part is "bin" or "obj" or ".git")
+                || MatchesAny(relative, _manifest.IgnoredRelativePaths))
+            {
+                continue;
+            }
+
+            foreach (var reference in XDocument.Load(path).Descendants("ProjectReference"))
+            {
+                var include = reference.Attribute("Include")?.Value;
+                if (string.IsNullOrWhiteSpace(include))
+                {
+                    continue;
+                }
+
+                var referencedPath = ResolveProjectReference(path, include);
+                var targetRelative = Path.GetRelativePath(_targetRoot, referencedPath);
+                if (Path.IsPathRooted(targetRelative) || targetRelative == ".."
+                    || targetRelative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                    || !File.Exists(referencedPath))
+                {
+                    result.Errors.Add($"{relative}: template project reference is missing or outside the backend: {include}");
+                }
+            }
+        }
+
+        var solutionPath = Path.Combine(_targetRepositoryRoot, _manifest.SolutionPath);
+        if (!File.Exists(solutionPath))
+        {
+            if (!string.IsNullOrWhiteSpace(_manifest.SourceSolutionPath))
+            {
+                result.Errors.Add($"Target solution is missing: {solutionPath}");
+            }
+            return;
+        }
+
+        foreach (Match match in Regex.Matches(File.ReadAllText(solutionPath),
+                     "^Project\\([^\\r\\n]*?\\)\\s*=\\s*\"[^\"]*\",\\s*\"([^\"]+\\.csproj)\"",
+                     RegexOptions.Multiline | RegexOptions.IgnoreCase))
+        {
+            var projectPath = ResolveProjectReference(solutionPath, match.Groups[1].Value);
+            var relative = Path.GetRelativePath(_targetRoot, projectPath);
+            if (Path.IsPathRooted(relative) || relative == ".."
+                || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                || !File.Exists(projectPath))
+            {
+                result.Errors.Add($"Solution project is missing or outside the backend: {match.Groups[1].Value}");
+            }
+        }
+    }
+
+    private void UpdateLocalProjects(ProjectionResult result)
+    {
         var solutionPath = Path.Combine(_targetRepositoryRoot, _manifest.SolutionPath);
         if (!File.Exists(solutionPath))
         {
@@ -1721,6 +1967,10 @@ sealed class TemplateProjection
     private bool ShouldIgnoreForOwnership(string relativePath)
     {
         var normalized = relativePath.Replace('\\', '/');
+        if (MatchesAny(normalized, _manifest.ObsoleteTargetPaths))
+        {
+            return false;
+        }
         if (_manifest.PreservedTargetPaths.Any(pattern =>
                 PathPattern.IsMatch(normalized, pattern)))
         {
@@ -1862,6 +2112,7 @@ static class PathPattern
         }
 
         var expression = "^" + Regex.Escape(normalizedPattern)
+            .Replace("\\*\\*/", "(?:.*/)?", StringComparison.Ordinal)
             .Replace("\\*", ".*", StringComparison.Ordinal) + "$";
         return Regex.IsMatch(normalizedValue, expression, RegexOptions.IgnoreCase);
     }

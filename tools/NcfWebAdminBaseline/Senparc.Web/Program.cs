@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.39.9 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261215
+    Change description: v1.0.4-preview.4 Align the web host with installer and identity management changes.
+
 ----------------------------------------------------------------*/
 
 
@@ -81,6 +84,19 @@ ReportDatabaseUpgradeProgress("应用构建器创建完成，正在注册 NCF �
 
 
 builder.AddNcf();
+builder.Services.Configure<Senparc.Xncf.Installer.Domain.Services.InstallerModuleRequirements>(options =>
+{
+    options.RequiredModuleUids = new()
+    {
+        new Senparc.Xncf.AIKernel.Register().Uid,
+        new Senparc.Xncf.FileManager.Register().Uid,
+        new Senparc.Xncf.PromptRange.Register().Uid,
+        new Senparc.Xncf.Workspace.Register().Uid,
+        new Senparc.Xncf.MCP.Register().Uid,
+        new Senparc.Xncf.AgentsManager.Register().Uid,
+        new Senparc.Xncf.NeuCharChat.Register().Uid
+    };
+});
 ReportDatabaseUpgradeProgress("NCF 服务注册完成，正在注册基础服务……");
 
 

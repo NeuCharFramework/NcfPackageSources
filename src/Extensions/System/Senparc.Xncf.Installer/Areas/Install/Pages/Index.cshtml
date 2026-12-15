@@ -122,11 +122,13 @@
                                         <el-input type="textarea" v-model="installOptions.dbConnectionString" :autosize="{ minRows: 2, maxRows: 6}"></el-input>
                                     </el-form-item>
                                     <el-form-item label="@IR["Install.Form.ModuleList"]" :disabled="installStarted" required>
+                                        <p>@IR["Install.Form.RequiredModulesHint"]</p>
                                         <el-select v-model="installOptions.needModelList" multiple placeholder="@IR["Install.Form.ModulePlaceholder"]" filterable>
                                             <el-option v-for="item in optionsModelList"
                                                        :key="item.uid"
                                                        :label="moduleLabel(item)"
-                                                       :value="item.uid">
+                                                       :value="item.uid"
+                                                       :disabled="item.isRequired">
                                                 <span style="float: left" v-text="moduleLabel(item)"></span>
                                                 <span v-if="item.version"
                                                       style="float: right; color: #8492a6; font-size: 13px; padding-right: 15px;"

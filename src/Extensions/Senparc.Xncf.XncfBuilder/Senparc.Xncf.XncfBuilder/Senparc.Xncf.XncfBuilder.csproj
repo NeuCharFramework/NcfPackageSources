@@ -182,6 +182,8 @@
         [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
+        [2026-12-15] v1.0.2-preview.3 Improve template projection validation and generated-source handling.
+        1. Validated standalone template dependencies, excluded runtime artifacts, and removed obsolete projected package references.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

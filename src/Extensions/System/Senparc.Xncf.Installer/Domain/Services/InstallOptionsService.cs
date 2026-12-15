@@ -16,6 +16,12 @@
     Modified by: Senparc - 20261103
     Change description: v0.5.12 Updated module behavior and related support.
 
+    Modified by: Copilot - 20261214
+    Change description: Mark and validate host-required modules.
+
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,15 +64,18 @@ namespace Senparc.Xncf.Installer.Domain.Services
 
         private readonly IServiceProvider _serviceProvider;
         private readonly SenparcCoreSetting _senparcCoreSetting;
+        private readonly InstallerModuleRequirements _moduleRequirements;
         /// <summary>
         /// Initializes installer defaults and core settings access.
         /// </summary>
         /// <param name="serviceProvider">Dependency-injection provider.</param>
         /// <param name="senparcCoreSetting">Core configuration options.</param>
-        public InstallOptionsService(IServiceProvider serviceProvider, IOptions<SenparcCoreSetting> senparcCoreSetting)
+        public InstallOptionsService(IServiceProvider serviceProvider, IOptions<SenparcCoreSetting> senparcCoreSetting,
+            IOptions<InstallerModuleRequirements> moduleRequirements)
         {
             this._serviceProvider = serviceProvider;
             this._senparcCoreSetting = senparcCoreSetting.Value;
+            this._moduleRequirements = moduleRequirements.Value;
 
 
 
@@ -129,7 +138,9 @@ namespace Senparc.Xncf.Installer.Domain.Services
                 var needXncfRegister = new XncfRegisterDto()
                 {
                     IgnoreInstall = item.IgnoreInstall,
-                    SelectedByDefault = DefaultSelectedModuleUids.Contains(item.Uid),
+                    IsRequired = _moduleRequirements.RequiredModuleUids.Contains(item.Uid, StringComparer.OrdinalIgnoreCase),
+                    SelectedByDefault = DefaultSelectedModuleUids.Contains(item.Uid) ||
+                        _moduleRequirements.RequiredModuleUids.Contains(item.Uid, StringComparer.OrdinalIgnoreCase),
                     Uid = item.Uid,
                     Icon = item.Icon,
                     MenuName = item.MenuName,
@@ -140,6 +151,13 @@ namespace Senparc.Xncf.Installer.Domain.Services
                 needXncfRegisters.Add(needXncfRegister);
             }
             return needXncfRegisters;
+        }
+
+        public List<string> ResolveModuleSelections(IEnumerable<string> selectedUids)
+        {
+            return _moduleRequirements.ResolveSelections(
+                GetModules().Where(module => !module.IgnoreInstall).Select(module => module.Uid),
+                selectedUids);
         }
 
         /// <summary>

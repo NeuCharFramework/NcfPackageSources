@@ -61,6 +61,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.0.2-preview.4 Refine ChatGroup task documentation and service behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -1248,13 +1251,9 @@ namespace Senparc.Xncf.AgentsManager.OHS.Local.AppService
             });
         }
 
-        /// Starts a Studio ChatGroup task in the background after validating the request.
-        /// </summary>
-        /// <param name="request">The task, prompt, participant, and execution settings.</param>
-        /// <param name="chatGroupId">Optional query-string group override.</param>
-        /// <returns>A task containing operation logs.</returns>
         /// <summary>
-        /// Starts a Studio ChatGroup task and returns its terminal task identity/status.
+        /// Starts a Studio ChatGroup task in the background after validating the request
+        /// and returns its terminal task identity/status.
         /// </summary>
         /// <param name="request">The task, prompt, participant, and execution settings.</param>
         /// <param name="chatGroupId">Optional query-string group override.</param>

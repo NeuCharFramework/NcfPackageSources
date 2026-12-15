@@ -19,6 +19,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261214
+    Change description: Resolve mandatory modules before installation side effects.
+
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -352,6 +358,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                     return installResponseDto;
                 }
 
+                var moduleSelections = _installOptionsService.ResolveModuleSelections(installRequestDto.NeedModelList);
 
                 if (installRequestDto.DbConnectionString != _installOptionsService.GetDbConnectionString())
                 {
@@ -436,7 +443,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                             installResponseDto.Step = 1;
 
 
-                            await InitSystemAsync(installRequestDto.SystemName, sope.ServiceProvider, installRequestDto.NeedModelList, adminUserInfo.Id);
+                            await InitSystemAsync(installRequestDto.SystemName, sope.ServiceProvider, moduleSelections, adminUserInfo.Id);
 
                             //IXncfRegister systemRegister = XncfRegisterManager.RegisterList.First(z => z.GetType() == typeof(Senparc.Areas.Admin.Register));
 

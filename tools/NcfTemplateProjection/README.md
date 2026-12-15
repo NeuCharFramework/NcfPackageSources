@@ -108,9 +108,14 @@ The version source of truth is:
 tools/NcfTemplateProjection/template-version.json
 ```
 
-When the NCF repository is available and clean, generation also updates
-`src/NCF.Template.csproj`. Each successful generation writes a local JSON
-record under `tools/NcfTemplateProjection/logs/`.
+Generation requires the configured `src/NCF.Template.csproj` and updates its
+version and content exclusions. A missing file is an error, not a successful
+package update: restore the complete NCF checkout and verify
+`--target-repository-root`. For an intentionally backend-only projection,
+use a separate manifest with `"templateProjectPath": ""`. This opt-out does
+not produce or validate a distributable template NuGet package.
+Each successful generation writes a local JSON record under
+`tools/NcfTemplateProjection/logs/`.
 
 Local XNCF projects can be declared in `template-projection.json`:
 
@@ -134,6 +139,14 @@ and it is added to `NCF.sln` when it is not already present.
 
 - `plan` never changes files.
 - `check` never changes files and fails when generated content drifts.
+- Both `generate` and `check` validate every backend `.csproj`, including
+  preserved tools outside the solution. Project references must resolve
+  inside the generated backend; unresolved source references are errors
+  rather than silently removed dependencies.
+- `sourceSolutionPath` rebuilds the target solution from the baseline,
+  retaining solution folders and configurations but removing source-only
+  projects and their GUID entries. Mapped projects missing from the baseline
+  solution are added with Debug/Release configurations.
 - `generate` refuses to overwrite a target repository with uncommitted changes.
 - `--allow-dirty-target` is an explicit escape hatch and should only be used
   after reviewing the target diff.
@@ -142,6 +155,10 @@ and it is added to `NCF.sln` when it is not already present.
   `--allow-dirty-target` explicitly after confirming the diff is expected.
 - `generate` removes owned target files absent from the source. Use `--no-prune`
   to keep them for an exceptional local test.
+- `obsoleteTargetPaths` overrides preserved paths for retired tools. In
+  particular, the obsolete .NET Core 3.1 `Tools/GenerateDbMigration` placeholder
+  referenced the deleted `Senparc.ExtensionAreaTemplate` project and must not
+  ship. Dirty orphan files remain protected and are reported.
 - Projection state is written outside the Template under
   `tools/NcfTemplateProjection/state/`; the NCF Template does not contain
   internal projection metadata.
@@ -150,3 +167,40 @@ Project files are parsed as XML. Source project references are converted to
 package references unless the manifest explicitly preserves or skips them.
 Existing target package versions are retained by default; source versions are
 used only with `--package-version-mode source`.
+Keeping an older target package set while introducing newer source dependencies
+can cause NuGet downgrade errors (`NU1605`). For a release aligned with the
+current baseline, explicitly regenerate with `--package-version-mode source`
+and verify public restore/build before publishing; do not suppress downgrade
+errors or treat a successful local-feed build as release validation.
+
+## Runtime artifacts and independent validation
+
+Never copy workspace contents/history (`AIWorkspaces`, `AIWorkspaceVersions`),
+Data Protection keys, `install-finished.txt`, databases, uploads, generated
+packages, logs, temporary files, or IDE/build outputs from the developer's
+running site. The manifest excludes known runtime paths from projection and
+also adds its exclusions to the template packaging project, preventing files
+created after projection from entering the NuGet package.
+
+Exclusions do not delete existing target runtime data. Before publishing a
+GitHub source archive, remove any previously tracked runtime artifacts from
+the release checkout. In particular, never distribute Data Protection keys:
+each installation must generate its own. Preserve live deployment keys
+outside the template workflow; removing them invalidates protected data and
+authentication cookies. Remove installation markers only from release
+content, not from an already installed site.
+
+A successful projection checks file/reference closure, not public package
+availability or runtime compatibility. Before a release, generate into an
+isolated complete NCF checkout, restore with an empty NuGet cache using only
+public sources, build `src/back-end/NCF.sln`, and smoke-test `Senparc.Web`.
+`--package-version-mode source` and `--pack-local-packages` are for source/local
+feed verification; they do not prove a downloaded release can restore.
+
+Tool regression tests:
+
+```bash
+dotnet build tools/NcfTemplateProjection
+bash tools/NcfTemplateProjection/tests/source-package-versions.sh
+bash tools/NcfTemplateProjection/tests/standalone-template.sh
+```

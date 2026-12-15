@@ -79,6 +79,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.0.2-preview.4 Refine ChatGroup task documentation and service behavior.
+
 ----------------------------------------------------------------*/
 
 #nullable enable annotations
@@ -349,7 +352,6 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     }
 
     /// <summary>
-    /// <summary>
     /// Runs a chat group using the awaitable execution path without exposing its result.
     /// </summary>
     /// <param name="request">The chat-group, prompt, round-limit, and execution options.</param>
@@ -360,7 +362,6 @@ public class ChatGroupService : ServiceBase<ChatGroup>
         return RunChatGroupExecutionCoreAsync(request);
     }
 
-    /// <summary>
     /// <summary>
     /// Runs a chat group using the awaitable execution path and returns its terminal result.
     /// </summary>

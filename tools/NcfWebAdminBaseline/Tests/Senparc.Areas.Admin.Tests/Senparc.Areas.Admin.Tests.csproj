@@ -2,8 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.0.2-preview.1</Version>
     <PackageReleaseNotes>
+[2026-12-14] Add dev identity binding validation and multi-database migration tests.
 [2026-07-07] v0.0.1 Dependency updates from upstream modules
 1. Dependency update from Senparc.Areas.Admin to 0.0.5
 [2026-07-17] v0.0.2 synchronize upstream project versions and adopt shared localization capabilities
@@ -57,6 +58,8 @@
 [2026-11-03] Verify sidebar layout persistence, browser drag/keyboard ordering, reduced motion, SQLite session order persistence and user/tenant/Workspace boundaries.
 [2026-11-04] Cover PromptCode range tracking, clean-message persistence, owned-turn scoring, optional providers and browser interactions.
 [2026-11-05] Verify rating slider drag previews, fixed save targets, cancellation, stale detail requests and responsive score charts.
+[2026-12-14] Test system configuration credential redaction in save logs.
+[2026-12-14] Cover required installer module selection and missing modules.
 </PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -79,6 +82,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.10" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0-preview-23577-04" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.1" />
@@ -94,6 +98,7 @@
     <ProjectReference Include="..\..\..\..\src\Basic\Senparc.Ncf.UnitTestExtension\Senparc.Ncf.UnitTestExtension.csproj" />
     <ProjectReference Include="..\..\..\..\src\Extensions\Senparc.Xncf.NeuCharWorkflow\Senparc.Xncf.NeuCharWorkflow.csproj" />
     <ProjectReference Include="..\..\..\..\src\Extensions\Senparc.Xncf.MCP\Senparc.Xncf.MCP.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Extensions\System\Senparc.Xncf.Installer\[5930]Senparc.Xncf.Installer.csproj" />
   </ItemGroup>
 
 </Project>

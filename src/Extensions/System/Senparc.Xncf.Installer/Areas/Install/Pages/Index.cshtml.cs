@@ -31,6 +31,12 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.3 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261214
+    Change description: Report unavailable installation modules before initialization.
+
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -71,6 +77,7 @@ namespace Senparc.Xncf.Instraller.Pages
         private readonly InstallAppService _installAppService;
         private readonly IServiceProvider _serviceProvider;
         private readonly IStringLocalizer<InstallerResource> _localizer;
+        private readonly InstallOptionsService _installOptionsService;
 
         /// <summary>Gets or sets the display name configured during installation.</summary>
         public string SystemName { get; set; }
@@ -116,12 +123,14 @@ namespace Senparc.Xncf.Instraller.Pages
             AdminUserInfoService accountService,
             XncfModuleServiceExtension xncfModuleServiceEx,
             InstallAppService installAppService,
-            IStringLocalizer<InstallerResource> localizer)
+            IStringLocalizer<InstallerResource> localizer,
+            InstallOptionsService installOptionsService)
         {
             _serviceProvider = serviceProvider;
             _accountInfoService = accountService;
             this._installAppService = installAppService;
             _localizer = localizer;
+            _installOptionsService = installOptionsService;
 
             MultiTenantEnable = SiteConfig.SenparcCoreSetting.EnableMultiTenant;
             TenantRule = SiteConfig.SenparcCoreSetting.TenantRule;
@@ -256,6 +265,16 @@ namespace Senparc.Xncf.Instraller.Pages
                     HttpContext.Features.Get<IRequestCultureFeature>()?.RequestCulture?.UICulture?.Name;
             }
 
+
+            try
+            {
+                _installOptionsService.ResolveModuleSelections(installRequestDto.NeedModelList);
+            }
+            catch (InstallerModuleUnavailableException ex)
+            {
+                SenparcTrace.SendCustomLog("Installer module configuration", ex.Message);
+                return BadRequest(_localizer["Install.Form.RequiredModulesUnavailable"].Value);
+            }
 
             var result = await _installAppService.InstallAsync(installRequestDto);
             if (result.Success != true)
