@@ -57,13 +57,7 @@ public sealed class WorkBuddyRunSnapshot
 
 public sealed class WorkBuddyRunService
 {
-    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ConcurrentDictionary<string, WorkBuddyRunRecord> _runs = new(StringComparer.Ordinal);
-
-    public WorkBuddyRunService(IHttpClientFactory httpClientFactory)
-    {
-        _httpClientFactory = httpClientFactory;
-    }
 
     public async Task<WorkBuddyRunSnapshot> StartAsync(
         WorkBuddyConnectionOptions options,
@@ -91,7 +85,7 @@ public sealed class WorkBuddyRunService
         }
         catch
         {
-            client.Dispose();
+            DisposeClient(client);
             throw;
         }
     }
@@ -122,42 +116,60 @@ public sealed class WorkBuddyRunService
             return false;
         }
 
-        using var client = CreateClient(record.Options);
-        var cancelled = await client.CancelRunAsync(record.RemoteRunId, cancellationToken).ConfigureAwait(false);
-        if (cancelled)
+        var client = CreateClient(record.Options);
+        try
         {
-            record.SetStatus(WorkBuddyRunStatus.Cancelled, "Cancelled by NCF.");
-        }
+            var cancelled = await client.CancelRunAsync(record.RemoteRunId, cancellationToken).ConfigureAwait(false);
+            if (cancelled)
+            {
+                record.SetStatus(WorkBuddyRunStatus.Cancelled, "Cancelled by NCF.");
+            }
 
-        return cancelled;
+            return cancelled;
+        }
+        finally
+        {
+            DisposeClient(client);
+        }
     }
 
     public async Task<IReadOnlyList<WorkBuddySessionInfo>> ListSessionsAsync(
         WorkBuddyConnectionOptions options,
         CancellationToken cancellationToken = default)
     {
-        using var client = CreateClient(options);
-        return await client.ListSessionsAsync(cancellationToken).ConfigureAwait(false);
+        var client = CreateClient(options);
+        try
+        {
+            return await client.ListSessionsAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            DisposeClient(client);
+        }
     }
 
     public async Task<WorkBuddyCapabilities> TestAsync(
         WorkBuddyConnectionOptions options,
         CancellationToken cancellationToken = default)
     {
-        using var client = CreateClient(options);
-        return await client.GetCapabilitiesAsync(cancellationToken).ConfigureAwait(false);
+        var client = CreateClient(options);
+        try
+        {
+            return await client.GetCapabilitiesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            DisposeClient(client);
+        }
     }
 
     private IWorkBuddyClient CreateClient(WorkBuddyConnectionOptions options)
-        => WorkBuddyClientFactory.Create(
-            options.ToClientOptions(),
-            _httpClientFactory.CreateClient("WorkBuddy"));
+        => WorkBuddyClientFactory.Create(options.ToClientOptions());
 
-    private async Task ConsumeAsync(WorkBuddyRunRecord record, IDisposable clientDisposable)
+    private async Task ConsumeAsync(WorkBuddyRunRecord record, IWorkBuddyClient client)
     {
         try
         {
-            var client = (IWorkBuddyClient)clientDisposable;
             if (string.IsNullOrWhiteSpace(record.RemoteRunId))
             {
                 record.SetStatus(WorkBuddyRunStatus.Failed, "WorkBuddy returned an empty run ID.");
@@ -186,7 +198,15 @@ public sealed class WorkBuddyRunService
         }
         finally
         {
-            clientDisposable.Dispose();
+            DisposeClient(client);
+        }
+    }
+
+    private static void DisposeClient(IWorkBuddyClient client)
+    {
+        if (client is IDisposable disposable)
+        {
+            disposable.Dispose();
         }
     }
 
