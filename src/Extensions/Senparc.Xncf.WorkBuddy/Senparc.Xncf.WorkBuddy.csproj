@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.0-preview.8</Version>
+    <Version>0.1.0-preview.9</Version>
     <PackageReleaseNotes>
+[2026-12-15] Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
+        [2026-12-15] v0.1.0-preview.9 Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
 [2026-12-15] Align Senparc.AI.WorkBuddy with the client API used by the module.
         [2026-12-15] v0.1.0-preview.8 Align AI WorkBuddy package references with the client API.
         1. Updated package references and client integration metadata for the current AI WorkBuddy contract.
@@ -26,7 +28,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Senparc.AI.WorkBuddy" Version="0.1.0-preview.6" />
+    <PackageReference Include="Senparc.AI.WorkBuddy" Version="0.1.0-preview.1" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.XncfBase\Senparc.Ncf.XncfBase.csproj" />
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.Shared.Abstractions\Senparc.Ncf.Shared.Abstractions.csproj" />
