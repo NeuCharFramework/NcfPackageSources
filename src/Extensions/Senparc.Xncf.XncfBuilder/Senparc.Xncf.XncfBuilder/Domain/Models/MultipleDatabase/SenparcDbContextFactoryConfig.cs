@@ -18,7 +18,6 @@ namespace Senparc.Xncf.XncfBuilder.Models.MultipleDatabase
 {
     /// <summary>
     /// Represents the Senparc Db Context Factory Config.
-
     /// </summary>
     internal static class SenparcDbContextFactoryConfig
     {

@@ -349,7 +349,6 @@ public class ChatGroupService : ServiceBase<ChatGroup>
     }
 
     /// <summary>
-    /// <summary>
     /// Runs a chat group using the awaitable execution path without exposing its result.
     /// </summary>
     /// <param name="request">The chat-group, prompt, round-limit, and execution options.</param>
@@ -360,7 +359,6 @@ public class ChatGroupService : ServiceBase<ChatGroup>
         return RunChatGroupExecutionCoreAsync(request);
     }
 
-    /// <summary>
     /// <summary>
     /// Runs a chat group using the awaitable execution path and returns its terminal result.
     /// </summary>
