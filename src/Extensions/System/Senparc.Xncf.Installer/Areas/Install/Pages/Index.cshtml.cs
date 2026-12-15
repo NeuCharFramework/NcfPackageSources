@@ -34,6 +34,9 @@
     Modified by: Copilot - 20261214
     Change description: Report unavailable installation modules before initialization.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;

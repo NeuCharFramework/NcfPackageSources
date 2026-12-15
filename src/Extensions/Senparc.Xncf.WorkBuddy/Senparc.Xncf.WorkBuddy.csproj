@@ -4,6 +4,8 @@
     <Version>0.1.0-preview.8</Version>
     <PackageReleaseNotes>
 [2026-12-15] Align Senparc.AI.WorkBuddy with the client API used by the module.
+        [2026-12-15] v0.1.0-preview.8 Align AI WorkBuddy package references with the client API.
+        1. Updated package references and client integration metadata for the current AI WorkBuddy contract.
     </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.WorkBuddy</AssemblyName>
     <RootNamespace>Senparc.Xncf.WorkBuddy</RootNamespace>

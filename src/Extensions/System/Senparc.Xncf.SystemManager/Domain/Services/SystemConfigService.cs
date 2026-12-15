@@ -25,6 +25,9 @@
     Modified by: Copilot - 20261214
     Change description: Avoid logging system configuration credentials.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.0.2-preview.3 Improve system configuration logging.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;

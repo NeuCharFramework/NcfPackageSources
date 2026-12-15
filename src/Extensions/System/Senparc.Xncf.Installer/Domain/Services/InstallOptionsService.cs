@@ -19,6 +19,9 @@
     Modified by: Copilot - 20261214
     Change description: Mark and validate host-required modules.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;

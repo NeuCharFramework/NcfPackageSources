@@ -22,6 +22,9 @@
         [2026-12-14] Restore source packages with the Release build configuration so template projects have assets before building.
         [2026-12-14] Resolve source package versions from solution projects instead of obsolete duplicate projects.
         [2026-12-14] Validate standalone project references, generate a source-independent solution, remove obsolete tools, and exclude runtime artifacts from projection and template packages.
+        [2026-12-15] v1.0.7-preview.6 Improve template projection validation and source-package handling.
+        1. Validated standalone template dependencies and source package versions against solution projects.
+        2. Removed obsolete source packages from projected target projects.
     </PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -22,6 +22,9 @@
     Modified by: Copilot - 20261214
     Change description: Resolve mandatory modules before installation side effects.
 
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

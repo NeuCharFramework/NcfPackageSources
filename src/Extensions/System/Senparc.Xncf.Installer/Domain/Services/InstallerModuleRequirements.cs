@@ -7,6 +7,9 @@
 
     Created by: Copilot - 20261214
 
+    Modified by: Senparc - 20261215
+    Change description: v1.1.0-preview.5 Improve installer module selection and localization.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Exceptions;
