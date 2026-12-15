@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261214
     Change description: v1.0.7-preview.6 Validate standalone template dependencies and exclude runtime artifacts.
 
+    Modified by: Senparc - 20261215
+    Change description: Remove obsolete source packages from projected target projects.
+
 ----------------------------------------------------------------*/
 
 using System.Diagnostics;
@@ -320,6 +323,7 @@ sealed class ProjectionManifest
     public string StateFileName { get; init; } = "last-projection.json";
     public List<string> IgnoredRelativePaths { get; init; } = [];
     public List<string> ObsoleteTargetPaths { get; init; } = [];
+    public List<string> ObsoletePackageReferences { get; init; } = [];
     public List<string> PreservedTargetPaths { get; init; } = [];
     public List<string> OwnedPrefixes { get; init; } = [];
     public List<ProjectProjection> Projects { get; init; } = [];
@@ -822,6 +826,13 @@ sealed class TemplateProjection
                         package with { Include = normalizedPackageId };
                 }
             }
+        }
+
+        foreach (var package in packageReferences.Keys
+                     .Where(IsObsoletePackageReference)
+                     .ToList())
+        {
+            packageReferences.Remove(package);
         }
 
         ReplacePackageReferences(sourceDocument, packageReferences.Values);
@@ -1328,8 +1339,9 @@ sealed class TemplateProjection
             var document = XDocument.Load(stream);
             foreach (var package in ReadPackageReferences(document))
             {
-                if (package.Include.StartsWith("Senparc.Ncf.", StringComparison.OrdinalIgnoreCase)
-                    || package.Include.StartsWith("Senparc.Xncf.", StringComparison.OrdinalIgnoreCase))
+                if (!IsObsoletePackageReference(package.Include)
+                    && (package.Include.StartsWith("Senparc.Ncf.", StringComparison.OrdinalIgnoreCase)
+                        || package.Include.StartsWith("Senparc.Xncf.", StringComparison.OrdinalIgnoreCase)))
                 {
                     referencedPackages[package.Include] = package.Version;
                 }
@@ -1358,6 +1370,10 @@ sealed class TemplateProjection
             File.Copy(builtPackagePath, feedPackagePath, overwrite: true);
         }
     }
+
+    private bool IsObsoletePackageReference(string packageId) =>
+        _manifest.ObsoletePackageReferences.Any(obsolete =>
+            string.Equals(obsolete, packageId, StringComparison.OrdinalIgnoreCase));
 
     private static string? NormalizePackageVersion(string? version)
     {

@@ -44,6 +44,9 @@
     "Tools/GenerateDbMigration/**",
     "testapphost/**"
   ],
+  "obsoletePackageReferences": [
+    "Senparc.Ncf.Mvc.UI"
+  ],
   "ownedPrefixes": [
     ""
   ],

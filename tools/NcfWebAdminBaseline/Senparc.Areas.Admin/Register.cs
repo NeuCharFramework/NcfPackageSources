@@ -82,6 +82,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261215
+    Change description: Add the ChangeSet review page to the Admin area navigation.
+
 ----------------------------------------------------------------*/
 
 /*
@@ -474,6 +477,7 @@ namespace Senparc.Areas.Admin
         {
             new AreaPageMenuItem(GetAreaUrl("/Admin/Menu/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.MenuManagement", "菜单管理"),"fa fa-bug"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/SenparcTrace/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.TraceLog", "SenparcTrace 日志"),"fa fa-calendar-o"),
+            new AreaPageMenuItem(GetAreaUrl("/Admin/Looping/Review"), ResourceStringLocalizer.Get(typeof(AdminResource), "Reviewer.Title", "ChangeSet 审批"),"fa fa-check-square-o"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinClaw/Index"), "个人微信集成", "fa fa-wechat"),
         };
 
