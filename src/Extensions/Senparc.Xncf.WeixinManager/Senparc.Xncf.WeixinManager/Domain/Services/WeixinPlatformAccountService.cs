@@ -1,0 +1,95 @@
+using Microsoft.AspNetCore.DataProtection;
+using Senparc.Ncf.Core.Enums;
+using Senparc.Ncf.Repository;
+using Senparc.Ncf.Service;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Senparc.Xncf.WeixinManager.Domain.Services
+{
+    public class WeixinPlatformAccountService : ServiceBase<WeixinPlatformAccount>, IServiceBase<WeixinPlatformAccount>
+    {
+        private readonly IDataProtector _protector;
+
+        public WeixinPlatformAccountService(
+            IRepositoryBase<WeixinPlatformAccount> repo,
+            IServiceProvider serviceProvider,
+            IDataProtectionProvider dataProtectionProvider) : base(repo, serviceProvider)
+        {
+            _protector = dataProtectionProvider.CreateProtector("Senparc.Xncf.WeixinManager.WeixinPlatformAccount.v1");
+        }
+
+        public async Task<List<WeixinPlatformAccountDto>> GetDtosAsync()
+        {
+            var items = await GetFullListAsync(z => true, z => z.Id, OrderingType.Ascending).ConfigureAwait(false);
+            return items.Select(ToDto).ToList();
+        }
+
+        public async Task<WeixinPlatformAccount> GetPrimaryAsync()
+            => (await GetFullListAsync(z => true, z => z.Id, OrderingType.Ascending).ConfigureAwait(false)).FirstOrDefault();
+
+        public WeixinPlatformAccountDto ToDto(WeixinPlatformAccount item)
+        {
+            return new WeixinPlatformAccountDto
+            {
+                Id = item.Id, Name = item.Name, PlatformType = item.PlatformType, Enabled = item.Enabled,
+                WeixinAppId = item.WeixinAppId, WxOpenAppId = item.WxOpenAppId,
+                WeixinCorpId = item.WeixinCorpId, WeixinCorpAgentId = item.WeixinCorpAgentId,
+                TenPayV3AppId = item.TenPayV3AppId, TenPayV3SubAppId = item.TenPayV3SubAppId,
+                TenPayV3MchId = item.TenPayV3MchId, TenPayV3SubMchId = item.TenPayV3SubMchId,
+                TenPayV3CertPath = item.TenPayV3CertPath, TenPayV3SerialNumber = item.TenPayV3SerialNumber,
+                TenPayV3TenPayPubKeyId = item.TenPayV3TenPayPubKeyId,
+                TenPayV3TenpayNotify = item.TenPayV3TenpayNotify,
+                TenPayV3WxOpenTenpayNotify = item.TenPayV3WxOpenTenpayNotify,
+                EncryptionType = item.EncryptionType, ComponentAppId = item.ComponentAppId,
+                AgentUrl = item.AgentUrl, HasSecrets = HasSecrets(item)
+            };
+        }
+
+        public async Task<WeixinPlatformAccount> SaveAsync(WeixinPlatformAccountDto dto)
+        {
+            var item = dto.Id > 0
+                ? await GetObjectAsync(z => z.Id == dto.Id).ConfigureAwait(false)
+                : WeixinPlatformAccount.Create(dto.Name, dto.PlatformType);
+            if (item == null)
+            {
+                throw new InvalidOperationException("微信配置不存在。");
+            }
+
+            item.Update(
+                dto.Name, dto.PlatformType, dto.Enabled, dto.WeixinAppId, ProtectOrKeep(dto.WeixinAppSecret, item.WeixinAppSecretProtected),
+                ProtectOrKeep(dto.Token, item.TokenProtected), ProtectOrKeep(dto.EncodingAESKey, item.EncodingAESKeyProtected),
+                dto.WxOpenAppId, ProtectOrKeep(dto.WxOpenAppSecret, item.WxOpenAppSecretProtected),
+                ProtectOrKeep(dto.WxOpenToken, item.WxOpenTokenProtected), ProtectOrKeep(dto.WxOpenEncodingAESKey, item.WxOpenEncodingAESKeyProtected),
+                dto.WeixinCorpId, dto.WeixinCorpAgentId, ProtectOrKeep(dto.WeixinCorpSecret, item.WeixinCorpSecretProtected),
+                ProtectOrKeep(dto.WeixinCorpToken, item.WeixinCorpTokenProtected), ProtectOrKeep(dto.WeixinCorpEncodingAESKey, item.WeixinCorpEncodingAESKeyProtected),
+                dto.TenPayV3AppId, ProtectOrKeep(dto.TenPayV3AppSecret, item.TenPayV3AppSecretProtected),
+                dto.TenPayV3SubAppId, ProtectOrKeep(dto.TenPayV3SubAppSecret, item.TenPayV3SubAppSecretProtected),
+                dto.TenPayV3MchId, dto.TenPayV3SubMchId, ProtectOrKeep(dto.TenPayV3Key, item.TenPayV3KeyProtected),
+                dto.TenPayV3CertPath, ProtectOrKeep(dto.TenPayV3CertSecret, item.TenPayV3CertSecretProtected),
+                ProtectOrKeep(dto.TenPayV3PrivateKey, item.TenPayV3PrivateKeyProtected), dto.TenPayV3SerialNumber,
+                ProtectOrKeep(dto.TenPayV3ApiV3Key, item.TenPayV3ApiV3KeyProtected),
+                ProtectOrKeep(dto.TenPayV3TenPayPubKey, item.TenPayV3TenPayPubKeyProtected),
+                dto.TenPayV3TenPayPubKeyId, dto.TenPayV3TenpayNotify, dto.TenPayV3WxOpenTenpayNotify, dto.EncryptionType,
+                dto.ComponentAppId, ProtectOrKeep(dto.ComponentSecret, item.ComponentSecretProtected),
+                ProtectOrKeep(dto.ComponentToken, item.ComponentTokenProtected),
+                ProtectOrKeep(dto.ComponentEncodingAESKey, item.ComponentEncodingAESKeyProtected),
+                dto.AgentUrl, ProtectOrKeep(dto.AgentToken, item.AgentTokenProtected),
+                ProtectOrKeep(dto.SenparcWechatAgentKey, item.SenparcWechatAgentKeyProtected));
+            await SaveObjectAsync(item).ConfigureAwait(false);
+            return item;
+        }
+
+        private string ProtectOrKeep(string value, string existing)
+            => string.IsNullOrWhiteSpace(value) ? existing : _protector.Protect(value.Trim());
+
+        private static bool HasSecrets(WeixinPlatformAccount item)
+            => new[] { item.WeixinAppSecretProtected, item.TokenProtected, item.WxOpenAppSecretProtected,
+                item.WeixinCorpSecretProtected, item.TenPayV3ApiV3KeyProtected, item.TenPayV3PrivateKeyProtected,
+                item.ComponentSecretProtected, item.AgentTokenProtected }.Any(z => !string.IsNullOrWhiteSpace(z));
+    }
+}

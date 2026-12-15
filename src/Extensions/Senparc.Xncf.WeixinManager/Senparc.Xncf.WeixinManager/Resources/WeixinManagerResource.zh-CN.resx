@@ -435,4 +435,18 @@
   <data name="Frontend.WeixinManager.LastSenderValue" xml:space="preserve"><value>最近发送人：{0}</value></data>
   <data name="Frontend.WeixinManager.CurrentConversation" xml:space="preserve"><value>当前会话</value></data>
   <data name="Frontend.WeixinManager.ValueMessages" xml:space="preserve"><value>{0} 条</value></data>
+  <data name="Frontend.WeixinManager.WeixinSettings" xml:space="preserve"><value>微信配置</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>微信统一配置</value></data>
+  <data name="Settings.DefaultName" xml:space="preserve"><value>默认微信配置</value></data>
+  <data name="Settings.SecretHint" xml:space="preserve"><value>密钥字段采用可逆加密保存；编辑时留空表示保留原值。</value></data>
+  <data name="Settings.Name" xml:space="preserve"><value>配置名称</value></data>
+  <data name="Settings.Enabled" xml:space="preserve"><value>启用</value></data>
+  <data name="Settings.PlatformType" xml:space="preserve"><value>平台类型</value></data>
+  <data name="Settings.NewAccount" xml:space="preserve"><value>新增微信账号</value></data>
+  <data name="Settings.OfficialAccount" xml:space="preserve"><value>公众号</value></data>
+  <data name="Settings.MiniProgram" xml:space="preserve"><value>小程序</value></data>
+  <data name="Settings.Enterprise" xml:space="preserve"><value>企业微信</value></data>
+  <data name="Settings.PaymentV3" xml:space="preserve"><value>微信支付 V3</value></data>
+  <data name="Settings.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
+  <data name="Settings.Agent" xml:space="preserve"><value>扩展及代理</value></data>
 </root>

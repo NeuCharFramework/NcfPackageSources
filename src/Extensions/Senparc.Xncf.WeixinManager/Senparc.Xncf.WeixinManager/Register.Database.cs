@@ -73,6 +73,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinClawMessageRecordDto>();
             services.AddScoped<WeixinClawConversationDto>();
             services.AddScoped<WeixinClawBindingProfileDto>();
+            services.AddScoped<WeixinPlatformAccountDto>();
 
             //services.AddScoped<UserTag>();
             //services.AddScoped<UserTag_WeixinUser>();

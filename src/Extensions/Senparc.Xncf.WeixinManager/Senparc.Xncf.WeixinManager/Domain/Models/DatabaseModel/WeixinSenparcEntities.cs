@@ -43,6 +43,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinClawMessageReceipt> WeixinClawMessageReceipts { get; set; }
         public DbSet<WeixinClawMessageRecord> WeixinClawMessageRecords { get; set; }
         public DbSet<WeixinClawBindingProfile> WeixinClawBindingProfiles { get; set; }
+        public DbSet<WeixinPlatformAccount> WeixinPlatformAccounts { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

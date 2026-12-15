@@ -1,0 +1,126 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.SettingsModel
+@{
+    ViewData["Title"] = XR["Settings.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.settings")
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Settings.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <div style="margin-bottom: 16px;">
+            @foreach (var account in Model.Accounts)
+            {
+                <a class="btn btn-default" asp-page="./Settings" asp-route-id="@account.Id" asp-route-uid="@Model.Uid">
+                    @account.Name (@account.PlatformType)
+                </a>
+            }
+            <a class="btn btn-primary" asp-page="./Settings" asp-route-new="true" asp-route-uid="@Model.Uid">
+                @XR["Settings.NewAccount"]
+            </a>
+        </div>
+        <p class="text-muted">@XR["Settings.SecretHint"]</p>
+        <form method="post" class="form-horizontal form-label-left">
+            @Html.HiddenFor(m => m.Account.Id)
+            <input type="hidden" name="Uid" value="@Model.Uid" />
+            <div class="item form-group">
+                <label class="control-label col-md-3">@XR["Settings.Name"]</label>
+                <div class="col-md-6"><input asp-for="Account.Name" class="form-control" /></div>
+            </div>
+            <div class="item form-group">
+                <label class="control-label col-md-3">@XR["Settings.Enabled"]</label>
+                <div class="col-md-6"><input asp-for="Account.Enabled" /></div>
+            </div>
+            <div class="item form-group">
+                <label class="control-label col-md-3">@XR["Settings.PlatformType"]</label>
+                <div class="col-md-6">
+                    <select asp-for="Account.PlatformType" class="form-control">
+                        <option value="0">公众号</option>
+                        <option value="2">小程序</option>
+                        <option value="4">企业微信</option>
+                        <option value="1">开放平台</option>
+                        <option value="5">微信支付 V3</option>
+                    </select>
+                </div>
+            </div>
+
+            <h3>@XR["Settings.OfficialAccount"]</h3>
+            @Field("Account.WeixinAppId", "WeixinAppId")
+            @Secret("Account.WeixinAppSecret", "WeixinAppSecret")
+            @Secret("Account.Token", "Token")
+            @Secret("Account.EncodingAESKey", "EncodingAESKey")
+
+            <h3>@XR["Settings.MiniProgram"]</h3>
+            @Field("Account.WxOpenAppId", "WxOpenAppId")
+            @Secret("Account.WxOpenAppSecret", "WxOpenAppSecret")
+            @Secret("Account.WxOpenToken", "WxOpenToken")
+            @Secret("Account.WxOpenEncodingAESKey", "WxOpenEncodingAESKey")
+
+            <h3>@XR["Settings.Enterprise"]</h3>
+            @Field("Account.WeixinCorpId", "WeixinCorpId")
+            @Field("Account.WeixinCorpAgentId", "WeixinCorpAgentId")
+            @Secret("Account.WeixinCorpSecret", "WeixinCorpSecret")
+            @Secret("Account.WeixinCorpToken", "WeixinCorpToken")
+            @Secret("Account.WeixinCorpEncodingAESKey", "WeixinCorpEncodingAESKey")
+
+            <h3>@XR["Settings.PaymentV3"]</h3>
+            @Field("Account.TenPayV3AppId", "TenPayV3AppId")
+            @Secret("Account.TenPayV3AppSecret", "TenPayV3AppSecret")
+            @Field("Account.TenPayV3SubAppId", "TenPayV3SubAppId")
+            @Secret("Account.TenPayV3SubAppSecret", "TenPayV3SubAppSecret")
+            @Field("Account.TenPayV3MchId", "TenPayV3MchId")
+            @Field("Account.TenPayV3SubMchId", "TenPayV3SubMchId")
+            @Secret("Account.TenPayV3Key", "TenPayV3Key")
+            @Field("Account.TenPayV3CertPath", "TenPayV3CertPath")
+            @Secret("Account.TenPayV3CertSecret", "TenPayV3CertSecret")
+            @Secret("Account.TenPayV3PrivateKey", "TenPayV3PrivateKey")
+            @Field("Account.TenPayV3SerialNumber", "TenPayV3SerialNumber")
+            @Secret("Account.TenPayV3ApiV3Key", "TenPayV3ApiV3Key")
+            @Secret("Account.TenPayV3TenPayPubKey", "TenPayV3TenPayPubKey")
+            @Field("Account.TenPayV3TenPayPubKeyId", "TenPayV3TenPayPubKeyId")
+            @Field("Account.TenPayV3TenpayNotify", "TenPayV3TenpayNotify")
+            @Field("Account.TenPayV3WxOpenTenpayNotify", "TenPayV3WxOpenTenpayNotify")
+            @Field("Account.EncryptionType", "EncryptionType")
+
+            <h3>@XR["Settings.OpenPlatform"]</h3>
+            @Field("Account.ComponentAppId", "ComponentAppId")
+            @Secret("Account.ComponentSecret", "ComponentSecret")
+            @Secret("Account.ComponentToken", "ComponentToken")
+            @Secret("Account.ComponentEncodingAESKey", "ComponentEncodingAESKey")
+
+            <h3>@XR["Settings.Agent"]</h3>
+            @Field("Account.AgentUrl", "AgentUrl")
+            @Secret("Account.AgentToken", "AgentToken")
+            @Secret("Account.SenparcWechatAgentKey", "SenparcWechatAgentKey")
+
+            <div class="ln_solid"></div>
+            <button type="submit" class="btn btn-success">@XR["Common.Submit"]</button>
+            <a asp-page="./Index" asp-route-uid="@Model.Uid" class="btn btn-primary">@XR["Common.Cancel"]</a>
+        </form>
+    </div>
+</div>
+@functions {
+    IHtmlContent Field(string expression, string label)
+        => Html.Raw($"<div class=\"item form-group\"><label class=\"control-label col-md-3\">{label}</label><div class=\"col-md-6\"><input name=\"{expression}\" value=\"{GetValue(expression)}\" class=\"form-control\" /></div></div>");
+    IHtmlContent Secret(string expression, string label)
+        => Html.Raw($"<div class=\"item form-group\"><label class=\"control-label col-md-3\">{label}</label><div class=\"col-md-6\"><input type=\"password\" name=\"{expression}\" class=\"form-control\" autocomplete=\"new-password\" /></div></div>");
+    string GetValue(string expression) => expression switch
+    {
+        "Account.WeixinAppId" => Model.Account?.WeixinAppId,
+        "Account.WxOpenAppId" => Model.Account?.WxOpenAppId,
+        "Account.WeixinCorpId" => Model.Account?.WeixinCorpId,
+        "Account.WeixinCorpAgentId" => Model.Account?.WeixinCorpAgentId,
+        "Account.TenPayV3AppId" => Model.Account?.TenPayV3AppId,
+        "Account.TenPayV3SubAppId" => Model.Account?.TenPayV3SubAppId,
+        "Account.TenPayV3MchId" => Model.Account?.TenPayV3MchId,
+        "Account.TenPayV3SubMchId" => Model.Account?.TenPayV3SubMchId,
+        "Account.TenPayV3CertPath" => Model.Account?.TenPayV3CertPath,
+        "Account.TenPayV3SerialNumber" => Model.Account?.TenPayV3SerialNumber,
+        "Account.TenPayV3TenPayPubKeyId" => Model.Account?.TenPayV3TenPayPubKeyId,
+        "Account.TenPayV3TenpayNotify" => Model.Account?.TenPayV3TenpayNotify,
+        "Account.TenPayV3WxOpenTenpayNotify" => Model.Account?.TenPayV3WxOpenTenpayNotify,
+        "Account.EncryptionType" => Model.Account?.EncryptionType,
+        "Account.ComponentAppId" => Model.Account?.ComponentAppId,
+        "Account.AgentUrl" => Model.Account?.AgentUrl,
+        _ => null
+    };
+}

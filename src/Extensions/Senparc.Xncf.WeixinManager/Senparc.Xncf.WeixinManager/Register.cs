@@ -123,6 +123,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddAutoMapper(z => z.AddProfile<WeixinManagerProfile>());
             services.AddDataProtection();
             services.AddScoped<MpAccountService>();
+            services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinClawAccountService>();
             services.AddScoped<WeixinClawMessageReceiptService>();
             services.AddScoped<WeixinClawMessageRecordService>();
@@ -229,6 +230,7 @@ namespace Senparc.Xncf.WeixinManager
                             AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
 
                         });
+
                     }
                 }
                 catch (Exception ex)
