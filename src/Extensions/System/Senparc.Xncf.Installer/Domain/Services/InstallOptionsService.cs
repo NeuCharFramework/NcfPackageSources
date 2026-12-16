@@ -22,11 +22,13 @@
     Modified by: Senparc - 20261215
     Change description: v1.1.0-preview.5 Improve installer module selection and localization.
 
+    Modified by: Copilot - 20261216
+    Change description: Remove the unused Admin namespace dependency.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Senparc.Areas.Admin.Domain;
 using Senparc.CO2NET;
 using Senparc.CO2NET.Cache;
 using Senparc.CO2NET.Extensions;

@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261215
 
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;

@@ -1,3 +1,16 @@
+/*----------------------------------------------------------------
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinPlatformAccountDto.cs
+    File description: Data transfer model for Weixin platform account management
+
+    Created by: Senparc - 20261216
+
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
+
+----------------------------------------------------------------*/
+
 using Senparc.Ncf.Core.Models;
 using Senparc.Weixin;
 using System.ComponentModel.DataAnnotations;

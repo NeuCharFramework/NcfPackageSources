@@ -1,3 +1,16 @@
+/*----------------------------------------------------------------
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinPlatformAccountService.cs
+    File description: Service for persisting and projecting Weixin platform account configurations
+
+    Created by: Senparc - 20261216
+
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.DataProtection;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Repository;

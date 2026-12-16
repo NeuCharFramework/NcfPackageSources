@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.0.0-preview.3</Version>
     <AssemblyName>Senparc.Ncf.Shared.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Ncf.Shared.Abstractions</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -53,6 +53,8 @@
         [2026-12-05] v1.0.0-preview.2 Add published Pivot object authorization provider contract.
         1. Add IPivotObjectAuthorizationProvider and its request/result contracts.
         2. Ensure NCF Template consumers receive the updated shared abstraction package instead of a stale same-version package.
+        [2026-12-16] v1.0.0-preview.3 Add a shared installation-time administrator bootstrap contract.
+        1. Allow installer and Admin modules to integrate without a direct assembly dependency.
     </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

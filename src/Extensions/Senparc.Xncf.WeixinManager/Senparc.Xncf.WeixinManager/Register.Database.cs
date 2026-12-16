@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Register Weixin platform account database services
+
 ----------------------------------------------------------------*/
 
 using System;

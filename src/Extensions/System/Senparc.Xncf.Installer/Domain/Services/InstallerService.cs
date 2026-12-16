@@ -25,11 +25,13 @@
     Modified by: Senparc - 20261215
     Change description: v1.1.0-preview.5 Improve installer module selection and localization.
 
+    Modified by: Copilot - 20261216
+    Change description: Remove the direct Admin assembly dependency from installer workflows.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senparc.Areas.Admin.Domain;
 using Senparc.CO2NET.Cache;
 using Senparc.CO2NET.Extensions;
 using Senparc.CO2NET.Trace;
@@ -39,6 +41,7 @@ using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Service;
+using Senparc.Ncf.Shared.Abstractions.Installation;
 using Senparc.Ncf.XncfBase;
 using Senparc.Xncf.Installer.Domain.Dto;
 using Senparc.Xncf.SystemManager.Domain.Service;
@@ -46,6 +49,7 @@ using Senparc.Xncf.Tenant.Domain.Services;
 using Senparc.Xncf.XncfModuleManager.Domain.Services;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.Installer.Domain.Services
@@ -181,7 +185,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                 var _xncfModuleService = _xncfModuleServiceExtension; // serviceProvider.GetService<XncfModuleServiceExtension>();
 
 
-                Senparc.Areas.Admin.Register adminRegister = new Senparc.Areas.Admin.Register();
+                var adminRegister = GetRequiredRegister(SiteConfig.SYSTEM_XNCF_MODULE_AREAS_ADMIN_UID);
                 var adminModule = await InstallAndOpenModuleAsync(adminRegister, serviceProvider);
 
                 adminModule ??= await _xncfModuleService.GetObjectAsync(z => z.Uid == adminRegister.Uid);
@@ -283,6 +287,19 @@ namespace Senparc.Xncf.Installer.Domain.Services
             //}
 
             return xncfModule;
+        }
+
+        private static IXncfRegister GetRequiredRegister(string uid)
+        {
+            return XncfRegisterManager.RegisterList.FirstOrDefault(z => z.Uid == uid)
+                ?? throw new NcfExceptionBase($"Installation module is unavailable: {uid}");
+        }
+
+        private static IInstallerAdminBootstrapService GetAdminBootstrapService(IServiceProvider serviceProvider)
+        {
+            return serviceProvider.GetService<IInstallerAdminBootstrapService>()
+                ?? throw new NcfExceptionBase(
+                    "The installation host does not provide an administrator bootstrap service.");
         }
 
         /// <summary>
@@ -403,7 +420,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                         }
                     }
 
-                    Senparc.Areas.Admin.Register adminRegister = new Senparc.Areas.Admin.Register();
+                    var adminRegister = GetRequiredRegister(SiteConfig.SYSTEM_XNCF_MODULE_AREAS_ADMIN_UID);
                     var adminModule = await InstallAndOpenModuleAsync(adminRegister, sope.ServiceProvider, installNow: false, addMenu: false);
                 }
 
@@ -412,13 +429,13 @@ namespace Senparc.Xncf.Installer.Domain.Services
                     var cacheStrategy = CacheStrategyFactory.GetObjectCacheStrategyInstance();
                     using (var cacheLock = await cacheStrategy.BeginCacheLockAsync("InstallerService", "Install"))
                     {
-                        var _accountInfoService = sope.ServiceProvider.GetService<AdminUserInfoService>();
+                        var adminBootstrapService = GetAdminBootstrapService(sope.ServiceProvider);
 
                         // Re-check inside the distributed install lock to prevent a
                         // second request from reinitializing an already installed site.
                         try
                         {
-                            if (await _accountInfoService.GetObjectAsync(z => true) != null)
+                            if (await adminBootstrapService.HasAdminAsync())
                             {
                                 installResponseDto.StatCode = 404;
                                 return installResponseDto;
@@ -430,10 +447,8 @@ namespace Senparc.Xncf.Installer.Domain.Services
                             // installation path will create/update its schema.
                         }
 
-                        var adminUserInfoResult = await _accountInfoService.InitAsync(installRequestDto.AdminUserName);
-
-                        var adminUserInfo = adminUserInfoResult.AdminUserInfo;
-                        if (adminUserInfo == null)
+                        var adminUserInfoResult = await adminBootstrapService.CreateInitialAdminAsync(installRequestDto.AdminUserName);
+                        if (adminUserInfoResult == null)
                         {
                             installResponseDto.StatCode = 404;
                             return installResponseDto;
@@ -443,10 +458,7 @@ namespace Senparc.Xncf.Installer.Domain.Services
                             installResponseDto.Step = 1;
 
 
-                            await InitSystemAsync(installRequestDto.SystemName, sope.ServiceProvider, moduleSelections, adminUserInfo.Id);
-
-                            //IXncfRegister systemRegister = XncfRegisterManager.RegisterList.First(z => z.GetType() == typeof(Senparc.Areas.Admin.Register));
-
+                            await InitSystemAsync(installRequestDto.SystemName, sope.ServiceProvider, moduleSelections, adminUserInfoResult.AdminUserId);
 
                             installResponseDto.AdminUserName = installRequestDto.AdminUserName;
                             installResponseDto.AdminPassword = adminUserInfoResult.Password;

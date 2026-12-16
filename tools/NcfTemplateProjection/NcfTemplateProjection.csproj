@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.7-preview.6</Version>
+    <Version>1.0.8-preview.7</Version>
     <PackageReleaseNotes>[2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
       1. chore: clean up legacy code and update project configurations.
       2. chore: update documentation and .gitignore for NcfTemplateProjection.
@@ -25,6 +25,8 @@
         [2026-12-15] v1.0.7-preview.6 Improve template projection validation and source-package handling.
         1. Validated standalone template dependencies and source package versions against solution projects.
         2. Removed obsolete source packages from projected target projects.
+        [2026-12-16] v1.0.8-preview.7 Align generated template revision metadata with the current source revision.
+        1. Updated template-version metadata used by projected template generation.
     </PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261215
     Change description: v1.1.0-preview.5 Improve installer module selection and localization.
 
+    Modified by: Copilot - 20261216
+    Change description: Resolve installation-time administrator operations through a shared contract.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -46,15 +49,16 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.AI.AgentKernel;
-using Senparc.Areas.Admin.Domain;
 using Senparc.CO2NET.Extensions;
 using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core;
 using Senparc.Ncf.Core.Cache;
 using Senparc.Ncf.Core.Config;
+using Senparc.Ncf.Core.Exceptions;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Core.Utility;
+using Senparc.Ncf.Shared.Abstractions.Installation;
 using Senparc.Ncf.XncfBase;
 using Senparc.Xncf.Installer.Domain.Dto;
 using Senparc.Xncf.Installer.Domain.Services;
@@ -73,7 +77,6 @@ namespace Senparc.Xncf.Instraller.Pages
     [AutoValidateAntiforgeryToken]
     public class IndexModel : PageModel
     {
-        private readonly AdminUserInfoService _accountInfoService;
         private readonly InstallAppService _installAppService;
         private readonly IServiceProvider _serviceProvider;
         private readonly IStringLocalizer<InstallerResource> _localizer;
@@ -115,19 +118,16 @@ namespace Senparc.Xncf.Instraller.Pages
         /// and localization services.
         /// </summary>
         /// <param name="serviceProvider">The request service provider.</param>
-        /// <param name="accountService">The administrator account service.</param>
         /// <param name="xncfModuleServiceEx">The module service used by installation support.</param>
         /// <param name="installAppService">The application service that runs installation operations.</param>
         /// <param name="localizer">The installer resource localizer.</param>
         public IndexModel(IServiceProvider serviceProvider,
-            AdminUserInfoService accountService,
             XncfModuleServiceExtension xncfModuleServiceEx,
             InstallAppService installAppService,
             IStringLocalizer<InstallerResource> localizer,
             InstallOptionsService installOptionsService)
         {
             _serviceProvider = serviceProvider;
-            _accountInfoService = accountService;
             this._installAppService = installAppService;
             _localizer = localizer;
             _installOptionsService = installOptionsService;
@@ -165,8 +165,8 @@ namespace Senparc.Xncf.Instraller.Pages
             try
             {
                 MultipleDatabaseType = DatabaseConfigurationFactory.Instance.Current.MultipleDatabaseType;
-                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);
-                if (adminUserInfo != null)
+                var adminBootstrapService = GetAdminBootstrapService();
+                if (await adminBootstrapService.HasAdminAsync())
                 {
                     // A completed database can outlive the local marker file
                     // (for example after a deployment or a copied App_Data
@@ -240,7 +240,7 @@ namespace Senparc.Xncf.Instraller.Pages
 
             try
             {
-                if (await _accountInfoService.GetObjectAsync(z => true) != null)
+                if (await GetAdminBootstrapService().HasAdminAsync())
                 {
                     SiteConfig.IsInstalling = false;
                     return new StatusCodeResult(404);
@@ -321,8 +321,7 @@ namespace Senparc.Xncf.Instraller.Pages
 
             try
             {
-                var adminUserInfo = await _accountInfoService.GetObjectAsync(z => true);
-                if (adminUserInfo != null)
+                if (await GetAdminBootstrapService().HasAdminAsync())
                 {
                     if (!installFinished && IsSystemInitialized())
                     {
@@ -368,6 +367,13 @@ namespace Senparc.Xncf.Instraller.Pages
             {
                 return false;
             }
+        }
+
+        private IInstallerAdminBootstrapService GetAdminBootstrapService()
+        {
+            return _serviceProvider.GetService<IInstallerAdminBootstrapService>()
+                ?? throw new NcfExceptionBase(
+                    "The installation host does not provide an administrator bootstrap service.");
         }
     }
 }
