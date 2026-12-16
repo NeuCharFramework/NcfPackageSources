@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Add Weixin platform account administration pages
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -57,6 +60,7 @@ namespace Senparc.Xncf.WeixinManager
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"),"fa fa-laptop"),
              new AreaPageMenuItem(GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API Swagger"),"fa fa-file-code-o"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"),"fa fa-comments"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"),"fa fa-cog"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), "个人微信 Bot","fa fa-wechat"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"),"fa fa-users"),
         };

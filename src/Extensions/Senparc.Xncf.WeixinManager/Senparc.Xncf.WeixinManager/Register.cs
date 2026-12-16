@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Register Weixin platform account services and administration
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;
@@ -123,6 +126,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddAutoMapper(z => z.AddProfile<WeixinManagerProfile>());
             services.AddDataProtection();
             services.AddScoped<MpAccountService>();
+            services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinClawAccountService>();
             services.AddScoped<WeixinClawMessageReceiptService>();
             services.AddScoped<WeixinClawMessageRecordService>();
@@ -229,6 +233,7 @@ namespace Senparc.Xncf.WeixinManager
                             AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
 
                         });
+
                     }
                 }
                 catch (Exception ex)

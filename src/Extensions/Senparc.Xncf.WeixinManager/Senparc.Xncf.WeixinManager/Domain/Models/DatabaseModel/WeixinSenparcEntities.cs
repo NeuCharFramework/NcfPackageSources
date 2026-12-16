@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.25.1 Localized Weixin account and administration surfaces
 
+    Modified by: Senparc - 20261216
+    Change description: v1.1.0-preview.5 Add Weixin platform account persistence and migrations
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +46,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinClawMessageReceipt> WeixinClawMessageReceipts { get; set; }
         public DbSet<WeixinClawMessageRecord> WeixinClawMessageRecords { get; set; }
         public DbSet<WeixinClawBindingProfile> WeixinClawBindingProfiles { get; set; }
+        public DbSet<WeixinPlatformAccount> WeixinPlatformAccounts { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261111
     Change description: v0.5.14 Updated module behavior and related support.
 
+    Modified by: Copilot - 20261216
+    Change description: Remove explicit Admin assembly scanning from the standalone host.
+
 ----------------------------------------------------------------*/
 
 
@@ -80,7 +83,7 @@ builder.Services.AddControllers().AddDapr();
 
 
 
-var logMsg = builder.StartWebEngine(new[] { "Senparc.Areas.Admin" });
+var logMsg = builder.StartWebEngine(null);
 
 
 

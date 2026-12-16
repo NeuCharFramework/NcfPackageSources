@@ -435,4 +435,18 @@
   <data name="Frontend.WeixinManager.LastSenderValue" xml:space="preserve"><value>最近の送信者：{0}</value></data>
   <data name="Frontend.WeixinManager.CurrentConversation" xml:space="preserve"><value>現在の会話</value></data>
   <data name="Frontend.WeixinManager.ValueMessages" xml:space="preserve"><value>{0} 件</value></data>
+  <data name="Frontend.WeixinManager.WeixinSettings" xml:space="preserve"><value>Weixin 設定</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Weixin 統合設定</value></data>
+  <data name="Settings.DefaultName" xml:space="preserve"><value>既定の Weixin 設定</value></data>
+  <data name="Settings.SecretHint" xml:space="preserve"><value>秘密情報は可逆暗号化して保存されます。編集時に空欄にすると既存の値を保持します。</value></data>
+  <data name="Settings.Name" xml:space="preserve"><value>設定名</value></data>
+  <data name="Settings.Enabled" xml:space="preserve"><value>有効</value></data>
+  <data name="Settings.PlatformType" xml:space="preserve"><value>プラットフォームの種類</value></data>
+  <data name="Settings.NewAccount" xml:space="preserve"><value>Weixin プラットフォームアカウントを追加</value></data>
+  <data name="Settings.OfficialAccount" xml:space="preserve"><value>公式アカウント</value></data>
+  <data name="Settings.MiniProgram" xml:space="preserve"><value>ミニプログラム</value></data>
+  <data name="Settings.Enterprise" xml:space="preserve"><value>WeCom</value></data>
+  <data name="Settings.PaymentV3" xml:space="preserve"><value>WeChat Pay V3</value></data>
+  <data name="Settings.OpenPlatform" xml:space="preserve"><value>オープンプラットフォーム</value></data>
+  <data name="Settings.Agent" xml:space="preserve"><value>拡張機能とプロキシ</value></data>
 </root>

@@ -115,6 +115,11 @@
                 </el-col>
             </el-row>
             <el-row>
+                <el-col :span="24" style="margin-bottom: 12px;">
+                    <a class="btn btn-primary" :href="`/Admin/WeixinManager/Settings?uid=${uid}`">
+                        <i class="fa fa-key"></i> {{ ncfST('Frontend.WeixinManager.WeixinSettings') }}
+                    </a>
+                </el-col>
                 <el-collapse v-model="activeNames">
                     <el-collapse-item v-for="(item,index) in count.mpAccountDtos" :name="index+''">
                         <template slot="title">

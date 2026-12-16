@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.0.2-preview.4</Version>
+    <Version>1.1.0-preview.5</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -168,6 +168,9 @@
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Dependency update from Senparc.Xncf.AgentsManager to 1.0.2-preview.4
+        [2026-12-16] v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
+        1. Added persistent Weixin platform account profiles with protected credential storage and service access.
+        2. Added administrative settings UI, database migrations, and synchronized localization resources.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

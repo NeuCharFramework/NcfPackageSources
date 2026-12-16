@@ -435,4 +435,18 @@
   <data name="Frontend.WeixinManager.LastSenderValue" xml:space="preserve"><value>Последний отправитель: {0}</value></data>
   <data name="Frontend.WeixinManager.CurrentConversation" xml:space="preserve"><value>Текущий разговор</value></data>
   <data name="Frontend.WeixinManager.ValueMessages" xml:space="preserve"><value>Сообщений: {0}</value></data>
+  <data name="Frontend.WeixinManager.WeixinSettings" xml:space="preserve"><value>Настройки Weixin</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Единая конфигурация Weixin</value></data>
+  <data name="Settings.DefaultName" xml:space="preserve"><value>Конфигурация Weixin по умолчанию</value></data>
+  <data name="Settings.SecretHint" xml:space="preserve"><value>Секретные поля хранятся с обратимым шифрованием; оставьте их пустыми при редактировании, чтобы сохранить текущие значения.</value></data>
+  <data name="Settings.Name" xml:space="preserve"><value>Имя конфигурации</value></data>
+  <data name="Settings.Enabled" xml:space="preserve"><value>Включено</value></data>
+  <data name="Settings.PlatformType" xml:space="preserve"><value>Тип платформы</value></data>
+  <data name="Settings.NewAccount" xml:space="preserve"><value>Добавить аккаунт платформы Weixin</value></data>
+  <data name="Settings.OfficialAccount" xml:space="preserve"><value>Официальный аккаунт</value></data>
+  <data name="Settings.MiniProgram" xml:space="preserve"><value>Мини-программа</value></data>
+  <data name="Settings.Enterprise" xml:space="preserve"><value>WeCom</value></data>
+  <data name="Settings.PaymentV3" xml:space="preserve"><value>WeChat Pay V3</value></data>
+  <data name="Settings.OpenPlatform" xml:space="preserve"><value>Открытая платформа</value></data>
+  <data name="Settings.Agent" xml:space="preserve"><value>Расширения и прокси</value></data>
 </root>

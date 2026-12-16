@@ -13,10 +13,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Copilot - 20261216
+    Change description: Remove the unused Admin DTO namespace dependency.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
-using Senparc.Areas.Admin.Domain.Models.Dto;
 using Senparc.CO2NET;
 using Senparc.Ncf.Core.AppServices;
 using Senparc.Xncf.Installer.Domain;
