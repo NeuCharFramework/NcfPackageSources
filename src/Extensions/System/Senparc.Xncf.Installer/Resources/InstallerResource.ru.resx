@@ -114,6 +114,13 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>Предупреждение: страница недействительна. Сохраните учётные данные. Восстановить пароль в открытом виде невозможно!</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve"><value>Показать пароль</value></data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve"><value>Скрыть пароль</value></data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve"><value>Копировать пароль</value></data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve"><value>Пароль скопирован</value></data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve"><value>Не удалось скопировать. Выберите и скопируйте пароль вручную.</value></data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve"><value>Усиленная защита включена</value></data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve"><value>Включено высокопрочное шифрование для усиленной защиты учётных записей администратора и конфиденциальной информации системы.</value></data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>Нажмите здесь для входа в панель администратора</value>
   </data>

@@ -26,6 +26,16 @@
 
         return currentCulture.StartsWith(code, StringComparison.OrdinalIgnoreCase);
     }
+
+    string MaskPassword(string password)
+    {
+        if (string.IsNullOrEmpty(password) || password.Length <= 2)
+        {
+            return password;
+        }
+
+        return $"{password[0]}{new string('*', password.Length - 2)}{password[^1]}";
+    }
 }
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Senparc.Xncf.Installer.InstallerResource> IR
 
@@ -157,8 +167,37 @@
                             }
                             <p>@IR["Install.Success.SaveInfo"]</p>
                             <p>@IR["Install.Success.AdminAccount"] <strong>@Model.AdminUserName</strong></p>
-                            <p>@IR["Install.Success.AdminPassword"] <strong>@Model.AdminPassword</strong></p>
+                            <div class="ncf-install-password-row">
+                                <span class="ncf-install-password-label">@IR["Install.Success.AdminPassword"]</span>
+                                <div class="ncf-install-secret-control"
+                                     data-secret="@Model.AdminPassword"
+                                     data-masked="@MaskPassword(Model.AdminPassword)">
+                                    <input type="text"
+                                           class="ncf-install-secret-input"
+                                           value="@MaskPassword(Model.AdminPassword)"
+                                           readonly
+                                           aria-label="@IR["Install.Success.AdminPassword"]" />
+                                    <button type="button"
+                                            class="ncf-install-secret-button"
+                                            data-secret-action="toggle"
+                                            title="@IR["Install.Success.PasswordShow"]"
+                                            aria-label="@IR["Install.Success.PasswordShow"]">
+                                        <i class="el-icon-view"></i>
+                                    </button>
+                                    <button type="button"
+                                            class="ncf-install-secret-button"
+                                            data-secret-action="copy"
+                                            title="@IR["Install.Success.PasswordCopy"]"
+                                            aria-label="@IR["Install.Success.PasswordCopy"]">
+                                        <i class="el-icon-document-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
                             <p>@IR["Install.Success.PasswordWarning"]</p>
+                            <div class="ncf-install-security-notice">
+                                <strong><i class="el-icon-lock"></i> @IR["Install.Success.SecurityTitle"]</strong>
+                                <span>@IR["Install.Success.SecurityDescription"]</span>
+                            </div>
                             <p class="center"><a href="/Admin" target="_blank">@IR["Install.Success.LoginLink"]</a></p>
                         </div>
                     </div>
@@ -194,7 +233,12 @@
             cancelButtonText = IR["Install.CancelButton"].Value,
             startedWaiting = IR["Install.StartedWaiting"].Value,
             failedPrefix = IR["Install.FailedPrefix"].Value,
-            loadOptionsFailed = IR["Install.LoadOptionsFailed"].Value
+            loadOptionsFailed = IR["Install.LoadOptionsFailed"].Value,
+            passwordShow = IR["Install.Success.PasswordShow"].Value,
+            passwordHide = IR["Install.Success.PasswordHide"].Value,
+            passwordCopy = IR["Install.Success.PasswordCopy"].Value,
+            passwordCopied = IR["Install.Success.PasswordCopied"].Value,
+            passwordCopyFailed = IR["Install.Success.PasswordCopyFailed"].Value
         }));
 
         function ncfSetInstallCultureCookie(culture) {

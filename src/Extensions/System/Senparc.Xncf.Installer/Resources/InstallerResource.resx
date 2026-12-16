@@ -114,6 +114,27 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>注意：本页面已经失效，请保存好管理员账号及密码，密码无法找回明文！</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve">
+    <value>显示密码</value>
+  </data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve">
+    <value>隐藏密码</value>
+  </data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve">
+    <value>复制密码</value>
+  </data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve">
+    <value>密码已复制</value>
+  </data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve">
+    <value>复制密码失败，请手动选择并复制</value>
+  </data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve">
+    <value>安全保护已启用</value>
+  </data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve">
+    <value>系统已启用高强度加密保护，为管理员账号和系统敏感信息提供更高等级的安全性。</value>
+  </data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>点击这里登录管理员后台</value>
   </data>

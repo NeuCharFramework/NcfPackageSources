@@ -114,6 +114,13 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>Advertencia: Página expirada. Guarde las credenciales. ¡La contraseña en texto plano no puede recuperarse!</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve"><value>Mostrar contraseña</value></data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve"><value>Ocultar contraseña</value></data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve"><value>Copiar contraseña</value></data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve"><value>Contraseña copiada</value></data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve"><value>No se pudo copiar. Seleccione y copie la contraseña manualmente.</value></data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve"><value>Seguridad mejorada activada</value></data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve"><value>Se ha activado un cifrado de alta intensidad para proteger mejor las cuentas de administrador y la información sensible del sistema.</value></data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>Haga clic aquí para iniciar sesión en el panel de administración</value>
   </data>

@@ -41,6 +41,9 @@
 		    [2026-12-16] v1.1.1-preview.6 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
         [2026-12-16] v1.1.1-preview.7 Remove the direct Admin assembly dependency.
         1. Use a shared installer bootstrap contract and runtime module registration discovery.
+        [2026-12-17] v1.1.1-preview.7 Improve installation security guidance and credential controls.
+        1. Display high-strength encryption protection guidance after installation without exposing implementation details.
+        2. Mask the generated administrator password by default and provide accessible reveal and copy controls.
 </PackageReleaseNotes>
 		<RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
 		<Configurations>Debug;Release;Test;TemplateRelease;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
