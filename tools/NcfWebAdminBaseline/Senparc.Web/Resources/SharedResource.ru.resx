@@ -233,5 +233,13 @@
   <data name="Download.Cta.Title" xml:space="preserve"><value>Сделайте NCF надёжной основой вашей следующей системы</value></data>
   <data name="Download.Cta.Description" xml:space="preserve"><value>Сначала запустите, затем углубляйтесь. Превратите рабочую систему в собственное AI-native приложение.</value></data>
   <data name="Download.Cta.Action" xml:space="preserve"><value>Быстрый старт</value></data>
+  <data name="Maintenance.Status" xml:space="preserve"><value>Техническое обслуживание</value></data>
+  <data name="Maintenance.Title" xml:space="preserve"><value>Требуется обслуживание базы данных системы</value></data>
+  <data name="Maintenance.Unavailable" xml:space="preserve"><value>Сайт временно недоступен. Обратитесь к системному администратору.</value></data>
+  <data name="Maintenance.AdminInstruction" xml:space="preserve"><value>Администратор должен войти на сервер или в контейнер, где размещён сайт, и проверить консоль приложения или журналы сервера. Команду обновления необходимо выполнять в этой среде, а не на клиенте, открывшем эту страницу.</value></data>
+  <data name="Maintenance.CommandInstruction" xml:space="preserve"><value>Убедившись, что обновление необходимо, сначала создайте резервную копию базы данных, затем выполните отдельную команду обновления из каталога приложения на сервере или в контейнере. Эта команда не запускает обычный сайт или фоновые задачи XNCF:</value></data>
+  <data name="Maintenance.PublishedInstruction" xml:space="preserve"><value>Для опубликованной версии выполните:</value></data>
+  <data name="Maintenance.Note" xml:space="preserve"><value>Если подключение к базе данных недоступно или ожидающие миграции невозможно безопасно определить, команда откажется изменять базу данных. После завершения обновления и появления сообщения «Обновление базы данных завершено» перезапустите сайт в обычном режиме.</value></data>
+  <data name="Maintenance.RefreshHome" xml:space="preserve"><value>Обновление завершено, повторить попытку открыть главную страницу</value></data>
 
 </root>

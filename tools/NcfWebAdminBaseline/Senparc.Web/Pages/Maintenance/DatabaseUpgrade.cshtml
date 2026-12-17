@@ -1,14 +1,19 @@
 @page "/Maintenance/DatabaseUpgrade"
 @model Senparc.Web.Pages.Maintenance.DatabaseUpgradeModel
+@using Senparc.Ncf.Utility.Helpers
 @{
     Layout = null;
+    var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var selectedCulture = NcfLocalizationOptions.TryNormalizeCulture(currentCulture, out var normalizedCulture)
+        ? normalizedCulture
+        : NcfLocalizationOptions.DefaultCulture;
 }
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="@currentCulture">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NCF 系统维护</title>
+    <title>@SR["Maintenance.Title"]</title>
     <style>
         :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f7fa; color: #243447; }
@@ -18,19 +23,35 @@
         code { display: block; margin: 1rem 0; padding: .9rem 1rem; overflow-wrap: anywhere; background: #f2f4f7; border-radius: 8px; }
         .status { display: inline-block; padding: .25rem .65rem; border-radius: 999px; background: #fff3cd; color: #8a5a00; }
         small { color: #667085; }
+        .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.5rem; }
+        .action { display: inline-block; padding: .65rem 1rem; border-radius: 8px; background: #1769aa; color: #fff; text-decoration: none; }
+        select { padding: .55rem; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; }
     </style>
 </head>
 <body>
 <main>
-    <span class="status">维护中</span>
-    <h1>系统数据库需要维护</h1>
-    <p>当前站点暂不可用，请联系系统管理员处理。</p>
-    <p>管理员请登录<strong>部署此站点的服务器或容器</strong>，查看应用控制台或服务端日志。升级命令必须在该部署环境中执行，而不是在浏览此页面的客户端上执行。</p>
-    <p>确认需要升级后，请先备份数据库，然后在服务器或容器的应用目录执行独立升级命令。该命令不会启动正常网站或 XNCF 后台任务：</p>
+    <span class="status">@SR["Maintenance.Status"]</span>
+    <h1>@SR["Maintenance.Title"]</h1>
+    <p>@SR["Maintenance.Unavailable"]</p>
+    <p>@SR["Maintenance.AdminInstruction"]</p>
+    <p>@SR["Maintenance.CommandInstruction"]</p>
     <code>dotnet run -- --database-upgrade</code>
-    <p>发布版本可执行：</p>
+    <p>@SR["Maintenance.PublishedInstruction"]</p>
     <code>dotnet Senparc.Web.dll --database-upgrade</code>
-    <small>若数据库连接不可用或无法安全确定待执行的迁移，命令将拒绝修改数据库。升级完成并显示“数据库升级完成”后，请重新正常启动站点。</small>
+    <small>@SR["Maintenance.Note"]</small>
+    <div class="actions">
+        <a class="action" href="/">@SR["Maintenance.RefreshHome"]</a>
+        <label for="ncf-maintenance-lang" class="sr-only">@SR["Language.SelectLanguage"]</label>
+        <select id="ncf-maintenance-lang" onchange="ncfSwitchLanguage(this.value)" aria-label="@SR["Language.SelectLanguage"]">
+            <option value="zh-CN" selected="@(selectedCulture == "zh-CN" ? "selected" : null)">简体中文</option>
+            <option value="en" selected="@(selectedCulture == "en" ? "selected" : null)">English</option>
+            <option value="ja" selected="@(selectedCulture == "ja" ? "selected" : null)">日本語</option>
+            <option value="fr" selected="@(selectedCulture == "fr" ? "selected" : null)">Français</option>
+            <option value="es" selected="@(selectedCulture == "es" ? "selected" : null)">Español</option>
+            <option value="ru" selected="@(selectedCulture == "ru" ? "selected" : null)">Русский</option>
+        </select>
+    </div>
 </main>
+<partial name="Shared/_LocalizationScripts" />
 </body>
 </html>

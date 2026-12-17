@@ -233,5 +233,13 @@
   <data name="Download.Cta.Title" xml:space="preserve"><value>Faites de NCF la base fiable de votre prochain système</value></data>
   <data name="Download.Cta.Description" xml:space="preserve"><value>Exécutez-le d’abord, approfondissez ensuite. Partez d’un système fonctionnel vers votre application IA native.</value></data>
   <data name="Download.Cta.Action" xml:space="preserve"><value>Lire le démarrage rapide</value></data>
+  <data name="Maintenance.Status" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="Maintenance.Title" xml:space="preserve"><value>La base de données du système doit être mise à niveau</value></data>
+  <data name="Maintenance.Unavailable" xml:space="preserve"><value>Ce site est temporairement indisponible. Contactez l’administrateur système.</value></data>
+  <data name="Maintenance.AdminInstruction" xml:space="preserve"><value>Les administrateurs doivent se connecter au serveur ou au conteneur qui héberge ce site et consulter la console de l’application ou les journaux du serveur. La commande de mise à niveau doit être exécutée dans cet environnement, et non sur le client qui consulte cette page.</value></data>
+  <data name="Maintenance.CommandInstruction" xml:space="preserve"><value>Après avoir confirmé que la mise à niveau est nécessaire, sauvegardez d’abord la base de données, puis exécutez la commande autonome depuis le répertoire de l’application sur le serveur ou le conteneur. Cette commande ne démarre pas le site normal ni les tâches en arrière-plan XNCF :</value></data>
+  <data name="Maintenance.PublishedInstruction" xml:space="preserve"><value>Pour une version publiée, exécutez :</value></data>
+  <data name="Maintenance.Note" xml:space="preserve"><value>Si la connexion à la base de données est indisponible ou si les migrations en attente ne peuvent pas être déterminées en toute sécurité, la commande refusera de modifier la base de données. Une fois la mise à niveau terminée et le message « Mise à niveau de la base de données terminée » affiché, redémarrez normalement le site.</value></data>
+  <data name="Maintenance.RefreshHome" xml:space="preserve"><value>Mise à niveau terminée, réessayer la page d’accueil</value></data>
 
 </root>

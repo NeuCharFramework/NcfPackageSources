@@ -233,5 +233,13 @@
   <data name="Download.Cta.Title" xml:space="preserve"><value>Haz de NCF la base fiable de tu próximo sistema</value></data>
   <data name="Download.Cta.Description" xml:space="preserve"><value>Ejecútalo primero y profundiza después. Parte de un sistema funcional y crea tu aplicación de IA nativa.</value></data>
   <data name="Download.Cta.Action" xml:space="preserve"><value>Leer inicio rápido</value></data>
+  <data name="Maintenance.Status" xml:space="preserve"><value>Mantenimiento</value></data>
+  <data name="Maintenance.Title" xml:space="preserve"><value>La base de datos del sistema requiere mantenimiento</value></data>
+  <data name="Maintenance.Unavailable" xml:space="preserve"><value>Este sitio no está disponible temporalmente. Ponte en contacto con el administrador del sistema.</value></data>
+  <data name="Maintenance.AdminInstruction" xml:space="preserve"><value>Los administradores deben iniciar sesión en el servidor o contenedor donde está implementado este sitio y consultar la consola de la aplicación o los registros del servidor. El comando de actualización debe ejecutarse en ese entorno, no en el cliente que está viendo esta página.</value></data>
+  <data name="Maintenance.CommandInstruction" xml:space="preserve"><value>Después de confirmar que se requiere la actualización, haz primero una copia de seguridad de la base de datos y ejecuta el comando de actualización independiente desde el directorio de la aplicación en el servidor o contenedor. Este comando no inicia el sitio normal ni las tareas en segundo plano de XNCF:</value></data>
+  <data name="Maintenance.PublishedInstruction" xml:space="preserve"><value>En una implementación publicada, ejecuta:</value></data>
+  <data name="Maintenance.Note" xml:space="preserve"><value>Si la conexión a la base de datos no está disponible o no se pueden determinar de forma segura las migraciones pendientes, el comando rechazará modificar la base de datos. Cuando la actualización termine y muestre «Actualización de la base de datos completada», reinicia el sitio normalmente.</value></data>
+  <data name="Maintenance.RefreshHome" xml:space="preserve"><value>Actualización completada, volver a intentar la página de inicio</value></data>
 
 </root>

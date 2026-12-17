@@ -233,5 +233,13 @@
   <data name="Download.Cta.Title" xml:space="preserve"><value>Make NCF the dependable foundation for your next system</value></data>
   <data name="Download.Cta.Description" xml:space="preserve"><value>Run it first, then go deeper. Start with a working system and grow it into your own AI-native application.</value></data>
   <data name="Download.Cta.Action" xml:space="preserve"><value>Read the quick start</value></data>
+  <data name="Maintenance.Status" xml:space="preserve"><value>Maintenance</value></data>
+  <data name="Maintenance.Title" xml:space="preserve"><value>Database maintenance is required</value></data>
+  <data name="Maintenance.Unavailable" xml:space="preserve"><value>This site is temporarily unavailable. Please contact the system administrator.</value></data>
+  <data name="Maintenance.AdminInstruction" xml:space="preserve"><value>Administrators should sign in to the server or container hosting this site and check the application console or server logs. The upgrade command must run in that deployment environment, not on the client viewing this page.</value></data>
+  <data name="Maintenance.CommandInstruction" xml:space="preserve"><value>After confirming the upgrade is required, back up the database first, then run the standalone upgrade command from the application directory on the server or container. This command does not start the normal website or XNCF background tasks:</value></data>
+  <data name="Maintenance.PublishedInstruction" xml:space="preserve"><value>For a published deployment, run:</value></data>
+  <data name="Maintenance.Note" xml:space="preserve"><value>If the database connection is unavailable or pending migrations cannot be determined safely, the command will refuse to modify the database. After the upgrade completes and displays “Database upgrade completed”, restart the site normally.</value></data>
+  <data name="Maintenance.RefreshHome" xml:space="preserve"><value>Upgrade complete, try the home page again</value></data>
 
 </root>

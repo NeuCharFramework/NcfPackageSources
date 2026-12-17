@@ -13,12 +13,14 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Fix ChangeSet review page model compatibility with the admin layout.
+
 ----------------------------------------------------------------*/
 
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using Senparc.Areas.Admin;
 using Senparc.Ncf.AreaBase.Admin.Filters;
@@ -33,14 +35,15 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages.Looping;
 /// Provides the protected reviewer surface for pending ChangeSets.
 /// </summary>
 [AdminAuthorize(NcfAuthorizationPolicyNames.AdminOnly)]
-public sealed class ReviewModel : PageModel
+public sealed class ReviewModel : BaseAdminPageModel
 {
     private readonly LoopingChangeSetAppService _changeSets;
     private readonly IStringLocalizer<AdminResource> _localizer;
 
     public ReviewModel(
+        IServiceProvider serviceProvider,
         LoopingChangeSetAppService changeSets,
-        IStringLocalizer<AdminResource> localizer)
+        IStringLocalizer<AdminResource> localizer) : base(serviceProvider)
     {
         _changeSets = changeSets;
         _localizer = localizer;
