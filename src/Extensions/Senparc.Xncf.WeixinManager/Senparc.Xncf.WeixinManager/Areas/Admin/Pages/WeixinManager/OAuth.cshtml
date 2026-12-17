@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = XR["Mp.OAuth.Title"];
 }
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div class="weixin-manager-page">
 <div class="x_panel">
     <div class="x_title"><h2>网页授权</h2><div class="clearfix"></div></div>
     <div class="x_content">
@@ -67,6 +71,8 @@
         }
     </div>
 </div>
+</div>
+
 @section scripts {
     <script>
         new Vue({ el: '#app' });

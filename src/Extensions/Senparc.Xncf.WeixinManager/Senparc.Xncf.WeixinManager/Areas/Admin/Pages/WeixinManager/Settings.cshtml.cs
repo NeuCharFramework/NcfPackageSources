@@ -50,8 +50,17 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid) return Page();
-            var saved = await _service.SaveAsync(Account);
-            return RedirectToPage("./Settings", new { uid = Uid, id = saved.Id });
+            try
+            {
+                var saved = await _service.SaveAsync(Account);
+                return RedirectToPage("./Settings", new { uid = Uid, id = saved.Id });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(nameof(Account.PlatformType), ex.Message);
+                Accounts = await _service.GetDtosAsync();
+                return Page();
+            }
         }
     }
 }

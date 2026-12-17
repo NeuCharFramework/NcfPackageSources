@@ -4,6 +4,10 @@
     ViewData["Title"] = XR["Token.Title"];
 }
 @await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div class="weixin-manager-page">
 <div class="x_panel">
     <div class="x_title"><h2>@XR["Token.Title"]</h2><div class="clearfix"></div></div>
     <div class="x_content">
@@ -92,6 +96,8 @@
         }
     </div>
 </div>
+</div>
+
 @section scripts {
     <script>
         new Vue({ el: '#app' });

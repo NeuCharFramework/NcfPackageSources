@@ -65,6 +65,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         public async Task<WeixinPlatformAccount> SaveAsync(WeixinPlatformAccountDto dto)
         {
+            var duplicate = (await GetFullListAsync(z => z.PlatformType == dto.PlatformType)
+                .ConfigureAwait(false))
+                .Any(z => z.Id != dto.Id);
+            if (duplicate)
+            {
+                throw new InvalidOperationException($"微信平台“{dto.PlatformType}”只能保存一个配置。");
+            }
+
             var item = dto.Id > 0
                 ? await GetObjectAsync(z => z.Id == dto.Id).ConfigureAwait(false)
                 : WeixinPlatformAccount.Create(dto.Name, dto.PlatformType);

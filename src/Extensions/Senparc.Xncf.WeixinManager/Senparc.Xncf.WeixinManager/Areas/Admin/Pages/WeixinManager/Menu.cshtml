@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = XR["Mp.Menu.Title"];
 }
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div class="weixin-manager-page">
 <div class="x_panel">
     <div class="x_title"><h2>自定义菜单</h2><div class="clearfix"></div></div>
     <div class="x_content">
@@ -40,6 +44,8 @@
         </form>
     </div>
 </div>
+</div>
+
 @section scripts {
     <script>
         new Vue({ el: '#app' });

@@ -1,0 +1,271 @@
+<style>
+    [data-ncf-doc-help-root] .ncf-doc-help-standalone {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        overflow: visible;
+    }
+
+    [data-ncf-doc-help-root] .ncf-doc-help-button {
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .weixin-manager-page {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .weixin-manager-page .weixin-manager-card {
+        width: 100%;
+        border: 1px solid #ebeef5;
+        border-radius: 4px;
+    }
+
+    .weixin-manager-page .weixin-manager-card-header {
+        color: #303133;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .weixin-manager-page .weixin-manager-card-content {
+        color: #606266;
+    }
+
+    .weixin-manager-page .x_panel {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 16px;
+        padding: 0;
+        border: 1px solid #ebeef5;
+        border-radius: 4px;
+        background: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .04);
+    }
+
+    .weixin-manager-page .x_title {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 0 20px;
+        border-bottom: 1px solid #ebeef5;
+    }
+
+    .weixin-manager-page .x_title h2 {
+        margin: 0;
+        color: #303133;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .weixin-manager-page .x_content {
+        box-sizing: border-box;
+        padding: 20px;
+        color: #606266;
+    }
+
+    .weixin-manager-page .table {
+        width: 100%;
+        margin: 12px 0 20px;
+        border-collapse: collapse;
+        color: #606266;
+        font-size: 13px;
+    }
+
+    .weixin-manager-page .table th,
+    .weixin-manager-page .table td {
+        padding: 10px 12px;
+        border: 1px solid #ebeef5;
+        text-align: left;
+        line-height: 1.4;
+    }
+
+    .weixin-manager-page .table th {
+        color: #606266;
+        background: #f5f7fa;
+        font-weight: 500;
+    }
+
+    .weixin-manager-page .table-striped tbody tr:nth-child(even) {
+        background: #fafafa;
+    }
+
+    .weixin-manager-page .form-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .weixin-manager-page .form-control {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 32px;
+        padding: 5px 10px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        color: #606266;
+        background: #fff;
+    }
+
+    .weixin-manager-page .form-horizontal .item.form-group {
+        display: grid;
+        grid-template-columns: minmax(180px, 220px) minmax(280px, 680px);
+        align-items: center;
+        gap: 16px;
+        max-width: 960px;
+        margin: 0 0 14px;
+    }
+
+    .weixin-manager-page .form-horizontal .control-label {
+        color: #606266;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: right;
+    }
+
+    .weixin-manager-page .form-horizontal .col-md-6 {
+        width: 100%;
+    }
+
+    .weixin-manager-page .form-horizontal h3 {
+        max-width: 960px;
+        margin: 24px 0 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #ebeef5;
+        color: #303133;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .weixin-manager-page .form-horizontal h3:first-of-type {
+        margin-top: 8px;
+    }
+
+    .weixin-manager-page .form-horizontal input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #409eff;
+    }
+
+    .weixin-manager-page .ln_solid {
+        max-width: 960px;
+        margin: 24px 0 16px;
+        border-top: 1px solid #ebeef5;
+    }
+
+    .weixin-manager-page .btn {
+        display: inline-block;
+        box-sizing: border-box;
+        min-height: 32px;
+        padding: 7px 14px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        color: #606266;
+        background: #fff;
+        cursor: pointer;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .weixin-manager-page .btn:hover {
+        color: #409eff;
+        border-color: #c6e2ff;
+        background: #ecf5ff;
+    }
+
+    .weixin-manager-page .btn-primary {
+        color: #fff;
+        border-color: #409eff;
+        background: #409eff;
+    }
+
+    .weixin-manager-page .btn-primary:hover {
+        color: #fff;
+        border-color: #66b1ff;
+        background: #66b1ff;
+    }
+
+    .weixin-manager-page .btn-sm {
+        min-height: 28px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .weixin-manager-page .label {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+    }
+
+    .weixin-manager-page .label-success {
+        color: #67c23a;
+        background: #f0f9eb;
+    }
+
+    .weixin-manager-page .label-default {
+        color: #909399;
+        background: #f4f4f5;
+    }
+
+    .weixin-manager-page .text-muted {
+        color: #909399;
+    }
+
+    .weixin-manager-page .text-danger {
+        color: #f56c6c;
+    }
+
+    .weixin-manager-page .alert {
+        margin: 12px 0;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+    }
+
+    .weixin-manager-page .alert-success {
+        color: #67c23a;
+        border-color: #e1f3d8;
+        background: #f0f9eb;
+    }
+
+    .weixin-manager-page .alert-warning {
+        color: #e6a23c;
+        border-color: #faecd8;
+        background: #fdf6ec;
+    }
+
+    .weixin-manager-page .alert-danger {
+        color: #f56c6c;
+        border-color: #fde2e2;
+        background: #fef0f0;
+    }
+
+    @@media (max-width: 768px) {
+        .weixin-manager-page .x_content {
+            padding: 12px;
+            overflow-x: auto;
+        }
+
+        .weixin-manager-page .table {
+            min-width: 680px;
+        }
+
+        .weixin-manager-page .form-horizontal .item.form-group {
+            display: block;
+            max-width: none;
+        }
+
+        .weixin-manager-page .form-horizontal .control-label {
+            display: block;
+            margin-bottom: 6px;
+            text-align: left;
+        }
+    }
+</style>

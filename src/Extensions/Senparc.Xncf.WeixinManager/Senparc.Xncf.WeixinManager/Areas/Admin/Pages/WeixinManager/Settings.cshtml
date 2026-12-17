@@ -4,9 +4,15 @@
     ViewData["Title"] = XR["Settings.Title"];
 }
 @await Html.PartialAsync("_DocHelpStandalone", "weixin.settings")
-<div class="x_panel">
-    <div class="x_title"><h2>@XR["Settings.Title"]</h2><div class="clearfix"></div></div>
-    <div class="x_content">
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div class="weixin-manager-page">
+<el-card shadow="never" class="weixin-manager-card">
+    <div slot="header" class="weixin-manager-card-header">
+        <span>@XR["Settings.Title"]</span>
+    </div>
+    <div class="weixin-manager-card-content">
         <div style="margin-bottom: 16px;">
             @foreach (var account in Model.Accounts)
             {
@@ -41,7 +47,6 @@
                         <option value="5">微信支付 V3</option>
                     </select>
                 </div>
-            </div>
 
             <h3>@XR["Settings.OfficialAccount"]</h3>
             @Field("Account.WeixinAppId", "WeixinAppId")
@@ -97,6 +102,7 @@
             <a asp-page="./Index" asp-route-uid="@Model.Uid" class="btn btn-primary">@XR["Common.Cancel"]</a>
         </form>
     </div>
+</el-card>
 </div>
 @functions {
     IHtmlContent Field(string expression, string label)
@@ -124,6 +130,8 @@
         _ => null
     };
 }
+</div>
+
 @section scripts {
     <script>
         new Vue({ el: '#app' });
