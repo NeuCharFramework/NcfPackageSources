@@ -1,4 +1,4 @@
-/*----------------------------------------------------------------
+﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
 
@@ -61,8 +61,14 @@ namespace Senparc.Xncf.WeixinManager
              new AreaPageMenuItem(GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API Swagger"),"fa fa-file-code-o"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"),"fa fa-comments"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"),"fa fa-cog"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"),"fa fa-heartbeat"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"),"fa fa-th-list"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Audit"), WeixinManagerResource.Get("Audit.Title", "操作审计"),"fa fa-history"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), "个人微信 Bot","fa fa-wechat"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"),"fa fa-users"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"),"fa fa-sign-in"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"),"fa fa-bars"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"),"fa fa-newspaper-o"),
         };
 
         /// <summary>

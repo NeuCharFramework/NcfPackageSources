@@ -449,4 +449,76 @@
   <data name="Settings.PaymentV3" xml:space="preserve"><value>WeChat Pay V3</value></data>
   <data name="Settings.OpenPlatform" xml:space="preserve"><value>Plataforma abierta</value></data>
   <data name="Settings.Agent" xml:space="preserve"><value>Extensiones y proxy</value></data>
+  <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
+  <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
+  <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
+  <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
+  <data name="Capability.Delivered" xml:space="preserve"><value>Fully delivered</value></data>
+  <data name="Capability.Gaps" xml:space="preserve"><value>SDK gaps</value></data>
+  <data name="Capability.ApiClass" xml:space="preserve"><value>API class</value></data>
+  <data name="Capability.Risk" xml:space="preserve"><value>Risk</value></data>
+  <data name="Capability.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Capability.Keyword" xml:space="preserve"><value>API class or category</value></data>
+  <data name="Capability.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Capability.AllPlatforms" xml:space="preserve"><value>All platforms</value></data>
+  <data name="Capability.AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="Capability.AllRisks" xml:space="preserve"><value>All risk levels</value></data>
+  <data name="Capability.Empty" xml:space="preserve"><value>No capability matches the filters.</value></data>
+  <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
+  <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
+  <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
+  <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
+  <data name="Platform.MiniProgram" xml:space="preserve"><value>Mini Program</value></data>
+  <data name="Platform.Payment" xml:space="preserve"><value>WeChat Pay</value></data>
+  <data name="Platform.WorkWeixin" xml:space="preserve"><value>WeCom (Work Weixin)</value></data>
+  <data name="Platform.OpenPlatform" xml:space="preserve"><value>Open Platform</value></data>
+  <data name="Status.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>Partially delivered</value></data>
+  <data name="Status.Implemented" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Status.SdkGap" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Risk.Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Risk.High" xml:space="preserve"><value>High</value></data>
+  <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
+  <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
+  <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
+  <data name="Token.Kind" xml:space="preserve"><value>Token / ticket</value></data>
+  <data name="Token.Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Token.State" xml:space="preserve"><value>State</value></data>
+  <data name="Token.ExpireTime" xml:space="preserve"><value>Expires at</value></data>
+  <data name="Token.Remaining" xml:space="preserve"><value>Time remaining</value></data>
+  <data name="TokenState.NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="TokenState.NotCached" xml:space="preserve"><value>Not cached</value></data>
+  <data name="TokenState.Valid" xml:space="preserve"><value>Valid</value></data>
+  <data name="TokenState.Expiring" xml:space="preserve"><value>Expiring soon</value></data>
+  <data name="TokenState.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Account.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Account.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Account.Check" xml:space="preserve"><value>Check connectivity</value></data>
+  <data name="Account.Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Account.Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Account.ConfirmDisable" xml:space="preserve"><value>Disable this account? Token checks and API calls for it will stop.</value></data>
+  <data name="Account.IsDisabled" xml:space="preserve"><value>This account is disabled; enable it first.</value></data>
+  <data name="Account.CheckNothing" xml:space="preserve"><value>No platform has both an identifier and a secret configured.</value></data>
+  <data name="Account.CheckOk" xml:space="preserve"><value>Connected</value></data>
+  <data name="Account.CheckFail" xml:space="preserve"><value>Failed</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>Operation Audit</value></data>
+  <data name="Audit.Hint" xml:space="preserve"><value>Records account, operator, action, success state and safe error codes. Secrets and tokens are never stored.</value></data>
+  <data name="Audit.AccountId" xml:space="preserve"><value>Account ID</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Audit.AllResults" xml:space="preserve"><value>All results</value></data>
+  <data name="Audit.Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Audit.Fail" xml:space="preserve"><value>Failure</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>No audit records yet.</value></data>
+  <data name="Audit.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Audit.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Audit.Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Audit.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Audit.ErrorCode" xml:space="preserve"><value>Error code</value></data>
 </root>

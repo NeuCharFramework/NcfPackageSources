@@ -1,0 +1,99 @@
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
+using Senparc.Xncf.WeixinManager.Domain.Services;
+
+namespace Senparc.Xncf.WeixinManager.Tests.Capabilities;
+
+[TestClass]
+public class WeixinCapabilityCatalogTests
+{
+    [TestMethod]
+    public void CatalogCoversAllFivePlatforms()
+    {
+        foreach (var platform in Enum.GetValues<WeixinPlatformKind>())
+        {
+            Assert.IsTrue(WeixinCapabilityCatalog.All.Any(z => z.Platform == platform), platform.ToString());
+        }
+    }
+
+    [TestMethod]
+    public void EntriesAreUniquePerPlatform()
+    {
+        var duplicates = WeixinCapabilityCatalog.All
+            .GroupBy(z => (z.Platform, z.ApiClass)).Where(g => g.Count() > 1).ToList();
+        Assert.AreEqual(0, duplicates.Count);
+    }
+
+    [TestMethod]
+    public void UnsupportedCapabilitiesAreReportedAsGapsNotDelivered()
+    {
+        var gaps = WeixinCapabilityCatalog.Query(null, null, WeixinImplementationStatus.SdkGap, null).ToList();
+        Assert.IsTrue(gaps.Count > 0);
+        Assert.IsTrue(gaps.All(z => z.MethodCount == 0 && !string.IsNullOrEmpty(z.Note)));
+    }
+
+    [TestMethod]
+    public void QueryFiltersByPlatformAndKeyword()
+    {
+        var items = WeixinCapabilityCatalog.Query(WeixinPlatformKind.WorkWeixin, "meeting", null, null).ToList();
+        Assert.IsTrue(items.Count > 0);
+        Assert.IsTrue(items.All(z => z.Platform == WeixinPlatformKind.WorkWeixin));
+    }
+}
+
+[TestClass]
+public class WeixinTokenHealthServiceTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+    [TestMethod]
+    public void EvaluateClassifiesExpiryWindows()
+    {
+        Assert.AreEqual(WeixinTokenState.NotCached, WeixinTokenHealthService.Evaluate(null, Now));
+        Assert.AreEqual(WeixinTokenState.Expired, WeixinTokenHealthService.Evaluate(Now.AddSeconds(-1), Now));
+        Assert.AreEqual(WeixinTokenState.Expiring, WeixinTokenHealthService.Evaluate(Now.AddMinutes(5), Now));
+        Assert.AreEqual(WeixinTokenState.Valid, WeixinTokenHealthService.Evaluate(Now.AddHours(1), Now));
+    }
+
+    [TestMethod]
+    public void MaskNeverRevealsShortValues()
+    {
+        Assert.AreEqual("****", WeixinTokenHealthService.Mask("abcd"));
+        Assert.AreEqual("wx1***678", WeixinTokenHealthService.Mask("wx1234567678"));
+    }
+}
+
+[TestClass]
+public class WeixinAccountOperationServiceTests
+{
+    [TestMethod]
+    public void AuditMessageContainsOnlyOperatorActionAndAccountId()
+    {
+        var message = WeixinAccountOperationService.BuildAuditMessage("admin", "disable", 7);
+        Assert.AreEqual("[WeixinManager.Audit] operator=admin action=disable account=7", message);
+    }
+
+    [TestMethod]
+    public void AuditMessageFallsBackToUnknownOperator()
+    {
+        StringAssert.Contains(WeixinAccountOperationService.BuildAuditMessage(null, "enable", 1, "x"), "operator=unknown");
+    }
+}
+
+[TestClass]
+public class WeixinAuditLogTests
+{
+    [TestMethod]
+    public void AuditEntitySanitizesSensitiveLengthFields()
+    {
+        var longAction = new string('x', 200);
+        var log = Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinAuditLog.Create(
+            1, Senparc.Weixin.PlatformType.MP, "admin", longAction, true,
+            new string('d', 300), new string('e', 150));
+        Assert.AreEqual(100, log.Action.Length);
+        Assert.AreEqual(200, log.Detail.Length);
+        Assert.AreEqual(100, log.ErrorCode.Length);
+    }
+}

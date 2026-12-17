@@ -216,7 +216,25 @@ public class WeixinClawAccountService : ServiceBase<WeixinClawAccount>, IService
     {
         WeixinClawAccount account;
         var baseUrl = WeixinClaw.WeixinClawApi.NormalizeBaseUrl(dto.BaseUrl);
-        if (dto.Id > 0)
+        if (!string.IsNullOrWhiteSpace(dto.IlinkBotId))
+        {
+            account = await GetObjectAsync(z => z.IlinkBotId == dto.IlinkBotId.Trim()).ConfigureAwait(false);
+        }
+        else
+        {
+            account = null;
+        }
+
+        if (account != null)
+        {
+            account.UpdateSettings(
+                dto.Name?.Trim(),
+                baseUrl,
+                ProtectToken(dto.BotToken),
+                dto.PromptRangeCode?.Trim(),
+                dto.Enabled);
+        }
+        else if (dto.Id > 0)
         {
             account = await GetObjectAsync(z => z.Id == dto.Id).ConfigureAwait(false);
             if (account == null)

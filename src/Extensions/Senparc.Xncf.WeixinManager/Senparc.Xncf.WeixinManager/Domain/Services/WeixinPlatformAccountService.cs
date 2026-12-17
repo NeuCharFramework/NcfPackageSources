@@ -97,6 +97,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             return item;
         }
 
+        /// <summary>Server-side only: decrypts a stored secret for SDK calls. Never return the result to a client.</summary>
+        public string Unprotect(string protectedValue)
+            => string.IsNullOrWhiteSpace(protectedValue) ? null : _protector.Unprotect(protectedValue);
+
         private string ProtectOrKeep(string value, string existing)
             => string.IsNullOrWhiteSpace(value) ? existing : _protector.Protect(value.Trim());
 

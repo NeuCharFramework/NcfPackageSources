@@ -1,4 +1,4 @@
-/*----------------------------------------------------------------
+﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
 
@@ -58,6 +58,7 @@ namespace Senparc.Xncf.WeixinManager
             modelBuilder.ApplyConfiguration(new WeixinClawMessageReceiptConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawMessageRecordConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawBindingProfileConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAuditLogConfigurationMapping());
         }
 
         /// <summary>
@@ -77,6 +78,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinClawConversationDto>();
             services.AddScoped<WeixinClawBindingProfileDto>();
             services.AddScoped<WeixinPlatformAccountDto>();
+            services.AddScoped<WeixinAuditLog>();
 
             //services.AddScoped<UserTag>();
             //services.AddScoped<UserTag_WeixinUser>();

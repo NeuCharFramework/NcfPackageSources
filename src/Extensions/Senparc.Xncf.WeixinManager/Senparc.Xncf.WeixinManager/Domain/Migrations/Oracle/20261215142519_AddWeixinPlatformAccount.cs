@@ -77,7 +77,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Oracle
                 name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
                 table: "WeixinManager_WeixinClawAccount",
                 column: "IlinkBotId",
-                unique: true,
                 filter: "\"IlinkBotId\" IS NOT NULL");
 
             migrationBuilder.AddForeignKey(

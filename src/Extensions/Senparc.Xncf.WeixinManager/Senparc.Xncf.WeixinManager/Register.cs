@@ -1,4 +1,4 @@
-/*----------------------------------------------------------------
+﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
 
@@ -127,6 +127,9 @@ namespace Senparc.Xncf.WeixinManager
             services.AddDataProtection();
             services.AddScoped<MpAccountService>();
             services.AddScoped<WeixinPlatformAccountService>();
+            services.AddScoped<WeixinTokenHealthService>();
+            services.AddScoped<WeixinAccountOperationService>();
+            services.AddScoped<WeixinAuditLogService>();
             services.AddScoped<WeixinClawAccountService>();
             services.AddScoped<WeixinClawMessageReceiptService>();
             services.AddScoped<WeixinClawMessageRecordService>();

@@ -1,0 +1,72 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.DraftModel
+@{
+    ViewData["Title"] = XR["Mp.Draft.Title"];
+}
+<div class="x_panel">
+    <div class="x_title"><h2>草稿箱</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <div class="form-group">
+                <label>公众号</label>
+                <select name="AccountId" class="form-control">
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <option value="@account.Id" selected="@(account.Id == Model.AccountId)">@account.Name (@account.AppId)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" asp-page-handler="Load" class="btn btn-info">刷新草稿列表</button>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">@Model.Message</div>
+        }
+        <hr />
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <input type="hidden" name="AccountId" value="@Model.AccountId" />
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group"><label>标题</label><input name="Draft.title" value="@Model.Draft.title" class="form-control" /></div>
+                    <div class="form-group"><label>作者</label><input name="Draft.author" value="@Model.Draft.author" class="form-control" /></div>
+                    <div class="form-group"><label>摘要</label><textarea name="Draft.digest" class="form-control">@Model.Draft.digest</textarea></div>
+                    <div class="form-group"><label>缩略图 media_id</label><input name="Draft.thumb_media_id" value="@Model.Draft.thumb_media_id" class="form-control" /></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group"><label>原文链接</label><input name="Draft.content_source_url" value="@Model.Draft.content_source_url" class="form-control" /></div>
+                    <div class="form-group"><label>显示封面</label><select name="Draft.show_cover_pic" class="form-control"><option value="0">否</option><option value="1">是</option></select></div>
+                </div>
+            </div>
+            <div class="form-group"><label>正文（HTML）</label><textarea name="Draft.content" rows="12" class="form-control">@Model.Draft.content</textarea></div>
+            <button type="submit" asp-page-handler="Create" class="btn btn-primary">新增草稿</button>
+        </form>
+        <hr />
+        <table class="table table-striped table-bordered">
+            <thead><tr><th>media_id</th><th>标题</th><th>更新时间</th><th>操作</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.media_id</td>
+                        <td>@(item.content?.news_item?.FirstOrDefault()?.title)</td>
+                        <td>@Model.FormatTime(item.update_time)</td>
+                        <td>
+                            <form method="post" style="display:inline">
+                                <input type="hidden" name="uid" value="@Model.Uid" />
+                                <input type="hidden" name="AccountId" value="@Model.AccountId" />
+                                <input type="hidden" name="MediaId" value="@item.media_id" />
+                                <button type="submit" asp-page-handler="Delete" class="btn btn-danger btn-xs" onclick="return confirm('确认删除草稿？')">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -77,8 +77,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.PostgreSQL
             migrationBuilder.CreateIndex(
                 name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
                 table: "WeixinManager_WeixinClawAccount",
-                column: "IlinkBotId",
-                unique: true);
+                column: "IlinkBotId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_WeixinManager_WeixinClawMessageReceipt_WeixinManager_Weixin~",

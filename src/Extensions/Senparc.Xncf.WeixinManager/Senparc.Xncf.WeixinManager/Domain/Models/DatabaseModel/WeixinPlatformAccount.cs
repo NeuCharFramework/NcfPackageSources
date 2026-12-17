@@ -132,6 +132,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             SetUpdateTime(DateTime.UtcNow);
         }
 
+        public void SetEnabled(bool enabled) => Enabled = enabled;
+
         public static WeixinPlatformAccount Create(string name, PlatformType platformType)
         {
             var configuration = new WeixinPlatformAccount();

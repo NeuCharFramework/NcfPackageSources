@@ -1,0 +1,42 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MenuModel
+@{
+    ViewData["Title"] = XR["Mp.Menu.Title"];
+}
+<div class="x_panel">
+    <div class="x_title"><h2>自定义菜单</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <div class="form-group">
+                <label>公众号</label>
+                <select name="AccountId" class="form-control">
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <option value="@account.Id" selected="@(account.Id == Model.AccountId)">@account.Name (@account.AppId)</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" asp-page-handler="Load" class="btn btn-info">读取当前菜单</button>
+            <button type="submit" asp-page-handler="Delete" class="btn btn-danger" onclick="return confirm('确认删除当前公众号菜单？')">删除菜单</button>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success">@Model.Message</div>
+        }
+        <hr />
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <input type="hidden" name="AccountId" value="@Model.AccountId" />
+            <div class="form-group">
+                <label>菜单 JSON</label>
+                <textarea name="MenuJson" rows="18" class="form-control">@Model.MenuJson</textarea>
+            </div>
+            <button type="submit" asp-page-handler="Save" class="btn btn-primary">发布菜单</button>
+        </form>
+    </div>
+</div>
