@@ -1,0 +1,115 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.CapabilitiesModel
+@using Senparc.Xncf.WeixinManager.Domain.Capabilities
+@{
+    ViewData["Title"] = XR["Capability.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.overview")
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Capability.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Capability.Hint"]</p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>@XR["Capability.Platform"]</th>
+                    <th>@XR["Capability.ApiClasses"]</th>
+                    <th>@XR["Capability.Methods"]</th>
+                    <th>@XR["Capability.Delivered"]</th>
+                    <th>@XR["Capability.Gaps"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Summaries)
+                {
+                    <tr>
+                        <td>@XR["Platform." + s.Platform]</td>
+                        <td>@s.ApiClasses</td>
+                        <td>@s.Methods</td>
+                        <td>@s.Delivered</td>
+                        <td>@s.Gaps</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <form method="get" class="form-inline" style="margin-bottom: 12px;">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <select name="Platform" class="form-control">
+                <option value="">@XR["Capability.AllPlatforms"]</option>
+                @foreach (var p in Enum.GetValues<WeixinPlatformKind>())
+                {
+                    <option value="@p" selected="@(Model.Platform == p)">@XR["Platform." + p]</option>
+                }
+            </select>
+            <select name="Status" class="form-control">
+                <option value="">@XR["Capability.AllStatuses"]</option>
+                @foreach (var p in Enum.GetValues<WeixinImplementationStatus>())
+                {
+                    <option value="@p" selected="@(Model.Status == p)">@XR["Status." + p]</option>
+                }
+            </select>
+            <select name="Risk" class="form-control">
+                <option value="">@XR["Capability.AllRisks"]</option>
+                @foreach (var p in Enum.GetValues<WeixinRiskLevel>())
+                {
+                    <option value="@p" selected="@(Model.Risk == p)">@XR["Risk." + p]</option>
+                }
+            </select>
+            <input name="Keyword" value="@Model.Keyword" class="form-control" placeholder="@XR["Capability.Keyword"]" />
+            <button type="submit" class="btn btn-primary">@XR["Capability.Search"]</button>
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="text-muted">@XR["Capability.Empty"]</p>
+        }
+        else
+        {
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>@XR["Capability.Platform"]</th>
+                        <th>@XR["Capability.ApiClass"]</th>
+                        <th>@XR["Capability.Methods"]</th>
+                        <th>@XR["Capability.Risk"]</th>
+                        <th>@XR["Capability.Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@XR["Platform." + item.Platform]</td>
+                            <td>
+                                @item.ApiClass
+                                @if (!string.IsNullOrEmpty(item.Note))
+                                {
+                                    <div class="text-danger"><small>@XR["Capability.Note." + item.Category]</small></div>
+                                }
+                            </td>
+                            <td>@item.MethodCount</td>
+                            <td>@XR["Risk." + item.Risk]</td>
+                            <td>@XR["Status." + item.Status]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div>
+                @XR["Capability.PageInfo", Model.PageIndex, Model.TotalPages, Model.Total]
+                @if (Model.PageIndex > 1)
+                {
+                    <a class="btn btn-default btn-sm" asp-page="./Capabilities" asp-route-uid="@Model.Uid" asp-route-Platform="@Model.Platform"
+                       asp-route-Status="@Model.Status" asp-route-Risk="@Model.Risk" asp-route-Keyword="@Model.Keyword"
+                       asp-route-PageIndex="@(Model.PageIndex - 1)">@XR["Capability.Prev"]</a>
+                }
+                @if (Model.PageIndex < Model.TotalPages)
+                {
+                    <a class="btn btn-default btn-sm" asp-page="./Capabilities" asp-route-uid="@Model.Uid" asp-route-Platform="@Model.Platform"
+                       asp-route-Status="@Model.Status" asp-route-Risk="@Model.Risk" asp-route-Keyword="@Model.Keyword"
+                       asp-route-PageIndex="@(Model.PageIndex + 1)">@XR["Capability.Next"]</a>
+                }
+            </div>
+        }
+    </div>
+</div>

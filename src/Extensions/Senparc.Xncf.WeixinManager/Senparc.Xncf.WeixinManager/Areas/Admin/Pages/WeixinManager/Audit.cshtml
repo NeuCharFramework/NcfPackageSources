@@ -1,0 +1,45 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AuditModel
+@using Senparc.Weixin
+@{
+    ViewData["Title"] = XR["Audit.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.overview")
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Audit.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Audit.Hint"]</p>
+        <form method="get" class="form-inline" style="margin-bottom: 12px;">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <input name="AccountId" type="number" min="1" value="@Model.AccountId" class="form-control" placeholder="@XR["Audit.AccountId"]" />
+            <input name="Action" value="@Model.Action" class="form-control" placeholder="@XR["Audit.Action"]" />
+            <select name="Success" class="form-control">
+                <option value="">@XR["Audit.AllResults"]</option>
+                <option value="true" selected="@(Model.Success == true)">@XR["Audit.Success"]</option>
+                <option value="false" selected="@(Model.Success == false)">@XR["Audit.Fail"]</option>
+            </select>
+            <button type="submit" class="btn btn-primary">@XR["Capability.Search"]</button>
+        </form>
+        @if (Model.Items == null || Model.Items.TotalCount == 0)
+        {
+            <p class="text-muted">@XR["Audit.Empty"]</p>
+        }
+        else
+        {
+            <table class="table table-striped table-bordered">
+                <thead><tr><th>@XR["Audit.Time"]</th><th>@XR["Audit.AccountId"]</th><th>@XR["Audit.Platform"]</th><th>@XR["Audit.Operator"]</th><th>@XR["Audit.Action"]</th><th>@XR["Audit.Result"]</th><th>@XR["Audit.ErrorCode"]</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr><td>@item.AddTime.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@item.AccountId</td><td>@XR["Platform." + item.PlatformType]</td><td>@item.OperatorName</td><td>@item.Action</td><td>@(item.Success ? XR["Audit.Success"] : XR["Audit.Fail"])</td><td>@item.ErrorCode</td></tr>
+                }
+                </tbody>
+            </table>
+            <div>
+                @XR["Capability.PageInfo", Model.Items.PageIndex, Model.Items.PageCount, Model.Items.TotalCount]
+                @if (Model.Items.PageIndex > 1) { <a class="btn btn-default btn-sm" asp-page="./Audit" asp-route-uid="@Model.Uid" asp-route-PageIndex="@(Model.Items.PageIndex-1)" asp-route-AccountId="@Model.AccountId" asp-route-Action="@Model.Action" asp-route-Success="@Model.Success">@XR["Capability.Prev"]</a> }
+                @if (Model.Items.PageIndex < Model.Items.PageCount) { <a class="btn btn-default btn-sm" asp-page="./Audit" asp-route-uid="@Model.Uid" asp-route-PageIndex="@(Model.Items.PageIndex+1)" asp-route-AccountId="@Model.AccountId" asp-route-Action="@Model.Action" asp-route-Success="@Model.Success">@XR["Capability.Next"]</a> }
+            </div>
+        }
+    </div>
+</div>

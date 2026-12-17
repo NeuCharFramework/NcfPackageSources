@@ -1,0 +1,69 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OAuthModel
+@{
+    ViewData["Title"] = XR["Mp.OAuth.Title"];
+}
+<div class="x_panel">
+    <div class="x_title"><h2>网页授权</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <div class="form-group">
+                <label>公众号</label>
+                <select name="AccountId" class="form-control">
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <option value="@account.Id" selected="@(account.Id == Model.AccountId)">@account.Name (@account.AppId)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>回调地址</label>
+                <input name="RedirectUrl" value="@Model.RedirectUrl" class="form-control" placeholder="https://example.com/Admin/WeixinManager/OAuth" />
+            </div>
+            <div class="form-group">
+                <label>授权作用域</label>
+                <select name="Scope" class="form-control">
+                    <option value="snsapi_base" selected="@(Model.Scope == "snsapi_base")">snsapi_base（仅 openid）</option>
+                    <option value="snsapi_userinfo" selected="@(Model.Scope == "snsapi_userinfo")">snsapi_userinfo（用户信息）</option>
+                </select>
+            </div>
+            <button type="submit" asp-page-handler="Build" class="btn btn-primary">生成授权链接</button>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.AuthorizeUrl))
+        {
+            <hr />
+            <label>授权链接</label>
+            <div class="input-group">
+                <input class="form-control" value="@Model.AuthorizeUrl" readonly />
+                <span class="input-group-btn"><a class="btn btn-success" href="@Model.AuthorizeUrl" target="_blank">打开授权</a></span>
+            </div>
+        }
+        <hr />
+        <form method="post">
+            <input type="hidden" name="uid" value="@Model.Uid" />
+            <input type="hidden" name="AccountId" value="@Model.AccountId" />
+            <input type="hidden" name="Scope" value="@Model.Scope" />
+            <div class="form-group">
+                <label>回调 code</label>
+                <input name="Code" value="@Model.Code" class="form-control" />
+            </div>
+            <button type="submit" asp-page-handler="Exchange" class="btn btn-info">换取用户信息</button>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+        @if (Model.OAuthUser != null)
+        {
+            <hr />
+            <table class="table table-bordered">
+                <tr><th>OpenId</th><td>@Model.OAuthUser.openid</td></tr>
+                <tr><th>昵称</th><td>@Model.OAuthUser.nickname</td></tr>
+                <tr><th>头像</th><td>@Model.OAuthUser.headimgurl</td></tr>
+                <tr><th>性别</th><td>@Model.OAuthUser.sex</td></tr>
+                <tr><th>地区</th><td>@Model.OAuthUser.country @Model.OAuthUser.province @Model.OAuthUser.city</td></tr>
+            </table>
+        }
+    </div>
+</div>

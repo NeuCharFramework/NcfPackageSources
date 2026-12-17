@@ -1,0 +1,94 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.TokenHealthModel
+@{
+    ViewData["Title"] = XR["Token.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Token.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Token.Hint"]</p>
+        @if (Model.Current == null)
+        {
+            <p>@XR["Token.NoAccount"] <a asp-page="./Settings" asp-route-uid="@Model.Uid">@XR["Settings.Title"]</a></p>
+        }
+        else
+        {
+            <div style="margin-bottom: 16px;">
+                @foreach (var account in Model.Accounts)
+                {
+                    <a class="btn @(account.Id == Model.Current.Id ? "btn-primary" : "btn-default")" asp-page="./TokenHealth"
+                       asp-route-id="@account.Id" asp-route-uid="@Model.Uid">@account.Name</a>
+                }
+            </div>
+            <form method="post" style="margin-bottom: 16px;">
+                <input type="hidden" name="uid" value="@Model.Uid" />
+                <input type="hidden" name="id" value="@Model.Current.Id" />
+                <span class="label @(Model.Current.Enabled ? "label-success" : "label-default")">@XR[Model.Current.Enabled ? "Account.Enabled" : "Account.Disabled"]</span>
+                @if (Model.Current.Enabled)
+                {
+                    <button type="submit" asp-page-handler="Check" class="btn btn-info btn-sm">@XR["Account.Check"]</button>
+                    <button type="submit" asp-page-handler="Toggle" name="enabled" value="false" class="btn btn-warning btn-sm"
+                            onclick="return confirm('@XR["Account.ConfirmDisable"]')">@XR["Account.Disable"]</button>
+                }
+                else
+                {
+                    <button type="submit" asp-page-handler="Toggle" name="enabled" value="true" class="btn btn-success btn-sm">@XR["Account.Enable"]</button>
+                }
+            </form>
+            @if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <div class="alert alert-warning">@XR["Account.IsDisabled"]</div>
+            }
+            @if (Model.CheckResults != null)
+            {
+                @if (Model.CheckResults.Count == 0)
+                {
+                    <div class="alert alert-warning">@XR["Account.CheckNothing"]</div>
+                }
+                @foreach (var r in Model.CheckResults)
+                {
+                    <div class="alert @(r.Success ? "alert-success" : "alert-danger")">
+                        @XR["Platform." + r.Platform]: @XR[r.Success ? "Account.CheckOk" : "Account.CheckFail"] @(r.Success ? "" : "(" + r.Code + ")")
+                    </div>
+                }
+            }
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="alert alert-danger">@XR["Token.Error"] (@Model.Error)</div>
+            }
+            @if (Model.Statuses.Count == 0 && string.IsNullOrEmpty(Model.Error))
+            {
+                <p class="text-muted">@XR["Token.Empty"]</p>
+            }
+            else if (Model.Statuses.Count > 0)
+            {
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>@XR["Capability.Platform"]</th>
+                            <th>@XR["Token.Kind"]</th>
+                            <th>@XR["Token.Identifier"]</th>
+                            <th>@XR["Token.State"]</th>
+                            <th>@XR["Token.ExpireTime"]</th>
+                            <th>@XR["Token.Remaining"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Statuses)
+                        {
+                            <tr>
+                                <td>@XR["Platform." + s.Platform]</td>
+                                <td>@s.Kind</td>
+                                <td>@s.MaskedIdentifier</td>
+                                <td>@XR["TokenState." + s.State]</td>
+                                <td>@(s.ExpireTime?.ToString("yyyy-MM-dd HH:mm:ss"))</td>
+                                <td>@(s.SecondsRemaining.HasValue ? s.SecondsRemaining + " s" : "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </div>
+</div>

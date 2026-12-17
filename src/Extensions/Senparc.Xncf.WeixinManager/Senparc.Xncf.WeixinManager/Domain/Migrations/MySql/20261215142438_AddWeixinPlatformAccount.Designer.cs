@@ -259,8 +259,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.MySql
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IlinkBotId")
-                        .IsUnique();
+                    b.HasIndex("IlinkBotId");
 
                     b.ToTable("WeixinManager_WeixinClawAccount");
                 });

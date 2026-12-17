@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 enhance workspace runtime capabilities in NeuChar
 
+    Modified by: Senparc - 20261217
+    Change description: Add localized maintenance page actions.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc.RazorPages;

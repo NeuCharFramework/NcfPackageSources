@@ -30,6 +30,24 @@
   <data name="Area.WeixinManager.Users" xml:space="preserve">
     <value>用户管理</value>
   </data>
+  <data name="Area.WeixinManager.OAuth" xml:space="preserve">
+    <value>网页授权</value>
+  </data>
+  <data name="Area.WeixinManager.Menu" xml:space="preserve">
+    <value>自定义菜单</value>
+  </data>
+  <data name="Area.WeixinManager.Draft" xml:space="preserve">
+    <value>草稿箱</value>
+  </data>
+  <data name="Mp.OAuth.Title" xml:space="preserve">
+    <value>网页授权</value>
+  </data>
+  <data name="Mp.Menu.Title" xml:space="preserve">
+    <value>自定义菜单</value>
+  </data>
+  <data name="Mp.Draft.Title" xml:space="preserve">
+    <value>草稿箱</value>
+  </data>
   <data name="Account.EditTitle" xml:space="preserve">
     <value>编辑公众号</value>
   </data>
@@ -449,4 +467,76 @@
   <data name="Settings.PaymentV3" xml:space="preserve"><value>微信支付 V3</value></data>
   <data name="Settings.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
   <data name="Settings.Agent" xml:space="preserve"><value>扩展及代理</value></data>
+  <data name="Area.Capabilities" xml:space="preserve"><value>能力矩阵</value></data>
+  <data name="Area.TokenHealth" xml:space="preserve"><value>Token 健康</value></data>
+  <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin 能力矩阵</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>已引用的 Senparc.Weixin 包提供的接口类及本模块的覆盖进度。SDK 不支持的能力列为缺口，不会被模拟。</value></data>
+  <data name="Capability.Platform" xml:space="preserve"><value>平台</value></data>
+  <data name="Capability.ApiClasses" xml:space="preserve"><value>接口类</value></data>
+  <data name="Capability.Methods" xml:space="preserve"><value>方法数</value></data>
+  <data name="Capability.Delivered" xml:space="preserve"><value>已完整交付</value></data>
+  <data name="Capability.Gaps" xml:space="preserve"><value>SDK 缺口</value></data>
+  <data name="Capability.ApiClass" xml:space="preserve"><value>接口类</value></data>
+  <data name="Capability.Risk" xml:space="preserve"><value>风险</value></data>
+  <data name="Capability.Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Capability.Keyword" xml:space="preserve"><value>接口类或分类</value></data>
+  <data name="Capability.Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="Capability.AllPlatforms" xml:space="preserve"><value>全部平台</value></data>
+  <data name="Capability.AllStatuses" xml:space="preserve"><value>全部状态</value></data>
+  <data name="Capability.AllRisks" xml:space="preserve"><value>全部风险等级</value></data>
+  <data name="Capability.Empty" xml:space="preserve"><value>没有符合筛选条件的能力。</value></data>
+  <data name="Capability.PageInfo" xml:space="preserve"><value>第 {0} / {1} 页（共 {2} 项）</value></data>
+  <data name="Capability.Prev" xml:space="preserve"><value>上一页</value></data>
+  <data name="Capability.Next" xml:space="preserve"><value>下一页</value></data>
+  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>微信支付 APIv3（订单、退款、账单、分账、优惠券、服务商）由 Senparc.Weixin.TenPayV3 包提供，当前未引用，暂不支持。</value></data>
+  <data name="Platform.OfficialAccount" xml:space="preserve"><value>公众号</value></data>
+  <data name="Platform.MiniProgram" xml:space="preserve"><value>小程序</value></data>
+  <data name="Platform.Payment" xml:space="preserve"><value>微信支付</value></data>
+  <data name="Platform.WorkWeixin" xml:space="preserve"><value>企业微信</value></data>
+  <data name="Platform.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
+  <data name="Status.Planned" xml:space="preserve"><value>计划中</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>部分交付</value></data>
+  <data name="Status.Implemented" xml:space="preserve"><value>已交付</value></data>
+  <data name="Status.SdkGap" xml:space="preserve"><value>暂不支持</value></data>
+  <data name="Risk.Low" xml:space="preserve"><value>低</value></data>
+  <data name="Risk.Medium" xml:space="preserve"><value>中</value></data>
+  <data name="Risk.High" xml:space="preserve"><value>高</value></data>
+  <data name="Token.Title" xml:space="preserve"><value>Token 健康</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>显示单个账号各 Token/Ticket 的缓存状态。本页仅读取本地缓存，不会显示 Token 内容。</value></data>
+  <data name="Token.NoAccount" xml:space="preserve"><value>尚未配置微信账号。</value></data>
+  <data name="Token.Error" xml:space="preserve"><value>读取 Token 状态失败。</value></data>
+  <data name="Token.Empty" xml:space="preserve"><value>该账号未配置任何平台标识。</value></data>
+  <data name="Token.Kind" xml:space="preserve"><value>Token / Ticket</value></data>
+  <data name="Token.Identifier" xml:space="preserve"><value>标识</value></data>
+  <data name="Token.State" xml:space="preserve"><value>状态</value></data>
+  <data name="Token.ExpireTime" xml:space="preserve"><value>过期时间</value></data>
+  <data name="Token.Remaining" xml:space="preserve"><value>剩余时间</value></data>
+  <data name="TokenState.NotConfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="TokenState.NotCached" xml:space="preserve"><value>未缓存</value></data>
+  <data name="TokenState.Valid" xml:space="preserve"><value>有效</value></data>
+  <data name="TokenState.Expiring" xml:space="preserve"><value>即将过期</value></data>
+  <data name="TokenState.Expired" xml:space="preserve"><value>已过期</value></data>
+  <data name="Account.Enabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="Account.Disabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="Account.Check" xml:space="preserve"><value>检查连通性</value></data>
+  <data name="Account.Disable" xml:space="preserve"><value>停用</value></data>
+  <data name="Account.Enable" xml:space="preserve"><value>启用</value></data>
+  <data name="Account.ConfirmDisable" xml:space="preserve"><value>确定停用该账号？其 Token 检查与接口调用将停止。</value></data>
+  <data name="Account.IsDisabled" xml:space="preserve"><value>该账号已停用，请先启用。</value></data>
+  <data name="Account.CheckNothing" xml:space="preserve"><value>没有平台同时配置了标识和密钥。</value></data>
+  <data name="Account.CheckOk" xml:space="preserve"><value>连接成功</value></data>
+  <data name="Account.CheckFail" xml:space="preserve"><value>失败</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>操作审计</value></data>
+  <data name="Audit.Hint" xml:space="preserve"><value>仅记录账号、操作人、动作、成功状态和安全错误码，不记录密钥或 Token。</value></data>
+  <data name="Audit.AccountId" xml:space="preserve"><value>账号 ID</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>动作</value></data>
+  <data name="Audit.AllResults" xml:space="preserve"><value>全部结果</value></data>
+  <data name="Audit.Success" xml:space="preserve"><value>成功</value></data>
+  <data name="Audit.Fail" xml:space="preserve"><value>失败</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>暂无审计记录。</value></data>
+  <data name="Audit.Time" xml:space="preserve"><value>时间</value></data>
+  <data name="Audit.Platform" xml:space="preserve"><value>平台</value></data>
+  <data name="Audit.Operator" xml:space="preserve"><value>操作人</value></data>
+  <data name="Audit.Result" xml:space="preserve"><value>结果</value></data>
+  <data name="Audit.ErrorCode" xml:space="preserve"><value>错误码</value></data>
 </root>

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.1.0-preview.5</Version>
+    <Version>1.1.0-preview.8</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -171,6 +171,14 @@
         [2026-12-16] v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
         1. Added persistent Weixin platform account profiles with protected credential storage and service access.
         2. Added administrative settings UI, database migrations, and synchronized localization resources.
+        [2026-12-17] v1.1.0-preview.6 Add Senparc.Weixin capability matrix and token health diagnostics
+        1. Added a capability matrix page listing Senparc.Weixin API classes per platform with risk, status and SDK gaps.
+        2. Added a read-only token health page (AccessToken, JsApiTicket, CardApiTicket) with masked identifiers, plus navigation and localization.
+        [2026-12-17] v1.1.0-preview.7 Add account enable/disable, connectivity check and audit logging
+        1. Token health page can enable/disable an account and verify connectivity through Senparc.Weixin containers without exposing tokens.
+        [2026-12-17] v1.1.0-preview.8 Add persisted Weixin operation audit and audit administration
+        1. Added WeixinAuditLog for account-scoped, platform-scoped and token-safe operation records across all database providers.
+        2. Added the Audit administration page with filtering and paging, and wired account enable/disable and connectivity checks to persistent audit records.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

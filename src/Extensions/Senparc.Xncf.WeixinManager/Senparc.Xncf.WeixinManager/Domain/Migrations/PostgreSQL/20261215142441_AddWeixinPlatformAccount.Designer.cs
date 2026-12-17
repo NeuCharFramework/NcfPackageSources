@@ -259,8 +259,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IlinkBotId")
-                        .IsUnique();
+                    b.HasIndex("IlinkBotId");
 
                     b.ToTable("WeixinManager_WeixinClawAccount");
                 });

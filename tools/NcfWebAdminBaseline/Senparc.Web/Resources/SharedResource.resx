@@ -244,5 +244,13 @@
   <data name="Download.Cta.Title" xml:space="preserve"><value>让 NCF 成为你下一个系统的可靠底座</value></data>
   <data name="Download.Cta.Description" xml:space="preserve"><value>先运行，再深入；从一个可用的系统开始，逐步构建属于你的 AI 原生应用。</value></data>
   <data name="Download.Cta.Action" xml:space="preserve"><value>阅读快速开始</value></data>
+  <data name="Maintenance.Status" xml:space="preserve"><value>维护中</value></data>
+  <data name="Maintenance.Title" xml:space="preserve"><value>系统数据库需要维护</value></data>
+  <data name="Maintenance.Unavailable" xml:space="preserve"><value>当前站点暂不可用，请联系系统管理员处理。</value></data>
+  <data name="Maintenance.AdminInstruction" xml:space="preserve"><value>管理员请登录部署此站点的服务器或容器，查看应用控制台或服务端日志。升级命令必须在该部署环境中执行，而不是在浏览此页面的客户端上执行。</value></data>
+  <data name="Maintenance.CommandInstruction" xml:space="preserve"><value>确认需要升级后，请先备份数据库，然后在服务器或容器的应用目录执行独立升级命令。该命令不会启动正常网站或 XNCF 后台任务：</value></data>
+  <data name="Maintenance.PublishedInstruction" xml:space="preserve"><value>发布版本可执行：</value></data>
+  <data name="Maintenance.Note" xml:space="preserve"><value>若数据库连接不可用或无法安全确定待执行的迁移，命令将拒绝修改数据库。升级完成并显示“数据库升级完成”后，请重新正常启动站点。</value></data>
+  <data name="Maintenance.RefreshHome" xml:space="preserve"><value>升级完成，重新尝试访问首页</value></data>
 
 </root>

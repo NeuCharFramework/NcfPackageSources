@@ -1,4 +1,4 @@
-/*----------------------------------------------------------------
+﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
 
@@ -47,6 +47,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinClawMessageRecord> WeixinClawMessageRecords { get; set; }
         public DbSet<WeixinClawBindingProfile> WeixinClawBindingProfiles { get; set; }
         public DbSet<WeixinPlatformAccount> WeixinPlatformAccounts { get; set; }
+        public DbSet<WeixinAuditLog> WeixinAuditLogs { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {
