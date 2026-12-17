@@ -62,6 +62,7 @@ using Senparc.Ncf.Core.Exceptions;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Log;
 using Senparc.Ncf.Service;
+using Senparc.Ncf.Core.Security;
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
@@ -78,6 +79,11 @@ namespace Senparc.Areas.Admin.Domain
 
         private readonly Lazy<IHttpContextAccessor> _contextAccessor;
         private readonly Lazy<AdminAuthConfigService> _adminAuthConfigService;
+        private readonly PostQuantumSecretProtector _postQuantumPasswordProtector;
+
+        private PostQuantumSecretProtector RequirePostQuantumPasswordProtector()
+            => _postQuantumPasswordProtector
+               ?? throw new InvalidOperationException("The post-quantum password protector is unavailable.");
 
         public AdminUserInfoService(IAdminUserInfoRepository repository,
             Lazy<IHttpContextAccessor> httpContextAccessor,
@@ -87,6 +93,10 @@ namespace Senparc.Areas.Admin.Domain
         {
             _contextAccessor = httpContextAccessor;
             _adminAuthConfigService = adminAuthConfigService;
+            var postQuantumKeys = serviceProvider.GetService<IPostQuantumKeyProvider>();
+            _postQuantumPasswordProtector = postQuantumKeys == null
+                ? null
+                : new PostQuantumSecretProtector(postQuantumKeys);
         }
 
         /// <summary>
@@ -342,9 +352,9 @@ namespace Senparc.Areas.Admin.Domain
                     throw new LoginLockException(lockEndTime.Value);
                 }
 
-                if (adminUserInfo.CheckPassword(password))
+                if (adminUserInfo.CheckPassword(password, postQuantumProtector: _postQuantumPasswordProtector))
                 {
-                    if (adminUserInfo.UpgradePasswordHash(password))
+                    if (adminUserInfo.UpgradePasswordHash(password, _postQuantumPasswordProtector))
                     {
                         await SaveObjectAsync(adminUserInfo).ConfigureAwait(false);
                     }
@@ -401,7 +411,7 @@ namespace Senparc.Areas.Admin.Domain
         /// <returns>The newly persisted administrator.</returns>
         public async Task<AdminUserInfo> CreateAdminUserInfoAsync(CreateOrUpdate_AdminUserInfoDto objDto)
         {
-            var obj = new AdminUserInfo(objDto);
+            var obj = new AdminUserInfo(objDto, RequirePostQuantumPasswordProtector());
             await SaveObjectAsync(obj);
             return obj;
         }
@@ -419,7 +429,7 @@ namespace Senparc.Areas.Admin.Domain
             {
                 throw new Exception("用户信息不存在！");
             }
-            obj.UpdateObject(objDto);
+            obj.UpdateObject(objDto, _postQuantumPasswordProtector);
             await SaveObjectAsync(obj);
             return obj;
         }
@@ -436,7 +446,7 @@ namespace Senparc.Areas.Admin.Domain
             {
                 throw new Exception("用户信息不存在！");
             }
-            obj.UpdateObject(objDto);
+            obj.UpdateObject(objDto, _postQuantumPasswordProtector);
             SaveObject(obj);
         }
 
@@ -502,7 +512,9 @@ namespace Senparc.Areas.Admin.Domain
             };
 
 
-            var adminUserInfo = new AdminUserInfo(adminUserInfoDto);
+            var adminUserInfo = new AdminUserInfo(
+                adminUserInfoDto,
+                RequirePostQuantumPasswordProtector());
             SaveObject(adminUserInfo);
 
             return (adminUserInfo, adminUserInfoDto.Password);

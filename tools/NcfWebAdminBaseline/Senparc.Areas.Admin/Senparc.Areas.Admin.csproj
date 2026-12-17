@@ -241,6 +241,9 @@
 		    [2026-12-16] v1.2.1-preview.8 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
             [2026-12-16] v1.2.1-preview.9 Provide installation-time administrator bootstrap through a shared contract.
             1. Remove the need for Installer to reference the Admin assembly.
+            [2026-12-16] Extend administrator password protection with a versioned ML-KEM-768 protected verifier and automatic legacy migration.
+            1. Keep Argon2id for password work-factor resistance while protecting the stored verifier envelope with the existing post-quantum secret protector.
+            2. Create new administrators with the latest format and upgrade older formats after successful authentication.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->
