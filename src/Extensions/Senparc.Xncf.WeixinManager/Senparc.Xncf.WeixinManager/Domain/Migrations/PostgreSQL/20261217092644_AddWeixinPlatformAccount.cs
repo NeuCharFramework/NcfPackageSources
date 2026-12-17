@@ -12,10 +12,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.PostgreSQL
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropIndex(
-                name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
-                table: "WeixinManager_WeixinClawAccount");
-
             migrationBuilder.CreateTable(
                 name: "WeixinManager_WeixinPlatformAccount",
                 columns: table => new
@@ -74,11 +70,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.PostgreSQL
                     table.PrimaryKey("PK_WeixinManager_WeixinPlatformAccount", x => x.Id);
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
-                table: "WeixinManager_WeixinClawAccount",
-                column: "IlinkBotId");
-
             migrationBuilder.AddForeignKey(
                 name: "FK_WeixinManager_WeixinClawMessageReceipt_WeixinManager_Weixin~",
                 table: "WeixinManager_WeixinClawMessageReceipt",
@@ -97,15 +88,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.PostgreSQL
 
             migrationBuilder.DropTable(
                 name: "WeixinManager_WeixinPlatformAccount");
-
-            migrationBuilder.DropIndex(
-                name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
-                table: "WeixinManager_WeixinClawAccount");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_WeixinManager_WeixinClawAccount_IlinkBotId",
-                table: "WeixinManager_WeixinClawAccount",
-                column: "IlinkBotId");
         }
     }
 }

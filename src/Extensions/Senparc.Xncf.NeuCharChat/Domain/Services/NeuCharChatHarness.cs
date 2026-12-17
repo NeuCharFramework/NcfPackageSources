@@ -204,6 +204,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// Tool approvals waiting for explicit user confirmation.
         /// </summary>
         public IReadOnlyList<NeuCharChatApprovalRequestDto> PendingApprovals { get; set; } = Array.Empty<NeuCharChatApprovalRequestDto>();
+
+        /// <summary>
+        /// Aggregated provider usage captured by all model calls in this Harness run.
+        /// </summary>
+        public AITokenUsageSnapshot Usage { get; set; } = AITokenUsageSnapshot.Empty;
     }
 
     /// <summary>

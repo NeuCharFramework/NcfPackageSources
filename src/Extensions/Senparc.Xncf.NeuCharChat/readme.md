@@ -34,6 +34,12 @@ enforce lower limits or count reasoning tokens as output. A provider rejection
 that explicitly identifies a lower output limit is retried once at the model
 request boundary, before any response update, and logged. Other errors and
 partial responses are not retried by this mechanism.
+
+The conversation footer reports provider-reported input, output, and total tokens
+accumulated across all tracked turns in the current conversation, including
+multi-call Harness runs. It is not limited to the most recent model response;
+providers that do not return usage data remain unavailable in the total.
+
 For Harness compaction, configure the model's context window in its AIKernel
 capability profile. If unspecified, the window is estimated from the selected
 output limit and logged when the estimate exceeds 32,768; this estimate does not

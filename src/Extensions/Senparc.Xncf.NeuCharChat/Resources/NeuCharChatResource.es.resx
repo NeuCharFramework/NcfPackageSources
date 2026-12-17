@@ -460,6 +460,9 @@
   <data name="NeuCharChat.StartPrompt" xml:space="preserve"><value>Comience su conversación</value></data>
   <data name="NeuCharChat.InputPlaceholder" xml:space="preserve"><value>Introduzca su pregunta...</value></data>
   <data name="NeuCharChat.SendHint" xml:space="preserve"><value>Pulse Ctrl + Enter o Cmd + Enter para enviar</value></data>
+  <data name="NeuCharChat.MentionHint" xml:space="preserve"><value>, escribe @ para referenciar un archivo o ruta</value></data>
+  <data name="NeuCharChat.Usage.Current" xml:space="preserve"><value>Total de tokens de la conversación</value></data>
+  <data name="NeuCharChat.Usage.Title" xml:space="preserve"><value>Total de tokens de esta conversación, incluidos todos los turnos completados</value></data>
   <data name="NeuCharChat.Send" xml:space="preserve"><value>Enviar</value></data>
   <data name="NeuCharChat.Thinking" xml:space="preserve"><value>Pensando...</value></data>
   <data name="NeuCharChat.ModeSimple" xml:space="preserve"><value>Chat</value></data>

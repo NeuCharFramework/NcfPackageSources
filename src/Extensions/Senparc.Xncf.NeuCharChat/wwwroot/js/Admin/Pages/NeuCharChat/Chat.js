@@ -732,10 +732,11 @@ var chatApp = new Vue({
     },
     usageStatusText() {
       if (!this.latestUsage || !this.hasUsage(this.latestUsage)) {
-        return 'Token：—';
+        return `${adminChatText('NeuCharChat.Usage.Current', '当前会话累计 Token')}：—`;
       }
 
-      return `Token：输入 ${this.formatTokenCount(this.latestUsage.inputTokens)} · 输出 ${this.formatTokenCount(this.latestUsage.outputTokens)} · 总计 ${this.formatTokenCount(this.latestUsage.totalTokens)}`;
+      const label = adminChatText('NeuCharChat.Usage.Current', '当前会话累计 Token');
+      return `${label}：输入 ${this.formatTokenCount(this.latestUsage.inputTokens)} · 输出 ${this.formatTokenCount(this.latestUsage.outputTokens)} · 总计 ${this.formatTokenCount(this.latestUsage.totalTokens)}`;
     },
     replayEvent() {
       return this.replayIndex >= 0 ? this.selectedTrajectoryEvents[this.replayIndex] || null : null;
@@ -861,7 +862,6 @@ var chatApp = new Vue({
     this.loadAiModelOptions();
     this.loadSessionList();
     this.loadArchivedSessionList();
-    this.bindChatSettingsDismiss();
     this.bindPromptShottingSelectionDismiss();
     
       if (this.currentSessionId > 0) {
@@ -902,7 +902,6 @@ var chatApp = new Vue({
     this.stopWorkspacePreviewResize();
     this.stopSidebarResize();
     this.clearPendingAttachments();
-    this.unbindChatSettingsDismiss();
     this.unbindPromptShottingSelectionDismiss();
   },
   methods: {
@@ -1170,45 +1169,6 @@ var chatApp = new Vue({
       if (typeof ELEMENT !== 'undefined' && ELEMENT && typeof ELEMENT.Message === 'function') {
         ELEMENT.Message({ type, message });
       }
-    },
-    bindChatSettingsDismiss() {
-      if (this.chatSettingsPointerHandler) return;
-      this.chatSettingsPointerHandler = (event) => {
-        const openPanel = document.querySelector('details.chat-inline-settings[open]');
-        if (!openPanel) return;
-        const target = event.target;
-
-        if (target && target.closest && target.closest('details.chat-inline-settings, .el-popper, .el-select-dropdown, .el-dropdown-menu, .el-dialog__wrapper, .el-message-box__wrapper, .ncf-doc-help-dialog')) {
-          return;
-        }
-        openPanel.open = false;
-        console.debug('[NCF][NeuCharChat] 点击页面其他区域，关闭对话设置');
-      };
-      this.chatSettingsBlurHandler = () => {
-        const openPanel = document.querySelector('details.chat-inline-settings[open]');
-        if (!openPanel) return;
-        openPanel.open = false;
-        console.debug('[NCF][NeuCharChat] 焦点离开对话页面，关闭对话设置');
-      };
-      document.addEventListener('pointerdown', this.chatSettingsPointerHandler);
-      window.addEventListener('blur', this.chatSettingsBlurHandler);
-    },
-    unbindChatSettingsDismiss() {
-      if (this.chatSettingsPointerHandler) {
-        document.removeEventListener('pointerdown', this.chatSettingsPointerHandler);
-        this.chatSettingsPointerHandler = null;
-      }
-      if (this.chatSettingsBlurHandler) {
-        window.removeEventListener('blur', this.chatSettingsBlurHandler);
-        this.chatSettingsBlurHandler = null;
-      }
-    },
-    closeInlineChatSettings(event) {
-      const host = event && event.currentTarget && event.currentTarget.closest
-        ? event.currentTarget.closest('details.chat-inline-settings')
-        : document.querySelector('details.chat-inline-settings[open]');
-      if (host) host.open = false;
-      console.debug('[NCF][NeuCharChat] 关闭对话设置');
     },
     sidebarStorageKey() {
       return `ncf.admin.chat.sidebar.${this.currentUserId}`;
@@ -3287,6 +3247,12 @@ var chatApp = new Vue({
         }
         const data = response.data.data;
         const harness = data.harness || {};
+        const usageSessionId = data.sessionId || sessionId;
+        const harnessUsage = this.mergeUsage(
+          this.sessionUsage[usageSessionId],
+          harness.usage);
+        this.$set(this.sessionUsage, usageSessionId, harnessUsage);
+        if (usageSessionId === this.currentSessionId) this.latestUsage = harnessUsage;
         if (action === 'fork' && data.sessionId) {
           this.setSessionAiModelId(data.sessionId, aiModelId);
         }
@@ -3350,6 +3316,11 @@ var chatApp = new Vue({
         }
         const data = response.data.data;
         const harness = data.harness || {};
+        const harnessUsage = this.mergeUsage(
+          this.sessionUsage[sessionId],
+          harness.usage);
+        this.$set(this.sessionUsage, sessionId, harnessUsage);
+        if (sessionId === this.currentSessionId) this.latestUsage = harnessUsage;
         this.reportMemoryUpdate(data.memoryUpdateStatus, data.memoryUsage, data.sessionId || sessionId, data.memoryUpdateResult);
         if (this.currentSessionId !== sessionId) return;
         await this.loadMemoryMode();
@@ -4238,6 +4209,10 @@ var chatApp = new Vue({
           this.currentSessionWorkspaceCliEnabled = !!session.workspaceCliEnabled;
           this.currentSessionWorkspaceRuntimeExecutionEnabled = !!session.workspaceRuntimeExecutionEnabled;
           this.workspaceRuntimeExecutionEnabled = this.currentSessionWorkspaceRuntimeExecutionEnabled;
+          const serverUsage = response.data.data.tokenUsage || null;
+          const mergedUsage = this.mergeUsage(this.sessionUsage[sessionId], serverUsage);
+          this.$set(this.sessionUsage, sessionId, mergedUsage);
+          if (sessionId === this.currentSessionId) this.latestUsage = mergedUsage;
           if (session.hasUnread && sessionId === this.currentSessionId) {
             this.unreadSessionIds = this.unreadSessionIds.filter(item => item !== sessionId);
             this.persistSessionUnread(sessionId, false);
@@ -4459,6 +4434,55 @@ var chatApp = new Vue({
         .some((key) => Number(usage[key]) > 0);
     },
 
+    normalizeUsage(usage) {
+      if (!usage) return null;
+      const inputTokens = Math.max(0, Number(usage.inputTokens) || 0);
+      const outputTokens = Math.max(0, Number(usage.outputTokens) || 0);
+      const cachedInputTokens = Math.max(0, Number(usage.cachedInputTokens) || 0);
+      const reasoningTokens = Math.max(0, Number(usage.reasoningTokens) || 0);
+      const reportedTotal = Math.max(0, Number(usage.totalTokens) || 0);
+      return {
+        inputTokens,
+        outputTokens,
+        totalTokens: Math.max(reportedTotal, inputTokens + outputTokens),
+        cachedInputTokens,
+        reasoningTokens
+      };
+    },
+
+    addUsage(total, usage) {
+      const current = this.normalizeUsage(total) || {
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        cachedInputTokens: 0,
+        reasoningTokens: 0
+      };
+      const next = this.normalizeUsage(usage);
+      if (!next) return current;
+      return {
+        inputTokens: current.inputTokens + next.inputTokens,
+        outputTokens: current.outputTokens + next.outputTokens,
+        totalTokens: current.totalTokens + next.totalTokens,
+        cachedInputTokens: current.cachedInputTokens + next.cachedInputTokens,
+        reasoningTokens: current.reasoningTokens + next.reasoningTokens
+      };
+    },
+
+    mergeUsage(current, serverUsage) {
+      const local = this.normalizeUsage(current);
+      const server = this.normalizeUsage(serverUsage);
+      if (!local) return server;
+      if (!server) return local;
+      return {
+        inputTokens: Math.max(local.inputTokens, server.inputTokens),
+        outputTokens: Math.max(local.outputTokens, server.outputTokens),
+        totalTokens: Math.max(local.totalTokens, server.totalTokens),
+        cachedInputTokens: Math.max(local.cachedInputTokens, server.cachedInputTokens),
+        reasoningTokens: Math.max(local.reasoningTokens, server.reasoningTokens)
+      };
+    },
+
     formatTokenCount(value) {
       const number = Number(value);
       return Number.isFinite(number) && number >= 0 ? number.toLocaleString() : '0';
@@ -4523,8 +4547,9 @@ var chatApp = new Vue({
       }
 
       if (eventName === 'usage') {
-        this.$set(this.sessionUsage, sessionId, payload || null);
-        if (sessionId === this.currentSessionId) this.latestUsage = payload || null;
+        const usage = this.addUsage(this.sessionUsage[sessionId], payload);
+        this.$set(this.sessionUsage, sessionId, usage);
+        if (sessionId === this.currentSessionId) this.latestUsage = usage;
         return;
       }
 

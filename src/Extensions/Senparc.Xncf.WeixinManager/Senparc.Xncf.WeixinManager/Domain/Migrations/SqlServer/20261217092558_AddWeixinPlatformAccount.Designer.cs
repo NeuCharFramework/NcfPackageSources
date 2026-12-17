@@ -12,7 +12,7 @@ using Senparc.Xncf.WeixinManager.Domain.Models.MultipleDatabase;
 namespace Senparc.Xncf.WeixinManager.Domain.Migrations.SqlServer
 {
     [DbContext(typeof(WeixinSenparcEntities_SqlServer))]
-    [Migration("20261215142714_AddWeixinPlatformAccount")]
+    [Migration("20261217092558_AddWeixinPlatformAccount")]
     partial class AddWeixinPlatformAccount
     {
         /// <inheritdoc />

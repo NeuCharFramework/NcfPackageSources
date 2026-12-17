@@ -160,6 +160,38 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     /// </summary>
     public class NeuCharChatAiService
     {
+        private const string GenerateResponseUsageSource = "NeuCharChat.GenerateResponse";
+        private const string NativeHarnessUsageSource = "NeuCharChat.NativeHarness";
+
+        /// <summary>
+        /// Builds the usage source key used to associate AI invocations with one chat session.
+        /// </summary>
+        /// <param name="source">The fixed NeuCharChat invocation source.</param>
+        /// <param name="sessionId">The owner-authorized conversation identifier.</param>
+        /// <returns>A source key suitable for the AI token monitor.</returns>
+        public static string BuildSessionUsageSource(string source, int sessionId) =>
+            $"{source}:{sessionId}";
+
+        /// <summary>
+        /// Adds one provider usage snapshot to an accumulated conversation total.
+        /// </summary>
+        /// <param name="total">The mutable accumulated total.</param>
+        /// <param name="usage">The next invocation usage snapshot.</param>
+        public static void AddUsage(AITokenUsageSnapshot total, AITokenUsageSnapshot usage)
+        {
+            if (total == null || usage == null)
+            {
+                return;
+            }
+
+            usage.Normalize();
+            total.InputTokens += usage.InputTokens;
+            total.OutputTokens += usage.OutputTokens;
+            total.CachedInputTokens += usage.CachedInputTokens;
+            total.ReasoningTokens += usage.ReasoningTokens;
+            total.TotalTokens += usage.TotalTokens;
+        }
+
         private readonly NeuCharChatMessageService _messageService;
         private readonly NeuCharChatSessionModuleService _sessionModuleService;
         private readonly NeuCharChatSessionWorkflowService _sessionWorkflowService;
@@ -230,6 +262,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             IReadOnlyList<NeuCharChatAttachment> attachments = null)
         {
             var (setting, modelIdentifier) = await ResolveChatSettingAsync(aiModelId);
+            var usageSource = BuildSessionUsageSource(GenerateResponseUsageSource, sessionId);
             var outputTokenLimit = await ResolveOutputTokenLimitAsync(aiModelId,
                 generationOptions?.MaxOutputTokens ?? 2000);
             var chatTools = ChatToolRegistry.Match(userMessage);
@@ -371,7 +404,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                     {
                         var updates = await aiModelService.RunAgentStreamingWithUsageAsync(agent, inputs,
                             null, cancellationToken, ProcessImageUpdate,
-                            source: "NeuCharChat.Vision", modelAlias: modelIdentifier);
+                            source: usageSource, modelAlias: modelIdentifier);
                         return string.Concat(updates.Select(update => update.Text));
                     }
 
@@ -393,7 +426,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                             runner,
                             prompt,
                             modelAlias: modelIdentifier,
-                            source: "NeuCharChat.GenerateResponse");
+                            source: usageSource);
                     return skResult?.OutputString;
                 }
 
@@ -414,7 +447,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                         cancellationToken,
                         aiModelService,
                         modelIdentifier,
-                        onUsage);
+                        onUsage,
+                        usageSource);
             }
 
             string responseText;
@@ -1237,7 +1271,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var phaseEventType = string.Empty;
             var pendingApprovals = new List<NeuCharChatApprovalRequestDto>();
             var trajectoryEvents = new List<NeuCharChatTrajectoryEventDto>();
-            var usage = (UsageDetails)null;
+            var usage = AITokenUsageSnapshot.Empty;
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(timeout);
@@ -1253,12 +1287,13 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                     if (update.Contents?.FirstOrDefault(z => z is UsageContent) is UsageContent usageContent
                         && usageContent.Details != null)
                     {
-                        usage = usageContent.Details;
+                        var snapshot = AIModelService.BuildUsageSnapshot(usageContent.Details);
+                        AddUsage(usage, snapshot);
                         onLiveEvent?.Invoke(new NeuCharChatLiveEvent
                         {
                             TrajectoryId = trajectory.Id,
                             Kind = "usage",
-                            Usage = AIModelService.BuildUsageSnapshot(usageContent.Details),
+                            Usage = snapshot,
                             PendingApprovals = pendingApprovals.ToList()
                         });
                     }
@@ -1551,10 +1586,10 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 _serviceProvider.GetService<AIModelService>()?.RecordUsage(
                     null,
                     modelAlias,
-                    AIModelService.BuildUsageSnapshot(usage),
+                    usage,
                     stopwatch.ElapsedMilliseconds,
                     trajectory.Status == NeuCharChatTrajectoryStatus.Completed,
-                    "NeuCharChat.NativeHarness");
+                    BuildSessionUsageSource(NativeHarnessUsageSource, trajectory.SessionId));
             }
 
             return new NeuCharChatHarnessResult
@@ -1565,7 +1600,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 TrajectoryId = trajectory.Id,
                 TrajectorySequence = trajectory.LastSequence,
                 TrajectoryEvents = trajectoryEvents,
-                PendingApprovals = pendingApprovals
+                PendingApprovals = pendingApprovals,
+                Usage = usage
             };
         }
 
@@ -2271,6 +2307,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// <param name="aiModelService">Optional usage-recording model service.</param>
         /// <param name="modelAlias">The model alias for usage attribution.</param>
         /// <param name="onUsage">Optional usage callback.</param>
+        /// <param name="usageSource">The session-scoped usage source.</param>
         /// <returns>The accumulated assistant output text.</returns>
         private async Task<string> ExecuteRunnerStreamingAsync(
             IWantToRun runner,
@@ -2279,7 +2316,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             CancellationToken cancellationToken,
             AIModelService aiModelService,
             string modelAlias,
-            Action<AITokenUsageSnapshot> onUsage = null)
+            Action<AITokenUsageSnapshot> onUsage = null,
+            string usageSource = null)
         {
             var session = runner?.Kernel?.AgentSession;
 
@@ -2307,7 +2345,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                         cancellationToken: cancellationToken,
                         onUpdate: ProcessUpdate,
                         modelAlias: modelAlias,
-                        source: "NeuCharChat.GenerateResponse");
+                        source: usageSource);
                 foreach (var update in updates)
                 {
                     if (!string.IsNullOrEmpty(update?.Text))

@@ -103,6 +103,7 @@ using Senparc.Ncf.XncfBase;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Xncf.AIKernel.Domain.Services;
+using Senparc.Xncf.AIKernel.Domain.Models.Usage;
 using Senparc.Ncf.Shared.Abstractions.Events;
 using Senparc.Xncf.NeuCharChat.OHS.Local.Events;
 using Senparc.Xncf.Workspace.Abstractions;
@@ -1293,9 +1294,47 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
 
                 return new GetSessionDetailResponse
                 {
-                    Session = sessionDto
+                    Session = sessionDto,
+                    TokenUsage = await GetSessionTokenUsageAsync(sessionId).ConfigureAwait(false)
                 };
             });
+        }
+
+        /// <summary>
+        /// Aggregates persisted provider usage records for one owner-authorized chat session.
+        /// </summary>
+        /// <param name="sessionId">The chat session identifier.</param>
+        /// <returns>The accumulated usage, or an empty snapshot when recording is unavailable.</returns>
+        private async Task<AITokenUsageSnapshot> GetSessionTokenUsageAsync(int sessionId)
+        {
+            var usageService = ServiceProvider.GetService<AITokenUsageService>();
+            if (usageService == null)
+            {
+                return AITokenUsageSnapshot.Empty;
+            }
+
+            var responseSource = NeuCharChatAiService.BuildSessionUsageSource(
+                "NeuCharChat.GenerateResponse", sessionId);
+            var harnessSource = NeuCharChatAiService.BuildSessionUsageSource(
+                "NeuCharChat.NativeHarness", sessionId);
+            var records = await usageService.GetFullListAsync(item =>
+                item.Flag == false
+                && (item.Source == responseSource || item.Source == harnessSource));
+
+            var usage = AITokenUsageSnapshot.Empty;
+            foreach (var record in records)
+            {
+                NeuCharChatAiService.AddUsage(usage, new AITokenUsageSnapshot
+                {
+                    InputTokens = record.InputTokens,
+                    OutputTokens = record.OutputTokens,
+                    TotalTokens = record.TotalTokens,
+                    CachedInputTokens = record.CachedInputTokens,
+                    ReasoningTokens = record.ReasoningTokens
+                });
+            }
+
+            return usage;
         }
 
         /// <summary>
@@ -2831,6 +2870,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
     public class GetSessionDetailResponse
     {
         public NeuCharChatSessionDto Session { get; set; }
+        public AITokenUsageSnapshot TokenUsage { get; set; }
     }
 
     /// <summary>Contains messages and execution metadata returned by SendMessage.</summary>

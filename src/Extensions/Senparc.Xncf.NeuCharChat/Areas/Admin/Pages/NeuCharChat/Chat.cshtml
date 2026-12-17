@@ -911,16 +911,11 @@
                             @@click="chooseWorkspaceFiles"><i class="fa fa-paperclip"></i></el-button>
                         <ncf-doc-help topic="admin.attachments"></ncf-doc-help>
                     </span>
-                        <span class="input-tip">
-                            <i class="fa fa-info-circle"></i> @AR["NeuCharChat.SendHint"]
-                            <span v-if="canUploadWorkspaceFiles">，输入 @@ 引用文件或路径</span>
-                        </span>
-                    <details class="chat-inline-settings">
-                        <summary>
+                    <div class="chat-inline-settings" :aria-label="ncfT('NeuCharChat.Settings.Title')">
+                        <span class="chat-inline-settings-label">
                             <i class="fa fa-sliders"></i>
                             <span>{{ ncfT('NeuCharChat.Settings.Title') }}</span>
-                            <i class="fa fa-angle-down chat-inline-settings-arrow"></i>
-                        </summary>
+                        </span>
                         <div class="chat-inline-settings-panel">
                             <el-select
                                 v-model="currentSessionAiModelId"
@@ -1006,11 +1001,12 @@
                                 </el-dropdown>
                                 <ncf-doc-help topic="admin.memory.modes"></ncf-doc-help>
                             </span>
-                            <button type="button" class="chat-inline-settings-close" :aria-label="ncfT('NeuCharChat.Settings.Close')" :title="ncfT('NeuCharChat.Settings.Close')" @@click.stop="closeInlineChatSettings">
-                                <i class="fa fa-times" aria-hidden="true"></i>
-                            </button>
                         </div>
-                    </details>
+                    </div>
+                    <span class="input-tip">
+                        <i class="fa fa-info-circle"></i> @AR["NeuCharChat.SendHint"]
+                        <span v-if="canUploadWorkspaceFiles">@AR["NeuCharChat.MentionHint"]</span>
+                    </span>
                     <div class="input-send-actions">
                         <el-button
                             v-if="isCurrentSessionRunning"
@@ -1031,7 +1027,7 @@
                         </el-button>
                     </div>
                 </div>
-                <div class="chat-usage-status" :title="'以最近一次模型返回的 Usage 为准'">
+                <div class="chat-usage-status" :title="ncfT('NeuCharChat.Usage.Title')">
                     <i class="fa fa-bar-chart"></i>
                     <span>{{ usageStatusText }}</span>
                 </div>

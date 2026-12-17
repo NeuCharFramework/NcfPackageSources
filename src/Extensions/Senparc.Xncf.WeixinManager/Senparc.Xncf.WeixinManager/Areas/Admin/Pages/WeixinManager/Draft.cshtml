@@ -41,7 +41,7 @@
                 <div class="col-md-6">
                     <div class="form-group"><label>原文链接</label><input name="Draft.content_source_url" value="@Model.Draft.content_source_url" class="form-control" /></div>
                     <div class="form-group"><label>显示封面</label><select name="Draft.show_cover_pic" class="form-control"><option value="0">否</option><option value="1">是</option></select></div>
-                </div>
+                 </div>
             </div>
             <div class="form-group"><label>正文（HTML）</label><textarea name="Draft.content" rows="12" class="form-control">@Model.Draft.content</textarea></div>
             <button type="submit" asp-page-handler="Create" class="btn btn-primary">新增草稿</button>
@@ -70,3 +70,8 @@
         </table>
     </div>
 </div>
+@section scripts {
+    <script>
+        new Vue({ el: '#app' });
+    </script>
+}

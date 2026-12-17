@@ -462,6 +462,9 @@
   <data name="NeuCharChat.StartPrompt" xml:space="preserve"><value>开始您的对话吧</value></data>
   <data name="NeuCharChat.InputPlaceholder" xml:space="preserve"><value>输入您的问题...</value></data>
   <data name="NeuCharChat.SendHint" xml:space="preserve"><value>Ctrl + Enter 或 Cmd + Enter 发送</value></data>
+  <data name="NeuCharChat.MentionHint" xml:space="preserve"><value>，输入 @ 引用文件或路径</value></data>
+  <data name="NeuCharChat.Usage.Current" xml:space="preserve"><value>当前会话累计 Token</value></data>
+  <data name="NeuCharChat.Usage.Title" xml:space="preserve"><value>当前会话累计 Token（包括已完成的所有轮次）</value></data>
   <data name="NeuCharChat.Send" xml:space="preserve"><value>发送</value></data>
   <data name="NeuCharChat.Thinking" xml:space="preserve"><value>正在思考中...</value></data>
   <data name="NeuCharChat.ModeSimple" xml:space="preserve"><value>普通对话</value></data>

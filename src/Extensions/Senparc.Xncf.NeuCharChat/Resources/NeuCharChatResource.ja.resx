@@ -460,6 +460,9 @@
   <data name="NeuCharChat.StartPrompt" xml:space="preserve"><value>会話を始めましょう</value></data>
   <data name="NeuCharChat.InputPlaceholder" xml:space="preserve"><value>質問を入力してください...</value></data>
   <data name="NeuCharChat.SendHint" xml:space="preserve"><value>Ctrl + Enter または Cmd + Enter で送信</value></data>
+  <data name="NeuCharChat.MentionHint" xml:space="preserve"><value>、@ でファイルまたはパスを参照</value></data>
+  <data name="NeuCharChat.Usage.Current" xml:space="preserve"><value>会話の累計トークン</value></data>
+  <data name="NeuCharChat.Usage.Title" xml:space="preserve"><value>完了したすべてのターンを含む、この会話の累計トークン</value></data>
   <data name="NeuCharChat.Send" xml:space="preserve"><value>送信</value></data>
   <data name="NeuCharChat.Thinking" xml:space="preserve"><value>考えています...</value></data>
   <data name="NeuCharChat.ModeSimple" xml:space="preserve"><value>Chat</value></data>

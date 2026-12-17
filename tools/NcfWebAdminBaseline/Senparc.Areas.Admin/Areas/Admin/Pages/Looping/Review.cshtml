@@ -59,8 +59,8 @@
 
 @section scripts {
     <script>
-        new Vue({
-            el: '#loop-review-app',
+        var app = new Vue({
+            el: '#app',
             data: { items: [], loading: false, approving: '' },
             created() { this.load(); },
             methods: {
