@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: NcfPostQuantumPasswordHasher.cs
+    File description: Provides ncf post quantum password hasher behavior for the module.
+
+    Created by: Senparc - 20261217
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.3 Add post-quantum administrator password verification support.
+
+----------------------------------------------------------------*/
+
 using System;
 
 namespace Senparc.Ncf.Core.Security;

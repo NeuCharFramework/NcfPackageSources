@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: Promote protected Agent parameter fields.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Shared.Abstractions.Looping;

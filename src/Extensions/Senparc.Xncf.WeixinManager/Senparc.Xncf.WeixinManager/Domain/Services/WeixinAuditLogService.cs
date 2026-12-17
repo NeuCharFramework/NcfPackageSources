@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinAuditLogService.cs
+    File description: Provides weixin audit log service behavior for the module.
+
+    Created by: Senparc - 20261217
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Repository;

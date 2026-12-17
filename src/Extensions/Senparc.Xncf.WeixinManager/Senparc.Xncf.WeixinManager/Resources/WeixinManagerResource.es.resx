@@ -30,6 +30,24 @@
   <data name="Area.WeixinManager.Users" xml:space="preserve">
     <value>Gestión de usuarios</value>
   </data>
+  <data name="Area.WeixinManager.OAuth" xml:space="preserve">
+    <value>Autorización web</value>
+  </data>
+  <data name="Area.WeixinManager.Menu" xml:space="preserve">
+    <value>Menú personalizado</value>
+  </data>
+  <data name="Area.WeixinManager.Draft" xml:space="preserve">
+    <value>Borradores</value>
+  </data>
+  <data name="Mp.OAuth.Title" xml:space="preserve">
+    <value>Autorización web</value>
+  </data>
+  <data name="Mp.Menu.Title" xml:space="preserve">
+    <value>Menú personalizado</value>
+  </data>
+  <data name="Mp.Draft.Title" xml:space="preserve">
+    <value>Borradores</value>
+  </data>
   <data name="Account.EditTitle" xml:space="preserve">
     <value>Editar cuenta oficial</value>
   </data>

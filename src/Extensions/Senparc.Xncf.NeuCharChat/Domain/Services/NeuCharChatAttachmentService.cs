@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Allow safe RTF extraction and Workspace preview.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -58,7 +61,7 @@ public sealed class NeuCharChatAttachmentService
     public const int MaxVisionBytes = 512 * 1024;
     public static readonly string[] AllowedExtensions =
         [".txt", ".md", ".csv", ".tsv", ".json", ".docx", ".xlsx", ".pptx", ".pdf", ".doc", ".xls", ".ppt",
-            ".png", ".jpg", ".jpeg", ".webp", ".glb", ".gltf", ".obj", ".stl", ".ply"];
+            ".rtf", ".png", ".jpg", ".jpeg", ".webp", ".glb", ".gltf", ".obj", ".stl", ".ply"];
     private readonly IServiceProvider _services;
     private IWorkspaceStorage Storage => _services.GetService<IWorkspaceStorage>()
         ?? throw new InvalidOperationException("Workspace 模块不可用。");
@@ -109,7 +112,8 @@ public sealed class NeuCharChatAttachmentService
         var bytes = await ReadUploadAsync(file, UploadLimit, cancellationToken);
         ValidateSignature(bytes, extension);
         WorkspaceDocument document = null;
-        if (NcfFileTextExtractor.CanExtractText(extension) || extension == ".pdf")
+        if (WorkspaceRtfPreviewBuilder.IsSupported(extension)
+            || NcfFileTextExtractor.CanExtractText(extension) || extension == ".pdf")
             document = await _documents.ParseAsync(bytes, extension, cancellationToken);
         byte[] preview = null;
         var image = IsImage(extension);
@@ -283,7 +287,8 @@ public sealed class NeuCharChatAttachmentService
             if (!AllowedExtensions.Contains(extension)) throw new ArgumentException("不支持此附件类型。");
             var deferredProcessing = metadata.Length > _documents.ReadLimit;
             WorkspaceDocument document = null;
-            if (!deferredProcessing && (NcfFileTextExtractor.CanExtractText(extension) || extension == ".pdf"))
+            if (!deferredProcessing && (WorkspaceRtfPreviewBuilder.IsSupported(extension)
+                || NcfFileTextExtractor.CanExtractText(extension) || extension == ".pdf"))
                 document = (await _documents.ReadAsync(client, path, input.ETag, cancellationToken)).Document;
             var item = Describe(path, metadata, document, deferredProcessing);
             if (!string.IsNullOrEmpty(input.VisionETag))
@@ -415,7 +420,8 @@ public sealed class NeuCharChatAttachmentService
         {
             RelativePath = path, Name = path.Split('/').Last(), Size = metadata.Length, ETag = metadata.ETag,
             ContentType = WorkspaceTextFiles.ResolveContentType(path),
-            PreviewKind = WorkspaceTextFiles.Is3D(path) ? "3d" : "file",
+            PreviewKind = WorkspaceTextFiles.Is3D(path) ? "3d"
+                : WorkspaceTextFiles.IsRtf(path) ? "rtf" : "file",
             LocalStatus = deferredProcessing ? "已保存，需使用 Workspace/Python 处理"
                 : document != null ? document.HasText ? "已本地解析"
                     : extension == ".pdf" ? "未提取到文字，可能需要 OCR" : "未提取到可读文字"
@@ -473,6 +479,8 @@ public sealed class NeuCharChatAttachmentService
             ".webp" => bytes.Length >= 12 && bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8) && bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8),
             ".glb" => bytes.Length >= 12 && bytes.AsSpan(0, 4).SequenceEqual("glTF"u8)
                 && BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(4, 4)) == 2,
+            ".rtf" => Encoding.Latin1.GetString(bytes.AsSpan(0, Math.Min(bytes.Length, 64)))
+                .StartsWith("{\\rtf", StringComparison.OrdinalIgnoreCase),
             ".gltf" or ".obj" or ".ply" => Encoding.UTF8.GetString(bytes.AsSpan(0, Math.Min(bytes.Length, 256)))
                 .Contains(extension == ".gltf" ? "\"asset\"" : extension == ".ply" ? "ply" : "v ", StringComparison.OrdinalIgnoreCase),
             _ => true

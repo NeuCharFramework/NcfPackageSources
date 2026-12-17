@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261218
     Change description: Complete approval promotion for safe Agent and Workflow changes.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.4 Promote safe Agent and Workflow ChangeSets after approval.
+
 ----------------------------------------------------------------*/
 
 using System;

@@ -17,6 +17,9 @@
     Modified by: Senparc - 20261218
     Change description: Require the request-aware MCP endpoint URL policy.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+
 ----------------------------------------------------------------*/
 
 using System;

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <Version>1.0.0-preview.2</Version>
+    <Version>1.1.0-preview.3</Version>
     <AssemblyName>Senparc.Ncf.Core</AssemblyName>
     <RootNamespace>Senparc.Ncf.Core</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -106,7 +106,10 @@
         1. Keep PivotPageScope deny-by-default for existing FunctionRender methods.
         2. Expose only server-resolved tenant-scoped Functions to the safe page capability path.
         [2026-12-03] Add Argon2id password migration and ML-KEM-768 secret protection compatibility
-    </PackageReleaseNotes>
+        [2026-12-18] v1.1.0-preview.3 Add post-quantum administrator password verification support.
+        1. Protect Argon2id password verifiers with the existing ML-KEM-768 secret protector.
+        2. Preserve compatibility with legacy password formats during administrator authentication.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <PackageReleaseNotes>[2026-07-17] v0.1.0  Application moduleintegrateunifyresourcelocalizationimprovefeature text
         1. integrateshared resource-localization mechanism, supportmodulefeature textdisplay dynamically according to the current culture
         2. Updated module behavior and related support.
@@ -43,7 +43,9 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
-    </PackageReleaseNotes>
+        [2026-12-18] v1.0.2-preview.3 Dependency update from Senparc.Ncf.XncfBase to 1.0.2-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.XncfBase contract.
+</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

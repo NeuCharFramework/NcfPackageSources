@@ -175,7 +175,7 @@ internal static class NeuCharChatWorkspaceToolFactory
             if (offset < 0 || maxCharacters < 1) throw new ArgumentException("文本读取参数无效，offset 必须非负，maxCharacters 必须大于 0。");
             maxCharacters = Math.Min(maxCharacters, 4000);
             var extension = Path.GetExtension(relativePath).ToLowerInvariant();
-            if (extension is ".pdf" or ".docx" or ".xlsx" or ".pptx" or ".doc" or ".xls" or ".ppt"
+            if (extension is ".pdf" or ".docx" or ".xlsx" or ".pptx" or ".rtf" or ".doc" or ".xls" or ".ppt"
                 or ".jpg" or ".jpeg" or ".png" or ".webp" or ".zip")
                 throw new ArgumentException("不能将二进制文件作为 UTF-8 文本读取。文档请使用 workspace_document_info/read；图片必须由用户明确启用视觉处理。");
             var file = await _client.ReadFileAsync(relativePath, cancellationToken: cancellationToken).ConfigureAwait(false);

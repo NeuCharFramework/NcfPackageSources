@@ -52,6 +52,13 @@ Use document indexes and searches to locate relevant sections, follow
 continuation point if the budget is exhausted. This budget does not enlarge the
 model's context window; large files can still require multiple turns.
 
+The Chat Workspace asset panel provides read-only previews for text, Markdown,
+HTML, images, PDF, DOCX/XLSX/PPTX, and RTF files. RTF is parsed locally and
+rendered as escaped HTML; embedded objects, macros, fields, external resources,
+and active content are not executed. The same panel uses the existing local
+Three.js runtime for isolated GLB, GLTF, OBJ, STL, and ASCII/binary PLY model
+previews, with bounded model/dependency sizes and triangle counts.
+
 Closing a chat observer does not cancel its active server-side run. After a
 connection interruption, the browser checks and reattaches to the same run
 without resending the request or replaying tools. Harness events are persisted

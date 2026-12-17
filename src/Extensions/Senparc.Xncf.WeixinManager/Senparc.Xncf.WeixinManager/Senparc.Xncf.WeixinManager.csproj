@@ -179,6 +179,9 @@
         [2026-12-17] v1.1.0-preview.8 Add persisted Weixin operation audit and audit administration
         1. Added WeixinAuditLog for account-scoped, platform-scoped and token-safe operation records across all database providers.
         2. Added the Audit administration page with filtering and paging, and wired account enable/disable and connectivity checks to persistent audit records.
+        [2026-12-18] v1.1.0-preview.8 Add Weixin menu and page navigation management.
+        1. Add Draft, Menu, and OAuth administration pages with JSON-backed menu editing and localized navigation.
+        2. Synchronize all WeixinManager locale resource keys while preserving translated labels and placeholders.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

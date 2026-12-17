@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.6-preview.8</Version>
+    <Version>1.2.0-preview.9</Version>
     <AssemblyName>Senparc.Xncf.NeuCharChat</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharChat</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -48,7 +48,13 @@
       [2026-12-12] Expand configurable output limits and bounded Workspace document reading, and safely retry explicit model output-limit rejections.
       [2026-12-13] Improve chat process visibility, draft handoff, and safe reconnection to existing runs.
         [2026-12-15] v1.1.6-preview.8 Dependency update from Senparc.Xncf.AgentsManager to 1.0.2-preview.4
-    </PackageReleaseNotes>
+        [2026-12-18] v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+        1. Persist module-level FunctionRender keys and Connector instance identifiers across Chat sessions and migrations.
+        2. Expose owner-scoped selection APIs while preserving legacy Memory payload migration behavior.
+        [2026-12-18] v1.2.0-preview.9 Add safe RTF preview rendering for Workspace documents.
+        1. Render bounded RTF text and formatting as read-only HTML without executing embedded objects, macros, or external resources.
+        2. Enforce source, character, and rendered-output limits while preserving cancellation and safe HTML encoding.
+</PackageReleaseNotes>
     <Configurations>Debug;Release;Test</Configurations>
     <NoWarn>$(NoWarn);MEAI001;MAAI001</NoWarn>
   </PropertyGroup>

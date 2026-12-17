@@ -85,11 +85,17 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Add safe RTF Workspace previews.
+
     Modified by: Senparc - 20261217
     Change description: Add Chat module FunctionRender selection persistence and validation.
 
     Modified by: Senparc - 20261218
     Change description: Add Chat Connector selection APIs and persistence.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
 
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Mvc;
@@ -626,6 +632,38 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     catch (WorkspaceLimitException)
                     {
                         throw new NcfExceptionBase("Office 文件超过本地预览限制，请下载或使用 Workspace/Python 分批处理。");
+                    }
+                }
+                if (WorkspaceRtfPreviewBuilder.IsSupported(relativePath))
+                {
+                    try
+                    {
+                        var rtfFile = await _workspaceStorage.ReadFileBytesAsync(
+                            session.WorkspaceId,
+                            relativePath,
+                            ServiceProvider.GetRequiredService<WorkspaceDocumentReader>().ReadLimit).ConfigureAwait(false);
+                        var rtfPreview = await ServiceProvider
+                            .GetRequiredService<WorkspaceRtfPreviewBuilder>()
+                            .BuildAsync(rtfFile.Content, relativePath)
+                            .ConfigureAwait(false);
+                        return new WorkspaceFilePreviewDto
+                        {
+                            Path = relativePath,
+                            ContentType = "application/rtf",
+                            Size = rtfFile.Metadata.Length,
+                            IsText = true,
+                            Content = rtfPreview.Html,
+                            ContentBase64 = string.Empty,
+                            Etag = rtfFile.Metadata.ETag ?? string.Empty,
+                            PreviewKind = "rtf",
+                            CanEdit = false,
+                            Notice = rtfPreview.Notice,
+                            SectionCount = rtfPreview.SectionCount
+                        };
+                    }
+                    catch (WorkspaceLimitException)
+                    {
+                        throw new NcfExceptionBase("RTF 文件超过本地预览限制，请下载或使用 Workspace/Python 分批处理。");
                     }
                 }
 

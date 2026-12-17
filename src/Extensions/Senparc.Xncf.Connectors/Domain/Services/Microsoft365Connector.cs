@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;

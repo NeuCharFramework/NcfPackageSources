@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261218
     Change description: Register the request-aware MCP endpoint URL policy without configuration overrides.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;

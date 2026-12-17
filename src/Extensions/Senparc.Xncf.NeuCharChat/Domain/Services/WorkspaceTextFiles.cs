@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Register RTF content type and shared preview classification.
+
 ----------------------------------------------------------------*/
 
 
@@ -151,6 +154,7 @@ public static class WorkspaceTextFiles
             [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             [".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            [".rtf"] = "application/rtf",
             [".glb"] = "model/gltf-binary", [".gltf"] = "model/gltf+json",
             [".obj"] = "model/obj", [".stl"] = "model/stl",
             [".ply"] = "application/x-ply", [".mtl"] = "text/plain"
@@ -266,6 +270,15 @@ public static class WorkspaceTextFiles
     public static bool Is3D(string relativePath) =>
         new[] { ".glb", ".gltf", ".obj", ".stl", ".ply" }
             .Contains(Path.GetExtension(relativePath ?? string.Empty), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Determines whether a relative workspace path identifies an RTF document.
+    /// </summary>
+    /// <param name="relativePath">The workspace-relative path.</param>
+    /// <returns><see langword="true"/> for RTF files.</returns>
+    public static bool IsRtf(string relativePath) =>
+        Path.GetExtension(relativePath ?? string.Empty)
+            .Equals(".rtf", StringComparison.OrdinalIgnoreCase);
 
 
 

@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261218
     Change description: Update owner-scoped Chat Connector selections.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261218
     Change description: Persist selected Connector instance IDs for Chat sessions.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;

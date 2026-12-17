@@ -129,6 +129,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<WorkspaceAssetCapabilityStore>();
         services.AddSingleton<WorkspaceDocumentReader>();
         services.AddSingleton<WorkspaceOfficePreviewBuilder>();
+        services.AddSingleton<WorkspaceRtfPreviewBuilder>();
         services.AddScoped<NeuCharChatAttachmentService>();
         services.AddScoped<NeuCharChatAppService>();
         services.AddScoped<NeuCharChatPromptReferenceAppService>();

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<TargetFrameworks>netcoreapp3.1;net8.0</TargetFrameworks>-->
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <LangVersion>10.0</LangVersion>
     <AssemblyName>Senparc.Ncf.XncfBase</AssemblyName>
     <RootNamespace>Senparc.Ncf.XncfBase</RootNamespace>
@@ -124,7 +124,9 @@
         3. Added StartChatToolTask for admin-driven chat-tool runs with async task monitoring.
         [2026-12-03] v1.0.1-preview.2 Remove outdated project documentation.
         1. Removed obsolete documentation files from the project package contents.
-    </PackageReleaseNotes>
+        [2026-12-18] v1.0.2-preview.3 Dependency update from Senparc.Ncf.Core to 1.1.0-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.Core contract.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

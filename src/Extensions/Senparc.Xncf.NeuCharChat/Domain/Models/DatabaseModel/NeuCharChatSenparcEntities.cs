@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261217
     Change description: Map persisted Chat FunctionRender selections as large text.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

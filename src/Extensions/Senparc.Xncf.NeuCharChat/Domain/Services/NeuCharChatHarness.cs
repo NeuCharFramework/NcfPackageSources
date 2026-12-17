@@ -40,6 +40,9 @@
     Modified by: Senparc - 20261212
     Change description: Allow larger user-selected model output limits.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using System;

@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261218
     Change description: Migrate legacy AdminChat Memory payloads to the NeuCharChat protection purpose.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using System;

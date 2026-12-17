@@ -40,6 +40,9 @@
     Modified by: Senparc - 20261217
     Change description: Expose stable AI-callable FunctionRender keys to Chat selectors.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

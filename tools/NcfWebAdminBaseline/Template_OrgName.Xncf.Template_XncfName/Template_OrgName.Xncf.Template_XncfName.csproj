@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.17</Version>
+    <Version>1.1.18</Version>
     <XncfHasDatabase>Template_Database</XncfHasDatabase>
     <XncfIsSample>Template_Sample</XncfIsSample>
     <AssemblyName>Template_OrgName.Xncf.Template_XncfName</AssemblyName>
@@ -83,7 +83,9 @@
         2. Removed unused project references and aligned dependent module integration.
         [2026-12-03] v1.1.17 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
-    </PackageReleaseNotes>
+        [2026-12-18] v1.1.18 Dependency update from Senparc.Ncf.AreaBase to 1.0.2-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.AreaBase contract.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

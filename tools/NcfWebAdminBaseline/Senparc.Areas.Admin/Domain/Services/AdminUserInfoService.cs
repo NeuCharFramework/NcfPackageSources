@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;

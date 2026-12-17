@@ -341,38 +341,184 @@
         return group;
     }
 
-    function parsePly(text) {
-        const lines = text.split(/\r?\n/);
-        if (lines[0] !== 'ply') throw new Error('Invalid ASCII PLY file.');
-        let format = '', vertices = 0, faces = 0, body = 0, vertexProperties = [];
-        for (let index = 1; index < lines.length; index += 1) {
-            const parts = lines[index].trim().split(/\s+/);
+    function findPlyHeader(bytes) {
+        const marker = [101, 110, 100, 95, 104, 101, 97, 100, 101, 114];
+        for (let index = 0; index <= bytes.length - marker.length; index += 1) {
+            if (!marker.every((value, offset) => bytes[index + offset] === value)) continue;
+            let end = index + marker.length;
+            while (end < bytes.length && (bytes[end] === 10 || bytes[end] === 13)) end += 1;
+            return { text: new TextDecoder().decode(bytes.slice(0, end)), dataOffset: end };
+        }
+        throw new Error('PLY header is missing.');
+    }
+
+    function parsePlyHeader(buffer) {
+        const bytes = new Uint8Array(buffer);
+        const header = findPlyHeader(bytes);
+        const lines = header.text.split(/\r?\n/);
+        if (lines[0].trim() !== 'ply') throw new Error('Invalid PLY file.');
+        const elements = [];
+        let format = '';
+        let current = null;
+        lines.forEach(line => {
+            const parts = line.trim().split(/\s+/);
             if (parts[0] === 'format') format = parts[1];
-            if (parts[0] === 'element' && parts[1] === 'vertex') vertices = Number(parts[2]);
-            if (parts[0] === 'element' && parts[1] === 'face') faces = Number(parts[2]);
-            if (parts[0] === 'property' && vertices && !faces) vertexProperties.push(parts[parts.length - 1]);
-            if (parts[0] === 'end_header') { body = index + 1; break; }
-        }
-        if (format !== 'ascii 1.0') throw new Error('Only ASCII PLY is currently supported.');
-        if (faces > maxTriangles || vertices > maxTriangles * 3) throw new Error('The PLY exceeds the preview limit.');
-        const points = [];
-        for (let index = 0; index < vertices; index += 1) {
-            const row = lines[body + index].trim().split(/\s+/).map(Number);
-            points.push(row.slice(0, 3));
-        }
-        const values = [];
-        for (let index = 0; index < faces; index += 1) {
-            const row = lines[body + vertices + index].trim().split(/\s+/).map(Number);
-            const count = row[0], list = row.slice(1, 1 + count);
-            for (let part = 1; part < list.length - 1; part += 1) {
-                values.push.apply(values, points[list[0]]);
-                values.push.apply(values, points[list[part]]);
-                values.push.apply(values, points[list[part + 1]]);
+            else if (parts[0] === 'element') {
+                current = { name: parts[1], count: Number(parts[2]), properties: [] };
+                elements.push(current);
+            } else if (parts[0] === 'property' && current) {
+                current.properties.push(parts[1] === 'list'
+                    ? { list: true, countType: parts[2], itemType: parts[3], name: parts[4] }
+                    : { list: false, type: parts[1], name: parts[2] });
+            }
+        });
+        if (!format || !elements.length) throw new Error('Invalid PLY header.');
+        return { format, elements, dataOffset: header.dataOffset };
+    }
+
+    function readPlyAsciiRow(parts, properties) {
+        const result = {};
+        let offset = 0;
+        properties.forEach(property => {
+            if (property.list) {
+                const count = Number(parts[offset++]);
+                result[property.name] = parts.slice(offset, offset + count).map(Number);
+                offset += count;
+            } else {
+                result[property.name] = Number(parts[offset++]);
+            }
+        });
+        return result;
+    }
+
+    function parsePlyAscii(buffer, header) {
+        const lines = new TextDecoder().decode(new Uint8Array(buffer).slice(header.dataOffset))
+            .split(/\r?\n/).filter(line => line.trim().length > 0);
+        const points = [], faces = [];
+        let lineIndex = 0;
+        for (const element of header.elements) {
+            if (element.count > maxTriangles * 3) throw new Error('The PLY exceeds the preview limit.');
+            for (let count = 0; count < element.count; count += 1) {
+                const row = readPlyAsciiRow(lines[lineIndex++].trim().split(/\s+/), element.properties);
+                if (element.name === 'vertex') {
+                    points.push(plyPoint(row));
+                } else if (element.name === 'face') {
+                    const indices = row.vertex_indices || row.vertex_index || Object.values(row).find(value => Array.isArray(value));
+                    if (indices) faces.push(indices.map(Number));
+                }
             }
         }
+        return createPlyGroup(points, faces);
+    }
+
+    function plyTypeSize(type) {
+        return {
+            char: 1, int8: 1, uchar: 1, uint8: 1,
+            short: 2, int16: 2, ushort: 2, uint16: 2,
+            int: 4, int32: 4, uint: 4, uint32: 4,
+            float: 4, float32: 4, double: 8, float64: 8
+        }[String(type).toLowerCase()];
+    }
+
+    function readPlyBinaryValue(view, offset, type, littleEndian) {
+        const normalized = String(type).toLowerCase();
+        const size = plyTypeSize(normalized);
+        if (!size || offset + size > view.byteLength) throw new Error('Truncated binary PLY data.');
+        const value = {
+            char: () => view.getInt8(offset),
+            int8: () => view.getInt8(offset),
+            uchar: () => view.getUint8(offset),
+            uint8: () => view.getUint8(offset),
+            short: () => view.getInt16(offset, littleEndian),
+            int16: () => view.getInt16(offset, littleEndian),
+            ushort: () => view.getUint16(offset, littleEndian),
+            uint16: () => view.getUint16(offset, littleEndian),
+            int: () => view.getInt32(offset, littleEndian),
+            int32: () => view.getInt32(offset, littleEndian),
+            uint: () => view.getUint32(offset, littleEndian),
+            uint32: () => view.getUint32(offset, littleEndian),
+            float: () => view.getFloat32(offset, littleEndian),
+            float32: () => view.getFloat32(offset, littleEndian),
+            double: () => view.getFloat64(offset, littleEndian),
+            float64: () => view.getFloat64(offset, littleEndian)
+        }[normalized];
+        if (!value) throw new Error('Unsupported PLY property type: ' + type);
+        return { value: value(), offset: offset + size };
+    }
+
+    function parsePlyBinary(buffer, header) {
+        const view = new DataView(buffer);
+        const littleEndian = header.format === 'binary_little_endian 1.0';
+        let offset = header.dataOffset;
+        const points = [], faces = [];
+        for (const element of header.elements) {
+            if (element.count > maxTriangles * 3) throw new Error('The PLY exceeds the preview limit.');
+            for (let count = 0; count < element.count; count += 1) {
+                const row = {};
+                for (const property of element.properties) {
+                    if (property.list) {
+                        const length = readPlyBinaryValue(view, offset, property.countType, littleEndian);
+                        offset = length.offset;
+                        const values = [];
+                        for (let index = 0; index < length.value; index += 1) {
+                            const item = readPlyBinaryValue(view, offset, property.itemType, littleEndian);
+                            offset = item.offset;
+                            values.push(item.value);
+                        }
+                        row[property.name] = values;
+                    } else {
+                        const value = readPlyBinaryValue(view, offset, property.type, littleEndian);
+                        offset = value.offset;
+                        row[property.name] = value.value;
+                    }
+                }
+                if (element.name === 'vertex') {
+                    points.push(plyPoint(row));
+                } else if (element.name === 'face') {
+                    const indices = row.vertex_indices || row.vertex_index || Object.values(row).find(value => Array.isArray(value));
+                    if (indices) faces.push(indices.map(Number));
+                }
+            }
+        }
+        return createPlyGroup(points, faces);
+    }
+
+    function createPlyGroup(points, faces) {
+        if (faces.length > maxTriangles) throw new Error('The PLY exceeds the 2,000,000 triangle limit.');
         const group = new THREE.Group();
+        const values = [];
+        let triangles = 0;
+        faces.forEach(list => {
+            for (let part = 1; part < list.length - 1; part += 1) {
+                if (++triangles > maxTriangles) throw new Error('The PLY exceeds the 2,000,000 triangle limit.');
+                const triangle = [list[0], list[part], list[part + 1]];
+                triangle.forEach(index => {
+                    if (!points[index]) throw new Error('PLY face index is invalid.');
+                    values.push.apply(values, points[index]);
+                });
+            }
+        });
+        if (!values.length) throw new Error('PLY does not contain polygon faces.');
         addObject(group, geometryFrom(values));
         return group;
+    }
+
+    function plyPoint(row) {
+        const values = [row.x, row.y, row.z];
+        if (values.some(value => value === undefined)) {
+            const scalars = Object.values(row).filter(value => !Array.isArray(value));
+            return scalars.slice(0, 3).map(Number);
+        }
+        return values.map(Number);
+    }
+
+    function parsePly(buffer) {
+        const header = parsePlyHeader(buffer);
+        if (header.format === 'ascii 1.0') return parsePlyAscii(buffer, header);
+        if (header.format === 'binary_little_endian 1.0' || header.format === 'binary_big_endian 1.0') {
+            return parsePlyBinary(buffer, header);
+        }
+        throw new Error('Unsupported PLY encoding.');
     }
 
     function fitCamera(object, camera, controls) {
@@ -409,7 +555,7 @@
         else if (extension === 'glb') object = await loadGlb(await readArrayBuffer(manifest.url));
         else if (extension === 'obj') object = await loadObj(await readText(manifest.url));
         else if (extension === 'stl') object = parseStl(await readArrayBuffer(manifest.url));
-        else if (extension === 'ply') object = parsePly(await readText(manifest.url));
+        else if (extension === 'ply') object = parsePly(await readArrayBuffer(manifest.url));
         else throw new Error('Unsupported 3D format.');
         scene.add(object);
         fitCamera(object, camera, controls);

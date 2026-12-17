@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261218
     Change description: Clear stale connector test results after successful OAuth authorization.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;

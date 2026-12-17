@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.4</Version>
+    <Version>1.1.0-preview.5</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Senparc.Xncf.Connectors</AssemblyName>
@@ -42,7 +42,10 @@
         2. Keep per-user tokens in local Data Protection storage and exclude them from database exports, logs, and UI responses.
         [2026-12-04] Add ML-KEM-768 protected secret compatibility
         [2026-12-15] v1.0.1-preview.4 Dependency update from Senparc.Xncf.WorkBuddy to 0.1.0-preview.8
-    </PackageReleaseNotes>
+        [2026-12-18] v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+        1. Preserve canonical connector action keys together with their owning instances for filtered selection.
+        2. Clear stale test state after successful OAuth persistence and record callback failures without secrets.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

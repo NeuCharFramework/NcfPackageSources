@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Add bounded RTF text extraction.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -143,6 +146,10 @@ public sealed class WorkspaceDocumentReader : IDisposable
                     sections.Any(section => string.IsNullOrWhiteSpace(section.Text))
                         ? "部分或全部页面没有文字层，可能是扫描件。未执行 OCR；需要时请上传页面截图并明确启用视觉模型。"
                         : "仅提取 PDF 文字层，不识别图片、图表或复杂版式；未执行 OCR。");
+            }
+            if (extension == ".rtf")
+            {
+                return WorkspaceRtfPreviewBuilder.ParseDocument(bytes, cancellationToken);
             }
             if (!NcfFileTextExtractor.CanExtractText(extension))
                 throw new NotSupportedException("此格式仅保存原文件，不支持本地提取；旧版 Office 请另存为 DOCX/XLSX/PPTX。");

@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261218
     Change description: Promote safe Agent and Workflow changes after approval.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
 ----------------------------------------------------------------*/
 
 using System;

@@ -73,6 +73,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http.Timeouts;

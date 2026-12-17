@@ -97,6 +97,9 @@
     Modified by: Senparc - 20261218
     Change description: Resolve Connector FunctionRender metadata from the registered Connector module only.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;

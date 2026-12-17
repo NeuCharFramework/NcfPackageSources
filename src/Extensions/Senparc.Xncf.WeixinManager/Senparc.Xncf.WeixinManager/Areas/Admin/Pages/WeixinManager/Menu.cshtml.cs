@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Menu.cshtml.cs
+    File description: Handles Weixin custom menu administration requests.
+
+    Created by: Senparc - 20261217
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Senparc.Ncf.Core.Enums;

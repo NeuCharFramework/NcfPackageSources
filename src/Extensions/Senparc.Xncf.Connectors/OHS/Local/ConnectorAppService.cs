@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261218
     Change description: Keep every connector ActionKey and retain its owning instance for Workflow filtering.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;

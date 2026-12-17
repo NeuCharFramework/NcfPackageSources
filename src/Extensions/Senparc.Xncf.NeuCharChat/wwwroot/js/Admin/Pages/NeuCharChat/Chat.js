@@ -644,7 +644,7 @@ var chatApp = new Vue({
     workspacePreviewIsDocument() {
       return !!this.workspacePreviewData
         && (['text/html', 'text/markdown'].includes(this.workspacePreviewData.contentType)
-          || this.workspacePreviewData.previewKind === 'office');
+          || ['office', 'rtf'].includes(this.workspacePreviewData.previewKind));
     },
     workspacePreviewIs3D() {
       return !!this.workspacePreviewData
@@ -692,7 +692,7 @@ var chatApp = new Vue({
     workspacePreviewCanShowSource() {
       return !!this.workspacePreviewData && this.workspacePreviewData.isText
         && !this.workspacePreviewEditing
-        && this.workspacePreviewData.previewKind !== 'office'
+      && !['office', 'rtf'].includes(this.workspacePreviewData.previewKind)
         && (this.workspacePreviewIsDocument || this.workspacePreviewIsCode || this.workspacePreviewData.contentType === 'image/svg+xml');
     },
     workspacePreviewCanEdit() {
@@ -709,6 +709,7 @@ var chatApp = new Vue({
       const type = this.workspacePreviewData && this.workspacePreviewData.contentType;
       if (type === 'text/markdown') return 'Workspace Markdown 预览';
       if (type === 'text/html') return 'Workspace HTML 预览';
+      if (this.workspacePreviewData && this.workspacePreviewData.previewKind === 'rtf') return 'Workspace RTF 预览';
       if (this.workspacePreviewIsCode) return 'Workspace 代码预览';
       return 'Workspace 预览';
     },
@@ -2064,7 +2065,7 @@ var chatApp = new Vue({
         this.workspacePreviewSrcdoc = await this.buildWorkspace3DPreview(data);
         return;
       }
-      if (data.previewKind === 'office') {
+      if (['office', 'rtf'].includes(data.previewKind)) {
         this.workspacePreviewSrcdoc = await this.buildWorkspaceHtmlPreview(data.content || '', data.path, true, 'office');
         return;
       }
@@ -2383,8 +2384,14 @@ var chatApp = new Vue({
 
     isWorkspacePreviewableAttachment(attachment) {
       if (!attachment) return false;
-      return attachment.previewKind === '3d'
-        || String(attachment.contentType || '').toLowerCase().startsWith('image/');
+      if (attachment.previewKind === '3d' || attachment.previewKind === 'rtf') return true;
+      const extension = this.workspaceEntryName(attachment.relativePath || attachment.name || '')
+        .toLowerCase().split('.').pop();
+      return String(attachment.contentType || '').toLowerCase().startsWith('image/')
+        || ['txt', 'text', 'md', 'markdown', 'csv', 'tsv', 'json', 'jsonl', 'ndjson',
+          'html', 'htm', 'svg', 'xml', 'css', 'js', 'ts', 'py', 'cs', 'java',
+          'go', 'rs', 'php', 'rb', 'sh', 'sql', 'yaml', 'yml', 'toml',
+          'docx', 'xlsx', 'pptx', 'pdf'].includes(extension);
     },
 
     messageWorkspaceArtifacts(message) {
@@ -2888,6 +2895,7 @@ var chatApp = new Vue({
         py: code, pyw: code, cs: code, java: code, go: code, rs: code, php: code, rb: code,
         sh: code, sql: code, vue: code, xml: code,
         json: text, jsonl: text, ndjson: text, yml: text, yaml: text, md: text, txt: text, log: text, csv: text,
+        rtf: text, docx: text, xlsx: text, pptx: text, pdf: text,
         png: image, jpg: image, jpeg: image, gif: image, svg: image, webp: image
       }[extension] || 'fa fa-file-o';
     },

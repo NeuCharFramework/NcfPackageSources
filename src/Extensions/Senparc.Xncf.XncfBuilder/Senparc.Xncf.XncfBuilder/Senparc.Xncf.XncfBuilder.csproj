@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.0.3-preview.4</Version>
     <LangVersion>latest</LangVersion>
     <AssemblyName>Senparc.Xncf.XncfBuilder</AssemblyName>
     <RootNamespace>Senparc.Xncf.XncfBuilder</RootNamespace>
@@ -184,6 +184,8 @@
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.3 Improve template projection validation and generated-source handling.
         1. Validated standalone template dependencies, excluded runtime artifacts, and removed obsolete projected package references.
+        [2026-12-18] v1.0.3-preview.4 Dependency update from Senparc.Ncf.DatabasePlant to 1.0.2-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.DatabasePlant contract.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

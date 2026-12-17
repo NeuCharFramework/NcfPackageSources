@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261218
     Change description: Normalize unique Connector action display-name aliases to canonical keys.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

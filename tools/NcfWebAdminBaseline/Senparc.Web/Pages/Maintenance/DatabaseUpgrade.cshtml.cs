@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261217
     Change description: Add localized maintenance page actions.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.6 Improve maintenance actions and host integration for module management.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc.RazorPages;

@@ -46,6 +46,9 @@
     Modified by: Senparc - 20261217
     Change description: Add module-level FunctionRender selection to new Chat sessions.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;

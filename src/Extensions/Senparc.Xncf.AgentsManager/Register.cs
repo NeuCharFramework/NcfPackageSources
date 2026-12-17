@@ -61,6 +61,9 @@
     Modified by: Senparc - 20261218
     Change description: Register protected Agent proposal storage.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+
 ----------------------------------------------------------------*/
 
 using A2A.AspNetCore;

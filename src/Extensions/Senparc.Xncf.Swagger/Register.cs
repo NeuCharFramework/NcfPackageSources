@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.0.2-preview.3 Sanitize duplicate XML documentation members before Swagger generation.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;

@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: AdminUserInfo.cs
+    File description: Provides admin user info behavior for the module.
+
+    Created by: Senparc - 20241028
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
+----------------------------------------------------------------*/
+
 ﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc

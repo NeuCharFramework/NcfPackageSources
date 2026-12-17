@@ -9,6 +9,9 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;

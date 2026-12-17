@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.4</Version>
+    <Version>1.0.3-preview.5</Version>
     <AssemblyName>Senparc.Xncf.AIAgentsHub</AssemblyName>
     <RootNamespace>Senparc.Xncf.AIAgentsHub</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -155,6 +155,8 @@
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Dependency update from Senparc.Xncf.AgentsManager to 1.0.2-preview.4
+        [2026-12-18] v1.0.3-preview.5 Dependency update from Senparc.Ncf.Core to 1.1.0-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.Core contract.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
