@@ -1257,6 +1257,7 @@
 </div>
 
 <!-- AgentsManager 已安装并启用时才展示；数据由模块的轻量概览接口提供。 -->
+<template v-if="homeDashboardActive">
 <section v-if="agentsOverview.available" class="agents-overview-section">
     <el-card class="agents-overview-card" v-loading="agentsOverviewLoading">
         <div slot="header" class="agents-overview-header">
@@ -1326,9 +1327,10 @@
         </div>
     </el-card>
 </section>
+</template>
 
 <!-- Host 实时指标与历史资源监控共用一个面板 -->
-<div class="host-metrics-section">
+<div v-if="homeDashboardActive" class="host-metrics-section">
     <el-card class="host-metrics-card" v-loading="hostMetricsLoading && !hostMetrics.sampledAt">
         <div slot="header" class="host-metrics-header">
             <div class="host-metrics-title">

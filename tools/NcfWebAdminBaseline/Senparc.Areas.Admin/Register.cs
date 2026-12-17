@@ -88,19 +88,10 @@
     Modified by: Copilot - 20261216
     Change description: Register the shared installer administrator bootstrap provider.
 
+    Modified by: Senparc - 20261218
+    Change description: Allow top-level OAuth callbacks to carry the administrator authentication cookie.
+
 ----------------------------------------------------------------*/
-
-/*
-
-
-
-
-
-
-
-
-
- */
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -518,7 +509,9 @@ namespace Senparc.Areas.Admin
                     // value. Keep it out of document.cookie to limit XSS impact.
                     options.Cookie.HttpOnly = true;
                     options.Cookie.IsEssential = true;
-                    options.Cookie.SameSite = SameSiteMode.Strict;
+                    // OAuth providers return through a top-level cross-site GET callback.
+                    // Lax is required for the admin session cookie to reach that callback.
+                    options.Cookie.SameSite = SameSiteMode.Lax;
                     // Keep Secure cookies on HTTPS while allowing local HTTP hosts
                     // (for example Safari/WebKit on http://localhost) to persist login.
                     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;

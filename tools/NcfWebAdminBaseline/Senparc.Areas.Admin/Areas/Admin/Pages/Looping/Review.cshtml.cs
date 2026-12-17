@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261217
     Change description: Bind reviewer approval requests from the JSON request body.
 
+    Modified by: Senparc - 20261218
+    Change description: Promote safe Agent and Workflow changes after approval.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -70,11 +73,7 @@ public sealed class ReviewModel : BaseAdminPageModel
     public async Task<IActionResult> OnPostApproveAsync(
         [FromBody] LoopingChangeSetTransitionRequest? request)
     {
-        return new JsonResult(await _changeSets.Transition(
-            new LoopingChangeSetTransitionRequest
-            {
-                ChangeSetId = request?.ChangeSetId ?? Guid.Empty,
-                Status = ChangeSetStatus.Approved
-            }));
+        return new JsonResult(await _changeSets.ApproveAndPromote(
+            request?.ChangeSetId ?? Guid.Empty));
     }
 }

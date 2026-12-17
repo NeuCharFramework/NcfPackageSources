@@ -1657,6 +1657,21 @@
   <data name="NeuCharChat.SessionWorkspaceRuntimeDisabled" xml:space="preserve"><value>Python no está habilitado en el entorno Workspace actual.</value></data>
   <data name="NeuCharChat.SessionWorkspaceEditPermissions" xml:space="preserve"><value>Editar permisos</value></data>
   <data name="NeuCharChat.SessionReferenceSettings" xml:space="preserve"><value>Configuración de Functions / Workflow</value></data>
+  <data name="NeuCharChat.FunctionSelection.Title" xml:space="preserve"><value>Functions</value></data>
+  <data name="NeuCharChat.FunctionSelection.Summary" xml:space="preserve"><value>{0} / {1} seleccionadas</value></data>
+  <data name="NeuCharChat.FunctionSelection.All" xml:space="preserve"><value>Todas las Functions (predeterminado)</value></data>
+  <data name="NeuCharChat.FunctionSelection.Description" xml:space="preserve"><value>De forma predeterminada se incluyen todas las Functions disponibles. Desmarque elementos para reducir los tokens de contexto.</value></data>
+  <data name="NeuCharChat.FunctionSelection.Empty" xml:space="preserve"><value>Este módulo no tiene Functions disponibles.</value></data>
+  <data name="NeuCharChat.UnknownConnector" xml:space="preserve"><value>Conector desconocido</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Tab" xml:space="preserve"><value>Conector</value></data>
+  <data name="NeuCharChat.ConnectorSelection.SearchPlaceholder" xml:space="preserve"><value>Buscar nombre / tipo / acción</value></data>
+  <data name="NeuCharChat.ConnectorSelection.All" xml:space="preserve"><value>Seleccionar todo lo filtrado</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Clear" xml:space="preserve"><value>Limpiar selección</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Summary" xml:space="preserve"><value>{0} / {1} seleccionados</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Actions" xml:space="preserve"><value>Acciones disponibles</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoActions" xml:space="preserve"><value>Este conector no tiene acciones disponibles.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Empty" xml:space="preserve"><value>No hay conectores habilitados.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoDescription" xml:space="preserve"><value>Sin descripción del conector</value></data>
   <data name="NeuCharChat.SessionReferencesSaved" xml:space="preserve"><value>Se actualizaron las referencias de la conversación.</value></data>
   <data name="NeuCharChat.SessionReferencesSaveFailed" xml:space="preserve"><value>No se pudieron guardar las referencias. Inténtelo de nuevo.</value></data>
   <data name="NeuCharChat.WorkspaceSettingsSaved" xml:space="preserve"><value>Los permisos de Workspace se aplicarán en el siguiente turno.</value></data>

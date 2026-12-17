@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
 
+    Modified by: Senparc - 20261218
+    Change description: Preserve selection metadata needed to scope connector ActionKeys by instance.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.XncfBase;
@@ -84,7 +87,8 @@ public static class WorkflowFunctionSchemaBuilder
                     item.Value,
                     item.Text,
                     item.Note,
-                    item.DefaultSelected)).ToList() ?? new List<WorkflowFunctionParameterOption>()
+                    item.DefaultSelected,
+                    item.BindData)).ToList() ?? new List<WorkflowFunctionParameterOption>()
             };
         }).ToList();
 
@@ -301,4 +305,5 @@ public sealed record WorkflowFunctionParameterOption(
     string Value,
     string Text,
     string Note,
-    bool DefaultSelected);
+    bool DefaultSelected,
+    object? BindData = null);

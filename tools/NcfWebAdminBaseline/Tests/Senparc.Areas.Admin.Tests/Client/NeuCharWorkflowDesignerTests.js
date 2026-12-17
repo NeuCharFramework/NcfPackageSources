@@ -314,7 +314,7 @@ const sandboxParameter = commonSandbox.window.NeuCharWorkflowUi.normalizeParamet
     Title: '模板',
     Description: '选择沙箱模板',
     ParameterType: 1,
-    Options: [{ Value: 'python', Text: 'Python Exec', DefaultSelected: true }]
+    Options: [{ Value: 'python', Text: 'Python Exec', DefaultSelected: true, BindData: { InstanceId: 'legacy-instance' } }]
 }])[0];
 assert.strictEqual(
     JSON.stringify({
@@ -329,9 +329,18 @@ assert.strictEqual(
         title: '模板',
         description: '选择沙箱模板',
         parameterType: 1,
-        option: { Value: 'python', Text: 'Python Exec', DefaultSelected: true, value: 'python', text: 'Python Exec', defaultSelected: true }
+        option: {
+            Value: 'python',
+            Text: 'Python Exec',
+            DefaultSelected: true,
+            BindData: { InstanceId: 'legacy-instance' },
+            value: 'python',
+            text: 'Python Exec',
+            defaultSelected: true,
+            bindData: { InstanceId: 'legacy-instance', instanceId: 'legacy-instance' }
+        }
     }),
-    'PascalCase schemas embedded by older Designer responses must retain real field names, descriptions and selection options.');
+    'PascalCase schemas embedded by older Designer responses must retain real field names, descriptions, selection options and connector metadata.');
 const sandboxDefaults = commonSandbox.window.NeuCharWorkflowUi.createParameterValues({
     parameterSchemaJson: JSON.stringify([{ Name: 'TemplateKey', ParameterType: 1, DefaultValue: 'python' }]),
     defaultParametersJson: JSON.stringify({ templateKey: 'csharp' })
@@ -1604,6 +1613,60 @@ assert.deepStrictEqual(
     'Selection bindings should preserve the source parameter identity for runtime resolution.');
 assert.strictEqual(selectionFields[1].isArray, true,
     'A multi-select Function input should remain an array when bound downstream.');
+const connectorParameterOptions = [{
+    name: 'InstanceId',
+    options: [
+        { value: 'connector-a', text: 'Connector A' },
+        { value: 'connector-b', text: 'Connector B' }
+    ]
+}, {
+    name: 'ActionKey',
+    options: [
+        { value: 'shared', text: 'Connector A · shared', bindData: { instanceId: 'connector-a' } },
+        { value: 'shared', text: 'Connector B · shared', bindData: { instanceId: 'connector-b' } },
+        { value: 'only-a', text: 'Connector A · only-a', bindData: { instanceId: 'connector-a' } }
+    ]
+}];
+const connectorFunction = {
+    moduleUid: 'Senparc.Xncf.Connectors',
+    functionKey: 'InvokeConfiguredConnector',
+    parameterSchemaJson: JSON.stringify(connectorParameterOptions)
+};
+const connectorSelectionContext = {
+    editingLocked: false,
+    findFunction() { return connectorFunction; },
+    functionParameters() { return connectorParameterOptions; },
+    isBinding(value) { return !!value && typeof value === 'object' && !!value.$source; },
+    isTemplateValue(value) { return !!value && typeof value === 'object' && !!value.$template; }
+};
+const connectorNode = {
+    config: {
+        moduleUid: connectorFunction.moduleUid,
+        functionKey: connectorFunction.functionKey,
+        parameters: { InstanceId: 'connector-a', ActionKey: 'shared' }
+    }
+};
+const connectorActionParameter = connectorParameterOptions[1];
+assert.deepStrictEqual(
+    vueOptions.methods.parameterOptions.call(connectorSelectionContext, connectorNode, connectorActionParameter)
+        .map(option => option.text),
+    ['Connector A · shared', 'Connector A · only-a'],
+    'Connector ActionKey options must be filtered to the selected connector instance.');
+const changedConnectorNode = {
+    config: {
+        moduleUid: connectorFunction.moduleUid,
+        functionKey: connectorFunction.functionKey,
+        parameters: { InstanceId: 'connector-a', ActionKey: 'only-a' }
+    }
+};
+const changeContext = {
+    ...connectorSelectionContext,
+    $set(target, key, value) { target[key] = value; }
+};
+changedConnectorNode.config.parameters.InstanceId = 'connector-b';
+vueOptions.methods.handleFunctionParameterChange.call(changeContext, changedConnectorNode, connectorParameterOptions[0]);
+assert.strictEqual(changedConnectorNode.config.parameters.ActionKey, '',
+    'Changing Connector must clear an ActionKey that belongs to another connector.');
 const templateNormalizationContext = {
     templatePlaceholder: vueOptions.methods.templatePlaceholder,
     templateUsesBindingToken: vueOptions.methods.templateUsesBindingToken

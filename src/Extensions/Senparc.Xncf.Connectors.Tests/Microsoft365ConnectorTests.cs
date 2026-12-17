@@ -10,9 +10,13 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Senparc.Ncf.AreaBase.Admin.Filters;
+using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.Connectors.Domain.Services;
+using Senparc.Xncf.Connectors.OHS.Local;
 
 namespace Senparc.Xncf.Connectors.Tests;
 
@@ -33,8 +37,27 @@ public class Microsoft365ConnectorTests
         CollectionAssert.Contains(
             descriptor.Actions.Select(action => action.Key).ToArray(),
             Microsoft365Connector.SendMailAction);
+        var clientSecret = descriptor.Fields.Single(field => field.Key == "clientSecret");
+        Assert.AreEqual(ConnectorFieldKind.Secret, clientSecret.Kind);
+        Assert.IsTrue(clientSecret.Required);
         Assert.IsTrue(Microsoft365Connector.IsSafeReadAction(Microsoft365Connector.ReadMailAction));
         Assert.IsFalse(Microsoft365Connector.IsSafeReadAction(Microsoft365Connector.SendMailAction));
+    }
+
+    [TestMethod]
+    public void OAuthCallbackUsesProtectedStateInsteadOfBrowserAdminSession()
+    {
+        var controllerType = typeof(Microsoft365OAuthController);
+        var callback = controllerType.GetMethod(nameof(Microsoft365OAuthController.OAuthCallbackAsync));
+        var authorize = controllerType.GetMethod(nameof(Microsoft365OAuthController.AuthorizeAsync));
+        var disconnect = controllerType.GetMethod(nameof(Microsoft365OAuthController.DisconnectAsync));
+
+        Assert.IsNotNull(callback);
+        Assert.IsNotNull(authorize);
+        Assert.IsNotNull(disconnect);
+        Assert.IsNotNull(callback.GetCustomAttributes(typeof(AllowAnonymousAttribute), inherit: true).SingleOrDefault());
+        Assert.IsNotNull(authorize.GetCustomAttributes(typeof(AdminAuthorizeAttribute), inherit: true).SingleOrDefault());
+        Assert.IsNotNull(disconnect.GetCustomAttributes(typeof(AdminAuthorizeAttribute), inherit: true).SingleOrDefault());
     }
 
     [TestMethod]

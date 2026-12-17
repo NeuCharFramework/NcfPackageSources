@@ -36,7 +36,7 @@
                 var params = new URLSearchParams(window.location.search);
                 var adminPage = /^\/Admin(\/|$)/i.test(path) && !/^\/Admin\/Login(\/|$)/i.test(path);
                 if (window.top !== window.self) {
-                    if (!adminPage || params.get('embedded') === '1' || params.has('handler')) return;
+                    if (!adminPage || params.get('embedded') === '1') return;
                     params.set('embedded', '1');
                     params.set('ncfTab', '1');
                     var embeddedTarget = path + '?' + params.toString() + window.location.hash;

@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Expose stable AI-callable FunctionRender keys to Chat selectors.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -168,8 +171,11 @@ namespace Senparc.Areas.Admin.Pages
                     {
                         data.Functions = functionsByModule.Values.Select(f => new
                         {
+                            f.Key,
+                            MethodName = f.MethodInfo?.Name,
                             f.FunctionRenderAttribute.Name,
-                            f.FunctionRenderAttribute.Description
+                            f.FunctionRenderAttribute.Description,
+                            AiCallable = f.FunctionRenderAttribute?.AllowAiInvocation != false
                         }).ToList();
                     }
                     else

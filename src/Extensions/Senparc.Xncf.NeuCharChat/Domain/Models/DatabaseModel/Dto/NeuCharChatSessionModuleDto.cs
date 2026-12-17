@@ -21,10 +21,15 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Expose selected XNCF FunctionRender keys to Chat settings.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
 {
@@ -74,6 +79,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
         public DateTime AddedTime { get; set; }
 
         /// <summary>
+        /// Gets or sets the explicitly selected FunctionRender keys.
+        /// Null means all AI-callable functions are selected.
+        /// </summary>
+        public List<string> SelectedFunctionKeys { get; set; }
+
+        /// <summary>
         /// Creates a session-module DTO from a persisted <see cref="NeuCharChatSessionModule"/> entity.
         /// </summary>
         /// <param name="entity">The persisted association; <see langword="null"/> returns <see langword="null"/>.</param>
@@ -97,7 +108,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
                 ModuleName = entity.ModuleName,
                 ModuleVersion = entity.ModuleVersion,
                 DisplayName = entity.ModuleName,
-                AddedTime = entity.AddedTime
+                AddedTime = entity.AddedTime,
+                SelectedFunctionKeys = entity.GetSelectedFunctionKeys()?.ToList()
             };
         }
     }

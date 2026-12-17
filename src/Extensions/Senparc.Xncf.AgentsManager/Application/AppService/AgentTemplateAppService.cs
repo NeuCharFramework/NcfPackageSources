@@ -64,6 +64,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261218
+    Change description: Include pending proposal state in Agent list metadata.
+
     Modified by: Senparc - 20261203
     Change description: v1.0.0-preview.2 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
@@ -1264,6 +1267,25 @@ logger.Append($"❌ 创建智能体失败：{ex.Message}");
                 dto.AverageResponseMilliseconds = responseCount == 0
                     ? 0
                     : Math.Round((double)totalResponseMilliseconds / responseCount, 2);
+            }
+
+            if (_agentTemplateProposalService != null)
+            {
+                var ownerId = GetCurrentAdminUserId();
+                foreach (var dto in dtoList)
+                {
+                    var pending = await _agentTemplateProposalService
+                        .GetPendingAsync(dto.Id, ownerId)
+                        .ConfigureAwait(false);
+                    if (pending == null)
+                    {
+                        continue;
+                    }
+
+                    dto.PendingChangeSetId = pending.ChangeSetId;
+                    dto.PendingChangeStatus = pending.Status;
+                    dto.HumanApprovalRequired = true;
+                }
             }
 
             var knowledgeBaseIds = dtoList.Where(z => z.KnowledgeBaseId.HasValue)

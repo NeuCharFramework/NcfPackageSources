@@ -21,6 +21,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Persist explicit FunctionRender selections for Chat modules.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -66,16 +69,53 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// <returns>The existing or newly persisted session-module association.</returns>
         public async Task<NeuCharChatSessionModule> AddModuleToSessionAsync(int sessionId, string xncfModuleUid, string moduleName, string moduleVersion)
         {
+            return await AddModuleToSessionAsync(
+                sessionId,
+                xncfModuleUid,
+                moduleName,
+                moduleVersion,
+                selectedFunctionKeys: null,
+                applyFunctionSelection: false);
+        }
 
+        /// <summary>
+        /// Adds or updates a module association and optionally applies its explicit
+        /// FunctionRender selection.
+        /// </summary>
+        /// <param name="sessionId">The target chat session identifier.</param>
+        /// <param name="xncfModuleUid">The stable XNCF module UID.</param>
+        /// <param name="moduleName">The module name stored with the association.</param>
+        /// <param name="moduleVersion">The module version stored with the association.</param>
+        /// <param name="selectedFunctionKeys">The explicit FunctionRender keys, or null for all.</param>
+        /// <param name="applyFunctionSelection">Whether null should clear a prior explicit selection.</param>
+        /// <returns>The existing or newly persisted session-module association.</returns>
+        public async Task<NeuCharChatSessionModule> AddModuleToSessionAsync(
+            int sessionId,
+            string xncfModuleUid,
+            string moduleName,
+            string moduleVersion,
+            IEnumerable<string> selectedFunctionKeys,
+            bool applyFunctionSelection)
+        {
             var existing = await base.GetObjectAsync(m => 
                 m.SessionId == sessionId && m.XncfModuleUid == xncfModuleUid);
 
             if (existing != null)
             {
+                if (applyFunctionSelection)
+                {
+                    existing.SetSelectedFunctionKeys(selectedFunctionKeys);
+                    await base.SaveObjectAsync(existing);
+                }
                 return existing;
             }
 
-            var module = new NeuCharChatSessionModule(sessionId, xncfModuleUid, moduleName, moduleVersion);
+            var module = new NeuCharChatSessionModule(
+                sessionId,
+                xncfModuleUid,
+                moduleName,
+                moduleVersion,
+                applyFunctionSelection ? selectedFunctionKeys : null);
             await base.SaveObjectAsync(module);
             return module;
         }
@@ -95,6 +135,33 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             foreach (var (uid, name, version) in modules)
             {
                 var module = await AddModuleToSessionAsync(sessionId, uid, name, version);
+                result.Add(module);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Adds or updates module associations with explicit FunctionRender selections.
+        /// </summary>
+        /// <param name="sessionId">The target chat session identifier.</param>
+        /// <param name="modules">The module metadata and optional FunctionRender keys.</param>
+        /// <returns>The persisted associations in input order.</returns>
+        public async Task<List<NeuCharChatSessionModule>> AddModulesToSessionWithFunctionSelectionsAsync(
+            int sessionId,
+            List<(string uid, string name, string version, IEnumerable<string> selectedFunctionKeys)> modules)
+        {
+            var result = new List<NeuCharChatSessionModule>();
+
+            foreach (var (uid, name, version, selectedFunctionKeys) in modules)
+            {
+                var module = await AddModuleToSessionAsync(
+                    sessionId,
+                    uid,
+                    name,
+                    version,
+                    selectedFunctionKeys,
+                    applyFunctionSelection: true);
                 result.Add(module);
             }
 

@@ -105,13 +105,39 @@
 
                 <!-- Functions列表 -->
                 <div v-if="previewModule.functions && previewModule.functions.length > 0" class="module-selector-preview-section">
-                    <div class="module-selector-preview-section-title">Functions</div>
+                    <div class="module-selector-preview-section-title">
+                        {{ ncfT('NeuCharChat.FunctionSelection.Title') }}
+                        <span v-if="selectedModuleUids.includes(previewModule.uid)">
+                            {{ functionSelectionSummary(previewModule) }}
+                        </span>
+                    </div>
+                    <div v-if="selectedModuleUids.includes(previewModule.uid)" class="module-selector-function-selection">
+                        <div class="module-selector-function-selection-help">
+                            {{ ncfT('NeuCharChat.FunctionSelection.Description') }}
+                        </div>
+                        <el-checkbox
+                            :indeterminate="functionSelectionIndeterminate(previewModule)"
+                            :value="isAllFunctionsSelected(previewModule)"
+                            @@change="checked => handleSelectAllFunctions(previewModule, checked)">
+                            {{ ncfT('NeuCharChat.FunctionSelection.All') }}
+                        </el-checkbox>
+                    </div>
                     <div class="module-selector-functions-list">
-                        <div v-for="func in previewModule.functions" :key="func.name" class="module-selector-function-item">
-                            <div class="module-selector-function-name">{{ func.name }}</div>
+                        <div v-for="func in previewModule.functions" :key="func.key" class="module-selector-function-item">
+                            <el-checkbox
+                                v-if="selectedModuleUids.includes(previewModule.uid)"
+                                :value="getSelectedFunctionKeys(previewModule).includes(func.key)"
+                                @@change="() => toggleFunctionSelection(previewModule, func.key)"
+                                @@click.native.stop>
+                                <span class="module-selector-function-name">{{ func.name }}</span>
+                            </el-checkbox>
+                            <div v-else class="module-selector-function-name">{{ func.name }}</div>
                             <div class="module-selector-function-description">{{ func.description }}</div>
                         </div>
                     </div>
+                </div>
+                <div v-else-if="selectedModuleUids.includes(previewModule.uid)" class="module-selector-preview-empty">
+                    {{ ncfT('NeuCharChat.FunctionSelection.Empty') }}
                 </div>
 
                 <!-- 空状态 -->
@@ -215,6 +241,91 @@
             <div v-else class="module-selector-empty">
                 <i class="el-icon-search"></i>
                 <p>没有可用的已启用 Workflow</p>
+            </div>
+        </el-tab-pane>
+
+        <el-tab-pane :label="ncfT('NeuCharChat.ConnectorSelection.Tab')" name="connectors">
+            <div class="module-selector-toolbar">
+                <div class="module-selector-toolbar-left">
+                    <el-input
+                        size="small"
+                        clearable
+                        v-model="connectorSearchKeyword"
+                        :placeholder="ncfT('NeuCharChat.ConnectorSelection.SearchPlaceholder')"
+                        style="max-width: 320px;">
+                    </el-input>
+                    <el-checkbox
+                        :indeterminate="connectorSelectionIndeterminate"
+                        :value="isAllFilteredConnectorsSelected"
+                        @@change="handleSelectAllFilteredConnectors">
+                        {{ ncfT('NeuCharChat.ConnectorSelection.All') }}
+                    </el-checkbox>
+                    <el-button size="mini" @@click="selectedConnectorInstanceIds = []; persistSelectedConnectorInstanceIds(selectedConnectorInstanceIds)">
+                        {{ ncfT('NeuCharChat.ConnectorSelection.Clear') }}
+                    </el-button>
+                </div>
+                <div class="module-selector-toolbar-right">
+                    {{ ncfT('NeuCharChat.ConnectorSelection.Summary', selectedConnectorInstanceIds.length, filteredAvailableConnectors.length) }}
+                </div>
+            </div>
+
+            <div class="module-selector-layout" v-loading="loadingConnectorOptions" v-if="filteredAvailableConnectors.length > 0">
+                <div class="module-selector-list-pane">
+                    <div
+                        v-for="item in sortedFilteredAvailableConnectors"
+                        :key="`connector-${item.instanceId}`"
+                        class="selector-module-row"
+                        :class="{ 'is-selected': selectedConnectorInstanceIds.includes(item.instanceId), 'is-active': activePreviewConnectorInstanceId === item.instanceId }"
+                        @@click="setPreviewConnector(item.instanceId)">
+                        <div class="selector-module-row-main">
+                            <el-checkbox
+                                :value="selectedConnectorInstanceIds.includes(item.instanceId)"
+                                @@change="() => toggleConnectorSelection(item.instanceId)"
+                                @@click.native.stop>
+                            </el-checkbox>
+                            <i class="fa fa-plug selector-module-icon"></i>
+                            <div class="selector-module-row-content">
+                                <div class="selector-module-row-title">
+                                    <span class="selector-module-name" :title="item.name">{{ item.name }}</span>
+                                    <span class="selector-module-version">{{ item.connectorName }}</span>
+                                </div>
+                                <div class="selector-module-description" :title="item.description">{{ item.description }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-selector-preview-pane" v-if="previewConnector">
+                    <div class="module-selector-preview-header">
+                        <div class="module-selector-preview-title">
+                            <i class="fa fa-plug selector-module-icon"></i>
+                            <span>{{ previewConnector.name }}</span>
+                        </div>
+                        <div class="module-selector-preview-subtitle">{{ previewConnector.connectorName }}</div>
+                    </div>
+                    <div class="module-selector-preview-body">
+                        <div class="module-selector-preview-section">
+                            <div class="module-selector-preview-section-title">{{ ncfT('NeuCharChat.ConnectorSelection.Actions') }}</div>
+                            <div v-if="previewConnector.actions && previewConnector.actions.length > 0"
+                                 class="module-selector-functions-list">
+                                <div v-for="action in previewConnector.actions"
+                                     :key="`connector-${previewConnector.instanceId}-${action.key}`"
+                                     class="module-selector-function-item">
+                                    <div class="module-selector-function-name">{{ action.name }}</div>
+                                    <div class="module-selector-function-description">{{ action.description }}</div>
+                                </div>
+                            </div>
+                            <div v-else class="module-selector-preview-empty">
+                                {{ ncfT('NeuCharChat.ConnectorSelection.NoActions') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-else class="module-selector-empty">
+                <i class="el-icon-search"></i>
+                <p>{{ ncfT('NeuCharChat.ConnectorSelection.Empty') }}</p>
             </div>
         </el-tab-pane>
     </el-tabs>

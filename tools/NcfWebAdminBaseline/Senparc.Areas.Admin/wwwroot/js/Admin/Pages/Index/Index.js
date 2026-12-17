@@ -32,6 +32,9 @@ var app = new Vue({
       resourceMonitorLive: true,
       resourceMonitorStart: 0,
       resourceMonitorEnd: 0,
+      homeDashboardActive: true,
+      homeDashboardActivationHandler: null,
+      homeDashboardVisibilityHandler: null,
       agentsOverview: {
         available: false
       },
@@ -47,21 +50,33 @@ var app = new Vue({
     };
   },
   mounted() {
+    this.homeDashboardActive = false;
+    this.homeDashboardActivationHandler = event => this.syncHomeDashboardActivity(event && event.detail, true);
+    this.homeDashboardVisibilityHandler = () => this.syncHomeDashboardActivity(null, true);
+    if (window.addEventListener) {
+      window.addEventListener('ncf-admin-tabs-changed', this.homeDashboardActivationHandler);
+    }
+    if (document.addEventListener) {
+      document.addEventListener('visibilitychange', this.homeDashboardVisibilityHandler);
+    }
     this.getXncfStat();
     this.getXncfOpening();
     this.fetchChartData();
     this.fetchTodayLogData();
-    this.fetchHostMetrics();
-    this.startHostMetricsPolling();
-    this.fetchResourceMonitor();
-    this.startResourceMonitorPolling();
-    this.fetchAgentsOverview();
-    this.startAgentsOverviewPolling();
+    this.syncHomeDashboardActivity(null, true);
     this.loadPivotBoard();
 
     this.initializeHoverEffects();
   },
   beforeDestroy() {
+    if (this.homeDashboardActivationHandler && window.removeEventListener) {
+      window.removeEventListener('ncf-admin-tabs-changed', this.homeDashboardActivationHandler);
+      this.homeDashboardActivationHandler = null;
+    }
+    if (this.homeDashboardVisibilityHandler && document.removeEventListener) {
+      document.removeEventListener('visibilitychange', this.homeDashboardVisibilityHandler);
+      this.homeDashboardVisibilityHandler = null;
+    }
     if (this.hostMetricsTimer) {
       window.clearInterval(this.hostMetricsTimer);
       this.hostMetricsTimer = null;
@@ -80,14 +95,71 @@ var app = new Vue({
     }
   },
   methods: {
+    isHomeDashboardActive(tabState) {
+      if (document.hidden) {
+        return false;
+      }
+
+      const state = tabState
+        || (window.Store && window.Store.state && window.Store.state.adminTabs);
+      if (!state || state.enabled !== true) {
+        return true;
+      }
+      return state.activeId === state.shellId;
+    },
+    syncHomeDashboardActivity(tabState, force) {
+      const active = this.isHomeDashboardActive(tabState);
+      if (!force && active === this.homeDashboardActive) {
+        return;
+      }
+
+      this.homeDashboardActive = active;
+      if (!active) {
+        if (this.hostMetricsTimer) {
+          window.clearInterval(this.hostMetricsTimer);
+          this.hostMetricsTimer = null;
+        }
+        if (this.resourceMonitorTimer) {
+          window.clearInterval(this.resourceMonitorTimer);
+          this.resourceMonitorTimer = null;
+        }
+        if (this.agentsOverviewTimer) {
+          window.clearInterval(this.agentsOverviewTimer);
+          this.agentsOverviewTimer = null;
+        }
+        if (this.resourceMonitorChart) {
+          this.resourceMonitorChart.dispose();
+          this.resourceMonitorChart = null;
+        }
+        return;
+      }
+
+      this.$nextTick(() => {
+        if (!this.homeDashboardActive) {
+          return;
+        }
+        this.fetchHostMetrics();
+        this.startHostMetricsPolling();
+        this.fetchResourceMonitor();
+        this.startResourceMonitorPolling();
+        this.fetchAgentsOverview();
+        this.startAgentsOverviewPolling();
+      });
+    },
     startAgentsOverviewPolling() {
       if (this.agentsOverviewTimer) {
         window.clearInterval(this.agentsOverviewTimer);
       }
+      if (!this.homeDashboardActive) {
+        return;
+      }
       this.agentsOverviewTimer = window.setInterval(() => this.fetchAgentsOverview(), 5000);
     },
     async fetchAgentsOverview() {
-      if (this.agentsOverviewLoading || this.agentsOverviewUnavailable || document.hidden) {
+      if (!this.homeDashboardActive
+        || this.agentsOverviewLoading
+        || this.agentsOverviewUnavailable
+        || document.hidden) {
         return;
       }
 
@@ -201,10 +273,13 @@ var app = new Vue({
       if (this.hostMetricsTimer) {
         window.clearInterval(this.hostMetricsTimer);
       }
+      if (!this.homeDashboardActive) {
+        return;
+      }
       this.hostMetricsTimer = window.setInterval(() => this.fetchHostMetrics(), 2000);
     },
     async fetchHostMetrics() {
-      if (this.hostMetricsLoading || document.hidden) {
+      if (!this.homeDashboardActive || this.hostMetricsLoading || document.hidden) {
         return;
       }
 
@@ -259,6 +334,9 @@ var app = new Vue({
         window.clearInterval(this.resourceMonitorTimer);
       }
 
+      if (!this.homeDashboardActive) {
+        return;
+      }
       this.resourceMonitorTimer = window.setInterval(() => this.fetchResourceMonitor(), 10000);
     },
     ensureResourceMonitorChart() {
@@ -295,7 +373,7 @@ var app = new Vue({
       console.warn('Resource monitor refresh failed:', error);
     },
     async fetchResourceMonitor() {
-      if (this.resourceMonitorLoading || document.hidden) {
+      if (!this.homeDashboardActive || this.resourceMonitorLoading || document.hidden) {
         return;
       }
       this.resourceMonitorLoading = true;

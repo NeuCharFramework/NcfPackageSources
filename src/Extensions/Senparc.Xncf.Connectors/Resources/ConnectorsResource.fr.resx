@@ -103,7 +103,9 @@
   <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
   <data name="Connector.M365.Description" xml:space="preserve"><value>Lire Outlook, Planner et To Do de l’utilisateur connecté via une autorisation Microsoft Graph déléguée.</value></data>
   <data name="Connector.M365.ClientId" xml:space="preserve"><value>ID d’application (client)</value></data>
-  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>Client public avec Authorization Code et PKCE. Ne saisissez aucun secret client.</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>ID d’application (client) de l’application Web Microsoft Entra. Ne saisissez pas l’ID d’objet ni l’ID du secret.</value></data>
+  <data name="Connector.M365.ClientSecret" xml:space="preserve"><value>Secret client</value></data>
+  <data name="Connector.M365.ClientSecret.Description" xml:space="preserve"><value>Créez-le dans Certificats et secrets de l’inscription Entra. Il est chiffré et stocké uniquement sur ce serveur.</value></data>
   <data name="Connector.M365.TenantId" xml:space="preserve"><value>ID de répertoire (locataire)</value></data>
   <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>Utilisez l’ID du locataire ou organizations pour une application multilocataire.</value></data>
   <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>Lire les données du résumé quotidien</value></data>
@@ -116,18 +118,26 @@
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Envoyer via la boîte de l’utilisateur connecté. L’autorisation Mail.Send est requise séparément.</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Enregistrez le connecteur, puis choisissez Connecter Microsoft 365.</value></data>
   <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>Connecté sous {0}.</value></data>
+  <data name="Connector.M365.Error.PublicClientRequired" xml:space="preserve"><value>Microsoft Entra exige un secret client pour cette application. Activez les flux de client public dans l’inscription de l’application ; ce connecteur NCF n’utilise pas de secret client.</value></data>
+  <data name="Connector.M365.Error.ClientSecretInvalid" xml:space="preserve"><value>Le secret client Microsoft Entra est invalide ou expiré. Saisissez la valeur du secret, et non son ID, puis reconnectez-vous.</value></data>
+  <data name="Connector.M365.Error.ApplicationNotFound" xml:space="preserve"><value>Microsoft Entra ne trouve pas cette application dans le locataire sélectionné. Vérifiez que l’ID d’application (client) et l’ID du locataire correspondent.</value></data>
+  <data name="Connector.M365.Error.InvalidClient" xml:space="preserve"><value>Microsoft Entra a refusé l’application cliente Web. Vérifiez l’ID d’application, l’ID du locataire, l’URI de redirection Web et le secret client.</value></data>
+  <data name="Connector.M365.Error.RedirectUriMismatch" xml:space="preserve"><value>L’URI de redirection OAuth ne correspond pas à l’inscription Microsoft Entra. Enregistrez exactement l’URI de rappel propre affiché sur la page du connecteur.</value></data>
+  <data name="Connector.M365.Error.CodeAlreadyRedeemed" xml:space="preserve"><value>Le code d’autorisation Microsoft Entra a déjà été utilisé. Recommencez la connexion Microsoft 365 et n’actualisez ni ne réutilisez la page de rappel.</value></data>
+  <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Le code d’autorisation Microsoft Entra a expiré ou le vérificateur PKCE ne correspond pas. Recommencez la connexion Microsoft 365.</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Connecté sous {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 n’est pas connecté</value></data>
-  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choisissez Connecter Microsoft 365 et utilisez votre propre compte dans le navigateur.</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choisissez Connecter Microsoft 365 et connectez-vous avec votre propre compte dans une nouvelle fenêtre de navigateur au niveau supérieur.</value></data>
+  <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>Le navigateur a bloqué la fenêtre d’autorisation Microsoft 365. Autorisez les fenêtres contextuelles, puis réessayez.</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Connecter Microsoft 365</value></data>
   <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>Reconnecter</value></data>
   <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>Déconnecter</value></data>
   <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>Supprimer le jeton Microsoft 365 local et déconnecter ?</value></data>
   <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 a été déconnecté.</value></data>
   <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Configurer le connecteur Microsoft 365</value></data>
-  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Un administrateur enregistre une application cliente publique. Chaque employé utilise son propre compte ; aucun secret client n’est distribué.</value></data>
-  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Enregistrez l’application dans Microsoft Entra et activez les flux de client public.</value></data>
-  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Ajoutez cet URI de redirection : {0}</value></data>
-  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Enregistrez le Client ID et le Tenant ID, puis connectez Microsoft 365.</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Un administrateur enregistre une application Web Microsoft Entra. Chaque employé se connecte avec son propre compte dans une nouvelle fenêtre de navigateur au niveau supérieur. Le secret client est chiffré et stocké uniquement sur le serveur NCF ; il n’est pas distribué aux employés.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Dans Authentification Microsoft Entra, ajoutez la plateforme Web et l’URI de rappel ; créez un secret client dans Certificats et secrets.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Ajoutez uniquement cet URI de rappel OAuth propre ; n’ajoutez pas les paramètres uid ou embedded : {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Enregistrez le Client ID, le Tenant ID et le secret client, puis connectez Microsoft 365 ; l’autorisation s’effectue dans une nouvelle fenêtre de navigateur au niveau supérieur.</value></data>
   <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Guide d’enregistrement Microsoft Entra</value></data>
 </root>

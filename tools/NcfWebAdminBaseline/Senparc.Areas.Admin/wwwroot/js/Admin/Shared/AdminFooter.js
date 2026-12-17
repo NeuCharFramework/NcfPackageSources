@@ -752,8 +752,9 @@
                     return;
                 }
 
-                this.startNeuBellEventStream();
-                this.scheduleFooterPoll(30000, false);
+                if (!this.startNeuBellEventStream()) {
+                    this.scheduleFooterPoll(30000, false);
+                }
             },
             stopNeuBellRealtime() {
                 if (this.footerPollTimer) {
@@ -773,10 +774,12 @@
                     || this.footerPaused
                     || document.hidden
                     || !this.neuBellAvailable) {
-                    return;
+                    return false;
                 }
+                if (this.footerEventSource) return true;
                 this.footerEventSource = new EventSource('/api/Senparc.Areas.Admin/neubell/events');
                 this.footerEventSource.addEventListener('neubell-changed', () => this.handleNeuBellChanged());
+                return true;
             },
             handleNeuBellChanged() {
                 this.neuBellNotifyOnRefresh = true;

@@ -1132,6 +1132,9 @@
         }
         scrollActiveTabIntoView();
         syncShellLocation(next);
+        if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+            root.dispatchEvent(new root.CustomEvent('ncf-admin-tabs-changed', { detail: next }));
+        }
         console.debug('[NCF][AdminTabs]', reason, active && active.url, 'tabs', (next.tabs || []).length);
         return active;
     }

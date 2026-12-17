@@ -1657,6 +1657,21 @@
   <data name="NeuCharChat.SessionWorkspaceRuntimeDisabled" xml:space="preserve"><value>Python отключён в текущей среде Workspace.</value></data>
   <data name="NeuCharChat.SessionWorkspaceEditPermissions" xml:space="preserve"><value>Изменить права</value></data>
   <data name="NeuCharChat.SessionReferenceSettings" xml:space="preserve"><value>Настройки Functions / Workflow</value></data>
+  <data name="NeuCharChat.FunctionSelection.Title" xml:space="preserve"><value>Functions</value></data>
+  <data name="NeuCharChat.FunctionSelection.Summary" xml:space="preserve"><value>Выбрано: {0} / {1}</value></data>
+  <data name="NeuCharChat.FunctionSelection.All" xml:space="preserve"><value>Все Functions (по умолчанию)</value></data>
+  <data name="NeuCharChat.FunctionSelection.Description" xml:space="preserve"><value>По умолчанию добавляются все доступные Functions. Снимите выбор, чтобы уменьшить количество токенов контекста.</value></data>
+  <data name="NeuCharChat.FunctionSelection.Empty" xml:space="preserve"><value>В этом модуле нет доступных Functions.</value></data>
+  <data name="NeuCharChat.UnknownConnector" xml:space="preserve"><value>Неизвестный коннектор</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Tab" xml:space="preserve"><value>Коннектор</value></data>
+  <data name="NeuCharChat.ConnectorSelection.SearchPlaceholder" xml:space="preserve"><value>Поиск по имени / типу / действию</value></data>
+  <data name="NeuCharChat.ConnectorSelection.All" xml:space="preserve"><value>Выбрать все результаты</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Clear" xml:space="preserve"><value>Очистить выбор</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Summary" xml:space="preserve"><value>Выбрано: {0} / {1}</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Actions" xml:space="preserve"><value>Доступные действия</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoActions" xml:space="preserve"><value>У этого коннектора нет доступных действий.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Empty" xml:space="preserve"><value>Нет включённых коннекторов.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoDescription" xml:space="preserve"><value>Описание коннектора отсутствует</value></data>
   <data name="NeuCharChat.SessionReferencesSaved" xml:space="preserve"><value>Ссылки текущего чата обновлены.</value></data>
   <data name="NeuCharChat.SessionReferencesSaveFailed" xml:space="preserve"><value>Не удалось сохранить ссылки. Повторите попытку.</value></data>
   <data name="NeuCharChat.WorkspaceSettingsSaved" xml:space="preserve"><value>Права Workspace применятся на следующем шаге.</value></data>

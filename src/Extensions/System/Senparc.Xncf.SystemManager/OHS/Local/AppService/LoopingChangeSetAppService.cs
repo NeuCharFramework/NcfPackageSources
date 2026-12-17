@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Complete approval promotion for safe Agent and Workflow changes.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -219,6 +222,100 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
                     "lifecycle",
                     request.Status.ToString()).ConfigureAwait(false);
             }
+            return ToDto(changeSet);
+        });
+    }
+
+    /// <summary>
+    /// Approves and immediately promotes safe Agent and Workflow proposals.
+    /// Other ChangeSet types retain the existing approval-only transition so
+    /// their dedicated release gates are not bypassed.
+    /// </summary>
+    public async Task<AppResponseBase<LoopingChangeSetDto>> ApproveAndPromote(Guid changeSetId)
+    {
+        return await this.GetResponseAsync<LoopingChangeSetDto>(async (_, _) =>
+        {
+            var adminUserId = GetCurrentAdminUserId();
+            var changeSet = await _changeSets.GetForApprovalAsync(changeSetId)
+                .ConfigureAwait(false);
+            if (changeSet == null)
+            {
+                throw new NcfExceptionBase(SystemManagerResource.Get(
+                    "Looping.ChangeSet.NotFound",
+                    "ChangeSet not found or not awaiting approval."));
+            }
+
+            try
+            {
+                await _changeSets.ApproveAsync(changeSet, adminUserId).ConfigureAwait(false);
+            }
+            catch (InvalidOperationException)
+            {
+                throw new NcfExceptionBase(SystemManagerResource.Get(
+                    "Looping.ChangeSet.ApprovalDenied",
+                    "This ChangeSet requires a separate approver or is not awaiting approval."));
+            }
+
+            await AddLifecycleEvidenceAsync(
+                changeSet,
+                adminUserId,
+                "approval",
+                "approved").ConfigureAwait(false);
+
+            if (changeSet.TargetType is not (
+                    ChangeSetTargetType.Agent
+                    or ChangeSetTargetType.Workflow
+                    or ChangeSetTargetType.WorkflowCreation))
+            {
+                return ToDto(changeSet);
+            }
+
+            try
+            {
+                await _changeSets.TransitionAsync(changeSet, ChangeSetStatus.Applying)
+                    .ConfigureAwait(false);
+                await AddLifecycleEvidenceAsync(
+                    changeSet,
+                    adminUserId,
+                    "lifecycle",
+                    ChangeSetStatus.Applying.ToString()).ConfigureAwait(false);
+
+                await _changeSets.TransitionAsync(changeSet, ChangeSetStatus.Validating)
+                    .ConfigureAwait(false);
+                await AddLifecycleEvidenceAsync(
+                    changeSet,
+                    adminUserId,
+                    "lifecycle",
+                    ChangeSetStatus.Validating.ToString()).ConfigureAwait(false);
+
+                await _changeSets.TransitionAsync(changeSet, ChangeSetStatus.ReadyToPromote)
+                    .ConfigureAwait(false);
+                await AddLifecycleEvidenceAsync(
+                    changeSet,
+                    adminUserId,
+                    "lifecycle",
+                    ChangeSetStatus.ReadyToPromote.ToString()).ConfigureAwait(false);
+
+                await _changeSets.PromoteAsync(changeSet).ConfigureAwait(false);
+                await AddLifecycleEvidenceAsync(
+                    changeSet,
+                    adminUserId,
+                    "lifecycle",
+                    ChangeSetStatus.Promoted.ToString()).ConfigureAwait(false);
+            }
+            catch (ChangeSetTargetConflictException)
+            {
+                throw new NcfExceptionBase(SystemManagerResource.Get(
+                    "Looping.ChangeSet.RevisionConflict",
+                    "The ChangeSet target revision is missing or stale."));
+            }
+            catch (InvalidOperationException)
+            {
+                throw new NcfExceptionBase(SystemManagerResource.Get(
+                    "Looping.ChangeSet.PromotionFailed",
+                    "The target could not be promoted."));
+            }
+
             return ToDto(changeSet);
         });
     }

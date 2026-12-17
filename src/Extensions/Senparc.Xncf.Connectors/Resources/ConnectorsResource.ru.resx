@@ -103,7 +103,9 @@
   <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
   <data name="Connector.M365.Description" xml:space="preserve"><value>Чтение Outlook, Planner и To Do вошедшего пользователя через делегированную авторизацию Microsoft Graph.</value></data>
   <data name="Connector.M365.ClientId" xml:space="preserve"><value>ИД приложения (клиента)</value></data>
-  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>Публичный клиент с Authorization Code и PKCE. Не вводите секрет клиента.</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>ID приложения (клиента) для Web-приложения Microsoft Entra. Не вводите ID объекта или ID секрета.</value></data>
+  <data name="Connector.M365.ClientSecret" xml:space="preserve"><value>Секрет клиента</value></data>
+  <data name="Connector.M365.ClientSecret.Description" xml:space="preserve"><value>Создайте его в разделе «Сертификаты и секреты» регистрации приложения Entra. Он шифруется и хранится только на этом сервере.</value></data>
   <data name="Connector.M365.TenantId" xml:space="preserve"><value>ИД каталога (клиента)</value></data>
   <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>Используйте ИД клиента организации или organizations для мультитенантного приложения.</value></data>
   <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>Читать данные ежедневного отчёта</value></data>
@@ -116,18 +118,26 @@
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Отправка из почтового ящика текущего пользователя. Требуется отдельное разрешение Mail.Send.</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Сохраните соединитель, затем выберите «Подключить Microsoft 365».</value></data>
   <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>Подключено как {0}.</value></data>
+  <data name="Connector.M365.Error.PublicClientRequired" xml:space="preserve"><value>Microsoft Entra требует секрет клиента для этого приложения. Включите потоки публичного клиента в регистрации приложения; этот соединитель NCF не использует секрет клиента.</value></data>
+  <data name="Connector.M365.Error.ClientSecretInvalid" xml:space="preserve"><value>Секрет клиента Microsoft Entra недействителен или просрочен. Введите значение секрета, а не его ID, и подключитесь снова.</value></data>
+  <data name="Connector.M365.Error.ApplicationNotFound" xml:space="preserve"><value>Microsoft Entra не нашла это приложение в выбранном клиенте. Проверьте, что ID приложения (клиента) и ID каталога относятся к одной паре приложения и клиента.</value></data>
+  <data name="Connector.M365.Error.InvalidClient" xml:space="preserve"><value>Microsoft Entra отклонила Web-клиент. Проверьте ID приложения, ID каталога, Web URI перенаправления и секрет клиента.</value></data>
+  <data name="Connector.M365.Error.RedirectUriMismatch" xml:space="preserve"><value>URI перенаправления OAuth не совпадает с регистрацией приложения Microsoft Entra. Точно зарегистрируйте чистый callback URI, показанный на странице соединителя.</value></data>
+  <data name="Connector.M365.Error.CodeAlreadyRedeemed" xml:space="preserve"><value>Код авторизации Microsoft Entra уже был использован. Начните новое подключение Microsoft 365 и не обновляйте и не используйте повторно страницу callback.</value></data>
+  <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Срок действия кода авторизации Microsoft Entra истёк или проверка PKCE не совпала. Начните новое подключение Microsoft 365.</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Подключено как {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 не подключён</value></data>
-  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Выберите подключение Microsoft 365 и войдите в системном браузере своей учётной записью.</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Выберите подключение Microsoft 365 и войдите под своей учётной записью в новом окне браузера верхнего уровня.</value></data>
+  <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>Браузер заблокировал окно авторизации Microsoft 365. Разрешите всплывающие окна и повторите попытку.</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Подключить Microsoft 365</value></data>
   <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>Подключить снова</value></data>
   <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>Отключить</value></data>
   <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>Удалить локальный токен Microsoft 365 и отключиться?</value></data>
   <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 отключён.</value></data>
   <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>Настройка соединителя Microsoft 365</value></data>
-  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Администратор регистрирует одно публичное клиентское приложение. Каждый сотрудник входит под своей учётной записью, секрет клиента не распространяется.</value></data>
-  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>Зарегистрируйте приложение в Microsoft Entra и включите потоки публичного клиента.</value></data>
-  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Добавьте URI перенаправления: {0}</value></data>
-  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Сохраните Client ID и Tenant ID, затем подключите Microsoft 365.</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>Администратор регистрирует Web-приложение Microsoft Entra. Каждый сотрудник входит под своей учётной записью в новом окне браузера верхнего уровня. Секрет клиента шифруется и хранится только на сервере NCF, сотрудникам он не передаётся.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>В разделе «Аутентификация» Microsoft Entra добавьте Web-платформу и callback URI; в разделе «Сертификаты и секреты» создайте секрет клиента.</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>Добавьте только этот чистый OAuth callback URI и не добавляйте параметры uid или embedded: {0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>Сохраните Client ID, Tenant ID и Client Secret, затем подключите Microsoft 365; авторизация завершится в новом окне браузера верхнего уровня.</value></data>
   <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Руководство по регистрации Microsoft Entra</value></data>
 </root>

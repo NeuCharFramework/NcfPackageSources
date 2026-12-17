@@ -421,12 +421,35 @@
   overflow-y: auto;
 }
 
+.module-selector-function-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.module-selector-function-selection-help {
+  color: #909399;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .module-selector-function-item {
   padding: 6px 8px;
   border-left: 3px solid #5e72e4;
   background: #f5f7fa;
   border-radius: 4px;
   font-size: 12px;
+}
+
+.module-selector-function-item .el-checkbox {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 2px;
+}
+
+.module-selector-function-item .el-checkbox__label {
+  padding-left: 6px;
 }
 
 .module-selector-function-name {

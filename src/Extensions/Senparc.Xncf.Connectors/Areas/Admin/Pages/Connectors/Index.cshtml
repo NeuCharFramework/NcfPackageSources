@@ -45,6 +45,7 @@
         .connector-source { font-size:11px; color:#667085; background:#f2f4f7; border-radius:999px; padding:3px 8px; }
         .connector-toolbar { display:flex; gap:10px; align-items:center; }
         .connector-m365-status { margin: 12px 0 0; }
+        .connector-m365-oauth-error { margin: 0; }
         .connector-m365-steps { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
         .connector-m365-callback { display: block; overflow-wrap: anywhere; padding: 8px; border-radius: 6px; background: #f5f7fa; color: #303133; }
         @@media (max-width: 920px) {
@@ -85,6 +86,13 @@
             {{ ncfST('Frontend.Connectors.AddMcpConnector') }}
         </el-button>
     </section>
+    <el-alert v-if="oauthErrorMessage"
+              class="connector-m365-oauth-error"
+              type="error"
+              :closable="true"
+              show-icon
+              @@close="oauthErrorMessage = ''"
+              :title="oauthErrorMessage"></el-alert>
 
     <section v-if="state.templates && state.templates.length">
         <div class="connector-section-head">
@@ -163,7 +171,9 @@
                     </template>
                     <div v-if="!item.microsoft365Connected">{{ ncfST('Frontend.Connectors.M365ConnectHint') }}</div>
                 </el-alert>
-                <div class="connector-status" :class="item.lastTestSucceeded === true ? 'ok' : (item.lastTestSucceeded === false ? 'bad' : '')">
+                <div v-if="!isStaleMicrosoft365Test(item)"
+                     class="connector-status"
+                     :class="item.lastTestSucceeded === true ? 'ok' : (item.lastTestSucceeded === false ? 'bad' : '')">
                     {{ item.lastTestMessage || ncfST('Frontend.Connectors.ConnectionNotTestedYet') }}
                 </div>
                 <div class="connector-instance-foot">
@@ -299,6 +309,7 @@
                     quickMcpVisible: false,
                     quickSaving: false,
                     quickTemplate: null,
+                    oauthErrorMessage: "",
                     quickForm: { templateKey: "", mcpName: "", connectorName: "", endpoint: "", endpointType: "http", token: "", description: "" },
                     form: { instanceId: "", name: "", connectorKey: "", description: "", enabled: true, values: {}, actionKeys: [], secretFields: [] }
                 };
@@ -387,6 +398,15 @@
                     var catalog = this.state.catalog.find(function (entry) { return entry.key === item.connectorKey; });
                     var action = catalog && (catalog.actions || []).find(function (entry) { return entry.key === actionKey; });
                     return action ? action.name : actionKey;
+                },
+                isStaleMicrosoft365Test: function (item) {
+                    if (!item || item.connectorKey !== "microsoft-365"
+                        || !item.microsoft365Connected
+                        || item.lastTestSucceeded !== false) {
+                        return false;
+                    }
+                    var message = String(item.lastTestMessage || "").toLowerCase();
+                    return message.indexOf("not connected") >= 0 || message.indexOf("尚未连接") >= 0;
                 },
                 token: function () {
                     var input = document.querySelector('input[name="__RequestVerificationToken"]');
@@ -483,7 +503,15 @@
                     var url = this.state.microsoft365CallbackUrl.replace(
                         "/OAuthCallback",
                         "/Authorize/" + encodeURIComponent(item.instanceId));
-                    window.location.assign(url);
+                    var authWindow = window.open(
+                        url,
+                        "_blank",
+                        "popup,width=760,height=860,resizable=yes,scrollbars=yes");
+                    if (!authWindow) {
+                        this.$message.error(ncfST("Frontend.Connectors.M365PopupBlocked"));
+                        return;
+                    }
+                    authWindow.focus();
                 },
                 disconnectMicrosoft365: async function (item) {
                     if (!window.confirm(ncfST("Frontend.Connectors.M365DisconnectConfirm"))) return;
@@ -508,6 +536,7 @@
                 var status = params.get("m365");
                 var message = params.get("message");
                 if (status && message) {
+                    if (status === "error") this.oauthErrorMessage = message;
                     this.$message[status === "connected" ? "success" : "error"](message);
                     params.delete("m365");
                     params.delete("message");

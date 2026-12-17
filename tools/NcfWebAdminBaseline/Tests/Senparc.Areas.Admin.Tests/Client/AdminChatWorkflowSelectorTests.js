@@ -66,5 +66,36 @@ assert.ok(
         launcherScript.includes('SetSessionWorkflowsAsync') &&
         launcherScript.includes('SetSessionWorkspaceSettingsAsync'),
     'Existing AdminChat changes must persist through the session settings APIs.');
+assert.ok(
+    selector.includes('functionSelectionSummary(previewModule)') &&
+        selector.includes('toggleFunctionSelection(previewModule, func.key)') &&
+        selector.includes("ncfT('NeuCharChat.FunctionSelection.Title')") &&
+        selector.includes("ncfT('NeuCharChat.FunctionSelection.Description')") &&
+        selector.includes("ncfT('NeuCharChat.FunctionSelection.All')") &&
+        !selector.includes('@AR["NeuCharChat.FunctionSelection.'),
+    'AdminChat XNCF module preview must expose default-all and per-Function selection.');
+assert.ok(
+    launcherScript.includes('moduleFunctionKeys') &&
+        launcherScript.includes('functionKeys: this.getModuleFunctionKeysForRequest(item)') &&
+        launcherScript.includes('buildModuleFunctionSelectionPayload'),
+    'AdminChat session creation and module updates must send Function selections.');
+assert.ok(
+    chatScript.includes('selectedFunctionKeysByModule') &&
+        chatScript.includes('persistSelectedFunctionKeysByModule'),
+    'AdminChat must restore Function selections when inheriting an existing session.');
+assert.ok(
+    selector.includes('name="connectors"') &&
+        selector.includes('NeuCharChat.ConnectorSelection.Tab') &&
+        !selector.includes('@AR["NeuCharChat.ConnectorSelection.'),
+    'AdminChat selector must expose a Connector tab after Workflow.');
+assert.ok(
+    launcherScript.includes('GetAvailableConnectorsAsync') &&
+        launcherScript.includes('SetSessionConnectorsAsync') &&
+        launcherScript.includes('connectorInstanceIds'),
+    'AdminChat must load and persist selected Connector instances.');
+assert.ok(
+    chatScript.includes("'RequestVerificationToken'") &&
+        chatScript.includes("__RequestVerificationToken"),
+    'Streaming Chat POST must forward the page antiforgery token.');
 
 console.log('AdminChat Workflow selector tests passed.');

@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261218
+    Change description: Allow loopback MCP endpoints only for direct local requests.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -15,22 +18,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Http;
 using Senparc.Xncf.MCP;
 
 namespace Senparc.Xncf.MCP.Domain.Services;
-
-/// <summary>
-/// Configures the MCP outbound URL policy.
-/// </summary>
-public sealed class McpEndpointUrlPolicyOptions
-{
-    /// <summary>
-    /// Allows loopback and private addresses for local development only.
-    /// Production deployments must keep this disabled.
-    /// </summary>
-    public bool AllowLoopback { get; set; }
-}
 
 /// <summary>
 /// Validates MCP endpoint URLs before any outbound connection is attempted.
@@ -38,25 +29,21 @@ public sealed class McpEndpointUrlPolicyOptions
 /// <remarks>
 /// DNS is resolved immediately before the transport is created. This is a
 /// defense-in-depth check; a multi-instance deployment still needs an outbound
-/// proxy or connect-time IP pinning to fully prevent DNS rebinding.
+/// proxy or connect-time IP pinning to fully prevent DNS rebinding. Loopback
+/// endpoints are allowed only for a direct request from the local machine.
 /// </remarks>
 public sealed class McpEndpointUrlPolicy
 {
-    private readonly McpEndpointUrlPolicyOptions _options;
+    private readonly IHttpContextAccessor? _httpContextAccessor;
 
     public McpEndpointUrlPolicy()
-        : this(new McpEndpointUrlPolicyOptions())
+        : this(null)
     {
     }
 
-    public McpEndpointUrlPolicy(McpEndpointUrlPolicyOptions options)
+    public McpEndpointUrlPolicy(IHttpContextAccessor? httpContextAccessor)
     {
-        _options = options ?? new McpEndpointUrlPolicyOptions();
-    }
-
-    public McpEndpointUrlPolicy(IOptions<McpEndpointUrlPolicyOptions> options)
-        : this(options?.Value ?? new McpEndpointUrlPolicyOptions())
-    {
+        _httpContextAccessor = httpContextAccessor;
     }
 
     /// <summary>
@@ -76,14 +63,16 @@ public sealed class McpEndpointUrlPolicy
             return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint URL must not contain embedded credentials.");
         }
 
-        if (!_options.AllowLoopback && IsBlockedHostName(uri.Host))
+        var localRequest = IsLocalRequest();
+        if (IsBlockedHostName(uri.Host)
+            && !(localRequest && IsLoopbackHostName(uri.Host)))
         {
             return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
         }
 
         if (IPAddress.TryParse(uri.Host, out var address)
-            && !_options.AllowLoopback
-            && IsBlockedAddress(address))
+            && IsBlockedAddress(address)
+            && !(localRequest && IsLoopbackAddress(address)))
         {
             return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
         }
@@ -104,8 +93,14 @@ public sealed class McpEndpointUrlPolicy
             return syntax;
         }
 
-        if (_options.AllowLoopback || IPAddress.TryParse(syntax.Uri.Host, out _))
+        if (IPAddress.TryParse(syntax.Uri.Host, out var address))
         {
+            if (IsBlockedAddress(address)
+                && !(IsLocalRequest() && IsLoopbackAddress(address)))
+            {
+                return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
+            }
+
             return syntax;
         }
 
@@ -121,7 +116,8 @@ public sealed class McpEndpointUrlPolicy
             return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint host could not be resolved safely.");
         }
 
-        if (addresses.Length == 0 || addresses.Any(IsBlockedAddress))
+        if (addresses.Length == 0
+            || addresses.Any(address => !IsAllowedResolvedAddress(address)))
         {
             return Denied("MCP.Endpoint.BlockedAddress", "The MCP endpoint address is not allowed.");
         }
@@ -130,10 +126,23 @@ public sealed class McpEndpointUrlPolicy
     }
 
     private static bool IsBlockedHostName(string host) =>
-        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-        || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+        IsLoopbackHostName(host)
         || host.Equals("metadata.google.internal", StringComparison.OrdinalIgnoreCase)
         || host.Equals("metadata", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsLoopbackHostName(string host) =>
+        string.Equals(host.TrimEnd('.'), "localhost", StringComparison.OrdinalIgnoreCase)
+        || host.TrimEnd('.').EndsWith(".localhost", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsAllowedResolvedAddress(IPAddress address)
+    {
+        if (!IsBlockedAddress(address))
+        {
+            return true;
+        }
+
+        return IsLocalRequest() && IsLoopbackAddress(address);
+    }
 
     private static bool IsBlockedAddress(IPAddress address)
     {
@@ -163,6 +172,63 @@ public sealed class McpEndpointUrlPolicy
 
         var ipv6 = address.GetAddressBytes();
         return (ipv6[0] & 0xfe) == 0xfc;
+    }
+
+    private static bool IsLoopbackAddress(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return IPAddress.IsLoopback(address);
+    }
+
+    private bool IsLocalRequest()
+    {
+        var context = _httpContextAccessor?.HttpContext;
+        if (context == null)
+        {
+            return false;
+        }
+
+        var requestHost = context.Request.Host.Host;
+        if (!IsLoopbackHostName(requestHost)
+            && (!IPAddress.TryParse(requestHost, out var requestHostAddress)
+                || !IsLoopbackAddress(requestHostAddress)))
+        {
+            return false;
+        }
+
+        var remoteAddress = context.Connection.RemoteIpAddress;
+        if (remoteAddress == null)
+        {
+            return false;
+        }
+
+        if (IsLoopbackAddress(remoteAddress))
+        {
+            return true;
+        }
+
+        var localAddress = context.Connection.LocalIpAddress;
+        return localAddress != null
+            && AddressesEqual(remoteAddress, localAddress);
+    }
+
+    private static bool AddressesEqual(IPAddress left, IPAddress right)
+    {
+        if (left.IsIPv4MappedToIPv6)
+        {
+            left = left.MapToIPv4();
+        }
+
+        if (right.IsIPv4MappedToIPv6)
+        {
+            right = right.MapToIPv4();
+        }
+
+        return left.Equals(right);
     }
 
     private static McpEndpointUrlValidationResult Denied(string key, string fallback) =>

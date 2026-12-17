@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Microsoft365Connector.cs
-    File description: Microsoft 365 OAuth connector for per-user Microsoft Graph access
+    File description: Microsoft 365 Web OAuth connector for per-user Microsoft Graph access
 
     Created by: Senparc - 20261203
 
@@ -46,9 +46,20 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
                 Label = ConnectorsResource.Get("Connector.M365.ClientId", "Application (client) ID"),
                 Description = ConnectorsResource.Get(
                     "Connector.M365.ClientId.Description",
-                    "The Entra application configured as a public client for Authorization Code with PKCE. Do not enter a client secret."),
+                    "The Entra application (client) ID for the Entra Web platform. Do not enter the Object ID or secret ID."),
                 Required = true,
                 Placeholder = "00000000-0000-0000-0000-000000000000"
+            },
+            new()
+            {
+                Key = "clientSecret",
+                Label = ConnectorsResource.Get("Connector.M365.ClientSecret", "Client secret"),
+                Description = ConnectorsResource.Get(
+                    "Connector.M365.ClientSecret.Description",
+                    "Create this secret under Certificates & secrets in the Entra app registration. It is encrypted and stored only on this server."),
+                Kind = ConnectorFieldKind.Secret,
+                Required = true,
+                Placeholder = "Paste the client secret value, not its secret ID"
             },
             new()
             {

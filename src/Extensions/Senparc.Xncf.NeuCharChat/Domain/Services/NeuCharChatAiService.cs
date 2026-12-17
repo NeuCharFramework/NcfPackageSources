@@ -88,6 +88,15 @@
     Modified by: Senparc - 20261213
     Change description: Separate streamed assistant phases in the saved response.
 
+    Modified by: Senparc - 20261217
+    Change description: Filter imported FunctionRender tools by session selection.
+
+    Modified by: Senparc - 20261218
+    Change description: Restrict Chat Connector tools to selected instances.
+
+    Modified by: Senparc - 20261218
+    Change description: Resolve Connector FunctionRender metadata from the registered Connector module only.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -134,6 +143,7 @@ using Senparc.Xncf.Workspace.Abstractions;
 using Senparc.Xncf.PromptRange.Abstractions.Skills;
 using Senparc.Xncf.PromptRange.Abstractions.SystemMessages;
 using Senparc.Xncf.Connectors.OHS.Local;
+using Senparc.Xncf.Connectors.Abstractions;
 using MafFunctionCallContent = Microsoft.Extensions.AI.FunctionCallContent;
 using MafFunctionResultContent = Microsoft.Extensions.AI.FunctionResultContent;
 using MafTextContent = Microsoft.Extensions.AI.TextContent;
@@ -2024,6 +2034,20 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var session = sessionService == null
                 ? null
                 : await sessionService.GetSessionByIdAsync(sessionId, userId).ConfigureAwait(false);
+            var selectedConnectorIds = session?.GetConnectorInstanceIds();
+            IReadOnlyList<ConfiguredConnector> selectedConnectors = null;
+            if (functionInvocationEnabled
+                && !chatToolMode
+                && selectedConnectorIds != null)
+            {
+                var connectorGateway = _serviceProvider.GetService<IConnectorGateway>();
+                var enabledConnectors = connectorGateway == null
+                    ? Array.Empty<ConfiguredConnector>()
+                    : await connectorGateway.ListEnabledAsync(CancellationToken.None).ConfigureAwait(false);
+                selectedConnectors = enabledConnectors
+                    .Where(connector => selectedConnectorIds.Contains(connector.InstanceId))
+                    .ToList();
+            }
             if (functionInvocationEnabled
                 && !chatToolMode
                 && session != null
@@ -2094,8 +2118,19 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
 
             var moduleUids = modules.Where(z => !z.XncfModuleUid.IsNullOrEmpty()).Select(z => z.XncfModuleUid).ToList();
             var functionRenderBags = functionInvocationEnabled && !chatToolMode
-                ? moduleUids
-                    .SelectMany(uid => Senparc.Ncf.XncfBase.Register.FunctionRenderCollection.GetByModuleUid(uid))
+                ? modules
+                    .SelectMany(module =>
+                    {
+                        var functionBags = Senparc.Ncf.XncfBase.Register.FunctionRenderCollection
+                            .GetByModuleUid(module.XncfModuleUid);
+                        var selectedFunctionKeys = module.GetSelectedFunctionKeys();
+                        var selectedBags = selectedFunctionKeys == null
+                            ? functionBags
+                            : functionBags.Where(function => selectedFunctionKeys.Contains(function.Key));
+                        return selectedConnectorIds == null
+                            ? selectedBags
+                            : selectedBags.Where(function => !IsConnectorFunction(function));
+                    })
                     // FunctionRender is also used by the normal Admin UI. AI exposure is an
                     // explicit second permission boundary so host-mutating legacy functions are
                     // never imported merely because their module is attached to a chat session.
@@ -2104,6 +2139,22 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                 && z.FunctionRenderAttribute?.AllowAiInvocation != false)
                     .ToList()
                 : new List<FunctionRenderBag>();
+            if (functionInvocationEnabled
+                && !chatToolMode
+                && selectedConnectorIds != null
+                && selectedConnectors?.Count > 0)
+            {
+                var connectorRegister = XncfRegisterManager.RegisterList
+                    .FirstOrDefault(register => register is Senparc.Xncf.Connectors.Register);
+                if (connectorRegister != null)
+                {
+                    functionRenderBags.AddRange(
+                        Senparc.Ncf.XncfBase.Register.FunctionRenderCollection
+                            .GetByRegisterType(connectorRegister.GetType())
+                            .Where(function => IsConnectorFunction(function)
+                                && function.FunctionRenderAttribute?.AllowAiInvocation != false));
+                }
+            }
             if (functionInvocationEnabled && chatToolMode)
             {
                 var selectedFunctions = chatTools
@@ -2171,6 +2222,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                     pluginType.FullName,
                                     functionBag.MethodInfo.Name);
                                 parameterInfos = Array.Empty<FunctionParameterInfo>();
+                            }
+                            if (IsConnectorFunction(functionBag)
+                                && selectedConnectorIds != null)
+                            {
+                                RestrictConnectorParameterInfo(parameterInfos, selectedConnectors);
                             }
 
                             aiFunctions.Add(NeuCharChatFunctionToolFactory.Create(
@@ -2608,6 +2664,68 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var prefix = normalized.Length > prefixMaxLength ? normalized.Substring(0, prefixMaxLength) : normalized;
 
             return $"Xncf_{prefix}_{hash}";
+        }
+
+        /// <summary>
+        /// Restricts the Connector FunctionRender selection metadata to the
+        /// Connector instances selected for the current Chat session.
+        /// </summary>
+        /// <param name="parameters">The mutable FunctionRender parameter metadata.</param>
+        /// <param name="selectedConnectors">The validated enabled Connector instances.</param>
+        private static void RestrictConnectorParameterInfo(
+            IReadOnlyList<FunctionParameterInfo> parameters,
+            IReadOnlyList<ConfiguredConnector> selectedConnectors)
+        {
+            if (parameters == null || selectedConnectors == null)
+            {
+                return;
+            }
+
+            var selectedInstanceIds = selectedConnectors
+                .Select(connector => connector.InstanceId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var selectedActionKeys = selectedConnectors
+                .SelectMany(connector => connector.Actions)
+                .Select(action => action.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var parameter in parameters)
+            {
+                if (parameter?.SelectionList?.Items == null)
+                {
+                    continue;
+                }
+
+                if (string.Equals(parameter.Name, nameof(InvokeConnectorRequest.InstanceId), StringComparison.OrdinalIgnoreCase))
+                {
+                    parameter.SelectionList.Items = parameter.SelectionList.Items
+                        .Where(item => item != null && selectedInstanceIds.Contains(item.Value))
+                        .ToList();
+                }
+                else if (string.Equals(parameter.Name, nameof(InvokeConnectorRequest.ActionKey), StringComparison.OrdinalIgnoreCase))
+                {
+                    parameter.SelectionList.Items = parameter.SelectionList.Items
+                        .Where(item => item != null && selectedActionKeys.Contains(item.Value))
+                        .ToList();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Identifies a Connector FunctionRender method from the current Connector
+        /// assembly, excluding stale metadata from another loaded assembly copy.
+        /// </summary>
+        /// <param name="function">The FunctionRender metadata to inspect.</param>
+        /// <returns><see langword="true"/> when the method belongs to the current Connector service.</returns>
+        private static bool IsConnectorFunction(FunctionRenderBag function)
+        {
+            var declaringType = function.MethodInfo?.DeclaringType;
+            return declaringType != null
+                && string.Equals(
+                    declaringType.FullName,
+                    typeof(ConnectorAppService).FullName,
+                    StringComparison.Ordinal)
+                && declaringType.Assembly == typeof(ConnectorAppService).Assembly;
         }
 
         /// <summary>

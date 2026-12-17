@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Microsoft365OAuthController.cs
-    File description: Microsoft 365 public-client authorization endpoints for the Connectors admin
+    File description: Microsoft 365 Web authorization endpoints for the Connectors admin
 
     Created by: Senparc - 20261203
 
@@ -13,33 +13,46 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Open Microsoft 365 authorization in a top-level window and return to a standalone connector page.
+
+    Modified by: Senparc - 20261218
+    Change description: Record OAuth callback failures without logging authorization values.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using Senparc.Ncf.AreaBase.Admin.Filters;
 using Senparc.Ncf.Core.WorkContext.Provider;
+using Senparc.Xncf.Connectors;
 using Senparc.Xncf.Connectors.Domain.Services;
 
 namespace Senparc.Xncf.Connectors.OHS.Local;
 
 [ApiController]
-[AdminAuthorize("AdminSuperAdmin")]
 [Route("Admin/Connectors/Microsoft365")]
 public sealed class Microsoft365OAuthController : ControllerBase
 {
     private readonly Microsoft365ConnectorService _service;
     private readonly IAdminWorkContextProvider _adminWorkContextProvider;
+    private readonly ILogger<Microsoft365OAuthController> _logger;
 
     public Microsoft365OAuthController(
         Microsoft365ConnectorService service,
-        IAdminWorkContextProvider adminWorkContextProvider)
+        IAdminWorkContextProvider adminWorkContextProvider,
+        ILogger<Microsoft365OAuthController> logger)
     {
         _service = service;
         _adminWorkContextProvider = adminWorkContextProvider;
+        _logger = logger;
     }
 
     [HttpGet("Authorize/{instanceId}")]
+    [AdminAuthorize("AdminSuperAdmin")]
     public async Task<IActionResult> AuthorizeAsync(
         string instanceId,
         CancellationToken cancellationToken)
@@ -57,11 +70,13 @@ public sealed class Microsoft365OAuthController : ControllerBase
         }
         catch (Microsoft365ConnectorException ex)
         {
+            _logger.LogWarning(ex, "Microsoft 365 OAuth callback failed.");
             return RedirectToConnector("error", ex.Message);
         }
     }
 
     [HttpGet("OAuthCallback")]
+    [AllowAnonymous]
     public async Task<IActionResult> OAuthCallbackAsync(
         [FromQuery] string? code,
         [FromQuery] string? state,
@@ -83,7 +98,6 @@ public sealed class Microsoft365OAuthController : ControllerBase
             var result = await _service.CompleteAuthorizationAsync(
                     state,
                     code,
-                    CurrentAdminUserId,
                     cancellationToken)
                 .ConfigureAwait(false);
             return RedirectToConnector(
@@ -97,6 +111,7 @@ public sealed class Microsoft365OAuthController : ControllerBase
     }
 
     [HttpPost("Disconnect/{instanceId}")]
+    [AdminAuthorize("AdminSuperAdmin")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DisconnectAsync(
         string instanceId,
@@ -125,11 +140,13 @@ public sealed class Microsoft365OAuthController : ControllerBase
 
     private IActionResult RedirectToConnector(string status, string message)
     {
-        var query = QueryString.Create(new Dictionary<string, string?>
+        var connectorUrl = $"{Request.PathBase}{new Register().GetAreaHomeUrl()}";
+        var query = new Dictionary<string, string?>
         {
+            ["embedded"] = "1",
             ["m365"] = status,
             ["message"] = message
-        });
-        return Redirect($"{Request.PathBase}/Admin/Connectors{query}");
+        };
+        return Redirect(QueryHelpers.AddQueryString(connectorUrl, query));
     }
 }

@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.1.1 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20261218
+    Change description: Clear stale connector test results after successful OAuth authorization.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;
@@ -111,6 +114,17 @@ public class ConnectorInstance : EntityBase<int>
         LastTestSucceeded = succeeded;
         LastTestMessage = message.Length <= 1000 ? message : message[..1000];
         LastTestedAt = DateTime.UtcNow;
+        SetUpdateTime();
+    }
+
+    /// <summary>
+    /// Clears a previous test result after the connector credentials have changed.
+    /// </summary>
+    public void ClearTestResult()
+    {
+        LastTestSucceeded = null;
+        LastTestMessage = null;
+        LastTestedAt = null;
         SetUpdateTime();
     }
 }

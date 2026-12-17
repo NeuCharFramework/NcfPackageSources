@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Microsoft365ConnectorService.cs
-    File description: cross-platform OAuth and Microsoft Graph operations for Microsoft 365 Connector
+    File description: Web OAuth and Microsoft Graph operations for Microsoft 365 Connector
 
     Created by: Senparc - 20261203
 
@@ -12,6 +12,21 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261218
+    Change description: Complete Microsoft 365 callbacks from protected OAuth state without requiring a browser session cookie.
+
+    Modified by: Senparc - 20261218
+    Change description: Trace Microsoft 365 authorization persistence stages without logging tokens or authorization codes.
+
+    Modified by: Senparc - 20261218
+    Change description: Preserve a valid OAuth token when optional Graph profile loading is unavailable.
+
+    Modified by: Senparc - 20261218
+    Change description: Surface safe Microsoft identity token-endpoint error details for OAuth troubleshooting.
+
+    Modified by: Senparc - 20261218
+    Change description: Clear stale connector test status after successful Web OAuth token persistence.
 
 ----------------------------------------------------------------*/
 
@@ -75,6 +90,7 @@ public sealed class Microsoft365ConnectorService
         }
         var config = ConnectorConfigurationCodec.Read(instance.ConfigJson);
         var clientId = Required(config, "clientId", "Application (client) ID");
+        _ = RequiredSecret(config, "clientSecret", "Client secret");
         var tenantId = Required(config, "tenantId", "Tenant ID");
         var verifier = Base64Url(RandomNumberGenerator.GetBytes(64));
         var state = _secrets.Protect(JsonSerializer.Serialize(new OAuthState(
@@ -105,7 +121,6 @@ public sealed class Microsoft365ConnectorService
     public async Task<Microsoft365OAuthCallbackResult> CompleteAuthorizationAsync(
         string stateText,
         string code,
-        int adminUserId,
         CancellationToken cancellationToken)
     {
         OAuthState state;
@@ -119,13 +134,16 @@ public sealed class Microsoft365ConnectorService
             throw new Microsoft365ConnectorException("Microsoft 365 authorization state is invalid or expired.", ex);
         }
 
-        if (state.AdminUserId != adminUserId
-            || state.CreatedAt < DateTimeOffset.UtcNow.AddMinutes(-10)
+        if (state.CreatedAt < DateTimeOffset.UtcNow.AddMinutes(-10)
             || state.CreatedAt > DateTimeOffset.UtcNow.AddMinutes(2))
         {
-            throw new Microsoft365ConnectorException("Microsoft 365 authorization state does not belong to the current session.");
+            throw new Microsoft365ConnectorException("Microsoft 365 authorization state is invalid or expired.");
         }
 
+        var adminUserId = state.AdminUserId;
+        _logger.LogInformation(
+            "Microsoft 365 OAuth callback state validated for connector instance {InstanceId}.",
+            state.InstanceId);
         var instance = await GetInstanceAsync(state.InstanceId, cancellationToken, requireEnabled: false).ConfigureAwait(false);
         var existingToken = await ReadOAuthTokenAsync(instance.PublicId, cancellationToken).ConfigureAwait(false);
         if (existingToken != null && existingToken.AdminUserId != adminUserId)
@@ -134,22 +152,38 @@ public sealed class Microsoft365ConnectorService
                 "This Microsoft 365 connector is owned by another NCF administrator.");
         }
         var config = ConnectorConfigurationCodec.Read(instance.ConfigJson);
+        var clientSecret = RequiredSecret(config, "clientSecret", "Client secret");
         if (!string.Equals(Required(config, "clientId", "Application (client) ID"), state.ClientId, StringComparison.Ordinal))
         {
             throw new Microsoft365ConnectorException("The Microsoft 365 connector configuration changed during sign-in. Please start again.");
         }
 
-        var token = await ExchangeTokenAsync(state, code, null, cancellationToken).ConfigureAwait(false);
-        var account = await GetProfileAsync(token.AccessToken, cancellationToken).ConfigureAwait(false);
-        var userPrincipalName = account.UserPrincipalName
-            ?? throw new Microsoft365ConnectorException(
-                "Microsoft Graph did not return a mailbox identity for the connected account.");
+        _logger.LogInformation(
+            "Microsoft 365 OAuth state validated for connector instance {InstanceId}; exchanging the authorization code.",
+            instance.PublicId);
+        var token = await ExchangeTokenAsync(state, code, null, clientSecret, cancellationToken).ConfigureAwait(false);
+        GraphProfile? account = null;
+        try
+        {
+            account = await GetProfileAsync(token.AccessToken, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is Microsoft365ConnectorException or HttpRequestException or JsonException)
+        {
+            _logger.LogWarning(
+                ex,
+                "Microsoft 365 OAuth token was issued for connector instance {InstanceId}, but the Graph profile could not be loaded.",
+                instance.PublicId);
+        }
+        var displayName = string.IsNullOrWhiteSpace(account?.DisplayName)
+            ? ConnectorsResource.Get("Connector.M365.Name", "Microsoft 365")
+            : account.DisplayName;
+        var userPrincipalName = account?.UserPrincipalName ?? account?.Mail;
         var oauth = new Microsoft365OAuthToken(
             token.AccessToken,
             token.RefreshToken,
             DateTimeOffset.UtcNow.AddSeconds(Math.Max(60, token.ExpiresIn - 60)),
-            account.Id,
-            account.DisplayName,
+            account?.Id ?? string.Empty,
+            displayName,
             userPrincipalName,
             adminUserId,
             state.RedirectUri,
@@ -159,7 +193,15 @@ public sealed class Microsoft365ConnectorService
                 JsonSerializer.Serialize(oauth, JsonOptions),
                 cancellationToken)
             .ConfigureAwait(false);
-        return new Microsoft365OAuthCallbackResult(instance.PublicId, account.DisplayName, userPrincipalName);
+        instance.ClearTestResult();
+        await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation(
+            "Microsoft 365 OAuth token persisted and stale test status cleared for connector instance {InstanceId}.",
+            instance.PublicId);
+        return new Microsoft365OAuthCallbackResult(
+            instance.PublicId,
+            displayName,
+            userPrincipalName ?? displayName);
     }
 
     public async Task DisconnectAsync(string instanceId, int adminUserId, CancellationToken cancellationToken)
@@ -191,9 +233,19 @@ public sealed class Microsoft365ConnectorService
         {
             token = await ReadOAuthTokenAsync(instance.PublicId, cancellationToken).ConfigureAwait(false);
         }
-        catch (Microsoft365ConnectorException)
+        catch (Microsoft365ConnectorException ex)
         {
+            _logger.LogWarning(
+                ex,
+                "Microsoft 365 OAuth token could not be read for connector instance {InstanceId}.",
+                instance.PublicId);
             return ConnectorMicrosoft365Status.NotConnected;
+        }
+        if (token == null)
+        {
+            _logger.LogInformation(
+                "Microsoft 365 OAuth token is not present for connector instance {InstanceId}.",
+                instance.PublicId);
         }
         return token == null
             ? ConnectorMicrosoft365Status.NotConnected
@@ -491,6 +543,7 @@ public sealed class Microsoft365ConnectorService
 
             var tenantId = Required(config, "tenantId", "Tenant ID");
             var clientId = Required(config, "clientId", "Application (client) ID");
+            var clientSecret = RequiredSecret(config, "clientSecret", "Client secret");
             var refreshed = await ExchangeTokenAsync(
                     new OAuthState(
                         instanceId,
@@ -502,6 +555,7 @@ public sealed class Microsoft365ConnectorService
                         DateTimeOffset.UtcNow),
                     null,
                     token.RefreshToken,
+                    clientSecret,
                     cancellationToken)
                 .ConfigureAwait(false);
             var updated = token with
@@ -530,11 +584,13 @@ public sealed class Microsoft365ConnectorService
         OAuthState state,
         string? code,
         string? refreshToken,
+        string clientSecret,
         CancellationToken cancellationToken)
     {
         var body = new Dictionary<string, string>
         {
             ["client_id"] = state.ClientId,
+            ["client_secret"] = clientSecret,
             ["redirect_uri"] = state.RedirectUri
         };
         if (!string.IsNullOrWhiteSpace(code))
@@ -559,9 +615,15 @@ public sealed class Microsoft365ConnectorService
         var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            _logger.LogWarning("Microsoft 365 token exchange failed with HTTP {StatusCode}.", (int)response.StatusCode);
+            var oauthError = ParseOAuthError(text);
+            _logger.LogWarning(
+                "Microsoft 365 token exchange failed with HTTP {StatusCode}; error={ErrorCode}; description={ErrorDescription}.",
+                (int)response.StatusCode,
+                oauthError.Code ?? "unknown",
+                oauthError.Description ?? "none");
             throw new Microsoft365ConnectorException(
-                "Microsoft 365 sign-in or token refresh failed. Reconnect Microsoft 365 and confirm the public-client redirect URI.");
+                DescribeOAuthError(oauthError)
+                    ?? "Microsoft 365 sign-in or token refresh failed. Confirm the Web app registration, client secret, redirect URI, and PKCE settings, then reconnect.");
         }
         var token = JsonSerializer.Deserialize<TokenResponse>(text, JsonOptions)
             ?? throw new Microsoft365ConnectorException("Microsoft 365 returned an invalid token response.");
@@ -692,10 +754,106 @@ public sealed class Microsoft365ConnectorService
         }
     }
 
+    private static OAuthError ParseOAuthError(string content)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            var root = document.RootElement;
+            var code = root.TryGetProperty("error", out var error)
+                ? error.GetString()
+                : null;
+            var description = root.TryGetProperty("error_description", out var errorDescription)
+                ? errorDescription.GetString()
+                : null;
+            return new OAuthError(code, NormalizeOAuthErrorDescription(description));
+        }
+        catch (JsonException)
+        {
+            return new OAuthError(null, null);
+        }
+    }
+
+    private static string? NormalizeOAuthErrorDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            return null;
+        }
+
+        var normalized = description.Trim();
+        return normalized.Length <= 500 ? normalized : normalized[..500];
+    }
+
+    private static string? DescribeOAuthError(OAuthError error) =>
+        HasOAuthCode(error, "AADSTS7000218")
+            ? ConnectorsResource.Get(
+                "Connector.M365.Error.PublicClientRequired",
+                "Microsoft Entra requires a client secret for this application. Configure the Web app client secret and reconnect.")
+            : HasOAuthCode(error, "AADSTS7000215")
+                ? ConnectorsResource.Get(
+                    "Connector.M365.Error.ClientSecretInvalid",
+                    "The Microsoft Entra client secret is invalid or expired. Enter the secret value, not its secret ID, and reconnect.")
+            : HasOAuthCode(error, "AADSTS700016")
+                ? ConnectorsResource.Get(
+                    "Connector.M365.Error.ApplicationNotFound",
+                    "Microsoft Entra could not find this application in the selected tenant. Check that the Application (client) ID and Tenant ID belong together.")
+                : error.Code?.ToUpperInvariant() switch
+        {
+            "AADSTS50011" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.RedirectUriMismatch",
+                    "The OAuth redirect URI does not match the Microsoft Entra app registration. Register the clean callback URI shown on the Connector page exactly."),
+            "AADSTS54005" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.CodeAlreadyRedeemed",
+                    "The Microsoft Entra authorization code was already redeemed. Start a new Microsoft 365 connection and do not refresh or reuse the callback page."),
+            "AADSTS70008" or "AADSTS70000" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.CodeExpiredOrPkceMismatch",
+                    "The Microsoft Entra authorization code expired or the PKCE verifier did not match. Start a new Microsoft 365 connection."),
+            "INVALID_CLIENT" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.InvalidClient",
+                    "Microsoft Entra rejected the Web client application. Check the Application (client) ID, Tenant ID, Web redirect URI, and client secret."),
+            _ => error.Description
+        };
+
+    private static bool HasOAuthCode(OAuthError error, string code) =>
+        string.Equals(error.Code, code, StringComparison.OrdinalIgnoreCase)
+        || error.Description?.Contains(code, StringComparison.OrdinalIgnoreCase) == true;
+
     private static string Required(IReadOnlyDictionary<string, string> values, string key, string label) =>
         values.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
             ? value.Trim()
             : throw new Microsoft365ConnectorException($"Configure {label} before using Microsoft 365.");
+
+    private string RequiredSecret(
+        IReadOnlyDictionary<string, string> values,
+        string key,
+        string label)
+    {
+        var stored = Required(values, key, label);
+        try
+        {
+            var value = _secrets.Unprotect(stored);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new Microsoft365ConnectorException($"Configure {label} before using Microsoft 365.");
+            }
+            return value.Trim();
+        }
+        catch (Microsoft365ConnectorException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is CryptographicException or InvalidOperationException)
+        {
+            throw new Microsoft365ConnectorException(
+                $"The stored {label} can no longer be decrypted. Edit the connector and enter it again.",
+                ex);
+        }
+    }
 
     private static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -708,6 +866,8 @@ public sealed class Microsoft365ConnectorService
         string RedirectUri,
         string CodeVerifier,
         DateTimeOffset CreatedAt);
+
+    private sealed record OAuthError(string? Code, string? Description);
 
     public sealed record ConnectorMicrosoft365Status(
         bool Connected,

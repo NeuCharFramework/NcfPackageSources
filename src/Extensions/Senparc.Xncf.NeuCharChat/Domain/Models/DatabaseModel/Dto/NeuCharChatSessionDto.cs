@@ -40,12 +40,19 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Expose selected Connector instance IDs to Chat clients.
+
+    Modified by: Senparc - 20261217
+    Change description: Add module-level FunctionRender selection to new Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
 using Senparc.Xncf.NeuCharChat.Domain.Services;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
 {
@@ -88,6 +95,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
         public bool WorkspaceWriteEnabled { get; set; }
 
         public bool WorkspaceCliEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets the explicitly selected Connector instance IDs.
+        /// Null means no Connector-level restriction was requested.
+        /// </summary>
+        public List<string> ConnectorInstanceIds { get; set; }
 
         /// <summary>
         /// Gets or sets whether the configured Workspace runtime can execute
@@ -160,6 +173,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
                 WorkspaceId = entity.WorkspaceId,
                 WorkspaceWriteEnabled = entity.WorkspaceWriteEnabled,
                 WorkspaceCliEnabled = entity.WorkspaceCliEnabled,
+                ConnectorInstanceIds = entity.GetConnectorInstanceIds()?.ToList(),
                 SortOrder = entity.SortOrder,
                 HasUnread = entity.HasUnread
             };
@@ -194,6 +208,18 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
         public List<string> ModuleUids { get; set; }
 
         /// <summary>
+        /// Gets or sets the explicitly selected enabled Connector instance IDs.
+        /// Null preserves the existing module-level Connector behavior.
+        /// </summary>
+        public List<string> ConnectorInstanceIds { get; set; }
+
+        /// <summary>
+        /// Gets or sets explicit FunctionRender keys grouped by module UID.
+        /// A missing module entry keeps the default all-functions behavior.
+        /// </summary>
+        public Dictionary<string, List<string>> ModuleFunctionKeys { get; set; }
+
+        /// <summary>
         /// Gets or sets the workflow identifiers to attach to the new session.
         /// </summary>
         public List<int> WorkflowIds { get; set; }
@@ -217,6 +243,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel.Dto
         public CreateChatSessionInputDto()
         {
             ModuleUids = new List<string>();
+            ModuleFunctionKeys = new Dictionary<string, List<string>>();
             WorkflowIds = new List<int>();
         }
     }

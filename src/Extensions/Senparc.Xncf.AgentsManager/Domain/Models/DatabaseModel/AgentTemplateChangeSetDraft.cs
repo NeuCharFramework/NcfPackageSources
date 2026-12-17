@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261218
+    Change description: Store protected Agent proposal payloads.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -17,7 +20,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Senparc.Xncf.AgentsManager.Models.DatabaseModel;
 
 /// <summary>
-/// Stores non-secret AgentTemplate proposal data until its ChangeSet is promoted.
+/// Stores a protected AgentTemplate proposal until its ChangeSet is promoted.
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(AgentTemplateChangeSetDraft))]
 public sealed class AgentTemplateChangeSetDraft : EntityBase<int>

@@ -21,7 +21,9 @@ window.ChatLauncherMixin = {
   data() {
     return {
       moduleStorageKey: 'ncf.admin.chat.selectedModuleUids',
+      functionSelectionStorageKey: 'ncf.admin.chat.selectedFunctionKeysByModule',
       workflowStorageKey: 'ncf.admin.chat.selectedWorkflowIds',
+      connectorStorageKey: 'ncf.admin.chat.selectedConnectorInstanceIds',
       aiModelStorageKey: 'ncf.admin.chat.sessionAiModelMap',
       modeStorageKey: 'ncf.admin.chat.sessionModeMap',
       chatInputText: '',
@@ -32,15 +34,20 @@ window.ChatLauncherMixin = {
       sessionAiModelMap: {},
       sessionModeMap: {},
       selectedModules: [],
+      selectedFunctionKeysByModule: {},
+      selectedConnectorInstanceIds: [],
       moduleSelectorVisible: false,
       moduleSelectorTab: 'modules',
       moduleSearchKeyword: '',
       workflowSearchKeyword: '',
+      connectorSearchKeyword: '',
       activePreviewModuleUid: '',
       activePreviewWorkflowId: 0,
+      activePreviewConnectorInstanceId: '',
       availableModules: [],
       selectedModuleUids: [],
       availableWorkflows: [],
+      availableConnectors: [],
       availableWorkspaces: [],
       moduleSelectorSessionId: 0,
       savingModuleSelection: false,
@@ -62,6 +69,7 @@ window.ChatLauncherMixin = {
       selectedWorkflows: [],
       loadingModuleOptions: false,
       loadingWorkflowOptions: false,
+      loadingConnectorOptions: false,
       isCreatingSession: false
     };
   },
@@ -162,8 +170,57 @@ window.ChatLauncherMixin = {
         .length;
       return selectedCount > 0 && selectedCount < this.filteredAvailableWorkflows.length;
     },
+    filteredAvailableConnectors() {
+      const keyword = (this.connectorSearchKeyword || '').trim().toLowerCase();
+      if (!keyword) {
+        return this.availableConnectors;
+      }
+
+      return this.availableConnectors.filter((item) => {
+        return (
+          (item.name || '').toLowerCase().includes(keyword) ||
+          (item.connectorName || '').toLowerCase().includes(keyword) ||
+          (item.description || '').toLowerCase().includes(keyword) ||
+          (item.actions || []).some(action =>
+            (action.name || '').toLowerCase().includes(keyword) ||
+            (action.description || '').toLowerCase().includes(keyword))
+        );
+      });
+    },
+    sortedFilteredAvailableConnectors() {
+      const selectedIds = new Set(this.selectedConnectorInstanceIds);
+      return this.filteredAvailableConnectors.slice().sort((a, b) => {
+        const aSelected = selectedIds.has(a.instanceId) ? 0 : 1;
+        const bSelected = selectedIds.has(b.instanceId) ? 0 : 1;
+        if (aSelected !== bSelected) {
+          return aSelected - bSelected;
+        }
+        return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN');
+      });
+    },
+    previewConnector() {
+      if (!this.activePreviewConnectorInstanceId) {
+        return null;
+      }
+      return this.availableConnectors.find(item =>
+        item.instanceId === this.activePreviewConnectorInstanceId) || null;
+    },
+    isAllFilteredConnectorsSelected() {
+      if (this.filteredAvailableConnectors.length === 0) {
+        return false;
+      }
+      return this.filteredAvailableConnectors.every(item =>
+        this.selectedConnectorInstanceIds.includes(item.instanceId));
+    },
+    connectorSelectionIndeterminate() {
+      const selectedCount = this.filteredAvailableConnectors.filter(item =>
+        this.selectedConnectorInstanceIds.includes(item.instanceId)).length;
+      return selectedCount > 0 && selectedCount < this.filteredAvailableConnectors.length;
+    },
     referenceSelectionCount() {
-      return (this.selectedModules || []).length + (this.selectedWorkflows || []).length;
+      return (this.selectedModules || []).length
+        + (this.selectedWorkflows || []).length
+        + (this.selectedConnectorInstanceIds || []).length;
     },
     selectedWorkspaceLabel() {
       if (!this.selectedWorkspaceId) {
@@ -176,7 +233,9 @@ window.ChatLauncherMixin = {
   },
   mounted() {
     this.restoreSelectedModuleUids();
+    this.restoreSelectedFunctionKeysByModule();
     this.restoreSelectedWorkflowIds();
+    this.restoreSelectedConnectorInstanceIds();
     this.restoreSessionAiModelMap();
     this.restoreSessionModeMap();
     this.ensureModuleOptionsLoaded(false);
@@ -206,6 +265,12 @@ window.ChatLauncherMixin = {
       handler() {
         this.ensurePreviewWorkflow();
       }
+    },
+    sortedFilteredAvailableConnectors: {
+      deep: true,
+      handler() {
+        this.ensurePreviewConnector();
+      }
     }
   },
   methods: {
@@ -232,6 +297,67 @@ window.ChatLauncherMixin = {
         this.selectedModuleUids = uids.filter((uid) => typeof uid === 'string' && uid.length > 0);
       } catch (error) {
         console.warn('读取已选模块失败:', error);
+      }
+    },
+
+    persistSelectedFunctionKeysByModule() {
+      try {
+        localStorage.setItem(
+          this.functionSelectionStorageKey,
+          JSON.stringify(this.selectedFunctionKeysByModule || {}));
+      } catch (error) {
+        console.warn('保存已选 Function 失败:', error);
+      }
+    },
+
+    restoreSelectedFunctionKeysByModule() {
+      try {
+        const raw = localStorage.getItem(this.functionSelectionStorageKey);
+        if (!raw) {
+          return;
+        }
+
+        const selections = JSON.parse(raw);
+        if (!selections || typeof selections !== 'object' || Array.isArray(selections)) {
+          return;
+        }
+
+        this.selectedFunctionKeysByModule = Object.keys(selections).reduce((result, uid) => {
+          if (Array.isArray(selections[uid])) {
+            result[uid] = Array.from(new Set(
+              selections[uid].filter(key => typeof key === 'string' && key.length > 0)));
+          }
+          return result;
+        }, {});
+      } catch (error) {
+        console.warn('读取已选 Function 失败:', error);
+      }
+    },
+
+    persistSelectedConnectorInstanceIds(ids) {
+      try {
+        localStorage.setItem(
+          this.connectorStorageKey,
+          JSON.stringify(ids || []));
+      } catch (error) {
+        console.warn('保存已选 Connector 失败:', error);
+      }
+    },
+
+    restoreSelectedConnectorInstanceIds() {
+      try {
+        const raw = localStorage.getItem(this.connectorStorageKey);
+        if (!raw) {
+          return;
+        }
+        const ids = JSON.parse(raw);
+        if (!Array.isArray(ids)) {
+          return;
+        }
+        this.selectedConnectorInstanceIds = Array.from(new Set(
+          ids.filter(id => typeof id === 'string' && id.length > 0)));
+      } catch (error) {
+        console.warn('读取已选 Connector 失败:', error);
       }
     },
 
@@ -389,6 +515,23 @@ window.ChatLauncherMixin = {
       }
     },
 
+    setPreviewConnector(instanceId) {
+      this.activePreviewConnectorInstanceId = instanceId;
+    },
+
+    ensurePreviewConnector() {
+      if (this.sortedFilteredAvailableConnectors.length === 0) {
+        this.activePreviewConnectorInstanceId = '';
+        return;
+      }
+      const exists = this.sortedFilteredAvailableConnectors.some(item =>
+        item.instanceId === this.activePreviewConnectorInstanceId);
+      if (!exists) {
+        this.activePreviewConnectorInstanceId =
+          this.sortedFilteredAvailableConnectors[0].instanceId;
+      }
+    },
+
     handleLauncherInputKeydown(event) {
       if (typeof this.handleSlashCommandKeydown === 'function'
         && this.handleSlashCommandKeydown(event, 'chatInputText')) return;
@@ -408,7 +551,14 @@ window.ChatLauncherMixin = {
         description: item.description || ncfT('Admin.Home.NoDescription'),
         version: item.version || '',
         menus: item.menus || [],
-        functions: item.functions || []
+        functions: (item.functions || [])
+          .filter(func => func.aiCallable !== false)
+          .map(func => ({
+            key: func.key || func.methodName || func.name || '',
+            name: func.name || func.methodName || func.key || '',
+            description: func.description || ''
+          }))
+          .filter(func => func.key)
       };
     },
 
@@ -421,6 +571,111 @@ window.ChatLauncherMixin = {
       };
     },
 
+    normalizeConnectorItem(item) {
+      return {
+        instanceId: item.instanceId || '',
+        name: item.name || item.instanceId || ncfT('NeuCharChat.UnknownConnector'),
+        connectorName: item.connectorName || '',
+        description: item.description || ncfT('NeuCharChat.ConnectorSelection.NoDescription'),
+        actions: (item.actions || []).map(action => ({
+          key: action.key || '',
+          name: action.name || action.key || '',
+          description: action.description || ''
+        })).filter(action => action.key)
+      };
+    },
+
+    getModuleFunctionKeys(module) {
+      return (module && Array.isArray(module.functions) ? module.functions : [])
+        .map(func => func && (func.key || func.methodName || func.name))
+        .filter(key => typeof key === 'string' && key.length > 0);
+    },
+
+    getSelectedFunctionKeys(module) {
+      const allKeys = this.getModuleFunctionKeys(module);
+      if (!module || !Object.prototype.hasOwnProperty.call(
+        this.selectedFunctionKeysByModule, module.uid)) {
+        return allKeys;
+      }
+
+      const allowed = new Set(allKeys);
+      return (this.selectedFunctionKeysByModule[module.uid] || [])
+        .filter(key => allowed.has(key));
+    },
+
+    getModuleFunctionKeysForRequest(module) {
+      const allKeys = this.getModuleFunctionKeys(module);
+      if (allKeys.length === 0) {
+        return null;
+      }
+
+      const selectedKeys = this.getSelectedFunctionKeys(module);
+      return selectedKeys.length === allKeys.length ? null : selectedKeys.slice();
+    },
+
+    isAllFunctionsSelected(module) {
+      const allKeys = this.getModuleFunctionKeys(module);
+      return allKeys.length > 0 && this.getSelectedFunctionKeys(module).length === allKeys.length;
+    },
+
+    functionSelectionIndeterminate(module) {
+      const allKeys = this.getModuleFunctionKeys(module);
+      const selectedCount = this.getSelectedFunctionKeys(module).length;
+      return selectedCount > 0 && selectedCount < allKeys.length;
+    },
+
+    functionSelectionSummary(module) {
+      const allKeys = this.getModuleFunctionKeys(module);
+      return ncfT(
+        'NeuCharChat.FunctionSelection.Summary',
+        this.getSelectedFunctionKeys(module).length,
+        allKeys.length);
+    },
+
+    toggleFunctionSelection(module, key) {
+      if (!module || !this.selectedModuleUids.includes(module.uid)) {
+        return;
+      }
+
+      const selected = new Set(this.getSelectedFunctionKeys(module));
+      if (selected.has(key)) {
+        selected.delete(key);
+      } else {
+        selected.add(key);
+      }
+
+      const allKeys = this.getModuleFunctionKeys(module);
+      if (selected.size === allKeys.length) {
+        this.$delete(this.selectedFunctionKeysByModule, module.uid);
+      } else {
+        this.$set(this.selectedFunctionKeysByModule, module.uid, Array.from(selected));
+      }
+      this.persistSelectedFunctionKeysByModule();
+    },
+
+    handleSelectAllFunctions(module, checked) {
+      if (!module || !this.selectedModuleUids.includes(module.uid)) {
+        return;
+      }
+
+      if (checked) {
+        this.$delete(this.selectedFunctionKeysByModule, module.uid);
+      } else {
+        this.$set(this.selectedFunctionKeysByModule, module.uid, []);
+      }
+      this.persistSelectedFunctionKeysByModule();
+    },
+
+    buildModuleFunctionSelectionPayload() {
+      return this.selectedModules.reduce((result, module) => {
+        const keys = this.getModuleFunctionKeysForRequest(module);
+        if (keys !== null) {
+          result[module.uid] = keys;
+        }
+        return result;
+      }, {});
+    },
+
     async ensureModuleOptionsLoaded(forceReload) {
       if (!forceReload && this.availableModules.length > 0) {
         return;
@@ -428,10 +683,12 @@ window.ChatLauncherMixin = {
 
       this.loadingModuleOptions = true;
       this.loadingWorkflowOptions = true;
+      this.loadingConnectorOptions = true;
       try {
-        const [moduleResult, workflowResult] = await Promise.all([
+        const [moduleResult, workflowResult, connectorResult] = await Promise.all([
           service.get('/Admin/Index?handler=XncfOpening'),
-          service.get('/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetAvailableWorkflowsAsync')
+          service.get('/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetAvailableWorkflowsAsync'),
+          service.get('/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.GetAvailableConnectorsAsync')
         ]);
         const moduleList = (moduleResult.data && moduleResult.data.data) ? moduleResult.data.data : [];
         this.availableModules = moduleList.map((item) => this.normalizeModuleItem(item));
@@ -439,16 +696,24 @@ window.ChatLauncherMixin = {
           ? workflowResult.data.data.workflows || []
           : [];
         this.availableWorkflows = workflowList.map((item) => this.normalizeWorkflowItem(item));
+        const connectorList = connectorResult.data && connectorResult.data.success && connectorResult.data.data
+          ? connectorResult.data.data.connectors || []
+          : [];
+        this.availableConnectors = connectorList.map((item) => this.normalizeConnectorItem(item));
+        this.selectedConnectorInstanceIds = this.selectedConnectorInstanceIds.filter(id =>
+          this.availableConnectors.some(item => item.instanceId === id));
         this.syncSelectedModulesFromUids();
         this.syncSelectedWorkflowsFromIds();
         this.ensurePreviewModule();
         this.ensurePreviewWorkflow();
+        this.ensurePreviewConnector();
       } catch (error) {
         console.error('加载模块列表失败:', error);
         this.$message.error(ncfT('NeuCharChat.LoadModulesFailedRetry'));
       } finally {
         this.loadingModuleOptions = false;
         this.loadingWorkflowOptions = false;
+        this.loadingConnectorOptions = false;
       }
     },
 
@@ -514,9 +779,12 @@ window.ChatLauncherMixin = {
       this.moduleSelectorSessionId = 0;
       this.selectedModuleUids = this.selectedModules.map((item) => item.uid);
       this.selectedWorkflowIds = this.selectedWorkflows.map((item) => item.id);
+      this.selectedConnectorInstanceIds = this.selectedConnectorInstanceIds.filter(id =>
+        this.availableConnectors.some(item => item.instanceId === id));
       this.moduleSelectorTab = 'modules';
       this.ensurePreviewModule();
       this.ensurePreviewWorkflow();
+      this.ensurePreviewConnector();
       this.moduleSelectorVisible = true;
     },
 
@@ -528,9 +796,22 @@ window.ChatLauncherMixin = {
         ? this.currentSessionModules : [];
       const sessionWorkflows = Array.isArray(this.currentSessionWorkflows)
         ? this.currentSessionWorkflows : [];
+      this.selectedConnectorInstanceIds = Array.isArray(this.currentSessionConnectorInstanceIds)
+        ? this.currentSessionConnectorInstanceIds.slice()
+        : [];
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
       this.selectedModuleUids = sessionModules
         .map(module => module && (module.xncfModuleUid || module.uid))
         .filter(uid => typeof uid === 'string' && uid.length > 0);
+      this.selectedFunctionKeysByModule = {};
+      sessionModules.forEach(module => {
+        const uid = module && (module.xncfModuleUid || module.uid);
+        if (uid && Array.isArray(module.selectedFunctionKeys)) {
+          this.$set(this.selectedFunctionKeysByModule, uid, Array.from(new Set(
+            module.selectedFunctionKeys.filter(key => typeof key === 'string' && key.length > 0))));
+        }
+      });
+      this.persistSelectedFunctionKeysByModule();
       this.selectedWorkflowIds = sessionWorkflows
         .map(workflow => Number.parseInt(workflow && (workflow.workflowId || workflow.id), 10))
         .filter(id => Number.isInteger(id) && id > 0);
@@ -538,6 +819,7 @@ window.ChatLauncherMixin = {
       this.syncSelectedWorkflowsFromIds();
       this.ensurePreviewModule();
       this.ensurePreviewWorkflow();
+      this.ensurePreviewConnector();
       this.moduleSelectorVisible = true;
     },
 
@@ -545,9 +827,11 @@ window.ChatLauncherMixin = {
       const index = this.selectedModuleUids.indexOf(uid);
       if (index >= 0) {
         this.selectedModuleUids.splice(index, 1);
+        this.$delete(this.selectedFunctionKeysByModule, uid);
       } else {
         this.selectedModuleUids.push(uid);
       }
+      this.persistSelectedFunctionKeysByModule();
     },
 
     handleSelectAllFiltered(checked) {
@@ -558,6 +842,8 @@ window.ChatLauncherMixin = {
       } else {
         this.selectedModuleUids = this.selectedModuleUids.filter((uid) => !filteredUids.includes(uid));
       }
+      filteredUids.forEach(uid => this.$delete(this.selectedFunctionKeysByModule, uid));
+      this.persistSelectedFunctionKeysByModule();
     },
 
     toggleWorkflowSelection(id) {
@@ -578,6 +864,28 @@ window.ChatLauncherMixin = {
       }
     },
 
+    toggleConnectorSelection(instanceId) {
+      const index = this.selectedConnectorInstanceIds.indexOf(instanceId);
+      if (index >= 0) {
+        this.selectedConnectorInstanceIds.splice(index, 1);
+      } else {
+        this.selectedConnectorInstanceIds.push(instanceId);
+      }
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
+    },
+
+    handleSelectAllFilteredConnectors(checked) {
+      const filteredIds = this.filteredAvailableConnectors.map(item => item.instanceId);
+      if (checked) {
+        this.selectedConnectorInstanceIds = Array.from(new Set(
+          this.selectedConnectorInstanceIds.concat(filteredIds)));
+      } else {
+        this.selectedConnectorInstanceIds = this.selectedConnectorInstanceIds.filter(id =>
+          !filteredIds.includes(id));
+      }
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
+    },
+
     async applyModuleSelection() {
       const uidSet = new Set(this.selectedModuleUids);
       this.selectedModules = this.availableModules.filter((item) => uidSet.has(item.uid));
@@ -596,7 +904,8 @@ window.ChatLauncherMixin = {
           modules: this.selectedModules.map(item => ({
             uid: item.uid,
             name: item.name,
-            version: item.version || ''
+            version: item.version || '',
+            functionKeys: this.getModuleFunctionKeysForRequest(item)
           }))
         });
         if (!(moduleResponse.data && moduleResponse.data.success)) {
@@ -613,6 +922,19 @@ window.ChatLauncherMixin = {
             || ncfT('NeuCharChat.SessionReferencesSaveFailed'));
         }
 
+        const connectorInstanceIdsToSave = this.currentSessionConnectorInstanceIds === null
+          && this.selectedConnectorInstanceIds.length === 0
+          ? null
+          : this.selectedConnectorInstanceIds.slice();
+        const connectorResponse = await service.post('/api/Senparc.Xncf.NeuCharChat/NeuCharChatAppService/Xncf.NeuCharChat_NeuCharChatAppService.SetSessionConnectorsAsync', {
+          sessionId,
+          connectorInstanceIds: connectorInstanceIdsToSave
+        });
+        if (!(connectorResponse.data && connectorResponse.data.success)) {
+          throw new Error(connectorResponse.data && connectorResponse.data.errorMessage
+            || ncfT('NeuCharChat.SessionReferencesSaveFailed'));
+        }
+
         if (Number(this.currentSessionId) === sessionId) {
           this.currentSessionModules = this.selectedModules.map(item => ({
             xncfModuleUid: item.uid,
@@ -622,7 +944,8 @@ window.ChatLauncherMixin = {
             moduleDescription: item.description || '',
             icon: item.icon || 'fa fa-cube',
             menus: item.menus || [],
-            functions: item.functions || []
+            functions: item.functions || [],
+            selectedFunctionKeys: this.getModuleFunctionKeysForRequest(item)
           }));
           this.currentSessionWorkflows = this.selectedWorkflows.map(item => ({
             workflowId: item.id,
@@ -630,6 +953,7 @@ window.ChatLauncherMixin = {
             workflowDescription: item.description || '',
             parameters: item.parameters || []
           }));
+          this.currentSessionConnectorInstanceIds = connectorInstanceIdsToSave;
         }
         this.moduleSelectorVisible = false;
         this.moduleSelectorSessionId = 0;
@@ -645,10 +969,16 @@ window.ChatLauncherMixin = {
     clearModuleSelectionInDialog() {
       this.selectedModuleUids = [];
       this.selectedWorkflowIds = [];
+      this.selectedConnectorInstanceIds = [];
+      this.selectedFunctionKeysByModule = {};
+      this.persistSelectedFunctionKeysByModule();
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
     },
 
     removeModule(uid) {
       this.selectedModules = this.selectedModules.filter((item) => item.uid !== uid);
+      this.$delete(this.selectedFunctionKeysByModule, uid);
+      this.persistSelectedFunctionKeysByModule();
     },
 
     removeWorkflow(id) {
@@ -658,6 +988,10 @@ window.ChatLauncherMixin = {
     clearSelectedModules() {
       this.selectedModules = [];
       this.selectedWorkflows = [];
+      this.selectedConnectorInstanceIds = [];
+      this.selectedFunctionKeysByModule = {};
+      this.persistSelectedFunctionKeysByModule();
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
     },
 
     prepareCurrentSessionWorkspaceSettings() {
@@ -705,6 +1039,10 @@ window.ChatLauncherMixin = {
         initialMessage: '', title,
         aiModelId: this.normalizeAiModelId(this.launcherAiModelId),
         moduleUids: this.selectedModules.map(item => item.uid),
+        moduleFunctionKeys: this.buildModuleFunctionSelectionPayload(),
+        connectorInstanceIds: this.selectedConnectorInstanceIds.length > 0
+          ? this.selectedConnectorInstanceIds.slice()
+          : null,
         workflowIds: this.selectedWorkflows.map(item => item.id),
         mode: typeof this.chatModeValue === 'function'
           ? this.chatModeValue(this.launcherChatMode)

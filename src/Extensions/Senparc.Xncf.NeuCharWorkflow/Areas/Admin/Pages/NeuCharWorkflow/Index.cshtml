@@ -849,11 +849,12 @@
                                                            v-model="selectedNode.config.parameters[parameter.name]"
                                                            :disabled="editingLocked"
                                                            :filterable="parameter.filterable"
-                                                           :allow-create="parameter.allowCreate">
-                                                    <el-option v-for="option in parameter.options" :key="option.value" :label="option.text" :value="option.value"></el-option>
+                                                           :allow-create="parameter.allowCreate"
+                                                           @@change="handleFunctionParameterChange(selectedNode,parameter)">
+                                                    <el-option v-for="(option,index) in parameterOptions(selectedNode,parameter)" :key="parameterOptionKey(option,index)" :label="option.text" :value="option.value"></el-option>
                                                 </el-select>
                                                 <el-checkbox-group v-else-if="parameter.parameterType===2" v-model="selectedNode.config.parameters[parameter.name]" :disabled="editingLocked">
-                                                    <el-checkbox v-for="option in parameter.options" :key="option.value" :label="option.value">{{option.text}}</el-checkbox>
+                                                    <el-checkbox v-for="(option,index) in parameterOptions(selectedNode,parameter)" :key="parameterOptionKey(option,index)" :label="option.value">{{option.text}}</el-checkbox>
                                                 </el-checkbox-group>
                                                 <el-switch v-else-if="parameter.parameterType===4" v-model="selectedNode.config.parameters[parameter.name]" :disabled="editingLocked"></el-switch>
                                                 <div v-else-if="parameter.parameterType===6" class="function-file-input">

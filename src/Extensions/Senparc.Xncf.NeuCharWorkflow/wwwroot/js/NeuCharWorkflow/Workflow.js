@@ -2753,6 +2753,60 @@ new Vue({
         },
         nodeState(node) { return this.run.nodeStates[node.id] || ''; },
         functionParameters(fn) { return NeuCharWorkflowUi.normalizeParameterSchema(NeuCharWorkflowUi.parseJson(fn.parameterSchemaJson, [])); },
+        connectorActionOptionInstanceId(option) {
+            const bindData = option && option.bindData;
+            return bindData && typeof bindData === 'object'
+                ? String(bindData.instanceId || bindData.InstanceId || '').trim()
+                : '';
+        },
+        parameterOptions(node, parameter) {
+            const options = Array.isArray(parameter?.options) ? parameter.options : [];
+            const scopedOptions = options.filter(option => this.connectorActionOptionInstanceId(option));
+            if (!scopedOptions.length || !node?.config?.parameters) return options;
+
+            const fn = this.findFunction(node.config);
+            const parameters = fn ? this.functionParameters(fn) : [];
+            const instanceParameter = parameters.find(item =>
+                String(item?.name || '').toLowerCase() === 'instanceid');
+            if (!instanceParameter) return options;
+
+            const instanceValue = node.config.parameters[instanceParameter.name];
+            if (this.isBinding(instanceValue) || this.isTemplateValue(instanceValue)) return options;
+            const instanceId = String(instanceValue || '').trim();
+            if (!instanceId) return options;
+
+            return options.filter(option =>
+                this.connectorActionOptionInstanceId(option).toLowerCase() === instanceId.toLowerCase());
+        },
+        parameterOptionKey(option, index) {
+            const value = String(option?.value || '');
+            const instanceId = this.connectorActionOptionInstanceId(option);
+            return `${instanceId}|${value}|${index}`;
+        },
+        handleFunctionParameterChange(node, parameter) {
+            if (this.editingLocked ||
+                !node?.config?.parameters ||
+                String(parameter?.name || '').toLowerCase() !== 'instanceid') {
+                return;
+            }
+
+            const fn = this.findFunction(node.config);
+            const actionParameter = (fn ? this.functionParameters(fn) : []).find(item =>
+                String(item?.name || '').toLowerCase() === 'actionkey');
+            if (!actionParameter) return;
+
+            const actionValue = node.config.parameters[actionParameter.name];
+            if (this.isBinding(actionValue) || this.isTemplateValue(actionValue) ||
+                !String(actionValue || '').trim()) {
+                return;
+            }
+
+            const actionIsAvailable = this.parameterOptions(node, actionParameter)
+                .some(option => String(option?.value || '').toLowerCase() === String(actionValue).toLowerCase());
+            if (!actionIsAvailable) {
+                this.$set(node.config.parameters, actionParameter.name, '');
+            }
+        },
         parameterDisplayName(parameter, index) {
             const title = String(parameter?.title || '').trim();
             const name = String(parameter?.name || '').trim();

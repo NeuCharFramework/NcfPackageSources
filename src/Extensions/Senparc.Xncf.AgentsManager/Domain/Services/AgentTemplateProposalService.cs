@@ -1,11 +1,18 @@
 /*----------------------------------------------------------------
 
+using static Senparc.Xncf.AgentsManager.Domain.Services.AgentTemplateProposalProtection;
     Copyright (C) 2026 Senparc
 
     File name: AgentTemplateProposalService.cs
     File description: AgentTemplate Proposal-first ChangeSet service
 
     Created by: Senparc - 20261201
+
+    Modified by: Senparc - 20261218
+    Change description: Persist and expose pending Agent proposal state.
+
+    Modified by: Senparc - 20261218
+    Change description: Protect and promote editable Agent parameter fields.
 
 ----------------------------------------------------------------*/
 
@@ -16,7 +23,9 @@ using Senparc.Xncf.AgentsManager.Models.DatabaseModel;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel.Models.Dto;
 using Senparc.Xncf.SystemManager.Domain.Services;
+using Microsoft.AspNetCore.DataProtection;
 using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -34,22 +43,67 @@ public sealed class AgentTemplateChangeSetDraftService
 }
 
 /// <summary>
-/// Creates bounded AgentTemplate ChangeSet proposals without storing sensitive fields.
+/// Creates bounded AgentTemplate ChangeSet proposals with protected sensitive fields.
 /// </summary>
 public sealed class AgentTemplateProposalService
 {
     private readonly LoopingChangeSetService _changeSets;
     private readonly LoopingChangeSetEvidenceService _evidence;
     private readonly AgentTemplateChangeSetDraftService _drafts;
+    private readonly IDataProtector _protector;
 
     public AgentTemplateProposalService(
         LoopingChangeSetService changeSets,
         LoopingChangeSetEvidenceService evidence,
-        AgentTemplateChangeSetDraftService drafts)
+        AgentTemplateChangeSetDraftService drafts,
+        IDataProtectionProvider protectionProvider)
     {
         _changeSets = changeSets;
         _evidence = evidence;
         _drafts = drafts;
+        _protector = protectionProvider.CreateProtector(
+            AgentTemplateProposalProtection.Purpose);
+    }
+
+    public async Task<AgentTemplatePendingChangeSet?> GetPendingAsync(
+        int agentTemplateId,
+        int ownerId)
+    {
+        if (agentTemplateId <= 0 || ownerId <= 0)
+        {
+            return null;
+        }
+
+        var drafts = await _drafts.GetFullListAsync(
+                item => item.AgentTemplateId == agentTemplateId && item.OwnerId == ownerId,
+                item => item.Id,
+                Senparc.Ncf.Core.Enums.OrderingType.Descending)
+            .ConfigureAwait(false);
+
+        var draft = drafts?.FirstOrDefault();
+        if (draft == null)
+        {
+            return null;
+        }
+
+        var changeSet = await _changeSets.GetObjectAsync(
+                item => item.ChangeSetId == draft.ChangeSetId && item.OwnerId == ownerId)
+            .ConfigureAwait(false);
+        if (changeSet == null
+            || changeSet.Status is not (
+                ChangeSetStatus.AwaitingApproval
+                or ChangeSetStatus.Approved
+                or ChangeSetStatus.Applying
+                or ChangeSetStatus.Validating
+                or ChangeSetStatus.ReadyToPromote
+                or ChangeSetStatus.PromoteFailed))
+        {
+            return null;
+        }
+
+        return new AgentTemplatePendingChangeSet(
+            changeSet.ChangeSetId,
+            changeSet.Status.ToString());
     }
 
     public async Task<AgentTemplateProposalResult> CreateAsync(
@@ -62,9 +116,10 @@ public sealed class AgentTemplateProposalService
 
         var baseFingerprint = AgentTemplateProposalCodec.Fingerprint(template);
         var payload = AgentTemplateProposalCodec.FromDto(dto);
-        var payloadJson = JsonSerializer.Serialize(payload);
-        var previousPayloadJson = JsonSerializer.Serialize(
-            AgentTemplateProposalCodec.FromEntity(template));
+        var payloadJson = AgentTemplateProposalProtection.Protect(payload, _protector);
+        var previousPayloadJson = AgentTemplateProposalProtection.Protect(
+            AgentTemplateProposalCodec.FromEntity(template),
+            _protector);
         var proposedFingerprint = AgentTemplateProposalCodec.Fingerprint(payload);
         var descriptor = ChangeSetDescriptor.CreateDraft(
             template.TenantId,
@@ -77,9 +132,9 @@ public sealed class AgentTemplateProposalService
             new[] { $"agent:{template.Id}", "configuration" },
             baseFingerprint,
             proposedFingerprint,
-            "Validated AgentTemplate proposal without sensitive fields.",
-            "HookRobotParameter and McpEndpoints remain server-side on the live Agent.",
-            "Binding, workflow reference, and non-secret configuration validation");
+            "Validated AgentTemplate proposal with protected parameter fields.",
+            "HookRobotParameter and McpEndpoints are encrypted in the server-side draft.",
+            "Binding, workflow reference, and configuration validation");
         var changeSet = await _changeSets.CreateDraftAsync(descriptor).ConfigureAwait(false);
         await _drafts.SaveObjectAsync(new AgentTemplateChangeSetDraft(
                 changeSet.ChangeSetId,
@@ -93,7 +148,7 @@ public sealed class AgentTemplateProposalService
                 changeSet.ChangeSetId,
                 "validation",
                 "passed",
-                "AgentTemplate proposal was validated without persisting sensitive fields.",
+                "AgentTemplate proposal was validated with protected parameter fields.",
                 null,
                 ownerId.ToString(),
                 "AgentTemplateProposalValidation",
@@ -116,6 +171,10 @@ public sealed record AgentTemplateProposalResult(
     ChangeSetStatus Status,
     bool HumanApprovalRequired);
 
+public sealed record AgentTemplatePendingChangeSet(
+    string ChangeSetId,
+    string Status);
+
 public sealed record AgentTemplateProposalPayload(
     string Name,
     string SystemMessage,
@@ -130,7 +189,43 @@ public sealed record AgentTemplateProposalPayload(
     int? AiModelId,
     string SkillBindingsJson,
     string WorkspacePolicyJson,
-    string ConnectorBindingsJson);
+    string ConnectorBindingsJson,
+    string HookRobotParameter,
+    string McpEndpoints);
+
+internal static class AgentTemplateProposalProtection
+{
+    internal const string Purpose = "Senparc.Xncf.AgentsManager.AgentTemplateProposal.v1";
+    private const string Prefix = "protected:v1:";
+
+    internal static string Protect(
+        AgentTemplateProposalPayload payload,
+        IDataProtector protector)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        ArgumentNullException.ThrowIfNull(protector);
+        return Prefix + protector.Protect(JsonSerializer.Serialize(payload));
+    }
+
+    internal static AgentTemplateProposalPayload Unprotect(
+        string payload,
+        IDataProtector protector)
+    {
+        if (string.IsNullOrWhiteSpace(payload))
+        {
+            return null;
+        }
+
+        if (!payload.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return JsonSerializer.Deserialize<AgentTemplateProposalPayload>(payload);
+        }
+
+        ArgumentNullException.ThrowIfNull(protector);
+        return JsonSerializer.Deserialize<AgentTemplateProposalPayload>(
+            protector.Unprotect(payload[Prefix.Length..]));
+    }
+}
 
 public static class AgentTemplateProposalCodec
 {
@@ -149,7 +244,9 @@ public static class AgentTemplateProposalCodec
             dto.AiModelId,
             dto.SkillBindingsJson,
             dto.WorkspacePolicyJson,
-            dto.ConnectorBindingsJson);
+            dto.ConnectorBindingsJson,
+            dto.HookRobotParameter,
+            dto.McpEndpoints);
 
     public static AgentTemplateProposalPayload FromEntity(AgentTemplate template) =>
         new(
@@ -166,7 +263,9 @@ public static class AgentTemplateProposalCodec
             template.AiModelId,
             template.SkillBindingsJson,
             template.WorkspacePolicyJson,
-            template.ConnectorBindingsJson);
+            template.ConnectorBindingsJson,
+            template.HookRobotParameter,
+            template.McpEndpoints);
 
     public static AgentTemplateDto ToDto(
         AgentTemplate template,
@@ -178,10 +277,10 @@ public static class AgentTemplateProposalCodec
             payload.Description,
             payload.PromptCode,
             payload.HookRobotType,
-            template.HookRobotParameter,
+            payload.HookRobotParameter ?? template.HookRobotParameter,
             payload.Avastar,
             payload.FunctionCallNames,
-            template.McpEndpoints,
+            payload.McpEndpoints ?? template.McpEndpoints,
             payload.KnowledgeBaseId,
             payload.ModelBinding,
             payload.AiModelId)
@@ -213,7 +312,23 @@ public static class AgentTemplateProposalCodec
         });
 
     public static string Fingerprint(AgentTemplateProposalPayload payload) =>
-        ComputeFingerprint(payload);
+        ComputeFingerprint(new
+        {
+            payload.Name,
+            payload.SystemMessage,
+            payload.Enable,
+            payload.Description,
+            payload.PromptCode,
+            payload.HookRobotType,
+            payload.Avastar,
+            payload.FunctionCallNames,
+            payload.KnowledgeBaseId,
+            payload.ModelBinding,
+            payload.AiModelId,
+            payload.SkillBindingsJson,
+            payload.WorkspacePolicyJson,
+            payload.ConnectorBindingsJson
+        });
 
     private static string ComputeFingerprint<T>(T value)
     {

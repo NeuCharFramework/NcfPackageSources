@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261218
+    Change description: Keep every connector ActionKey and retain its owning instance for Workflow filtering.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;
@@ -165,7 +168,7 @@ public sealed class InvokeConnectorRequest : FunctionAppRequestBase
 
     /// <inheritdoc/>
     /// <remarks>
-    /// In addition to base data, this loads enabled connector instances and distinct action choices
+    /// In addition to base data, this loads enabled connector instances and action choices
     /// into the non-serialized selection lists used by the function UI.
     /// </remarks>
     /// <inheritdoc />
@@ -186,12 +189,22 @@ public sealed class InvokeConnectorRequest : FunctionAppRequestBase
             .Select(item => new SelectionItem(item.InstanceId, $"{item.Name} · {item.ConnectorName}", item.Description))
             .ToList();
         ActionOptions.Items = configured
-            .SelectMany(item => item.Actions.Select(action => new SelectionItem(
+            .SelectMany(connector => connector.Actions.Select(action => new SelectionItem(
                 action.Key,
-                $"{item.ConnectorName} / {action.Name}",
-                action.Description)))
-            .GroupBy(item => item.Value, StringComparer.OrdinalIgnoreCase)
-            .Select(group => group.First())
+                $"{connector.Name} · {connector.ConnectorName} / {action.Name}",
+                action.Description)
+            {
+                BindData = new ConnectorActionSelectionMetadata(
+                    connector.InstanceId,
+                    connector.ConnectorKey)
+            }))
             .ToList();
     }
 }
+
+/// <summary>
+/// Identifies the configured connector instance that owns a Workflow ActionKey option.
+/// </summary>
+public sealed record ConnectorActionSelectionMetadata(
+    string InstanceId,
+    string ConnectorKey);

@@ -58,10 +58,14 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261218
+    Change description: Register protected Agent proposal storage.
+
 ----------------------------------------------------------------*/
 
 using A2A.AspNetCore;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -167,6 +171,7 @@ namespace Senparc.Xncf.AgentsManager
     /// <inheritdoc/>
     public override IServiceCollection AddXncfModule(IServiceCollection services, IConfiguration configuration, IHostEnvironment env)
         {
+            services.AddDataProtection();
             //AutoMap mapping
             base.AddAutoMapMapping(profile =>
             {

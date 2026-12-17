@@ -1657,6 +1657,21 @@
   <data name="NeuCharChat.SessionWorkspaceRuntimeDisabled" xml:space="preserve"><value>現在の Workspace ランタイムでは Python が無効です。</value></data>
   <data name="NeuCharChat.SessionWorkspaceEditPermissions" xml:space="preserve"><value>権限を編集</value></data>
   <data name="NeuCharChat.SessionReferenceSettings" xml:space="preserve"><value>Functions / Workflow 設定</value></data>
+  <data name="NeuCharChat.FunctionSelection.Title" xml:space="preserve"><value>Functions</value></data>
+  <data name="NeuCharChat.FunctionSelection.Summary" xml:space="preserve"><value>{0} / {1} 選択中</value></data>
+  <data name="NeuCharChat.FunctionSelection.All" xml:space="preserve"><value>すべての Function（既定）</value></data>
+  <data name="NeuCharChat.FunctionSelection.Description" xml:space="preserve"><value>既定では呼び出し可能なすべての Function を含めます。選択を解除するとコンテキスト Token を削減できます。</value></data>
+  <data name="NeuCharChat.FunctionSelection.Empty" xml:space="preserve"><value>このモジュールには呼び出し可能な Function がありません。</value></data>
+  <data name="NeuCharChat.UnknownConnector" xml:space="preserve"><value>不明なコネクタ</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Tab" xml:space="preserve"><value>コネクタ</value></data>
+  <data name="NeuCharChat.ConnectorSelection.SearchPlaceholder" xml:space="preserve"><value>名前 / 種類 / アクションを検索</value></data>
+  <data name="NeuCharChat.ConnectorSelection.All" xml:space="preserve"><value>フィルター結果をすべて選択</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Clear" xml:space="preserve"><value>選択をクリア</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Summary" xml:space="preserve"><value>{0} / {1} 選択中</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Actions" xml:space="preserve"><value>利用可能なアクション</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoActions" xml:space="preserve"><value>このコネクタには利用可能なアクションがありません。</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Empty" xml:space="preserve"><value>有効なコネクタがありません。</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoDescription" xml:space="preserve"><value>コネクタの説明がありません</value></data>
   <data name="NeuCharChat.SessionReferencesSaved" xml:space="preserve"><value>現在のチャットの参照を更新しました。</value></data>
   <data name="NeuCharChat.SessionReferencesSaveFailed" xml:space="preserve"><value>参照の保存に失敗しました。再試行してください。</value></data>
   <data name="NeuCharChat.WorkspaceSettingsSaved" xml:space="preserve"><value>Workspace 権限は次のターンから適用されます。</value></data>

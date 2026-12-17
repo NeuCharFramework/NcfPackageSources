@@ -106,7 +106,9 @@
   <data name="Connector.M365.Name" xml:space="preserve"><value>Microsoft 365</value></data>
   <data name="Connector.M365.Description" xml:space="preserve"><value>通过委派 Microsoft Graph 授权读取当前登录用户的 Outlook、Planner 和 To Do 数据。</value></data>
   <data name="Connector.M365.ClientId" xml:space="preserve"><value>应用程序（客户端）ID</value></data>
-  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>配置为使用 PKCE 的公共客户端；不要填写 Client Secret。</value></data>
+  <data name="Connector.M365.ClientId.Description" xml:space="preserve"><value>Microsoft Entra Web 应用的 Application (client) ID；不要填写 Object ID 或 Secret ID。</value></data>
+  <data name="Connector.M365.ClientSecret" xml:space="preserve"><value>客户端密钥</value></data>
+  <data name="Connector.M365.ClientSecret.Description" xml:space="preserve"><value>在 Entra 应用注册的“证书和机密”中创建。密钥会加密后仅保存在本服务器。</value></data>
   <data name="Connector.M365.TenantId" xml:space="preserve"><value>目录（租户）ID</value></data>
   <data name="Connector.M365.TenantId.Description" xml:space="preserve"><value>填写组织租户 ID；多租户组织应用可填写 organizations。</value></data>
   <data name="Connector.M365.Action.DailyBrief" xml:space="preserve"><value>读取每日数据摘要</value></data>
@@ -119,18 +121,26 @@
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>通过当前用户邮箱发送邮件；需要单独的 Mail.Send 授权。</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>先保存连接器，再选择“连接 Microsoft 365”。</value></data>
   <data name="Connector.M365.ConnectedAs" xml:space="preserve"><value>已连接为 {0}。</value></data>
+  <data name="Connector.M365.Error.PublicClientRequired" xml:space="preserve"><value>Microsoft Entra 要求此应用使用客户端密钥。请为应用注册启用公共客户端流；NCF 连接器不使用客户端密钥。</value></data>
+  <data name="Connector.M365.Error.ClientSecretInvalid" xml:space="preserve"><value>Microsoft Entra 客户端密钥无效或已过期。请输入密钥值而不是 Secret ID，然后重新连接。</value></data>
+  <data name="Connector.M365.Error.ApplicationNotFound" xml:space="preserve"><value>Microsoft Entra 在所选租户中找不到此应用。请确认 Application (client) ID 与 Tenant ID 属于同一应用和租户。</value></data>
+  <data name="Connector.M365.Error.InvalidClient" xml:space="preserve"><value>Microsoft Entra 拒绝了 Web 客户端应用。请检查 Application (client) ID、Tenant ID、Web 回调 URI 和客户端密钥。</value></data>
+  <data name="Connector.M365.Error.RedirectUriMismatch" xml:space="preserve"><value>OAuth 重定向 URI 与 Microsoft Entra 应用注册不匹配。请严格注册连接器页面显示的干净回调 URI。</value></data>
+  <data name="Connector.M365.Error.CodeAlreadyRedeemed" xml:space="preserve"><value>Microsoft Entra 授权码已经兑换过。请重新发起 Microsoft 365 连接，不要刷新或重复使用回调页面。</value></data>
+  <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Microsoft Entra 授权码已过期，或 PKCE 校验器不匹配。请重新发起 Microsoft 365 连接。</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>已连接为 {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>尚未连接 Microsoft 365</value></data>
-  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>点击“连接 Microsoft 365”，在系统浏览器中用本人账号登录。</value></data>
+  <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>点击“连接 Microsoft 365”，在新的顶层浏览器窗口中用本人账号登录。</value></data>
+  <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>浏览器阻止了 Microsoft 365 授权窗口，请允许弹出窗口后重试。</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>连接 Microsoft 365</value></data>
   <data name="Frontend.Connectors.M365Reconnect" xml:space="preserve"><value>重新连接</value></data>
   <data name="Frontend.Connectors.M365Disconnect" xml:space="preserve"><value>断开连接</value></data>
   <data name="Frontend.Connectors.M365DisconnectConfirm" xml:space="preserve"><value>删除这台 NCF 保存的 Microsoft 365 Token，并断开连接？</value></data>
   <data name="Frontend.Connectors.M365Disconnected" xml:space="preserve"><value>Microsoft 365 已断开。</value></data>
   <data name="Frontend.Connectors.M365SetupTitle" xml:space="preserve"><value>首次使用 Microsoft 365 连接器</value></data>
-  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>管理员只需注册一个公共客户端应用，员工登录时只使用自己的账户，客户端密钥不会分发。</value></data>
-  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>在 Microsoft Entra 中注册应用并启用“允许公共客户端流”。</value></data>
-  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>添加这个重定向 URI：{0}</value></data>
-  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>保存 Client ID 和 Tenant ID，再点击“连接 Microsoft 365”。</value></data>
+  <data name="Frontend.Connectors.M365SetupDescription" xml:space="preserve"><value>管理员注册一个 Microsoft Entra Web 应用；员工将在新的顶层浏览器窗口中使用自己的账户登录。客户端密钥会加密后仅保存在 NCF 服务器，不会分发给员工。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep1" xml:space="preserve"><value>在 Microsoft Entra 的“身份验证”中添加 Web 平台和回调 URI；在“证书和机密”中创建客户端密钥。</value></data>
+  <data name="Frontend.Connectors.M365SetupStep2" xml:space="preserve"><value>仅添加以下干净的 OAuth 回调 URI，不要追加 uid 或 embedded 参数：{0}</value></data>
+  <data name="Frontend.Connectors.M365SetupStep3" xml:space="preserve"><value>保存 Client ID、Tenant ID 和 Client Secret，再点击“连接 Microsoft 365”；授权会在新的顶层浏览器窗口中完成。</value></data>
   <data name="Frontend.Connectors.M365EntraGuide" xml:space="preserve"><value>Microsoft Entra 注册指南</value></data>
 </root>

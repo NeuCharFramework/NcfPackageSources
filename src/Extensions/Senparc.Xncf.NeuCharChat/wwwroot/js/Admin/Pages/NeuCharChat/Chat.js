@@ -333,6 +333,7 @@ var chatApp = new Vue({
       currentSessionTitle: '',
       currentSessionModules: [],
       currentSessionWorkflows: [],
+      currentSessionConnectorInstanceIds: null,
       currentSessionWorkspaceId: '',
       currentSessionWorkspaceName: '',
       currentSessionWorkspaceWriteEnabled: false,
@@ -4203,6 +4204,8 @@ var chatApp = new Vue({
             ? this.runningMessages : runningMessages || session.messages || [];
           this.currentSessionModules = session.modules || [];
           this.currentSessionWorkflows = session.workflows || [];
+          this.currentSessionConnectorInstanceIds = Array.isArray(session.connectorInstanceIds)
+            ? session.connectorInstanceIds : null;
           this.currentSessionWorkspaceId = session.workspaceId || '';
           this.currentSessionWorkspaceName = session.workspaceName || '';
           this.currentSessionWorkspaceWriteEnabled = !!session.workspaceWriteEnabled;
@@ -4699,12 +4702,15 @@ var chatApp = new Vue({
 
     async consumeNeuCharChatStream(requestData, tempMessageId, signal, streamUrl) {
       const attached = !!streamUrl;
+      const requestVerificationToken = document.querySelector(
+        'input[name="__RequestVerificationToken"]')?.value || '';
       const response = await fetch(streamUrl || '/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/send', {
         method: attached ? 'GET' : 'POST',
         credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
+          'RequestVerificationToken': requestVerificationToken,
           'X-Ncf-Chat-Run-Id': requestData.clientRunId || ''
         },
         body: attached ? undefined : JSON.stringify(requestData),
@@ -4817,10 +4823,15 @@ var chatApp = new Vue({
       this.isStopping = true;
       if (typeof fetch === 'function') {
         try {
+          const requestVerificationToken = document.querySelector(
+            'input[name="__RequestVerificationToken"]')?.value || '';
           await fetch(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/cancel?sessionId=${sessionId}`, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'RequestVerificationToken': requestVerificationToken
+            }
           });
           console.debug('NeuCharChat 已请求停止后台任务:', sessionId);
         } catch (error) {
@@ -5180,6 +5191,7 @@ var chatApp = new Vue({
       }
       this.currentSessionModules = [];
       this.currentSessionWorkflows = [];
+      this.currentSessionConnectorInstanceIds = null;
       this.currentSessionWorkspaceId = '';
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;
@@ -5214,6 +5226,15 @@ var chatApp = new Vue({
         .map(module => module && (module.xncfModuleUid || module.uid))
         .filter(uid => typeof uid === 'string' && uid.length > 0);
       this.selectedModuleUids = moduleUids.slice();
+      this.selectedFunctionKeysByModule = {};
+      sessionModules.forEach(module => {
+        const uid = module && (module.xncfModuleUid || module.uid);
+        if (uid && Array.isArray(module.selectedFunctionKeys)) {
+          this.$set(this.selectedFunctionKeysByModule, uid, Array.from(new Set(
+            module.selectedFunctionKeys.filter(key => typeof key === 'string' && key.length > 0))));
+        }
+      });
+      this.persistSelectedFunctionKeysByModule();
       this.selectedModules = moduleUids.map(uid => {
         const available = (this.availableModules || []).find(item => item.uid === uid);
         if (available) return available;
@@ -5232,6 +5253,10 @@ var chatApp = new Vue({
 
       const sessionWorkflows = Array.isArray(this.currentSessionWorkflows)
         ? this.currentSessionWorkflows : [];
+      this.selectedConnectorInstanceIds = Array.isArray(this.currentSessionConnectorInstanceIds)
+        ? this.currentSessionConnectorInstanceIds.slice()
+        : [];
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
       const workflowIds = sessionWorkflows
         .map(workflow => Number.parseInt(workflow && (workflow.workflowId || workflow.id), 10))
         .filter(id => Number.isInteger(id) && id > 0);
@@ -5287,6 +5312,7 @@ var chatApp = new Vue({
       this.currentSessionTitle = '';
       this.currentSessionModules = [];
       this.currentSessionWorkflows = [];
+      this.currentSessionConnectorInstanceIds = null;
       this.currentSessionWorkspaceId = '';
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;

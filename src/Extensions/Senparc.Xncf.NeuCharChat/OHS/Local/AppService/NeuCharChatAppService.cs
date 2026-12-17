@@ -85,6 +85,12 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261217
+    Change description: Add Chat module FunctionRender selection persistence and validation.
+
+    Modified by: Senparc - 20261218
+    Change description: Add Chat Connector selection APIs and persistence.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Xncf.NeuCharChat.Domain;
@@ -107,6 +113,7 @@ using Senparc.Xncf.AIKernel.Domain.Models.Usage;
 using Senparc.Ncf.Shared.Abstractions.Events;
 using Senparc.Xncf.NeuCharChat.OHS.Local.Events;
 using Senparc.Xncf.Workspace.Abstractions;
+using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.PromptRange.Abstractions.Shotting;
 using Senparc.Xncf.PromptRange.Abstractions.References;
 using Senparc.Xncf.PromptRange.Abstractions.SystemMessages;
@@ -140,6 +147,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
         private readonly IStringLocalizer<NeuCharChatResource> _localizer;
         private readonly IEventBus _eventBus;
         private readonly IWorkspaceStorage _workspaceStorage;
+        private readonly IConnectorGateway _connectorGateway;
 
         /// <summary>
         /// Initializes the NeuCharChat application service and its session, message,
@@ -165,7 +173,8 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
             NeuCharChatAiService chatAiService,
             IStringLocalizer<NeuCharChatResource> localizer,
             INeuCharChatUserDirectory userDirectory = null,
-            IWorkspaceStorage workspaceStorage = null) : base(serviceProvider)
+            IWorkspaceStorage workspaceStorage = null,
+            IConnectorGateway connectorGateway = null) : base(serviceProvider)
         {
             _sessionService = sessionService;
             _messageService = messageService;
@@ -177,6 +186,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
             _localizer = localizer;
             _eventBus = serviceProvider.GetService<IEventBus>();
             _workspaceStorage = workspaceStorage;
+            _connectorGateway = connectorGateway;
         }
 
         /// <summary>
@@ -1104,15 +1114,29 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
 
                 moduleUidSet.Add(SiteConfig.SYSTEM_XNCF_MODULE_XNCF_MODULE_MANAGER_UID);
 
-                var modules = new List<(string uid, string name, string version)>();
+                var modules = new List<(string uid, string name, string version, IEnumerable<string> selectedFunctionKeys)>();
                 foreach (var uid in moduleUidSet)
                 {
                     var register = XncfRegisterManager.RegisterList.FirstOrDefault(z => z.Uid == uid);
-                    modules.Add((uid, register?.Name ?? uid, register?.Version ?? ""));
+                    modules.Add((
+                        uid,
+                        register?.Name ?? uid,
+                        register?.Version ?? "",
+                        NormalizeFunctionKeys(
+                            uid,
+                            TryGetModuleFunctionKeys(request.ModuleFunctionKeys, uid))));
                 }
 
-                await _sessionModuleService.AddModulesToSessionAsync(session.Id, modules);
+                await _sessionModuleService.AddModulesToSessionWithFunctionSelectionsAsync(session.Id, modules);
                 await EnsureAgentsManagerModuleLinkedAsync(session.Id);
+                if (request.ConnectorInstanceIds != null)
+                {
+                    var connectorIds = await NormalizeConnectorInstanceIdsAsync(
+                        request.ConnectorInstanceIds,
+                        System.Threading.CancellationToken.None);
+                    session.SetConnectorInstanceIds(connectorIds);
+                    await _sessionService.SaveObjectAsync(session);
+                }
 
                 var workflowProvider = ServiceProvider.GetService<IWorkflowFunctionCallingProvider>();
                 if (workflowProvider != null && request.WorkflowIds != null)
@@ -2014,12 +2038,13 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                         : request.Instruction);
                 var branchSession = await _sessionService.CreateSessionAsync(branchTitle, userId);
                 var parentModules = await _sessionModuleService.GetSessionModulesAsync(parent.SessionId);
-                await _sessionModuleService.AddModulesToSessionAsync(
+                await _sessionModuleService.AddModulesToSessionWithFunctionSelectionsAsync(
                     branchSession.Id,
                     parentModules.Select(module => (
                         module.XncfModuleUid,
                         module.ModuleName,
-                        module.ModuleVersion)).ToList());
+                        module.ModuleVersion,
+                        (IEnumerable<string>)module.GetSelectedFunctionKeys())).ToList());
                 var parentWorkflows = await _sessionWorkflowService.GetSessionWorkflowsAsync(parent.SessionId);
                 await _sessionWorkflowService.AddWorkflowsToSessionAsync(
                     branchSession.Id,
@@ -2215,14 +2240,18 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     .Where(m => m != null && !string.IsNullOrWhiteSpace(m.Uid))
                     .GroupBy(m => m.Uid, StringComparer.OrdinalIgnoreCase)
                     .Select(group => group.First())
-                    .Select(m => (m.Uid, m.Name, m.Version ?? ""))
+                    .Select(m => (
+                        m.Uid,
+                        m.Name,
+                        m.Version ?? "",
+                        (IEnumerable<string>)NormalizeFunctionKeys(m.Uid, m.FunctionKeys)))
                     .ToList();
                 if (!modules.Any())
                 {
                     throw new NcfExceptionBase(_localizer["NeuCharChat.SelectAtLeastOneModule"]);
                 }
 
-                await _sessionModuleService.AddModulesToSessionAsync(request.SessionId, modules);
+                await _sessionModuleService.AddModulesToSessionWithFunctionSelectionsAsync(request.SessionId, modules);
 
                 logger.Append($"添加模块: SessionId={request.SessionId}, Count={modules.Count}");
                 await PublishSyncEventAsync(userId, request.SessionId, "modules-changed");
@@ -2252,10 +2281,17 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     throw new NcfExceptionBase(_localizer["NeuCharChat.SessionNotFoundOrForbidden"]);
                 }
 
-                var requestedUids = (request.Modules ?? new List<ModuleInfo>())
+                var requestedModules = (request.Modules ?? new List<ModuleInfo>())
                     .Where(module => module != null && !string.IsNullOrWhiteSpace(module.Uid))
+                    .GroupBy(module => module.Uid, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.First())
+                    .ToList();
+                var requestedUids = requestedModules
                     .Select(module => module.Uid)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var requestedModuleByUid = requestedModules.ToDictionary(
+                    module => module.Uid,
+                    StringComparer.OrdinalIgnoreCase);
                 requestedUids.Add(SiteConfig.SYSTEM_XNCF_MODULE_XNCF_MODULE_MANAGER_UID);
 
                 var registers = XncfRegisterManager.RegisterList
@@ -2271,7 +2307,17 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
 
                 var desiredModules = registers
                     .Where(register => openModuleUids.Contains(register.Uid))
-                    .Select(register => (register.Uid, register.Name, register.Version ?? string.Empty))
+                    .Select(register =>
+                    {
+                        requestedModuleByUid.TryGetValue(register.Uid, out var requestedModule);
+                        return (
+                            register.Uid,
+                            register.Name,
+                            register.Version ?? string.Empty,
+                            (IEnumerable<string>)NormalizeFunctionKeys(
+                                register.Uid,
+                                requestedModule?.FunctionKeys));
+                    })
                     .ToList();
                 if (desiredModules.All(module => !string.Equals(
                         module.Uid,
@@ -2281,7 +2327,8 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                     desiredModules.Add((
                         SiteConfig.SYSTEM_XNCF_MODULE_XNCF_MODULE_MANAGER_UID,
                         SiteConfig.SYSTEM_XNCF_MODULE_XNCF_MODULE_MANAGER_UID,
-                        string.Empty));
+                        string.Empty,
+                        null));
                 }
 
                 var desiredUidSet = desiredModules
@@ -2290,7 +2337,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
                 var existingModules = await _sessionModuleService.GetSessionModulesAsync(request.SessionId);
 
 
-                await _sessionModuleService.AddModulesToSessionAsync(request.SessionId, desiredModules);
+                await _sessionModuleService.AddModulesToSessionWithFunctionSelectionsAsync(request.SessionId, desiredModules);
                 foreach (var existingModule in existingModules.Where(module => !desiredUidSet.Contains(module.XncfModuleUid)))
                 {
                     await _sessionModuleService.RemoveModuleFromSessionAsync(request.SessionId, existingModule.XncfModuleUid);
@@ -2448,6 +2495,76 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
         }
 
         /// <summary>
+        /// Lists enabled Connector instances available to the current administrator.
+        /// </summary>
+        /// <returns>A response containing Connector instance and action metadata.</returns>
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Get)]
+        public async Task<AppResponseBase<GetAvailableConnectorsResponse>> GetAvailableConnectorsAsync()
+        {
+            return await this.GetResponseAsync<
+                AppResponseBase<GetAvailableConnectorsResponse>,
+                GetAvailableConnectorsResponse>(async (_, _) =>
+                {
+                    var connectors = _connectorGateway == null
+                        ? Array.Empty<ConfiguredConnector>()
+                        : await _connectorGateway.ListEnabledAsync(
+                            System.Threading.CancellationToken.None).ConfigureAwait(false);
+                    return new GetAvailableConnectorsResponse
+                    {
+                        Connectors = connectors.Select(connector => new AvailableConnectorDto
+                        {
+                            InstanceId = connector.InstanceId,
+                            Name = connector.Name,
+                            ConnectorName = connector.ConnectorName,
+                            Description = connector.Description,
+                            Actions = connector.Actions.Select(action => new AvailableConnectorActionDto
+                            {
+                                Key = action.Key,
+                                Name = action.Name,
+                                Description = action.Description
+                            }).ToList()
+                        }).ToList()
+                    };
+                });
+        }
+
+        /// <summary>
+        /// Replaces the Connector instance restriction for an administrator-owned session.
+        /// </summary>
+        /// <param name="request">The target session and selected enabled Connector IDs.</param>
+        /// <returns>A localized success message.</returns>
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+        public async Task<StringAppResponse> SetSessionConnectorsAsync(
+            [FromBody] SetSessionConnectorsRequest request)
+        {
+            return await this.GetResponseAsync<StringAppResponse, string>(async (_, logger) =>
+            {
+                var userId = GetCurrentAdminUserInfoId();
+                if (userId <= 0)
+                {
+                    throw new NcfExceptionBase(_localizer["NeuCharChat.UserNotLoggedIn"]);
+                }
+
+                var session = await _sessionService.GetSessionByIdAsync(request.SessionId, userId);
+                if (session == null)
+                {
+                    throw new NcfExceptionBase(_localizer["NeuCharChat.SessionNotFoundOrForbidden"]);
+                }
+
+                var connectorIds = await NormalizeConnectorInstanceIdsAsync(
+                    request.ConnectorInstanceIds,
+                    System.Threading.CancellationToken.None);
+                await _sessionService.UpdateConnectorInstanceIdsAsync(
+                    request.SessionId,
+                    userId,
+                    connectorIds);
+                logger.Append($"更新 Connector 关联: SessionId={request.SessionId}, Count={connectorIds.Count}");
+                await PublishSyncEventAsync(userId, request.SessionId, "connectors-changed");
+                return _localizer["NeuCharChat.SessionReferencesSaved"];
+            });
+        }
+
+        /// <summary>
         /// Lists the fallback and configured AI chat models available to NeuCharChat.
         /// </summary>
         /// <returns>A response containing model options and AIKernel availability.</returns>
@@ -2539,6 +2656,89 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// Finds an explicit FunctionRender selection for a module UID.
+        /// A missing entry preserves the default all-functions behavior.
+        /// </summary>
+        /// <param name="selections">The module-to-function selection map.</param>
+        /// <param name="moduleUid">The module UID to resolve.</param>
+        /// <returns>The requested keys, or null when no explicit selection exists.</returns>
+        private static IEnumerable<string> TryGetModuleFunctionKeys(
+            IDictionary<string, List<string>> selections,
+            string moduleUid)
+        {
+            if (selections == null || string.IsNullOrWhiteSpace(moduleUid))
+            {
+                return null;
+            }
+
+            foreach (var selection in selections)
+            {
+                if (string.Equals(selection.Key, moduleUid, StringComparison.OrdinalIgnoreCase))
+                {
+                    return selection.Value;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Restricts a client-provided FunctionRender selection to the current
+        /// module's AI-callable registered functions.
+        /// </summary>
+        /// <param name="moduleUid">The module UID whose functions are allowed.</param>
+        /// <param name="requestedKeys">The requested keys, or null for all.</param>
+        /// <returns>A validated explicit selection, or null for all.</returns>
+        private static List<string> NormalizeFunctionKeys(
+            string moduleUid,
+            IEnumerable<string> requestedKeys)
+        {
+            if (requestedKeys == null)
+            {
+                return null;
+            }
+
+            var allowedKeys = Senparc.Ncf.XncfBase.Register.FunctionRenderCollection
+                .GetByModuleUid(moduleUid)
+                .Where(function => function.MethodInfo != null
+                    && function.FunctionRenderAttribute?.AllowAiInvocation != false)
+                .Select(function => function.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return requestedKeys
+                .Where(key => !string.IsNullOrWhiteSpace(key) && allowedKeys.Contains(key))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Restricts Connector IDs to enabled instances currently exposed by the gateway.
+        /// </summary>
+        /// <param name="requestedIds">Requested Connector IDs, or null for no restriction.</param>
+        /// <param name="cancellationToken">Token used to load enabled Connectors.</param>
+        /// <returns>Validated Connector IDs, or null when no restriction was requested.</returns>
+        private async Task<List<string>> NormalizeConnectorInstanceIdsAsync(
+            IEnumerable<string> requestedIds,
+            System.Threading.CancellationToken cancellationToken)
+        {
+            if (requestedIds == null)
+            {
+                return null;
+            }
+
+            var enabled = _connectorGateway == null
+                ? Array.Empty<ConfiguredConnector>()
+                : await _connectorGateway.ListEnabledAsync(cancellationToken).ConfigureAwait(false);
+            var enabledIds = enabled
+                .Select(connector => connector.InstanceId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return requestedIds
+                .Where(id => !string.IsNullOrWhiteSpace(id) && enabledIds.Contains(id))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         /// <summary>
@@ -2996,6 +3196,12 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
         public List<int> WorkflowIds { get; set; } = new();
     }
 
+    public class SetSessionConnectorsRequest
+    {
+        public int SessionId { get; set; }
+        public List<string> ConnectorInstanceIds { get; set; }
+    }
+
     public class SetSessionWorkspaceSettingsRequest
     {
         public int SessionId { get; set; }
@@ -3016,6 +3222,7 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
         public string Uid { get; set; }
         public string Name { get; set; }
         public string Version { get; set; }
+        public List<string> FunctionKeys { get; set; }
     }
 
     /// <summary>Contains the modules linked to a session.</summary>
@@ -3033,6 +3240,27 @@ namespace Senparc.Xncf.NeuCharChat.OHS.Local.AppService
     public class GetAvailableWorkflowsResponse
     {
         public List<AvailableWorkflowDto> Workflows { get; set; } = new();
+    }
+
+    public class GetAvailableConnectorsResponse
+    {
+        public List<AvailableConnectorDto> Connectors { get; set; } = new();
+    }
+
+    public class AvailableConnectorDto
+    {
+        public string InstanceId { get; set; }
+        public string Name { get; set; }
+        public string ConnectorName { get; set; }
+        public string Description { get; set; }
+        public List<AvailableConnectorActionDto> Actions { get; set; } = new();
+    }
+
+    public class AvailableConnectorActionDto
+    {
+        public string Key { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
     }
 
     public class AvailableWorkflowDto

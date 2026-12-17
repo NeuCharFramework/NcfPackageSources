@@ -34,12 +34,18 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Persist selected Connector instance IDs for Chat sessions.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text.Json;
 
 namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
 {
@@ -79,6 +85,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
         public bool WorkspaceWriteEnabled { get; private set; }
 
         public bool WorkspaceCliEnabled { get; private set; }
+
+        /// <summary>
+        /// Gets the explicitly selected enabled Connector instance identifiers as JSON.
+        /// A null value means no Connector-level restriction was requested.
+        /// </summary>
+        public string ConnectorInstanceIdsJson { get; private set; }
 
         public int? SortOrder { get; private set; }
 
@@ -166,6 +178,37 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel
             WorkspaceWriteEnabled = workspaceWriteEnabled;
             WorkspaceCliEnabled = workspaceCliEnabled;
             base.SetUpdateTime();
+        }
+
+        /// <summary>
+        /// Replaces the Connector instances available to this Chat session.
+        /// </summary>
+        /// <param name="instanceIds">Connector instance IDs, or null to remove the restriction.</param>
+        public void SetConnectorInstanceIds(IEnumerable<string> instanceIds)
+        {
+            ConnectorInstanceIdsJson = instanceIds == null
+                ? null
+                : JsonSerializer.Serialize(instanceIds
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList());
+            base.SetUpdateTime();
+        }
+
+        /// <summary>
+        /// Gets the explicitly selected Connector instance IDs.
+        /// </summary>
+        /// <returns>The selected IDs, or null when no Connector restriction exists.</returns>
+        public IReadOnlySet<string> GetConnectorInstanceIds()
+        {
+            if (string.IsNullOrWhiteSpace(ConnectorInstanceIdsJson))
+            {
+                return null;
+            }
+
+            var ids = JsonSerializer.Deserialize<List<string>>(ConnectorInstanceIdsJson)
+                ?? new List<string>();
+            return new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>

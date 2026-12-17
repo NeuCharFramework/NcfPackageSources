@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Support legacy AdminChat Memory payload migration.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -51,6 +54,7 @@ public sealed class NeuCharChatMemoryStore : INeuCharChatMemoryStore
 {
     private const string CurrentProtectionPurpose = "NCF.NeuCharChat.Memory.v1";
     private const string LegacyProtectionPurpose = "NCF.NeuChar.Memory.v1";
+    private const string AdminChatProtectionPurpose = "NCF.AdminChat.Memory.v1";
 
     private readonly string _root;
     private readonly IDataProtectionProvider _protection;
@@ -115,9 +119,18 @@ public sealed class NeuCharChatMemoryStore : INeuCharChatMemoryStore
             }
             catch (CryptographicException)
             {
-                payload = _protection
-                    .CreateProtector(LegacyProtectionPurpose, tenantId.ToString(), userId.ToString())
-                    .Unprotect(protectedPayload);
+                try
+                {
+                    payload = _protection
+                        .CreateProtector(LegacyProtectionPurpose, tenantId.ToString(), userId.ToString())
+                        .Unprotect(protectedPayload);
+                }
+                catch (CryptographicException)
+                {
+                    payload = _protection
+                        .CreateProtector(AdminChatProtectionPurpose, tenantId.ToString(), userId.ToString())
+                        .Unprotect(protectedPayload);
+                }
             }
 
             profile = JsonSerializer.Deserialize<NeuCharChatMemoryProfile>(payload)

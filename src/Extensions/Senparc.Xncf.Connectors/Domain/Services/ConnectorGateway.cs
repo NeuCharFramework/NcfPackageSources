@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Normalize unique Connector action display-name aliases to canonical keys.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -380,11 +383,23 @@ public sealed class ConnectorGateway : IConnectorGateway
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.TypeNotInstalled", "The connector type is not installed."));
         }
 
-        var action = descriptor.Actions.FirstOrDefault(item =>
-            string.Equals(item.Key, actionKey, StringComparison.OrdinalIgnoreCase));
+        var action = ResolveAction(descriptor.Actions, actionKey);
         if (action == null)
         {
+            _logger.LogWarning(
+                "[Connector] action not found instance={InstanceId} requested={RequestedAction} available={AvailableActions}",
+                instanceId,
+                actionKey,
+                string.Join(",", descriptor.Actions.Select(item => $"{item.Key}|{item.Name}")));
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.ActionNotFound", "This connector does not have the requested action."));
+        }
+        if (!string.Equals(action.Key, actionKey, StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning(
+                "[Connector] normalized action alias instance={InstanceId} requested={RequestedAction} canonical={CanonicalAction}",
+                instanceId,
+                actionKey,
+                action.Key);
         }
 
         var enabledActions = ConnectorConfigurationCodec.ReadList(entity.EnabledActionsJson);
@@ -617,6 +632,50 @@ public sealed class ConnectorGateway : IConnectorGateway
             }).ToArray()
         }).ToArray()
     };
+
+    /// <summary>
+    /// Resolves an action by its canonical key, then by a unique normalized display
+    /// name. Models sometimes return the human-facing MCP tool name instead of the
+    /// provider key; the provider still receives only the canonical key.
+    /// </summary>
+    /// <param name="actions">The actions declared by the connector.</param>
+    /// <param name="requestedKey">The key or display name returned by the model.</param>
+    /// <returns>The resolved action, or null when no unique match exists.</returns>
+    private static ConnectorActionDescriptor? ResolveAction(
+        IReadOnlyList<ConnectorActionDescriptor> actions,
+        string? requestedKey)
+    {
+        if (actions == null || string.IsNullOrWhiteSpace(requestedKey))
+        {
+            return null;
+        }
+
+        var exact = actions.FirstOrDefault(item =>
+            string.Equals(item.Key, requestedKey, StringComparison.OrdinalIgnoreCase));
+        if (exact != null)
+        {
+            return exact;
+        }
+
+        var normalized = NormalizeActionIdentifier(requestedKey);
+        var aliases = actions
+            .Where(item =>
+                string.Equals(NormalizeActionIdentifier(item.Key), normalized, StringComparison.Ordinal)
+                || string.Equals(NormalizeActionIdentifier(item.Name), normalized, StringComparison.Ordinal))
+            .ToList();
+        return aliases.Count == 1 ? aliases[0] : null;
+    }
+
+    /// <summary>
+    /// Normalizes action identifiers for safe display-name alias comparison.
+    /// </summary>
+    /// <param name="value">The candidate action identifier.</param>
+    /// <returns>A lowercase alphanumeric comparison token.</returns>
+    private static string NormalizeActionIdentifier(string? value) =>
+        new string((value ?? string.Empty)
+            .Where(char.IsLetterOrDigit)
+            .Select(char.ToLowerInvariant)
+            .ToArray());
 
     private static bool TryParseMcpEndpointId(string connectorKey, out int endpointId)
     {
