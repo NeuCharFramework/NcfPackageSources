@@ -58,6 +58,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.IO;
+using System.Xml.Linq;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text.Json.Serialization;
 
 namespace Senparc.Xncf.Swagger
@@ -205,7 +208,7 @@ namespace Senparc.Xncf.Swagger
                                    var xmlList = Directory.GetFiles(AppContext.BaseDirectory, "*.xml", SearchOption.AllDirectories);
                                    foreach (var xml in xmlList)
                                    {
-                                       c.IncludeXmlComments(xml, true);
+                                       IncludeXmlCommentsWithoutDuplicateMembers(c, xml);
                                    }
                                };
                     ConfigurationHelper.CustsomSwaggerOptions.UseSwaggerAction = c => { };
@@ -261,5 +264,43 @@ namespace Senparc.Xncf.Swagger
             return base.UseXncfModule(app, registerService);
         }
 
+        private static void IncludeXmlCommentsWithoutDuplicateMembers(SwaggerGenOptions options, string xmlPath)
+    {
+        var document = XDocument.Load(xmlPath, LoadOptions.PreserveWhitespace);
+        var members = document.Root?.Element("members");
+        if (members == null)
+        {
+            options.IncludeXmlComments(xmlPath, true);
+            return;
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var memberElements = members.Elements("member").ToList();
+        var duplicateMembers = memberElements
+            .Where(member => !seen.Add((string)member.Attribute("name")))
+            .ToList();
+        if (duplicateMembers.Count == 0)
+        {
+            options.IncludeXmlComments(xmlPath, true);
+            return;
+        }
+
+        seen.Clear();
+        members.ReplaceWith(new XElement(
+            members.Name,
+            members.Attributes(),
+            memberElements.Where(member => seen.Add((string)member.Attribute("name")))));
+
+        var sanitizedPath = Path.Combine(Path.GetTempPath(), $"ncf-swagger-{Guid.NewGuid():N}.xml");
+        try
+        {
+            document.Save(sanitizedPath);
+            options.IncludeXmlComments(sanitizedPath, true);
+        }
+        finally
+        {
+            File.Delete(sanitizedPath);
+        }
     }
+}
 }

@@ -16,6 +16,12 @@
     Modified by: Senparc - 20261217
     Change description: Fix ChangeSet review page model compatibility with the admin layout.
 
+    Modified by: Senparc - 20261217
+    Change description: Allow authenticated administrators to open the reviewer without a menu permission record.
+
+    Modified by: Senparc - 20261217
+    Change description: Bind reviewer approval requests from the JSON request body.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -34,6 +40,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages.Looping;
 /// <summary>
 /// Provides the protected reviewer surface for pending ChangeSets.
 /// </summary>
+[IgnoreAuth]
 [AdminAuthorize(NcfAuthorizationPolicyNames.AdminOnly)]
 public sealed class ReviewModel : BaseAdminPageModel
 {
@@ -60,12 +67,13 @@ public sealed class ReviewModel : BaseAdminPageModel
         return new JsonResult(await _changeSets.GetPendingApprovals());
     }
 
-    public async Task<IActionResult> OnPostApproveAsync(Guid changeSetId)
+    public async Task<IActionResult> OnPostApproveAsync(
+        [FromBody] LoopingChangeSetTransitionRequest? request)
     {
         return new JsonResult(await _changeSets.Transition(
             new LoopingChangeSetTransitionRequest
             {
-                ChangeSetId = changeSetId,
+                ChangeSetId = request?.ChangeSetId ?? Guid.Empty,
                 Status = ChangeSetStatus.Approved
             }));
     }

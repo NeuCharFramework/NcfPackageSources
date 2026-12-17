@@ -1,53 +1,281 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MenuModel
+@using Newtonsoft.Json
 @{
     ViewData["Title"] = XR["Mp.Menu.Title"];
 }
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-menu-editor {
+            width: 100%;
+        }
+
+        .weixin-menu-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .weixin-menu-toolbar select {
+            width: min(420px, 100%);
+        }
+
+        .weixin-menu-editor .el-card {
+            height: 100%;
+        }
+
+        .weixin-menu-list {
+            min-height: 430px;
+        }
+
+        .weixin-menu-root {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .weixin-menu-root > .el-input {
+            flex: 1;
+        }
+
+        .weixin-menu-sub-list {
+            margin: 0 0 12px 24px;
+            padding-left: 12px;
+            border-left: 2px solid #ebeef5;
+        }
+
+        .weixin-menu-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .weixin-menu-sub > .el-input {
+            flex: 1;
+        }
+
+        .weixin-menu-empty {
+            padding: 48px 16px;
+            color: #909399;
+            text-align: center;
+        }
+
+        .weixin-menu-json {
+            margin-top: 16px;
+        }
+
+        .weixin-menu-json textarea {
+            min-height: 150px;
+            font-family: Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+        }
+    </style>
 }
-<div class="weixin-manager-page">
-<div class="x_panel">
-    <div class="x_title"><h2>自定义菜单</h2><div class="clearfix"></div></div>
-    <div class="x_content">
-        <form method="post">
-            <input type="hidden" name="uid" value="@Model.Uid" />
-            <div class="form-group">
-                <label>公众号</label>
-                <select name="AccountId" class="form-control">
+<div id="app" v-cloak class="weixin-manager-page weixin-menu-editor">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Mp.Menu.Title"]</span>
+        </div>
+
+        <div class="weixin-menu-toolbar">
+            <form method="post">
+                <input type="hidden" name="uid" value="@Model.Uid" />
+                <select name="AccountId" class="el-input__inner" value="@Model.AccountId">
                     @foreach (var account in Model.Accounts)
                     {
                         <option value="@account.Id" selected="@(account.Id == Model.AccountId)">@account.Name (@account.AppId)</option>
                     }
                 </select>
-            </div>
-            <button type="submit" asp-page-handler="Load" class="btn btn-info">读取当前菜单</button>
-            <button type="submit" asp-page-handler="Delete" class="btn btn-danger" onclick="return confirm('确认删除当前公众号菜单？')">删除菜单</button>
-        </form>
+                <button type="submit" asp-page-handler="Load" class="el-button el-button--primary el-button--small">读取当前菜单</button>
+                <button type="submit" asp-page-handler="Delete" class="el-button el-button--danger el-button--small"
+                        onclick="return confirm('确认删除当前公众号菜单？')">删除菜单</button>
+            </form>
+        </div>
+
         @if (!string.IsNullOrEmpty(Model.Error))
         {
-            <div class="alert alert-danger">@Model.Error</div>
+            <el-alert title="@Model.Error" type="error" :closable="false" show-icon></el-alert>
         }
         @if (!string.IsNullOrEmpty(Model.Message))
         {
-            <div class="alert alert-success">@Model.Message</div>
+            <el-alert title="@Model.Message" type="success" :closable="false" show-icon></el-alert>
         }
-        <hr />
-        <form method="post">
+
+        <form method="post" @@submit="syncMenuJson">
             <input type="hidden" name="uid" value="@Model.Uid" />
             <input type="hidden" name="AccountId" value="@Model.AccountId" />
-            <div class="form-group">
-                <label>菜单 JSON</label>
-                <textarea name="MenuJson" rows="18" class="form-control">@Model.MenuJson</textarea>
+            <input type="hidden" name="MenuJson" :value="menuJson" />
+
+            <el-row :gutter="20">
+                <el-col :xs="24" :md="12">
+                    <el-card shadow="never" class="weixin-menu-list">
+                        <div slot="header">
+                            <span>菜单结构</span>
+                            <el-button type="text" size="small" style="float:right" @@click="addRoot" :disabled="menu.button.length >= 3">
+                                添加一级菜单
+                            </el-button>
+                        </div>
+                        <div v-if="menu.button.length === 0" class="weixin-menu-empty">暂无菜单，请添加一级菜单</div>
+                        <div v-for="(root, rootIndex) in menu.button" :key="rootIndex">
+                            <div class="weixin-menu-root">
+                                <el-button size="mini" :type="selected === root ? 'primary' : ''" @@click="select(root)">
+                                    {{ rootIndex + 1 }}
+                                </el-button>
+                                <el-input v-model="root.name" size="small" maxlength="4" placeholder="一级菜单名称"></el-input>
+                                <el-button type="text" class="text-danger" @@click="removeRoot(rootIndex)">删除</el-button>
+                            </div>
+                            <div class="weixin-menu-sub-list">
+                                <div v-for="(sub, subIndex) in root.sub_button" :key="subIndex" class="weixin-menu-sub">
+                                    <el-button size="mini" :type="selected === sub ? 'primary' : ''" @@click="select(sub)">
+                                        {{ subIndex + 1 }}
+                                    </el-button>
+                                    <el-input v-model="sub.name" size="small" maxlength="16" placeholder="二级菜单名称"></el-input>
+                                    <el-button type="text" class="text-danger" @@click="removeSub(root, subIndex)">删除</el-button>
+                                </div>
+                                <el-button v-if="root.sub_button.length < 5" type="text" size="small" @@click="addSub(root)">
+                                    添加二级菜单
+                                </el-button>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+
+                <el-col :xs="24" :md="12">
+                    <el-card shadow="never" class="weixin-menu-list">
+                        <div slot="header">按钮属性</div>
+                        <div v-if="!selected" class="weixin-menu-empty">请选择一个菜单按钮进行编辑</div>
+                        <el-form v-else label-width="105px" size="small">
+                            <el-form-item label="按钮名称">
+                                <el-input v-model="selected.name" maxlength="16"></el-input>
+                            </el-form-item>
+                            <el-form-item label="按钮类型" v-if="!selected.sub_button.length">
+                                <el-select v-model="selected.type" style="width:100%" @@change="normalizeButton">
+                                    <el-option label="点击事件" value="click"></el-option>
+                                    <el-option label="访问网页" value="view"></el-option>
+                                    <el-option label="小程序" value="miniprogram"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="Key" v-if="selected.type === 'click' && !selected.sub_button.length">
+                                <el-input v-model="selected.key" placeholder="微信回调使用的 Key"></el-input>
+                            </el-form-item>
+                            <el-form-item label="网页地址" v-if="selected.type === 'view'">
+                                <el-input v-model="selected.url" placeholder="https://"></el-input>
+                            </el-form-item>
+                            <template v-if="selected.type === 'miniprogram'">
+                                <el-form-item label="小程序 AppId">
+                                    <el-input v-model="selected.appid"></el-input>
+                                </el-form-item>
+                                <el-form-item label="页面路径">
+                                    <el-input v-model="selected.pagepath"></el-input>
+                                </el-form-item>
+                                <el-form-item label="备用网页">
+                                    <el-input v-model="selected.url"></el-input>
+                                </el-form-item>
+                            </template>
+                            <el-alert v-if="selected.sub_button.length" title="一级菜单包含二级菜单时，不需要设置按钮类型。" type="info" :closable="false"></el-alert>
+                        </el-form>
+                    </el-card>
+                </el-col>
+            </el-row>
+
+            <div class="weixin-menu-toolbar" style="margin-top:16px">
+                <button type="submit" class="el-button el-button--primary">发布菜单</button>
             </div>
-            <button type="submit" asp-page-handler="Save" class="btn btn-primary">发布菜单</button>
+            <el-input type="textarea" :rows="8" v-model="menuJson" class="weixin-menu-json"></el-input>
         </form>
-    </div>
-</div>
+    </el-card>
 </div>
 
 @section scripts {
     <script>
-        new Vue({ el: '#app' });
+        (function () {
+            var rawMenu = @Html.Raw(JsonConvert.SerializeObject(Model.MenuJson ?? "{}"));
+            var parsedMenu = {};
+            try {
+                parsedMenu = JSON.parse(rawMenu || "{}");
+            } catch (error) {
+                console.error("微信菜单 JSON 解析失败", error);
+            }
+            var menu = parsedMenu.menu || parsedMenu;
+            menu.button = Array.isArray(menu.button) ? menu.button : [];
+            menu.button.forEach(function (button) {
+                button.sub_button = Array.isArray(button.sub_button) ? button.sub_button : [];
+            });
+
+            window.weixinMenuApp = new Vue({
+                el: '#app',
+                data: {
+                    menu: menu,
+                    selected: menu.button[0] || null
+                },
+                computed: {
+                    menuJson: {
+                        get: function () {
+                            return JSON.stringify({ button: this.menu.button }, null, 2);
+                        },
+                        set: function (value) {
+                            try {
+                                var parsed = JSON.parse(value || "{}");
+                                var next = parsed.menu || parsed;
+                                this.menu.button = Array.isArray(next.button) ? next.button : [];
+                                this.menu.button.forEach(function (button) {
+                                    button.sub_button = Array.isArray(button.sub_button) ? button.sub_button : [];
+                                });
+                                this.selected = this.menu.button[0] || null;
+                            } catch (error) {
+                                // Keep the visual editor unchanged until valid JSON is entered.
+                            }
+                        }
+                    }
+                },
+                methods: {
+                    select: function (button) { this.selected = button; },
+                    addRoot: function () {
+                        if (this.menu.button.length >= 3) return;
+                        var button = { name: '新菜单', type: 'click', key: '', sub_button: [] };
+                        this.menu.button.push(button);
+                        this.selected = button;
+                    },
+                    removeRoot: function (index) {
+                        var removed = this.menu.button.splice(index, 1)[0];
+                        if (this.selected === removed) this.selected = this.menu.button[0] || null;
+                    },
+                    addSub: function (root) {
+                        if (root.sub_button.length >= 5) return;
+                        var button = { name: '子菜单', type: 'click', key: '', sub_button: [] };
+                        root.sub_button.push(button);
+                        this.selected = button;
+                    },
+                    removeSub: function (root, index) {
+                        var removed = root.sub_button.splice(index, 1)[0];
+                        if (this.selected === removed) this.selected = root;
+                    },
+                    normalizeButton: function () {
+                        if (!this.selected) return;
+                        if (this.selected.type === 'view') this.selected.key = '';
+                        if (this.selected.type === 'miniprogram') this.selected.key = '';
+                        if (this.selected.type === 'click') {
+                            this.selected.url = '';
+                            this.selected.appid = '';
+                            this.selected.pagepath = '';
+                        }
+                    },
+                    syncMenuJson: function () {
+                        this.menu.button.forEach(function (button) {
+                            if (button.sub_button && button.sub_button.length) {
+                                button.type = '';
+                                button.key = '';
+                                button.url = '';
+                            }
+                        });
+                    }
+                }
+            });
+        })();
     </script>
 }
