@@ -114,6 +114,14 @@
   <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Outlook 予定表を読み取る</value></data>
   <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Planner タスクを読み取る</value></data>
   <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>To Do タスクを読み取る</value></data>
+  <data name="Connector.M365.Action.MailFolders" xml:space="preserve"><value>Outlook メール フォルダーを読み取る</value></data>
+  <data name="Connector.M365.Action.MailFolders.Description" xml:space="preserve"><value>ユーザーの Outlook メール フォルダーと件数を読み取ります。MailboxFolder.Read が必要です。</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft" xml:space="preserve"><value>Outlook の下書きを作成</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft.Description" xml:space="preserve"><value>Outlook のメール下書きを作成します。Mail.ReadWrite が必要です。</value></data>
+  <data name="Connector.M365.Action.UpdateMail" xml:space="preserve"><value>Outlook メールを更新</value></data>
+  <data name="Connector.M365.Action.UpdateMail.Description" xml:space="preserve"><value>Outlook メールの件名、本文、既読状態を更新します。Mail.ReadWrite が必要です。</value></data>
+  <data name="Connector.M365.Action.DeleteMail" xml:space="preserve"><value>Outlook メールを削除</value></data>
+  <data name="Connector.M365.Action.DeleteMail.Description" xml:space="preserve"><value>Outlook メールを削除します。Mail.ReadWrite が必要です。</value></data>
   <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>自分に概要を送信</value></data>
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>サインイン ユーザーのメールボックスから送信します。Mail.Send の別途同意が必要です。</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>コネクタを保存し、Microsoft 365 に接続を選択してください。</value></data>
@@ -127,6 +135,7 @@
   <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Microsoft Entra の認証コードが期限切れ、または PKCE 検証値が一致しません。Microsoft 365 接続を新しく開始してください。</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>{0} として接続</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 未接続</value></data>
+  <data name="Frontend.Connectors.M365GrantedScopes" xml:space="preserve"><value>今回の認証で付与された権限:</value></data>
   <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Microsoft 365 に接続を選び、新しいトップレベルのブラウザー ウィンドウで自分のアカウントにサインインします。</value></data>
   <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>ブラウザーによって Microsoft 365 の認証ウィンドウがブロックされました。ポップアップを許可して、もう一度お試しください。</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Microsoft 365 に接続</value></data>

@@ -29,6 +29,9 @@
     Change description: Clear stale connector test status after successful Web OAuth token persistence.
 
     Modified by: Senparc - 20261218
+    Change description: Add scope-aware Graph actions for mail folders, drafts, updates, and deletes.
+
+    Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
 
 ----------------------------------------------------------------*/
@@ -252,7 +255,12 @@ public sealed class Microsoft365ConnectorService
         }
         return token == null
             ? ConnectorMicrosoft365Status.NotConnected
-            : new ConnectorMicrosoft365Status(true, token.DisplayName, token.UserPrincipalName, token.AdminUserId);
+            : new ConnectorMicrosoft365Status(
+                true,
+                token.DisplayName,
+                token.UserPrincipalName,
+                token.AdminUserId,
+                ParseGrantedScopes(token.Scope));
     }
 
     public async Task<ConnectorTestResult> TestAsync(string instanceId, CancellationToken cancellationToken)
@@ -284,6 +292,17 @@ public sealed class Microsoft365ConnectorService
         IReadOnlyDictionary<string, string> arguments,
         CancellationToken cancellationToken)
     {
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        var grantedScopes = ParseGrantedScopes(token.Scope);
+        var missingScopes = RequiredScopes(actionKey)
+            .Where(scope => !HasScope(grantedScopes, scope))
+            .ToArray();
+        if (missingScopes.Length > 0)
+        {
+            throw new Microsoft365ConnectorException(
+                $"Microsoft Graph permission is not granted for this action: {string.Join(", ", missingScopes)}. Reconnect Microsoft 365 after granting it.");
+        }
+
         if (actionKey.Equals(Microsoft365Connector.ReadDailyBriefAction, StringComparison.OrdinalIgnoreCase))
         {
             var mailTask = InvokeMailAsync(instanceId, arguments, cancellationToken);
@@ -307,6 +326,10 @@ public sealed class Microsoft365ConnectorService
             Microsoft365Connector.ReadCalendarAction => await InvokeCalendarAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.ReadPlannerAction => await InvokePlannerAsync(instanceId, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.ReadTodoAction => await InvokeTodoAsync(instanceId, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.ListMailFoldersAction => await InvokeMailFoldersAsync(instanceId, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.CreateMailDraftAction => await CreateMailDraftAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.UpdateMailAction => await UpdateMailAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.DeleteMailAction => await DeleteMailAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.SendMailAction => await SendMailToSelfAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             _ => throw new Microsoft365ConnectorException("The Microsoft 365 action is not supported.")
         };
@@ -319,12 +342,100 @@ public sealed class Microsoft365ConnectorService
     {
         var (start, end) = ResolveRange(arguments);
         var filter = Uri.EscapeDataString($"receivedDateTime ge {start:O} and receivedDateTime lt {end:O}");
+        var folderId = arguments.TryGetValue("folderId", out var requestedFolderId)
+            ? requestedFolderId?.Trim()
+            : null;
+        var resource = string.IsNullOrWhiteSpace(folderId)
+            ? "me/mailFolders/inbox/messages"
+            : $"me/mailFolders/{Uri.EscapeDataString(folderId)}/messages";
         return await GraphGetPagedJsonAsync(
                 instanceId,
-                $"me/mailFolders/inbox/messages?$filter={filter}&$select=id,subject,from,receivedDateTime,importance,isRead,webLink&$orderby=receivedDateTime desc&$top=50",
+                $"{resource}?$filter={filter}&$select=id,subject,from,receivedDateTime,importance,isRead,webLink&$orderby=receivedDateTime desc&$top=50",
                 maxPages: 10,
                 cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private Task<string> InvokeMailFoldersAsync(
+        string instanceId,
+        CancellationToken cancellationToken) =>
+        GraphGetPagedJsonAsync(
+            instanceId,
+            "me/mailFolders?$select=id,displayName,parentFolderId,childFolderCount,totalItemCount,unreadItemCount,isHidden&includeHiddenFolders=true&$top=100",
+            maxPages: 10,
+            cancellationToken);
+
+    private async Task<string> CreateMailDraftAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var subject = Required(arguments, "subject", "Subject");
+        var body = Required(arguments, "body", "Body");
+        var payload = JsonSerializer.Serialize(new
+        {
+            subject,
+            body = new { contentType = "Text", content = body }
+        }, JsonOptions);
+        return await SendGraphAsync(
+                (await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false)).AccessToken,
+                HttpMethod.Post,
+                "me/messages",
+                payload,
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<string> UpdateMailAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var messageId = Required(arguments, "messageId", "Message ID");
+        var changes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        if (arguments.TryGetValue("subject", out var subject) && !string.IsNullOrWhiteSpace(subject))
+        {
+            changes["subject"] = subject.Trim();
+        }
+        if (arguments.TryGetValue("body", out var body) && !string.IsNullOrWhiteSpace(body))
+        {
+            changes["body"] = new { contentType = "Text", content = body };
+        }
+        if (arguments.TryGetValue("isRead", out var isRead)
+            && bool.TryParse(isRead, out var readState))
+        {
+            changes["isRead"] = readState;
+        }
+        if (changes.Count == 0)
+        {
+            throw new Microsoft365ConnectorException("Provide at least one message field to update.");
+        }
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        await SendGraphAsync(
+                token.AccessToken,
+                HttpMethod.Patch,
+                $"me/messages/{Uri.EscapeDataString(messageId)}",
+                JsonSerializer.Serialize(changes, JsonOptions),
+                cancellationToken)
+            .ConfigureAwait(false);
+        return JsonSerializer.Serialize(new { success = true, messageId }, JsonOptions);
+    }
+
+    private async Task<string> DeleteMailAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var messageId = Required(arguments, "messageId", "Message ID");
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        await SendGraphAsync(
+                token.AccessToken,
+                HttpMethod.Delete,
+                $"me/messages/{Uri.EscapeDataString(messageId)}",
+                null,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return JsonSerializer.Serialize(new { success = true, messageId }, JsonOptions);
     }
 
     private async Task<string> InvokeCalendarAsync(
@@ -688,23 +799,96 @@ public sealed class Microsoft365ConnectorService
         }
     }
 
+    public static bool IsActionAuthorized(
+        string actionKey,
+        IReadOnlyCollection<string> grantedScopes)
+    {
+        var required = RequiredScopes(actionKey);
+        return required.Length == 0
+            || required.All(scope => HasScope(grantedScopes, scope));
+    }
+
+    private static string[] RequiredScopes(string actionKey) =>
+        actionKey.ToLowerInvariant() switch
+        {
+            Microsoft365Connector.ReadDailyBriefAction =>
+                ["Mail.Read", "Calendars.Read", "Tasks.Read"],
+            Microsoft365Connector.ReadMailAction =>
+                ["Mail.Read"],
+            Microsoft365Connector.ReadCalendarAction =>
+                ["Calendars.Read"],
+            Microsoft365Connector.ReadPlannerAction or Microsoft365Connector.ReadTodoAction =>
+                ["Tasks.Read"],
+            Microsoft365Connector.ListMailFoldersAction =>
+                ["MailboxFolder.Read"],
+            Microsoft365Connector.CreateMailDraftAction
+                or Microsoft365Connector.UpdateMailAction
+                or Microsoft365Connector.DeleteMailAction =>
+                ["Mail.ReadWrite"],
+            Microsoft365Connector.SendMailAction =>
+                ["Mail.Send"],
+            _ => []
+        };
+
+    private static IReadOnlyList<string> ParseGrantedScopes(string? scope) =>
+        (scope ?? string.Empty)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(item => item.StartsWith("https://graph.microsoft.com/", StringComparison.OrdinalIgnoreCase)
+                ? item["https://graph.microsoft.com/".Length..]
+                : item)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    private static bool HasScope(IReadOnlyCollection<string> grantedScopes, string requiredScope) =>
+        grantedScopes.Contains(requiredScope, StringComparer.OrdinalIgnoreCase)
+        || requiredScope.Equals("Mail.Read", StringComparison.OrdinalIgnoreCase)
+            && grantedScopes.Contains("Mail.ReadWrite", StringComparer.OrdinalIgnoreCase);
+
     private static string[] BuildScopes(ConnectorInstance instance)
     {
-        var scopes = new List<string>
+        var enabled = ConnectorConfigurationCodec.ReadList(instance.EnabledActionsJson);
+        var scopes = new List<string> { "openid", "profile", "offline_access" };
+        void AddGraph(string scope)
         {
-            "openid",
-            "profile",
-            "offline_access",
-            "https://graph.microsoft.com/User.Read",
-            "https://graph.microsoft.com/Mail.Read",
-            "https://graph.microsoft.com/Calendars.Read",
-            "https://graph.microsoft.com/Tasks.Read"
-        };
-        if (ConnectorConfigurationCodec.ReadList(instance.EnabledActionsJson)
-            .Contains(Microsoft365Connector.SendMailAction, StringComparer.OrdinalIgnoreCase))
-        {
-            scopes.Add("https://graph.microsoft.com/Mail.Send");
+            var value = "https://graph.microsoft.com/" + scope;
+            if (!scopes.Contains(value, StringComparer.OrdinalIgnoreCase))
+            {
+                scopes.Add(value);
+            }
         }
+
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadMailAction))
+        {
+            AddGraph("Mail.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.CreateMailDraftAction
+            or Microsoft365Connector.UpdateMailAction
+            or Microsoft365Connector.DeleteMailAction))
+        {
+            AddGraph("Mail.ReadWrite");
+        }
+        if (enabled.Contains(Microsoft365Connector.ListMailFoldersAction, StringComparer.OrdinalIgnoreCase))
+        {
+            AddGraph("MailboxFolder.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadCalendarAction))
+        {
+            AddGraph("Calendars.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadPlannerAction
+            or Microsoft365Connector.ReadTodoAction))
+        {
+            AddGraph("Tasks.Read");
+        }
+        if (enabled.Contains(Microsoft365Connector.SendMailAction, StringComparer.OrdinalIgnoreCase))
+        {
+            AddGraph("Mail.Send");
+        }
+        AddGraph("User.Read");
         return scopes.ToArray();
     }
 
@@ -876,9 +1060,10 @@ public sealed class Microsoft365ConnectorService
         bool Connected,
         string? DisplayName,
         string? UserPrincipalName,
-        int? OwnerAdminUserId)
+        int? OwnerAdminUserId,
+        IReadOnlyList<string> GrantedScopes)
     {
-        public static ConnectorMicrosoft365Status NotConnected { get; } = new(false, null, null, null);
+        public static ConnectorMicrosoft365Status NotConnected { get; } = new(false, null, null, null, []);
     }
 
     public sealed record Microsoft365OAuthCallbackResult(

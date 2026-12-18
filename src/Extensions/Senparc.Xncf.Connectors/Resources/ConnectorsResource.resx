@@ -117,6 +117,14 @@
   <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>读取 Outlook 日历</value></data>
   <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>读取 Planner 任务</value></data>
   <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>读取 To Do 任务</value></data>
+  <data name="Connector.M365.Action.MailFolders" xml:space="preserve"><value>读取 Outlook 邮件文件夹</value></data>
+  <data name="Connector.M365.Action.MailFolders.Description" xml:space="preserve"><value>读取当前用户的 Outlook 邮件文件夹和统计信息，需要 MailboxFolder.Read 授权。</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft" xml:space="preserve"><value>创建 Outlook 草稿</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft.Description" xml:space="preserve"><value>创建邮件草稿，需要 Mail.ReadWrite 授权。</value></data>
+  <data name="Connector.M365.Action.UpdateMail" xml:space="preserve"><value>修改 Outlook 邮件</value></data>
+  <data name="Connector.M365.Action.UpdateMail.Description" xml:space="preserve"><value>修改邮件主题、正文或已读状态，需要 Mail.ReadWrite 授权。</value></data>
+  <data name="Connector.M365.Action.DeleteMail" xml:space="preserve"><value>删除 Outlook 邮件</value></data>
+  <data name="Connector.M365.Action.DeleteMail.Description" xml:space="preserve"><value>删除邮件，需要 Mail.ReadWrite 授权。</value></data>
   <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>发送摘要给自己</value></data>
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>通过当前用户邮箱发送邮件；需要单独的 Mail.Send 授权。</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>先保存连接器，再选择“连接 Microsoft 365”。</value></data>
@@ -130,6 +138,7 @@
   <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Microsoft Entra 授权码已过期，或 PKCE 校验器不匹配。请重新发起 Microsoft 365 连接。</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>已连接为 {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>尚未连接 Microsoft 365</value></data>
+  <data name="Frontend.Connectors.M365GrantedScopes" xml:space="preserve"><value>本次授权已获得的权限：</value></data>
   <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>点击“连接 Microsoft 365”，在新的顶层浏览器窗口中用本人账号登录。</value></data>
   <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>浏览器阻止了 Microsoft 365 授权窗口，请允许弹出窗口后重试。</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>连接 Microsoft 365</value></data>

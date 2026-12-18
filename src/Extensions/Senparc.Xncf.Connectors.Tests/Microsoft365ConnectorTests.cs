@@ -42,6 +42,15 @@ public class Microsoft365ConnectorTests
         Assert.IsTrue(clientSecret.Required);
         Assert.IsTrue(Microsoft365Connector.IsSafeReadAction(Microsoft365Connector.ReadMailAction));
         Assert.IsFalse(Microsoft365Connector.IsSafeReadAction(Microsoft365Connector.SendMailAction));
+        Assert.IsTrue(Microsoft365ConnectorService.IsActionAuthorized(
+            Microsoft365Connector.ReadMailAction,
+            ["Mail.Read"]));
+        Assert.IsTrue(Microsoft365ConnectorService.IsActionAuthorized(
+            Microsoft365Connector.UpdateMailAction,
+            ["Mail.ReadWrite"]));
+        Assert.IsFalse(Microsoft365ConnectorService.IsActionAuthorized(
+            Microsoft365Connector.SendMailAction,
+            ["Mail.Read"]));
     }
 
     [TestMethod]

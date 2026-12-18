@@ -114,6 +114,14 @@
   <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Lire le calendrier Outlook</value></data>
   <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Lire les tâches Planner</value></data>
   <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Lire les tâches To Do</value></data>
+  <data name="Connector.M365.Action.MailFolders" xml:space="preserve"><value>Lire les dossiers de courrier Outlook</value></data>
+  <data name="Connector.M365.Action.MailFolders.Description" xml:space="preserve"><value>Lire les dossiers Outlook et leurs compteurs. Nécessite MailboxFolder.Read.</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft" xml:space="preserve"><value>Créer un brouillon Outlook</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft.Description" xml:space="preserve"><value>Créer un brouillon de message Outlook. Nécessite Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.UpdateMail" xml:space="preserve"><value>Modifier un e-mail Outlook</value></data>
+  <data name="Connector.M365.Action.UpdateMail.Description" xml:space="preserve"><value>Modifier l’objet, le corps ou l’état lu d’un message. Nécessite Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.DeleteMail" xml:space="preserve"><value>Supprimer un e-mail Outlook</value></data>
+  <data name="Connector.M365.Action.DeleteMail.Description" xml:space="preserve"><value>Supprimer un message Outlook. Nécessite Mail.ReadWrite.</value></data>
   <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Envoyer le résumé à soi-même</value></data>
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Envoyer via la boîte de l’utilisateur connecté. L’autorisation Mail.Send est requise séparément.</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Enregistrez le connecteur, puis choisissez Connecter Microsoft 365.</value></data>
@@ -127,6 +135,7 @@
   <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Le code d’autorisation Microsoft Entra a expiré ou le vérificateur PKCE ne correspond pas. Recommencez la connexion Microsoft 365.</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Connecté sous {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 n’est pas connecté</value></data>
+  <data name="Frontend.Connectors.M365GrantedScopes" xml:space="preserve"><value>Autorisations accordées à cette autorisation :</value></data>
   <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choisissez Connecter Microsoft 365 et connectez-vous avec votre propre compte dans une nouvelle fenêtre de navigateur au niveau supérieur.</value></data>
   <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>Le navigateur a bloqué la fenêtre d’autorisation Microsoft 365. Autorisez les fenêtres contextuelles, puis réessayez.</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Connecter Microsoft 365</value></data>

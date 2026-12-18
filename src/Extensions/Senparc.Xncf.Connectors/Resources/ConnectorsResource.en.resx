@@ -118,6 +118,14 @@
   <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Read Outlook calendar</value></data>
   <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Read Planner tasks</value></data>
   <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Read To Do tasks</value></data>
+  <data name="Connector.M365.Action.MailFolders" xml:space="preserve"><value>Read Outlook mail folders</value></data>
+  <data name="Connector.M365.Action.MailFolders.Description" xml:space="preserve"><value>Read the signed-in user's Outlook mail folders and counts. Requires MailboxFolder.Read.</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft" xml:space="preserve"><value>Create Outlook draft</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft.Description" xml:space="preserve"><value>Create an Outlook message draft. Requires Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.UpdateMail" xml:space="preserve"><value>Update Outlook mail</value></data>
+  <data name="Connector.M365.Action.UpdateMail.Description" xml:space="preserve"><value>Update an Outlook message subject, body, or read state. Requires Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.DeleteMail" xml:space="preserve"><value>Delete Outlook mail</value></data>
+  <data name="Connector.M365.Action.DeleteMail.Description" xml:space="preserve"><value>Delete an Outlook message. Requires Mail.ReadWrite.</value></data>
   <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Send the summary to self</value></data>
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Send through the signed-in user's mailbox. Separate Mail.Send authorization is required.</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Save the connector, then choose Connect Microsoft 365.</value></data>
@@ -131,6 +139,7 @@
   <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>The Microsoft Entra authorization code expired or the PKCE verifier did not match. Start a new Microsoft 365 connection.</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Connected as {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 is not connected</value></data>
+  <data name="Frontend.Connectors.M365GrantedScopes" xml:space="preserve"><value>Permissions granted to this authorization:</value></data>
   <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Choose Connect Microsoft 365 and sign in with your own account in a new top-level browser window.</value></data>
   <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>The browser blocked the Microsoft 365 authorization window. Allow pop-ups and try again.</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Connect Microsoft 365</value></data>

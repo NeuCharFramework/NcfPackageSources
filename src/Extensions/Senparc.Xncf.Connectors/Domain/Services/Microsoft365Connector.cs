@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
 
+    Modified by: Senparc - 20261218
+    Change description: Add mail-folder and Mail.ReadWrite actions with delegated-scope metadata.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
@@ -31,6 +34,10 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
     public const string ReadCalendarAction = "read-calendar";
     public const string ReadPlannerAction = "read-planner-tasks";
     public const string ReadTodoAction = "read-todo-tasks";
+    public const string ListMailFoldersAction = "list-mail-folders";
+    public const string CreateMailDraftAction = "create-mail-draft";
+    public const string UpdateMailAction = "update-mail";
+    public const string DeleteMailAction = "delete-mail";
     public const string SendMailAction = "send-mail-to-self";
 
     public ConnectorDescriptor Describe() => new()
@@ -84,7 +91,8 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
             Action(ReadMailAction, "Connector.M365.Action.Mail",
                 "Read the signed-in user's recent Outlook mail metadata.",
                 Parameter("startTime", "Start time", false),
-                Parameter("endTime", "End time", false)),
+                Parameter("endTime", "End time", false),
+                Parameter("folderId", "Mail folder ID", false)),
             Action(ReadCalendarAction, "Connector.M365.Action.Calendar",
                 "Read the signed-in user's Outlook calendar events.",
                 Parameter("startTime", "Start time", false),
@@ -93,6 +101,21 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
                 "Read Planner tasks assigned to the signed-in user."),
             Action(ReadTodoAction, "Connector.M365.Action.Todo",
                 "Read the signed-in user's Microsoft To Do task lists and tasks."),
+            Action(ListMailFoldersAction, "Connector.M365.Action.MailFolders",
+                "List the signed-in user's Outlook mail folders."),
+            Action(CreateMailDraftAction, "Connector.M365.Action.CreateMailDraft",
+                "Create an Outlook mail draft.",
+                Parameter("subject", "Subject", true),
+                Parameter("body", "Body", true)),
+            Action(UpdateMailAction, "Connector.M365.Action.UpdateMail",
+                "Update an Outlook message.",
+                Parameter("messageId", "Message ID", true),
+                Parameter("subject", "Subject", false),
+                Parameter("body", "Body", false),
+                Parameter("isRead", "Read state", false)),
+            Action(DeleteMailAction, "Connector.M365.Action.DeleteMail",
+                "Delete an Outlook message.",
+                Parameter("messageId", "Message ID", true)),
             Action(SendMailAction, "Connector.M365.Action.SendMail",
                 "Send a summary to the signed-in user's own mailbox. This action requires separate Mail.Send authorization.",
                 Parameter("subject", "Subject", true),
@@ -131,7 +154,7 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
 
     public static bool IsSafeReadAction(string actionKey) =>
         actionKey is ReadDailyBriefAction or ReadMailAction or ReadCalendarAction
-            or ReadPlannerAction or ReadTodoAction;
+            or ReadPlannerAction or ReadTodoAction or ListMailFoldersAction;
 
     private static ConnectorActionDescriptor Action(
         string key,

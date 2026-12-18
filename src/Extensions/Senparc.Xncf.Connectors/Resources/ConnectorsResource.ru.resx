@@ -114,6 +114,14 @@
   <data name="Connector.M365.Action.Calendar" xml:space="preserve"><value>Читать календарь Outlook</value></data>
   <data name="Connector.M365.Action.Planner" xml:space="preserve"><value>Читать задачи Planner</value></data>
   <data name="Connector.M365.Action.Todo" xml:space="preserve"><value>Читать задачи To Do</value></data>
+  <data name="Connector.M365.Action.MailFolders" xml:space="preserve"><value>Читать папки почты Outlook</value></data>
+  <data name="Connector.M365.Action.MailFolders.Description" xml:space="preserve"><value>Читать папки Outlook и их счётчики. Требуется MailboxFolder.Read.</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft" xml:space="preserve"><value>Создать черновик Outlook</value></data>
+  <data name="Connector.M365.Action.CreateMailDraft.Description" xml:space="preserve"><value>Создать черновик сообщения Outlook. Требуется Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.UpdateMail" xml:space="preserve"><value>Изменить почту Outlook</value></data>
+  <data name="Connector.M365.Action.UpdateMail.Description" xml:space="preserve"><value>Изменить тему, текст или статус прочтения сообщения. Требуется Mail.ReadWrite.</value></data>
+  <data name="Connector.M365.Action.DeleteMail" xml:space="preserve"><value>Удалить почту Outlook</value></data>
+  <data name="Connector.M365.Action.DeleteMail.Description" xml:space="preserve"><value>Удалить сообщение Outlook. Требуется Mail.ReadWrite.</value></data>
   <data name="Connector.M365.Action.SendMail" xml:space="preserve"><value>Отправить отчёт себе</value></data>
   <data name="Connector.M365.Action.SendMail.Description" xml:space="preserve"><value>Отправка из почтового ящика текущего пользователя. Требуется отдельное разрешение Mail.Send.</value></data>
   <data name="Connector.M365.ConnectFirst" xml:space="preserve"><value>Сохраните соединитель, затем выберите «Подключить Microsoft 365».</value></data>
@@ -127,6 +135,7 @@
   <data name="Connector.M365.Error.CodeExpiredOrPkceMismatch" xml:space="preserve"><value>Срок действия кода авторизации Microsoft Entra истёк или проверка PKCE не совпала. Начните новое подключение Microsoft 365.</value></data>
   <data name="Frontend.Connectors.M365ConnectedAs" xml:space="preserve"><value>Подключено как {0}</value></data>
   <data name="Frontend.Connectors.M365NotConnected" xml:space="preserve"><value>Microsoft 365 не подключён</value></data>
+  <data name="Frontend.Connectors.M365GrantedScopes" xml:space="preserve"><value>Разрешения, выданные в рамках этой авторизации:</value></data>
   <data name="Frontend.Connectors.M365ConnectHint" xml:space="preserve"><value>Выберите подключение Microsoft 365 и войдите под своей учётной записью в новом окне браузера верхнего уровня.</value></data>
   <data name="Frontend.Connectors.M365PopupBlocked" xml:space="preserve"><value>Браузер заблокировал окно авторизации Microsoft 365. Разрешите всплывающие окна и повторите попытку.</value></data>
   <data name="Frontend.Connectors.M365Connect" xml:space="preserve"><value>Подключить Microsoft 365</value></data>

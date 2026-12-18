@@ -26,6 +26,9 @@
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20261218
+    Change description: Filter enabled Microsoft 365 actions by the scopes granted to the current OAuth token.
+
+    Modified by: Senparc - 20261218
     Change description: Normalize unique Connector action display-name aliases to canonical keys.
 
     Modified by: Senparc - 20261218
@@ -543,6 +546,18 @@ public sealed class ConnectorGateway : IConnectorGateway
             .Where(action => enabled.Count == 0
                 || enabled.Any(item => string.Equals(item, action.Key, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
+        if (string.Equals(entity.ConnectorKey, Microsoft365Connector.ProviderKey, StringComparison.OrdinalIgnoreCase))
+        {
+            var status = await _microsoft365.GetStatusAsync(entity.PublicId, cancellationToken).ConfigureAwait(false);
+            if (status.Connected && status.GrantedScopes.Count > 0)
+            {
+                actions = actions
+                    .Where(action => Microsoft365ConnectorService.IsActionAuthorized(
+                        action.Key,
+                        status.GrantedScopes))
+                    .ToArray();
+            }
+        }
         return new ConfiguredConnector
         {
             InstanceId = entity.PublicId,
@@ -607,6 +622,7 @@ public sealed class ConnectorGateway : IConnectorGateway
             Microsoft365AccountName = microsoft365Status.DisplayName,
             Microsoft365Account = microsoft365Status.UserPrincipalName,
             Microsoft365OwnerAdminUserId = microsoft365Status.OwnerAdminUserId,
+            Microsoft365GrantedScopes = microsoft365Status.GrantedScopes.ToList(),
             LastTestSucceeded = entity.LastTestSucceeded,
             LastTestMessage = entity.LastTestMessage ?? string.Empty,
             LastTestedAt = entity.LastTestedAt
@@ -734,6 +750,8 @@ public sealed class ConnectorInstanceView
     public string? Microsoft365Account { get; set; }
 
     public int? Microsoft365OwnerAdminUserId { get; set; }
+
+    public List<string> Microsoft365GrantedScopes { get; set; } = [];
 
     public bool? LastTestSucceeded { get; set; }
 

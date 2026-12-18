@@ -170,6 +170,16 @@
                         <span v-else>{{ ncfST('Frontend.Connectors.M365NotConnected') }}</span>
                     </template>
                     <div v-if="!item.microsoft365Connected">{{ ncfST('Frontend.Connectors.M365ConnectHint') }}</div>
+                    <div v-else-if="item.microsoft365GrantedScopes && item.microsoft365GrantedScopes.length"
+                         class="connector-muted"
+                         style="margin-top:8px;">
+                        {{ ncfST('Frontend.Connectors.M365GrantedScopes') }}
+                        <el-tag v-for="scope in item.microsoft365GrantedScopes"
+                                :key="scope"
+                                size="mini"
+                                effect="plain"
+                                style="margin:2px 4px 0 0;">{{ scope }}</el-tag>
+                    </div>
                 </el-alert>
                 <div v-if="!isStaleMicrosoft365Test(item)"
                      class="connector-status"
@@ -329,7 +339,11 @@
                         enabled: true,
                         values: values,
                         actionKeys: (item.actions || [])
-                            .filter(function (action) { return item.key !== "microsoft-365" || action.key !== "send-mail-to-self"; })
+                            .filter(function (action) {
+                                if (item.key !== "microsoft-365") return true;
+                                return ["send-mail-to-self", "create-mail-draft", "update-mail", "delete-mail"]
+                                    .indexOf(action.key) < 0;
+                            })
                             .map(function (action) { return action.key; }),
                         secretFields: []
                     };
