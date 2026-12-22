@@ -60,7 +60,7 @@ namespace Senparc.Ncf.Database
     /// <summary>
     /// Maintains the mapping between database providers, XNCF database registrations,
     /// and provider-specific runtime DbContext implementations.
-    /// <para>Value for Dictionary<Type/* IXncfDatabase Register type*/, Type/* database XncfDatabaseDbContext type */></para>
+    /// <para>Value for a dictionary from IXncfDatabase Register types to database XncfDatabaseDbContext types.</para>
     /// </summary>
     public class MultipleDatabasePool
         : Dictionary<MultipleDatabaseType, Dictionary<Type/* IXncfDatabase Register type*/, Type/* database XncfDatabaseDbContext type */>>

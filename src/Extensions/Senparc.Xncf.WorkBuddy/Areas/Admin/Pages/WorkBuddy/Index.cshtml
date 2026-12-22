@@ -1,7 +1,7 @@
 @page
 @model Senparc.Xncf.WorkBuddy.Areas.Admin.Pages.WorkBuddy.Index
 @{
-    ViewData["Title"] = "WorkBuddy";
+    ViewData["Title"] = "CodeBuddy Code";
     Layout = "_Layout_Vue";
 }
 
@@ -21,8 +21,8 @@
 
 <div class="wb-shell">
     <section class="wb-panel">
-        <h1><i class="fa fa-terminal"></i> WorkBuddy</h1>
-        <p class="wb-muted">测试 WorkBuddy HTTP API，启动任务并查看实时运行状态。Token 仅用于当前测试，不会显示在结果中。</p>
+        <h1><i class="fa fa-terminal"></i> CodeBuddy Code</h1>
+        <p class="wb-muted">测试 CodeBuddy Code HTTP API，启动任务并查看实时运行状态。Token 仅用于当前测试，不会显示在结果中。</p>
     </section>
 
     <div class="wb-grid">
@@ -58,7 +58,7 @@
             <h2>运行测试</h2>
             <el-form label-position="top" size="small">
                 <el-form-item label="Prompt">
-                    <el-input v-model="run.prompt" type="textarea" :rows="5" placeholder="请让 WorkBuddy 执行一个受控任务"></el-input>
+                    <el-input v-model="run.prompt" type="textarea" :rows="5" placeholder="请让 CodeBuddy Code 执行一个受控任务"></el-input>
                 </el-form-item>
                 <el-form-item label="Session ID">
                     <el-input v-model="run.sessionId" placeholder="可选"></el-input>

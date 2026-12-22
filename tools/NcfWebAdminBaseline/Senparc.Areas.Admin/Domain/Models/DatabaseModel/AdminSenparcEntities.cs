@@ -90,9 +90,6 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// <summary>
         /// Gets or sets the neu char pivot configurations.
         /// </summary>
-        /// <summary>
-
-        /// </summary>
         public DbSet<NeuCharPivotConfiguration> NeuCharPivotConfigurations { get; set; }
 
         /// <summary>

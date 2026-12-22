@@ -223,7 +223,6 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 
     /// <summary>
     /// Stores the get block availability.
-
     /// </summary>
     public async Task<IReadOnlyDictionary<string, bool>> GetBlockAvailabilityAsync(
         IEnumerable<NeuCharPivotBoardBlock> blocks)
@@ -364,10 +363,7 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 
     /// <summary>
     /// Stores the apply ai change.
-
-    /// Stores the apply ai change.
     /// </summary>
-    /// <summary>
     /// Generates a board change from a natural-language instruction, validates every
     /// selected Function against the catalog, and persists the accepted blocks.
     /// </summary>

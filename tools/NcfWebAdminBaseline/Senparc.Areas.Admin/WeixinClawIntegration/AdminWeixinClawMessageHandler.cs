@@ -54,7 +54,6 @@ namespace Senparc.Areas.Admin.WeixinClawIntegration;
 
 /// <summary>
 /// Represents the Admin Weixin Claw Message Handler.
-
 /// </summary>
 public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
 {

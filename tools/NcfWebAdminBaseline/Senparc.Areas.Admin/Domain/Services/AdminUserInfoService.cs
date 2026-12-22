@@ -671,7 +671,6 @@ namespace Senparc.Areas.Admin.Domain
 
         /// <summary>
         /// Stores the generate token for desktop handoff.
-
         /// </summary>
         public async Task<(string Token, DateTimeOffset ExpiresUtc)> GenerateTokenForDesktopHandoffAsync(
             int memberId,

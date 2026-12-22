@@ -1671,6 +1671,18 @@
   <data name="NeuCharChat.WorkspaceArtifact.Download" xml:space="preserve"><value>下载原文件：{0}</value></data>
   <data name="NeuCharChat.Workspace3D.Loading" xml:space="preserve"><value>正在加载安全 3D 预览…</value></data>
   <data name="NeuCharChat.Workspace3D.LoadError" xml:space="preserve"><value>3D 预览加载失败</value></data>
+  <data name="NeuCharChat.Workspace3D.Settings" xml:space="preserve"><value>3D 场景设置</value></data>
+  <data name="NeuCharChat.Workspace3D.SourceUpAxis" xml:space="preserve"><value>模型上方向</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisYUp" xml:space="preserve"><value>Y 轴向上</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisZUp" xml:space="preserve"><value>Z 轴向上</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisXUp" xml:space="preserve"><value>X 轴向上</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowAxes" xml:space="preserve"><value>显示坐标轴</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowGrid" xml:space="preserve"><value>显示网格</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowMesh" xml:space="preserve"><value>显示 Mesh</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowWireframe" xml:space="preserve"><value>显示线框</value></data>
+  <data name="NeuCharChat.Workspace3D.SmoothShading" xml:space="preserve"><value>平滑着色</value></data>
+  <data name="NeuCharChat.Workspace3D.AutoRotate" xml:space="preserve"><value>自动旋转</value></data>
+  <data name="NeuCharChat.Workspace3D.ResetView" xml:space="preserve"><value>重置视角</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Date" xml:space="preserve"><value>日志日期</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.DateHint" xml:space="preserve"><value>可选，使用 yyyyMMdd；留空时分析今天</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Question" xml:space="preserve"><value>分析问题</value></data>

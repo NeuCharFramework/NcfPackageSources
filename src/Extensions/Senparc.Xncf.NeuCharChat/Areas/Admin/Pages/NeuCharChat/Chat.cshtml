@@ -1370,10 +1370,10 @@
                     <el-button
                         type="text"
                         size="mini"
-                        title="展开至最大可用宽度"
-                        :disabled="workspacePreviewWidth >= workspacePreviewMaxWidth"
-                        @@click="expandWorkspacePreview">
-                        <i class="el-icon-full-screen"></i>
+                        :title="workspacePreviewExpanded ? '还原资产面板宽度' : '展开至最大可用宽度'"
+                        :aria-label="workspacePreviewExpanded ? '还原资产面板宽度' : '展开至最大可用宽度'"
+                        @@click="toggleWorkspacePreviewWidth">
+                        <i :class="workspacePreviewExpanded ? 'fa fa-compress' : 'el-icon-full-screen'"></i>
                     </el-button>
                     <el-button type="text" size="mini" title="关闭资产面板" @@click="closeWorkspacePreview">
                         <i class="el-icon-close"></i>

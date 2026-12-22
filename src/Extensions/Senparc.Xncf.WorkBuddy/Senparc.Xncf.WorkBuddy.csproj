@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.1-preview.10</Version>
-    <PackageReleaseNotes>[2026-12-15] Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
+    <Version>0.1.1-preview.11</Version>
+    <PackageReleaseNotes>[2026-12-22] Add a distinct WorkBuddy Managed Agents connector alongside CodeBuddy Code.
+        1. Add WorkBuddy OpenAPI session management and ACP prompt integration.
+        2. Synchronize connector metadata across all WorkBuddy module resource locales.
+        [2026-12-15] Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
         [2026-12-15] v0.1.0-preview.9 Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
 [2026-12-15] Align Senparc.AI.WorkBuddy with the client API used by the module.
         [2026-12-15] v0.1.0-preview.8 Align AI WorkBuddy package references with the client API.
@@ -17,9 +20,9 @@
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
     <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
-    <Description>NCF WorkBuddy Connector, Admin test console, and ChatTool integration.</Description>
+    <Description>NCF CodeBuddy Code and WorkBuddy connectors, Admin test console, and ChatTool integration.</Description>
     <PackageId>Senparc.Xncf.WorkBuddy</PackageId>
-    <PackageTags>Senparc,NeuCharFramework,NCF,WorkBuddy,Connector,ChatTool</PackageTags>
+    <PackageTags>Senparc,NeuCharFramework,NCF,WorkBuddy,CodeBuddy,Connector,ChatTool</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Authors>Senparc</Authors>
     <Owners>Senparc</Owners>

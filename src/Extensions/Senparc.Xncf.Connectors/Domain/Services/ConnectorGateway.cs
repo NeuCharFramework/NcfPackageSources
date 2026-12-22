@@ -43,6 +43,7 @@ using Senparc.Xncf.Connectors;
 using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.Connectors.Domain.Models.DatabaseModel;
 using Senparc.Xncf.MCP.Abstractions;
+using Senparc.Xncf.WorkBuddy.Domain.Services;
 
 namespace Senparc.Xncf.Connectors.Domain.Services;
 
@@ -80,9 +81,10 @@ public sealed class ConnectorGateway : IConnectorGateway
         _logger = logger;
         _microsoft365 = microsoft365;
         _mcpGateway = serviceProvider.GetService<IMcpEndpointGateway>();
-        _providers = providers
+        var providerMap = providers
             .GroupBy(item => item.Describe().Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Last(), StringComparer.OrdinalIgnoreCase);
+        _providers = providerMap;
     }
 
     /// <inheritdoc />
@@ -96,6 +98,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             catalogItems.AddRange(endpoints.Select(ToMcpDescriptor));
         }
         IReadOnlyList<ConnectorDescriptor> catalog = catalogItems
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
             .OrderBy(item => item.Name, StringComparer.CurrentCulture)
             .ToArray();
         _logger.LogInformation("[Connector] catalog count={Count}", catalog.Count);
@@ -186,7 +190,7 @@ public sealed class ConnectorGateway : IConnectorGateway
             return (false, ConnectorsResource.Get("Error.InstanceNotFound", "The connector to update was not found."), null);
         }
 
-        if (existing != null && !string.Equals(existing.ConnectorKey, descriptor.Key, StringComparison.OrdinalIgnoreCase))
+        if (existing != null && !IsSameProviderKey(existing.ConnectorKey, descriptor.Key, existing.ConfigJson))
         {
             return (false, ConnectorsResource.Get("Error.TypeChangeForbidden", "A saved connector cannot be changed to another type. Create a new connector instead."), null);
         }
@@ -334,7 +338,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             return mcpResult;
         }
 
-        if (!_providers.TryGetValue(entity.ConnectorKey, out var provider))
+        var provider = ResolveProvider(entity);
+        if (provider == null)
         {
             return new ConnectorTestResult(false, ConnectorsResource.Get("Error.TypeNotInstalled", "The connector type is not installed."));
         }
@@ -380,7 +385,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.Disabled", "The connector does not exist or is disabled."));
         }
 
-        var providerAvailable = _providers.TryGetValue(entity.ConnectorKey, out var provider);
+        var provider = ResolveProvider(entity);
+        var providerAvailable = provider != null;
         var descriptor = providerAvailable
             ? provider!.Describe()
             : await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
@@ -510,7 +516,8 @@ public sealed class ConnectorGateway : IConnectorGateway
     private Dictionary<string, string> Unprotect(ConnectorInstance entity)
     {
         var values = ConnectorConfigurationCodec.Read(entity.ConfigJson);
-        if (!_providers.TryGetValue(entity.ConnectorKey, out var provider))
+        var provider = ResolveProvider(entity);
+        if (provider == null)
         {
             return values;
         }
@@ -535,7 +542,9 @@ public sealed class ConnectorGateway : IConnectorGateway
         ConnectorInstance entity,
         CancellationToken cancellationToken)
     {
-        var descriptor = await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
+        var provider = ResolveProvider(entity);
+        var descriptor = provider?.Describe()
+            ?? await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
         if (descriptor == null)
         {
             return null;
@@ -578,7 +587,9 @@ public sealed class ConnectorGateway : IConnectorGateway
         ConnectorInstance entity,
         CancellationToken cancellationToken)
     {
-        var descriptor = await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
+        var provider = ResolveProvider(entity);
+        var descriptor = provider?.Describe()
+            ?? await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
         var values = ConnectorConfigurationCodec.Read(entity.ConfigJson);
         var publicValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var secretFields = new List<string>();
@@ -611,7 +622,7 @@ public sealed class ConnectorGateway : IConnectorGateway
         {
             InstanceId = entity.PublicId,
             Name = entity.Name,
-            ConnectorKey = entity.ConnectorKey,
+            ConnectorKey = descriptor?.Key ?? entity.ConnectorKey,
             ConnectorName = descriptor?.Name ?? entity.ConnectorKey,
             Description = entity.Description ?? string.Empty,
             Enabled = entity.Enabled,
@@ -704,6 +715,26 @@ public sealed class ConnectorGateway : IConnectorGateway
             && int.TryParse(connectorKey[McpKeyPrefix.Length..], out endpointId)
             && endpointId > 0;
     }
+
+    private IConnectorProvider? ResolveProvider(ConnectorInstance entity)
+    {
+        var connectorKey = entity.ConnectorKey;
+        if (string.Equals(connectorKey, WorkBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && CodeBuddyConnector.IsLegacyConfiguration(
+                ConnectorConfigurationCodec.Read(entity.ConfigJson)))
+        {
+            connectorKey = CodeBuddyConnector.ProviderKey;
+        }
+
+        return _providers.TryGetValue(connectorKey, out var provider) ? provider : null;
+    }
+
+    private static bool IsSameProviderKey(string left, string right, string? configJson) =>
+        string.Equals(left, right, StringComparison.OrdinalIgnoreCase)
+        || (string.Equals(left, WorkBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(right, CodeBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && CodeBuddyConnector.IsLegacyConfiguration(
+                ConnectorConfigurationCodec.Read(configJson)));
 }
 
 public sealed class ConnectorSaveInput

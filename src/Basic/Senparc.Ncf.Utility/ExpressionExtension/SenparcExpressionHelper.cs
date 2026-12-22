@@ -31,10 +31,10 @@ namespace Senparc.Ncf.Utility
     /// <summary>
     /// Provides fluent construction of conditional LINQ predicates.
     ///
-    ///   var seh = new SenparcExpressionHelper<T>();
+    ///   var seh = new SenparcExpressionHelper&lt;T&gt;();
     ///   seh.ValueCompare
-    ///       .AndAlso(true, i => !i.IsDeleted && i.MPAccountId == MPAccount.Id)
-    ///       .AndAlso(!string.IsNullOrEmpty(SearchText), i => i.MPKeywordList.Count(c => c.Content.Contains(SearchText)) > 0);
+    ///       .AndAlso(true, i =&gt; !i.IsDeleted &amp;&amp; i.MPAccountId == MPAccount.Id)
+    ///       .AndAlso(!string.IsNullOrEmpty(SearchText), i =&gt; i.MPKeywordList.Count(c =&gt; c.Content.Contains(SearchText)) &gt; 0);
     ///   var where = seh.BuildWhereExpression();
     ///
     /// </summary>

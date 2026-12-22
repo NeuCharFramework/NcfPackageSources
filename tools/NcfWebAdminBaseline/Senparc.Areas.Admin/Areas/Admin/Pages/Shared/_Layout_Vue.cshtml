@@ -179,6 +179,13 @@
                                                     <strong>{{ tab.moduleName }}</strong>
                                                     <small v-if="tab.moduleUid">{{ tab.moduleUid }}</small>
                                                 </div>
+                                                <button type="button"
+                                                        class="admin-page-tab-refresh"
+                                                        :title="ncfAdminTabRefreshLabel"
+                                                        :aria-label="ncfAdminTabRefreshLabel"
+                                                        @@click.stop="ncfRefreshAdminTab(tab.id)">
+                                                    <i class="el-icon-refresh"></i>
+                                                </button>
                                             </div>
                                             <button v-if="tab.sourceTabUrl"
                                                     type="button"

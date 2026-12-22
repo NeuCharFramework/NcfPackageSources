@@ -172,7 +172,7 @@ public sealed class WorkBuddyRunService
         {
             if (string.IsNullOrWhiteSpace(record.RemoteRunId))
             {
-                record.SetStatus(WorkBuddyRunStatus.Failed, "WorkBuddy returned an empty run ID.");
+                record.SetStatus(WorkBuddyRunStatus.Failed, "CodeBuddy Code returned an empty run ID.");
                 return;
             }
 
@@ -189,7 +189,7 @@ public sealed class WorkBuddyRunService
 
             if (!record.IsTerminal)
             {
-                record.SetStatus(WorkBuddyRunStatus.Completed, record.Output ?? "WorkBuddy stream ended.");
+                record.SetStatus(WorkBuddyRunStatus.Completed, record.Output ?? "CodeBuddy Code stream ended.");
             }
         }
         catch (Exception exception)

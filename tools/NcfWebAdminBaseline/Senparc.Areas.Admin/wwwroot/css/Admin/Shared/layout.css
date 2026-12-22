@@ -964,6 +964,30 @@ li {
     border-bottom: 1px solid #ebeef5;
 }
 
+.admin-page-tab-refresh {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: -4px 0 0 auto;
+    padding: 0;
+    color: #909399;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.admin-page-tab-refresh:hover,
+.admin-page-tab-refresh:focus {
+    color: #409eff;
+    background: #f0f7ff;
+    border-color: #d9ecff;
+    outline: none;
+}
+
 .admin-page-tab-module-dot {
     flex: 0 0 auto;
     width: 10px;

@@ -26,7 +26,7 @@ namespace Senparc.Ncf.Service.ServiceBase
     /// <summary>
     /// Executes Entity Framework Core operations through the provider's execution strategy,
     /// creating and committing a transaction for each retry attempt.
-    /// <seealso cref="https://docs.microsoft.com/ef/core/miscellaneous/connection-resiliency"/>
+    /// <seealso href="https://docs.microsoft.com/ef/core/miscellaneous/connection-resiliency"/>
     /// </summary>
     public class ResilientTransaction
     {

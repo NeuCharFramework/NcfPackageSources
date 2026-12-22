@@ -44,7 +44,7 @@ function validateTemplate(markup) {
 
 validateTemplate(template);
 assert.throws(() => validateTemplate(template.replace(
-    /<\/div>\s*(<el-dialog\s+title="NeuCharChat.AddReferenceModule")/,
+    /<\/div>\s*(<el-dialog\b)/,
     '$1'
 )), /Unbalanced|Workspace panel must/,
 'The template regression must detect the missing launcher closing div.');
@@ -117,7 +117,12 @@ const sandbox = {
     },
     console
 };
-sandbox.marked = require(path.join(adminPath, 'wwwroot/js/Admin/lib/marked.min.js'));
+const markedPath = fs.existsSync(path.join(adminPath, 'wwwroot/js/Admin/lib/marked.min.js'))
+    ? path.join(adminPath, 'wwwroot/js/Admin/lib/marked.min.js')
+    : path.join(hostAdminPath, 'wwwroot/js/Admin/lib/marked.min.js');
+sandbox.marked = fs.existsSync(markedPath)
+    ? require(markedPath)
+    : { parse(content) { return content; } };
 sandbox.DOMPurify = { sanitize: html => html };
 vm.runInNewContext(chatScript, sandbox, { filename: scriptPath });
 const app = options.data();
@@ -162,6 +167,12 @@ async function run() {
         'Assets must use all remaining container width, even above 720px or 55vw.');
     assert.strictEqual(container.clientWidth - 250 - app.workspacePreviewWidth, 360,
         'Maximizing assets must preserve the Chat minimum width.');
+    app.toggleWorkspacePreviewWidth();
+    assert.strictEqual(app.workspacePreviewWidth, 520,
+        'The assets panel must restore its previous width after maximizing.');
+    app.expandWorkspacePreview();
+    assert.strictEqual(app.workspacePreviewWidth, 1190,
+        'The assets panel must be expandable again after restoring its width.');
     container.clientWidth = 1200;
     app.updateWorkspacePreviewLayout();
     assert.strictEqual(app.workspacePreviewWidth, 590, 'Resizing the container must clamp the preview.');
@@ -382,7 +393,7 @@ async function run() {
     app.resetLiveRun = () => { app.liveAssistantText = ''; app.liveThinkingText = ''; app.liveStatusText = ''; };
     app.scrollLivePreviewToBottom = () => {};
     app.updateActiveTask = () => {};
-    await app.resumeAdminChatRun();
+    await app.resumeNeuCharChatRun();
     assert.ok(fetches.some(url => url.includes('/status')), 'Refresh must ask whether the task is still running.');
     assert.ok(fetches.some(url => url.includes('/attach')), 'A running task must be observed again instead of restarted.');
     assert.ok(!fetches.some(url => url.includes('/send')), 'Reconnecting must not send the prompt again.');

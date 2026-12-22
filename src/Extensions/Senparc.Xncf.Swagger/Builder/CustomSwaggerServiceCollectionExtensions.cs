@@ -252,26 +252,26 @@ namespace Senparc.Xncf.Swagger.Builder
                 //    return new string[] { controller };
                 //});
                 ////version
-                ///c.DocInclusionPredicate((docName, apiDesc) =>
-                ///{
-                ///    if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo)) return false;
-
-                ///    var methodVersions = methodInfo
-                ///        .GetCustomAttributes(true)
-                ///        .OfType<ApiVersionAttribute>()
-                ///        .SelectMany(attr => attr.Versions);
-                ///    var allow = methodVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
-                ///    if (allow) return true;
-
-                ///    var declaringTypeVersions = methodInfo.DeclaringType
-                ///        .GetCustomAttributes(true)
-                ///        .OfType<ApiVersionAttribute>()
-                ///        .SelectMany(attr => attr.Versions);
-
-                ///    return declaringTypeVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
-                ///});
-
-                ///c.OperationFilter<SwaggerDefaultValueFilter>();
+                //c.DocInclusionPredicate((docName, apiDesc) =>
+                //{
+                //    if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo)) return false;
+                //
+                //    var methodVersions = methodInfo
+                //        .GetCustomAttributes(true)
+                //        .OfType<ApiVersionAttribute>()
+                //        .SelectMany(attr => attr.Versions);
+                //    var allow = methodVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
+                //    if (allow) return true;
+                //
+                //    var declaringTypeVersions = methodInfo.DeclaringType
+                //        .GetCustomAttributes(true)
+                //        .OfType<ApiVersionAttribute>()
+                //        .SelectMany(attr => attr.Versions);
+                //
+                //    return declaringTypeVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
+                //});
+                //
+                //c.OperationFilter<SwaggerDefaultValueFilter>();
 
             });
             return services;

@@ -44,12 +44,6 @@ namespace Senparc.Xncf.Swagger.Builder
     {
         /// <summary>
         /// Adds the configured Swagger JSON endpoints and Swagger UI to the application pipeline.
-        /// The method returns immediately without modifying the pipeline when Swagger is disabled.
-        /// </summary>
-        /// <param name="app">The ASP.NET Core application builder.</param>
-        /// <returns>The same application builder after Swagger middleware has been registered.</returns>
-        /// <summary>
-        /// Adds the configured Swagger JSON endpoints and Swagger UI to the application pipeline.
         /// </summary>
         /// <param name="app">The ASP.NET Core application builder.</param>
         /// <returns>The same application builder after Swagger middleware is registered.</returns>

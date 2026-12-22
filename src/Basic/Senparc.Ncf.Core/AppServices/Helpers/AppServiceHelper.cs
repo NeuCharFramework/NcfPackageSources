@@ -39,7 +39,7 @@ namespace Senparc.Ncf.Core.AppServices
     /// failed response. Exceptions raised by an optional exception handler or
     /// completion callback occur outside that conversion boundary and propagate
     /// to the caller.
-    /// </summary>
+    /// </remarks>
     public static class AppServiceHelper
     {
 

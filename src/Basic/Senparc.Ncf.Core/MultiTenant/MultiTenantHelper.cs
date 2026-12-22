@@ -36,7 +36,7 @@ namespace Senparc.Ncf.Core.MultiTenant
     /// <remarks>
     /// Installation mode bypasses the normal match-success requirement because tenant
     /// services may not yet be fully initialized while the application is being set up.
-    /// </summary>
+    /// </remarks>
     public static class MultiTenantHelper
     {
         /// <summary>

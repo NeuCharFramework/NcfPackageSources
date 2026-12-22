@@ -37,7 +37,6 @@ namespace Senparc.Areas.Admin.Domain.Cache;
 
 /// <summary>
 /// Represents the Full Neu Char Function Provit Access.
-
 /// </summary>
 public class FullNeuCharFunctionProvitAccess
 {
@@ -121,7 +120,6 @@ public class FullNeuCharFunctionProvitAccessCache : BaseCache<FullNeuCharFunctio
 
     /// <summary>
     /// Stores the build index.
-
     /// </summary>
     private static Dictionary<string, NeuCharFunctionProvitAccess> BuildIndex(
         List<NeuCharFunctionProvitAccess> items)

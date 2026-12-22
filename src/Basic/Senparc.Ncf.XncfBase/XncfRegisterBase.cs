@@ -525,12 +525,13 @@ namespace Senparc.Ncf.XncfBase
 
         // The former public DbContextOptionsAction member was superseded by
         // DbContextOptionsActionBase and provider-specific configuration hooks.
-        ///public Action<IRelationalDbContextOptionsBuilderInfrastructure, XncfDatabaseData> DbContextOptionsAction => (builder, xncfDatabaseData) =>
-        ///{
-        ///    if (xncfDatabaseData!=null && !xncfDatabaseData.AssemblyName.IsNullOrEmpty())
-        ///    {
-
-        ///    }
-        ///};
+        //public Action<IRelationalDbContextOptionsBuilderInfrastructure, XncfDatabaseData> DbContextOptionsAction => (builder, xncfDatabaseData) =>
+        //{
+        //    if (xncfDatabaseData!=null && !xncfDatabaseData.AssemblyName.IsNullOrEmpty())
+        //
+        //    {
+        //
+        //    }
+        //};
     }
 }

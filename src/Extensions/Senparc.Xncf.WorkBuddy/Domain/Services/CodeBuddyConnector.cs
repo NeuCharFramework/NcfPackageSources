@@ -1,61 +1,80 @@
 using System.Text.Json;
 using Senparc.AI.WorkBuddy;
 using Senparc.Xncf.Connectors.Abstractions;
+using Senparc.Xncf.WorkBuddy;
 
 namespace Senparc.Xncf.WorkBuddy.Domain.Services;
 
-public sealed class WorkBuddyConnector(WorkBuddyRunService runs) : IConnectorProvider
+public sealed class CodeBuddyConnector(WorkBuddyRunService runs) : IConnectorProvider
 {
-    public const string ProviderKey = "workbuddy";
+    public const string ProviderKey = "codebuddy";
+    public const string LegacyProviderKey = "workbuddy";
+
+    public static bool IsLegacyConfiguration(IReadOnlyDictionary<string, string> values) =>
+        values.ContainsKey("baseAddress") || values.ContainsKey("apiPrefix");
 
     public ConnectorDescriptor Describe() => new()
     {
         Key = ProviderKey,
-        Name = "WorkBuddy",
-        Description = "Run bounded tasks through a configured WorkBuddy HTTP API and inspect the run lifecycle.",
+        Name = WorkBuddyResource.Get("Connector.CodeBuddy.Name", "CodeBuddy Code"),
+        Description = WorkBuddyResource.Get(
+            "Connector.CodeBuddy.Description",
+            "Run bounded tasks through the CodeBuddy Code local HTTP API and inspect the run lifecycle."),
         Icon = "fa fa-terminal",
         Fields =
         [
             new()
             {
                 Key = "baseAddress",
-                Label = "WorkBuddy API address",
-                Description = "Use the WorkBuddy server address. The default is the local beta HTTP API.",
+                Label = WorkBuddyResource.Get("Connector.CodeBuddy.BaseAddress", "CodeBuddy Code API address"),
+                Description = WorkBuddyResource.Get(
+                    "Connector.CodeBuddy.BaseAddress.Description",
+                    "Use the CodeBuddy Code server address. The default is the local beta HTTP API."),
                 Required = true,
                 Placeholder = "http://127.0.0.1:8080"
             },
             new()
             {
                 Key = "apiPrefix",
-                Label = "API prefix",
-                Description = "The REST prefix used by WorkBuddy.",
+                Label = WorkBuddyResource.Get("Connector.CodeBuddy.ApiPrefix", "API prefix"),
+                Description = WorkBuddyResource.Get(
+                    "Connector.CodeBuddy.ApiPrefix.Description",
+                    "The REST prefix used by CodeBuddy Code."),
                 Placeholder = "/api/v1"
             },
             new()
             {
                 Key = "bearerToken",
-                Label = "Bearer token",
-                Description = "Optional token. It is protected by the Connector module before persistence.",
+                Label = WorkBuddyResource.Get("Connector.CodeBuddy.BearerToken", "Bearer token"),
+                Description = WorkBuddyResource.Get(
+                    "Connector.CodeBuddy.BearerToken.Description",
+                    "Optional token. It is protected by the Connector module before persistence."),
                 Kind = ConnectorFieldKind.Secret
             },
             new()
             {
                 Key = "timeoutSeconds",
-                Label = "Timeout seconds",
-                Description = "Bound the HTTP connection and command startup timeout.",
+                Label = WorkBuddyResource.Get("Connector.CodeBuddy.TimeoutSeconds", "Timeout seconds"),
+                Description = WorkBuddyResource.Get(
+                    "Connector.CodeBuddy.TimeoutSeconds.Description",
+                    "Bound the HTTP connection and command startup timeout."),
                 Placeholder = "60"
             }
         ],
         Actions =
         [
-            Action("run-task", "Run task", "Start a bounded WorkBuddy task.",
+            Action("run-task", "Connector.CodeBuddy.Action.RunTask",
+                "Start a bounded CodeBuddy Code task.",
                 Parameter("prompt", "Prompt", true),
                 Parameter("sessionId", "Session ID", false),
                 Parameter("workingDirectory", "Working directory", false)),
-            Action("list-sessions", "List sessions", "List sessions available to the WorkBuddy account."),
-            Action("get-status", "Get run status", "Read a locally tracked WorkBuddy run.",
+            Action("list-sessions", "Connector.CodeBuddy.Action.ListSessions",
+                "List sessions available to the CodeBuddy Code account."),
+            Action("get-status", "Connector.CodeBuddy.Action.GetStatus",
+                "Read a locally tracked CodeBuddy Code run.",
                 Parameter("runId", "Run ID", true)),
-            Action("cancel-run", "Cancel run", "Cancel a running WorkBuddy task.",
+            Action("cancel-run", "Connector.CodeBuddy.Action.CancelRun",
+                "Cancel a running CodeBuddy Code task.",
                 Parameter("runId", "Run ID", true))
         ]
     };
@@ -106,7 +125,7 @@ public sealed class WorkBuddyConnector(WorkBuddyRunService runs) : IConnectorPro
                         {
                             new
                             {
-                                type = "workbuddy-run",
+                                type = "codebuddy-run",
                                 task = new
                                 {
                                     RunId = run.Id,
@@ -125,7 +144,7 @@ public sealed class WorkBuddyConnector(WorkBuddyRunService runs) : IConnectorPro
                         GetRequired(context.Arguments, "runId"),
                         cancellationToken: cancellationToken).ConfigureAwait(false);
                     return snapshot == null
-                        ? ConnectorInvocationResult.Fail("WorkBuddy run was not found.")
+                        ? ConnectorInvocationResult.Fail("CodeBuddy Code run was not found.")
                         : ConnectorInvocationResult.Ok(JsonSerializer.Serialize(snapshot));
                 case "cancel-run":
                     var cancelled = await runs.CancelAsync(
@@ -133,7 +152,7 @@ public sealed class WorkBuddyConnector(WorkBuddyRunService runs) : IConnectorPro
                         cancellationToken: cancellationToken).ConfigureAwait(false);
                     return ConnectorInvocationResult.Ok(JsonSerializer.Serialize(new { cancelled }));
                 default:
-                    return ConnectorInvocationResult.Fail($"Unsupported WorkBuddy action: {context.ActionKey}");
+                    return ConnectorInvocationResult.Fail($"Unsupported CodeBuddy Code action: {context.ActionKey}");
             }
         }
         catch (Exception exception)
@@ -144,13 +163,13 @@ public sealed class WorkBuddyConnector(WorkBuddyRunService runs) : IConnectorPro
 
     private static ConnectorActionDescriptor Action(
         string key,
-        string name,
+        string nameKey,
         string description,
         params ConnectorParameterDescriptor[] parameters) => new()
     {
         Key = key,
-        Name = name,
-        Description = description,
+        Name = WorkBuddyResource.Get(nameKey, description),
+        Description = WorkBuddyResource.Get(nameKey + ".Description", description),
         Parameters = parameters
     };
 

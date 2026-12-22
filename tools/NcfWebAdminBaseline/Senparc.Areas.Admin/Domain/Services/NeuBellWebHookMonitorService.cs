@@ -40,7 +40,6 @@ namespace Senparc.Areas.Admin.Domain.Services;
 
 /// <summary>
 /// Represents the Neu Bell Web Hook Monitor Service.
-
 /// </summary>
 public sealed class NeuBellWebHookMonitorService : IHostedService, IDisposable
 {

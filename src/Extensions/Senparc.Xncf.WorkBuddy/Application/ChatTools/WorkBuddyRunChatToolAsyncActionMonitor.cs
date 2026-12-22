@@ -8,7 +8,8 @@ public sealed class WorkBuddyRunChatToolAsyncActionMonitor(
 {
     public bool Supports(ChatToolAsyncAction action)
         => action != null
-           && string.Equals(action.ActionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase);
+           && (string.Equals(action.ActionType, "codebuddy-run", StringComparison.OrdinalIgnoreCase)
+               || string.Equals(action.ActionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase));
 
     public async Task<ChatToolAsyncActionState> GetStateAsync(
         ChatToolAsyncAction action,
@@ -22,7 +23,7 @@ public sealed class WorkBuddyRunChatToolAsyncActionMonitor(
                 action.Target,
                 "failed",
                 true,
-                "WorkBuddy run was not found or is not accessible.",
+                "CodeBuddy Code run was not found or is not accessible.",
                 null);
         }
 
@@ -42,7 +43,7 @@ public sealed class WorkBuddyRunChatToolAsyncActionMonitor(
             action.Target,
             status,
             terminal,
-            snapshot.Error ?? snapshot.Output ?? $"WorkBuddy {snapshot.Status}.",
+            snapshot.Error ?? snapshot.Output ?? $"CodeBuddy Code {snapshot.Status}.",
             snapshot.Output);
     }
 }

@@ -93,9 +93,6 @@ public sealed record NeuBellWebHookOperation
 
 /// <summary>
 /// Represents the Neu Bell Web Hook Dispatcher.
-
-/// Represents the Neu Bell Web Hook Dispatcher.
-
 /// </summary>
 public sealed class NeuBellWebHookDispatcher
 {

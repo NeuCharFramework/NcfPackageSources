@@ -43,7 +43,7 @@ public sealed class NeuCharWorkflowParameterProtector
     private const string ProtectedPrefix = "ncp:v1:";
     private const string ProtectionPurpose = "Senparc.Xncf.NeuCharWorkflow.FunctionParameters.v1";
     private readonly IDataProtector _protector;
-    private readonly PostQuantumSecretProtector _postQuantumProtector;
+    private readonly PostQuantumSecretProtector? _postQuantumProtector;
 
     /// <summary>
     /// Initializes the workflow parameter protector with a stable purpose string.
@@ -51,7 +51,7 @@ public sealed class NeuCharWorkflowParameterProtector
     /// <param name="provider">The Data Protection provider.</param>
     public NeuCharWorkflowParameterProtector(
         IDataProtectionProvider provider,
-        IPostQuantumKeyProvider postQuantumKeys = null)
+        IPostQuantumKeyProvider? postQuantumKeys = null)
     {
         _protector = provider.CreateProtector(ProtectionPurpose);
         _postQuantumProtector = postQuantumKeys == null

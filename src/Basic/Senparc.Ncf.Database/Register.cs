@@ -42,7 +42,7 @@ namespace Senparc.Ncf.Database
     /// <see cref="DatabaseConfigurationFactory.Instance"/>. This class does not
     /// register a database provider by itself; the selected configuration is
     /// consumed later when NCF creates or configures an EF Core context.
-    /// </summary>
+    /// </remarks>
     public static class Register
     {
         #region UseNcfDatabase

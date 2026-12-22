@@ -7,6 +7,7 @@
     const canvasHost = document.getElementById('viewport');
     const maxTriangles = 2000000;
     const maxBytes = 32 * 1024 * 1024;
+    const labels = manifest.controls || {};
 
     function fail(error) {
         console.error('[Workspace3D]', error);
@@ -534,6 +535,142 @@
         controls.update();
     }
 
+    function forEachMaterial(object, callback) {
+        object.traverse(item => {
+            if (!item.isMesh || !item.material) return;
+            const materials = Array.isArray(item.material) ? item.material : [item.material];
+            materials.forEach(callback);
+        });
+    }
+
+    function createSceneControls(modelRoot, object, scene, camera, controls) {
+        const toolbar = document.createElement('div');
+        toolbar.id = 'scene-controls';
+        toolbar.setAttribute('role', 'group');
+        toolbar.setAttribute('aria-label', labels.settings || '3D scene settings');
+
+        const title = document.createElement('strong');
+        title.textContent = labels.settings || '3D scene settings';
+        toolbar.appendChild(title);
+
+        const axisLabel = document.createElement('label');
+        axisLabel.className = 'scene-control-axis';
+        axisLabel.textContent = labels.sourceUpAxis || 'Model up axis';
+        const axisSelect = document.createElement('select');
+        axisSelect.setAttribute('aria-label', labels.sourceUpAxis || 'Model up axis');
+        [
+            ['y', labels.axisYUp || 'Y-up'],
+            ['z', labels.axisZUp || 'Z-up'],
+            ['x', labels.axisXUp || 'X-up']
+        ].forEach(([value, text]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            axisSelect.appendChild(option);
+        });
+        axisLabel.appendChild(axisSelect);
+        toolbar.appendChild(axisLabel);
+
+        const helperGroup = new THREE.Group();
+        helperGroup.name = 'WorkspaceSceneHelpers';
+        scene.add(helperGroup);
+
+        const state = {
+            axes: true,
+            grid: true,
+            mesh: true,
+            wireframe: false,
+            smooth: true,
+            autoRotate: false
+        };
+
+        function rebuildHelpers() {
+            while (helperGroup.children.length) {
+                helperGroup.remove(helperGroup.children[0]);
+            }
+            const box = new THREE.Box3().setFromObject(modelRoot);
+            const size = box.getSize(new THREE.Vector3());
+            const helperSize = Math.max(size.x, size.y, size.z, 1);
+            if (state.axes) {
+                helperGroup.add(new THREE.AxesHelper(helperSize * 0.8));
+            }
+            if (state.grid) {
+                const grid = new THREE.GridHelper(helperSize * 2, 20, 0x64748b, 0xcbd5e1);
+                helperGroup.add(grid);
+            }
+        }
+
+        function applyMeshState() {
+            object.traverse(item => {
+                if (item.isMesh) item.visible = state.mesh;
+            });
+            forEachMaterial(object, material => {
+                material.wireframe = state.wireframe;
+                material.flatShading = !state.smooth;
+                material.needsUpdate = true;
+            });
+        }
+
+        function applyUpAxis(axis) {
+            modelRoot.rotation.set(0, 0, 0);
+            if (axis === 'z') modelRoot.rotation.x = -Math.PI / 2;
+            if (axis === 'x') modelRoot.rotation.z = Math.PI / 2;
+            rebuildHelpers();
+            fitCamera(modelRoot, camera, controls);
+        }
+
+        function addCheckbox(key, text, checked, onChange) {
+            const label = document.createElement('label');
+            label.className = 'scene-control-check';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.checked = checked;
+            input.addEventListener('change', () => onChange(input.checked));
+            label.appendChild(input);
+            const span = document.createElement('span');
+            span.textContent = text;
+            label.appendChild(span);
+            toolbar.appendChild(label);
+            return input;
+        }
+
+        addCheckbox('axes', labels.showAxes || 'Show axes', state.axes, value => {
+            state.axes = value;
+            rebuildHelpers();
+        });
+        addCheckbox('grid', labels.showGrid || 'Show grid', state.grid, value => {
+            state.grid = value;
+            rebuildHelpers();
+        });
+        addCheckbox('mesh', labels.showMesh || 'Show mesh', state.mesh, value => {
+            state.mesh = value;
+            applyMeshState();
+        });
+        addCheckbox('wireframe', labels.showWireframe || 'Wireframe', state.wireframe, value => {
+            state.wireframe = value;
+            applyMeshState();
+        });
+        addCheckbox('smooth', labels.smoothShading || 'Smooth shading', state.smooth, value => {
+            state.smooth = value;
+            applyMeshState();
+        });
+        addCheckbox('autoRotate', labels.autoRotate || 'Auto rotate', state.autoRotate, value => {
+            state.autoRotate = value;
+            controls.autoRotate = value;
+        });
+
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.textContent = labels.resetView || 'Reset view';
+        reset.addEventListener('click', () => fitCamera(modelRoot, camera, controls));
+        toolbar.appendChild(reset);
+
+        axisSelect.value = manifest.upAxis || 'y';
+        axisSelect.addEventListener('change', () => applyUpAxis(axisSelect.value));
+        canvasHost.parentElement.insertBefore(toolbar, canvasHost);
+        applyUpAxis(axisSelect.value);
+    }
+
     async function start() {
         status.textContent = manifest.loading || '';
         if (!window.THREE) throw new Error('The local Three.js runtime is unavailable.');
@@ -542,9 +679,12 @@
         renderer.setClearColor(0xf5f7fa, 1);
         canvasHost.appendChild(renderer.domElement);
         const scene = new THREE.Scene();
+        scene.up.set(0, 1, 0);
         const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+        camera.up.set(0, 1, 0);
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
+        controls.screenSpacePanning = false;
         scene.add(new THREE.HemisphereLight(0xffffff, 0x43536a, 1.8));
         const light = new THREE.DirectionalLight(0xffffff, 2.2);
         light.position.set(4, 6, 3);
@@ -557,8 +697,11 @@
         else if (extension === 'stl') object = parseStl(await readArrayBuffer(manifest.url));
         else if (extension === 'ply') object = parsePly(await readArrayBuffer(manifest.url));
         else throw new Error('Unsupported 3D format.');
-        scene.add(object);
-        fitCamera(object, camera, controls);
+        const modelRoot = new THREE.Group();
+        modelRoot.name = 'WorkspaceModel';
+        modelRoot.add(object);
+        scene.add(modelRoot);
+        createSceneControls(modelRoot, object, scene, camera, controls);
         const resize = () => {
             const width = Math.max(canvasHost.clientWidth, 1);
             const height = Math.max(canvasHost.clientHeight, 1);

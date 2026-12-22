@@ -40,9 +40,6 @@ namespace Senparc.Areas.Admin.Domain.Services;
 
 /// <summary>
 /// Represents the Neu Bell Web Hook Template.
-
-/// Represents the Neu Bell Web Hook Template.
-
 /// </summary>
 public static class NeuBellWebHookTemplate
 {
@@ -92,10 +89,6 @@ public static class NeuBellWebHookTemplate
     }
 
     /// <summary>
-    /// Stores the render url.
-
-    /// </summary>
-    /// <summary>
     /// Replaces recognized tokens in a URL template and URI-escapes each value.
     /// </summary>
     /// <param name="urlTemplate">The URL template.</param>
@@ -114,13 +107,6 @@ public static class NeuBellWebHookTemplate
         });
     }
 
-    /// <summary>
-    /// Stores the render body.
-
-    /// Stores the render body.
-
-    /// Stores the render body.
-    /// </summary>
     /// <summary>
     /// Renders a webhook body and selects JSON or UTF-8 text content type based
     /// on the first non-whitespace character of the template.

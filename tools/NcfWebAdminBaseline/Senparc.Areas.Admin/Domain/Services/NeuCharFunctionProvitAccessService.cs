@@ -128,8 +128,6 @@ public sealed class NeuCharFunctionProvitAccessService : BaseClientService<NeuCh
 
     /// <summary>
     /// Stores the delete policy.
-
-    /// Stores the delete policy.
     /// </summary>
     public async Task<bool> DeletePolicyAsync(
         string moduleUid,

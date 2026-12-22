@@ -1458,18 +1458,25 @@
             publish(activateTab(snapshot(), id), 'activate');
         };
 
-        root.ncfRefreshActiveAdminTab = function () {
-            var activeId = String(snapshot().activeId || '');
+        root.ncfRefreshAdminTab = function (id) {
+            var tabId = String(id || '');
+            if (!tabId) {
+                return false;
+            }
             var frames = root.document.querySelectorAll('.admin-tab-frame');
             var frame = Array.from(frames).find(function (item) {
-                return item.getAttribute('data-tab-id') === activeId;
+                return item.getAttribute('data-tab-id') === tabId;
             });
             if (!frame || !frame.contentWindow) {
-                console.error('[NCF][AdminTabs] Active iframe is unavailable:', activeId);
+                console.error('[NCF][AdminTabs] Iframe is unavailable:', tabId);
                 return false;
             }
             frame.contentWindow.location.reload();
             return true;
+        };
+
+        root.ncfRefreshActiveAdminTab = function () {
+            return root.ncfRefreshAdminTab(snapshot().activeId);
         };
 
         root.ncfReturnAdminTabToSource = function (id) {

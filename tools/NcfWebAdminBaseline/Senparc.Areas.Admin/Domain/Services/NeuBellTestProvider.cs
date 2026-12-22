@@ -115,7 +115,6 @@ public sealed class NeuBellTestProvider : INeuBellProvider, INeuBellConsumablePr
 
     /// <summary>
     /// Stores the send and get item.
-
     /// </summary>
     public NeuBellItem SendAndGetItem()
     {

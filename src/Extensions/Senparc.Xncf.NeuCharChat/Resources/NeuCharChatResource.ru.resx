@@ -1627,6 +1627,18 @@
   <data name="NeuCharChat.WorkspaceArtifact.Download" xml:space="preserve"><value>Скачать исходный файл: {0}</value></data>
   <data name="NeuCharChat.Workspace3D.Loading" xml:space="preserve"><value>Загрузка безопасного 3D-просмотра…</value></data>
   <data name="NeuCharChat.Workspace3D.LoadError" xml:space="preserve"><value>Не удалось загрузить 3D-просмотр</value></data>
+  <data name="NeuCharChat.Workspace3D.Settings" xml:space="preserve"><value>Настройки 3D-сцены</value></data>
+  <data name="NeuCharChat.Workspace3D.SourceUpAxis" xml:space="preserve"><value>Верхняя ось модели</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisYUp" xml:space="preserve"><value>Ось Y вверх</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisZUp" xml:space="preserve"><value>Ось Z вверх</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisXUp" xml:space="preserve"><value>Ось X вверх</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowAxes" xml:space="preserve"><value>Показывать оси</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowGrid" xml:space="preserve"><value>Показывать сетку</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowMesh" xml:space="preserve"><value>Показывать меш</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowWireframe" xml:space="preserve"><value>Показывать каркас</value></data>
+  <data name="NeuCharChat.Workspace3D.SmoothShading" xml:space="preserve"><value>Сглаженное затенение</value></data>
+  <data name="NeuCharChat.Workspace3D.AutoRotate" xml:space="preserve"><value>Автоповорот</value></data>
+  <data name="NeuCharChat.Workspace3D.ResetView" xml:space="preserve"><value>Сбросить вид</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Date" xml:space="preserve"><value>Дата журнала</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.DateHint" xml:space="preserve"><value>Необязательно, yyyyMMdd; без значения используется сегодня</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Question" xml:space="preserve"><value>Вопрос анализа</value></data>

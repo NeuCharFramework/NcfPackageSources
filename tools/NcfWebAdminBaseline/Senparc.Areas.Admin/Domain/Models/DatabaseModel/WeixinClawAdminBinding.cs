@@ -35,7 +35,6 @@ namespace Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 
 /// <summary>
 /// Represents the Weixin Claw Admin Binding.
-
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(WeixinClawAdminBinding))]
 [Serializable]

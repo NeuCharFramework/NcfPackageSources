@@ -79,6 +79,9 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<Microsoft365TokenStore>();
         services.AddScoped<Microsoft365ConnectorService>();
         services.AddScoped<IConnectorProvider, Microsoft365Connector>();
+        services.AddScoped<CodeBuddyConnector>();
+        services.AddScoped<IConnectorProvider>(provider =>
+            provider.GetRequiredService<CodeBuddyConnector>());
         services.AddScoped<WorkBuddyConnector>();
         services.AddScoped<IConnectorProvider>(provider =>
             provider.GetRequiredService<WorkBuddyConnector>());

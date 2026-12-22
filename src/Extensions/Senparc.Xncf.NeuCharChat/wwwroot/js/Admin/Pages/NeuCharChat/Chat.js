@@ -514,6 +514,8 @@ var chatApp = new Vue({
       agentTaskPreviewAction: null,
       workspacePreviewWidth: 420,
       workspacePreviewMaxWidth: 420,
+      workspacePreviewBeforeExpand: 420,
+      workspacePreviewExpanded: false,
       workspacePreviewOverlay: false,
       workspacePreviewSource: false,
       workspacePreviewEditing: false,
@@ -1983,12 +1985,29 @@ var chatApp = new Vue({
       this.workspacePreviewMaxWidth = this.workspacePreviewOverlay
         ? container.clientWidth
         : availableWidth - chatMinWidth;
-      this.workspacePreviewWidth = Math.min(this.workspacePreviewWidth, this.workspacePreviewMaxWidth);
+      this.workspacePreviewWidth = this.workspacePreviewExpanded
+        ? this.workspacePreviewMaxWidth
+        : Math.min(this.workspacePreviewWidth, this.workspacePreviewMaxWidth);
     },
 
     expandWorkspacePreview() {
       this.updateWorkspacePreviewLayout();
+      if (!this.workspacePreviewExpanded) {
+        this.workspacePreviewBeforeExpand = this.workspacePreviewWidth;
+      }
+      this.workspacePreviewExpanded = true;
       this.workspacePreviewWidth = this.workspacePreviewMaxWidth;
+    },
+
+    toggleWorkspacePreviewWidth() {
+      if (this.workspacePreviewExpanded) {
+        this.workspacePreviewExpanded = false;
+        this.workspacePreviewWidth = Math.min(
+          this.workspacePreviewMaxWidth,
+          Math.max(320, this.workspacePreviewBeforeExpand));
+        return;
+      }
+      this.expandWorkspacePreview();
     },
 
     async loadWorkspaceEntries(relativePath) {
@@ -2466,7 +2485,8 @@ var chatApp = new Vue({
 
     agentTaskUrl(attachment, embedded) {
       if (!this.isMessageAsyncAction(attachment)) return '';
-      if (attachment.actionType === 'workbuddy-run') {
+      if (attachment.actionType === 'codebuddy-run'
+        || attachment.actionType === 'workbuddy-run') {
         const query = new URLSearchParams();
         if (attachment.actionTarget) query.set('runId', attachment.actionTarget);
         if (embedded) {
@@ -2502,12 +2522,15 @@ var chatApp = new Vue({
       return !!attachment
         && (attachment.actionType === 'agents-task'
           || attachment.actionType === 'workflow-run'
+          || attachment.actionType === 'codebuddy-run'
           || attachment.actionType === 'workbuddy-run')
         && !!(attachment.actionTarget || attachment.actionTargetId);
     },
 
     messageActionTypeLabel(attachment) {
-      if (attachment && attachment.actionType === 'workbuddy-run') return 'WorkBuddy Run';
+      if (attachment
+        && (attachment.actionType === 'codebuddy-run'
+          || attachment.actionType === 'workbuddy-run')) return 'CodeBuddy Code Run';
       return ncfT(attachment && attachment.actionType === 'workflow-run'
         ? 'NeuCharChat.Action.WorkflowRun'
         : 'NeuCharChat.Action.AgentTask');
@@ -2784,12 +2807,27 @@ var chatApp = new Vue({
         url: main.url,
         dependencies,
         origin: window.location.origin,
+        upAxis: 'y',
         loading: ncfT('NeuCharChat.Workspace3D.Loading'),
-        loadError: ncfT('NeuCharChat.Workspace3D.LoadError')
+        loadError: ncfT('NeuCharChat.Workspace3D.LoadError'),
+        controls: {
+          settings: ncfT('NeuCharChat.Workspace3D.Settings'),
+          sourceUpAxis: ncfT('NeuCharChat.Workspace3D.SourceUpAxis'),
+          axisYUp: ncfT('NeuCharChat.Workspace3D.AxisYUp'),
+          axisZUp: ncfT('NeuCharChat.Workspace3D.AxisZUp'),
+          axisXUp: ncfT('NeuCharChat.Workspace3D.AxisXUp'),
+          showAxes: ncfT('NeuCharChat.Workspace3D.ShowAxes'),
+          showGrid: ncfT('NeuCharChat.Workspace3D.ShowGrid'),
+          showMesh: ncfT('NeuCharChat.Workspace3D.ShowMesh'),
+          showWireframe: ncfT('NeuCharChat.Workspace3D.ShowWireframe'),
+          smoothShading: ncfT('NeuCharChat.Workspace3D.SmoothShading'),
+          autoRotate: ncfT('NeuCharChat.Workspace3D.AutoRotate'),
+          resetView: ncfT('NeuCharChat.Workspace3D.ResetView')
+        }
       }));
       return `<!doctype html><html data-manifest="${manifest}"><head>`
         + `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${window.location.origin} 'self'; connect-src ${window.location.origin} 'self'; img-src ${window.location.origin} 'self' data: blob:; style-src 'unsafe-inline';">`
-        + `<style>html,body,#viewport{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f7fa}#status{position:absolute;left:12px;bottom:10px;right:12px;color:#64748b;font:12px/1.4 system-ui}#status.error{color:#b91c1c;background:#fff;padding:8px;border-radius:6px}</style></head><body>`
+        + `<style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f7fa}#viewport{position:absolute;inset:0}#scene-controls{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid rgba(148,163,184,.55);border-radius:8px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(15,23,42,.12);color:#334155;font:12px/1.35 system-ui,sans-serif;backdrop-filter:blur(4px)}#scene-controls strong{margin-right:2px;color:#0f172a}#scene-controls label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#scene-controls select,#scene-controls button{border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#334155;font:inherit;padding:2px 6px}#scene-controls button{cursor:pointer}#scene-controls button:hover{background:#f1f5f9}#status{position:absolute;z-index:3;left:12px;bottom:10px;right:12px;color:#64748b;font:12px/1.4 system-ui}#status.error{color:#b91c1c;background:#fff;padding:8px;border-radius:6px}</style></head><body>`
         + `<div id="viewport"></div><div id="status"></div>`
         + `<script src="/js/PromptRange/lib/three.min.js"></script>`
         + `<script src="/js/PromptRange/lib/OrbitControls.js"></script>`
@@ -2916,6 +2954,7 @@ var chatApp = new Vue({
       event.preventDefault();
       this.stopWorkspacePreviewResize();
       this.updateWorkspacePreviewLayout();
+      this.workspacePreviewExpanded = false;
       const startX = event.clientX;
       const startWidth = event.currentTarget.parentElement.getBoundingClientRect().width;
       this.workspaceResizeHandler = (moveEvent) => {

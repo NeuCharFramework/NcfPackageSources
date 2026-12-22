@@ -4,12 +4,52 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AdminChat.Function.StartWorkBuddy" xml:space="preserve"><value>Start WorkBuddy task</value></data>
-  <data name="AdminChat.Function.StartWorkBuddyDescription" xml:space="preserve"><value>Start a bounded task through the configured WorkBuddy HTTP API.</value></data>
-  <data name="AdminChat.Function.GetWorkBuddyStatus" xml:space="preserve"><value>Get WorkBuddy status</value></data>
-  <data name="AdminChat.Function.GetWorkBuddyStatusDescription" xml:space="preserve"><value>Read the status and output of a WorkBuddy run.</value></data>
-  <data name="AdminChat.Function.CancelWorkBuddy" xml:space="preserve"><value>Cancel WorkBuddy run</value></data>
-  <data name="AdminChat.Function.CancelWorkBuddyDescription" xml:space="preserve"><value>Cancel a running WorkBuddy task.</value></data>
-  <data name="AdminChat.Function.ListWorkBuddySessions" xml:space="preserve"><value>List WorkBuddy sessions</value></data>
-  <data name="AdminChat.Function.ListWorkBuddySessionsDescription" xml:space="preserve"><value>List sessions from the configured WorkBuddy account.</value></data>
+  <data name="AdminChat.Function.StartWorkBuddy" xml:space="preserve"><value>Start CodeBuddy Code task</value></data>
+  <data name="AdminChat.Function.StartWorkBuddyDescription" xml:space="preserve"><value>Start a bounded task through the configured CodeBuddy Code HTTP API.</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatus" xml:space="preserve"><value>Get CodeBuddy Code status</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatusDescription" xml:space="preserve"><value>Read the status and output of a CodeBuddy Code run.</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddy" xml:space="preserve"><value>Cancel CodeBuddy Code run</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddyDescription" xml:space="preserve"><value>Cancel a running CodeBuddy Code task.</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessions" xml:space="preserve"><value>List CodeBuddy Code sessions</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessionsDescription" xml:space="preserve"><value>List sessions from the configured CodeBuddy Code account.</value></data>
+  <data name="Connector.CodeBuddy.Name" xml:space="preserve"><value>CodeBuddy Code</value></data>
+  <data name="Connector.CodeBuddy.Description" xml:space="preserve"><value>Start bounded tasks and inspect their run lifecycle through the CodeBuddy Code local HTTP API.</value></data>
+  <data name="Connector.CodeBuddy.BaseAddress" xml:space="preserve"><value>CodeBuddy Code API address</value></data>
+  <data name="Connector.CodeBuddy.BaseAddress.Description" xml:space="preserve"><value>Use the CodeBuddy Code server address. The default is the local beta HTTP API.</value></data>
+  <data name="Connector.CodeBuddy.ApiPrefix" xml:space="preserve"><value>API prefix</value></data>
+  <data name="Connector.CodeBuddy.ApiPrefix.Description" xml:space="preserve"><value>The REST prefix used by CodeBuddy Code.</value></data>
+  <data name="Connector.CodeBuddy.BearerToken" xml:space="preserve"><value>Bearer token</value></data>
+  <data name="Connector.CodeBuddy.BearerToken.Description" xml:space="preserve"><value>Optional token. The Connector module encrypts it before persistence.</value></data>
+  <data name="Connector.CodeBuddy.TimeoutSeconds" xml:space="preserve"><value>Timeout seconds</value></data>
+  <data name="Connector.CodeBuddy.TimeoutSeconds.Description" xml:space="preserve"><value>Bound the HTTP connection and task startup timeout.</value></data>
+  <data name="Connector.CodeBuddy.Action.RunTask" xml:space="preserve"><value>Run task</value></data>
+  <data name="Connector.CodeBuddy.Action.RunTask.Description" xml:space="preserve"><value>Start a bounded CodeBuddy Code task.</value></data>
+  <data name="Connector.CodeBuddy.Action.ListSessions" xml:space="preserve"><value>List sessions</value></data>
+  <data name="Connector.CodeBuddy.Action.ListSessions.Description" xml:space="preserve"><value>List sessions available to the CodeBuddy Code account.</value></data>
+  <data name="Connector.CodeBuddy.Action.GetStatus" xml:space="preserve"><value>Get run status</value></data>
+  <data name="Connector.CodeBuddy.Action.GetStatus.Description" xml:space="preserve"><value>Read a locally tracked CodeBuddy Code run.</value></data>
+  <data name="Connector.CodeBuddy.Action.CancelRun" xml:space="preserve"><value>Cancel run</value></data>
+  <data name="Connector.CodeBuddy.Action.CancelRun.Description" xml:space="preserve"><value>Cancel a running CodeBuddy Code task.</value></data>
+  <data name="Connector.WorkBuddy.Name" xml:space="preserve"><value>WorkBuddy</value></data>
+  <data name="Connector.WorkBuddy.Description" xml:space="preserve"><value>Connect to WorkBuddy Managed Agents through its OpenAPI and ACP conversation API.</value></data>
+  <data name="Connector.WorkBuddy.Endpoint" xml:space="preserve"><value>WorkBuddy OpenAPI endpoint</value></data>
+  <data name="Connector.WorkBuddy.Endpoint.Description" xml:space="preserve"><value>Use https://www.workbuddy.cn for SaaS, or the tenant service domain for dedicated or private deployments.</value></data>
+  <data name="Connector.WorkBuddy.EnterpriseId" xml:space="preserve"><value>Enterprise ID</value></data>
+  <data name="Connector.WorkBuddy.EnterpriseId.Description" xml:space="preserve"><value>The WorkBuddy enterprise ID.</value></data>
+  <data name="Connector.WorkBuddy.AgentId" xml:space="preserve"><value>Agent ID</value></data>
+  <data name="Connector.WorkBuddy.AgentId.Description" xml:space="preserve"><value>The WorkBuddy Managed Agent ID.</value></data>
+  <data name="Connector.WorkBuddy.VersionId" xml:space="preserve"><value>Version ID</value></data>
+  <data name="Connector.WorkBuddy.VersionId.Description" xml:space="preserve"><value>Optional enabled Agent version ID. Leave empty to use default routing.</value></data>
+  <data name="Connector.WorkBuddy.AgentUrl" xml:space="preserve"><value>Agent access address</value></data>
+  <data name="Connector.WorkBuddy.AgentUrl.Description" xml:space="preserve"><value>Optional public Agent access address. When empty, the standard address is derived from Agent ID.</value></data>
+  <data name="Connector.WorkBuddy.ApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="Connector.WorkBuddy.ApiKey.Description" xml:space="preserve"><value>Use a WorkBuddy open platform ck_ key or pt_ phantom token. It is protected before persistence.</value></data>
+  <data name="Connector.WorkBuddy.TimeoutSeconds" xml:space="preserve"><value>Timeout seconds</value></data>
+  <data name="Connector.WorkBuddy.TimeoutSeconds.Description" xml:space="preserve"><value>Bound control-plane and ACP request timeouts.</value></data>
+  <data name="Connector.WorkBuddy.Action.RunTask" xml:space="preserve"><value>Run task</value></data>
+  <data name="Connector.WorkBuddy.Action.RunTask.Description" xml:space="preserve"><value>Reuse or create a WorkBuddy Agent session and send one prompt.</value></data>
+  <data name="Connector.WorkBuddy.Action.ListSessions" xml:space="preserve"><value>List sessions</value></data>
+  <data name="Connector.WorkBuddy.Action.ListSessions.Description" xml:space="preserve"><value>List WorkBuddy sessions for the configured Agent.</value></data>
+  <data name="Connector.WorkBuddy.Action.CreateSession" xml:space="preserve"><value>Create session</value></data>
+  <data name="Connector.WorkBuddy.Action.CreateSession.Description" xml:space="preserve"><value>Create a WorkBuddy Agent session. Creating a session may start a billable runtime.</value></data>
 </root>

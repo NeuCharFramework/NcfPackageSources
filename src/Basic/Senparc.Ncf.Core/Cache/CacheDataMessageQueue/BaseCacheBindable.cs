@@ -90,7 +90,6 @@ namespace Senparc.Ncf.Core.Cache
         /// <summary>
         /// Sets a backing field and exposes the standard property-change notification.
         /// </summary>
-        /// <typeparam name="T">The cache data type.</typeparam>
         /// <param name="storage">The backing field.</param>
         /// <param name="value">The new value.</param>
         /// <param name="propertyName">The caller property name.</param>

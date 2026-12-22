@@ -36,7 +36,6 @@ public interface INeuBellModuleAvailabilityService
 
 /// <summary>
 /// Represents the Neu Bell Module Availability Service.
-
 /// </summary>
 public sealed class NeuBellModuleAvailabilityService : INeuBellModuleAvailabilityService
 {

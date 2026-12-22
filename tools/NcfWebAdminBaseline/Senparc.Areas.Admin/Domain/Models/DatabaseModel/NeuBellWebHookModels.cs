@@ -289,7 +289,6 @@ public class NeuBellWebHook : EntityBase<int>
 
 /// <summary>
 /// Represents the Neu Bell Web Hook Log.
-
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(NeuBellWebHookLog))]
 [Serializable]

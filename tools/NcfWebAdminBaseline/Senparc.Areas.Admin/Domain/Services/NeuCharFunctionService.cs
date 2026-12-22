@@ -82,7 +82,6 @@ public sealed record NeuCharFunctionExecutionResult(
 
 /// <summary>
 /// Represents the Neu Char Function Service.
-
 /// </summary>
 public sealed class NeuCharFunctionService
 {

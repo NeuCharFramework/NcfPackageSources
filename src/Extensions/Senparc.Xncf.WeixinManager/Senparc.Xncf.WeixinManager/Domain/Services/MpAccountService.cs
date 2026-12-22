@@ -47,7 +47,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
         }
 
-        /// <summary>
         /// <summary>Gets a configured public account by identifier.</summary>
         /// <param name="accountId">The public-account identifier.</param>
         /// <returns>The matching DTO, or an empty DTO when lookup fails.</returns>

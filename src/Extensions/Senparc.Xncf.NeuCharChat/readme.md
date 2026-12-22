@@ -57,7 +57,11 @@ HTML, images, PDF, DOCX/XLSX/PPTX, and RTF files. RTF is parsed locally and
 rendered as escaped HTML; embedded objects, macros, fields, external resources,
 and active content are not executed. The same panel uses the existing local
 Three.js runtime for isolated GLB, GLTF, OBJ, STL, and ASCII/binary PLY model
-previews, with bounded model/dependency sizes and triangle counts.
+previews, with bounded model/dependency sizes and triangle counts. The scene
+explicitly uses Y-up by default; files authored with Z-up or X-up coordinates
+can be switched in the viewer. Axes, grid, mesh visibility, wireframe,
+smooth-shading, auto-rotate, and camera reset are available as local viewer
+options.
 
 Closing a chat observer does not cancel its active server-side run. After a
 connection interruption, the browser checks and reattaches to the same run

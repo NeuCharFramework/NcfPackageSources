@@ -32,9 +32,6 @@ namespace Senparc.Areas.Admin.Domain.Services
 {
     /// <summary>
     /// Represents the Login Captcha Service.
-
-    /// Represents the Login Captcha Service.
-
     /// </summary>
     public class LoginCaptchaService
     {
@@ -133,8 +130,6 @@ namespace Senparc.Areas.Admin.Domain.Services
     }
 
     /// <summary>
-    /// Represents the Svg Captcha Generator.
-
     /// Represents the Svg Captcha Generator.
     /// </summary>
     public static class SvgCaptchaGenerator

@@ -738,7 +738,6 @@ public sealed class NeuCharWorkflowEngine
     /// <summary>
     /// Validates nested workflow references, ownership, enablement, and cycle prevention.
     /// </summary>
-    /// </summary>
     /// <param name="graph">The graph containing sub-workflow nodes.</param>
     /// <param name="workflowId">The current workflow identifier, used to reject self-reference.</param>
     /// <param name="adminUserId">The workflow owner identifier.</param>
