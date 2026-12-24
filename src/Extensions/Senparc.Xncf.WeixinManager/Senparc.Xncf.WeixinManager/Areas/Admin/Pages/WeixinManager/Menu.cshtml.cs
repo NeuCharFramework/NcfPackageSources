@@ -10,17 +10,29 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261222
+    Change description: Ensure menu requests register the account and bind the returned menu payload.
+
+    Modified by: Senparc - 20261223
+    Change description: Add AJAX menu loading and fallback handling for current and conditional menus.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Service;
+using Senparc.Weixin.Exceptions;
+using Senparc.Weixin.MP;
 using Senparc.Weixin.MP.CommonAPIs;
+using Senparc.Weixin.MP.Containers;
+using Senparc.Weixin.MP.Entities;
+using Senparc.Weixin.MP.Entities.Menu;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
@@ -42,6 +54,25 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
         public async Task OnGetAsync(int accountId = 0) => await LoadAsync(accountId);
 
+        public async Task<IActionResult> OnGetLoadAjaxAsync(int accountId)
+        {
+            try
+            {
+                var account = await _accounts.GetObjectAsync(z => z.Id == accountId);
+                if (account == null)
+                {
+                    return Ok(new { button = Array.Empty<object>() }, false, "公众号配置不存在。");
+                }
+
+                await EnsureAccountRegisteredAsync(account);
+                return Ok(GetMenuPayload(account.AppId));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
         public async Task<IActionResult> OnPostLoadAsync()
         {
             await LoadAsync(AccountId);
@@ -49,12 +80,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             if (account == null) { Error = "公众号配置不存在。"; return Page(); }
             try
             {
-                var menu = CommonApi.GetMenu(account.AppId);
-                MenuJson = menu == null ? "{}" : JsonConvert.SerializeObject(menu, Formatting.Indented);
+                await EnsureAccountRegisteredAsync(account);
+                MenuJson = JsonConvert.SerializeObject(GetMenuPayload(account.AppId), Formatting.Indented);
             }
             catch (Exception ex)
             {
-                Error = ex.GetType().Name;
+                Error = $"{ex.GetType().Name}: {ex.Message}";
             }
             return Page();
         }
@@ -67,13 +98,21 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             if (string.IsNullOrWhiteSpace(MenuJson)) { Error = "请输入菜单 JSON。"; return Page(); }
             try
             {
+                await EnsureAccountRegisteredAsync(account);
                 var menu = JsonConvert.DeserializeObject<object>(MenuJson);
                 var result = CommonApi.CreateMenu(account.AppId, menu);
-                Message = result.errmsg == "ok" ? "菜单发布成功。" : result.errmsg;
+                if (string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    Message = "菜单发布成功。";
+                }
+                else
+                {
+                    Error = result.errmsg;
+                }
             }
             catch (Exception ex)
             {
-                Error = ex.GetType().Name;
+                Error = $"{ex.GetType().Name}: {ex.Message}";
             }
             return Page();
         }
@@ -85,20 +124,155 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             if (account == null) { Error = "公众号配置不存在。"; return Page(); }
             try
             {
+                await EnsureAccountRegisteredAsync(account);
                 var result = CommonApi.DeleteMenu(account.AppId);
-                Message = result.errmsg == "ok" ? "菜单删除成功。" : result.errmsg;
+                if (string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    Message = "菜单删除成功。";
+                }
+                else
+                {
+                    Error = result.errmsg;
+                }
             }
             catch (Exception ex)
             {
-                Error = ex.GetType().Name;
+                Error = $"{ex.GetType().Name}: {ex.Message}";
             }
             return Page();
+        }
+
+        private static object GetMenuPayload(string appId)
+        {
+            GetMenuResult menuResult = null;
+            WeixinMenuException menuException = null;
+            try
+            {
+                menuResult = CommonApi.GetMenu(appId);
+            }
+            catch (WeixinMenuException ex)
+            {
+                menuException = ex;
+            }
+
+            var menuError = menuResult != null
+                && !string.IsNullOrWhiteSpace(menuResult.errmsg)
+                && !string.Equals(menuResult.errmsg, "ok", StringComparison.OrdinalIgnoreCase)
+                ? menuResult.errmsg
+                : null;
+
+            if (menuResult?.menu?.button?.Count > 0)
+            {
+                return menuResult.menu;
+            }
+
+            var conditionalMenu = menuResult?.conditionalmenu?
+                .FirstOrDefault(z => z.button != null && z.button.Count > 0);
+            if (conditionalMenu != null)
+            {
+                return conditionalMenu;
+            }
+
+            try
+            {
+                var currentMenuResult = CommonApi.GetCurrentSelfMenuInfo(appId);
+                if (currentMenuResult != null
+                    && !string.IsNullOrWhiteSpace(currentMenuResult.errmsg)
+                    && !string.Equals(currentMenuResult.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(currentMenuResult.errmsg);
+                }
+
+                if (currentMenuResult?.selfmenu_info?.button?.Count > 0)
+                {
+                    return ConvertSelfMenu(currentMenuResult.selfmenu_info);
+                }
+            }
+            catch (Exception) when (menuException != null)
+            {
+                throw menuException;
+            }
+
+            if (!string.IsNullOrWhiteSpace(menuError))
+            {
+                throw new InvalidOperationException(menuError);
+            }
+
+            if (menuException != null)
+            {
+                throw menuException;
+            }
+
+            return menuResult?.menu ?? new ButtonGroup();
+        }
+
+        private static MenuPayload ConvertSelfMenu(SelfMenuFull_ButtonGroup menu)
+        {
+            return new MenuPayload
+            {
+                button = menu.button?.Select(z => ConvertSelfMenuButton(z)).ToList() ?? new List<MenuButtonPayload>()
+            };
+        }
+
+        private static MenuButtonPayload ConvertSelfMenuButton(SelfMenuFull_RootButton button)
+        {
+            return new MenuButtonPayload
+            {
+                type = button.type,
+                key = button.key,
+                name = button.name,
+                url = button.url,
+                appid = button.appid,
+                pagepath = button.pagepath,
+                sub_button = button.sub_button?.list?.Select(z => ConvertSelfMenuButton(z)).ToList()
+                    ?? new List<MenuButtonPayload>()
+            };
+        }
+
+        private static MenuButtonPayload ConvertSelfMenuButton(MenuFull_RootButton button)
+        {
+            return new MenuButtonPayload
+            {
+                type = button.type,
+                key = button.key,
+                name = button.name,
+                url = button.url,
+                appid = button.appid,
+                pagepath = button.pagepath,
+                sub_button = button.sub_button?.Select(z => ConvertSelfMenuButton(z)).ToList()
+                    ?? new List<MenuButtonPayload>()
+            };
+        }
+
+        private static async Task EnsureAccountRegisteredAsync(MpAccount account)
+        {
+            if (!await AccessTokenContainer.CheckRegisteredAsync(account.AppId).ConfigureAwait(false))
+            {
+                await AccessTokenContainer.RegisterAsync(account.AppId, account.AppSecret, $"{account.Name}-{account.Id}")
+                    .ConfigureAwait(false);
+            }
         }
 
         private async Task LoadAsync(int accountId)
         {
             Accounts = await _accounts.GetObjectListAsync(0, 0, z => true, z => z.Id, OrderingType.Descending);
             if (AccountId == 0) AccountId = accountId > 0 ? accountId : (Accounts.Count > 0 ? Accounts[0].Id : 0);
+        }
+
+        private sealed class MenuPayload
+        {
+            public List<MenuButtonPayload> button { get; set; }
+        }
+
+        private sealed class MenuButtonPayload
+        {
+            public string type { get; set; }
+            public string key { get; set; }
+            public string name { get; set; }
+            public string url { get; set; }
+            public string appid { get; set; }
+            public string pagepath { get; set; }
+            public List<MenuButtonPayload> sub_button { get; set; }
         }
     }
 }

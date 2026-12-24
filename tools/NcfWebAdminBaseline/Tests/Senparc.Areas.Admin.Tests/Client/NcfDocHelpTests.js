@@ -79,7 +79,7 @@ test('global routing accepts Razor Index aliases and ignores unknown pages and m
 test('Chat and Memory help cover both composers and settings without crowding sidebar actions', () => {
     const { api } = setup();
     assert.equal(api.pageTopic('/Admin/NeuCharChat/Chat?embedded=1'), 'admin.chat');
-    const source = fs.readFileSync(path.join(admin, 'Areas/Admin/Pages/Admin/NeuCharChat/Chat.cshtml'), 'utf8');
+    const source = fs.readFileSync(path.resolve(admin, '../../../src/Extensions/Senparc.Xncf.NeuCharChat/Areas/Admin/Pages/NeuCharChat/Chat.cshtml'), 'utf8');
     for (const [topic, count] of Object.entries({
         'admin.chat': 2, 'admin.memory': 1, 'admin.memory.modes': 2,
         'admin.memory.entries': 1, 'admin.memory.loaded': 1,
@@ -306,6 +306,7 @@ test('substantial help opens its owning guide directly, not the general director
         ['adminchat', ['admin.chat', 'admin.harness', 'admin.attachments']],
         ['adminchat-memory', ['admin.memory', 'admin.memory.modes', 'admin.memory.entries', 'admin.memory.loaded', 'admin.memory.markdown', 'admin.memory.system']],
         ['neubell-webhooks', ['admin.neubell']],
+        ['change-approval', ['admin.change-approval']],
         ['neuchar-pivot', ['pivot.boards', 'pivot.aggregate', 'pivot.access']],
         ['mcp-manager', ['mcp.home', 'mcp.connections']],
         ['connectors', ['connectors.manage', 'connectors.microsoft365']],
@@ -322,7 +323,7 @@ test('substantial help opens its owning guide directly, not the general director
         ['sandbox-environment', ['sandbox.manage', 'sandbox.setup']],
         ['dynamic-data', ['dynamic.home', 'dynamic.tables', 'dynamic.layouts', 'dynamic.pages', 'dynamic.render']],
         ['senmapic', ['crawler.tasks', 'crawler.detail']],
-        ['weixin-manager', ['weixin.overview', 'weixin.accounts', 'weixin.users']],
+        ['weixin-manager', ['weixin.overview', 'weixin.accounts', 'weixin.settings', 'weixin.menu', 'weixin.users']],
         ['weixin-bot', ['weixin.claw', 'weixin.integration']]
     ];
     const classified = [];

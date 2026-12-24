@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.Service;
 using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Xncf.SystemManager.ACL.Repository;
@@ -34,6 +35,7 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
     private readonly LoopingChangeSetEvidenceService _evidence;
     private readonly IReadOnlyList<IChangeSetTargetHandler> _targetHandlers;
     private readonly IReadOnlyList<IChangeSetTargetPromoter> _promoters;
+    private readonly Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellPublisher? _neuBellPublisher;
 
     public LoopingChangeSetService(
         ILoopingChangeSetRepository repository,
@@ -46,6 +48,8 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         _evidence = evidence;
         _targetHandlers = targetHandlers?.ToList() ?? new List<IChangeSetTargetHandler>();
         _promoters = promoters?.ToList() ?? new List<IChangeSetTargetPromoter>();
+        _neuBellPublisher = serviceProvider.GetService<
+            Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellPublisher>();
     }
 
     /// <summary>Creates and persists a trusted draft descriptor.</summary>
@@ -122,6 +126,7 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         }
         changeSet.SetStatus(status);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -132,6 +137,16 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         ArgumentNullException.ThrowIfNull(changeSet);
         changeSet.Approve(approverId);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>Rejects an awaiting ChangeSet and persists the decision.</summary>
+    public async Task RejectAsync(LoopingChangeSet changeSet, int approverId, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        changeSet.Reject(approverId, reason);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
     }
 
     /// <summary>Rolls back a promoted ChangeSet and records its rollback reference.</summary>
@@ -191,7 +206,12 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
 
         changeSet.SetStatus(ChangeSetStatus.Promoted);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
     }
+
+    private Task PublishChangeAsync() =>
+        _neuBellPublisher?.NotifyChangedAsync("system-manager-changesets").AsTask()
+        ?? Task.CompletedTask;
 
     private IChangeSetTargetHandler? FindTargetHandler(ChangeSetTargetType targetType) =>
         _targetHandlers.FirstOrDefault(handler => handler.TargetType == targetType);

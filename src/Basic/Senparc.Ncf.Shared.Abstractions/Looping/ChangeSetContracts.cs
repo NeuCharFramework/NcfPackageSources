@@ -75,6 +75,28 @@ public enum ChangeSetPublishState
     RolledBack
 }
 
+/// <summary>Provides the minimum risk required for each ChangeSet target type.</summary>
+public static class ChangeSetRiskPolicy
+{
+    public static CapabilityRiskClass GetMinimumRisk(ChangeSetTargetType targetType) =>
+        targetType switch
+        {
+            ChangeSetTargetType.Source or ChangeSetTargetType.Template
+                => CapabilityRiskClass.R3,
+            ChangeSetTargetType.PivotPage or ChangeSetTargetType.Workflow
+                or ChangeSetTargetType.WorkflowCreation or ChangeSetTargetType.Agent
+                => CapabilityRiskClass.R2,
+            _ => CapabilityRiskClass.R1
+        };
+
+    public static CapabilityRiskClass Normalize(
+        ChangeSetTargetType targetType,
+        CapabilityRiskClass requestedRisk) =>
+        requestedRisk < GetMinimumRisk(targetType)
+            ? GetMinimumRisk(targetType)
+            : requestedRisk;
+}
+
 /// <summary>
 /// Describes one auditable Proposal/ChangeSet without binding it to a database module.
 /// </summary>
@@ -197,7 +219,7 @@ public sealed record ChangeSetDescriptor
             Normalize(baseRevision),
             Normalize(proposedRevision),
             intent.Trim(),
-            riskClass,
+            ChangeSetRiskPolicy.Normalize(targetType, riskClass),
             targets,
             Normalize(diffSummary),
             Normalize(secretHandling),

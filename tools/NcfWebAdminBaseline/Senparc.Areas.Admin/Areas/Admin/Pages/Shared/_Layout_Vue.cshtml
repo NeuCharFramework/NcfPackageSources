@@ -62,6 +62,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link rel="shortcut icon" href="~/favicon.ico" type="image/x-icon">
+    <script src="~/js/Admin/Shared/AdminTheme.js" asp-append-version="true"></script>
     <!-- 引入样式 -->
     <link href="~/lib/element-ui_2.13.2/element.css" rel="stylesheet" />
     <link href="~/css/Admin/Shared/layout.css" rel="stylesheet" asp-append-version="true" />
@@ -73,6 +74,7 @@
     <link href="~/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
     @RenderSection("HeaderContent", false)
     @RenderSection("Style", false)
+    <link href="~/css/Admin/Shared/AdminTheme.css" rel="stylesheet" asp-append-version="true" />
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
@@ -285,6 +287,21 @@
                                     <option value="ru" selected="@(currentCulture.StartsWith("ru") ? "selected" : null)">Русский</option>
                                 </select>
                             </div>
+                            @if (!isEmbedded)
+                            {
+                                <div class="header-theme">
+                                    <label for="ncf-theme" class="header-theme-label">@AR["Admin.Theme.SelectTheme"]</label>
+                                    <select id="ncf-theme"
+                                            class="header-theme-select"
+                                            data-admin-theme-select
+                                            onchange="window.NcfAdminTheme.setPreference(this.value)"
+                                            data-i18n-skip>
+                                        <option value="system">@AR["Admin.Theme.System"]</option>
+                                        <option value="light">@AR["Admin.Theme.Light"]</option>
+                                        <option value="dark">@AR["Admin.Theme.Dark"]</option>
+                                    </select>
+                                </div>
+                            }
                         </div>
                     </el-header>
                     <el-main class="admin-content" :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }">
@@ -421,7 +438,7 @@
                         </span>
                     </header>
                     <div v-for="item in provider.items" :key="item.id" class="admin-neubell-item">
-                        <a :href="item.detailUrl" class="admin-neubell-item-link">
+                        <a :href="neuBellDetailUrl(item)" class="admin-neubell-item-link">
                             <span class="admin-neubell-item-content">
                                 <strong>{{ item.title }}</strong>
                                 <small>{{ item.summary }}</small>

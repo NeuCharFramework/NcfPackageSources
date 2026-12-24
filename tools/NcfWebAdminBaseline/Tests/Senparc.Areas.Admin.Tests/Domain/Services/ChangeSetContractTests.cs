@@ -1,5 +1,6 @@
 using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Ncf.Shared.Abstractions.Security;
+using Senparc.Xncf.SystemManager.Domain.DatabaseModel;
 
 namespace Senparc.Areas.Admin.Tests.Domain.Services;
 
@@ -44,5 +45,41 @@ public class ChangeSetContractTests
         Assert.IsFalse(ChangeSetLifecycle.CanTransition(
             ChangeSetStatus.Applying,
             ChangeSetStatus.Promoted));
+    }
+
+    [TestMethod]
+    public void DraftChangeSet_CannotLowerTargetMinimumRisk()
+    {
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: 11,
+            ownerId: 42,
+            actorId: "actor-1",
+            targetType: ChangeSetTargetType.Workflow,
+            targetId: "workflow-7",
+            intent: "change",
+            riskClass: CapabilityRiskClass.R1);
+
+        Assert.AreEqual(CapabilityRiskClass.R2, descriptor.RiskClass);
+    }
+
+    [TestMethod]
+    public void Rejection_RequiresReasonAndAwaitingApproval()
+    {
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: 11,
+            ownerId: 42,
+            actorId: "actor-1",
+            targetType: ChangeSetTargetType.Prompt,
+            targetId: "prompt-7",
+            intent: "change",
+            riskClass: CapabilityRiskClass.R1);
+        var entity = new LoopingChangeSet(descriptor);
+        entity.SetStatus(ChangeSetStatus.Planned);
+        entity.SetStatus(ChangeSetStatus.AwaitingApproval);
+
+        Assert.ThrowsException<ArgumentException>(() => entity.Reject(43, " "));
+        entity.Reject(43, "Please clarify the affected prompt scope.");
+
+        Assert.AreEqual(ChangeSetStatus.Rejected, entity.Status);
     }
 }

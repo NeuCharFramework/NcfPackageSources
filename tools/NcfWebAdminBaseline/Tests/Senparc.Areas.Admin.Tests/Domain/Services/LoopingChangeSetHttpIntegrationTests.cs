@@ -74,7 +74,7 @@ public class LoopingChangeSetHttpIntegrationTests
         var group = bindings.GroupBy(item => item.Value.Category).Single();
         var engine = new WebApiEngine(options => options.CopyCustomAttributes = true);
         WebApiEngine.ApiAssemblyNames[group.Key] = "LoopingChangeSetHttp_" + Guid.NewGuid().ToString("N");
-        Assert.AreEqual(6, await engine.BuildWebApi(group));
+        Assert.AreEqual(7, await engine.BuildWebApi(group));
         var apiAssembly = engine.GetApiAssembly(group.Key);
 
         var builder = WebApplication.CreateBuilder();

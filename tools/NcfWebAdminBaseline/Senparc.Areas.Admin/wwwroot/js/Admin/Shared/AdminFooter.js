@@ -547,6 +547,18 @@
             neuBellItemKey(providerId, itemId) {
                 return String(providerId || '') + ':' + String(itemId || '');
             },
+            neuBellDetailUrl(item) {
+                const detailUrl = item && item.detailUrl;
+                if (!detailUrl || !detailUrl.startsWith('/')) {
+                    return detailUrl || '#';
+                }
+                const separator = detailUrl.includes('?') ? '&' : '?';
+                const returnUrl = window.location.pathname
+                    + window.location.search
+                    + window.location.hash;
+                return detailUrl + separator + 'returnUrl='
+                    + encodeURIComponent(returnUrl);
+            },
             getNeuBellItemCounts(providers) {
                 const counts = {};
                 (providers || []).forEach(provider => {

@@ -49,4 +49,5 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Solo se puede revertir un ChangeSet publicado y se requiere una referencia de reversión.</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>La revisión objetivo del ChangeSet falta o está obsoleta.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>No se pudo publicar el objetivo.</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>Se requiere un motivo de rechazo.</value></data>
 </root>

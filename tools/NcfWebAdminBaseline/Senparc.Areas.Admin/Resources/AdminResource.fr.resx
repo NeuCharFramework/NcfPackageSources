@@ -329,6 +329,10 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Suppression réussie. {0} messages ont été supprimés</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Ajout réussi</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>Mon compte</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>Système</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Compte actuel : {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>Propulsé par</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>

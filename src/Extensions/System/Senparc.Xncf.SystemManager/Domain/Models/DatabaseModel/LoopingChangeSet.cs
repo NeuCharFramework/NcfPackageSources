@@ -168,6 +168,29 @@ public sealed class LoopingChangeSet : EntityBase<int>
         SetStatus(ChangeSetStatus.Approved);
     }
 
+    /// <summary>
+    /// Rejects an awaiting ChangeSet and requires a durable reason to be recorded
+    /// by the application service as review evidence.
+    /// </summary>
+    public void Reject(int approverId, string reason)
+    {
+        if (approverId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(approverId));
+        }
+        if (Status != ChangeSetStatus.AwaitingApproval)
+        {
+            throw new InvalidOperationException(
+                $"ChangeSet cannot be rejected from {Status}.");
+        }
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException("A rejection reason is required.", nameof(reason));
+        }
+
+        SetStatus(ChangeSetStatus.Rejected);
+    }
+
     /// <summary>Marks a promoted ChangeSet as rolled back with a durable rollback reference.</summary>
     public void Rollback(string rollbackRef)
     {

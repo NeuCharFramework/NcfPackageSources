@@ -363,6 +363,9 @@ namespace Senparc.Areas.Admin
             services.AddSingleton<NeuBellTestProvider>();
             services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
                 serviceProvider => serviceProvider.GetRequiredService<NeuBellTestProvider>());
+            services.AddSingleton<ChangeSetNeuBellProvider>();
+            services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<ChangeSetNeuBellProvider>());
             services.AddScoped<INeuBellModuleAvailabilityService, NeuBellModuleAvailabilityService>();
             services.AddScoped<NeuBellProviderCatalog>();
             services.AddScoped<NeuBellSnapshotService>();

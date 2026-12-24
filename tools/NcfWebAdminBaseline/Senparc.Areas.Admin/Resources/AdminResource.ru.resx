@@ -329,6 +329,10 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Успешно удалено. Удалено сообщений: {0}</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Модули успешно добавлены</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>Моя учетная запись</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>Системная</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Тёмная</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Текущая учетная запись: {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>При поддержке</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>

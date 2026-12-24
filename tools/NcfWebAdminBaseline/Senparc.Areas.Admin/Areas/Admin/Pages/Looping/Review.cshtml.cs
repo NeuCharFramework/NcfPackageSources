@@ -79,4 +79,21 @@ public sealed class ReviewModel : BaseAdminPageModel
         return new JsonResult(await _changeSets.ApproveAndPromote(
             request?.ChangeSetId ?? Guid.Empty));
     }
+
+    public async Task<IActionResult> OnPostRejectAsync(
+        [FromBody] LoopingChangeSetTransitionRequest? request)
+    {
+        if (request == null)
+        {
+            return new JsonResult(new { success = false, errorMessage = Text("Reviewer.ReasonRequired") });
+        }
+
+        return new JsonResult(await _changeSets.Transition(
+            new LoopingChangeSetTransitionRequest
+            {
+                ChangeSetId = request.ChangeSetId,
+                Status = ChangeSetStatus.Rejected,
+                ReviewComment = request.ReviewComment
+            }));
+    }
 }

@@ -49,4 +49,5 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Откатить можно только опубликованный ChangeSet, требуется ссылка на откат.</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>Целевая редакция ChangeSet отсутствует или устарела.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>Цель не удалось опубликовать.</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>Требуется причина отклонения.</value></data>
 </root>

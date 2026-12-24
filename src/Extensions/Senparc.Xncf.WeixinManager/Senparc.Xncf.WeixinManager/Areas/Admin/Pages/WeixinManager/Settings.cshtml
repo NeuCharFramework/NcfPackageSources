@@ -39,7 +39,7 @@
             <div class="item form-group">
                 <label class="control-label col-md-3">@XR["Settings.PlatformType"]</label>
                 <div class="col-md-6">
-                    <select asp-for="Account.PlatformType" class="form-control">
+                    <select asp-for="Account.PlatformType" v-model="platformType" class="form-control">
                         <option value="0">公众号</option>
                         <option value="2">小程序</option>
                         <option value="4">企业微信</option>
@@ -47,50 +47,61 @@
                         <option value="5">微信支付 V3</option>
                     </select>
                 </div>
+            </div>
 
-            <h3>@XR["Settings.OfficialAccount"]</h3>
-            @Field("Account.WeixinAppId", "WeixinAppId")
-            @Secret("Account.WeixinAppSecret", "WeixinAppSecret")
-            @Secret("Account.Token", "Token")
-            @Secret("Account.EncodingAESKey", "EncodingAESKey")
+            <div class="weixin-manager-settings-section" v-show="platformType === '0'">
+                <h3>@XR["Settings.OfficialAccount"]</h3>
+                @Field("Account.WeixinAppId", "WeixinAppId")
+                @Secret("Account.WeixinAppSecret", "WeixinAppSecret")
+                @Secret("Account.Token", "Token")
+                @Secret("Account.EncodingAESKey", "EncodingAESKey")
+            </div>
 
-            <h3>@XR["Settings.MiniProgram"]</h3>
-            @Field("Account.WxOpenAppId", "WxOpenAppId")
-            @Secret("Account.WxOpenAppSecret", "WxOpenAppSecret")
-            @Secret("Account.WxOpenToken", "WxOpenToken")
-            @Secret("Account.WxOpenEncodingAESKey", "WxOpenEncodingAESKey")
+            <div class="weixin-manager-settings-section" v-show="platformType === '2'">
+                <h3>@XR["Settings.MiniProgram"]</h3>
+                @Field("Account.WxOpenAppId", "WxOpenAppId")
+                @Secret("Account.WxOpenAppSecret", "WxOpenAppSecret")
+                @Secret("Account.WxOpenToken", "WxOpenToken")
+                @Secret("Account.WxOpenEncodingAESKey", "WxOpenEncodingAESKey")
+            </div>
 
-            <h3>@XR["Settings.Enterprise"]</h3>
-            @Field("Account.WeixinCorpId", "WeixinCorpId")
-            @Field("Account.WeixinCorpAgentId", "WeixinCorpAgentId")
-            @Secret("Account.WeixinCorpSecret", "WeixinCorpSecret")
-            @Secret("Account.WeixinCorpToken", "WeixinCorpToken")
-            @Secret("Account.WeixinCorpEncodingAESKey", "WeixinCorpEncodingAESKey")
+            <div class="weixin-manager-settings-section" v-show="platformType === '4'">
+                <h3>@XR["Settings.Enterprise"]</h3>
+                @Field("Account.WeixinCorpId", "WeixinCorpId")
+                @Field("Account.WeixinCorpAgentId", "WeixinCorpAgentId")
+                @Secret("Account.WeixinCorpSecret", "WeixinCorpSecret")
+                @Secret("Account.WeixinCorpToken", "WeixinCorpToken")
+                @Secret("Account.WeixinCorpEncodingAESKey", "WeixinCorpEncodingAESKey")
+            </div>
 
-            <h3>@XR["Settings.PaymentV3"]</h3>
-            @Field("Account.TenPayV3AppId", "TenPayV3AppId")
-            @Secret("Account.TenPayV3AppSecret", "TenPayV3AppSecret")
-            @Field("Account.TenPayV3SubAppId", "TenPayV3SubAppId")
-            @Secret("Account.TenPayV3SubAppSecret", "TenPayV3SubAppSecret")
-            @Field("Account.TenPayV3MchId", "TenPayV3MchId")
-            @Field("Account.TenPayV3SubMchId", "TenPayV3SubMchId")
-            @Secret("Account.TenPayV3Key", "TenPayV3Key")
-            @Field("Account.TenPayV3CertPath", "TenPayV3CertPath")
-            @Secret("Account.TenPayV3CertSecret", "TenPayV3CertSecret")
-            @Secret("Account.TenPayV3PrivateKey", "TenPayV3PrivateKey")
-            @Field("Account.TenPayV3SerialNumber", "TenPayV3SerialNumber")
-            @Secret("Account.TenPayV3ApiV3Key", "TenPayV3ApiV3Key")
-            @Secret("Account.TenPayV3TenPayPubKey", "TenPayV3TenPayPubKey")
-            @Field("Account.TenPayV3TenPayPubKeyId", "TenPayV3TenPayPubKeyId")
-            @Field("Account.TenPayV3TenpayNotify", "TenPayV3TenpayNotify")
-            @Field("Account.TenPayV3WxOpenTenpayNotify", "TenPayV3WxOpenTenpayNotify")
-            @Field("Account.EncryptionType", "EncryptionType")
+            <div class="weixin-manager-settings-section" v-show="platformType === '5'">
+                <h3>@XR["Settings.PaymentV3"]</h3>
+                @Field("Account.TenPayV3AppId", "TenPayV3AppId")
+                @Secret("Account.TenPayV3AppSecret", "TenPayV3AppSecret")
+                @Field("Account.TenPayV3SubAppId", "TenPayV3SubAppId")
+                @Secret("Account.TenPayV3SubAppSecret", "TenPayV3SubAppSecret")
+                @Field("Account.TenPayV3MchId", "TenPayV3MchId")
+                @Field("Account.TenPayV3SubMchId", "TenPayV3SubMchId")
+                @Secret("Account.TenPayV3Key", "TenPayV3Key")
+                @Field("Account.TenPayV3CertPath", "TenPayV3CertPath")
+                @Secret("Account.TenPayV3CertSecret", "TenPayV3CertSecret")
+                @Secret("Account.TenPayV3PrivateKey", "TenPayV3PrivateKey")
+                @Field("Account.TenPayV3SerialNumber", "TenPayV3SerialNumber")
+                @Secret("Account.TenPayV3ApiV3Key", "TenPayV3ApiV3Key")
+                @Secret("Account.TenPayV3TenPayPubKey", "TenPayV3TenPayPubKey")
+                @Field("Account.TenPayV3TenPayPubKeyId", "TenPayV3TenPayPubKeyId")
+                @Field("Account.TenPayV3TenpayNotify", "TenPayV3TenpayNotify")
+                @Field("Account.TenPayV3WxOpenTenpayNotify", "TenPayV3WxOpenTenpayNotify")
+                @Field("Account.EncryptionType", "EncryptionType")
+            </div>
 
-            <h3>@XR["Settings.OpenPlatform"]</h3>
-            @Field("Account.ComponentAppId", "ComponentAppId")
-            @Secret("Account.ComponentSecret", "ComponentSecret")
-            @Secret("Account.ComponentToken", "ComponentToken")
-            @Secret("Account.ComponentEncodingAESKey", "ComponentEncodingAESKey")
+            <div class="weixin-manager-settings-section" v-show="platformType === '1'">
+                <h3>@XR["Settings.OpenPlatform"]</h3>
+                @Field("Account.ComponentAppId", "ComponentAppId")
+                @Secret("Account.ComponentSecret", "ComponentSecret")
+                @Secret("Account.ComponentToken", "ComponentToken")
+                @Secret("Account.ComponentEncodingAESKey", "ComponentEncodingAESKey")
+            </div>
 
             <h3>@XR["Settings.Agent"]</h3>
             @Field("Account.AgentUrl", "AgentUrl")
@@ -130,10 +141,14 @@
         _ => null
     };
 }
-</div>
 
 @section scripts {
     <script>
-        new Vue({ el: '#app' });
+        new Vue({
+            el: '#app',
+            data: {
+                platformType: '@(Model.Account == null ? 0 : (int)Model.Account.PlatformType)'
+            }
+        });
     </script>
 }

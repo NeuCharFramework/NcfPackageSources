@@ -1,0 +1,595 @@
+:root {
+    --admin-bg: #f5f7fa;
+    --admin-surface: #fff;
+    --admin-surface-muted: #f8fafc;
+    --admin-border: #e4e7ed;
+    --admin-border-soft: #ebeef5;
+    --admin-text: #303133;
+    --admin-text-secondary: #606266;
+    --admin-muted: #909399;
+    --admin-link: #409eff;
+    --admin-input-bg: #fff;
+    --admin-code-bg: #1e1e1e;
+    --admin-menu-bg: #304156;
+    --admin-menu-text: #bfcbd9;
+    --admin-menu-active-text: #fff;
+    --admin-shadow: 0 8px 24px rgba(31, 45, 61, .06);
+    --admin-login-bg: #94a1ae;
+}
+
+html[data-admin-theme="dark"] {
+    color-scheme: dark;
+    --admin-bg: #111827;
+    --admin-surface: #1f2937;
+    --admin-surface-muted: #172131;
+    --admin-border: #3b4a60;
+    --admin-border-soft: #334155;
+    --admin-text: #e5e7eb;
+    --admin-text-secondary: #cbd5e1;
+    --admin-muted: #94a3b8;
+    --admin-link: #8ab8ff;
+    --admin-input-bg: #172131;
+    --admin-code-bg: #0b1220;
+    --admin-menu-bg: #111a2b;
+    --admin-menu-text: #cbd5e1;
+    --admin-menu-active-text: #fff;
+    --admin-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+    --admin-login-bg: #0f172a;
+}
+
+html,
+body,
+#app,
+.app-wrapper,
+.admin-shell,
+.admin-workspace {
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+body {
+    color-scheme: light;
+}
+
+html[data-admin-theme="dark"] body {
+    color-scheme: dark;
+}
+
+.header-theme {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    line-height: 1;
+}
+
+.header-theme-label {
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+}
+
+.header-theme-select,
+.header-language-select {
+    height: 28px;
+    padding: 2px 8px;
+    color: var(--admin-text);
+    background: var(--admin-input-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.header-theme-select:focus,
+.header-language-select:focus {
+    outline: 0;
+    border-color: var(--admin-link);
+    box-shadow: 0 0 0 2px rgba(64, 158, 255, .18);
+}
+
+html[data-admin-theme="dark"] .el-aside-index {
+    background: linear-gradient(180deg, #17243a 0%, #1b2b45 58%, #142136 100%);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, .24);
+}
+
+html[data-admin-theme="dark"] .el-menu-item,
+html[data-admin-theme="dark"] .el-submenu__title {
+    color: var(--admin-menu-text) !important;
+}
+
+html[data-admin-theme="dark"] .el-menu-item:hover,
+html[data-admin-theme="dark"] .el-submenu__title:hover {
+    background: rgba(148, 163, 184, .14) !important;
+}
+
+html[data-admin-theme="dark"] .el-menu-item.is-active {
+    color: var(--admin-menu-active-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:hover,
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:focus {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:disabled {
+    color: var(--admin-muted) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+    border-bottom-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab.is-active {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-bottom-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-main:hover,
+html[data-admin-theme="dark"] .admin-page-tab-main:focus,
+html[data-admin-theme="dark"] .admin-page-tab-close:hover,
+html[data-admin-theme="dark"] .admin-page-tab-close:focus {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-close:hover,
+html[data-admin-theme="dark"] .admin-page-tab-close:focus {
+    background: rgba(138, 184, 255, .16) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-content,
+html[data-admin-theme="dark"] .admin-page-tab-popover-current {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-heading {
+    border-bottom-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-heading small,
+html[data-admin-theme="dark"] .admin-page-tab-popover-current span,
+html[data-admin-theme="dark"] .admin-page-tab-source small {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-refresh {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-refresh:hover,
+html[data-admin-theme="dark"] .admin-page-tab-refresh:focus {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-source {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-source:hover,
+html[data-admin-theme="dark"] .admin-page-tab-source:focus,
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button:hover,
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button:focus {
+    color: var(--admin-link) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button.is-current {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .el-header,
+html[data-admin-theme="dark"] .footer,
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .admin-tab-frame {
+    background: var(--admin-surface);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .ncf-admin-tabbed.ncf-admin-embedded .admin-content {
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-workspace > .el-header.admin-header {
+    box-shadow: inset 0 -1px 0 var(--admin-border), 0 4px 16px rgba(0, 0, 0, .2);
+}
+
+html[data-admin-theme="dark"] .footer {
+    color: var(--admin-text-secondary);
+    background: rgba(31, 41, 55, .96);
+    border-top-color: var(--admin-border);
+    box-shadow: 0 -1px 8px rgba(0, 0, 0, .18);
+}
+
+html[data-admin-theme="dark"] .header-menu i,
+html[data-admin-theme="dark"] .header-account .el-dropdown-link,
+html[data-admin-theme="dark"] .header-language-label,
+html[data-admin-theme="dark"] .header-theme-label,
+html[data-admin-theme="dark"] .el-breadcrumb__inner,
+html[data-admin-theme="dark"] .el-breadcrumb__inner a {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] a {
+    color: var(--admin-link);
+}
+
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .admin-content p,
+html[data-admin-theme="dark"] .admin-content label,
+html[data-admin-theme="dark"] .admin-content h1,
+html[data-admin-theme="dark"] .admin-content h2,
+html[data-admin-theme="dark"] .admin-content h3,
+html[data-admin-theme="dark"] .admin-content h4,
+html[data-admin-theme="dark"] .admin-content h5,
+html[data-admin-theme="dark"] .admin-content h6,
+html[data-admin-theme="dark"] .admin-content .el-form-item__label {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-card,
+html[data-admin-theme="dark"] .box-card,
+html[data-admin-theme="dark"] .x_panel,
+html[data-admin-theme="dark"] .filter-container,
+html[data-admin-theme="dark"] .pagination-container,
+html[data-admin-theme="dark"] .admin-content .el-form,
+html[data-admin-theme="dark"] .admin-content .module-header,
+html[data-admin-theme="dark"] .admin-content .el-collapse,
+html[data-admin-theme="dark"] .admin-content .el-tabs--border-card,
+html[data-admin-theme="dark"] .admin-content .el-tabs--border-card > .el-tabs__content,
+html[data-admin-theme="dark"] .admin-content .workspace-shell .ws-item,
+html[data-admin-theme="dark"] .admin-content .ws-card,
+html[data-admin-theme="dark"] .admin-content .ws-create,
+html[data-admin-theme="dark"] .admin-content .ws-empty,
+html[data-admin-theme="dark"] .admin-content .ws-guide,
+html[data-admin-theme="dark"] .admin-content .ws-note,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-nav,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-header,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-card,
+html[data-admin-theme="dark"] .admin-content .pivot-stat-item,
+html[data-admin-theme="dark"] .admin-content .pivot-filter-bar {
+    color: var(--admin-text);
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .el-card__header,
+html[data-admin-theme="dark"] .el-dialog__header,
+html[data-admin-theme="dark"] .el-dialog__footer,
+html[data-admin-theme="dark"] .el-collapse-item__header,
+html[data-admin-theme="dark"] .admin-content .common-layout .el-tabs--border-card > .el-tabs__header,
+html[data-admin-theme="dark"] .sidebar-header,
+html[data-admin-theme="dark"] .chat-header {
+    color: var(--admin-text);
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .el-input__inner,
+html[data-admin-theme="dark"] .el-textarea__inner,
+html[data-admin-theme="dark"] .el-select .el-input__inner,
+html[data-admin-theme="dark"] .el-input-number .el-input__inner,
+html[data-admin-theme="dark"] input,
+html[data-admin-theme="dark"] textarea,
+html[data-admin-theme="dark"] select {
+    color: var(--admin-text);
+    background: var(--admin-input-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] input::placeholder,
+html[data-admin-theme="dark"] textarea::placeholder,
+html[data-admin-theme="dark"] .el-input__inner::placeholder {
+    color: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table,
+html[data-admin-theme="dark"] .admin-content .el-table__header,
+html[data-admin-theme="dark"] .admin-content .el-table__body,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed-right,
+html[data-admin-theme="dark"] .admin-content .el-table__expanded-cell {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table th.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table__header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content table thead th,
+html[data-admin-theme="dark"] .admin-content .common-layout .el-tabs--border-card > .el-tabs__header {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table tr {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table tr:hover > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content table tbody tr:hover td {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer),
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) th,
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) td {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead,
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .table > tbody > tr:nth-child(even),
+html[data-admin-theme="dark"] .admin-content .table-striped > tbody > tr:nth-child(even) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .el-dialog,
+html[data-admin-theme="dark"] .el-drawer,
+html[data-admin-theme="dark"] .el-popover,
+html[data-admin-theme="dark"] .el-dropdown-menu,
+html[data-admin-theme="dark"] .el-select-dropdown,
+html[data-admin-theme="dark"] .el-picker-panel {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .el-dropdown-menu__item,
+html[data-admin-theme="dark"] .el-select-dropdown__item,
+html[data-admin-theme="dark"] .el-picker-panel__body,
+html[data-admin-theme="dark"] .el-drawer__header,
+html[data-admin-theme="dark"] .el-drawer__body {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-dropdown-menu__item:hover,
+html[data-admin-theme="dark"] .el-select-dropdown__item.hover,
+html[data-admin-theme="dark"] .el-select-dropdown__item:hover {
+    background: #2a3950;
+}
+
+html[data-admin-theme="dark"] .el-pagination button,
+html[data-admin-theme="dark"] .el-pagination .el-pager li {
+    color: var(--admin-text-secondary);
+    background: var(--admin-surface);
+}
+
+html[data-admin-theme="dark"] .el-pagination button:disabled {
+    color: var(--admin-muted);
+    background: var(--admin-surface-muted);
+}
+
+html[data-admin-theme="dark"] .el-pagination .el-pager li.active {
+    color: #fff;
+    background: var(--admin-primary);
+}
+
+html[data-admin-theme="dark"] .el-tabs__item,
+html[data-admin-theme="dark"] .el-collapse-item__header,
+html[data-admin-theme="dark"] .el-collapse-item__content,
+html[data-admin-theme="dark"] .el-radio-button__inner,
+html[data-admin-theme="dark"] .el-checkbox__label {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-radio-button__inner,
+html[data-admin-theme="dark"] .el-checkbox__inner {
+    background: var(--admin-input-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-console-output {
+    background: var(--admin-code-bg);
+}
+
+html[data-admin-theme="dark"] .admin-neubell-provider > header,
+html[data-admin-theme="dark"] .admin-neubell-item,
+html[data-admin-theme="dark"] .admin-neubell-description,
+html[data-admin-theme="dark"] .admin-neubell-empty,
+html[data-admin-theme="dark"] .admin-console-toolbar,
+html[data-admin-theme="dark"] .admin-console-empty {
+    color: var(--admin-text-secondary);
+}
+
+html[data-admin-theme="dark"] .admin-neubell-provider,
+html[data-admin-theme="dark"] .admin-neubell-item,
+html[data-admin-theme="dark"] .admin-console-output,
+html[data-admin-theme="dark"] .admin-footer-ai-frame {
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-chat-container {
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+html[data-admin-theme="dark"] .chat-main-container,
+html[data-admin-theme="dark"] .chat-sidebar,
+html[data-admin-theme="dark"] .session-item,
+html[data-admin-theme="dark"] .message-item,
+html[data-admin-theme="dark"] .chat-context-bar,
+html[data-admin-theme="dark"] .input-container,
+html[data-admin-theme="dark"] .trajectory-list,
+html[data-admin-theme="dark"] .trajectory-detail,
+html[data-admin-theme="dark"] .live-run-panel,
+html[data-admin-theme="dark"] .user-stats-body {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .session-item:hover,
+html[data-admin-theme="dark"] .trajectory-list-item:hover,
+html[data-admin-theme="dark"] .trajectory-list-item.active {
+    background: #2a3950;
+}
+
+html[data-admin-theme="dark"] .session-title,
+html[data-admin-theme="dark"] .chat-title,
+html[data-admin-theme="dark"] .sidebar-title,
+html[data-admin-theme="dark"] .message-text,
+html[data-admin-theme="dark"] .trajectory-event-title,
+html[data-admin-theme="dark"] .live-generation-text {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .session-time,
+html[data-admin-theme="dark"] .session-actions,
+html[data-admin-theme="dark"] .message-meta,
+html[data-admin-theme="dark"] .message-time,
+html[data-admin-theme="dark"] .input-tip,
+html[data-admin-theme="dark"] .chat-usage-status,
+html[data-admin-theme="dark"] .empty-sessions,
+html[data-admin-theme="dark"] .empty-messages {
+    color: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] .message-text pre,
+html[data-admin-theme="dark"] .message-text code,
+html[data-admin-theme="dark"] .aggregate-result,
+html[data-admin-theme="dark"] .aggregate-result-html pre {
+    color: var(--admin-text);
+    background: var(--admin-code-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .loginbox,
+html[data-admin-theme="dark"] .login-container .bg-white {
+    color: var(--admin-text);
+    background: var(--admin-surface) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+}
+
+html[data-admin-theme="dark"] .login-container .loginbox-textbox .el-form-item__label,
+html[data-admin-theme="dark"] #ncf-login-lang-label,
+html[data-admin-theme="dark"] .login-ICP {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:before {
+    opacity: .35;
+    filter: brightness(.55) saturate(.8);
+}
+
+html[data-admin-theme="dark"] [data-admin-login-tools] {
+    color: var(--admin-text-secondary);
+    background: rgba(31, 41, 55, .92) !important;
+}
+
+html[data-admin-theme="dark"] .message-text table,
+html[data-admin-theme="dark"] .message-text table th,
+html[data-admin-theme="dark"] .message-text table td {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .admin-content .x_panel,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .x_panel {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .admin-content .x_title,
+html[data-admin-theme="dark"] .admin-content .x_title h2,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card-header,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .x_title h2 {
+    color: var(--admin-text) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .x_content,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card-content {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table th,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table td,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table-striped tbody tr:nth-child(even) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .form-control,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page select,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page input {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .btn-default,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .btn:not(.btn-primary) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .ncf-doc-help-standalone {
+    background: var(--admin-surface) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .ncf-doc-help-button {
+    color: var(--admin-link) !important;
+}
+
+@media (max-width: 900px) {
+    .header-theme-label {
+        display: none;
+    }
+}

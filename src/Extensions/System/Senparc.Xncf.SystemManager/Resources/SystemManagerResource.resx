@@ -79,4 +79,5 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>只有已发布的 ChangeSet 才能回滚，且必须提供回滚引用。</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>ChangeSet 目标版本缺失或已过期。</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>目标无法发布。</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>驳回时必须填写原因。</value></data>
 </root>

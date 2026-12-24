@@ -100,7 +100,7 @@ public class NeuCharPivotUserChangeSetHttpIntegrationTests
             "PivotUserChangeSetHttp_" + Guid.NewGuid().ToString("N");
         try
         {
-            Assert.AreEqual(6, await engine.BuildWebApi(group));
+            Assert.AreEqual(7, await engine.BuildWebApi(group));
             var apiAssembly = engine.GetApiAssembly(group.Key);
 
             var builder = WebApplication.CreateBuilder();

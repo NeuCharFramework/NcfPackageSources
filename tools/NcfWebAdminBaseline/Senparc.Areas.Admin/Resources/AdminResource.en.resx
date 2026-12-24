@@ -331,6 +331,10 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Deleted successfully. {0} messages were removed</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Modules added successfully</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>My account</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>System</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Current account: {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>Powered by</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
@@ -1706,6 +1710,16 @@
   <data name="Reviewer.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Approved</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>No pending changes</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Enter a rejection reason</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>A rejection reason is required</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Return to original page</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Change summary</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Validation plan</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Secret handling</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Validation evidence</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Select an authorized Function</value></data>
   <data name="UserPivot.AddFunction" xml:space="preserve"><value>Add Function</value></data>

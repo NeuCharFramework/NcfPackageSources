@@ -1002,6 +1002,11 @@ li {
     display: block;
 }
 
+.admin-page-tab-popover-heading > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .admin-page-tab-popover-heading strong {
     font-size: 13px;
     line-height: 18px;

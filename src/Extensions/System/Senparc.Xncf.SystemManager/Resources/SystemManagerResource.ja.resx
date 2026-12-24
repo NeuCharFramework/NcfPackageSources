@@ -49,4 +49,5 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>公開済みの ChangeSet のみロールバックでき、参照が必要です。</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>ChangeSet の対象リビジョンがないか、古くなっています。</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>対象を公開できませんでした。</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>却下理由が必要です。</value></data>
 </root>

@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = XR["Mp.Menu.Title"];
 }
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.menu")
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
     <style>
@@ -83,32 +84,31 @@
         </div>
 
         <div class="weixin-menu-toolbar">
-            <form method="post">
+            <form method="post" @@submit.prevent="loadMenu">
                 <input type="hidden" name="uid" value="@Model.Uid" />
-                <select name="AccountId" class="el-input__inner" value="@Model.AccountId">
+                <select name="AccountId" class="el-input__inner" v-model.number="accountId">
                     @foreach (var account in Model.Accounts)
                     {
-                        <option value="@account.Id" selected="@(account.Id == Model.AccountId)">@account.Name (@account.AppId)</option>
+                        <option value="@account.Id" selected="@(account.Id == Model.AccountId ? "selected" : null)">@account.Name (@account.AppId)</option>
                     }
                 </select>
-                <button type="submit" asp-page-handler="Load" class="el-button el-button--primary el-button--small">读取当前菜单</button>
+                <button type="submit" asp-page-handler="Load" class="el-button el-button--primary el-button--small"
+                        :disabled="loading" @@click.prevent="loadMenu">读取当前菜单</button>
+            </form>
+            <form method="post">
+                <input type="hidden" name="uid" value="@Model.Uid" />
+                <input type="hidden" name="AccountId" :value="accountId" />
                 <button type="submit" asp-page-handler="Delete" class="el-button el-button--danger el-button--small"
                         onclick="return confirm('确认删除当前公众号菜单？')">删除菜单</button>
             </form>
         </div>
 
-        @if (!string.IsNullOrEmpty(Model.Error))
-        {
-            <el-alert title="@Model.Error" type="error" :closable="false" show-icon></el-alert>
-        }
-        @if (!string.IsNullOrEmpty(Model.Message))
-        {
-            <el-alert title="@Model.Message" type="success" :closable="false" show-icon></el-alert>
-        }
+        <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
+        <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
 
         <form method="post" @@submit="syncMenuJson">
             <input type="hidden" name="uid" value="@Model.Uid" />
-            <input type="hidden" name="AccountId" value="@Model.AccountId" />
+            <input type="hidden" name="AccountId" :value="accountId" />
             <input type="hidden" name="MenuJson" :value="menuJson" />
 
             <el-row :gutter="20">
@@ -211,7 +211,11 @@
                 el: '#app',
                 data: {
                     menu: menu,
-                    selected: menu.button[0] || null
+                    selected: menu.button[0] || null,
+                    accountId: @Model.AccountId,
+                    loading: false,
+                    error: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
+                    message: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
                 },
                 computed: {
                     menuJson: {
@@ -234,6 +238,34 @@
                     }
                 },
                 methods: {
+                    loadMenu: function () {
+                        var self = this;
+                        self.loading = true;
+                        self.error = '';
+                        self.message = '';
+                        return service.get('@Url.Page("Menu")?handler=LoadAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), {
+                            customAlert: true
+                        }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) {
+                                throw new Error(body.msg || '读取菜单失败。');
+                            }
+                            self.applyMenu(body.data);
+                        }).catch(function (error) {
+                            self.error = error.message || '读取菜单失败。';
+                        }).finally(function () {
+                            self.loading = false;
+                        });
+                    },
+                    applyMenu: function (value) {
+                        var next = value && value.menu ? value.menu : (value || {});
+                        next.button = Array.isArray(next.button) ? next.button : [];
+                        next.button.forEach(function (button) {
+                            button.sub_button = Array.isArray(button.sub_button) ? button.sub_button : [];
+                        });
+                        this.menu = next;
+                        this.selected = next.button[0] || null;
+                    },
                     select: function (button) { this.selected = button; },
                     addRoot: function () {
                         if (this.menu.button.length >= 3) return;

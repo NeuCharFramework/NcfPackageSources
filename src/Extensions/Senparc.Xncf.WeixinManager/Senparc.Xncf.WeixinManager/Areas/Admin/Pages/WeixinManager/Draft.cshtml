@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = XR["Mp.Draft.Title"];
 }
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
 }

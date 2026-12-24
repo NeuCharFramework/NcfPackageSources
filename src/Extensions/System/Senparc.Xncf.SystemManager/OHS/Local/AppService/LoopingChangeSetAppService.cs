@@ -135,7 +135,14 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
         {
             var items = await _changeSets.GetPendingApprovalListAsync()
                 .ConfigureAwait(false);
-            return items.Select(ToDto).ToList();
+            var result = new List<LoopingChangeSetDto>();
+            foreach (var item in items)
+            {
+                var evidence = await _evidence.GetForChangeSetAsync(item.ChangeSetId)
+                    .ConfigureAwait(false);
+                result.Add(ToDto(item, evidence));
+            }
+            return result;
         });
     }
 
@@ -147,7 +154,7 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
         return await this.GetResponseAsync<LoopingChangeSetDto>(async (_, _) =>
         {
             var adminUserId = GetCurrentAdminUserId();
-            var changeSet = request.Status == ChangeSetStatus.Approved
+            var changeSet = request.Status is ChangeSetStatus.Approved or ChangeSetStatus.Rejected
                 ? await _changeSets.GetForApprovalAsync(request.ChangeSetId).ConfigureAwait(false)
                 : await _changeSets.GetOwnedAsync(request.ChangeSetId, adminUserId).ConfigureAwait(false);
             if (changeSet == null)
@@ -157,11 +164,21 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
                     "ChangeSet not found or not owned by the current administrator."));
             }
 
-            if (request.Status == ChangeSetStatus.Approved)
+            if (request.Status is ChangeSetStatus.Approved or ChangeSetStatus.Rejected)
             {
                 try
                 {
-                    await _changeSets.ApproveAsync(changeSet, adminUserId).ConfigureAwait(false);
+                    if (request.Status == ChangeSetStatus.Rejected)
+                    {
+                        await _changeSets.RejectAsync(
+                            changeSet,
+                            adminUserId,
+                            request.ReviewComment ?? string.Empty).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await _changeSets.ApproveAsync(changeSet, adminUserId).ConfigureAwait(false);
+                    }
                 }
                 catch (InvalidOperationException)
                 {
@@ -169,11 +186,19 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
                         "Looping.ChangeSet.ApprovalDenied",
                         "This ChangeSet requires a separate approver or is not awaiting approval."));
                 }
+                catch (ArgumentException)
+                {
+                    throw new NcfExceptionBase(SystemManagerResource.Get(
+                        "Looping.ChangeSet.RejectionReasonRequired",
+                        "A rejection reason is required."));
+                }
                 await AddLifecycleEvidenceAsync(
                     changeSet,
                     adminUserId,
-                    "approval",
-                    "approved").ConfigureAwait(false);
+                    request.Status == ChangeSetStatus.Rejected ? "rejection" : "approval",
+                    request.Status == ChangeSetStatus.Rejected
+                        ? request.ReviewComment ?? string.Empty
+                        : request.ReviewComment ?? "approved").ConfigureAwait(false);
             }
             else
             {
@@ -234,6 +259,7 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
     /// Other ChangeSet types retain the existing approval-only transition so
     /// their dedicated release gates are not bypassed.
     /// </summary>
+    [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
     public async Task<AppResponseBase<LoopingChangeSetDto>> ApproveAndPromote(Guid changeSetId)
     {
         return await this.GetResponseAsync<LoopingChangeSetDto>(async (_, _) =>
@@ -331,8 +357,7 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
         return await this.GetResponseAsync<List<LoopingChangeSetEvidenceDto>>(async (_, _) =>
         {
             var adminUserId = GetCurrentAdminUserId();
-            var changeSet = await _changeSets
-                .GetOwnedAsync(changeSetId, adminUserId)
+            var changeSet = await _changeSets.GetForApprovalAsync(changeSetId)
                 .ConfigureAwait(false);
             if (changeSet == null)
             {
@@ -431,7 +456,9 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
             _ => CapabilityRiskClass.R1
         };
 
-    private static LoopingChangeSetDto ToDto(LoopingChangeSet entity) => new()
+    private static LoopingChangeSetDto ToDto(
+        LoopingChangeSet entity,
+        IEnumerable<LoopingChangeSetEvidence>? evidence = null) => new()
     {
         ChangeSetId = Guid.Parse(entity.ChangeSetId),
         TenantId = entity.TenantId,
@@ -444,7 +471,9 @@ public sealed class LoopingChangeSetAppService : AppServiceBase
         RiskClass = entity.RiskClass,
         FilesOrObjectsJson = entity.FilesOrObjectsJson,
         DiffSummary = entity.DiffSummary,
+        SecretHandling = entity.SecretHandling,
         ValidationPlan = entity.ValidationPlan,
+        Evidence = evidence?.Select(ToEvidenceDto).ToList() ?? new List<LoopingChangeSetEvidenceDto>(),
         Status = entity.Status,
         ApprovalState = entity.ApprovalState,
         PublishState = entity.PublishState,
@@ -490,6 +519,7 @@ public sealed class LoopingChangeSetTransitionRequest
     public Guid ChangeSetId { get; set; }
     public ChangeSetStatus Status { get; set; }
     public string? RollbackRef { get; set; }
+    public string? ReviewComment { get; set; }
 }
 
 public sealed class LoopingChangeSetDto
@@ -505,7 +535,9 @@ public sealed class LoopingChangeSetDto
     public CapabilityRiskClass RiskClass { get; init; }
     public string FilesOrObjectsJson { get; init; } = "[]";
     public string? DiffSummary { get; init; }
+    public string? SecretHandling { get; init; }
     public string? ValidationPlan { get; init; }
+    public List<LoopingChangeSetEvidenceDto> Evidence { get; init; } = new();
     public ChangeSetStatus Status { get; init; }
     public ChangeSetApprovalState ApprovalState { get; init; }
     public ChangeSetPublishState PublishState { get; init; }
