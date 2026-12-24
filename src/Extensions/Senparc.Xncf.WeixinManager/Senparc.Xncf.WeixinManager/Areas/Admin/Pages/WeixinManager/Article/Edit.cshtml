@@ -401,6 +401,7 @@
                             .finally(() => { this.saving = false; });
                     },
                     saveAllLocal() {
+                        this.syncContent();
                         let chain = Promise.resolve();
                         this.articles.forEach(item => {
                             chain = chain.then(() => service.post('@Url.Page("Edit")?handler=SaveAjax&uid=@Model.Uid', item, { customAlert: true })

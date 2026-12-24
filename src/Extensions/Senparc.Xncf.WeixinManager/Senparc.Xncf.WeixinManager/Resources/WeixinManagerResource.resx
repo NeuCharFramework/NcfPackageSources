@@ -577,6 +577,37 @@
   <data name="User.AllFollowStatus" xml:space="preserve"><value>全部关注状态</value></data>
   <data name="User.AllTags" xml:space="preserve"><value>全部标签</value></data>
   <data name="User.Search" xml:space="preserve"><value>查询</value></data>
+  <data name="User.LoadFailed" xml:space="preserve"><value>用户加载失败</value></data>
+  <data name="User.SyncFailed" xml:space="preserve"><value>用户同步失败</value></data>
+  <data name="User.ManageTags" xml:space="preserve"><value>标签管理</value></data>
+  <data name="User.NewTag" xml:space="preserve"><value>新建标签</value></data>
+  <data name="User.EditTag" xml:space="preserve"><value>编辑标签</value></data>
+  <data name="User.TagName" xml:space="preserve"><value>标签名称</value></data>
+  <data name="User.TagCount" xml:space="preserve"><value>用户数</value></data>
+  <data name="User.SaveTag" xml:space="preserve"><value>保存标签</value></data>
+  <data name="User.DeleteTag" xml:space="preserve"><value>删除标签</value></data>
+  <data name="User.AssignTag" xml:space="preserve"><value>批量打标签</value></data>
+  <data name="User.RemoveTag" xml:space="preserve"><value>取消标签</value></data>
+  <data name="User.SelectTag" xml:space="preserve"><value>请选择标签</value></data>
+  <data name="User.SelectedUsers" xml:space="preserve"><value>已选择用户</value></data>
+  <data name="User.NoTags" xml:space="preserve"><value>暂无标签</value></data>
+  <data name="User.TagNameRequired" xml:space="preserve"><value>请输入标签名称</value></data>
+  <data name="User.TagLoadFailed" xml:space="preserve"><value>标签加载失败</value></data>
+  <data name="User.TagSaveFailed" xml:space="preserve"><value>标签保存失败</value></data>
+  <data name="User.TagDeleteFailed" xml:space="preserve"><value>标签删除失败</value></data>
+  <data name="User.TagOperationFailed" xml:space="preserve"><value>用户标签操作失败</value></data>
+  <data name="User.TagSaved" xml:space="preserve"><value>标签已保存</value></data>
+  <data name="User.TagDeleted" xml:space="preserve"><value>标签已删除</value></data>
+  <data name="User.TagAssigned" xml:space="preserve"><value>已为选中用户打标签</value></data>
+  <data name="User.TagRemoved" xml:space="preserve"><value>已取消选中用户的标签</value></data>
+  <data name="User.DeleteTagConfirm" xml:space="preserve"><value>删除标签后，微信端的标签关系也会被移除，确认继续吗？</value></data>
+  <data name="User.TagNameTooLong" xml:space="preserve"><value>标签名称不能超过 30 个字符</value></data>
+  <data name="User.NoSelectedUser" xml:space="preserve"><value>至少选择一位已关注用户</value></data>
+  <data name="User.RemoteCreateFailed" xml:space="preserve"><value>微信标签创建失败</value></data>
+  <data name="User.RemoteUpdateFailed" xml:space="preserve"><value>微信标签更新失败</value></data>
+  <data name="User.LocalTagMissing" xml:space="preserve"><value>本地标签不存在，请先同步标签</value></data>
+  <data name="User.RemoteDeleteFailed" xml:space="preserve"><value>微信标签删除失败</value></data>
+  <data name="User.RemoteOperationFailed" xml:space="preserve"><value>微信用户标签操作失败</value></data>
   <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>保存本地草稿</value></data>
   <data name="Mp.Menu.Versions" xml:space="preserve"><value>版本</value></data>
   <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>载入版本</value></data>
@@ -639,6 +670,7 @@
   <data name="Operations.Enabled" xml:space="preserve"><value>启用</value></data>
   <data name="Operations.Priority" xml:space="preserve"><value>优先级</value></data>
   <data name="Operations.Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Operations.Confirm" xml:space="preserve"><value>确认</value></data>
   <data name="Operations.AnalyticsHint" xml:space="preserve"><value>数据分析快照由后台任务或接口同步写入，本页展示本地可追溯结果。</value></data>
   <data name="Operations.Url" xml:space="preserve"><value>链接</value></data>
   <data name="Operations.KeywordHint" xml:space="preserve"><value>多个关键词用 | 分隔</value></data>

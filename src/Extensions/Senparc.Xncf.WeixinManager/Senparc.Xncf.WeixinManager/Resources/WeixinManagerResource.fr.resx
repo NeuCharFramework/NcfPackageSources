@@ -578,6 +578,37 @@
   <data name="User.AllFollowStatus" xml:space="preserve"><value>All follow statuses</value></data>
   <data name="User.AllTags" xml:space="preserve"><value>All tags</value></data>
   <data name="User.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="User.LoadFailed" xml:space="preserve"><value>Failed to load users.</value></data>
+  <data name="User.SyncFailed" xml:space="preserve"><value>Failed to synchronize users.</value></data>
+  <data name="User.ManageTags" xml:space="preserve"><value>Manage tags</value></data>
+  <data name="User.NewTag" xml:space="preserve"><value>New tag</value></data>
+  <data name="User.EditTag" xml:space="preserve"><value>Edit tag</value></data>
+  <data name="User.TagName" xml:space="preserve"><value>Tag name</value></data>
+  <data name="User.TagCount" xml:space="preserve"><value>Users</value></data>
+  <data name="User.SaveTag" xml:space="preserve"><value>Save tag</value></data>
+  <data name="User.DeleteTag" xml:space="preserve"><value>Delete tag</value></data>
+  <data name="User.AssignTag" xml:space="preserve"><value>Tag selected users</value></data>
+  <data name="User.RemoveTag" xml:space="preserve"><value>Remove tag</value></data>
+  <data name="User.SelectTag" xml:space="preserve"><value>Select a tag</value></data>
+  <data name="User.SelectedUsers" xml:space="preserve"><value>Selected users</value></data>
+  <data name="User.NoTags" xml:space="preserve"><value>No tags</value></data>
+  <data name="User.TagNameRequired" xml:space="preserve"><value>Enter a tag name</value></data>
+  <data name="User.TagLoadFailed" xml:space="preserve"><value>Failed to load tags.</value></data>
+  <data name="User.TagSaveFailed" xml:space="preserve"><value>Failed to save the tag.</value></data>
+  <data name="User.TagDeleteFailed" xml:space="preserve"><value>Failed to delete the tag.</value></data>
+  <data name="User.TagOperationFailed" xml:space="preserve"><value>User tag operation failed.</value></data>
+  <data name="User.TagSaved" xml:space="preserve"><value>Tag saved.</value></data>
+  <data name="User.TagDeleted" xml:space="preserve"><value>Tag deleted.</value></data>
+  <data name="User.TagAssigned" xml:space="preserve"><value>Tag assigned to selected users.</value></data>
+  <data name="User.TagRemoved" xml:space="preserve"><value>Tag removed from selected users.</value></data>
+  <data name="User.DeleteTagConfirm" xml:space="preserve"><value>Deleting the tag also removes its Weixin relationships. Continue?</value></data>
+  <data name="User.TagNameTooLong" xml:space="preserve"><value>Tag name cannot exceed 30 characters.</value></data>
+  <data name="User.NoSelectedUser" xml:space="preserve"><value>Select at least one followed user.</value></data>
+  <data name="User.RemoteCreateFailed" xml:space="preserve"><value>Remote tag creation failed.</value></data>
+  <data name="User.RemoteUpdateFailed" xml:space="preserve"><value>Remote tag update failed.</value></data>
+  <data name="User.LocalTagMissing" xml:space="preserve"><value>The local tag does not exist. Synchronize tags first.</value></data>
+  <data name="User.RemoteDeleteFailed" xml:space="preserve"><value>Remote tag deletion failed.</value></data>
+  <data name="User.RemoteOperationFailed" xml:space="preserve"><value>Remote user tag operation failed.</value></data>
   <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>Save local draft</value></data>
   <data name="Mp.Menu.Versions" xml:space="preserve"><value>Versions</value></data>
   <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>Load version</value></data>
@@ -640,6 +671,7 @@
   <data name="Operations.Enabled" xml:space="preserve"><value>Enabled</value></data>
   <data name="Operations.Priority" xml:space="preserve"><value>Priority</value></data>
   <data name="Operations.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Operations.Confirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="Operations.AnalyticsHint" xml:space="preserve"><value>Analytics snapshots are synchronized by background jobs or APIs and remain traceable locally here.</value></data>
   <data name="Operations.Url" xml:space="preserve"><value>URL</value></data>
   <data name="Operations.KeywordHint" xml:space="preserve"><value>Separate keywords with |</value></data>

@@ -20,7 +20,9 @@
                 }
             </select>
         </div>
-        <button type="button" class="btn btn-info" :disabled="loading" @@click="loadDrafts">@XR["Mp.Draft.Refresh"]</button>
+        <button type="button" class="btn btn-info" :disabled="loading" @@click="loadDrafts">
+            <i v-if="loading" class="el-icon-loading"></i>@XR["Mp.Draft.Refresh"]
+        </button>
         <button type="button" class="btn btn-primary" :disabled="!accountId" @@click="openArticleEditor">
             @XR["Mp.Draft.OpenArticleEditor"]
         </button>

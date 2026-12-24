@@ -13,12 +13,14 @@
     Modified by: Senparc - 20261224
     Change description: Add shared AJAX handlers for draft list and draft operations.
 
+    Modified by: Senparc - 20261224
+    Change description: Handle non-string values in draft list responses.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Service;
-using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
@@ -27,6 +29,7 @@ using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
@@ -39,7 +42,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         [BindProperty] public string MediaId { get; set; }
         [BindProperty] public DraftModelValue Draft { get; set; } = new();
         public IReadOnlyList<MpAccount> Accounts { get; private set; } = Array.Empty<MpAccount>();
-        public IReadOnlyList<DraftList_Item> Items { get; private set; } = Array.Empty<DraftList_Item>();
+        public IReadOnlyList<JsonElement> Items { get; private set; } = Array.Empty<JsonElement>();
         public string Error { get; private set; }
         public string Message { get; private set; }
 
@@ -54,10 +57,16 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public string show_cover_pic { get; set; } = "1";
         }
 
-        public DraftModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts) : base(xncfModuleService)
+        public DraftModel(
+            Lazy<XncfModuleService> xncfModuleService,
+            MpAccountService accounts,
+            WeixinOfficialAccountGateway gateway) : base(xncfModuleService)
         {
             _accounts = accounts;
+            _gateway = gateway;
         }
+
+        private readonly WeixinOfficialAccountGateway _gateway;
 
         public async Task OnGetAsync(int accountId = 0) => await LoadAsync(accountId);
 
@@ -68,7 +77,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 var account = await GetAccountAsync(accountId);
                 if (account == null)
                 {
-                    return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+                    return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
                 }
 
                 await EnsureAccountRegisteredAsync(account);
@@ -76,7 +85,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             }
             catch (Exception ex)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, $"{ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -84,13 +93,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         {
             if (request == null || request.AccountId <= 0)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
             }
 
             var account = await GetAccountAsync(request.AccountId);
             if (account == null)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
             }
 
             if (request.Draft == null
@@ -98,7 +107,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 || string.IsNullOrWhiteSpace(request.Draft.content)
                 || string.IsNullOrWhiteSpace(request.Draft.thumb_media_id))
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "标题、正文和缩略图 media_id 为必填项。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, "标题、正文和缩略图 media_id 为必填项。");
             }
 
             try
@@ -118,7 +127,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             }
             catch (Exception ex)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, $"{ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -126,13 +135,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         {
             if (request == null || request.AccountId <= 0 || string.IsNullOrWhiteSpace(request.MediaId))
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "草稿参数不完整。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, "草稿参数不完整。");
             }
 
             var account = await GetAccountAsync(request.AccountId);
             if (account == null)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
             }
 
             try
@@ -152,7 +161,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             }
             catch (Exception ex)
             {
-                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false, $"{ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -233,10 +242,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         private async Task<MpAccount> GetAccountAsync(int accountId)
             => await _accounts.GetObjectAsync(z => z.Id == accountId);
 
-        private async Task<IReadOnlyList<DraftList_Item>> GetDraftsAsync(MpAccount account)
+        private async Task<IReadOnlyList<JsonElement>> GetDraftsAsync(MpAccount account)
         {
-            var result = await DraftApi.GetDraftListAsync(account.AppId, 0, 20);
-            return result?.item?.ToList() ?? new List<DraftList_Item>();
+            return await _gateway.GetDraftListAsync(account, 0, 20).ConfigureAwait(false);
         }
 
         private async Task EnsureAccountRegisteredAsync(MpAccount account)

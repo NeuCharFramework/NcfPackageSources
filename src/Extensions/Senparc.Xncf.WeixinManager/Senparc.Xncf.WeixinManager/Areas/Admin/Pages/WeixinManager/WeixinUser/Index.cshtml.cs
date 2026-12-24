@@ -40,6 +40,7 @@ using Senparc.Ncf.Utility;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 {
@@ -51,6 +52,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         private readonly ServiceBase<Domain.Models.DatabaseModel.MpAccount> _mpAccountService;
         private readonly ServiceBase<Domain.Models.DatabaseModel.WeixinUser> _weixinUserService;
         private readonly ServiceBase<UserTag> _userTagService;
+        private readonly ServiceBase<UserTag_WeixinUser> _userTagUserService;
+        private readonly WeixinOfficialAccountGateway _gateway;
         private readonly IServiceProvider _serviceProvider;
         private int pageCount = 20;
 
@@ -67,7 +70,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             IServiceProvider serviceProvider,
             Lazy<XncfModuleService> xncfModuleService,
             ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService, ServiceBase<Domain.Models.DatabaseModel.WeixinUser> weixinUserService,
-            ServiceBase<UserTag> userTagService
+            ServiceBase<UserTag> userTagService,
+            ServiceBase<UserTag_WeixinUser> userTagUserService,
+            WeixinOfficialAccountGateway gateway
             )
             : base(xncfModuleService)
         {
@@ -75,6 +80,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             _mpAccountService = mpAccountService;
             _weixinUserService = weixinUserService;
             _userTagService = userTagService;
+            _userTagUserService = userTagUserService;
+            _gateway = gateway;
         }
 
         /// <summary>
@@ -450,6 +457,198 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             }
             //return RedirectToPage("./Index", new { Uid, mpId });
             return Ok(new { Uid, mpId });
+        }
+
+        public async Task<IActionResult> OnPostCreateTagAjaxAsync(int mpId, string name)
+        {
+            try
+            {
+                var normalizedName = WeixinUserTagRules.NormalizeTagName(name);
+                var account = await RequireAccountAsync(mpId).ConfigureAwait(false);
+                var result = await _gateway.CreateUserTagAsync(account, normalizedName).ConfigureAwait(false);
+                if (!result.Success || !int.TryParse(result.Value, out var tagId))
+                {
+                    return Ok(new { }, false, result.ErrorMessage ?? WeixinManagerResource.Get(
+                        "User.RemoteCreateFailed", "Remote tag creation failed."));
+                }
+
+                var tag = _userTagService.Mapper.Map<UserTag>(new UserTag_CreateOrUpdateDto
+                {
+                    MpAccountId = mpId,
+                    TagId = tagId,
+                    Name = normalizedName,
+                    Count = 0
+                });
+                await _userTagService.SaveObjectAsync(tag).ConfigureAwait(false);
+                return Ok(new { userTags = await GetLocalTagsAsync(mpId).ConfigureAwait(false) });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostUpdateTagAjaxAsync(int mpId, int tagId, string name)
+        {
+            try
+            {
+                var normalizedName = WeixinUserTagRules.NormalizeTagName(name);
+                var account = await RequireAccountAsync(mpId).ConfigureAwait(false);
+                var tag = await RequireLocalTagAsync(mpId, tagId).ConfigureAwait(false);
+                var result = await _gateway.UpdateUserTagAsync(account, tagId, normalizedName).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    return Ok(new { }, false, result.ErrorMessage ?? WeixinManagerResource.Get(
+                        "User.RemoteUpdateFailed", "Remote tag update failed."));
+                }
+
+                tag.Update(new UserTag_CreateOrUpdateDto
+                {
+                    MpAccountId = mpId,
+                    TagId = tagId,
+                    Name = normalizedName,
+                    Count = tag.Count
+                });
+                await _userTagService.SaveObjectAsync(tag).ConfigureAwait(false);
+                return Ok(new { userTags = await GetLocalTagsAsync(mpId).ConfigureAwait(false) });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostDeleteTagAjaxAsync(int mpId, int tagId)
+        {
+            try
+            {
+                var account = await RequireAccountAsync(mpId).ConfigureAwait(false);
+                var tag = await RequireLocalTagAsync(mpId, tagId).ConfigureAwait(false);
+                var result = await _gateway.DeleteUserTagAsync(account, tagId).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    return Ok(new { }, false, result.ErrorMessage ?? WeixinManagerResource.Get(
+                        "User.RemoteDeleteFailed", "Remote tag deletion failed."));
+                }
+
+                var links = await _userTagUserService.GetFullListAsync(
+                    z => z.UserTagId == tag.Id).ConfigureAwait(false);
+                if (links.Count > 0)
+                {
+                    await _userTagUserService.DeleteAllAsync(links).ConfigureAwait(false);
+                }
+                await _userTagService.DeleteObjectAsync(tag).ConfigureAwait(false);
+
+                return Ok(new { userTags = await GetLocalTagsAsync(mpId).ConfigureAwait(false) });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostBatchTagAjaxAsync(
+            int mpId, int tagId, int[] userIds, bool remove = false)
+        {
+            try
+            {
+                var account = await RequireAccountAsync(mpId).ConfigureAwait(false);
+                var selectedIds = (userIds ?? Array.Empty<int>()).Distinct().ToList();
+                if (selectedIds.Count == 0)
+                {
+                    throw new InvalidOperationException(WeixinManagerResource.Get(
+                        "User.NoSelectedUser", "Select at least one followed user."));
+                }
+
+                var users = await _weixinUserService.GetFullListAsync(
+                    z => z.MpAccountId == mpId && selectedIds.Contains(z.Id),
+                    z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag),
+                    null).ConfigureAwait(false);
+                var tag = await RequireLocalTagAsync(mpId, tagId).ConfigureAwait(false);
+                var openIds = WeixinUserTagRules.NormalizeOpenIds(users.Select(z => z.OpenId));
+                var result = await _gateway.BatchTagUsersAsync(
+                    account, tagId, openIds, remove).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    return Ok(new { }, false, result.ErrorMessage ?? WeixinManagerResource.Get(
+                        "User.RemoteOperationFailed", "Remote user tag operation failed."));
+                }
+
+                foreach (var user in users)
+                {
+                    var link = user.UserTags_WeixinUsers.FirstOrDefault(z => z.UserTagId == tag.Id);
+                    if (remove)
+                    {
+                        if (link != null)
+                        {
+                            user.UserTags_WeixinUsers.Remove(link);
+                        }
+                    }
+                    else if (link == null)
+                    {
+                        var newLink = new UserTag_WeixinUser(tag.Id, user.Id);
+                        newLink.UpdateTime();
+                        user.UserTags_WeixinUsers.Add(newLink);
+                    }
+                }
+
+                await _weixinUserService.SaveObjectListAsync(users).ConfigureAwait(false);
+                tag.Update(new UserTag_CreateOrUpdateDto
+                {
+                    MpAccountId = mpId,
+                    TagId = tagId,
+                    Name = tag.Name,
+                    Count = await _userTagUserService.GetCountAsync(z => z.UserTagId == tag.Id)
+                });
+                await _userTagService.SaveObjectAsync(tag).ConfigureAwait(false);
+                return Ok(new { userTags = await GetLocalTagsAsync(mpId).ConfigureAwait(false) });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        private async Task<Domain.Models.DatabaseModel.MpAccount> RequireAccountAsync(int mpId)
+        {
+            var account = await _mpAccountService.GetObjectAsync(z => z.Id == mpId).ConfigureAwait(false);
+            if (account == null)
+            {
+                throw new InvalidOperationException(
+                    WeixinManagerResource.Format(
+                        "Account.ConfigurationNotFound",
+                        "Official account configuration was not found: {0}", mpId));
+            }
+
+            return account;
+        }
+
+        private async Task<UserTag> RequireLocalTagAsync(int mpId, int tagId)
+        {
+            var tag = await _userTagService.GetObjectAsync(
+                z => z.MpAccountId == mpId && z.TagId == tagId).ConfigureAwait(false);
+            if (tag == null)
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "User.LocalTagMissing", "The local tag does not exist. Synchronize tags first."));
+            }
+
+            return tag;
+        }
+
+        private async Task<IReadOnlyList<object>> GetLocalTagsAsync(int mpId)
+        {
+            var tags = await _userTagService.GetFullListAsync(
+                z => z.MpAccountId == mpId,
+                z => z.Name,
+                Ncf.Core.Enums.OrderingType.Ascending).ConfigureAwait(false);
+            return tags.Select(z => (object)new
+            {
+                id = z.Id,
+                tagId = z.TagId,
+                name = z.Name,
+                count = z.Count
+            }).ToList();
         }
     }
 }

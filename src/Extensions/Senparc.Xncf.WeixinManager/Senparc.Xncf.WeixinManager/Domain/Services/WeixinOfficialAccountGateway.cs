@@ -7,22 +7,32 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261224
+    Change description: Parse loosely typed draft list fields without SDK string binding.
+
+    Modified by: Senparc - 20261224
+    Change description: Read draft lists with tolerant JSON handling.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
 using Senparc.Weixin.MP.AdvancedAPIs.FreePublish;
+using Senparc.Weixin.MP.AdvancedAPIs.UserTag;
 using Senparc.Weixin.MP.CommonAPIs;
 using Senparc.Weixin.MP.Containers;
 using Senparc.Weixin.MP;
+using Senparc.Weixin;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -34,6 +44,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string ErrorCode,
         string ErrorMessage,
         string RemoteUrl = null);
+
+    public sealed record WeixinRemoteTag(int Id, string Name, int Count);
 
     /// <summary>
     /// Owns credential selection and SDK calls for official-account operations.
@@ -99,6 +111,80 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 result?.media_id,
                 result?.errcode.ToString(),
                 result?.errmsg);
+        }
+
+        public async Task<IReadOnlyList<JsonElement>> GetDraftListAsync(
+            MpAccount account, int offset = 0, int count = 20)
+        {
+            if (offset < 0 || count < 1 || count > 20)
+            {
+                throw new ArgumentOutOfRangeException(nameof(count), "微信草稿列表数量必须在 1 到 20 之间。");
+            }
+
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var accessToken = await AccessTokenContainer.GetAccessTokenAsync(credentials.AppId)
+                .ConfigureAwait(false);
+            using var client = _httpClientFactory.CreateClient();
+            using var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(new { offset, count, no_content = 0 }),
+                Encoding.UTF8,
+                "application/json");
+            using var response = await client.PostAsync(
+                Config.ApiMpHost + "/cgi-bin/draft/batchget?access_token="
+                + Uri.EscapeDataString(accessToken),
+                content).ConfigureAwait(false);
+            var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"微信草稿列表请求失败，HTTP 状态码：{(int)response.StatusCode}。");
+            }
+
+            return ParseDraftListItems(responseText);
+        }
+
+        /// <summary>
+        /// Parses the draft list without binding Weixin's loosely typed fields to SDK
+        /// string properties. In particular, show_cover_pic may be returned as either
+        /// a number or a string by different Weixin responses.
+        /// </summary>
+        public static IReadOnlyList<JsonElement> ParseDraftListItems(string responseText)
+        {
+            using var document = JsonDocument.Parse(responseText);
+            var root = document.RootElement;
+            if (root.TryGetProperty("errcode", out var errorCode)
+                && errorCode.ValueKind != JsonValueKind.Null
+                && ReadInteger(errorCode) != 0)
+            {
+                var errorMessage = root.TryGetProperty("errmsg", out var message)
+                    ? message.GetString()
+                    : null;
+                throw new InvalidOperationException(
+                    $"微信草稿列表读取失败：{errorMessage ?? "未知错误"}（错误代码：{ReadInteger(errorCode)}）。");
+            }
+            if (!root.TryGetProperty("item", out var items)
+                || items.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<JsonElement>();
+            }
+
+            return items.EnumerateArray().Select(item => item.Clone()).ToList();
+        }
+
+        private static int ReadInteger(JsonElement value)
+        {
+            if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+            {
+                return number;
+            }
+
+            if (value.ValueKind == JsonValueKind.String
+                && int.TryParse(value.GetString(), out var text))
+            {
+                return text;
+            }
+
+            throw new InvalidOperationException("微信草稿列表错误码格式无效。");
         }
 
         public async Task<WeixinGatewayResult> CreateMenuAsync(MpAccount account, object menu)
@@ -176,6 +262,89 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 payload == null ? null : payload.publish_id.ToString(),
                 payload?.errcode.ToString(),
                 payload?.errmsg);
+        }
+
+        public async Task<IReadOnlyList<WeixinRemoteTag>> GetUserTagsAsync(
+            Domain.Models.DatabaseModel.MpAccount account)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await UserTagApi.GetAsync(credentials.AppId).ConfigureAwait(false);
+            if (result == null || result.errcode != 0)
+            {
+                throw new InvalidOperationException(result?.errmsg ?? "微信标签列表读取失败。");
+            }
+
+            return (result.tags ?? new List<TagJson_Tag>())
+                .Select(z => new WeixinRemoteTag(z.id, z.name, z.count))
+                .ToList();
+        }
+
+        public async Task<WeixinGatewayResult> CreateUserTagAsync(MpAccount account, string name)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await UserTagApi.CreateAsync(credentials.AppId, name, 120000)
+                .ConfigureAwait(false);
+            return new WeixinGatewayResult(
+                result?.errcode == 0 && result.tag != null,
+                result?.tag?.id.ToString(),
+                result?.errcode.ToString(),
+                result?.errmsg);
+        }
+
+        public async Task<WeixinGatewayResult> UpdateUserTagAsync(
+            MpAccount account, int tagId, string name)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await UserTagApi.UpdateAsync(credentials.AppId, tagId, name, 120000)
+                .ConfigureAwait(false);
+            return new WeixinGatewayResult(
+                result?.errcode == 0,
+                tagId.ToString(),
+                result?.errcode.ToString(),
+                result?.errmsg);
+        }
+
+        public async Task<WeixinGatewayResult> DeleteUserTagAsync(MpAccount account, int tagId)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await UserTagApi.DeleteAsync(credentials.AppId, tagId, 120000)
+                .ConfigureAwait(false);
+            return new WeixinGatewayResult(
+                result?.errcode == 0,
+                tagId.ToString(),
+                result?.errcode.ToString(),
+                result?.errmsg);
+        }
+
+        public async Task<WeixinGatewayResult> BatchTagUsersAsync(
+            MpAccount account, int tagId, IReadOnlyList<string> openIds, bool remove)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var batches = WeixinUserTagRules.ChunkOpenIds(openIds);
+            WeixinGatewayResult lastResult = null;
+            foreach (var batch in batches)
+            {
+                var result = remove
+                    ? await UserTagApi.BatchUntaggingAsync(
+                        credentials.AppId, tagId, batch.ToList(), 120000).ConfigureAwait(false)
+                    : await UserTagApi.BatchTaggingAsync(
+                        credentials.AppId, tagId, batch.ToList(), 120000).ConfigureAwait(false);
+                lastResult = new WeixinGatewayResult(
+                    result?.errcode == 0,
+                    batch.Count.ToString(),
+                    result?.errcode.ToString(),
+                    result?.errmsg);
+                if (!lastResult.Success)
+                {
+                    return lastResult;
+                }
+            }
+
+            return lastResult ?? new WeixinGatewayResult(
+                false,
+                null,
+                "-1",
+                WeixinManagerResource.Get("User.NoSelectedUser", "Select at least one followed user."));
         }
 
         private async Task<MpAccountCredentials> EnsureRegisteredAsync(MpAccount account)

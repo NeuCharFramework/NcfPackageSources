@@ -32,6 +32,15 @@
                 <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" :loading="addLoading" @@click="addUser('add')">{{ ncfST('Frontend.WeixinManager.AddNewFollowers') }}</el-button>
                 <el-button size="small" class="filter-item" type="primary" @@click="asyncUser" :loading="isLoading"><i class="fa fa-exchange"></i> {{ ncfST('Frontend.WeixinManager.SyncAllFollowers') }}</el-button>
                 <el-button size="small" class="filter-item" type="danger" :loading="deleting" icon="el-icon-delete" @@click="del">{{ ncfST('Frontend.WeixinManager.Delete') }}</el-button>
+                <el-button size="small" class="filter-item" type="info" icon="el-icon-collection-tag" @@click="openTagManager">{{ ncfST('User.ManageTags') }}</el-button>
+                <el-button size="small" class="filter-item" type="success" icon="el-icon-price-tag"
+                           :disabled="!multipleSelection.length" @@click="openBatchTag(false)">
+                    {{ ncfST('User.AssignTag') }}
+                </el-button>
+                <el-button size="small" class="filter-item" type="warning" icon="el-icon-remove-outline"
+                           :disabled="!multipleSelection.length" @@click="openBatchTag(true)">
+                    {{ ncfST('User.RemoveTag') }}
+                </el-button>
                 <span><small>{{ ncfST('Frontend.WeixinManager.NoteIfThereAreManyUsersThisMayTakeAVeryLong') }}</small></span>
             </template>
         </div>
@@ -156,7 +165,57 @@
                     :limit.sync="searchData.pageSize"
                     @@pagination="fetchData"></pagination>
     </div>
-</div>
+<el-dialog :title="ncfST('User.ManageTags')" :visible.sync="tagManagerVisible" width="640px">
+    <div class="weixin-user-tag-toolbar">
+        <el-button size="small" type="primary" icon="el-icon-plus" @@click="newTag">
+            {{ ncfST('User.NewTag') }}
+        </el-button>
+        <el-button size="small" :loading="tagLoading" @@click="refreshTags">
+            {{ ncfST('Operations.Refresh') }}
+        </el-button>
+    </div>
+    <el-table :data="userTags" border v-loading="tagLoading">
+        <el-table-column prop="name" :label="ncfST('User.TagName')"></el-table-column>
+        <el-table-column prop="count" :label="ncfST('User.TagCount')" width="100"></el-table-column>
+        <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="180">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="editTag(scope.row)">{{ ncfST('Frontend.WeixinManager.Edit') }}</el-button>
+                <el-button size="mini" type="danger" @@click="deleteTag(scope.row)">{{ ncfST('User.DeleteTag') }}</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-empty v-if="!userTags.length && !tagLoading" :description="ncfST('User.NoTags')"></el-empty>
+</el-dialog>
+<el-dialog :title="batchRemoving ? ncfST('User.RemoveTag') : ncfST('User.AssignTag')"
+           :visible.sync="batchTagVisible" width="460px">
+    <el-form label-width="90px">
+        <el-form-item :label="ncfST('User.TagName')">
+            <select v-model.number="batchTagId" class="el-input__inner">
+                <option :value="0">{{ ncfST('User.SelectTag') }}</option>
+                <option v-for="tag in userTags" :key="tag.id" :value="tag.tagId">{{ tag.name }} ({{ tag.count }})</option>
+            </select>
+        </el-form-item>
+    </el-form>
+    <div class="weixin-user-selected-hint">{{ ncfST('User.SelectedUsers') }}: {{ multipleSelection.length }}</div>
+    <span slot="footer">
+        <el-button @@click="batchTagVisible = false">{{ ncfST('Operations.Cancel') }}</el-button>
+        <el-button type="primary" :loading="tagSaving" @@click="submitBatchTag">{{ ncfST('Operations.Confirm') }}</el-button>
+    </span>
+</el-dialog>
+<el-dialog :title="tagForm.tagId ? ncfST('User.EditTag') : ncfST('User.NewTag')"
+           :visible.sync="tagEditorVisible" width="420px">
+    <el-form label-width="90px">
+        <el-form-item :label="ncfST('User.TagName')">
+            <el-input v-model="tagForm.name" maxlength="30" show-word-limit
+                      @@keyup.enter.native="saveTag"></el-input>
+        </el-form-item>
+    </el-form>
+    <span slot="footer">
+        <el-button @@click="tagEditorVisible = false">{{ ncfST('Operations.Cancel') }}</el-button>
+        <el-button type="primary" :loading="tagSaving" @@click="saveTag">{{ ncfST('User.SaveTag') }}</el-button>
+    </span>
+</el-dialog>
+    </div>
 
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
@@ -183,8 +242,15 @@
                 docTitle: '',
                 isLoading: false,
                 addLoading:false,
-                fetchLoading: false,
-                deleting: false
+                tagManagerVisible: false,
+                tagEditorVisible: false,
+                batchTagVisible: false,
+                batchRemoving: false,
+                tagLoading: false,
+                tagSaving: false,
+                batchTagId: 0,
+                tagForm: { tagId: 0, name: '' },
+                fetchLoading: false
             },
             mounted() {
             },
@@ -196,12 +262,14 @@
                 fetchData: function () {
                     this.fetchLoading = true;
                     var mpId = resizeUrl().mpid || null;
-                    const query = `@Url.Page("Index")?handler=Ajax&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
+                    const query = `@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
                         + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
                         + `&subscribe=${encodeURIComponent(this.filters.subscribe || '')}`
                         + `&tagId=${encodeURIComponent(this.filters.tagId || '')}`;
-                    return service.get(query).then(res => {
-                        var responseData = res.data.data;
+                    return service.get(query, { customAlert: true }).then(res => {
+                        var body = res.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('User.LoadFailed'));
+                        var responseData = body.data;
                         responseData.weixinUserDtos.list.map(ele => {
                             ele.selected = false;
                             //subscribe_Time
@@ -210,11 +278,13 @@
                         this.tableData = responseData.weixinUserDtos.list;
                         this.mpAccountDto = responseData.mpAccountDto;
                         this.userTags = responseData.userTags || [];
-                        this.searchData.total = responseData.weixinUserDtos.count;
+                        this.searchData.total = responseData.weixinUserDtos.totalCount || responseData.weixinUserDtos.count || 0;
                         this.docTitle = this.mpAccountDto !== null
                             ? ncfT('WeixinManager.User.AccountUsers', this.mpAccountDto.name)
                             : ncfT('WeixinManager.User.AllUsers');
                         document.title = this.docTitle;
+                    }).catch(error => {
+                        this.$message.error(error.message || ncfST('User.LoadFailed'));
                     }).finally(() => {
                         this.fetchLoading = false;
                     });
@@ -229,13 +299,16 @@
                         this.addLoading = true;
                     }
                     var mpId = resizeUrl().mpid;
-                    return service.get(`@Url.Page("Index")?handler=SyncUser&mpId=${mpId}&synctype=${synctype}`).then(res => {
+                    return service.get(`@Url.Page("Index")?handler=SyncUser&uid=@Model.Uid&mpId=${mpId}&synctype=${synctype}`, { customAlert: true }).then(res => {
+                        var body = res.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('User.SyncFailed'));
                         this.isLoading = false;
                         this.addLoading = false;
                         return this.fetchData();
                     }).catch(e => {
                         this.isLoading = false;
                         this.addLoading = false;
+                        this.$message.error(e.message || ncfST('User.SyncFailed'));
                     });
                 },
                 asyncUser: function () {
@@ -244,16 +317,120 @@
                 handleSelectionChange(val) {
                     this.multipleSelection = val;
                 },
+                openTagManager: function () {
+                    this.tagManagerVisible = true;
+                    return this.refreshTags();
+                },
+                refreshTags: function () {
+                    var self = this;
+                    var mpId = resizeUrl().mpid || 0;
+                    if (!mpId) return Promise.resolve();
+                    self.tagLoading = true;
+                    return service.get('@Url.Page("Index")?handler=Ajax&pageIndex=1&pageSize=1&mpId=' + encodeURIComponent(mpId) + '&uid=@Model.Uid')
+                        .then(function (res) {
+                            var data = (res.data || {}).data || {};
+                            self.userTags = data.userTags || [];
+                        })
+                        .catch(function (error) {
+                            self.$message.error(error.message || ncfST('User.TagLoadFailed'));
+                        })
+                        .finally(function () { self.tagLoading = false; });
+                },
+                newTag: function () {
+                    this.tagForm = { tagId: 0, name: '' };
+                    this.tagEditorVisible = true;
+                },
+                editTag: function (tag) {
+                    this.tagForm = { tagId: tag.tagId, name: tag.name };
+                    this.tagEditorVisible = true;
+                },
+                saveTag: function () {
+                    var self = this;
+                    var name = (self.tagForm.name || '').trim();
+                    if (!name) {
+                        self.$message.warning(ncfST('User.TagNameRequired'));
+                        return;
+                    }
+                    var mpId = resizeUrl().mpid || 0;
+                    self.tagSaving = true;
+                    var handler = self.tagForm.tagId ? 'UpdateTagAjax' : 'CreateTagAjax';
+                    var request = { mpId: mpId, name: name };
+                    if (self.tagForm.tagId) request.tagId = self.tagForm.tagId;
+                    return service.post('@Url.Page("Index")?handler=' + handler + '&uid=@Model.Uid', request, { customAlert: true })
+                        .then(function (res) {
+                            var body = res.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('User.TagSaveFailed'));
+                            self.userTags = body.data.userTags || [];
+                            self.tagEditorVisible = false;
+                            self.$message.success(ncfST('User.TagSaved'));
+                        })
+                        .catch(function (error) {
+                            self.$message.error(error.message || ncfST('User.TagSaveFailed'));
+                        })
+                        .finally(function () { self.tagSaving = false; });
+                },
+                deleteTag: function (tag) {
+                    var self = this;
+                    return self.$confirm(ncfST('User.DeleteTagConfirm'), ncfST('User.ManageTags'), { type: 'warning' })
+                        .then(function () {
+                            self.tagSaving = true;
+                            return service.post('@Url.Page("Index")?handler=DeleteTagAjax&uid=@Model.Uid', {
+                                mpId: resizeUrl().mpid || 0,
+                                tagId: tag.tagId
+                            }, { customAlert: true });
+                        })
+                        .then(function (res) {
+                            var body = res.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('User.TagDeleteFailed'));
+                            self.userTags = body.data.userTags || [];
+                            if (String(self.filters.tagId) === String(tag.id)) {
+                                self.filters.tagId = '';
+                                self.fetchData();
+                            }
+                            self.$message.success(ncfST('User.TagDeleted'));
+                        })
+                        .catch(function (error) {
+                            if (error !== 'cancel') self.$message.error(error.message || ncfST('User.TagDeleteFailed'));
+                        })
+                        .finally(function () { self.tagSaving = false; });
+                },
+                openBatchTag: function (remove) {
+                    this.batchRemoving = remove;
+                    this.batchTagId = 0;
+                    this.batchTagVisible = true;
+                },
+                submitBatchTag: function () {
+                    var self = this;
+                    if (!self.batchTagId) {
+                        self.$message.warning(ncfST('User.SelectTag'));
+                        return;
+                    }
+                    var mpId = resizeUrl().mpid || 0;
+                    self.tagSaving = true;
+                    return service.post('@Url.Page("Index")?handler=BatchTagAjax&uid=@Model.Uid', {
+                        mpId: mpId,
+                        tagId: self.batchTagId,
+                        userIds: self.multipleSelection.map(function (item) { return item.id; }),
+                        remove: self.batchRemoving
+                    }, { customAlert: true })
+                        .then(function (res) {
+                            var body = res.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('User.TagOperationFailed'));
+                            self.userTags = body.data.userTags || [];
+                            self.batchTagVisible = false;
+                            self.$message.success(self.batchRemoving ? ncfST('User.TagRemoved') : ncfST('User.TagAssigned'));
+                            return self.fetchData();
+                        })
+                        .catch(function (error) {
+                            self.$message.error(error.message || ncfST('User.TagOperationFailed'));
+                        })
+                        .finally(function () { self.tagSaving = false; });
+                },
                 del: function () {
                     if (this.deleting) return;
                     var delIds = this.multipleSelection;
                     if (delIds.length === 0) {
-                        this.$notify({
-                            title: ncfST('Frontend.WeixinManager.Warning'),
-                            message: ncfST('Frontend.WeixinManager.SelectAtLeastOneOfficialAccount'),
-                            type: 'warning',
-                            duration: 2000
-                        });
+                        this.$message.warning(ncfST('Frontend.WeixinManager.SelectAtLeastOneOfficialAccount'));
                         return;
                     }
 
@@ -264,18 +441,16 @@
 
                     this.deleting = true;
                     app.$confirm(ncfST('Frontend.WeixinManager.DeleteAllSelectedItems'), { type: 'warning' }).then(res => {
-                        return service.post('@Url.Page("Index")?handler=Delete', ids);
+                        this.deleting = true;
+                        return service.post('@Url.Page("Index")?handler=Delete&uid=@Model.Uid', ids, { customAlert: true });
                     }).then(res => {
-                        this.$notify({
-                            title: ncfST('Frontend.WeixinManager.Success'),
-                            message: ncfST('Frontend.WeixinManager.SuccessfullyDeletedValueItems', ids.length),
-                            type: 'success',
-                            duration: 2000
-                        });
+                        var body = res.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Frontend.WeixinManager.Failed'));
+                        this.$message.success(ncfST('Frontend.WeixinManager.SuccessfullyDeletedValueItems', ids.length));
                         return this.fetchData();
                     }).catch(e => {
-                        //
-                    }).finally(() => {
+                        if (e !== 'cancel') this.$message.error(e.message || ncfST('Frontend.WeixinManager.Failed'));
+                    }).finally(() => { this.deleting = false; }).finally(() => {
                         this.deleting = false;
                     })
                 },

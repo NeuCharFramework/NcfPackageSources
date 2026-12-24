@@ -508,8 +508,13 @@ html[data-admin-theme="dark"] .login-ICP {
 }
 
 html[data-admin-theme="dark"] body:before {
-    opacity: .35;
-    filter: brightness(.55) saturate(.8);
+    opacity: .62;
+    filter: brightness(.7) saturate(.85);
+}
+
+body.ncf-admin-login #app,
+body.ncf-admin-login .content {
+    background: transparent !important;
 }
 
 html[data-admin-theme="dark"] [data-admin-login-tools] {
