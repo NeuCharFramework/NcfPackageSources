@@ -24,7 +24,7 @@
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
                 }
             </select>
-            <el-button size="small" class="filter-item" type="primary" icon="el-icon-refresh" @@click="loadData">
+            <el-button size="small" class="filter-item" type="primary" icon="el-icon-refresh" :loading="loading" @@click="loadData">
                 {{ ncfST('Operations.Refresh') }}
             </el-button>
         </div>
@@ -45,7 +45,7 @@
                     <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="150">
                         <template slot-scope="scope">
                             <el-button size="mini" type="primary" @@click="editRule(scope.row)">{{ ncfST('Frontend.WeixinManager.Edit') }}</el-button>
-                            <el-button size="mini" type="danger" @@click="deleteRule(scope.row)">{{ ncfST('Operations.Delete') }}</el-button>
+                            <el-button size="mini" type="danger" :loading="deletingRuleId === scope.row.id" @@click="deleteRule(scope.row)">{{ ncfST('Operations.Delete') }}</el-button>
                         </template>
                     </el-table-column>
                 </el-table>
@@ -63,7 +63,7 @@
                         <el-form-item :label="ncfST('Operations.Priority')"><el-input-number v-model="ruleForm.priority" :min="0" :max="999"></el-input-number></el-form-item>
                         <el-form-item :label="ncfST('Operations.Enabled')"><el-switch v-model="ruleForm.enabled"></el-switch></el-form-item>
                     </el-form>
-                    <span slot="footer"><el-button @@click="ruleDialog=false">{{ ncfST('Operations.Cancel') }}</el-button><el-button type="primary" @@click="saveRule">{{ ncfST('Operations.Save') }}</el-button></span>
+                    <span slot="footer"><el-button @@click="ruleDialog=false">{{ ncfST('Operations.Cancel') }}</el-button><el-button type="primary" :loading="saving" @@click="saveRule">{{ ncfST('Operations.Save') }}</el-button></span>
                 </el-dialog>
             </el-tab-pane>
 
@@ -85,7 +85,7 @@
                     <el-input v-model="templateForm.templateId" :placeholder="ncfST('Operations.TemplateId')"></el-input>
                     <el-input v-model="templateForm.url" :placeholder="ncfST('Operations.Url')"></el-input>
                     <el-button size="small" @@click="addTemplateField">{{ ncfST('Operations.AddField') }}</el-button>
-                    <el-button type="primary" @@click="sendTemplate">{{ ncfST('Operations.Send') }}</el-button>
+                    <el-button type="primary" :loading="sending" @@click="sendTemplate">{{ ncfST('Operations.Send') }}</el-button>
                 </el-form>
                 <div v-for="(field, index) in templateForm.dataEntries" :key="index" class="operations-template-field">
                     <el-input v-model="field.key" :placeholder="ncfST('Operations.DataKey')"></el-input>
@@ -105,7 +105,7 @@
                     <el-input v-model="groupForm.name" :placeholder="ncfST('Operations.Name')"></el-input>
                     <el-input v-model="groupForm.tagId" :placeholder="ncfST('Operations.TagId')"></el-input>
                     <el-input v-model="groupForm.mediaId" :placeholder="ncfST('Operations.MediaId')"></el-input>
-                    <el-button type="warning" @@click="submitGroup">{{ ncfST('Operations.Submit') }}</el-button>
+                    <el-button type="warning" :loading="submitting" @@click="submitGroup">{{ ncfST('Operations.Submit') }}</el-button>
                 </el-form>
                 <el-table :data="groups" border style="margin-top:12px">
                     <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
@@ -117,7 +117,7 @@
             </el-tab-pane>
 
             <el-tab-pane :label="ncfST('Operations.Analytics')" name="analytics">
-                <el-button size="small" type="primary" @@click="refreshAnalytics">{{ ncfST('Operations.Refresh') }}</el-button>
+                <el-button size="small" type="primary" :loading="refreshing" @@click="refreshAnalytics">{{ ncfST('Operations.Refresh') }}</el-button>
                 <el-alert type="info" :closable="false" show-icon :title="ncfST('Operations.AnalyticsHint')"></el-alert>
                 <el-table :data="analytics" border style="margin-top:12px">
                     <el-table-column prop="snapshotDate" :label="ncfST('Operations.Date')" width="140"></el-table-column>
@@ -131,7 +131,7 @@
                 <el-form inline class="operations-inline-form">
                     <el-input v-model="campaignForm.name" :placeholder="ncfST('Operations.Name')"></el-input>
                     <el-input v-model="campaignForm.sceneValue" :placeholder="ncfST('Operations.SceneValue')"></el-input>
-                    <el-button type="primary" @@click="createCampaign">{{ ncfST('Operations.CreateQr') }}</el-button>
+                    <el-button type="primary" :loading="creating" @@click="createCampaign">{{ ncfST('Operations.CreateQr') }}</el-button>
                 </el-form>
                 <el-table :data="campaigns" border style="margin-top:12px">
                     <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
@@ -171,19 +171,28 @@
                 ruleForm: { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true },
                 templateForm: { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] },
                 groupForm: { name: '', tagId: '', mediaId: '' },
-                campaignForm: { name: '', sceneValue: '' }
+                campaignForm: { name: '', sceneValue: '' },
+                loading: false,
+                saving: false,
+                sending: false,
+                submitting: false,
+                creating: false,
+                refreshing: false,
+                deletingRuleId: 0
             },
             created() { this.loadData(); },
             methods: {
                 loadData() {
                     if (!this.accountId) return;
+                    this.loading = true;
                     return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
                         .then(res => {
                             const data = (res.data || {}).data || {};
                             this.rules = data.rules || []; this.messages = data.messages || [];
                             this.templates = data.templates || []; this.groups = data.groups || [];
                             this.analytics = data.analytics || []; this.campaigns = data.campaigns || [];
-                        }).catch(error => { this.$message.error(error.message || ncfST('Operations.LoadFailed')); });
+                        }).catch(error => { this.$message.error(error.message || ncfST('Operations.LoadFailed')); })
+                        .finally(() => { this.loading = false; });
                 },
                 newRule() {
                     this.ruleForm = { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true };
@@ -191,22 +200,29 @@
                 },
                 editRule(row) { this.ruleForm = Object.assign({}, row); this.ruleDialog = true; },
                 saveRule() {
+                    if (this.saving) return;
+                    this.saving = true;
                     return service.post('@Url.Page("Index")?handler=SaveRuleAjax&uid=@Model.Uid', Object.assign({}, this.ruleForm, { accountId: this.accountId }), { customAlert: true })
                         .then(() => { this.ruleDialog = false; this.$message.success(ncfST('Operations.Save')); return this.loadData(); })
-                        .catch(error => { this.$message.error(error.message || ncfST('Operations.RuleSaveFailed')); });
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.RuleSaveFailed')); })
+                        .finally(() => { this.saving = false; });
                 },
                 deleteRule(row) {
+                    if (this.deletingRuleId) return;
+                    this.deletingRuleId = row.id;
                     return this.$confirm(ncfST('Operations.DeleteConfirm'), { type: 'warning' }).then(() =>
                         service.post('@Url.Page("Index")?handler=DeleteRuleAjax&uid=@Model.Uid', { accountId: this.accountId, id: row.id }, { customAlert: true })
                     ).then(() => this.loadData()).catch(error => {
                         if (error !== 'cancel') this.$message.error(error.message || ncfST('Operations.RuleSaveFailed'));
-                    });
+                    }).finally(() => { this.deletingRuleId = 0; });
                 },
                 addTemplateField() { this.templateForm.dataEntries.push({ key: '', value: '' }); },
                 removeTemplateField(index) {
                     if (this.templateForm.dataEntries.length > 1) this.templateForm.dataEntries.splice(index, 1);
                 },
                 sendTemplate() {
+                    if (this.sending) return;
+                    this.sending = true;
                     const data = {};
                     this.templateForm.dataEntries.filter(item => item.key).forEach(item => { data[item.key] = { value: item.value }; });
                     return service.post('@Url.Page("Index")?handler=SendTemplateAjax&uid=@Model.Uid', {
@@ -217,19 +233,28 @@
                         dataJson: JSON.stringify(data)
                     }, { customAlert: true })
                         .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Send')); return this.loadData(); })
-                        .catch(error => { this.$message.error(error.message || ncfST('Operations.TemplateSendFailed')); });
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.TemplateSendFailed')); })
+                        .finally(() => { this.sending = false; });
                 },
                 submitGroup() {
+                    if (this.submitting) return;
+                    this.submitting = true;
                     return service.post('@Url.Page("Index")?handler=SubmitGroupAjax&uid=@Model.Uid', Object.assign({}, this.groupForm, { accountId: this.accountId }), { customAlert: true })
                         .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Submit')); return this.loadData(); })
-                        .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); });
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); })
+                        .finally(() => { this.submitting = false; });
                 },
                 createCampaign() {
+                    if (this.creating) return;
+                    this.creating = true;
                     return service.post('@Url.Page("Index")?handler=CreateCampaignAjax&uid=@Model.Uid', Object.assign({}, this.campaignForm, { accountId: this.accountId }), { customAlert: true })
                         .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.CreateQr')); return this.loadData(); })
-                        .catch(error => { this.$message.error(error.message || ncfST('Operations.QrCreateFailed')); });
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.QrCreateFailed')); })
+                        .finally(() => { this.creating = false; });
                 },
                 refreshAnalytics() {
+                    if (this.refreshing) return;
+                    this.refreshing = true;
                     return service.post('@Url.Page("Index")?handler=RefreshAnalyticsAjax&uid=@Model.Uid', {
                         accountId: this.accountId,
                         snapshotDate: new Date().toISOString()
@@ -238,7 +263,8 @@
                         if (!body.success) throw new Error(body.msg);
                         this.$message.success(ncfST('Operations.Refresh'));
                         return this.loadData();
-                    }).catch(error => { this.$message.error(error.message || ncfST('Operations.AnalyticsRefreshFailed')); });
+                    }).catch(error => { this.$message.error(error.message || ncfST('Operations.AnalyticsRefreshFailed')); })
+                    .finally(() => { this.refreshing = false; });
                 }
             }
         });

@@ -57,7 +57,9 @@
                 }
             </select>
             <input v-model="keyword" class="form-control" placeholder="@XR["Capability.Keyword"]" />
-            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">@XR["Capability.Search"]</button>
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">
+                <i v-if="loading" class="el-icon-loading"></i>@XR["Capability.Search"]
+            </button>
         </div>
 
         <template v-if="items.length">
@@ -86,8 +88,8 @@
             </table>
             <div>
                     {{pageIndex}} / {{totalPages}} · {{total}}
-                    <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
-                    <button v-if="pageIndex < totalPages" type="button" class="btn btn-default btn-sm" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
+                    <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
+                    <button v-if="pageIndex < totalPages" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
             </div>
         </template>
         <p v-else class="text-muted">@XR["Capability.Empty"]</p>

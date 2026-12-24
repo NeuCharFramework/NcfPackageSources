@@ -21,7 +21,9 @@
                 <option value="true">@XR["Audit.Success"]</option>
                 <option value="false">@XR["Audit.Fail"]</option>
             </select>
-            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">@XR["Capability.Search"]</button>
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">
+                <i v-if="loading" class="el-icon-loading"></i>@XR["Capability.Search"]
+            </button>
         </div>
         <template v-if="items.length">
             <table class="table table-striped table-bordered">
@@ -40,8 +42,8 @@
             </table>
             <div>
                 {{pageIndex}} / {{pageCount}} · {{totalCount}}
-                <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
-                <button v-if="pageIndex < pageCount" type="button" class="btn btn-default btn-sm" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
+                <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
+                <button v-if="pageIndex < pageCount" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
             </div>
         </template>
         <p v-else class="text-muted">@XR["Audit.Empty"]</p>

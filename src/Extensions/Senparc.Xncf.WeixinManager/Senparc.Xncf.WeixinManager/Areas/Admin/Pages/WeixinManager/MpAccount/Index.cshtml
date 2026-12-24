@@ -17,7 +17,7 @@
         <ncf-doc-help topic="weixin.accounts"></ncf-doc-help>
         <div class="filter-container">
             <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" @@click="add">{{ ncfST('Frontend.WeixinManager.Add') }}</el-button>
-            <el-button size="small" class="filter-item" type="danger" icon="el-icon-delete" @@click="del">{{ ncfST('Frontend.WeixinManager.Delete') }}</el-button>
+            <el-button size="small" class="filter-item" type="danger" :loading="deleting" icon="el-icon-delete" @@click="del">{{ ncfST('Frontend.WeixinManager.Delete') }}</el-button>
         </div>
         <el-table :data="tableData"
                   border
@@ -82,7 +82,7 @@
             </el-table-column>
             <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" align="center" width="200" fixed="right" class-name="ncf-table-actions-column">
                 <template slot-scope="scope">
-                    <el-button size="mini" type="primary" icon="el-icon-edit"
+                    <el-button size="mini" type="primary" icon="el-icon-edit" :loading="editingId === scope.row.id"
                                @@click="edit(scope.$index, scope.row)">{{ ncfST('Frontend.WeixinManager.Edit') }}</el-button>
                     <el-button size="mini" type="info" icon="el-icon-user"
                                @@click="openUserMan(scope.row.id)">{{ ncfST('Frontend.WeixinManager.UserManagement') }}</el-button>
@@ -188,7 +188,9 @@
                     ]
                 },
                 uid: '',
-                multipleSelection: []
+                multipleSelection: [],
+                deleting: false,
+                editingId: 0,
             },
             mounted() {
             },
@@ -226,6 +228,8 @@
                     }
                 },
                 edit: function (index, row) {
+                    if (this.editingId) return;
+                    this.editingId = row.id;
                     this.dialog.data.id = row.id;
                     this.dialog.visible = true;
                     this.dialog.title = ncfST('Frontend.WeixinManager.EditOfficialAccount');
@@ -241,15 +245,19 @@
                             promptRangeCode: responseData.promptRangeCode,
                             adminRemark: responseData.adminRemark
                         }
+                    }).finally(() => {
+                        this.editingId = 0;
                     });
                 },
                 //users: function (index, row) {
                 //    //
                 //},
                 saveMpAccount: function () {
+                    if (this.dialog.loading) return;
                     // Save.
                     var obj = JSON.parse(JSON.stringify(this.mpAccountForm));
                     obj.id = this.dialog.data.id;
+                    this.dialog.loading = true;
                     this.$refs.ref_mpAccountForm.validate().then(res => {
                         return service.post('@Url.Page("Edit")?handler=Ajax', obj);
                     }).then(res => {
@@ -267,9 +275,12 @@
                         return this.fetchData();
                     }).catch(e => {
                         console.info(e);
+                    }).finally(() => {
+                        this.dialog.loading = false;
                     });
                 },
                 del: function () {
+                    if (this.deleting) return;
                     var delIds = this.multipleSelection;
                     if (delIds.length === 0) {
                         this.$notify({
@@ -286,6 +297,7 @@
                         ids.push(ele.id);
                     })
 
+                    this.deleting = true;
                     app.$confirm(ncfST('Frontend.WeixinManager.DeleteAllSelectedItems'), { type: 'warning' }).then(res => {
                         return service.post('@Url.Page("Index")?handler=Delete', ids);
                     }).then(res => {
@@ -298,6 +310,8 @@
                         return this.fetchData();
                     }).catch(e => {
                         //
+                    }).finally(() => {
+                        this.deleting = false;
                     })
                 },
                 handleSelectionChange(val) {

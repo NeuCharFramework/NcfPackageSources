@@ -60,11 +60,11 @@
                     </el-form-item>
                     <el-form-item :label="ncfST('Article.CoverMediaId')" required>
                         <el-input v-model="article.coverMediaId" placeholder="media_id">
-                            <el-button slot="append" icon="el-icon-upload2" @@click="$refs.coverInput.click()">
+                            <el-button slot="append" icon="el-icon-upload2" :loading="uploadingCover" @@click="$refs.coverInput.click()">
                                 {{ ncfST('Article.UploadCover') }}
                             </el-button>
                         </el-input>
-                        <el-button size="mini" icon="el-icon-folder-opened" @@click="openMaterialPicker('cover')">
+                        <el-button size="mini" icon="el-icon-folder-opened" :loading="materialsLoading" @@click="openMaterialPicker('cover')">
                             {{ ncfST('Article.SelectMaterial') }}
                         </el-button>
                         <input ref="coverInput" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="onCoverSelected" />
@@ -81,10 +81,10 @@
                                 <el-button size="mini" @@click="command('insertUnorderedList')">•</el-button>
                                 <el-button size="mini" @@click="command('formatBlock', 'blockquote')">&gt;</el-button>
                             </el-button-group>
-                            <el-button size="mini" icon="el-icon-picture-outline" @@click="$refs.imageInput.click()">
+                            <el-button size="mini" icon="el-icon-picture-outline" :loading="uploading" @@click="$refs.imageInput.click()">
                                 {{ ncfST('Article.UploadImage') }}
                             </el-button>
-                            <el-button size="mini" icon="el-icon-folder-opened" @@click="openMaterialPicker('inline')">
+                            <el-button size="mini" icon="el-icon-folder-opened" :loading="materialsLoading" @@click="openMaterialPicker('inline')">
                                 {{ ncfST('Article.SelectMaterial') }}
                             </el-button>
                             <input ref="imageInput" type="file" accept="image/jpeg,image/png" style="display:none" @@change="onImageSelected" />

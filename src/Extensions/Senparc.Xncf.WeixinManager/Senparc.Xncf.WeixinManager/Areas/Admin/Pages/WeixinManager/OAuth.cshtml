@@ -32,7 +32,9 @@
                     <option value="snsapi_userinfo">snsapi_userinfo（用户信息）</option>
                 </select>
             </div>
-            <button type="button" class="btn btn-primary" :disabled="loading" @@click="buildAuthorizeUrl">生成授权链接</button>
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="buildAuthorizeUrl">
+                <i v-if="loading" class="el-icon-loading"></i>生成授权链接
+            </button>
         </div>
         <div v-if="authorizeUrl">
             <hr />
@@ -48,7 +50,9 @@
                 <label>回调 code</label>
                 <input v-model="code" class="form-control" />
             </div>
-            <button type="button" class="btn btn-info" :disabled="loading" @@click="exchangeCode">换取用户信息</button>
+            <button type="button" class="btn btn-info" :disabled="loading" @@click="exchangeCode">
+                <i v-if="loading" class="el-icon-loading"></i>换取用户信息
+            </button>
         </div>
         <div v-if="oauthUser">
             <hr />

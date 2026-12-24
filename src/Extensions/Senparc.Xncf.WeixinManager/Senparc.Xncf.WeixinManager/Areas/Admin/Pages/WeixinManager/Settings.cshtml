@@ -109,7 +109,9 @@
             @Secret("Account.SenparcWechatAgentKey", "SenparcWechatAgentKey")
 
             <div class="ln_solid"></div>
-            <button type="submit" class="btn btn-success" :disabled="saving">@XR["Common.Submit"]</button>
+            <button type="submit" class="btn btn-success" :disabled="saving">
+                <i v-if="saving" class="el-icon-loading"></i>@XR["Common.Submit"]
+            </button>
             <a asp-page="./Index" asp-route-uid="@Model.Uid" class="btn btn-primary">@XR["Common.Cancel"]</a>
         </form>
     </div>

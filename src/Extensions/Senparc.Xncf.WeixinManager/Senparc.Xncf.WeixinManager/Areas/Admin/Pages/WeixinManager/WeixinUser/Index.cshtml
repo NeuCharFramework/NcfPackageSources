@@ -27,11 +27,11 @@
                 <option value="">{{ ncfST('User.AllTags') }}</option>
                 <option v-for="tag in userTags" :value="tag.id">{{ tag.name }} ({{ tag.count }})</option>
             </select>
-            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" @@click="fetchData">{{ ncfST('User.Search') }}</el-button>
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="fetchLoading" @@click="fetchData">{{ ncfST('User.Search') }}</el-button>
             <template v-if="mpAccountDto">
                 <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" :loading="addLoading" @@click="addUser('add')">{{ ncfST('Frontend.WeixinManager.AddNewFollowers') }}</el-button>
                 <el-button size="small" class="filter-item" type="primary" @@click="asyncUser" :loading="isLoading"><i class="fa fa-exchange"></i> {{ ncfST('Frontend.WeixinManager.SyncAllFollowers') }}</el-button>
-                <el-button size="small" class="filter-item" type="danger" icon="el-icon-delete" @@click="del">{{ ncfST('Frontend.WeixinManager.Delete') }}</el-button>
+                <el-button size="small" class="filter-item" type="danger" :loading="deleting" icon="el-icon-delete" @@click="del">{{ ncfST('Frontend.WeixinManager.Delete') }}</el-button>
                 <span><small>{{ ncfST('Frontend.WeixinManager.NoteIfThereAreManyUsersThisMayTakeAVeryLong') }}</small></span>
             </template>
         </div>
@@ -182,7 +182,9 @@
                 multipleSelection: [],
                 docTitle: '',
                 isLoading: false,
-                addLoading:false
+                addLoading:false,
+                fetchLoading: false,
+                deleting: false
             },
             mounted() {
             },
@@ -192,6 +194,7 @@
             },
             methods: {
                 fetchData: function () {
+                    this.fetchLoading = true;
                     var mpId = resizeUrl().mpid || null;
                     const query = `@Url.Page("Index")?handler=Ajax&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
                         + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
@@ -212,6 +215,8 @@
                             ? ncfT('WeixinManager.User.AccountUsers', this.mpAccountDto.name)
                             : ncfT('WeixinManager.User.AllUsers');
                         document.title = this.docTitle;
+                    }).finally(() => {
+                        this.fetchLoading = false;
                     });
                 },
                 deleteCheck: function (index, row) {
@@ -240,6 +245,7 @@
                     this.multipleSelection = val;
                 },
                 del: function () {
+                    if (this.deleting) return;
                     var delIds = this.multipleSelection;
                     if (delIds.length === 0) {
                         this.$notify({
@@ -256,6 +262,7 @@
                         ids.push(ele.id);
                     })
 
+                    this.deleting = true;
                     app.$confirm(ncfST('Frontend.WeixinManager.DeleteAllSelectedItems'), { type: 'warning' }).then(res => {
                         return service.post('@Url.Page("Index")?handler=Delete', ids);
                     }).then(res => {
@@ -268,6 +275,8 @@
                         return this.fetchData();
                     }).catch(e => {
                         //
+                    }).finally(() => {
+                        this.deleting = false;
                     })
                 },
             }

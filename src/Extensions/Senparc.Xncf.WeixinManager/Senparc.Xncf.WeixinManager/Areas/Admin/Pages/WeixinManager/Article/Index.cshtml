@@ -26,7 +26,7 @@
             </select>
             <el-input v-model="keyword" size="small" class="filter-item"
                       :placeholder="ncfST('Article.Search')" clearable @@keyup.enter.native="fetchData"></el-input>
-            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" @@click="fetchData">
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="loading" @@click="fetchData">
                 {{ ncfST('Article.Search') }}
             </el-button>
             <el-button size="small" type="primary" class="filter-item" icon="el-icon-plus" @@click="createArticle">

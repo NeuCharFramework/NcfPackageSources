@@ -91,11 +91,11 @@
                 }
             </select>
             <button type="button" class="el-button el-button--primary el-button--small"
-                    :disabled="loading" @@click="loadMenu">读取当前菜单</button>
+                    :loading="loading" :disabled="loading" @@click="loadMenu">读取当前菜单</button>
             <button type="button" class="el-button el-button--danger el-button--small"
-                    :disabled="saving || loading" @@click="deleteMenu">删除菜单</button>
+                    :loading="loading" :disabled="saving || loading" @@click="deleteMenu">删除菜单</button>
             <button type="button" class="el-button el-button--small"
-                    :disabled="saving || loading" @@click="saveDraft">@XR["Mp.Menu.SaveDraft"]</button>
+                    :loading="saving" :disabled="saving || loading" @@click="saveDraft">@XR["Mp.Menu.SaveDraft"]</button>
             <select class="el-input__inner" v-model.number="selectedVersionId" @@change="loadVersion">
                 <option :value="0">@XR["Mp.Menu.Versions"]</option>
                 <option v-for="version in versions" :value="version.id">
@@ -196,7 +196,7 @@
 
             <div class="weixin-menu-toolbar" style="margin-top:16px">
                 <button type="button" class="el-button el-button--primary"
-                        :disabled="saving || loading" @@click="saveMenu">发布菜单</button>
+                        :loading="saving" :disabled="saving || loading" @@click="saveMenu">发布菜单</button>
             </div>
             <el-input type="textarea" :rows="8" v-model="menuJson" class="weixin-menu-json"></el-input>
         </div>

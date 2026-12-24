@@ -17,18 +17,18 @@
             <div style="margin-bottom: 16px;">
                 <button v-for="account in accounts" :key="account.id" type="button"
                         :class="['btn', account.id === current.id ? 'btn-primary' : 'btn-default']"
-                        @@click="selectAccount(account.id)">{{account.name}}</button>
+                        :disabled="loading" @@click="selectAccount(account.id)">{{account.name}}</button>
             </div>
             <div style="margin-bottom: 16px;">
                 <span :class="['label', current.enabled ? 'label-success' : 'label-default']">
                     {{current.enabled ? '@XR["Account.Enabled"]' : '@XR["Account.Disabled"]'}}
                 </span>
                 <button v-if="current.enabled" type="button" class="btn btn-info btn-sm" :disabled="loading"
-                        @@click="check">@XR["Account.Check"]</button>
+                        @@click="check"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Check"]</button>
                 <button v-if="current.enabled" type="button" class="btn btn-warning btn-sm" :disabled="loading"
-                        @@click="toggle(false)">@XR["Account.Disable"]</button>
+                        @@click="toggle(false)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Disable"]</button>
                 <button v-else type="button" class="btn btn-success btn-sm" :disabled="loading"
-                        @@click="toggle(true)">@XR["Account.Enable"]</button>
+                        @@click="toggle(true)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Enable"]</button>
             </div>
             <div v-if="message" class="alert alert-warning">@XR["Account.IsDisabled"]</div>
             <div v-for="result in checkResults" :key="result.platform" :class="['alert', result.success ? 'alert-success' : 'alert-danger']">
