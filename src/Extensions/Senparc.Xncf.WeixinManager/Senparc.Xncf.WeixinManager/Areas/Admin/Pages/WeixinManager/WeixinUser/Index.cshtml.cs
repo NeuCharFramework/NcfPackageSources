@@ -116,7 +116,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         /// <param name="pageIndex">The one-based page number.</param>
         /// <param name="pageSize">The maximum number of users per page.</param>
         /// <returns>An HTTP result containing account data and mapped users.</returns>
-        public async Task<IActionResult> OnGetAjaxAsync(int mpId = 0, int pageIndex = 1, int pageSize = 10)
+        public async Task<IActionResult> OnGetAjaxAsync(int mpId = 0, int pageIndex = 1, int pageSize = 10,
+            string keyword = null, int? subscribe = null, int? tagId = null)
         {
             try
             {
@@ -133,6 +134,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 
                 var seh = new Ncf.Utility.SenparcExpressionHelper<Domain.Models.DatabaseModel.WeixinUser>();
                 seh.ValueCompare.AndAlso(mpAccountDto != null, z => z.MpAccountId == mpAccountDto.Id);
+                seh.ValueCompare.AndAlso(!string.IsNullOrWhiteSpace(keyword),
+                    z => z.NickName.Contains(keyword) || z.OpenId.Contains(keyword) || z.Remark.Contains(keyword));
+                seh.ValueCompare.AndAlso(subscribe.HasValue, z => z.Subscribe == subscribe.Value);
+                seh.ValueCompare.AndAlso(tagId.HasValue,
+                    z => z.UserTags_WeixinUsers.Any(tag => tag.UserTagId == tagId.Value));
                 var where = seh.BuildWhereExpression();
                 var result = await _weixinUserService.GetObjectListAsync(pageIndex, pageSize, where,
                     z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
@@ -142,6 +148,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 return Ok(new
                 {
                     mpAccountDto,
+                    userTags = mpAccountDto == null
+                        ? new List<object>()
+                        : (await _userTagService.GetFullListAsync(z => z.MpAccountId == mpAccountDto.Id))
+                            .Select(z => (object)new { id = z.Id, tagId = z.TagId, name = z.Name, count = z.Count })
+                            .ToList(),
                     weixinUserDtos = new
                     {
                         weixinUserDtos.TotalCount,

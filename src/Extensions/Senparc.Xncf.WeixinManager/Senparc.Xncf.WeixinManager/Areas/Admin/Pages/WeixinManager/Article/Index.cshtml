@@ -1,0 +1,119 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article.IndexModel
+@{
+    ViewData["Title"] = XR["Article.ListTitle"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Article.ListTitle"]</el-breadcrumb-item>
+}
+
+<div id="weixin-article-list" v-cloak>
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Article.ListTitle"]</span>
+            <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+        </div>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="fetchData">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <el-input v-model="keyword" size="small" class="filter-item"
+                      :placeholder="ncfST('Article.Search')" clearable @@keyup.enter.native="fetchData"></el-input>
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" @@click="fetchData">
+                {{ ncfST('Article.Search') }}
+            </el-button>
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-plus" @@click="createArticle">
+                {{ ncfST('Article.New') }}
+            </el-button>
+        </div>
+
+        <el-table :data="items" border>
+            <el-table-column prop="title" :label="ncfST('Article.Title')" min-width="260"></el-table-column>
+            <el-table-column prop="author" :label="ncfST('Article.Author')" width="150"></el-table-column>
+            <el-table-column :label="ncfST('Article.ChangeNote')" width="120">
+                <template slot-scope="scope">v{{ scope.row.currentVersionNo }}</template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Audit.Result')" width="140">
+                <template slot-scope="scope">
+                    <el-tag size="mini" :type="statusType(scope.row.status)">{{ scope.row.status }}</el-tag>
+                </template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Audit.Time')" width="180">
+                <template slot-scope="scope">{{ formatTime(scope.row.lastUpdateTime) }}</template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="120" fixed="right">
+                <template slot-scope="scope">
+                    <el-button size="mini" type="primary" @@click="editArticle(scope.row)">{{ ncfST('Frontend.WeixinManager.Edit') }}</el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+        <pagination :total="total" :page.sync="pageIndex" :limit.sync="pageSize" @@pagination="fetchData"></pagination>
+        <el-empty v-if="!loading && !items.length" :description="ncfST('Article.Empty')"></el-empty>
+    </el-card>
+</div>
+
+@section scripts {
+    @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-article-list',
+            data: {
+                accountId: @Model.AccountId,
+                keyword: '',
+                items: [],
+                total: 0,
+                pageIndex: 1,
+                pageSize: 20,
+                loading: false,
+                uid: ''
+            },
+            created() {
+                this.uid = resizeUrl().uid;
+                this.fetchData();
+            },
+            methods: {
+                fetchData() {
+                    if (!this.accountId) {
+                        this.items = [];
+                        this.total = 0;
+                        return;
+                    }
+                    this.loading = true;
+                    return service.get('@Url.Page("Index")?handler=Ajax&uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&pageIndex=' + this.pageIndex
+                        + '&pageSize=' + this.pageSize
+                        + '&keyword=' + encodeURIComponent(this.keyword || ''))
+                        .then(res => {
+                            const body = res.data.data || {};
+                            this.items = body.items || [];
+                            this.total = body.totalCount || 0;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                createArticle() {
+                    window.location.href = '@Url.Page("Edit")?uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(this.accountId);
+                },
+                editArticle(row) {
+                    window.location.href = '@Url.Page("Edit")?uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(row.accountId)
+                        + '&id=' + encodeURIComponent(row.id);
+                },
+                statusType(status) {
+                    return status === 'remote-draft' ? 'success' : (status === 'failed' ? 'danger' : 'info');
+                },
+                formatTime(value) {
+                    return value ? new Date(value).toLocaleString() : '';
+                }
+            }
+        });
+    </script>
+}

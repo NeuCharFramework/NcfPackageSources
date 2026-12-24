@@ -166,10 +166,20 @@
       };
     }
 
+    function themeColors() {
+      var isDark = global.document
+        && global.document.documentElement
+        && global.document.documentElement.getAttribute('data-admin-theme') === 'dark';
+      return isDark
+        ? { text: '#e5e7eb', muted: '#94a3b8', axis: '#64748b', split: '#334155' }
+        : { text: '#303133', muted: '#909399', axis: '#dcdfe6', split: '#f0f2f5' };
+    }
+
     function render() {
       if (disposed || !windowEnd) {
         return;
       }
+      var theme = themeColors();
       var span = windowEnd - windowStart;
       var withSeconds = span < 90 * 60 * 1000;
       var startDate = new Date(windowStart);
@@ -214,6 +224,7 @@
           top: 2,
           left: 'center',
           selected: selectedSeries,
+          textStyle: { color: theme.muted },
           data: [i18n.cpuHost, i18n.cpuWeb, i18n.memHost, i18n.memWeb, i18n.rx, i18n.tx]
         },
         xAxis: {
@@ -221,11 +232,11 @@
           min: windowStart,
           max: windowEnd,
           boundaryGap: false,
-          axisLine: { lineStyle: { color: '#dcdfe6' } },
+          axisLine: { lineStyle: { color: theme.axis } },
           axisTick: { show: false },
           splitLine: { show: false },
           axisLabel: {
-            color: '#909399',
+            color: theme.muted,
             formatter: function (value) { return formatTime(value, withSeconds, crossDay); }
           }
         },
@@ -234,15 +245,15 @@
           min: 0,
           max: 100,
           name: '%',
-          nameTextStyle: { color: '#909399' },
-          axisLabel: { color: '#909399' },
-          splitLine: { lineStyle: { color: '#f0f2f5' } }
+          nameTextStyle: { color: theme.muted },
+          axisLabel: { color: theme.muted },
+          splitLine: { lineStyle: { color: theme.split } }
         }, {
           type: 'value',
           min: 0,
           name: 'Mbps',
-          nameTextStyle: { color: '#909399' },
-          axisLabel: { color: '#909399' },
+          nameTextStyle: { color: theme.muted },
+          axisLabel: { color: theme.muted },
           splitLine: { show: false }
         }],
         series: [
@@ -400,6 +411,7 @@
     el.addEventListener('mousemove', onMouseMove);
     el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('dblclick', onDoubleClick);
+    global.addEventListener('ncf-admin-theme-change', render);
     global.addEventListener('mouseup', onMouseUp);
     global.addEventListener('resize', onResize);
 
@@ -413,6 +425,7 @@
         disposed = true;
         global.removeEventListener('mouseup', onMouseUp);
         global.removeEventListener('resize', onResize);
+        global.removeEventListener('ncf-admin-theme-change', render);
         if (resizeObserver) {
           resizeObserver.disconnect();
         }

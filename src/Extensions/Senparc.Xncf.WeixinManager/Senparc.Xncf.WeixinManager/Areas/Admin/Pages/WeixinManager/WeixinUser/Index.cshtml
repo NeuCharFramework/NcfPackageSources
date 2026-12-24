@@ -16,6 +16,18 @@
     <div class="admin-role">
         <div class="filter-container">
             <ncf-doc-help topic="weixin.users"></ncf-doc-help>
+            <el-input v-model="filters.keyword" size="small" class="filter-item" clearable
+                      :placeholder="ncfST('User.FilterKeyword')" @@keyup.enter.native="fetchData"></el-input>
+            <select v-model="filters.subscribe" class="el-input__inner filter-item" @@change="fetchData">
+                <option value="">{{ ncfST('User.AllFollowStatus') }}</option>
+                <option value="1">{{ ncfST('Frontend.WeixinManager.Following') }}</option>
+                <option value="0">{{ ncfST('Frontend.WeixinManager.NotFollowing') }}</option>
+            </select>
+            <select v-model="filters.tagId" class="el-input__inner filter-item" @@change="fetchData">
+                <option value="">{{ ncfST('User.AllTags') }}</option>
+                <option v-for="tag in userTags" :value="tag.id">{{ tag.name }} ({{ tag.count }})</option>
+            </select>
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" @@click="fetchData">{{ ncfST('User.Search') }}</el-button>
             <template v-if="mpAccountDto">
                 <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" :loading="addLoading" @@click="addUser('add')">{{ ncfST('Frontend.WeixinManager.AddNewFollowers') }}</el-button>
                 <el-button size="small" class="filter-item" type="primary" @@click="asyncUser" :loading="isLoading"><i class="fa fa-exchange"></i> {{ ncfST('Frontend.WeixinManager.SyncAllFollowers') }}</el-button>
@@ -158,8 +170,14 @@
                     pageSize: 10,
                     total: 0
                 },
+                filters: {
+                    keyword: '',
+                    subscribe: '',
+                    tagId: ''
+                },
                 tableData: [],
                 mpAccountDto: null,
+                userTags: [],
                 uid: '',
                 multipleSelection: [],
                 docTitle: '',
@@ -175,7 +193,11 @@
             methods: {
                 fetchData: function () {
                     var mpId = resizeUrl().mpid || null;
-                    return service.get(`@Url.Page("Index")?handler=Ajax&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`).then(res => {
+                    const query = `@Url.Page("Index")?handler=Ajax&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
+                        + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
+                        + `&subscribe=${encodeURIComponent(this.filters.subscribe || '')}`
+                        + `&tagId=${encodeURIComponent(this.filters.tagId || '')}`;
+                    return service.get(query).then(res => {
                         var responseData = res.data.data;
                         responseData.weixinUserDtos.list.map(ele => {
                             ele.selected = false;
@@ -184,6 +206,7 @@
                         })
                         this.tableData = responseData.weixinUserDtos.list;
                         this.mpAccountDto = responseData.mpAccountDto;
+                        this.userTags = responseData.userTags || [];
                         this.searchData.total = responseData.weixinUserDtos.count;
                         this.docTitle = this.mpAccountDto !== null
                             ? ncfT('WeixinManager.User.AccountUsers', this.mpAccountDto.name)

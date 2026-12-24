@@ -21,9 +21,9 @@ using Senparc.Ncf.Service;
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
-using Senparc.Weixin.MP.Containers;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +33,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 {
     public class DraftModel : BaseAdminWeixinManagerModel
     {
-        private readonly ServiceBase<MpAccount> _accounts;
+        private readonly MpAccountService _accounts;
 
         [BindProperty] public int AccountId { get; set; }
         [BindProperty] public string MediaId { get; set; }
@@ -54,7 +54,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public string show_cover_pic { get; set; } = "1";
         }
 
-        public DraftModel(Lazy<XncfModuleService> xncfModuleService, ServiceBase<MpAccount> accounts) : base(xncfModuleService)
+        public DraftModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts) : base(xncfModuleService)
         {
             _accounts = accounts;
         }
@@ -239,12 +239,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             return result?.item?.ToList() ?? new List<DraftList_Item>();
         }
 
-        private static async Task EnsureAccountRegisteredAsync(MpAccount account)
+        private async Task EnsureAccountRegisteredAsync(MpAccount account)
         {
-            if (!await AccessTokenContainer.CheckRegisteredAsync(account.AppId).ConfigureAwait(false))
+            if (!await Senparc.Weixin.MP.Containers.AccessTokenContainer.CheckRegisteredAsync(account.AppId).ConfigureAwait(false))
             {
-                await AccessTokenContainer.RegisterAsync(account.AppId, account.AppSecret, $"{account.Name}-{account.Id}")
-                    .ConfigureAwait(false);
+                await _accounts.RegisterAccessTokenAsync(account).ConfigureAwait(false);
             }
         }
 

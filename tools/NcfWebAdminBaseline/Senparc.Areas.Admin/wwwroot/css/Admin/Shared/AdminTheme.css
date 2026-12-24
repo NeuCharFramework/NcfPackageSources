@@ -25,8 +25,8 @@ html[data-admin-theme="dark"] {
     --admin-border: #3b4a60;
     --admin-border-soft: #334155;
     --admin-text: #e5e7eb;
-    --admin-text-secondary: #cbd5e1;
-    --admin-muted: #94a3b8;
+    --admin-text-secondary: #d3dae4;
+    --admin-muted: #a6b1bf;
     --admin-link: #8ab8ff;
     --admin-input-bg: #172131;
     --admin-code-bg: #0b1220;
@@ -682,6 +682,48 @@ html[data-admin-theme="dark"] .admin-content :where(
     color: var(--admin-text-secondary) !important;
 }
 
+html[data-admin-theme="dark"] .admin-content :is(
+    [class*="control-label"],
+    [class*="description"],
+    [class*="meta"],
+    [class*="muted"],
+    [class*="hint"],
+    [class*="detail"],
+    [class*="tip"],
+    [class*="time"],
+    [class*="scope"],
+    [class*="subtext"],
+    .text-muted,
+    .access-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :is(
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i],
+    [style*="color:#5e6d82" i],
+    [style*="color: #5e6d82" i]
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page :is(
+    .weixin-manager-card-content,
+    .x_content,
+    .table,
+    .form-control,
+    .form-horizontal .control-label,
+    .btn:not(.btn-primary),
+    .text-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
 html[data-admin-theme="dark"] .admin-content :where(
     table,
     table th,
@@ -818,6 +860,165 @@ html[data-admin-theme="dark"] .admin-content :where(
     .btn-primary
 ) {
     color: #fff !important;
+}
+
+/* Admin home has several intentionally colorful panels. Dark mode changes
+   their neutral surfaces while preserving their semantic accent gradients. */
+html[data-admin-theme="dark"] #home-header,
+html[data-admin-theme="dark"] #home-header .el-container,
+html[data-admin-theme="dark"] #home-header .el-main,
+html[data-admin-theme="dark"] .host-metrics-section,
+html[data-admin-theme="dark"] .agents-overview-section,
+html[data-admin-theme="dark"] .pivot-board-section,
+html[data-admin-theme="dark"] .quick-ai-entrance,
+html[data-admin-theme="dark"] #xncf-modules-area {
+    color: var(--admin-text);
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] #home-header .module-header,
+html[data-admin-theme="dark"] #home-header .box-card,
+html[data-admin-theme="dark"] #xncf-modules-area > .el-row > .el-card,
+html[data-admin-theme="dark"] #xncf-modules-area .xncf-item .box-card,
+html[data-admin-theme="dark"] .host-metrics-card,
+html[data-admin-theme="dark"] .pivot-board-card {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] #home-header .el-card__header,
+html[data-admin-theme="dark"] #xncf-modules-area .el-card__header,
+html[data-admin-theme="dark"] .host-metrics-card > .el-card__header,
+html[data-admin-theme="dark"] .pivot-board-card > .el-card__header {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+    border-bottom-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .xncf-stat-item {
+    color: var(--admin-text) !important;
+    background: linear-gradient(145deg, #25324a 0%, #1f2937 100%) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .xncf-stat-item .count,
+html[data-admin-theme="dark"] .xncf-stat-item .tit {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .component-item,
+html[data-admin-theme="dark"] .component-item .description {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] #xncf-modules-area .version {
+    color: var(--admin-text-secondary) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .host-metrics-header,
+html[data-admin-theme="dark"] .agents-overview-header,
+html[data-admin-theme="dark"] .pivot-board-header {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .host-metrics-title,
+html[data-admin-theme="dark"] .host-metric-label,
+html[data-admin-theme="dark"] .host-metric-value,
+html[data-admin-theme="dark"] .host-metric-reading-value,
+html[data-admin-theme="dark"] .resource-monitor-heading,
+html[data-admin-theme="dark"] .agents-overview-title,
+html[data-admin-theme="dark"] .agents-overview-metric-label,
+html[data-admin-theme="dark"] .agents-overview-metric-value,
+html[data-admin-theme="dark"] .pivot-board-title,
+html[data-admin-theme="dark"] .pivot-board-block h4 {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .host-metric-item,
+html[data-admin-theme="dark"] .agents-overview-metric {
+    color: var(--admin-text) !important;
+    background: #25324a !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-published {
+    background: #3a3023 !important;
+    border-color: #72552b !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-remote {
+    background: #203a3a !important;
+    border-color: #2f6664 !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-group {
+    background: #24344e !important;
+    border-color: #3b5f8e !important;
+}
+
+html[data-admin-theme="dark"] .host-metric-detail,
+html[data-admin-theme="dark"] .host-metric-scope,
+html[data-admin-theme="dark"] .host-metrics-meta,
+html[data-admin-theme="dark"] .resource-monitor-meta,
+html[data-admin-theme="dark"] .resource-monitor-details,
+html[data-admin-theme="dark"] .resource-monitor-hint,
+html[data-admin-theme="dark"] .agents-overview-live,
+html[data-admin-theme="dark"] .agents-overview-metric-meta,
+html[data-admin-theme="dark"] .pivot-board-description,
+html[data-admin-theme="dark"] .pivot-board-actions a,
+html[data-admin-theme="dark"] .pivot-block-module {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .host-comparison-bar {
+    background: #334155 !important;
+}
+
+html[data-admin-theme="dark"] .resource-monitor-toolbar,
+html[data-admin-theme="dark"] .resource-monitor-details,
+html[data-admin-theme="dark"] .resource-monitor-chart-scroll {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .pivot-board-block {
+    color: var(--admin-text) !important;
+    background: linear-gradient(145deg, #25324a 0%, #1f2937 100%) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .pivot-board-block-missing {
+    background: linear-gradient(145deg, #3a3023 0%, #30291f 100%) !important;
+    border-color: #8a642d !important;
+}
+
+html[data-admin-theme="dark"] .pivot-missing-popover,
+html[data-admin-theme="dark"] .pivot-missing-popover code {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-card {
+    background: linear-gradient(135deg, #222b46 0%, #1f2937 58%, #1d3838 100%) !important;
+    border-color: #43516d !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-status-strip {
+    background: #151a2e !important;
+}
+
+html[data-admin-theme="dark"] .quick-ai-card {
+    background: linear-gradient(135deg, #35458a 0%, #4a2d68 100%) !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .quick-ai-card .el-card__body,
+html[data-admin-theme="dark"] .quick-ai-content {
+    color: #fff !important;
+    background: transparent !important;
 }
 
 @media (max-width: 900px) {

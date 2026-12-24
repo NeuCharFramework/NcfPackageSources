@@ -33,6 +33,7 @@ using Senparc.Weixin.MP.Entities;
 using Senparc.Weixin.MP.Entities.Menu;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,7 +43,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 {
     public class MenuModel : BaseAdminWeixinManagerModel
     {
-        private readonly ServiceBase<MpAccount> _accounts;
+        private readonly MpAccountService _accounts;
+        private readonly WeixinMenuService _menuService;
 
         [BindProperty] public int AccountId { get; set; }
         [BindProperty] public string MenuJson { get; set; }
@@ -50,9 +52,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public string Error { get; private set; }
         public string Message { get; private set; }
 
-        public MenuModel(Lazy<XncfModuleService> xncfModuleService, ServiceBase<MpAccount> accounts) : base(xncfModuleService)
+        public MenuModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts,
+            WeixinMenuService menuService) : base(xncfModuleService)
         {
             _accounts = accounts;
+            _menuService = menuService;
         }
 
         public async Task OnGetAsync(int accountId = 0) => await LoadAsync(accountId);
@@ -96,19 +100,52 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
             try
             {
-                await EnsureAccountRegisteredAsync(account);
-                var menu = JsonConvert.DeserializeObject<object>(request.MenuJson);
-                var result = CommonApi.CreateMenu(account.AppId, menu);
-                if (!string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
-                {
-                    return Ok(new { button = Array.Empty<object>() }, false, result.errmsg);
-                }
-
-                return Ok(new { menu });
+                var draft = await _menuService.SaveDraftAsync(
+                    request.AccountId, request.MenuJson, User?.Identity?.Name).ConfigureAwait(false);
+                var published = await _menuService.PublishAsync(
+                    request.AccountId, draft.Id, User?.Identity?.Name).ConfigureAwait(false);
+                var menu = JsonConvert.DeserializeObject<object>(published.MenuJson);
+                return Ok(new { menu, version = published.VersionNo });
             }
             catch (Exception ex)
             {
                 return Ok(new { button = Array.Empty<object>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnGetVersionsAjaxAsync(int accountId)
+        {
+            var versions = await _menuService.GetVersionsAsync(accountId).ConfigureAwait(false);
+            return Ok(new
+            {
+                versions = versions.Select(z => new
+                {
+                    id = z.Id,
+                    versionNo = z.VersionNo,
+                    status = z.Status,
+                    menuJson = z.MenuJson,
+                    publishedAt = z.PublishedAt,
+                    operatorName = z.OperatorName
+                }).ToList()
+            });
+        }
+
+        public async Task<IActionResult> OnPostSaveDraftAjaxAsync([FromBody] MenuSaveRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { version = 0 }, false, "公众号配置不存在。");
+            }
+
+            try
+            {
+                var version = await _menuService.SaveDraftAsync(
+                    request.AccountId, request.MenuJson, User?.Identity?.Name).ConfigureAwait(false);
+                return Ok(new { version = version.VersionNo, versionId = version.Id });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { version = 0 }, false, ex.Message);
             }
         }
 
@@ -313,12 +350,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             };
         }
 
-        private static async Task EnsureAccountRegisteredAsync(MpAccount account)
+        private async Task EnsureAccountRegisteredAsync(MpAccount account)
         {
             if (!await AccessTokenContainer.CheckRegisteredAsync(account.AppId).ConfigureAwait(false))
             {
-                await AccessTokenContainer.RegisterAsync(account.AppId, account.AppSecret, $"{account.Name}-{account.Id}")
-                    .ConfigureAwait(false);
+                await _accounts.RegisterAccessTokenAsync(account).ConfigureAwait(false);
             }
         }
 

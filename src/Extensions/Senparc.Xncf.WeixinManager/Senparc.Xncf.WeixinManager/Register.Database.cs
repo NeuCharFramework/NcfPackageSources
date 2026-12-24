@@ -68,11 +68,17 @@ namespace Senparc.Xncf.WeixinManager
             modelBuilder.ApplyConfiguration(new UserTag_WeixinUserConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinUserConfigurationMapping());
             modelBuilder.ApplyConfiguration(new UserTagConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new MpAccountConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawMessageReceiptConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawMessageRecordConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawBindingProfileConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinAuditLogConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMediaAssetConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticleConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticleVersionConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticlePublishRecordConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMenuVersionConfigurationMapping());
         }
 
         /// <summary>

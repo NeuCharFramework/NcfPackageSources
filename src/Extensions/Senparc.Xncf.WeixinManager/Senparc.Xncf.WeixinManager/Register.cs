@@ -140,6 +140,9 @@ namespace Senparc.Xncf.WeixinManager
             services.AddAutoMapper(z => z.AddProfile<WeixinManagerProfile>());
             services.AddDataProtection();
             services.AddScoped<MpAccountService>();
+            services.AddScoped<WeixinArticleService>();
+            services.AddScoped<WeixinOfficialAccountGateway>();
+            services.AddScoped<WeixinMenuService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
             services.AddScoped<WeixinAccountOperationService>();
@@ -242,14 +245,18 @@ namespace Senparc.Xncf.WeixinManager
                     using (var scope = app.ApplicationServices.CreateScope())
                     {
                         var mpAccountService = scope.ServiceProvider.GetRequiredService<MpAccountService>();
+                        await mpAccountService.ProtectLegacyCredentialsAsync().ConfigureAwait(false);
                         var allMpAccount = mpAccountService.GetAllMpAccounts();
 
 
-                        allMpAccount.AsParallel().ForAll(mpAccount =>
+                        var registerTasks = allMpAccount.Select(mpAccount =>
                         {
-                            AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
-
+                            var entity = mpAccountService.GetAccount(mpAccount.Id);
+                            return entity == null
+                                ? Task.CompletedTask
+                                : mpAccountService.RegisterAccessTokenAsync(entity);
                         });
+                        await Task.WhenAll(registerTasks).ConfigureAwait(false);
 
                     }
                 }

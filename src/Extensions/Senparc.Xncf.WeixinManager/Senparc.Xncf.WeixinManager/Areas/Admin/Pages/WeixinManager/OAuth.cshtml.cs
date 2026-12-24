@@ -23,6 +23,7 @@ using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.OAuth;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -31,7 +32,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 {
     public class OAuthModel : BaseAdminWeixinManagerModel
     {
-        private readonly ServiceBase<MpAccount> _accounts;
+        private readonly MpAccountService _accounts;
 
         [BindProperty] public int AccountId { get; set; }
         [BindProperty] public string RedirectUrl { get; set; }
@@ -42,7 +43,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public OAuthUserInfo OAuthUser { get; private set; }
         public string Error { get; private set; }
 
-        public OAuthModel(Lazy<XncfModuleService> xncfModuleService, ServiceBase<MpAccount> accounts) : base(xncfModuleService)
+        public OAuthModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts) : base(xncfModuleService)
         {
             _accounts = accounts;
         }
@@ -103,7 +104,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
             try
             {
-                var token = await OAuthApi.GetAccessTokenAsync(account.AppId, account.AppSecret, request.Code);
+                var credentials = _accounts.GetCredentials(account);
+                var token = await OAuthApi.GetAccessTokenAsync(credentials.AppId, credentials.AppSecret, request.Code);
                 OAuthUserInfo user;
                 if (request.Scope == "snsapi_userinfo" && !string.IsNullOrEmpty(token?.openid))
                 {
@@ -143,7 +145,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
             try
             {
-                var token = await OAuthApi.GetAccessTokenAsync(account.AppId, account.AppSecret, Code);
+                var credentials = _accounts.GetCredentials(account);
+                var token = await OAuthApi.GetAccessTokenAsync(credentials.AppId, credentials.AppSecret, Code);
                 if (Scope == "snsapi_userinfo" && !string.IsNullOrEmpty(token?.openid))
                 {
                     OAuthUser = await OAuthApi.GetUserInfoAsync(token.access_token, token.openid);

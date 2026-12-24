@@ -47,43 +47,11 @@
                 </template>
             </el-table-column>
             <el-table-column align="center"
-                             label="AppSecret">
+                             :label="ncfST('Frontend.WeixinManager.CredentialsConfigured')">
                 <template slot-scope="scope">
-                    <el-popover placement="top-start"
-                                width="180"
-                                trigger="hover"
-                                :content="scope.row.appSecret">
-                        <span slot="reference">
-                            <i class="fa fa-map-marker fa-shield"></i> ****
-                        </span>
-                    </el-popover>
-                </template>
-            </el-table-column>
-            <el-table-column align="center"
-                             label="Token">
-                <template slot-scope="scope">
-                    <el-popover placement="top-start"
-                                width="180"
-                                trigger="hover"
-                                :content="scope.row.token">
-                        <span slot="reference">
-                            <i class="fa fa-map-marker fa-shield"></i> ****
-                        </span>
-                    </el-popover>
-                </template>
-            </el-table-column>
-
-            <el-table-column align="center"
-                             label="EncodingAESKey">
-                <template slot-scope="scope">
-                    <el-popover placement="top-start"
-                                width="180"
-                                trigger="hover"
-                                :content="scope.row.encodingAESKey">
-                        <span slot="reference">
-                            <i class="fa fa-map-marker fa-shield"></i> ****
-                        </span>
-                    </el-popover>
+                    <el-tag size="mini" :type="scope.row.hasCredentials ? 'success' : 'warning'">
+                        {{ scope.row.hasCredentials ? ncfST('Frontend.WeixinManager.CredentialsConfigured') : ncfST('Frontend.WeixinManager.CredentialsMissing') }}
+                    </el-tag>
                 </template>
             </el-table-column>
             <el-table-column align="center"
@@ -136,14 +104,15 @@
                 <el-input v-model="mpAccountForm.appId"></el-input>
             </el-form-item>
             <el-form-item label="AppSecret" prop="appSecret">
-                <el-input v-model="mpAccountForm.appSecret"></el-input>
+                <el-input v-model="mpAccountForm.appSecret" type="password" show-password></el-input>
             </el-form-item>
             <el-form-item label="Token" prop="token">
-                <el-input v-model="mpAccountForm.token"></el-input>
+                <el-input v-model="mpAccountForm.token" type="password" show-password></el-input>
             </el-form-item>
             <el-form-item label="EncodingAESKey" prop="encodingAESKey">
-                <el-input v-model="mpAccountForm.encodingAESKey"></el-input>
+                <el-input v-model="mpAccountForm.encodingAESKey" type="password" show-password></el-input>
             </el-form-item>
+            <el-alert v-if="dialog.data.id > 0" :title="ncfST('Frontend.WeixinManager.LeaveBlankToKeepCredentials')" type="info" :closable="false"></el-alert>
             <el-form-item label="PromptRangeCode" prop="promptRangeCode">
                 <el-input v-model="mpAccountForm.promptRangeCode"></el-input>
             </el-form-item>
@@ -203,11 +172,9 @@
                         { min: 1, max: 100, message: ncfST('Frontend.WeixinManager.LengthMustBeBetweenOneAnd100'), trigger: 'blur' }
                     ],
                     appSecret: [
-                        { required: true, message: ncfST('Frontend.WeixinManager.EnterAppSecret'), trigger: 'blur' },
                         { min: 1, max: 100, message: ncfST('Frontend.WeixinManager.LengthMustBeBetweenOneAnd100'), trigger: 'blur' }
                     ],
                     token: [
-                        { required: true, message: ncfST('Frontend.WeixinManager.EnterToken'), trigger: 'blur' },
                         { min: 1, max: 500, message: ncfST('Frontend.WeixinManager.LengthMustBeBetweenOneAnd500'), trigger: 'blur' }
                     ],
                     encodingAESKey: [

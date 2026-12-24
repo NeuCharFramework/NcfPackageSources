@@ -35,6 +35,7 @@ var app = new Vue({
       homeDashboardActive: true,
       homeDashboardActivationHandler: null,
       homeDashboardVisibilityHandler: null,
+      homeThemeChangeHandler: null,
       agentsOverview: {
         available: false
       },
@@ -53,11 +54,15 @@ var app = new Vue({
     this.homeDashboardActive = false;
     this.homeDashboardActivationHandler = event => this.syncHomeDashboardActivity(event && event.detail, true);
     this.homeDashboardVisibilityHandler = () => this.syncHomeDashboardActivity(null, true);
+    this.homeThemeChangeHandler = () => this.initChart();
     if (window.addEventListener) {
       window.addEventListener('ncf-admin-tabs-changed', this.homeDashboardActivationHandler);
     }
     if (document.addEventListener) {
       document.addEventListener('visibilitychange', this.homeDashboardVisibilityHandler);
+    }
+    if (window.addEventListener) {
+      window.addEventListener('ncf-admin-theme-change', this.homeThemeChangeHandler);
     }
     this.getXncfStat();
     this.getXncfOpening();
@@ -76,6 +81,10 @@ var app = new Vue({
     if (this.homeDashboardVisibilityHandler && document.removeEventListener) {
       document.removeEventListener('visibilitychange', this.homeDashboardVisibilityHandler);
       this.homeDashboardVisibilityHandler = null;
+    }
+    if (this.homeThemeChangeHandler && window.removeEventListener) {
+      window.removeEventListener('ncf-admin-theme-change', this.homeThemeChangeHandler);
+      this.homeThemeChangeHandler = null;
     }
     if (this.hostMetricsTimer) {
       window.clearInterval(this.hostMetricsTimer);
@@ -510,22 +519,49 @@ var app = new Vue({
         console.error('Error fetching today log data:', error);
       }
     },
+    chartTheme() {
+      const dark = document.documentElement
+        && document.documentElement.getAttribute('data-admin-theme') === 'dark';
+      return dark
+        ? {
+          text: '#e5e7eb',
+          muted: '#94a3b8',
+          axis: '#64748b',
+          split: '#334155'
+        }
+        : {
+          text: '#303133',
+          muted: '#909399',
+          axis: '#dcdfe6',
+          split: '#f0f2f5'
+        };
+    },
     initChart() {
+      const theme = this.chartTheme();
       let chart1 = document.getElementById('firstChart');
       let chartOption1 = {
+        backgroundColor: 'transparent',
+        textStyle: { color: theme.text },
         title: {
           text: ncfT('Admin.Home.LogStats'),
-          subtext: ncfT('Admin.Home.Last14Days')
+          subtext: ncfT('Admin.Home.Last14Days'),
+          textStyle: { color: theme.text },
+          subtextStyle: { color: theme.muted }
         },
         xAxis: {
           type: 'category',
-          data: this.chartData.map(item => item.date)
+          data: this.chartData.map(item => item.date),
+          axisLabel: { color: theme.muted },
+          axisLine: { lineStyle: { color: theme.axis } }
         },
         yAxis: {
           type: 'value',
           axisLabel: {
+            color: theme.muted,
             formatter: '{value} ' + ncfT('Admin.Home.LogCountUnit')
-          }
+          },
+          axisLine: { lineStyle: { color: theme.axis } },
+          splitLine: { lineStyle: { color: theme.split } }
         },
         tooltip: {
           trigger: 'axis',
@@ -555,6 +591,10 @@ var app = new Vue({
           }
         ]
       };
+      const previousChart1 = echarts.getInstanceByDom && echarts.getInstanceByDom(chart1);
+      if (previousChart1) {
+        previousChart1.dispose();
+      }
       let chartInstance1 = echarts.init(chart1);
       chartInstance1.setOption(chartOption1);
 
@@ -574,18 +614,25 @@ var app = new Vue({
 
       let chart2 = document.getElementById('secondChart');
       let chartOption2 = {
+        backgroundColor: 'transparent',
+        textStyle: { color: theme.text },
         title: {
           text: ncfT('Admin.Home.TodayLogStats'),
           subtext: ncfT('Admin.Home.DynamicData'),
-          left: 'center'
+          left: 'center',
+          textStyle: { color: theme.text },
+          subtextStyle: { color: theme.muted }
         },
         tooltip: {
           trigger: 'item',
           formatter: '{a} <br/>{b}: {c} ({d}%)'
+          ,
+          textStyle: { color: theme.text }
         },
         legend: {
           orient: 'vertical',
           left: 'left',
+          textStyle: { color: theme.muted },
           data: this.todayLogData.map(item => item.senparcTraceType)
         },
         series: [{
@@ -602,6 +649,10 @@ var app = new Vue({
           }
         }]
       };
+      const previousChart2 = echarts.getInstanceByDom && echarts.getInstanceByDom(chart2);
+      if (previousChart2) {
+        previousChart2.dispose();
+      }
       let chartInstance2 = echarts.init(chart2);
       chartInstance2.setOption(chartOption2);
 

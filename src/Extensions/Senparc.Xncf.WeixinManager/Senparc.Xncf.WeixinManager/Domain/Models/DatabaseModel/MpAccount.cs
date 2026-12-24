@@ -61,6 +61,44 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public string PromptRangeCode { get; private set; }
 
         /// <summary>
+        /// Gets the protected AppSecret introduced for the secure account migration.
+        /// The legacy plaintext column remains only for the migration compatibility window.
+        /// </summary>
+        [MaxLength(4000)]
+        public string AppSecretProtected { get; private set; }
+
+        /// <summary>
+        /// Gets the protected message verification token.
+        /// </summary>
+        [MaxLength(4000)]
+        public string TokenProtected { get; private set; }
+
+        /// <summary>
+        /// Gets the protected message encryption key.
+        /// </summary>
+        [MaxLength(4000)]
+        public string EncodingAESKeyProtected { get; private set; }
+
+        /// <summary>Gets whether the account is available for operational tasks.</summary>
+        public bool Enabled { get; private set; } = true;
+
+        /// <summary>Gets the last connectivity-check time.</summary>
+        public DateTime? LastConnectionCheckTime { get; private set; }
+
+        /// <summary>Gets whether the last connectivity check succeeded.</summary>
+        public bool? LastConnectionSuccess { get; private set; }
+
+        /// <summary>Gets the provider error code from the last failed connectivity check.</summary>
+        [MaxLength(100)]
+        public string LastConnectionErrorCode { get; private set; }
+
+        /// <summary>Gets a safe indicator that credentials are available without exposing them.</summary>
+        [NotMapped]
+        public bool HasCredentials =>
+            !string.IsNullOrWhiteSpace(AppSecretProtected)
+            || !string.IsNullOrWhiteSpace(AppSecret);
+
+        /// <summary>
         /// Reserved for EF Core materialization.
         /// </summary>
         private MpAccount() { }
@@ -80,6 +118,48 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             AdminRemark = dto.AdminRemark;
             Remark = dto.Remark;
             PromptRangeCode = dto.PromptRangeCode;
+            SetUpdateTime(SystemTime.Now.UtcDateTime);
+        }
+
+        /// <summary>
+        /// Updates non-secret account profile fields.
+        /// </summary>
+        /// <param name="dto">The replacement profile values.</param>
+        public void UpdateProfile(MpAccountDto dto)
+        {
+            Logo = dto.Logo;
+            Name = dto.Name;
+            AppId = dto.AppId;
+            AdminRemark = dto.AdminRemark;
+            Remark = dto.Remark;
+            PromptRangeCode = dto.PromptRangeCode;
+            SetUpdateTime(SystemTime.Now.UtcDateTime);
+        }
+
+        /// <summary>
+        /// Stores protected credentials while retaining legacy columns during the migration window.
+        /// </summary>
+        public void SetProtectedCredentials(string appSecretProtected, string tokenProtected, string encodingAESKeyProtected)
+        {
+            AppSecretProtected = appSecretProtected;
+            TokenProtected = tokenProtected;
+            EncodingAESKeyProtected = encodingAESKeyProtected;
+            SetUpdateTime(SystemTime.Now.UtcDateTime);
+        }
+
+        /// <summary>Enables or disables operational actions for this account.</summary>
+        public void SetEnabled(bool enabled)
+        {
+            Enabled = enabled;
+            SetUpdateTime(SystemTime.Now.UtcDateTime);
+        }
+
+        /// <summary>Records the result of a connectivity check without storing response content.</summary>
+        public void SetConnectionResult(bool success, string errorCode = null)
+        {
+            LastConnectionCheckTime = SystemTime.Now.UtcDateTime;
+            LastConnectionSuccess = success;
+            LastConnectionErrorCode = errorCode;
             SetUpdateTime(SystemTime.Now.UtcDateTime);
         }
 

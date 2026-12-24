@@ -83,6 +83,7 @@ namespace Senparc.Xncf.WeixinManager
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"),"fa fa-sign-in"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"),"fa fa-bars"),
              new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"),"fa fa-newspaper-o"),
+             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Article"), WeixinManagerResource.Get("Area.WeixinManager.Articles", "文章管理"),"fa fa-file-text-o"),
         };
 
         /// <summary>

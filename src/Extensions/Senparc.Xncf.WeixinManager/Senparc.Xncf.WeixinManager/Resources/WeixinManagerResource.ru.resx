@@ -539,4 +539,50 @@
   <data name="Audit.Operator" xml:space="preserve"><value>Operator</value></data>
   <data name="Audit.Result" xml:space="preserve"><value>Result</value></data>
   <data name="Audit.ErrorCode" xml:space="preserve"><value>Error code</value></data>
+  <data name="Area.WeixinManager.Articles" xml:space="preserve"><value>Articles</value></data>
+  <data name="Article.ListTitle" xml:space="preserve"><value>Article management</value></data>
+  <data name="Article.NewTitle" xml:space="preserve"><value>New article</value></data>
+  <data name="Article.EditTitle" xml:space="preserve"><value>Edit article</value></data>
+  <data name="Article.Account" xml:space="preserve"><value>Official account</value></data>
+  <data name="Article.Search" xml:space="preserve"><value>Search title</value></data>
+  <data name="Article.New" xml:space="preserve"><value>New article</value></data>
+  <data name="Article.Save" xml:space="preserve"><value>Save local version</value></data>
+  <data name="Article.SaveDraft" xml:space="preserve"><value>Save to WeChat drafts</value></data>
+  <data name="Article.UploadImage" xml:space="preserve"><value>Insert image</value></data>
+  <data name="Article.ImagePasteHint" xml:space="preserve"><value>Paste an image directly; it will be uploaded through WeChat's article-image API.</value></data>
+  <data name="Article.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Article.Author" xml:space="preserve"><value>Author</value></data>
+  <data name="Article.Digest" xml:space="preserve"><value>Digest</value></data>
+  <data name="Article.SourceUrl" xml:space="preserve"><value>Source URL</value></data>
+  <data name="Article.CoverMediaId" xml:space="preserve"><value>Cover media_id</value></data>
+  <data name="Article.ChangeNote" xml:space="preserve"><value>Version note</value></data>
+  <data name="Article.Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Article.Empty" xml:space="preserve"><value>No articles yet.</value></data>
+  <data name="Article.Saved" xml:space="preserve"><value>Local version saved.</value></data>
+  <data name="Article.DraftSaved" xml:space="preserve"><value>Saved to WeChat drafts.</value></data>
+  <data name="Article.UploadImageFailed" xml:space="preserve"><value>Image upload failed.</value></data>
+  <data name="Article.ImageLimit" xml:space="preserve"><value>Article images must be 1 MB or smaller.</value></data>
+  <data name="Article.ImageFormat" xml:space="preserve"><value>Article images must be JPG or PNG.</value></data>
+  <data name="Article.Error.Invalid" xml:space="preserve"><value>Article parameters are incomplete.</value></data>
+  <data name="Article.Error.Title" xml:space="preserve"><value>The title is required and must be at most 120 characters.</value></data>
+  <data name="Article.Error.Content" xml:space="preserve"><value>Article content is required.</value></data>
+  <data name="Article.Error.NotFound" xml:space="preserve"><value>The article does not exist or belongs to another account.</value></data>
+  <data name="Article.Error.AccountMissing" xml:space="preserve"><value>The official-account configuration does not exist.</value></data>
+  <data name="Article.Error.AccountDisabled" xml:space="preserve"><value>The official account is disabled.</value></data>
+  <data name="Article.Error.ImageUrl" xml:space="preserve"><value>WeChat did not return an article-image URL.</value></data>
+  <data name="Article.Error.CoverRequired" xml:space="preserve"><value>A cover media_id is required before saving to WeChat drafts.</value></data>
+  <data name="Frontend.WeixinManager.CredentialsConfigured" xml:space="preserve"><value>Configured</value></data>
+  <data name="Frontend.WeixinManager.CredentialsMissing" xml:space="preserve"><value>Not configured</value></data>
+  <data name="Frontend.WeixinManager.LeaveBlankToKeepCredentials" xml:space="preserve"><value>Leave blank while editing to keep the existing credentials. Secrets are never echoed.</value></data>
+  <data name="User.FilterKeyword" xml:space="preserve"><value>OpenId / nickname / remark</value></data>
+  <data name="User.AllFollowStatus" xml:space="preserve"><value>All follow statuses</value></data>
+  <data name="User.AllTags" xml:space="preserve"><value>All tags</value></data>
+  <data name="User.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>Save local draft</value></data>
+  <data name="Mp.Menu.Versions" xml:space="preserve"><value>Versions</value></data>
+  <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>Load version</value></data>
+  <data name="Article.UploadCover" xml:space="preserve"><value>Upload cover</value></data>
+  <data name="Article.CoverUploaded" xml:space="preserve"><value>Cover uploaded</value></data>
+  <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
+  <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
 </root>

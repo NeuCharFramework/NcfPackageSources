@@ -539,4 +539,50 @@
   <data name="Audit.Operator" xml:space="preserve"><value>操作人</value></data>
   <data name="Audit.Result" xml:space="preserve"><value>结果</value></data>
   <data name="Audit.ErrorCode" xml:space="preserve"><value>错误码</value></data>
+  <data name="Area.WeixinManager.Articles" xml:space="preserve"><value>文章管理</value></data>
+  <data name="Article.ListTitle" xml:space="preserve"><value>文章管理</value></data>
+  <data name="Article.NewTitle" xml:space="preserve"><value>新建文章</value></data>
+  <data name="Article.EditTitle" xml:space="preserve"><value>编辑文章</value></data>
+  <data name="Article.Account" xml:space="preserve"><value>公众号</value></data>
+  <data name="Article.Search" xml:space="preserve"><value>搜索标题</value></data>
+  <data name="Article.New" xml:space="preserve"><value>新建文章</value></data>
+  <data name="Article.Save" xml:space="preserve"><value>保存本地版本</value></data>
+  <data name="Article.SaveDraft" xml:space="preserve"><value>保存到微信草稿箱</value></data>
+  <data name="Article.UploadImage" xml:space="preserve"><value>插入图片</value></data>
+  <data name="Article.ImagePasteHint" xml:space="preserve"><value>可直接粘贴图片；系统会上传到微信正文图片接口后插入正文。</value></data>
+  <data name="Article.Title" xml:space="preserve"><value>标题</value></data>
+  <data name="Article.Author" xml:space="preserve"><value>作者</value></data>
+  <data name="Article.Digest" xml:space="preserve"><value>摘要</value></data>
+  <data name="Article.SourceUrl" xml:space="preserve"><value>原文链接</value></data>
+  <data name="Article.CoverMediaId" xml:space="preserve"><value>封面 media_id</value></data>
+  <data name="Article.ChangeNote" xml:space="preserve"><value>版本说明</value></data>
+  <data name="Article.Content" xml:space="preserve"><value>正文</value></data>
+  <data name="Article.Empty" xml:space="preserve"><value>暂无文章</value></data>
+  <data name="Article.Saved" xml:space="preserve"><value>本地版本已保存</value></data>
+  <data name="Article.DraftSaved" xml:space="preserve"><value>已保存到微信草稿箱</value></data>
+  <data name="Article.UploadImageFailed" xml:space="preserve"><value>图片上传失败</value></data>
+  <data name="Article.ImageLimit" xml:space="preserve"><value>正文图片不能超过 1 MB</value></data>
+  <data name="Article.ImageFormat" xml:space="preserve"><value>正文图片仅支持 JPG 或 PNG</value></data>
+  <data name="Article.Error.Invalid" xml:space="preserve"><value>文章参数不完整</value></data>
+  <data name="Article.Error.Title" xml:space="preserve"><value>文章标题不能为空且不能超过 120 个字符</value></data>
+  <data name="Article.Error.Content" xml:space="preserve"><value>文章正文不能为空</value></data>
+  <data name="Article.Error.NotFound" xml:space="preserve"><value>文章不存在或不属于当前公众号</value></data>
+  <data name="Article.Error.AccountMissing" xml:space="preserve"><value>公众号配置不存在</value></data>
+  <data name="Article.Error.AccountDisabled" xml:space="preserve"><value>公众号已停用</value></data>
+  <data name="Article.Error.ImageUrl" xml:space="preserve"><value>微信未返回正文图片地址</value></data>
+  <data name="Article.Error.CoverRequired" xml:space="preserve"><value>保存到微信草稿箱前必须设置封面 media_id</value></data>
+  <data name="Frontend.WeixinManager.CredentialsConfigured" xml:space="preserve"><value>已配置</value></data>
+  <data name="Frontend.WeixinManager.CredentialsMissing" xml:space="preserve"><value>未配置</value></data>
+  <data name="Frontend.WeixinManager.LeaveBlankToKeepCredentials" xml:space="preserve"><value>编辑时留空表示保留现有凭据，凭据不会回显。</value></data>
+  <data name="User.FilterKeyword" xml:space="preserve"><value>OpenId / 昵称 / 备注</value></data>
+  <data name="User.AllFollowStatus" xml:space="preserve"><value>全部关注状态</value></data>
+  <data name="User.AllTags" xml:space="preserve"><value>全部标签</value></data>
+  <data name="User.Search" xml:space="preserve"><value>查询</value></data>
+  <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>保存本地草稿</value></data>
+  <data name="Mp.Menu.Versions" xml:space="preserve"><value>版本</value></data>
+  <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>载入版本</value></data>
+  <data name="Article.UploadCover" xml:space="preserve"><value>上传封面</value></data>
+  <data name="Article.CoverUploaded" xml:space="preserve"><value>封面已上传</value></data>
+  <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
+  <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
 </root>

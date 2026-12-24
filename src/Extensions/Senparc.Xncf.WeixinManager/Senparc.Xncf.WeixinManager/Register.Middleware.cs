@@ -72,12 +72,15 @@ namespace Senparc.Xncf.WeixinManager
                     using (var middlewareScope = services.CreateScope())
                     {
                         var mpAccountDto = mpAccountDtoFunc(middlewareScope.ServiceProvider);
+                        var mpAccountService = middlewareScope.ServiceProvider.GetRequiredService<MpAccountService>();
+                        var mpAccount = mpAccountService.GetAccount(mpAccountDto.Id);
+                        var credentials = mpAccountService.GetCredentials(mpAccount);
 
                         var senparcWeixinSetting = new SenparcWeixinSetting();
-                        senparcWeixinSetting.WeixinAppId = mpAccountDto.AppId;
-                        senparcWeixinSetting.WeixinAppSecret = mpAccountDto.AppSecret;
-                        senparcWeixinSetting.Token = mpAccountDto.Token;
-                        senparcWeixinSetting.EncodingAESKey = mpAccountDto.EncodingAESKey;
+                        senparcWeixinSetting.WeixinAppId = credentials.AppId;
+                        senparcWeixinSetting.WeixinAppSecret = credentials.AppSecret;
+                        senparcWeixinSetting.Token = credentials.Token;
+                        senparcWeixinSetting.EncodingAESKey = credentials.EncodingAESKey;
 
 
                         Senparc.Weixin.Config.SenparcWeixinSetting[$"DynamicMP-{mpAccountDto.Id}"] = senparcWeixinSetting;
@@ -197,12 +200,15 @@ namespace Senparc.Xncf.WeixinManager
                             options.AccountSettingFunc = context =>
                             {
                                 var mpAccountDto = mpAccountDtoFunc(context.RequestServices);
+                                var mpAccountService = context.RequestServices.GetRequiredService<MpAccountService>();
+                                var mpAccount = mpAccountService.GetAccount(mpAccountDto.Id);
+                                var credentials = mpAccountService.GetCredentials(mpAccount);
 
                                 var senparcWeixinSetting = new SenparcWeixinSetting();
-                                senparcWeixinSetting.WeixinAppId = mpAccountDto.AppId;
-                                senparcWeixinSetting.WeixinAppSecret = mpAccountDto.AppSecret;
-                                senparcWeixinSetting.Token = mpAccountDto.Token;
-                                senparcWeixinSetting.EncodingAESKey = mpAccountDto.EncodingAESKey;
+                                senparcWeixinSetting.WeixinAppId = credentials.AppId;
+                                senparcWeixinSetting.WeixinAppSecret = credentials.AppSecret;
+                                senparcWeixinSetting.Token = credentials.Token;
+                                senparcWeixinSetting.EncodingAESKey = credentials.EncodingAESKey;
                                 return senparcWeixinSetting;
 
                             };

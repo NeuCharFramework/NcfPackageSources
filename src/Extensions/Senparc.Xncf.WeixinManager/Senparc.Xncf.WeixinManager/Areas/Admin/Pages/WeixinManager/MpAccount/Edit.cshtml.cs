@@ -31,6 +31,7 @@ using Senparc.Weixin.MP.Containers;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -41,7 +42,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         [BindProperty]
         public MpAccountDto MpAccountDto { get; set; }
 
-        private readonly ServiceBase<MpAccount> _mpAccountService;
+        private readonly MpAccountService _mpAccountService;
         public bool IsEdit { get; set; }
 
         /// <summary>
@@ -50,7 +51,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         /// <param name="xncfModuleService">The lazily resolved WeixinManager module service.</param>
         /// <param name="mpAccountService">The public-account persistence service.</param>
         public MpAccount_EditModel(Lazy<XncfModuleService> xncfModuleService,
-                                   ServiceBase<MpAccount> mpAccountService) : base(xncfModuleService)
+                                   MpAccountService mpAccountService) : base(xncfModuleService)
         {
             _mpAccountService = mpAccountService;
         }
@@ -111,24 +112,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public async Task<IActionResult> OnPostAsync(int id = 0)
         {
             IsEdit = id > 0;
-            MpAccount mpAccount = null;
-            if (IsEdit)
+            if (IsEdit && await _mpAccountService.GetObjectAsync(z => z.Id == id) == null)
             {
-                mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == id);
-                if (mpAccount == null)
-                {
-                    return RenderError(WeixinManagerResource.Get("Account.NotFound", "Account information was not found."));
-                }
-                _mpAccountService.Mapper.Map(MpAccountDto, mpAccount);
+                return RenderError(WeixinManagerResource.Get("Account.NotFound", "Account information was not found."));
             }
-            else
-            {
-                mpAccount = new MpAccount(MpAccountDto);
-            }
-            await _mpAccountService.SaveObjectAsync(mpAccount);
 
-            //½йںע
-            await AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
+            var mpAccount = await _mpAccountService.SaveAccountAsync(MpAccountDto);
+            await _mpAccountService.RegisterAccessTokenAsync(mpAccount);
 
             try
             {
@@ -153,27 +143,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         /// <returns>An <see cref="OkObjectResult"/> containing the persisted ID and module UID.</returns>
         public async Task<IActionResult> OnPostAjaxAsync([FromBody] MpAccountDto mpAccountDto)
         {
-            MpAccount mpAccount = null;
-            if (mpAccountDto.Id > 0)
-            {
-                mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == mpAccountDto.Id);
-                if (mpAccount == null)
-                {
-                    return RenderError(WeixinManagerResource.Get("Account.NotFound", "Account information was not found."));
-                }
-
-                mpAccountDto.AddTime = mpAccount.AddTime;
-                _mpAccountService.Mapper.Map(mpAccountDto, mpAccount);
-                mpAccount.LastUpdateTime = DateTime.Now;
-            }
-            else
-            {
-                mpAccount = new MpAccount(mpAccountDto);
-            }
-            await _mpAccountService.SaveObjectAsync(mpAccount);
-
-            //½йںע
-            await AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
+            var mpAccount = await _mpAccountService.SaveAccountAsync(mpAccountDto);
+            await _mpAccountService.RegisterAccessTokenAsync(mpAccount);
 
             try
             {

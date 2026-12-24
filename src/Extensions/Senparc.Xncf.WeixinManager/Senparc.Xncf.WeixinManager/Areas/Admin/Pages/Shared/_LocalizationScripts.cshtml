@@ -6,9 +6,20 @@
 @inject IStringLocalizerFactory LocalizationFactory
 @{
     var translations = XR.GetAllStrings(true).ToDictionary(x => $"WeixinManager.{x.Name}", x => x.Value);
-    var sourceTranslations = FrontendTranslationCatalog.Get(
+    var sourceTranslations = new Dictionary<string, string>(StringComparer.Ordinal);
+    foreach (var item in XR.GetAllStrings(true))
+    {
+        sourceTranslations[item.Name] = item.Value;
+        sourceTranslations[$"WeixinManager.{item.Name}"] = item.Value;
+    }
+
+    foreach (var item in FrontendTranslationCatalog.Get(
         LocalizationFactory,
-        typeof(WeixinManagerResource));
+        typeof(WeixinManagerResource)))
+    {
+        sourceTranslations[item.Key] = item.Value;
+        sourceTranslations[$"WeixinManager.{item.Key}"] = item.Value;
+    }
 }
 <script>
     window.ncfI18n = Object.assign(window.ncfI18n || {}, @Html.Raw(JsonSerializer.Serialize(translations)));

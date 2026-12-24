@@ -563,6 +563,16 @@
     @*<script src="~/js/Admin/Pages/Index/Index.js"></script>*@
     @RenderSection("scripts", false)
     <script>
+        // Embedded XNCF pages mount their own Vue app inside #app. Remove the
+        // outer cloak after that page app has been initialized.
+        if (document.body.classList.contains('ncf-admin-embedded')) {
+            var embeddedAdminApp = document.getElementById('app');
+            if (embeddedAdminApp) {
+                embeddedAdminApp.removeAttribute('v-cloak');
+            }
+        }
+    </script>
+    <script>
         window.NCF_SESSION_CONFIG = {
             webLoginExpireMinutes: @webLoginExpireMinutes,
             jwtExpireMinutes: @jwtExpireMinutes,
