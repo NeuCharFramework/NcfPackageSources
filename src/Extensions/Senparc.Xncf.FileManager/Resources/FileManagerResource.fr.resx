@@ -326,6 +326,7 @@
   <data name="Frontend.FileManager.RecycleBin" xml:space="preserve"><value>Corbeille</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.SelectOrCreateAFolderInTheDirectoryTreeAfterRefreshThe" xml:space="preserve"><value>Sélectionnez ou créez un dossier dans l'arborescence ; après actualisation, le périmètre et le dossier actuels restent dans la barre d'adresse.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.OnlinePreview" xml:space="preserve"><value>Prévisualisation en ligne</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.FileManager.ViewSource" xml:space="preserve"><value>Voir le code source</value></data>
   <data name="Frontend.FileManager.CopyURL" xml:space="preserve"><value>Copier l'URL</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Import" xml:space="preserve"><value>Importer</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Export" xml:space="preserve"><value>Exporter</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>

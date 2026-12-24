@@ -326,6 +326,7 @@
   <data name="Frontend.FileManager.RecycleBin" xml:space="preserve"><value>Корзина</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.SelectOrCreateAFolderInTheDirectoryTreeAfterRefreshThe" xml:space="preserve"><value>Выберите или создайте папку в дереве каталогов; после обновления текущие область и папка сохраняются в адресной строке.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.OnlinePreview" xml:space="preserve"><value>Онлайн-просмотр</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.FileManager.ViewSource" xml:space="preserve"><value>Просмотреть исходный код</value></data>
   <data name="Frontend.FileManager.CopyURL" xml:space="preserve"><value>Копировать URL</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Import" xml:space="preserve"><value>Импортировать</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Export" xml:space="preserve"><value>Экспорт</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>

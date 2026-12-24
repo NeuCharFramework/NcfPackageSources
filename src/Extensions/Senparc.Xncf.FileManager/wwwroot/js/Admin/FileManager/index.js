@@ -1815,10 +1815,11 @@
             getPreviewKind: function (fileName) {
                 const ext = String(fileName || '').split('.').pop().toLowerCase();
                 const imageExt = { png: 1, jpg: 1, jpeg: 1, gif: 1, webp: 1, avif: 1, bmp: 1, svg: 1, ico: 1 };
-                const textExt = { txt: 1, log: 1, csv: 1, tsv: 1, json: 1, xml: 1, yaml: 1, yml: 1, sql: 1, cs: 1, js: 1, ts: 1, css: 1, html: 1, htm: 1 };
+                const textExt = { txt: 1, log: 1, csv: 1, tsv: 1, json: 1, xml: 1, yaml: 1, yml: 1, sql: 1, cs: 1, js: 1, ts: 1, css: 1 };
                 if (ext === 'pdf') return 'pdf';
                 if (imageExt[ext]) return 'image';
                 if (ext === 'md' || ext === 'markdown') return 'markdown';
+                if (ext === 'html' || ext === 'htm') return 'webpage';
                 if (textExt[ext]) return 'text';
                 if (ext === 'docx') return 'docx';
                 if (ext === 'xlsx') return 'xlsx';
@@ -1926,9 +1927,9 @@
                         this.filePreviewDialog.html = this.renderMarkdownHtml(text);
                         return;
                     }
-                    if (kind === 'text') {
+                    if (kind === 'text' || kind === 'webpage') {
                         const arrayBuffer = await this.fetchPreviewArrayBuffer(row.id);
-                        this.filePreviewDialog.mode = 'text';
+                        this.filePreviewDialog.mode = kind;
                         this.filePreviewDialog.content = new TextDecoder('utf-8').decode(arrayBuffer);
                         return;
                     }

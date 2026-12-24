@@ -475,6 +475,10 @@
             background: #525659;
         }
 
+        .file-preview-webpage {
+            background: #fff;
+        }
+
         .file-preview-image {
             display: block;
             max-width: 100%;
@@ -2425,12 +2429,18 @@
     @@closed="onFilePreviewClosed">
     <div class="file-preview-toolbar">
         <span class="file-preview-toolbar-name">{{ filePreviewDialog.fileName }}</span>
+        <el-button v-if="!filePreviewDialog.loading && (filePreviewDialog.mode === 'webpage' || filePreviewDialog.mode === 'webpage-source')"
+                   size="mini" icon="el-icon-document"
+                   @@click="filePreviewDialog.mode = filePreviewDialog.mode === 'webpage' ? 'webpage-source' : 'webpage'">
+            {{ filePreviewDialog.mode === 'webpage' ? ncfST('Frontend.FileManager.ViewSource') : ncfST('Frontend.FileManager.OnlinePreview') }}
+        </el-button>
         <el-button size="mini" icon="el-icon-download" @@click="downloadFile(filePreviewDialog.row)" v-if="filePreviewDialog.row">{{ ncfST('Frontend.FileManager.Download') }}</el-button>
     </div>
     <div class="file-preview-body" v-loading="filePreviewDialog.loading">
         <iframe v-if="filePreviewDialog.mode === 'pdf'" class="file-preview-frame" :src="filePreviewDialog.url"></iframe>
+        <iframe v-else-if="filePreviewDialog.mode === 'webpage' && !filePreviewDialog.loading" class="file-preview-frame file-preview-webpage" sandbox="allow-scripts" :srcdoc="filePreviewDialog.content" :title="filePreviewDialog.fileName"></iframe>
         <img v-else-if="filePreviewDialog.mode === 'image'" class="file-preview-image" :src="filePreviewDialog.url" :alt="filePreviewDialog.fileName">
-        <pre v-else-if="filePreviewDialog.mode === 'text'" class="file-preview-text">{{ filePreviewDialog.content }}</pre>
+        <pre v-else-if="filePreviewDialog.mode === 'text' || filePreviewDialog.mode === 'webpage-source'" class="file-preview-text">{{ filePreviewDialog.content }}</pre>
         <div v-else-if="filePreviewDialog.mode === 'markdown'" class="file-preview-markdown" v-html="filePreviewDialog.html"></div>
         <div v-else-if="filePreviewDialog.mode === 'html'" class="file-preview-html" v-html="filePreviewDialog.html"></div>
         <div v-else-if="filePreviewDialog.mode === 'excel'" class="file-preview-excel" v-html="filePreviewDialog.html"></div>
@@ -4585,17 +4595,20 @@
                         };
                     };
                 }
-                if (typeof vm.previewFile !== 'function') {
+                if (typeof vm.previewFile !== 'function' ||
+                    typeof vm.getPreviewKind !== 'function' ||
+                    vm.getPreviewKind('preview.html') !== 'webpage') {
                     vm.buildPreviewUrl = function (id) {
                         return (window.location.pathname || '/Admin/FileManager/Index') + '?handler=Preview&id=' + encodeURIComponent(id);
                     };
                     vm.getPreviewKind = function (fileName) {
                         var ext = String(fileName || '').split('.').pop().toLowerCase();
                         var imageExt = { png: 1, jpg: 1, jpeg: 1, gif: 1, webp: 1, avif: 1, bmp: 1, svg: 1, ico: 1 };
-                        var textExt = { txt: 1, log: 1, csv: 1, tsv: 1, json: 1, xml: 1, yaml: 1, yml: 1, sql: 1, cs: 1, js: 1, ts: 1, css: 1, html: 1, htm: 1 };
+                        var textExt = { txt: 1, log: 1, csv: 1, tsv: 1, json: 1, xml: 1, yaml: 1, yml: 1, sql: 1, cs: 1, js: 1, ts: 1, css: 1 };
                         if (ext === 'pdf') return 'pdf';
                         if (imageExt[ext]) return 'image';
                         if (ext === 'md' || ext === 'markdown') return 'markdown';
+                        if (ext === 'html' || ext === 'htm') return 'webpage';
                         if (textExt[ext]) return 'text';
                         if (ext === 'docx') return 'docx';
                         if (ext === 'xlsx') return 'xlsx';
@@ -4673,8 +4686,8 @@
                                 this.filePreviewDialog.html = this.renderMarkdownHtml(mdText);
                                 return;
                             }
-                            if (kind === 'text') {
-                                this.filePreviewDialog.mode = 'text';
+                            if (kind === 'text' || kind === 'webpage') {
+                                this.filePreviewDialog.mode = kind;
                                 this.filePreviewDialog.content = new TextDecoder('utf-8').decode(arrayBuffer);
                                 return;
                             }

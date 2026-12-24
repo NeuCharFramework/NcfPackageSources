@@ -325,6 +325,7 @@
   <data name="Frontend.FileManager.RecycleBin" xml:space="preserve"><value>回收站</value></data>
   <data name="Frontend.FileManager.SelectOrCreateAFolderInTheDirectoryTreeAfterRefreshThe" xml:space="preserve"><value>在中间目录树选择或新建文件夹；刷新页面后，当前用途和文件夹会保留在地址栏中。</value></data>
   <data name="Frontend.FileManager.OnlinePreview" xml:space="preserve"><value>在线预览</value></data>
+  <data name="Frontend.FileManager.ViewSource" xml:space="preserve"><value>查看源码</value></data>
   <data name="Frontend.FileManager.CopyURL" xml:space="preserve"><value>复制 URL</value></data>
   <data name="Frontend.FileManager.Import" xml:space="preserve"><value>导入</value></data>
   <data name="Frontend.FileManager.Export" xml:space="preserve"><value>导出</value></data>

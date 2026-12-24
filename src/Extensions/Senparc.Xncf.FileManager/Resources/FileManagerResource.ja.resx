@@ -326,6 +326,7 @@
   <data name="Frontend.FileManager.RecycleBin" xml:space="preserve"><value>ごみ箱</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.SelectOrCreateAFolderInTheDirectoryTreeAfterRefreshThe" xml:space="preserve"><value>ディレクトリツリーでフォルダーを選択または作成します。再読み込み後も、現在のスコープとフォルダーはアドレスバーに保持されます。</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.OnlinePreview" xml:space="preserve"><value>オンラインプレビュー</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.FileManager.ViewSource" xml:space="preserve"><value>ソースを表示</value></data>
   <data name="Frontend.FileManager.CopyURL" xml:space="preserve"><value>URLをコピー</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Import" xml:space="preserve"><value>インポート</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.FileManager.Export" xml:space="preserve"><value>エクスポート</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
