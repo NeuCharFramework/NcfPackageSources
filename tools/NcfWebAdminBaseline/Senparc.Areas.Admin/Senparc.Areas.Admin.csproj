@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Version>1.2.1-preview.9</Version>
@@ -280,8 +280,8 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
-		<PackageReference Include="Senparc.CO2NET.Cache.CsRedis" Version="2.3.3" />
-		<PackageReference Include="Senparc.CO2NET.Cache.Redis" Version="5.3.0" />
+		<PackageReference Include="Senparc.CO2NET.Cache.CsRedis" Version="3.0.0" />
+		<PackageReference Include="Senparc.CO2NET.Cache.Redis" Version="6.0.0" />
 		<!--<PackageReference Include="Senparc.Ncf.AreaBase" Version="0.18.7-preview1" />
 		<PackageReference Include="Senparc.Ncf.Core" Version="0.21.3.2-preview1" />
 		<PackageReference Include="Senparc.Ncf.Log" Version="0.18.5-preview1" />

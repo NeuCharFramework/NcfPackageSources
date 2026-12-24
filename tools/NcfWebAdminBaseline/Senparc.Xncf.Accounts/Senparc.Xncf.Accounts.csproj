@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Version>1.0.2-preview.4</Version>
@@ -100,10 +100,11 @@
 
 	<ItemGroup>
 		<PackageReference Include="Dapr.AspNetCore" Version="1.17.0-rc01" />
-		<PackageReference Include="Senparc.CO2NET.AspNet" Version="2.1.4" />
-		<PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
+		<PackageReference Include="Senparc.CO2NET.AspNet" Version="3.0.0" />
+		<PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
-		<PackageReference Include="Senparc.Weixin.MP" Version="16.25.3" />
+		<PackageReference Include="Senparc.Weixin.MP" Version="16.26.1" />
+		<PackageReference Include="Senparc.NeuChar" Version="3.1.0" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -164,7 +164,7 @@
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

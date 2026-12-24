@@ -134,8 +134,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
-    <PackageReference Include="Senparc.NeuChar.App" Version="1.6.0" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
+    <PackageReference Include="Senparc.NeuChar.App" Version="1.7.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />

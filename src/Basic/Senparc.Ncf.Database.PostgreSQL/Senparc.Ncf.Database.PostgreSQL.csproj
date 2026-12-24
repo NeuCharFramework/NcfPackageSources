@@ -70,7 +70,7 @@
     <None Include="..\..\icon.jpg" Pack="true" Visible="false" PackagePath="" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Senparc.CO2NET" Version="4.2.0" />
+    <PackageReference Include="Senparc.CO2NET" Version="5.0.1" />
   </ItemGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' OR '$(Configuration)'=='TemplateRelease'">
     <DefineConstants>$(DefineConstants);RELEASE</DefineConstants>

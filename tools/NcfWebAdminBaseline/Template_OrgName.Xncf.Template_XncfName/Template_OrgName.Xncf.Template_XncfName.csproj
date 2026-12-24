@@ -99,10 +99,13 @@
   <ItemGroup>
 	<PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.2" />
     <EmbeddedResource Include="wwwroot\**\*" />
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup Condition=" '$(XncfDatabaseEnabled)' == 'true' ">
-    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="0.21.13" />
+    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="10.8.4250-official" />
+    <PackageReference Include="DM.Microsoft.EntityFrameworkCore" Version="8.0.0.28188" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.10" />
+    <PackageReference Include="Oracle.EntityFrameworkCore" Version="8.23.60" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />    <ProjectReference Include="..\..\..\src\Extensions\System\Senparc.Xncf.AreasBase\[5955]Senparc.Xncf.AreasBase.csproj" />

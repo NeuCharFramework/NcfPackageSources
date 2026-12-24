@@ -155,9 +155,18 @@
                                     <el-option label="点击事件" value="click"></el-option>
                                     <el-option label="访问网页" value="view"></el-option>
                                     <el-option label="小程序" value="miniprogram"></el-option>
+                                    <el-option label="素材消息" value="media_id"></el-option>
+                                    <el-option label="图文素材" value="view_limited"></el-option>
+                                    <el-option label="图文 article_id" value="article_id"></el-option>
+                                    <el-option label="扫码推事件" value="scancode_push"></el-option>
+                                    <el-option label="扫码带提示" value="scancode_waitmsg"></el-option>
+                                    <el-option label="系统拍照" value="pic_sysphoto"></el-option>
+                                    <el-option label="拍照或相册" value="pic_photo_or_album"></el-option>
+                                    <el-option label="微信相册" value="pic_weixin"></el-option>
+                                    <el-option label="位置选择" value="location_select"></el-option>
                                 </el-select>
                             </el-form-item>
-                            <el-form-item label="Key" v-if="selected.type === 'click' && !selected.sub_button.length">
+                            <el-form-item label="Key" v-if="keyButtonTypes.indexOf(selected.type) >= 0 && !selected.sub_button.length">
                                 <el-input v-model="selected.key" placeholder="微信回调使用的 Key"></el-input>
                             </el-form-item>
                             <el-form-item label="网页地址" v-if="selected.type === 'view'">
@@ -174,6 +183,14 @@
                                     <el-input v-model="selected.url"></el-input>
                                 </el-form-item>
                             </template>
+                            <el-form-item label="素材 media_id"
+                                          v-if="['media_id', 'view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
+                                <el-input v-model="selected.media_id"></el-input>
+                            </el-form-item>
+                            <el-form-item label="图文 article_id"
+                                          v-if="['article_id', 'article_view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
+                                <el-input v-model="selected.article_id"></el-input>
+                            </el-form-item>
                             <el-alert v-if="selected.sub_button.length" title="一级菜单包含二级菜单时，不需要设置按钮类型。" type="info" :closable="false"></el-alert>
                         </el-form>
                     </el-card>
@@ -219,16 +236,29 @@
             if (!current) {
                 return {};
             }
+            var valueFields = ['key', 'url', 'appid', 'pagepath', 'media_id', 'article_id'];
             current.button = Array.isArray(current.button) ? current.button : [];
             current.button = current.button.filter(function (button) {
                 return button && typeof button === 'object' && !Array.isArray(button);
             });
             current.button.forEach(function (button) {
+                valueFields.forEach(function (field) {
+                    if (!Object.prototype.hasOwnProperty.call(button, field)) {
+                        button[field] = '';
+                    }
+                });
                 button.sub_button = Array.isArray(button.sub_button)
                     ? button.sub_button.filter(function (subButton) {
                         return subButton && typeof subButton === 'object' && !Array.isArray(subButton);
                     })
                     : [];
+                button.sub_button.forEach(function (subButton) {
+                    valueFields.forEach(function (field) {
+                        if (!Object.prototype.hasOwnProperty.call(subButton, field)) {
+                            subButton[field] = '';
+                        }
+                    });
+                });
             });
             return current;
         }
@@ -243,6 +273,15 @@
                     accountId: @Model.AccountId,
                     loading: false,
                     saving: false,
+                    keyButtonTypes: [
+                        'click',
+                        'scancode_push',
+                        'scancode_waitmsg',
+                        'pic_sysphoto',
+                        'pic_photo_or_album',
+                        'pic_weixin',
+                        'location_select'
+                    ],
                     versions: [],
                     selectedVersionId: 0,
                     error: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
@@ -390,13 +429,11 @@
                     },
                     normalizeButton: function () {
                         if (!this.selected) return;
-                        if (this.selected.type === 'view') this.selected.key = '';
-                        if (this.selected.type === 'miniprogram') this.selected.key = '';
-                        if (this.selected.type === 'click') {
-                            this.selected.url = '';
-                            this.selected.appid = '';
-                            this.selected.pagepath = '';
-                        }
+                        ['key', 'url', 'appid', 'pagepath', 'media_id', 'article_id'].forEach(function (field) {
+                            if (!Object.prototype.hasOwnProperty.call(this.selected, field)) {
+                                this.$set(this.selected, field, '');
+                            }
+                        }, this);
                     },
                     syncMenuJson: function () {
                         this.menu.button.forEach(function (button) {

@@ -23,6 +23,7 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Service;
 using Senparc.Weixin.Exceptions;
@@ -269,14 +270,14 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
             if (menuResult?.menu?.button?.Count > 0)
             {
-                return menuResult.menu;
+                return ConvertButtonGroup(menuResult.menu);
             }
 
             var conditionalMenu = menuResult?.conditionalmenu?
                 .FirstOrDefault(z => z.button != null && z.button.Count > 0);
             if (conditionalMenu != null)
             {
-                return conditionalMenu;
+                return ConvertButtonGroup(conditionalMenu);
             }
 
             try
@@ -320,6 +321,37 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             };
         }
 
+        private static MenuPayload ConvertButtonGroup(ButtonGroupBase menu)
+        {
+            return new MenuPayload
+            {
+                button = menu.button?.Select(ConvertSdkButton).ToList() ?? new List<MenuButtonPayload>()
+            };
+        }
+
+        private static MenuButtonPayload ConvertSdkButton(BaseButton button)
+            => ConvertSdkButton(JObject.FromObject(button));
+
+        private static MenuButtonPayload ConvertSdkButton(JObject json)
+        {
+            return new MenuButtonPayload
+            {
+                type = GetString(json, "type")?.ToLowerInvariant(),
+                key = GetString(json, "key"),
+                name = GetString(json, "name"),
+                url = GetString(json, "url"),
+                appid = GetString(json, "appid"),
+                pagepath = GetString(json, "pagepath"),
+                media_id = GetString(json, "media_id"),
+                article_id = GetString(json, "article_id"),
+                sub_button = (json["sub_button"] as JArray)?.OfType<JObject>()
+                    .Select(z => ConvertSdkButton(z)).ToList() ?? new List<MenuButtonPayload>()
+            };
+        }
+
+        private static string GetString(JObject value, string propertyName)
+            => value[propertyName]?.Value<string>();
+
         private static MenuButtonPayload ConvertSelfMenuButton(SelfMenuFull_RootButton button)
         {
             return new MenuButtonPayload
@@ -330,6 +362,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 url = button.url,
                 appid = button.appid,
                 pagepath = button.pagepath,
+                media_id = button.media_id,
+                article_id = button.article_id,
                 sub_button = button.sub_button?.list?.Select(z => ConvertSelfMenuButton(z)).ToList()
                     ?? new List<MenuButtonPayload>()
             };
@@ -345,6 +379,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 url = button.url,
                 appid = button.appid,
                 pagepath = button.pagepath,
+                media_id = button.media_id,
+                article_id = button.article_id,
                 sub_button = button.sub_button?.Select(z => ConvertSelfMenuButton(z)).ToList()
                     ?? new List<MenuButtonPayload>()
             };
@@ -377,6 +413,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public string url { get; set; }
             public string appid { get; set; }
             public string pagepath { get; set; }
+            public string media_id { get; set; }
+            public string article_id { get; set; }
             public List<MenuButtonPayload> sub_button { get; set; }
         }
 
