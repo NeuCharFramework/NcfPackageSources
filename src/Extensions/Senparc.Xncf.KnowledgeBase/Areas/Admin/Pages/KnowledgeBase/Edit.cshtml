@@ -2,4 +2,5 @@
 @model Senparc.Xncf.KnowledgeBase.Areas.Admin.Pages.KnowledgeBase.EditModel
 @{
     ViewData["Title"] = XR[!string.IsNullOrEmpty(Model.Id.ToString()) ? "Page.EditKnowledgeBase" : "Page.CreateKnowledgeBase"];
+    Layout = "_Layout_Vue";
 }

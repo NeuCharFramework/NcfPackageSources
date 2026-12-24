@@ -588,6 +588,238 @@ html[data-admin-theme="dark"] .ncf-doc-help-button {
     color: var(--admin-link) !important;
 }
 
+/* Final neutral-surface pass for module CSS and Razor templates that predate
+   the shared theme. Keep semantic accent classes out of this selector. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .card,
+    [class*="card"],
+    .panel,
+    [class*="panel"],
+    [class*="table"],
+    [class*="section"],
+    [class*="toolbar"],
+    [class*="metric"],
+    [class*="block"],
+    [class*="list"],
+    [class*="workspace"],
+    [class*="module"],
+    [class*="workflow"],
+    [class*="chat"],
+    [class*="prompt"],
+    [class*="file"],
+    [class*="knowledge"],
+    [class*="sandbox"],
+    [class*="mcp"],
+    [class*="connector"],
+    [class*="function"],
+    [class*="preview"],
+    [class*="area"],
+    [class*="zone"],
+    [class*="item"],
+    [class*="result"],
+    [class*="content"],
+    .box,
+    .box-card,
+    .x_panel,
+    .x_content
+) {
+    color: var(--admin-text);
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .card-header,
+    [class*="card-header"],
+    [class*="panel-header"],
+    [class*="section-header"],
+    [class*="toolbar-header"],
+    .x_title,
+    .x_title h2
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    [style*="background:#fff" i],
+    [style*="background: #fff" i],
+    [style*="background-color:#fff" i],
+    [style*="background-color: #fff" i],
+    [style*="background:white" i],
+    [style*="background: white" i],
+    [style*="background:#ffffff" i],
+    [style*="background: #ffffff" i],
+    [style*="background-color:#ffffff" i],
+    [style*="background-color: #ffffff" i],
+    [style*="background:#f5f7fa" i],
+    [style*="background: #f5f7fa" i],
+    [style*="background:#f8fafc" i],
+    [style*="background: #f8fafc" i],
+    [style*="background:#fafbfc" i],
+    [style*="background: #fafbfc" i],
+    [style*="background:#fff3cd" i],
+    [style*="background: #fff3cd" i],
+    [style*="background:#f0f9ff" i],
+    [style*="background: #f0f9ff" i]
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    [style*="color:#303133" i],
+    [style*="color: #303133" i],
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i]
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table,
+    table th,
+    table td,
+    .el-table,
+    .el-table__header-wrapper,
+    .el-table__body-wrapper,
+    .el-table__fixed,
+    .el-table__fixed-right
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table thead,
+    table thead th,
+    .el-table__header-wrapper,
+    .el-table__header-wrapper th,
+    .el-table__fixed-header-wrapper,
+    .el-table__fixed-header-wrapper th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-board-block,
+    .pivot-board-card,
+    .pivot-board-section,
+    .board-card,
+    .board-block-item,
+    .board-ai,
+    .board-block-empty,
+    .aggregate-module-nav,
+    .aggregate-module-list,
+    .aggregate-panel-tabs,
+    .aggregate-section,
+    .neuchar-function-card,
+    .pivot-stat-item,
+    .pivot-filter-bar,
+    .aggregate-result,
+    .agents-overview-card,
+    .agents-overview-metric,
+    .host-metrics-card,
+    .host-metric-item,
+    .xncf-stat-item,
+    .resource-monitor-toolbar,
+    .resource-monitor-details,
+    .resource-monitor-chart-scroll,
+    .quick-ai-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page-header,
+    .aggregate-module-title,
+    .board-card-head,
+    .agents-overview-header,
+    .host-metrics-header
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page,
+    .board-group,
+    .pivot-aggregate,
+    .pivot-board,
+    .workflow-page,
+    .workflow-shell,
+    .file-manager-page,
+    .knowledge-base-page,
+    .mcp-page,
+    .sandbox-page,
+    .workspace-shell,
+    .agents-manager-page
+) {
+    color: var(--admin-text);
+    background-color: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .workflow-replay-controls,
+    .workflow-replay-layout,
+    .workflow-list,
+    .workflow-card,
+    .workflow-node-picker,
+    .workflow-context-menu,
+    .workflow-canvas-context-menu,
+    .mcp-form-test-block,
+    .mcp-test-result,
+    .sandbox-card,
+    .file-manager-card,
+    .kb-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    input,
+    textarea,
+    select,
+    .el-input__inner,
+    .el-textarea__inner,
+    .el-select .el-input__inner,
+    .el-input-number .el-input__inner
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger),
+    .btn:not(.btn-primary)
+) {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-surface-muted);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary,
+    .el-button--success,
+    .el-button--warning,
+    .el-button--danger,
+    .btn-primary
+) {
+    color: #fff !important;
+}
+
 @media (max-width: 900px) {
     .header-theme-label {
         display: none;

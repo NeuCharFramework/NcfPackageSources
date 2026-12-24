@@ -6,7 +6,8 @@
     max-width: 100%;
 }
 
-.ncf-doc-help-button {
+.ncf-doc-help-button,
+button.ncf-doc-help-header {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -46,11 +47,18 @@
     align-items: center;
     justify-content: center;
     flex: 0 0 30px;
-    width: 30px;
-    height: 30px;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
     box-sizing: border-box;
     float: right;
     margin-top: 15px;
+    padding: 0 !important;
+    overflow: hidden;
+    line-height: 1;
 }
 
 .ncf-doc-help-standalone {
@@ -60,12 +68,35 @@
     justify-content: center;
     right: 16px;
     bottom: 16px;
-    width: 30px;
-    height: 30px;
+    flex: 0 0 30px;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    box-sizing: border-box;
     z-index: 1000;
+    overflow: hidden;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+[data-ncf-doc-help-root] {
+    display: block;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+[data-ncf-doc-help-root] > .ncf-doc-help-standalone {
+    position: static;
 }
 
 .ncf-doc-help-dialog {
