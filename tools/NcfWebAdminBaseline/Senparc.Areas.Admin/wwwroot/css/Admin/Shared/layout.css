@@ -496,8 +496,19 @@ li {
 
 .ncf-admin-embedded .el-aside-index,
 .ncf-admin-embedded .admin-workspace > .el-header,
+.ncf-admin-embedded .admin-header,
 .ncf-admin-embedded .admin-workspace > .footer,
 .ncf-admin-embedded .admin-voice-nav {
+    display: none !important;
+}
+
+/* The class is mirrored on html by the early layout bootstrap so the shell
+   chrome is hidden before an embedded page's Vue tree finishes mounting. */
+html.ncf-admin-embedded .el-aside-index,
+html.ncf-admin-embedded .admin-workspace > .el-header,
+html.ncf-admin-embedded .admin-header,
+html.ncf-admin-embedded .admin-workspace > .footer,
+html.ncf-admin-embedded .admin-voice-nav {
     display: none !important;
 }
 

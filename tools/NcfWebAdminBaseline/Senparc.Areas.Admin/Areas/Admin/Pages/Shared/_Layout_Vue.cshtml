@@ -3,8 +3,9 @@
 @using Senparc.Ncf.Core.Utility
 @{
     var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
-    var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal);
     var isTabFrame = string.Equals(Context.Request.Query["ncfTab"], "1", StringComparison.Ordinal);
+    var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal)
+        || isTabFrame;
     var webLoginExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultAdminWebLoginExpireMinutes;
     var jwtExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultBackendJwtExpireMinutes;
     var currentAccountName = !string.IsNullOrWhiteSpace(User?.Identity?.Name)
@@ -35,6 +36,10 @@
                 var path = window.location.pathname || '';
                 var params = new URLSearchParams(window.location.search);
                 var adminPage = /^\/Admin(\/|$)/i.test(path) && !/^\/Admin\/Login(\/|$)/i.test(path);
+                var embedded = params.get('embedded') === '1' || params.get('ncfTab') === '1';
+                if (embedded && window.document && window.document.documentElement) {
+                    window.document.documentElement.classList.add('ncf-admin-embedded');
+                }
                 if (window.top !== window.self) {
                     if (!adminPage || params.get('embedded') === '1') return;
                     params.set('embedded', '1');
