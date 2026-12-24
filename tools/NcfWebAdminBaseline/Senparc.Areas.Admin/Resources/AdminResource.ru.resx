@@ -172,6 +172,9 @@
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Поиск меню</value>
   </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Вернуться в родительское меню</value>
+  </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Введите ключевое слово для фильтрации меню</value>
   </data>

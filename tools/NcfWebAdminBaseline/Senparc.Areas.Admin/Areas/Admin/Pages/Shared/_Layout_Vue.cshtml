@@ -110,7 +110,19 @@
                                   placeholder="@AR["Admin.Nav.SearchPlaceholder"]">
                         </el-input>
                     </div>
-                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : 'calc(100vh - 122px)'}">
+                    <div v-if="!Store.state.navMenu.isCollapse && Store.state.navMenu.navigationPath.length"
+                         class="admin-nav-level-header">
+                        <button type="button"
+                                class="admin-nav-level-back"
+                                :aria-label="ncfAdminNavBackLabel"
+                                :title="ncfAdminNavBackLabel"
+                                @@click="leaveNavMenu">
+                            <i class="el-icon-arrow-left"></i>
+                            <span>{{ ncfAdminNavBackLabel }}</span>
+                        </button>
+                        <span class="admin-nav-level-title">{{ Store.getters.currentNavMenuTitle }}</span>
+                    </div>
+                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : (Store.state.navMenu.navigationPath.length ? 'calc(100vh - 166px)' : 'calc(100vh - 122px)')}">
                         <el-menu :key="Store.getters.navMenuRenderKey"
                                  :default-active="Store.state.navMenu.activeMenu"
                                  :default-openeds="Store.getters.effectiveNavMenuOpeneds"
@@ -124,8 +136,11 @@
                                  @@open="menuOpen"
                                  @@close="menuClose"
                                  mode="vertical">
-                            <sidebar-item v-for="(items,index) in Store.getters.filteredNavMenuList" :key="index" :item="items"></sidebar-item>
-                            <div v-if="!Store.getters.filteredNavMenuList.length" class="admin-nav-search-empty">
+                            <sidebar-item v-for="(items,index) in Store.getters.currentNavMenuItems"
+                                          :key="items.id || index"
+                                          :item="items"
+                                          :drilldown="Store.state.navMenu.navigationPath.length > 0"></sidebar-item>
+                            <div v-if="!Store.getters.currentNavMenuItems.length" class="admin-nav-search-empty">
                                 <i class="el-icon-search"></i>
                                 <span>@AR["Admin.Nav.SearchEmpty"]</span>
                             </div>
@@ -501,11 +516,13 @@
             list: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.List"].Value)),
             untitled: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Untitled"].Value)),
             backToSource: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.BackToSource"].Value)),
-            currentPage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CurrentPage"].Value))
+            currentPage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CurrentPage"].Value)),
+            backMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Back"].Value))
         };
     </script>
     <script src="~/js/Admin/store.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Shared/AdminTabs.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Shared/AdminNavMenu.js" asp-append-version="true"></script>
     <script src="~/js/Admin/axios.js" asp-append-version="true"></script>
     <script src="~/js/Admin/global.js"></script>
     <!--菜单栏-->

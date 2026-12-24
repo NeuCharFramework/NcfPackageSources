@@ -1,8 +1,8 @@
 ﻿Vue.component('sidebar-item', {
     name: 'sidebar-item',
     template: `         <!--最里面一层-->
-                      <template v-if="item.children.length<1">
-                            <el-menu-item :index="item.index" @click="link(item)">
+                      <template v-if="!hasChildren">
+                            <el-menu-item :index="item.index" :data-menu-index="item.index" @click="link(item)">
                                   <template slot='title'>
                                         <i v-if="item.icon" :class="''+item.icon"></i>
                                         <i v-if="!item.icon" class="el-icon-s-help"></i>
@@ -10,8 +10,18 @@
                                   </template>
                             </el-menu-item>
                         </template>
+                        <template v-else-if="shouldDrillDown">
+                            <el-menu-item :index="item.index" :data-menu-index="item.index" @click="openChildren(item)">
+                                  <template slot='title'>
+                                        <i v-if="item.icon" :class="''+item.icon"></i>
+                                        <i v-if="!item.icon" class="el-icon-s-help"></i>
+                                        <span>{{item.menuName}}</span>
+                                        <i class="el-icon-arrow-right admin-nav-drill-icon"></i>
+                                  </template>
+                            </el-menu-item>
+                        </template>
                         <!--递归-->
-                        <el-submenu v-else :index="item.index">
+                        <el-submenu v-else :index="item.index" :data-menu-index="item.index">
                             <template slot='title'>
                                 <i v-if="item.icon" :class="''+item.icon"></i>
                                 <i v-if="!item.icon" class="el-icon-s-help"></i>
@@ -22,6 +32,7 @@
                                     :key="child.id"
                                     :is-nest="true"
                                     :item="child"
+                                    :drilldown="drilldown || item.isXncfModule"
                                     class="nest-menu"
                                   />
                         </el-submenu>
@@ -34,6 +45,18 @@
         item: {
             type: Object,
             required: true
+        },
+        drilldown: {
+            type: Boolean,
+            default: false
+        }
+    },
+    computed: {
+        hasChildren() {
+            return !!(this.item && this.item.children && this.item.children.length);
+        },
+        shouldDrillDown() {
+            return this.hasChildren && this.drilldown;
         }
     },
     methods: {
@@ -44,6 +67,13 @@
                 return;
             }
             window.location.href = item.url;
+        },
+        openChildren(item) {
+            if (window.ncfEnterAdminMenu) {
+                window.ncfEnterAdminMenu(item.id);
+                return;
+            }
+            Store.commit('setNavigationPath', Store.state.navMenu.navigationPath.concat([String(item.id)]));
         }
     }
 });

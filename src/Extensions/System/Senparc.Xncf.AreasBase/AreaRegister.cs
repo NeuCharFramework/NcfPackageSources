@@ -66,11 +66,11 @@ namespace Senparc.Xncf.AreasBase
                 var areaRegister = register as IAreaRegister;
 
                 Console.WriteLine("[IAreaRegister] " + register.Name);
-                Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
+                Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuTree.FirstOrDefault()?.Url);
 
                 areaRegister.AuthorizeConfig(builder, env);
 
-                Console.WriteLine("[IAreaRegister] run AuthorizeConfig finished:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
+                Console.WriteLine("[IAreaRegister] run AuthorizeConfig finished:" + areaRegister.AreaPageMenuTree.FirstOrDefault()?.Url);
 
                 eachRegsiterAction?.Invoke(areaRegister);
             }

@@ -66,7 +66,7 @@
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.OfficialAccountControlCenter"]</el-breadcrumb-item>
 }
-<div>
+<div id="weixin-dashboard-app" v-cloak>
     <el-container>
         <el-header class="module-header">
             <span class="start-title"> <i class="fa fa-weixin"></i>&nbsp;<span class="module-header-v">{{ ncfST('Frontend.WeixinManager.OfficialAccountControlCenter') }}</span> <ncf-doc-help topic="weixin.overview"></ncf-doc-help></span>
@@ -162,7 +162,7 @@
     <script src="~/lib/echarts/map/js/world.js"></script>
     <script>
         var app = new Vue({
-            el: "#app",
+            el: "#weixin-dashboard-app",
             data() {
                 return {
                     uid: '',

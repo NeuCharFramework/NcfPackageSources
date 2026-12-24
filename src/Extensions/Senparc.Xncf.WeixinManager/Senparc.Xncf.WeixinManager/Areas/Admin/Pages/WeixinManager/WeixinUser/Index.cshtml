@@ -12,7 +12,7 @@
     <el-breadcrumb-item>{{docTitle}}</el-breadcrumb-item>
 }
 
-<div id="app" v-cloak>
+<div id="weixin-user-app" v-cloak>
     <div class="admin-role">
         <div class="filter-container">
             <ncf-doc-help topic="weixin.users"></ncf-doc-help>
@@ -151,7 +151,7 @@
     @*<script src="~/js/Admin/mpaccount.js"></script>*@
     <script>
         var app = new Vue({
-            el: '#app',
+            el: '#weixin-user-app',
             data: {
                 searchData: {
                     pageIndex: 1,

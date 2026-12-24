@@ -12,6 +12,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261224
+    Change description: Add shared AJAX account settings persistence.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -63,6 +66,24 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 ModelState.AddModelError(nameof(Account.PlatformType), ex.Message);
                 Accounts = await _service.GetDtosAsync();
                 return Page();
+            }
+        }
+
+        public async Task<IActionResult> OnPostAjaxAsync()
+        {
+            if (!ModelState.IsValid)
+            {
+                return Ok(new { id = Account?.Id ?? 0 }, false, "配置参数无效。");
+            }
+
+            try
+            {
+                var saved = await _service.SaveAsync(Account);
+                return Ok(new { id = saved.Id });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { id = Account?.Id ?? 0 }, false, ex.Message);
             }
         }
     }

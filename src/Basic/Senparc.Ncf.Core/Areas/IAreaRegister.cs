@@ -52,5 +52,13 @@ namespace Senparc.Ncf.Core.Areas
         /// Gets the navigation items exposed by the area.
         /// </summary>
         List<AreaPageMenuItem> AreaPageMenuItems { get; }
+
+        /// <summary>
+        /// Gets the hierarchical navigation tree exposed by the area.
+        /// Existing registrations can keep returning <see cref="AreaPageMenuItems"/>;
+        /// newer registrations can override this property and use
+        /// <see cref="AreaPageMenuItem.Children"/> for nested navigation.
+        /// </summary>
+        IReadOnlyList<AreaPageMenuItem> AreaPageMenuTree => AreaPageMenuItems;
     }
 }

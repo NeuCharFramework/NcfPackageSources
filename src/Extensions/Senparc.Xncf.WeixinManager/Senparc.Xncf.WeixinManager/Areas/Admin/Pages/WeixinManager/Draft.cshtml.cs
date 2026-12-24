@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261224
+    Change description: Add shared AJAX handlers for draft list and draft operations.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +21,7 @@ using Senparc.Ncf.Service;
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
+using Senparc.Weixin.MP.Containers;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
 using System;
@@ -56,6 +60,101 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         }
 
         public async Task OnGetAsync(int accountId = 0) => await LoadAsync(accountId);
+
+        public async Task<IActionResult> OnGetLoadAjaxAsync(int accountId)
+        {
+            try
+            {
+                var account = await GetAccountAsync(accountId);
+                if (account == null)
+                {
+                    return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+                }
+
+                await EnsureAccountRegisteredAsync(account);
+                return Ok(new { items = await GetDraftsAsync(account) });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostCreateAjaxAsync([FromBody] DraftAjaxRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+            }
+
+            var account = await GetAccountAsync(request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+            }
+
+            if (request.Draft == null
+                || string.IsNullOrWhiteSpace(request.Draft.title)
+                || string.IsNullOrWhiteSpace(request.Draft.content)
+                || string.IsNullOrWhiteSpace(request.Draft.thumb_media_id))
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "标题、正文和缩略图 media_id 为必填项。");
+            }
+
+            try
+            {
+                await EnsureAccountRegisteredAsync(account);
+                var result = await DraftApi.AddDraftAsync(account.AppId, draft: ToSdkDraft(request.Draft));
+                if (string.IsNullOrEmpty(result.media_id))
+                {
+                    return Ok(new { items = await GetDraftsAsync(account) }, false, result.errmsg);
+                }
+
+                return Ok(new
+                {
+                    items = await GetDraftsAsync(account),
+                    message = "草稿新增成功：" + result.media_id
+                });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostDeleteAjaxAsync([FromBody] DraftDeleteRequest request)
+        {
+            if (request == null || request.AccountId <= 0 || string.IsNullOrWhiteSpace(request.MediaId))
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "草稿参数不完整。");
+            }
+
+            var account = await GetAccountAsync(request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, "公众号配置不存在。");
+            }
+
+            try
+            {
+                await EnsureAccountRegisteredAsync(account);
+                var result = await DraftApi.DeleteDraftAsync(account.AppId, request.MediaId);
+                if (!string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Ok(new { items = await GetDraftsAsync(account) }, false, result.errmsg);
+                }
+
+                return Ok(new
+                {
+                    items = await GetDraftsAsync(account),
+                    message = "草稿删除成功。"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<DraftList_Item>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
 
         public async Task<IActionResult> OnPostLoadAsync()
         {
@@ -119,6 +218,36 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public string FormatTime(long unixSeconds)
             => unixSeconds <= 0 ? "" : DateTimeOffset.FromUnixTimeSeconds(unixSeconds).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
 
+        private static Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson.DraftModel ToSdkDraft(DraftModelValue draft)
+            => new()
+            {
+                title = draft.title,
+                author = draft.author,
+                digest = draft.digest,
+                content = draft.content,
+                content_source_url = draft.content_source_url,
+                thumb_media_id = draft.thumb_media_id,
+                show_cover_pic = draft.show_cover_pic
+            };
+
+        private async Task<MpAccount> GetAccountAsync(int accountId)
+            => await _accounts.GetObjectAsync(z => z.Id == accountId);
+
+        private async Task<IReadOnlyList<DraftList_Item>> GetDraftsAsync(MpAccount account)
+        {
+            var result = await DraftApi.GetDraftListAsync(account.AppId, 0, 20);
+            return result?.item?.ToList() ?? new List<DraftList_Item>();
+        }
+
+        private static async Task EnsureAccountRegisteredAsync(MpAccount account)
+        {
+            if (!await AccessTokenContainer.CheckRegisteredAsync(account.AppId).ConfigureAwait(false))
+            {
+                await AccessTokenContainer.RegisterAsync(account.AppId, account.AppSecret, $"{account.Name}-{account.Id}")
+                    .ConfigureAwait(false);
+            }
+        }
+
         private async Task LoadAsync(int accountId)
         {
             Accounts = await _accounts.GetObjectListAsync(0, 0, z => true, z => z.Id, OrderingType.Descending);
@@ -131,15 +260,25 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             if (account == null) return;
             try
             {
-                var result = await DraftApi.GetDraftListAsync(account.AppId, 0, 20);
-                Items = result?.item == null
-                    ? Array.Empty<DraftList_Item>()
-                    : result.item;
+                await EnsureAccountRegisteredAsync(account);
+                Items = await GetDraftsAsync(account);
             }
             catch (Exception ex)
             {
                 Error = ex.GetType().Name;
             }
+        }
+
+        public sealed class DraftAjaxRequest
+        {
+            public int AccountId { get; set; }
+            public DraftModelValue Draft { get; set; }
+        }
+
+        public sealed class DraftDeleteRequest
+        {
+            public int AccountId { get; set; }
+            public string MediaId { get; set; }
         }
     }
 }

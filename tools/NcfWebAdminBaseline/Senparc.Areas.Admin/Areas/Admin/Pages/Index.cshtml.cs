@@ -163,7 +163,7 @@ namespace Senparc.Areas.Admin.Pages
                 // {
 
                 // }
-                data.Menus = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuItems ?? new List<Ncf.Core.Areas.AreaPageMenuItem>();
+                data.Menus = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuTree ?? new List<Ncf.Core.Areas.AreaPageMenuItem>();
 
 
                 if (xncfRegister != null)
@@ -253,6 +253,7 @@ namespace Senparc.Areas.Admin.Pages
             bool hideModuleManager = FullSystemConfig.HideModuleManager == true;
             List<SysMenuTreeItemDto> sysMenuTrees = new List<SysMenuTreeItemDto>();
             List<SysMenuDto> dest = new List<SysMenuDto>();
+            var xncfModuleMetadata = new Dictionary<string, (string Name, string Uid)>(StringComparer.OrdinalIgnoreCase);
             int index = 60000;
 
             XncfRegisterManager xncfRegisterManager = new XncfRegisterManager(_serviceProvider);
@@ -268,10 +269,10 @@ namespace Senparc.Areas.Admin.Pages
                 var isStoredXncf = !string.IsNullOrEmpty(item.Url) &&
                                     item.Url.Contains("uid=", StringComparison.OrdinalIgnoreCase);
                 var xncfMissing = isStoredXncf && xncfRegister == null;
+                var areaRegister = xncfRegister as Senparc.Ncf.Core.Areas.IAreaRegister;
+                var areaPageMenuTree = areaRegister?.AreaPageMenuTree;
 
-                if (xncfRegister != null &&
-                    xncfRegister is Senparc.Ncf.Core.Areas.IAreaRegister xncfAreapage &&
-                    xncfAreapage.AreaPageMenuItems.Count() > 0)
+                if (xncfRegister != null && areaPageMenuTree?.Count > 0)
                 {
                     if (hideModuleManager)
                     {
@@ -291,14 +292,13 @@ namespace Senparc.Areas.Admin.Pages
                     }
 
 
-                    dest.AddRange(xncfAreapage.AreaPageMenuItems.Select(_ => new SysMenuDto()
-                    {
-                        MenuName = _.Name,
-                        Url = _.Url,
-                        Icon = _.Icon,
-                        Id = string.IsNullOrEmpty(_.Id) ? (index++).ToString() : _.Id,
-                        ParentId = string.IsNullOrEmpty(_.ParentId) ? item.Id : _.ParentId
-                    }));
+                    xncfModuleMetadata[item.Id] = (item.MenuName, xncfRegister.Uid);
+                    AddAreaMenuDtos(
+                        areaPageMenuTree,
+                        item.Id,
+                        dest,
+                        ref index,
+                        new HashSet<Ncf.Core.Areas.AreaPageMenuItem>());
                     item.Url = string.Empty;
                 }
                 else if (!string.IsNullOrEmpty(item.Url) && item.Url.Contains("uid=") && hideModuleManager)
@@ -418,8 +418,52 @@ namespace Senparc.Areas.Admin.Pages
                     ParentId = pivotMenu.Id
                 });
             }
-            GetSysMenuTreesRecursive(dest, sysMenuTrees, null);
+            GetSysMenuTreesRecursive(dest, sysMenuTrees, null, null, null, xncfModuleMetadata);
             return sysMenuTrees;
+        }
+
+        /// <summary>
+        /// Converts the hierarchical area menu contract into the flat representation
+        /// consumed by the existing permission menu builder.
+        /// </summary>
+        /// <param name="areaMenuItems">The area menu tree to convert.</param>
+        /// <param name="parentId">The default parent identifier.</param>
+        /// <param name="destination">The destination flat menu collection.</param>
+        /// <param name="index">The generated identifier counter.</param>
+        private static void AddAreaMenuDtos(
+            IEnumerable<Ncf.Core.Areas.AreaPageMenuItem> areaMenuItems,
+            string parentId,
+            ICollection<SysMenuDto> destination,
+            ref int index,
+            ISet<Ncf.Core.Areas.AreaPageMenuItem> ancestors)
+        {
+            foreach (var areaMenuItem in areaMenuItems ?? Enumerable.Empty<Ncf.Core.Areas.AreaPageMenuItem>())
+            {
+                if (areaMenuItem == null || !ancestors.Add(areaMenuItem))
+                {
+                    continue;
+                }
+
+                var id = string.IsNullOrEmpty(areaMenuItem.Id)
+                    ? (index++).ToString()
+                    : areaMenuItem.Id;
+                var currentParentId = string.IsNullOrEmpty(areaMenuItem.ParentId)
+                    ? parentId
+                    : areaMenuItem.ParentId;
+
+                destination.Add(new SysMenuDto()
+                {
+                    MenuName = areaMenuItem.Name,
+                    Url = areaMenuItem.Url,
+                    Icon = areaMenuItem.Icon,
+                    Id = id,
+                    ParentId = currentParentId,
+                    MenuType = areaMenuItem.MenuType
+                });
+
+                AddAreaMenuDtos(areaMenuItem.Children, id, destination, ref index, ancestors);
+                ancestors.Remove(areaMenuItem);
+            }
         }
 
         /// <summary>
@@ -436,13 +480,21 @@ namespace Senparc.Areas.Admin.Pages
             IList<SysMenuTreeItemDto> sysMenuTrees,
             SysMenuDto parent,
             string moduleName = null,
-            string moduleUid = null)
+            string moduleUid = null,
+            IReadOnlyDictionary<string, (string Name, string Uid)> xncfModuleMetadata = null)
         {
             IEnumerable<SysMenuDto> list = sysMenuTreeItems.Where(_ => _.ParentId == parent?.Id);
             foreach (var item in list)
             {
                 var currentModuleName = moduleName;
                 var currentModuleUid = moduleUid;
+                (string Name, string Uid) moduleMetadata = default;
+                var isXncfModule = xncfModuleMetadata?.TryGetValue(item.Id, out moduleMetadata) == true;
+                if (isXncfModule)
+                {
+                    currentModuleName = moduleMetadata.Name;
+                    currentModuleUid = moduleMetadata.Uid;
+                }
                 var itemUid = GetUidFromUrl(item.Url);
                 if (IsXncfModuleStartUrl(item.Url)
                     && !string.IsNullOrWhiteSpace(itemUid)
@@ -461,10 +513,11 @@ namespace Senparc.Areas.Admin.Pages
                     Url = item.Url,
                     ModuleName = currentModuleName,
                     ModuleUid = currentModuleUid,
+                    IsXncfModule = isXncfModule,
                     Children = new List<SysMenuTreeItemDto>()
                 };
                 sysMenuTrees.Add(sysMenu);
-                GetSysMenuTreesRecursive(sysMenuTreeItems, sysMenu.Children, item, currentModuleName, currentModuleUid);
+                GetSysMenuTreesRecursive(sysMenuTreeItems, sysMenu.Children, item, currentModuleName, currentModuleUid, xncfModuleMetadata);
             }
         }
 

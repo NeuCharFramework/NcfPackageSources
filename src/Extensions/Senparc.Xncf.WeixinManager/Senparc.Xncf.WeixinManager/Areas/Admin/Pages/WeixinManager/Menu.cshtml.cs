@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261223
     Change description: Add AJAX menu loading and fallback handling for current and conditional menus.
 
+    Modified by: Senparc - 20261224
+    Change description: Use the shared AJAX flow for menu load, save, and delete operations.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -66,6 +69,72 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
                 await EnsureAccountRegisteredAsync(account);
                 return Ok(GetMenuPayload(account.AppId));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostSaveAjaxAsync([FromBody] MenuSaveRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, "公众号配置不存在。");
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, "公众号配置不存在。");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.MenuJson))
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, "请输入菜单 JSON。");
+            }
+
+            try
+            {
+                await EnsureAccountRegisteredAsync(account);
+                var menu = JsonConvert.DeserializeObject<object>(request.MenuJson);
+                var result = CommonApi.CreateMenu(account.AppId, menu);
+                if (!string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Ok(new { button = Array.Empty<object>() }, false, result.errmsg);
+                }
+
+                return Ok(new { menu });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostDeleteAjaxAsync([FromBody] MenuAccountRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, "公众号配置不存在。");
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { button = Array.Empty<object>() }, false, "公众号配置不存在。");
+            }
+
+            try
+            {
+                await EnsureAccountRegisteredAsync(account);
+                var result = CommonApi.DeleteMenu(account.AppId);
+                if (!string.Equals(result.errmsg, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Ok(new { button = Array.Empty<object>() }, false, result.errmsg);
+                }
+
+                return Ok(new ButtonGroup());
             }
             catch (Exception ex)
             {
@@ -273,6 +342,16 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public string appid { get; set; }
             public string pagepath { get; set; }
             public List<MenuButtonPayload> sub_button { get; set; }
+        }
+
+        public class MenuAccountRequest
+        {
+            public int AccountId { get; set; }
+        }
+
+        public sealed class MenuSaveRequest : MenuAccountRequest
+        {
+            public string MenuJson { get; set; }
         }
     }
 }

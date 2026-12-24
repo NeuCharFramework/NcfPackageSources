@@ -172,6 +172,9 @@
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Search menu</value>
   </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Back to parent menu</value>
+  </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Type a keyword to filter the menu</value>
   </data>

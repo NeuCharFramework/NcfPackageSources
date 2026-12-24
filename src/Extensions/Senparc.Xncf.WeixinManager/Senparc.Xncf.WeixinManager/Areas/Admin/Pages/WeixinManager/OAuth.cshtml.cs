@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261224
+    Change description: Add shared AJAX handlers for OAuth URL generation and code exchange.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -47,6 +50,76 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public async Task OnGetAsync(int accountId = 0)
         {
             await LoadAsync(accountId);
+        }
+
+        public async Task<IActionResult> OnPostBuildAjaxAsync([FromBody] OAuthBuildRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { authorizeUrl = string.Empty }, false, "公众号配置不存在。");
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { authorizeUrl = string.Empty }, false, "公众号配置不存在。");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.RedirectUrl))
+            {
+                return Ok(new { authorizeUrl = string.Empty }, false, "请填写回调地址。");
+            }
+
+            try
+            {
+                var scope = request.Scope == "snsapi_userinfo" ? OAuthScope.snsapi_userinfo : OAuthScope.snsapi_base;
+                var authorizeUrl = OAuthApi.GetAuthorizeUrl(account.AppId, request.RedirectUrl,
+                    $"ncf-{request.AccountId}-{Guid.NewGuid():N}", scope);
+                return Ok(new { authorizeUrl });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { authorizeUrl = string.Empty }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostExchangeAjaxAsync([FromBody] OAuthExchangeRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { user = (OAuthUserInfo)null }, false, "公众号配置不存在。");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Code))
+            {
+                return Ok(new { user = (OAuthUserInfo)null }, false, "请填写回调 code。");
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == request.AccountId);
+            if (account == null)
+            {
+                return Ok(new { user = (OAuthUserInfo)null }, false, "公众号配置不存在。");
+            }
+
+            try
+            {
+                var token = await OAuthApi.GetAccessTokenAsync(account.AppId, account.AppSecret, request.Code);
+                OAuthUserInfo user;
+                if (request.Scope == "snsapi_userinfo" && !string.IsNullOrEmpty(token?.openid))
+                {
+                    user = await OAuthApi.GetUserInfoAsync(token.access_token, token.openid);
+                }
+                else
+                {
+                    user = new OAuthUserInfo { openid = token?.openid };
+                }
+
+                return Ok(new { user });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { user = (OAuthUserInfo)null }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
         }
 
         public async Task<IActionResult> OnPostBuildAsync()
@@ -91,6 +164,20 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         {
             Accounts = await _accounts.GetObjectListAsync(0, 0, z => true, z => z.Id, OrderingType.Descending);
             if (AccountId == 0) AccountId = accountId > 0 ? accountId : (Accounts.Count > 0 ? Accounts[0].Id : 0);
+        }
+
+        public sealed class OAuthBuildRequest
+        {
+            public int AccountId { get; set; }
+            public string RedirectUrl { get; set; }
+            public string Scope { get; set; }
+        }
+
+        public sealed class OAuthExchangeRequest
+        {
+            public int AccountId { get; set; }
+            public string Code { get; set; }
+            public string Scope { get; set; }
         }
     }
 }

@@ -12,6 +12,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261224
+    Change description: Add shared AJAX capability filtering and paging.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +47,34 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         }
 
         public void OnGet()
+        {
+            LoadData();
+        }
+
+        public IActionResult OnGetAjaxAsync(
+            WeixinPlatformKind? platform = null,
+            WeixinImplementationStatus? status = null,
+            WeixinRiskLevel? risk = null,
+            string keyword = null,
+            int pageIndex = 1)
+        {
+            Platform = platform;
+            Status = status;
+            Risk = risk;
+            Keyword = keyword;
+            PageIndex = pageIndex;
+            LoadData();
+            return Ok(new
+            {
+                summaries = Summaries,
+                items = Items,
+                total = Total,
+                pageIndex = PageIndex,
+                totalPages = TotalPages
+            });
+        }
+
+        private void LoadData()
         {
             Summaries = WeixinCapabilityCatalog.Summarize();
             var query = WeixinCapabilityCatalog.Query(Platform, Keyword, Status, Risk).ToList();

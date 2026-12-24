@@ -1418,6 +1418,54 @@ li {
     line-height: 30px;
 }
 
+.admin-nav-level-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px 8px 0;
+    box-sizing: border-box;
+}
+
+.admin-nav-level-back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 8px;
+    color: #bfcbd9;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-nav-level-back:hover,
+.admin-nav-level-back:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+    outline: none;
+}
+
+.admin-nav-level-title {
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(191, 203, 217, 0.72);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-nav-drill-icon {
+    float: right;
+    margin-right: 3px;
+    color: rgba(191, 203, 217, 0.66);
+    font-size: 12px;
+}
+
 @keyframes ncf-nav-search-autofill-start {
     from { }
     to { }

@@ -77,40 +77,29 @@
         }
     </style>
 }
-<div id="app" v-cloak class="weixin-manager-page weixin-menu-editor">
+<div id="weixin-menu-app" v-cloak class="weixin-manager-page weixin-menu-editor">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Mp.Menu.Title"]</span>
         </div>
 
         <div class="weixin-menu-toolbar">
-            <form method="post" @@submit.prevent="loadMenu">
-                <input type="hidden" name="uid" value="@Model.Uid" />
-                <select name="AccountId" class="el-input__inner" v-model.number="accountId">
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <option value="@account.Id" selected="@(account.Id == Model.AccountId ? "selected" : null)">@account.Name (@account.AppId)</option>
-                    }
-                </select>
-                <button type="submit" asp-page-handler="Load" class="el-button el-button--primary el-button--small"
-                        :disabled="loading" @@click.prevent="loadMenu">读取当前菜单</button>
-            </form>
-            <form method="post">
-                <input type="hidden" name="uid" value="@Model.Uid" />
-                <input type="hidden" name="AccountId" :value="accountId" />
-                <button type="submit" asp-page-handler="Delete" class="el-button el-button--danger el-button--small"
-                        onclick="return confirm('确认删除当前公众号菜单？')">删除菜单</button>
-            </form>
+            <select class="el-input__inner" v-model.number="accountId">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <button type="button" class="el-button el-button--primary el-button--small"
+                    :disabled="loading" @@click="loadMenu">读取当前菜单</button>
+            <button type="button" class="el-button el-button--danger el-button--small"
+                    :disabled="saving || loading" @@click="deleteMenu">删除菜单</button>
         </div>
 
         <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
         <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
 
-        <form method="post" @@submit="syncMenuJson">
-            <input type="hidden" name="uid" value="@Model.Uid" />
-            <input type="hidden" name="AccountId" :value="accountId" />
-            <input type="hidden" name="MenuJson" :value="menuJson" />
-
+        <div>
             <el-row :gutter="20">
                 <el-col :xs="24" :md="12">
                     <el-card shadow="never" class="weixin-menu-list">
@@ -184,10 +173,11 @@
             </el-row>
 
             <div class="weixin-menu-toolbar" style="margin-top:16px">
-                <button type="submit" class="el-button el-button--primary">发布菜单</button>
+                <button type="button" class="el-button el-button--primary"
+                        :disabled="saving || loading" @@click="saveMenu">发布菜单</button>
             </div>
             <el-input type="textarea" :rows="8" v-model="menuJson" class="weixin-menu-json"></el-input>
-        </form>
+        </div>
     </el-card>
 </div>
 
@@ -208,12 +198,13 @@
             });
 
             window.weixinMenuApp = new Vue({
-                el: '#app',
+                el: '#weixin-menu-app',
                 data: {
                     menu: menu,
                     selected: menu.button[0] || null,
                     accountId: @Model.AccountId,
                     loading: false,
+                    saving: false,
                     error: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
                     message: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
                 },
@@ -253,6 +244,52 @@
                             self.applyMenu(body.data);
                         }).catch(function (error) {
                             self.error = error.message || '读取菜单失败。';
+                        }).finally(function () {
+                            self.loading = false;
+                        });
+                    },
+                    saveMenu: function () {
+                        var self = this;
+                        self.syncMenuJson();
+                        self.saving = true;
+                        self.error = '';
+                        self.message = '';
+                        return service.post('@Url.Page("Menu")?handler=SaveAjax&uid=@Model.Uid', {
+                            accountId: self.accountId,
+                            menuJson: self.menuJson
+                        }, { customAlert: true }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) {
+                                throw new Error(body.msg || '发布菜单失败。');
+                            }
+                            self.applyMenu(body.data);
+                            self.message = '菜单发布成功。';
+                        }).catch(function (error) {
+                            self.error = error.message || '发布菜单失败。';
+                        }).finally(function () {
+                            self.saving = false;
+                        });
+                    },
+                    deleteMenu: function () {
+                        var self = this;
+                        return self.$confirm('确认删除当前公众号菜单？', '提示', { type: 'warning' }).then(function () {
+                            self.loading = true;
+                            self.error = '';
+                            self.message = '';
+                            return service.post('@Url.Page("Menu")?handler=DeleteAjax&uid=@Model.Uid', {
+                                accountId: self.accountId
+                            }, { customAlert: true }).then(function (response) {
+                                var body = response.data || {};
+                                if (!body.success) {
+                                    throw new Error(body.msg || '删除菜单失败。');
+                                }
+                                self.applyMenu(body.data);
+                                self.message = '菜单删除成功。';
+                            });
+                        }).catch(function (error) {
+                            if (error !== 'cancel') {
+                                self.error = error.message || '删除菜单失败。';
+                            }
                         }).finally(function () {
                             self.loading = false;
                         });

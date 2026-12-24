@@ -12,6 +12,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261224
+    Change description: Add shared AJAX handlers for token account selection and diagnostics.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +52,63 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
         public async Task OnGetAsync(int id = 0) => await LoadAsync(id);
 
+        public async Task<IActionResult> OnGetAjaxAsync(int id = 0)
+        {
+            try
+            {
+                await LoadAsync(id);
+                return Ok(GetAjaxData());
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { accounts = Array.Empty<WeixinPlatformAccountDto>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostToggleAjaxAsync([FromBody] TokenHealthRequest request)
+        {
+            if (request == null)
+            {
+                return Ok(new { accounts = Array.Empty<WeixinPlatformAccountDto>() }, false, "Token 参数不完整。");
+            }
+
+            try
+            {
+                await _operations.SetEnabledAsync(request.Id, request.Enabled, User?.Identity?.Name);
+                await LoadAsync(request.Id);
+                return Ok(GetAjaxData());
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { accounts = Array.Empty<WeixinPlatformAccountDto>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostCheckAjaxAsync([FromBody] TokenHealthRequest request)
+        {
+            if (request == null)
+            {
+                return Ok(new { accounts = Array.Empty<WeixinPlatformAccountDto>() }, false, "Token 参数不完整。");
+            }
+
+            try
+            {
+                CheckResults = await _operations.CheckAsync(request.Id, User?.Identity?.Name);
+                await LoadAsync(request.Id);
+                return Ok(GetAjaxData());
+            }
+            catch (InvalidOperationException)
+            {
+                await LoadAsync(request.Id);
+                Message = "Disabled";
+                return Ok(GetAjaxData());
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { accounts = Array.Empty<WeixinPlatformAccountDto>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
         public async Task<IActionResult> OnPostToggleAsync(int id, bool enabled)
         {
             await _operations.SetEnabledAsync(id, enabled, User?.Identity?.Name);
@@ -84,6 +144,23 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 Error = ex.GetType().Name;
                 Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
             }
+        }
+
+        private object GetAjaxData()
+            => new
+            {
+                accounts = Accounts,
+                current = Current,
+                statuses = Statuses,
+                checkResults = CheckResults ?? Array.Empty<WeixinConnectivityResult>(),
+                message = Message,
+                error = Error
+            };
+
+        public sealed class TokenHealthRequest
+        {
+            public int Id { get; set; }
+            public bool Enabled { get; set; }
         }
     }
 }

@@ -126,5 +126,10 @@ namespace Senparc.Ncf.Core.Models.DataBaseModel
         /// The owning XNCF module UID, when applicable.
         /// </summary>
         public string ModuleUid { get; set; }
+
+        /// <summary>
+        /// Indicates that this node is the entry point of an XNCF area menu.
+        /// </summary>
+        public bool IsXncfModule { get; set; }
     }
 }

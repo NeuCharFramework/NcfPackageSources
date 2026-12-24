@@ -7,7 +7,7 @@
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
 }
-<div class="weixin-manager-page">
+<div id="weixin-settings-app" v-cloak class="weixin-manager-page">
 <el-card shadow="never" class="weixin-manager-card">
     <div slot="header" class="weixin-manager-card-header">
         <span>@XR["Settings.Title"]</span>
@@ -25,7 +25,7 @@
             </a>
         </div>
         <p class="text-muted">@XR["Settings.SecretHint"]</p>
-        <form method="post" class="form-horizontal form-label-left">
+        <form method="post" class="form-horizontal form-label-left" @@submit.prevent="saveSettings">
             @Html.HiddenFor(m => m.Account.Id)
             <input type="hidden" name="Uid" value="@Model.Uid" />
             <div class="item form-group">
@@ -109,8 +109,10 @@
             @Secret("Account.SenparcWechatAgentKey", "SenparcWechatAgentKey")
 
             <div class="ln_solid"></div>
-            <button type="submit" class="btn btn-success">@XR["Common.Submit"]</button>
+            <button type="submit" class="btn btn-success" :disabled="saving">@XR["Common.Submit"]</button>
             <a asp-page="./Index" asp-route-uid="@Model.Uid" class="btn btn-primary">@XR["Common.Cancel"]</a>
+            <div v-if="message" class="alert alert-success" style="margin-top: 12px;">{{message}}</div>
+            <div v-if="error" class="alert alert-danger" style="margin-top: 12px;">{{error}}</div>
         </form>
     </div>
 </el-card>
@@ -145,9 +147,31 @@
 @section scripts {
     <script>
         new Vue({
-            el: '#app',
+            el: '#weixin-settings-app',
             data: {
-                platformType: '@(Model.Account == null ? 0 : (int)Model.Account.PlatformType)'
+                platformType: '@(Model.Account == null ? 0 : (int)Model.Account.PlatformType)',
+                saving: false,
+                message: '',
+                error: ''
+            },
+            methods: {
+                saveSettings: function (event) {
+                    var self = this;
+                    self.saving = true;
+                    self.message = '';
+                    self.error = '';
+                    return service.post('@Url.Page("Settings")?handler=Ajax&uid=@Model.Uid', new FormData(event.target), {
+                        customAlert: true
+                    }).then(function (response) {
+                        var body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || '保存配置失败。');
+                        self.message = '配置保存成功。';
+                    }).catch(function (error) {
+                        self.error = error.message || '保存配置失败。';
+                    }).finally(function () {
+                        self.saving = false;
+                    });
+                }
             }
         });
     </script>

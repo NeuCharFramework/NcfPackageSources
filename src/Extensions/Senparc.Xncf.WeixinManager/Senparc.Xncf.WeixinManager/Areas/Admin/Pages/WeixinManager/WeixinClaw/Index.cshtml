@@ -60,7 +60,7 @@
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.PersonalWeChatBotAlternate"]</el-breadcrumb-item>
 }
-<div>
+<div id="weixin-claw-app" v-cloak>
     <el-container>
         <el-header class="module-header">
             <span class="start-title"><i class="fa fa-wechat"></i>&nbsp;{{ ncfST('Frontend.WeixinManager.PersonalWeChatBotAlternate') }} <ncf-doc-help topic="weixin.claw"></ncf-doc-help></span>
@@ -342,7 +342,7 @@
     @await Html.PartialAsync("_LocalizationScripts")
     <script>
         new Vue({
-            el: '#app',
+            el: '#weixin-claw-app',
             data() {
                 return {
                     accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),

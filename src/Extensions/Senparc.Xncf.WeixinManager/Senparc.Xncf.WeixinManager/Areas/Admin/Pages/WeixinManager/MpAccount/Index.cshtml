@@ -12,7 +12,7 @@
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.OfficialAccountManagement"]</el-breadcrumb-item>
 }
 
-<div>
+<div id="weixin-account-app" v-cloak>
     <div class="admin-role">
         <ncf-doc-help topic="weixin.accounts"></ncf-doc-help>
         <div class="filter-container">
@@ -168,7 +168,7 @@
     @await Html.PartialAsync("_LocalizationScripts")
     <script>
         var app = new Vue({
-            el: '#app',
+            el: '#weixin-account-app',
             data: {
                 searchData: {
                     pageIndex: 1,

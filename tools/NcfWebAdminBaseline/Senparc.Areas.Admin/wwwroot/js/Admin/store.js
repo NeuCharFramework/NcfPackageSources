@@ -61,6 +61,7 @@ var Store = new Vuex.Store({
         navMenu: {
             navMenuList: [],
             searchKeyword: '',
+            navigationPath: [],
 
             searchInputLocked: true,
             isCollapse:JSON.parse( window.sessionStorage.getItem('isCollapse'))|| false,
@@ -78,6 +79,21 @@ var Store = new Vuex.Store({
 
         filteredNavMenuList: function (state) {
             return filterNavMenuTree(state.navMenu.navMenuList, state.navMenu.searchKeyword);
+        },
+
+        currentNavMenu: function (state, getters) {
+            return window.NcfAdminNavMenu.childrenAtPath(
+                getters.filteredNavMenuList,
+                state.navMenu.navigationPath);
+        },
+
+        currentNavMenuItems: function (state, getters) {
+            return getters.currentNavMenu.items;
+        },
+
+        currentNavMenuTitle: function (state, getters) {
+            var nodes = getters.currentNavMenu.nodes;
+            return nodes.length ? nodes[nodes.length - 1].menuName : '';
         },
 
         effectiveNavMenuOpeneds: function (state) {
@@ -108,11 +124,13 @@ var Store = new Vuex.Store({
         },
         navMenuRenderKey: function (state) {
             var keyword = String(state.navMenu.searchKeyword || '').trim();
+            var pathSuffix = '-path-' + state.navMenu.navigationPath.join('|');
             if (!keyword) {
-                return 'nav-menu-normal';
+                return 'nav-menu-normal' + pathSuffix;
             }
             return 'nav-menu-searching-' + collectNavMenuSubmenuIndexes(
-                filterNavMenuTree(state.navMenu.navMenuList, keyword)).join('|');
+                filterNavMenuTree(state.navMenu.navMenuList, keyword)).join('|')
+                + pathSuffix;
         }
     },
     mutations: {
@@ -133,6 +151,10 @@ var Store = new Vuex.Store({
 
         savenavMenuList(state, data) {
             state.navMenu.navMenuList = data;
+        },
+
+        setNavigationPath(state, data) {
+            state.navMenu.navigationPath = Array.isArray(data) ? data.slice() : [];
         },
 
         setNavMenuSearchKeyword(state, data) {

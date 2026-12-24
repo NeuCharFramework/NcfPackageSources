@@ -172,6 +172,9 @@
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>搜索菜单</value>
   </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>返回上级菜单</value>
+  </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>输入关键字筛选左侧菜单</value>
   </data>
