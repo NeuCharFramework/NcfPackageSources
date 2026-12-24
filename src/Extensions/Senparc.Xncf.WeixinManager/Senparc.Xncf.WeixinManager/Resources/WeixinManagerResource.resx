@@ -587,6 +587,10 @@
   <data name="Article.Untitled" xml:space="preserve"><value>未命名文章</value></data>
   <data name="Article.AddArticle" xml:space="preserve"><value>添加文章</value></data>
   <data name="Article.SeriesHint" xml:space="preserve"><value>一次图文草稿最多包含 8 篇文章，可拖动前后顺序后统一保存。</value></data>
+  <data name="Article.SelectMaterial" xml:space="preserve"><value>选择已有素材</value></data>
+  <data name="Article.MaterialPicker" xml:space="preserve"><value>素材选择</value></data>
+  <data name="Article.UseMaterial" xml:space="preserve"><value>使用</value></data>
+  <data name="Article.MaterialEmpty" xml:space="preserve"><value>暂无可用素材</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>刷新草稿列表</value></data>
@@ -648,6 +652,8 @@
   <data name="Media.Status" xml:space="preserve"><value>状态</value></data>
   <data name="Media.RemoteUrl" xml:space="preserve"><value>远程地址</value></data>
   <data name="Media.Empty" xml:space="preserve"><value>暂无素材</value></data>
+  <data name="Media.Upload" xml:space="preserve"><value>上传素材</value></data>
+  <data name="Media.UploadFailed" xml:space="preserve"><value>素材上传失败</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>运营数据加载失败</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>规则保存失败</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>模板消息发送失败</value></data>

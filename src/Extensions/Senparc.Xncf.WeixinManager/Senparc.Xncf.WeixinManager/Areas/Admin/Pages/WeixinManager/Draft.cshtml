@@ -24,8 +24,6 @@
         <button type="button" class="btn btn-primary" :disabled="!accountId" @@click="openArticleEditor">
             @XR["Mp.Draft.OpenArticleEditor"]
         </button>
-        <div v-if="error" class="alert alert-danger">{{error}}</div>
-        <div v-if="message" class="alert alert-success">{{message}}</div>
         <hr />
         <div class="alert alert-info">
             @XR["Mp.Draft.EditorHint"]
@@ -64,8 +62,12 @@
                 accountId: @Model.AccountId,
                 items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 loading: false,
-                error: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
-                message: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? ""))
+                initialError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
+                initialMessage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? ""))
+            },
+            created: function () {
+                if (this.initialError) this.$message.error(this.initialError);
+                if (this.initialMessage) this.$message.success(this.initialMessage);
             },
             methods: {
             openArticleEditor: function () {
@@ -75,14 +77,13 @@
                 loadDrafts: function () {
                     var self = this;
                     self.loading = true;
-                    self.error = '';
                     return service.get('@Url.Page("Draft")?handler=LoadAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), { customAlert: true })
                         .then(function (response) {
                             var body = response.data || {};
                             if (!body.success) throw new Error(body.msg || '刷新草稿列表失败。');
                             self.items = body.data.items || [];
                         })
-                        .catch(function (error) { self.error = error.message || '刷新草稿列表失败。'; })
+                        .catch(function (error) { self.$message.error(error.message || '刷新草稿列表失败。'); })
                         .finally(function () { self.loading = false; });
                 },
                 deleteDraft: function (item) {
@@ -96,9 +97,9 @@
                         var body = response.data || {};
                         if (!body.success) throw new Error(body.msg || '删除草稿失败。');
                         self.items = body.data.items || [];
-                        self.message = body.data.message || '草稿删除成功。';
+                        self.$message.success(body.data.message || '草稿删除成功。');
                     }).catch(function (error) {
-                        if (error !== 'cancel') self.error = error.message || '删除草稿失败。';
+                        if (error !== 'cancel') self.$message.error(error.message || '删除草稿失败。');
                     });
                 },
                 formatTime: function (value) {

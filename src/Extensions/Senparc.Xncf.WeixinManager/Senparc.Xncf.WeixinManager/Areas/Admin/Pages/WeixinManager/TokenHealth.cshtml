@@ -95,7 +95,7 @@
                             if (!body.success) throw new Error(body.msg || '加载 Token 状态失败。');
                             self.apply(body.data);
                         })
-                        .catch(function (error) { self.error = error.message || '加载 Token 状态失败。'; })
+                        .catch(function (error) { self.$message.error(error.message || '加载 Token 状态失败。'); })
                         .finally(function () { self.loading = false; });
                 },
                 check: function () { return this.postAction('CheckAjax', {}); },
@@ -110,7 +110,7 @@
                             if (!body.success) throw new Error(body.msg || 'Token 操作失败。');
                             self.apply(body.data);
                         })
-                        .catch(function (error) { self.error = error.message || 'Token 操作失败。'; })
+                        .catch(function (error) { self.$message.error(error.message || 'Token 操作失败。'); })
                         .finally(function () { self.loading = false; });
                 }
             }

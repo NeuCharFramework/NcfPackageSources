@@ -30,7 +30,7 @@
                                     :key="child.id"
                                     :is-nest="true"
                                     :item="child"
-                                    :drilldown="drilldown"
+                                    :drilldown="drilldown || item.isXncfModule"
                                     class="nest-menu"
                                   />
                         </el-submenu>

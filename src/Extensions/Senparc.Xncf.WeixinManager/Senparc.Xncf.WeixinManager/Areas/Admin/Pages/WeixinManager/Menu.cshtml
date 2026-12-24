@@ -104,9 +104,6 @@
             </select>
         </div>
 
-        <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
-        <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
-
         <div>
             <el-row :gutter="20">
                 <el-col :xs="24" :md="12">
@@ -284,8 +281,8 @@
                     ],
                     versions: [],
                     selectedVersionId: 0,
-                    error: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
-                    message: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
+                    initialError: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
+                    initialMessage: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
                 },
                 computed: {
                     menuJson: {
@@ -306,8 +303,6 @@
                     loadMenu: function () {
                         var self = this;
                         self.loading = true;
-                        self.error = '';
-                        self.message = '';
                         return service.get('@Url.Page("Menu")?handler=LoadAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), {
                             customAlert: true
                         }).then(function (response) {
@@ -317,7 +312,7 @@
                             }
                             self.applyMenu(body.data);
                         }).catch(function (error) {
-                            self.error = error.message || '读取菜单失败。';
+                            self.$message.error(error.message || '读取菜单失败。');
                         }).finally(function () {
                             self.loading = false;
                         });
@@ -339,17 +334,16 @@
                         var self = this;
                         self.syncMenuJson();
                         self.saving = true;
-                        self.error = '';
                         return service.post('@Url.Page("Menu")?handler=SaveDraftAjax&uid=@Model.Uid', {
                             accountId: self.accountId,
                             menuJson: self.menuJson
                         }, { customAlert: true }).then(function (response) {
                             var body = response.data || {};
                             if (!body.success) throw new Error(body.msg || '保存菜单草稿失败。');
-                            self.message = '菜单本地草稿已保存。';
+                            self.$message.success('菜单本地草稿已保存。');
                             return self.loadVersions();
                         }).catch(function (error) {
-                            self.error = error.message || '保存菜单草稿失败。';
+                            self.$message.error(error.message || '保存菜单草稿失败。');
                         }).finally(function () {
                             self.saving = false;
                         });
@@ -359,8 +353,6 @@
                         self.syncMenuJson();
                         var currentMenuJson = self.menuJson;
                         self.saving = true;
-                        self.error = '';
-                        self.message = '';
                         return service.post('@Url.Page("Menu")?handler=SaveAjax&uid=@Model.Uid', {
                             accountId: self.accountId,
                             menuJson: self.menuJson
@@ -372,10 +364,10 @@
                             self.applyMenu(body.data && body.data.menuJson
                                 ? body.data.menuJson
                                 : currentMenuJson);
-                            self.message = '菜单发布成功。';
+                            self.$message.success('菜单发布成功。');
                             self.loadVersions();
                         }).catch(function (error) {
-                            self.error = error.message || '发布菜单失败。';
+                            self.$message.error(error.message || '发布菜单失败。');
                         }).finally(function () {
                             self.saving = false;
                         });
@@ -384,8 +376,6 @@
                         var self = this;
                         return self.$confirm('确认删除当前公众号菜单？', '提示', { type: 'warning' }).then(function () {
                             self.loading = true;
-                            self.error = '';
-                            self.message = '';
                             return service.post('@Url.Page("Menu")?handler=DeleteAjax&uid=@Model.Uid', {
                                 accountId: self.accountId
                             }, { customAlert: true }).then(function (response) {
@@ -394,11 +384,11 @@
                                     throw new Error(body.msg || '删除菜单失败。');
                                 }
                                 self.applyMenu(body.data);
-                                self.message = '菜单删除成功。';
+                                self.$message.success('菜单删除成功。');
                             });
                         }).catch(function (error) {
                             if (error !== 'cancel') {
-                                self.error = error.message || '删除菜单失败。';
+                                self.$message.error(error.message || '删除菜单失败。');
                             }
                         }).finally(function () {
                             self.loading = false;
@@ -449,6 +439,8 @@
                     }
                 },
                 created: function () {
+                    if (this.initialError) this.$message.error(this.initialError);
+                    if (this.initialMessage) this.$message.success(this.initialMessage);
                     this.loadVersions();
                 }
             });

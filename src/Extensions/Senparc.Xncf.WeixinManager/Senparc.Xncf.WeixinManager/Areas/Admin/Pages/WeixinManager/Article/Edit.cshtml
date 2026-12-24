@@ -20,8 +20,6 @@
             <span>{{ isEdit ? ncfST('Article.EditTitle') : ncfST('Article.NewTitle') }}</span>
             <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
         </div>
-        <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
-        <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
         <div class="weixin-article-series-toolbar">
             <el-button v-for="(item, index) in articles" :key="index"
                        size="small" :type="activeArticleIndex === index ? 'primary' : ''"
@@ -66,6 +64,9 @@
                                 {{ ncfST('Article.UploadCover') }}
                             </el-button>
                         </el-input>
+                        <el-button size="mini" icon="el-icon-folder-opened" @@click="openMaterialPicker('cover')">
+                            {{ ncfST('Article.SelectMaterial') }}
+                        </el-button>
                         <input ref="coverInput" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="onCoverSelected" />
                     </el-form-item>
                     <el-form-item :label="ncfST('Article.ChangeNote')">
@@ -82,6 +83,9 @@
                             </el-button-group>
                             <el-button size="mini" icon="el-icon-picture-outline" @@click="$refs.imageInput.click()">
                                 {{ ncfST('Article.UploadImage') }}
+                            </el-button>
+                            <el-button size="mini" icon="el-icon-folder-opened" @@click="openMaterialPicker('inline')">
+                                {{ ncfST('Article.SelectMaterial') }}
                             </el-button>
                             <input ref="imageInput" type="file" accept="image/jpeg,image/png" style="display:none" @@change="onImageSelected" />
                         </div>
@@ -119,6 +123,23 @@
             <el-button @@click="back">{{ ncfST('Common.Cancel') }}</el-button>
         </div>
     </el-card>
+    <el-dialog :title="ncfST('Article.MaterialPicker')" :visible.sync="materialDialog" width="720px">
+        <div v-loading="materialsLoading" class="weixin-material-picker">
+            <el-empty v-if="!availableMaterials.length && !materialsLoading" :description="ncfST('Article.MaterialEmpty')"></el-empty>
+            <el-row :gutter="12">
+                <el-col v-for="item in availableMaterials" :key="item.id" :xs="24" :sm="12" :md="8">
+                    <el-card shadow="hover" class="weixin-material-card">
+                        <img v-if="item.url" :src="item.url" alt="" />
+                        <div class="weixin-material-card-name">{{ item.name }}</div>
+                        <div class="weixin-material-card-meta">{{ item.type }} · {{ item.mediaId || '' }}</div>
+                        <el-button size="mini" type="primary" @@click="useMaterial(item)">
+                            {{ ncfST('Article.UseMaterial') }}
+                        </el-button>
+                    </el-card>
+                </el-col>
+            </el-row>
+        </div>
+    </el-dialog>
 </div>
 
 @section HeaderContent {
@@ -128,6 +149,10 @@
         .weixin-editor-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
         .weixin-article-series-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
         .weixin-article-series-hint { color:var(--admin-muted); font-size:12px; }
+        .weixin-material-card { margin-bottom:12px; }
+        .weixin-material-card img { display:block; width:100%; height:130px; object-fit:cover; margin-bottom:8px; }
+        .weixin-material-card-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--admin-text); }
+        .weixin-material-card-meta { margin:4px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--admin-muted); font-size:12px; }
         .weixin-wysiwyg-editor { min-height:520px; padding:18px; border:1px solid var(--admin-border); border-radius:8px; color:var(--admin-text); background:var(--admin-input-bg); line-height:1.8; overflow:auto; }
         .weixin-wysiwyg-editor:focus { outline:0; border-color:var(--admin-link); box-shadow:0 0 0 3px rgba(64,158,255,.14); }
         .weixin-wysiwyg-editor img { max-width:100%; height:auto; }
@@ -155,22 +180,27 @@
                     articles: initial && initial.length ? initial : [{ accountId: @Model.Article.AccountId, groupKey: '@(Model.Article.GroupKey ?? "")', sortOrder: 0, title: '', author: '', digest: '', contentHtml: '', contentSourceUrl: '', coverMediaId: '', changeNote: '' }],
                     activeArticleIndex: 0,
                     coverPreviewUrls: {},
+                    materialDialog: false,
+                    materialMode: 'inline',
+                    materials: [],
+                    materialsLoading: false,
+                    savedRange: null,
                     saving: false,
                     savingDraft: false,
                     publishing: false,
                     uploading: false,
                     uploadingCover: false,
-                    message: '',
-                    error: '',
                     uid: '',
                     dirty: false,
-                    coverPreviewUrl: '',
                     composing: false
                 },
                 computed: {
                     article() { return this.articles[this.activeArticleIndex]; },
                     coverPreviewUrl() { return this.coverPreviewUrls[this.activeArticleIndex] || ''; },
-                    isEdit() { return !!this.article.id; }
+                    isEdit() { return !!this.article.id; },
+                    availableMaterials() {
+                        return this.materials.filter(item => this.materialMode === 'cover' ? !!item.mediaId : !!item.url);
+                    }
                 },
                 mounted() {
                     this.uid = resizeUrl().uid;
@@ -230,6 +260,45 @@
                         this.composing = false;
                         this.syncContent();
                     },
+                    saveSelection() {
+                        const selection = window.getSelection();
+                        if (selection && selection.rangeCount > 0) {
+                            this.savedRange = selection.getRangeAt(0).cloneRange();
+                        }
+                    },
+                    openMaterialPicker(mode) {
+                        this.materialMode = mode;
+                        this.saveSelection();
+                        this.materialDialog = true;
+                        this.materialsLoading = true;
+                        return service.get('@Url.Page("Edit")?handler=MaterialsAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.article.accountId))
+                            .then(response => { this.materials = ((response.data || {}).data || {}).items || []; })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.MaterialEmpty')); })
+                            .finally(() => { this.materialsLoading = false; });
+                    },
+                    useMaterial(item) {
+                        if (this.materialMode === 'cover') {
+                            if (!item.mediaId) return;
+                            this.article.coverMediaId = item.mediaId;
+                            if (item.url) this.$set(this.coverPreviewUrls, this.activeArticleIndex, item.url);
+                            this.materialDialog = false;
+                            return;
+                        }
+                        if (!item.url) return;
+                        this.materialDialog = false;
+                        this.$nextTick(() => {
+                            this.$refs.editor.focus();
+                            if (this.savedRange) {
+                                const selection = window.getSelection();
+                                selection.removeAllRanges();
+                                selection.addRange(this.savedRange);
+                            }
+                            document.execCommand('insertHTML', false,
+                                '<p><img src="' + this.escapeAttribute(item.url) + '" alt="' +
+                                this.escapeAttribute(item.name || '') + '" style="max-width:100%;" /></p>');
+                            this.syncContent();
+                        });
+                    },
                     command(name, value) {
                         this.$refs.editor.focus();
                         document.execCommand(name, false, value || null);
@@ -286,16 +355,15 @@
                         form.append('accountId', this.article.accountId);
                         form.append('file', file);
                         this.uploadingCover = true;
-                        this.error = '';
                         this.$set(this.coverPreviewUrls, this.activeArticleIndex, URL.createObjectURL(file));
                         return service.post('@Url.Page("Edit")?handler=UploadCoverAjax&uid=@Model.Uid', form, { customAlert: true })
                             .then(response => {
                                 const body = response.data || {};
                                 if (!body.success || !body.data || !body.data.mediaId) throw new Error(body.msg || ncfST('Article.UploadImageFailed'));
                                 this.article.coverMediaId = body.data.mediaId;
-                                this.message = ncfST('Article.CoverUploaded');
+                                this.$message.success(ncfST('Article.CoverUploaded'));
                             })
-                            .catch(error => { this.error = error.message || ncfST('Article.UploadImageFailed'); })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.UploadImageFailed')); })
                             .finally(() => { this.uploadingCover = false; event.target.value = ''; });
                     },
                     uploadFile(file) {
@@ -304,7 +372,6 @@
                         form.append('accountId', this.article.accountId);
                         form.append('file', file);
                         this.uploading = true;
-                        this.error = '';
                         return service.post('@Url.Page("Edit")?handler=UploadImageAjax&uid=@Model.Uid', form, { customAlert: true })
                             .then(response => {
                                 const body = response.data || {};
@@ -313,7 +380,7 @@
                                 document.execCommand('insertHTML', false, '<p><img src="' + this.escapeAttribute(body.data.asset.remoteUrl) + '" alt="' + this.escapeAttribute(body.data.asset.name || '') + '" style="max-width:100%;" /></p>');
                                 this.syncContent();
                             })
-                            .catch(error => { this.error = error.message || ncfST('Article.UploadImageFailed'); })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.UploadImageFailed')); })
                             .finally(() => { this.uploading = false; });
                     },
                     escapeAttribute(value) {
@@ -322,17 +389,15 @@
                     saveLocal() {
                         this.syncContent();
                         this.saving = true;
-                        this.message = '';
-                        this.error = '';
                         return service.post('@Url.Page("Edit")?handler=SaveAjax&uid=@Model.Uid', this.article, { customAlert: true })
                             .then(response => {
                                 const body = response.data || {};
                                 if (!body.success) throw new Error(body.msg || ncfST('Article.Error.Invalid'));
                                 this.article.id = body.data.articleId;
                                 this.dirty = false;
-                                this.message = body.data.message || ncfST('Article.Saved');
+                                this.$message.success(body.data.message || ncfST('Article.Saved'));
                             })
-                            .catch(error => { this.error = error.message || ncfST('Article.Error.Invalid'); })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.Invalid')); })
                             .finally(() => { this.saving = false; });
                     },
                     saveAllLocal() {
@@ -350,8 +415,6 @@
                     saveDraft() {
                         if (!this.articles.length) return Promise.resolve();
                         this.savingDraft = true;
-                        this.message = '';
-                        this.error = '';
                         return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=SaveDraftAjax&uid=@Model.Uid', {
                             accountId: this.article.accountId,
                             articleId: this.articles[0].id
@@ -360,15 +423,13 @@
                                 const body = response.data || {};
                                 if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));
                                 this.dirty = false;
-                                this.message = body.data.message || ncfST('Article.DraftSaved');
+                                this.$message.success(body.data.message || ncfST('Article.DraftSaved'));
                             })
-                            .catch(error => { this.error = error.message || ncfST('Article.Error.CoverRequired'); })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.CoverRequired')); })
                             .finally(() => { this.savingDraft = false; });
                     },
                     publish() {
                         this.publishing = true;
-                        this.message = '';
-                        this.error = '';
                         return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=PublishAjax&uid=@Model.Uid', {
                             accountId: this.article.accountId,
                             articleId: this.articles[0].id
@@ -377,9 +438,9 @@
                                 const body = response.data || {};
                                 if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));
                                 this.dirty = false;
-                                this.message = body.data.message || ncfST('Article.PublishSubmitted');
+                                this.$message.success(body.data.message || ncfST('Article.PublishSubmitted'));
                             })
-                            .catch(error => { this.error = error.message || ncfST('Article.Error.CoverRequired'); })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.CoverRequired')); })
                             .finally(() => { this.publishing = false; });
                     },
                     back() {

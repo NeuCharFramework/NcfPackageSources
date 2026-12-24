@@ -245,7 +245,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         }
 
         public async Task<WeixinMediaAsset> UploadCoverImageAsync(
-            int accountId, Stream input, string fileName, string contentType, long length)
+            int accountId, Stream input, string fileName, string contentType, long length,
+            string mediaType = "article-cover")
         {
             const long coverLimit = 10 * 1024 * 1024;
             if (input == null)
@@ -279,13 +280,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
                 var asset = new WeixinMediaAsset(
                     accountId,
-                    "article-cover",
+                    mediaType,
                     Path.GetFileNameWithoutExtension(fileName) ?? "文章封面",
                     fileName,
                     contentType,
                     new FileInfo(temporaryPath).Length,
                     result.Value,
-                    null,
+                    result.RemoteUrl,
                     false);
                 await _assets.SaveObjectAsync(asset).ConfigureAwait(false);
                 return asset;

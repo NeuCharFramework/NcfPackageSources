@@ -588,6 +588,10 @@
   <data name="Article.Untitled" xml:space="preserve"><value>Untitled article</value></data>
   <data name="Article.AddArticle" xml:space="preserve"><value>Add article</value></data>
   <data name="Article.SeriesHint" xml:space="preserve"><value>A graphic draft can contain up to 8 articles; save them together after arranging their order.</value></data>
+  <data name="Article.SelectMaterial" xml:space="preserve"><value>Choose existing media</value></data>
+  <data name="Article.MaterialPicker" xml:space="preserve"><value>Media picker</value></data>
+  <data name="Article.UseMaterial" xml:space="preserve"><value>Use</value></data>
+  <data name="Article.MaterialEmpty" xml:space="preserve"><value>No available media.</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>
@@ -649,6 +653,8 @@
   <data name="Media.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Media.RemoteUrl" xml:space="preserve"><value>Remote URL</value></data>
   <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
+  <data name="Media.Upload" xml:space="preserve"><value>Upload media</value></data>
+  <data name="Media.UploadFailed" xml:space="preserve"><value>Media upload failed.</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>

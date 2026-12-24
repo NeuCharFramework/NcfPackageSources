@@ -19,6 +19,7 @@ using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
 using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
@@ -27,6 +28,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
     {
         private readonly MpAccountService _accounts;
         private readonly WeixinArticleService _articles;
+        private readonly ServiceBase<WeixinMediaAsset> _assets;
 
         [BindProperty]
         public WeixinArticleEditDto Article { get; set; } = new();
@@ -39,10 +41,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
         public EditModel(
             Lazy<XncfModuleService> xncfModuleService,
             MpAccountService accounts,
-            WeixinArticleService articles) : base(xncfModuleService)
+            WeixinArticleService articles,
+            ServiceBase<WeixinMediaAsset> assets) : base(xncfModuleService)
         {
             _accounts = accounts;
             _articles = articles;
+            _assets = assets;
         }
 
         public async Task<IActionResult> OnGetAsync(int accountId = 0, int id = 0)
@@ -79,6 +83,25 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
             }
 
             return Ok(new { article });
+        }
+
+        public async Task<IActionResult> OnGetMaterialsAjaxAsync(int accountId)
+        {
+            var assets = await _assets.GetObjectListAsync(1, 200,
+                z => z.MpAccountId == accountId && z.Status == "active",
+                z => z.AddTime, Ncf.Core.Enums.OrderingType.Descending).ConfigureAwait(false);
+            return Ok(new
+            {
+                items = assets.Select(z => new
+                {
+                    id = z.Id,
+                    name = z.Name,
+                    type = z.MediaType,
+                    mediaId = z.RemoteMediaId,
+                    url = z.RemoteUrl,
+                    contentType = z.ContentType
+                }).ToList()
+            });
         }
 
         public async Task<IActionResult> OnPostSaveAjaxAsync([FromBody] WeixinArticleEditDto dto)

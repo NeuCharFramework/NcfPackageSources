@@ -29,9 +29,6 @@
             </el-button>
         </div>
 
-        <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
-        <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
-
         <el-tabs v-model="activeTab" type="border-card">
             <el-tab-pane :label="ncfST('Operations.AutoReply')" name="rules">
                 <el-button size="small" type="primary" icon="el-icon-plus" @@click="newRule">
@@ -170,7 +167,6 @@
                 accountId: @Model.AccountId,
                 activeTab: 'rules',
                 rules: [], messages: [], templates: [], groups: [], analytics: [], campaigns: [],
-                error: '', message: '',
                 ruleDialog: false,
                 ruleForm: { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true },
                 templateForm: { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] },
@@ -181,13 +177,13 @@
             methods: {
                 loadData() {
                     if (!this.accountId) return;
-                    return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId))
+                    return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
                         .then(res => {
                             const data = (res.data || {}).data || {};
                             this.rules = data.rules || []; this.messages = data.messages || [];
                             this.templates = data.templates || []; this.groups = data.groups || [];
                             this.analytics = data.analytics || []; this.campaigns = data.campaigns || [];
-                        }).catch(error => { this.error = error.message || ncfST('Operations.LoadFailed'); });
+                        }).catch(error => { this.$message.error(error.message || ncfST('Operations.LoadFailed')); });
                 },
                 newRule() {
                     this.ruleForm = { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true };
@@ -195,14 +191,16 @@
                 },
                 editRule(row) { this.ruleForm = Object.assign({}, row); this.ruleDialog = true; },
                 saveRule() {
-                    return service.post('@Url.Page("Index")?handler=SaveRuleAjax&uid=@Model.Uid', Object.assign({}, this.ruleForm, { accountId: this.accountId }))
-                        .then(() => { this.ruleDialog = false; this.message = ncfST('Operations.Save'); return this.loadData(); })
-                        .catch(error => { this.error = error.message || ncfST('Operations.RuleSaveFailed'); });
+                    return service.post('@Url.Page("Index")?handler=SaveRuleAjax&uid=@Model.Uid', Object.assign({}, this.ruleForm, { accountId: this.accountId }), { customAlert: true })
+                        .then(() => { this.ruleDialog = false; this.$message.success(ncfST('Operations.Save')); return this.loadData(); })
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.RuleSaveFailed')); });
                 },
                 deleteRule(row) {
                     return this.$confirm(ncfST('Operations.DeleteConfirm'), { type: 'warning' }).then(() =>
-                        service.post('@Url.Page("Index")?handler=DeleteRuleAjax&uid=@Model.Uid', { accountId: this.accountId, id: row.id })
-                    ).then(() => this.loadData()).catch(() => {});
+                        service.post('@Url.Page("Index")?handler=DeleteRuleAjax&uid=@Model.Uid', { accountId: this.accountId, id: row.id }, { customAlert: true })
+                    ).then(() => this.loadData()).catch(error => {
+                        if (error !== 'cancel') this.$message.error(error.message || ncfST('Operations.RuleSaveFailed'));
+                    });
                 },
                 addTemplateField() { this.templateForm.dataEntries.push({ key: '', value: '' }); },
                 removeTemplateField(index) {
@@ -217,30 +215,30 @@
                         templateId: this.templateForm.templateId,
                         url: this.templateForm.url,
                         dataJson: JSON.stringify(data)
-                    })
-                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.Send'); return this.loadData(); })
-                        .catch(error => { this.error = error.message || ncfST('Operations.TemplateSendFailed'); });
+                    }, { customAlert: true })
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Send')); return this.loadData(); })
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.TemplateSendFailed')); });
                 },
                 submitGroup() {
-                    return service.post('@Url.Page("Index")?handler=SubmitGroupAjax&uid=@Model.Uid', Object.assign({}, this.groupForm, { accountId: this.accountId }))
-                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.Submit'); return this.loadData(); })
-                        .catch(error => { this.error = error.message || ncfST('Operations.GroupSubmitFailed'); });
+                    return service.post('@Url.Page("Index")?handler=SubmitGroupAjax&uid=@Model.Uid', Object.assign({}, this.groupForm, { accountId: this.accountId }), { customAlert: true })
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Submit')); return this.loadData(); })
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); });
                 },
                 createCampaign() {
-                    return service.post('@Url.Page("Index")?handler=CreateCampaignAjax&uid=@Model.Uid', Object.assign({}, this.campaignForm, { accountId: this.accountId }))
-                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.CreateQr'); return this.loadData(); })
-                        .catch(error => { this.error = error.message || ncfST('Operations.QrCreateFailed'); });
+                    return service.post('@Url.Page("Index")?handler=CreateCampaignAjax&uid=@Model.Uid', Object.assign({}, this.campaignForm, { accountId: this.accountId }), { customAlert: true })
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.CreateQr')); return this.loadData(); })
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.QrCreateFailed')); });
                 },
                 refreshAnalytics() {
                     return service.post('@Url.Page("Index")?handler=RefreshAnalyticsAjax&uid=@Model.Uid', {
                         accountId: this.accountId,
                         snapshotDate: new Date().toISOString()
-                    }).then(res => {
+                    }, { customAlert: true }).then(res => {
                         const body = res.data || {};
                         if (!body.success) throw new Error(body.msg);
-                        this.message = ncfST('Operations.Refresh');
+                        this.$message.success(ncfST('Operations.Refresh'));
                         return this.loadData();
-                    }).catch(error => { this.error = error.message || ncfST('Operations.AnalyticsRefreshFailed'); });
+                    }).catch(error => { this.$message.error(error.message || ncfST('Operations.AnalyticsRefreshFailed')); });
                 }
             }
         });

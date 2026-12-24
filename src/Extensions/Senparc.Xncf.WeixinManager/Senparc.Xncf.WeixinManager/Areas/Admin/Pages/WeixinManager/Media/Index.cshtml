@@ -25,6 +25,10 @@
                 }
             </select>
             <el-button size="small" type="primary" @@click="loadData">{{ ncfST('Operations.Refresh') }}</el-button>
+            <el-button size="small" type="success" icon="el-icon-upload2" :loading="uploading" @@click="$refs.upload.click()">
+                {{ ncfST('Media.Upload') }}
+            </el-button>
+            <input ref="upload" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="uploadFile" />
         </div>
         <el-table :data="items" border>
             <el-table-column prop="name" :label="ncfST('Media.Name')"></el-table-column>
@@ -45,13 +49,30 @@
     <script>
         new Vue({
             el: '#weixin-media-app',
-            data: { accountId: @Model.AccountId, items: [] },
+            data: { accountId: @Model.AccountId, items: [], uploading: false },
             created() { this.loadData(); },
             methods: {
                 loadData() {
                     if (!this.accountId) return;
                     return service.get('@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId))
                         .then(res => { this.items = ((res.data || {}).data || {}).items || []; });
+                },
+                uploadFile(event) {
+                    const file = event.target.files && event.target.files[0];
+                    event.target.value = '';
+                    if (!file || this.uploading) return;
+                    const form = new FormData();
+                    form.append('accountId', this.accountId);
+                    form.append('file', file);
+                    this.uploading = true;
+                    return service.post('@Url.Page("Index")?handler=UploadAjax&uid=@Model.Uid', form, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Media.UploadFailed'));
+                            return this.loadData();
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('Media.UploadFailed')); })
+                        .finally(() => { this.uploading = false; });
                 }
             }
         });

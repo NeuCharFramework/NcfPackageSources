@@ -50,7 +50,6 @@
             </div>
             <button type="button" class="btn btn-info" :disabled="loading" @@click="exchangeCode">换取用户信息</button>
         </div>
-        <div v-if="error" class="alert alert-danger">{{error}}</div>
         <div v-if="oauthUser">
             <hr />
             <table class="table table-bordered">
@@ -77,13 +76,15 @@
                 authorizeUrl: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AuthorizeUrl ?? "")),
                 oauthUser: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OAuthUser, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 loading: false,
-                error: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? ""))
+                initialError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? ""))
+            },
+            created: function () {
+                if (this.initialError) this.$message.error(this.initialError);
             },
             methods: {
                 buildAuthorizeUrl: function () {
                     var self = this;
                     self.loading = true;
-                    self.error = '';
                     return service.post('@Url.Page("OAuth")?handler=BuildAjax&uid=@Model.Uid', {
                         accountId: self.accountId,
                         redirectUrl: self.redirectUrl,
@@ -93,13 +94,12 @@
                         if (!body.success) throw new Error(body.msg || '生成授权链接失败。');
                         self.authorizeUrl = body.data.authorizeUrl;
                     }).catch(function (error) {
-                        self.error = error.message || '生成授权链接失败。';
+                        self.$message.error(error.message || '生成授权链接失败。');
                     }).finally(function () { self.loading = false; });
                 },
                 exchangeCode: function () {
                     var self = this;
                     self.loading = true;
-                    self.error = '';
                     return service.post('@Url.Page("OAuth")?handler=ExchangeAjax&uid=@Model.Uid', {
                         accountId: self.accountId,
                         scope: self.scope,
@@ -109,7 +109,7 @@
                         if (!body.success) throw new Error(body.msg || '换取用户信息失败。');
                         self.oauthUser = body.data.user;
                     }).catch(function (error) {
-                        self.error = error.message || '换取用户信息失败。';
+                        self.$message.error(error.message || '换取用户信息失败。');
                     }).finally(function () { self.loading = false; });
                 }
             }

@@ -80,6 +80,27 @@ test('clicking a directory includes that directory in the visible path', functio
     assert.deepEqual(navMenu.navigationPathForMenuPath(path), ['extensions', 'module', 'group']);
 });
 
+test('an XNCF module exposes its child directory as an enterable level', function () {
+    const menu = [{
+        id: 'extensions',
+        children: [{
+            id: 'weixin',
+            isXncfModule: true,
+            children: [{
+                id: 'content',
+                children: [{ id: 'article', children: [] }]
+            }, {
+                id: 'users',
+                children: [{ id: 'user', children: [] }]
+            }]
+        }]
+    }];
+    const contentPath = navMenu.findMenuPath(menu, 'content', '');
+    const usersPath = navMenu.findMenuPath(menu, 'users', '');
+    assert.deepEqual(navMenu.navigationPathForMenuPath(contentPath), ['extensions', 'weixin', 'content']);
+    assert.deepEqual(navMenu.navigationPathForMenuPath(usersPath), ['extensions', 'weixin', 'users']);
+});
+
 test('invalid navigation paths do not render the root menu as a deeper level', function () {
     const result = navMenu.childrenAtPath([{ id: 'root', children: [] }], ['missing']);
     assert.deepEqual(result.items, []);

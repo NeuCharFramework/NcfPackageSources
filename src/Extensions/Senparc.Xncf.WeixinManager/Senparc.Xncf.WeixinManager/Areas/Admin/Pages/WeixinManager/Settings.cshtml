@@ -111,8 +111,6 @@
             <div class="ln_solid"></div>
             <button type="submit" class="btn btn-success" :disabled="saving">@XR["Common.Submit"]</button>
             <a asp-page="./Index" asp-route-uid="@Model.Uid" class="btn btn-primary">@XR["Common.Cancel"]</a>
-            <div v-if="message" class="alert alert-success" style="margin-top: 12px;">{{message}}</div>
-            <div v-if="error" class="alert alert-danger" style="margin-top: 12px;">{{error}}</div>
         </form>
     </div>
 </el-card>
@@ -150,24 +148,20 @@
             el: '#weixin-settings-app',
             data: {
                 platformType: '@(Model.Account == null ? 0 : (int)Model.Account.PlatformType)',
-                saving: false,
-                message: '',
-                error: ''
+                saving: false
             },
             methods: {
                 saveSettings: function (event) {
                     var self = this;
                     self.saving = true;
-                    self.message = '';
-                    self.error = '';
                     return service.post('@Url.Page("Settings")?handler=Ajax&uid=@Model.Uid', new FormData(event.target), {
                         customAlert: true
                     }).then(function (response) {
                         var body = response.data || {};
                         if (!body.success) throw new Error(body.msg || '保存配置失败。');
-                        self.message = '配置保存成功。';
+                        self.$message.success('配置保存成功。');
                     }).catch(function (error) {
-                        self.error = error.message || '保存配置失败。';
+                        self.$message.error(error.message || '保存配置失败。');
                     }).finally(function () {
                         self.saving = false;
                     });

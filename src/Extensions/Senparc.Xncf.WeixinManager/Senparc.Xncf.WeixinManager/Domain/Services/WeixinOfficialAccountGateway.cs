@@ -12,6 +12,7 @@
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
+using Senparc.Weixin.MP.AdvancedAPIs.FreePublish;
 using Senparc.Weixin.MP.CommonAPIs;
 using Senparc.Weixin.MP.Containers;
 using Senparc.Weixin.MP;
@@ -22,13 +23,17 @@ using System.Net.Http.Json;
 using System.Text;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
-using System.Text.Json;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Services
 {
-    public sealed record WeixinGatewayResult(bool Success, string Value, string ErrorCode, string ErrorMessage);
+    public sealed record WeixinGatewayResult(
+        bool Success,
+        string Value,
+        string ErrorCode,
+        string ErrorMessage,
+        string RemoteUrl = null);
 
     /// <summary>
     /// Owns credential selection and SDK calls for official-account operations.
@@ -65,7 +70,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 !string.IsNullOrWhiteSpace(result?.media_id),
                 result?.media_id,
                 result?.errcode.ToString(),
-                result?.errmsg);
+                result?.errmsg,
+                result?.url);
         }
 
         public async Task<WeixinGatewayResult> SaveDraftAsync(MpAccount account, DraftModel draft)
@@ -162,58 +168,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
-            var accessToken = await AccessTokenContainer.GetAccessTokenAsync(credentials.AppId)
+            var payload = await FreePublishApi.SubmitAsync(credentials.AppId, mediaId, 120000)
                 .ConfigureAwait(false);
-            var client = _httpClientFactory.CreateClient();
-            using var response = await client.PostAsJsonAsync(
-                "https://api.weixin.qq.com/cgi-bin/freepublish/submit?access_token="
-                + Uri.EscapeDataString(accessToken),
-                new { media_id = mediaId }).ConfigureAwait(false);
-            var raw = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(raw))
-            {
-                return new WeixinGatewayResult(
-                    false,
-                    null,
-                    ((int)response.StatusCode).ToString(),
-                    "微信发布接口返回了空响应。");
-            }
-
-            FreePublishResponse payload;
-            try
-            {
-                payload = System.Text.Json.JsonSerializer.Deserialize<FreePublishResponse>(raw);
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return new WeixinGatewayResult(
-                    false,
-                    null,
-                    ((int)response.StatusCode).ToString(),
-                    $"微信发布接口返回了非 JSON 响应：{raw[..Math.Min(raw.Length, 200)]}");
-            }
-
-            if (payload == null)
-            {
-                return new WeixinGatewayResult(
-                    false,
-                    null,
-                    ((int)response.StatusCode).ToString(),
-                    "微信发布接口返回了无效响应。");
-            }
-            var success = response.IsSuccessStatusCode && payload?.errcode == 0;
+            var success = payload?.errcode == 0;
             return new WeixinGatewayResult(
                 success,
-                payload?.publish_id?.ToString(),
+                payload == null ? null : payload.publish_id.ToString(),
                 payload?.errcode.ToString(),
                 payload?.errmsg);
-        }
-
-        private sealed class FreePublishResponse
-        {
-            public int errcode { get; set; }
-            public string errmsg { get; set; }
-            public long? publish_id { get; set; }
         }
 
         private async Task<MpAccountCredentials> EnsureRegisteredAsync(MpAccount account)
