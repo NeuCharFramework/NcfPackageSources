@@ -585,4 +585,70 @@
   <data name="Article.CoverUploaded" xml:space="preserve"><value>Cover uploaded</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
+  <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>
+  <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>Open article editor</value></data>
+  <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>Create and edit articles in the WYSIWYG article editor. It supports pasted images, cover uploads, local versions, and WeChat draft synchronization.</value></data>
+  <data name="Mp.Draft.RemoteMediaId" xml:space="preserve"><value>media_id</value></data>
+  <data name="Mp.Draft.TitleColumn" xml:space="preserve"><value>Title</value></data>
+  <data name="Mp.Draft.UpdatedAt" xml:space="preserve"><value>Updated</value></data>
+  <data name="Mp.Draft.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Mp.Draft.Empty" xml:space="preserve"><value>No remote drafts yet.</value></data>
+  <data name="Area.WeixinManager.Operations" xml:space="preserve"><value>Operations center</value></data>
+  <data name="Area.WeixinManager.ContentOperations" xml:space="preserve"><value>コンテンツ運用</value></data>
+  <data name="Area.WeixinManager.UsersAndAuthorization" xml:space="preserve"><value>ユーザーと認証</value></data>
+  <data name="Area.WeixinManager.DevelopmentTools" xml:space="preserve"><value>開発ツール</value></data>
+  <data name="Operations.AutoReply" xml:space="preserve"><value>Auto reply</value></data>
+  <data name="Operations.Messages" xml:space="preserve"><value>Message inbox</value></data>
+  <data name="Operations.Templates" xml:space="preserve"><value>Template messages</value></data>
+  <data name="Operations.GroupMessages" xml:space="preserve"><value>Group tasks</value></data>
+  <data name="Operations.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Operations.QrCampaigns" xml:space="preserve"><value>QR campaigns</value></data>
+  <data name="Operations.NewRule" xml:space="preserve"><value>New rule</value></data>
+  <data name="Operations.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Operations.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Operations.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Operations.Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Operations.Keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="Operations.Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="Operations.OpenId" xml:space="preserve"><value>User OpenId</value></data>
+  <data name="Operations.TemplateId" xml:space="preserve"><value>Template ID</value></data>
+  <data name="Operations.DataJson" xml:space="preserve"><value>Template data JSON</value></data>
+  <data name="Operations.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Operations.TagId" xml:space="preserve"><value>Tag ID</value></data>
+  <data name="Operations.MediaId" xml:space="preserve"><value>Article media_id</value></data>
+  <data name="Operations.Submit" xml:space="preserve"><value>Submit task</value></data>
+  <data name="Operations.SceneValue" xml:space="preserve"><value>Scene value</value></data>
+  <data name="Operations.CreateQr" xml:space="preserve"><value>Create QR code</value></data>
+  <data name="Operations.Refresh" xml:space="preserve"><value>Refresh data</value></data>
+  <data name="Operations.Empty" xml:space="preserve"><value>No data yet.</value></data>
+  <data name="Operations.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Operations.Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Operations.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Operations.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Operations.Metric" xml:space="preserve"><value>Metric</value></data>
+  <data name="Operations.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Operations.Scans" xml:space="preserve"><value>Scans</value></data>
+  <data name="Operations.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Operations.Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Operations.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Operations.AnalyticsHint" xml:space="preserve"><value>Analytics snapshots are synchronized by background jobs or APIs and remain traceable locally here.</value></data>
+  <data name="Operations.Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Operations.KeywordHint" xml:space="preserve"><value>Separate keywords with |</value></data>
+  <data name="Operations.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Operations.DataKey" xml:space="preserve"><value>Field</value></data>
+  <data name="Operations.DataValue" xml:space="preserve"><value>Field value</value></data>
+  <data name="Operations.AddField" xml:space="preserve"><value>Add field</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>Media library</value></data>
+  <data name="Media.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Media.Type" xml:space="preserve"><value>Media type</value></data>
+  <data name="Media.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Media.RemoteUrl" xml:space="preserve"><value>Remote URL</value></data>
+  <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
+  <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
+  <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
+  <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>
+  <data name="Operations.GroupSubmitFailed" xml:space="preserve"><value>Failed to submit the group task.</value></data>
+  <data name="Operations.QrCreateFailed" xml:space="preserve"><value>Failed to create the QR campaign.</value></data>
+  <data name="Operations.AnalyticsRefreshFailed" xml:space="preserve"><value>Failed to refresh analytics.</value></data>
+  <data name="Operations.DeleteConfirm" xml:space="preserve"><value>Confirm delete?</value></data>
 </root>

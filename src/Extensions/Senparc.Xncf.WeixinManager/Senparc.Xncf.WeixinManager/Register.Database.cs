@@ -79,6 +79,12 @@ namespace Senparc.Xncf.WeixinManager
             modelBuilder.ApplyConfiguration(new WeixinArticleVersionConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinArticlePublishRecordConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinMenuVersionConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAutoReplyRuleConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMessageRecordConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinTemplateMessageTaskConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinGroupMessageTaskConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAnalyticsSnapshotConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinQrCodeCampaignConfigurationMapping());
         }
 
         /// <summary>

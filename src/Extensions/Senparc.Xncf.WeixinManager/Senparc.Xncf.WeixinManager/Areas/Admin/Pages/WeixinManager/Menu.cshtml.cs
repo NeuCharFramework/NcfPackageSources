@@ -105,8 +105,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                     request.AccountId, request.MenuJson, User?.Identity?.Name).ConfigureAwait(false);
                 var published = await _menuService.PublishAsync(
                     request.AccountId, draft.Id, User?.Identity?.Name).ConfigureAwait(false);
-                var menu = JsonConvert.DeserializeObject<object>(published.MenuJson);
-                return Ok(new { menu, version = published.VersionNo });
+                return Ok(new { menuJson = published.MenuJson, version = published.VersionNo });
             }
             catch (Exception ex)
             {

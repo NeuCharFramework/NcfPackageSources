@@ -30,6 +30,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,10 +41,13 @@ using Senparc.CO2NET.MessageQueue;
 using Senparc.NeuChar.App.AppStore;
 using Senparc.NeuChar.Context;
 using Senparc.NeuChar.Entities;
+using Senparc.Ncf.Service;
 using Senparc.Weixin.MP.Entities;
 using Senparc.Weixin.MP.Entities.Request;
 using Senparc.Weixin.MP.MessageHandlers;
+using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.AI.AgentKernel.Handlers;
 
@@ -149,6 +153,26 @@ namespace Senparc.Xncf.WeixinManager
 
         public override async Task<IResponseMessageBase> OnTextRequestAsync(RequestMessageText requestMessage)
         {
+            var messageService = _services?.GetService<ServiceBase<WeixinMessageRecord>>();
+            var messageRecord = (WeixinMessageRecord)null;
+            if (messageService != null && _mpAccountDto != null)
+            {
+                messageRecord = new WeixinMessageRecord(
+                    _mpAccountDto.Id,
+                    requestMessage.FromUserName,
+                    "text",
+                    null,
+                    requestMessage.Content);
+                await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
+            }
+
+            var autoReplyHandled = await TryHandleAutoReplyAsync(
+                requestMessage, messageRecord, messageService).ConfigureAwait(false);
+            if (autoReplyHandled)
+            {
+                return this.CreateResponseMessage<ResponseMessageNoResponse>();
+            }
+
             //var responseMessage = this.CreateResponseMessage<ResponseMessageText>();
 
             //return responseMessage;
@@ -166,6 +190,70 @@ namespace Senparc.Xncf.WeixinManager
             var reponseMessage = this.CreateResponseMessage<ResponseMessageText>();
             reponseMessage.Content = "消息已收到，正在思考中……";
             return reponseMessage;
+        }
+
+        private async Task<bool> TryHandleAutoReplyAsync(
+            RequestMessageText requestMessage,
+            WeixinMessageRecord messageRecord,
+            ServiceBase<WeixinMessageRecord> messageService)
+        {
+            if (_services == null || _mpAccountDto == null)
+            {
+                return false;
+            }
+
+            var ruleService = _services.GetService<ServiceBase<WeixinAutoReplyRule>>();
+            if (ruleService == null)
+            {
+                return false;
+            }
+
+            var rules = await ruleService.GetFullListAsync(
+                z => z.MpAccountId == _mpAccountDto.Id && z.Enabled,
+                z => z.Priority,
+                Ncf.Core.Enums.OrderingType.Ascending).ConfigureAwait(false);
+            var normalizedText = requestMessage.Content?.Trim() ?? string.Empty;
+            var rule = rules.FirstOrDefault(z =>
+                string.Equals(z.TriggerType, "keyword", StringComparison.OrdinalIgnoreCase)
+                && (z.Keywords ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries)
+                    .Any(keyword => string.Equals(keyword.Trim(), normalizedText, StringComparison.OrdinalIgnoreCase)));
+            rule ??= rules.FirstOrDefault(z =>
+                string.Equals(z.TriggerType, "fallback", StringComparison.OrdinalIgnoreCase));
+            if (rule == null || !string.Equals(rule.ReplyType, "text", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            try
+            {
+                var result = await CustomApi.SendTextAsync(
+                    _mpAccountDto.AppId,
+                    requestMessage.FromUserName,
+                    rule.ReplyContent).ConfigureAwait(false);
+                if (messageRecord != null && messageService != null)
+                {
+                    if (result.errcode == 0)
+                    {
+                        messageRecord.MarkProcessed();
+                    }
+                    else
+                    {
+                        messageRecord.MarkFailed(result.errmsg);
+                    }
+                    await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
+                }
+                return result.errcode == 0;
+            }
+            catch (Exception ex)
+            {
+                Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
+                if (messageRecord != null && messageService != null)
+                {
+                    messageRecord.MarkFailed(ex.Message);
+                    await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
+                }
+                return false;
+            }
         }
 
 

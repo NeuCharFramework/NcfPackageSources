@@ -1,0 +1,85 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinGroupMessageTask.cs
+    File description: Stores official-account group-message tasks.
+
+    Created by: Senparc - 20261224
+
+----------------------------------------------------------------*/
+
+using Senparc.Ncf.Core.Models;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
+{
+    [Table(Register.DATABASE_PREFIX + nameof(WeixinGroupMessageTask))]
+    [Serializable]
+    public class WeixinGroupMessageTask : EntityBase<int>
+    {
+        public int MpAccountId { get; private set; }
+
+        [Required, MaxLength(120)]
+        public string Name { get; private set; }
+
+        [Required, MaxLength(30)]
+        public string TargetType { get; private set; }
+
+        [MaxLength(200)]
+        public string TargetValue { get; private set; }
+
+        [Required, MaxLength(30)]
+        public string MessageType { get; private set; }
+
+        [Required, MaxLength(500)]
+        public string MediaId { get; private set; }
+
+        [Required, MaxLength(30)]
+        public string Status { get; private set; }
+
+        [MaxLength(100)]
+        public string RemoteMessageId { get; private set; }
+
+        [MaxLength(1000)]
+        public string ErrorMessage { get; private set; }
+
+        [MaxLength(100)]
+        public string OperatorName { get; private set; }
+
+        public DateTime? SubmittedAt { get; private set; }
+
+        private WeixinGroupMessageTask() { }
+
+        public WeixinGroupMessageTask(int mpAccountId, string name, string targetType,
+            string targetValue, string messageType, string mediaId, string operatorName)
+        {
+            MpAccountId = mpAccountId;
+            Name = name?.Trim();
+            TargetType = targetType?.Trim();
+            TargetValue = targetValue?.Trim();
+            MessageType = messageType?.Trim();
+            MediaId = mediaId?.Trim();
+            Status = "draft";
+            OperatorName = operatorName?.Trim();
+            SetUpdateTime();
+        }
+
+        public void MarkSubmitted(string remoteMessageId)
+        {
+            Status = "submitted";
+            RemoteMessageId = remoteMessageId?.Trim();
+            SubmittedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        public void MarkFailed(string errorMessage)
+        {
+            Status = "failed";
+            ErrorMessage = errorMessage?.Trim();
+            SetUpdateTime();
+        }
+    }
+}

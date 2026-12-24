@@ -1519,11 +1519,36 @@ html.ncf-admin-embedded .admin-voice-nav {
     white-space: nowrap;
 }
 
-.admin-nav-drill-icon {
-    float: right;
-    margin-right: 3px;
-    color: rgba(191, 203, 217, 0.66);
-    font-size: 12px;
+.admin-nav-submenu-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-nav-submenu-enter {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0 22px 0 auto;
+    padding: 0;
+    color: rgba(191, 203, 217, 0.78);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.admin-nav-submenu-enter:hover,
+.admin-nav-submenu-enter:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    outline: none;
 }
 
 @keyframes ncf-nav-search-autofill-start {

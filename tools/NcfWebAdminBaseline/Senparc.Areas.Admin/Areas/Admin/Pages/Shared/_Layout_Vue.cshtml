@@ -533,7 +533,8 @@
             untitled: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Untitled"].Value)),
             backToSource: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.BackToSource"].Value)),
             currentPage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CurrentPage"].Value)),
-            backMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Back"].Value))
+            backMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Back"].Value)),
+            enterMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Enter"].Value))
         };
     </script>
     <script src="~/js/Admin/store.js" asp-append-version="true"></script>

@@ -175,6 +175,9 @@
   <data name="Admin.Nav.Back" xml:space="preserve">
     <value>上位メニューに戻る</value>
   </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>サブメニューを開く</value>
+  </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>キーワードでメニューを絞り込み</value>
   </data>

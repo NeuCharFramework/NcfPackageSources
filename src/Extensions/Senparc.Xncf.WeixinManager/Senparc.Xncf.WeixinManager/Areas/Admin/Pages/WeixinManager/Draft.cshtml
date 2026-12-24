@@ -12,7 +12,7 @@
     <div class="x_title"><h2>草稿箱</h2><div class="clearfix"></div></div>
     <div class="x_content">
         <div class="form-group">
-            <label>公众号</label>
+            <label>@XR["Article.Account"]</label>
             <select v-model.number="accountId" class="form-control">
                 @foreach (var account in Model.Accounts)
                 {
@@ -20,39 +20,36 @@
                 }
             </select>
         </div>
-        <button type="button" class="btn btn-info" :disabled="loading" @@click="loadDrafts">刷新草稿列表</button>
+        <button type="button" class="btn btn-info" :disabled="loading" @@click="loadDrafts">@XR["Mp.Draft.Refresh"]</button>
+        <button type="button" class="btn btn-primary" :disabled="!accountId" @@click="openArticleEditor">
+            @XR["Mp.Draft.OpenArticleEditor"]
+        </button>
         <div v-if="error" class="alert alert-danger">{{error}}</div>
         <div v-if="message" class="alert alert-success">{{message}}</div>
         <hr />
-        <div>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group"><label>标题</label><input v-model="draft.title" class="form-control" /></div>
-                    <div class="form-group"><label>作者</label><input v-model="draft.author" class="form-control" /></div>
-                    <div class="form-group"><label>摘要</label><textarea v-model="draft.digest" class="form-control"></textarea></div>
-                    <div class="form-group"><label>缩略图 media_id</label><input v-model="draft.thumb_media_id" class="form-control" /></div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group"><label>原文链接</label><input v-model="draft.content_source_url" class="form-control" /></div>
-                    <div class="form-group"><label>显示封面</label><select v-model="draft.show_cover_pic" class="form-control"><option value="0">否</option><option value="1">是</option></select></div>
-                 </div>
-            </div>
-            <div class="form-group"><label>正文（HTML）</label><textarea v-model="draft.content" rows="12" class="form-control"></textarea></div>
-            <button type="button" class="btn btn-primary" :disabled="saving" @@click="createDraft">新增草稿</button>
+        <div class="alert alert-info">
+            @XR["Mp.Draft.EditorHint"]
         </div>
         <hr />
         <table class="table table-striped table-bordered">
-            <thead><tr><th>media_id</th><th>标题</th><th>更新时间</th><th>操作</th></tr></thead>
+            <thead>
+                <tr>
+                    <th>@XR["Mp.Draft.RemoteMediaId"]</th>
+                    <th>@XR["Mp.Draft.TitleColumn"]</th>
+                    <th>@XR["Mp.Draft.UpdatedAt"]</th>
+                    <th>@XR["Mp.Draft.Actions"]</th>
+                </tr>
+            </thead>
             <tbody>
                 <tr v-for="item in items" :key="item.media_id">
                         <td>{{item.media_id}}</td>
                         <td>{{item.content && item.content.news_item && item.content.news_item.length ? item.content.news_item[0].title : ''}}</td>
                         <td>{{formatTime(item.update_time)}}</td>
                         <td>
-                            <button type="button" class="btn btn-danger btn-xs" @@click="deleteDraft(item)">删除</button>
+                            <button type="button" class="btn btn-danger btn-xs" @@click="deleteDraft(item)">@XR["Frontend.WeixinManager.Delete"]</button>
                         </td>
                     </tr>
-                <tr v-if="!items.length"><td colspan="4" class="text-muted">暂无草稿</td></tr>
+                <tr v-if="!items.length"><td colspan="4" class="text-muted">@XR["Mp.Draft.Empty"]</td></tr>
             </tbody>
         </table>
     </div>
@@ -66,21 +63,15 @@
             data: {
                 accountId: @Model.AccountId,
                 items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
-                draft: {
-                    title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.title ?? "")),
-                    author: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.author ?? "")),
-                    digest: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.digest ?? "")),
-                    content: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.content ?? "")),
-                    content_source_url: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.content_source_url ?? "")),
-                    thumb_media_id: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.thumb_media_id ?? "")),
-                    show_cover_pic: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Draft.show_cover_pic ?? "1"))
-                },
                 loading: false,
-                saving: false,
                 error: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
                 message: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? ""))
             },
             methods: {
+            openArticleEditor: function () {
+                window.location.href = '@Url.Page("Article/Edit")?uid=@Model.Uid&accountId='
+                    + encodeURIComponent(this.accountId);
+            },
                 loadDrafts: function () {
                     var self = this;
                     self.loading = true;
@@ -93,24 +84,6 @@
                         })
                         .catch(function (error) { self.error = error.message || '刷新草稿列表失败。'; })
                         .finally(function () { self.loading = false; });
-                },
-                createDraft: function () {
-                    var self = this;
-                    self.saving = true;
-                    self.error = '';
-                    self.message = '';
-                    return service.post('@Url.Page("Draft")?handler=CreateAjax&uid=@Model.Uid', {
-                        accountId: self.accountId,
-                        draft: self.draft
-                    }, { customAlert: true })
-                        .then(function (response) {
-                            var body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || '新增草稿失败。');
-                            self.items = body.data.items || [];
-                            self.message = body.data.message || '草稿新增成功。';
-                        })
-                        .catch(function (error) { self.error = error.message || '新增草稿失败。'; })
-                        .finally(function () { self.saving = false; });
                 },
                 deleteDraft: function (item) {
                     var self = this;

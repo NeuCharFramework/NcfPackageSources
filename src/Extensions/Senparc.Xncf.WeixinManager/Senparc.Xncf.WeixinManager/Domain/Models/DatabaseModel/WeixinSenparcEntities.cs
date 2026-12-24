@@ -67,6 +67,12 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinArticleVersion> WeixinArticleVersions { get; set; }
         public DbSet<WeixinArticlePublishRecord> WeixinArticlePublishRecords { get; set; }
         public DbSet<WeixinMenuVersion> WeixinMenuVersions { get; set; }
+        public DbSet<WeixinAutoReplyRule> WeixinAutoReplyRules { get; set; }
+        public DbSet<WeixinMessageRecord> WeixinMessageRecords { get; set; }
+        public DbSet<WeixinTemplateMessageTask> WeixinTemplateMessageTasks { get; set; }
+        public DbSet<WeixinGroupMessageTask> WeixinGroupMessageTasks { get; set; }
+        public DbSet<WeixinAnalyticsSnapshot> WeixinAnalyticsSnapshots { get; set; }
+        public DbSet<WeixinQrCodeCampaign> WeixinQrCodeCampaigns { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

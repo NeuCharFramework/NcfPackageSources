@@ -131,8 +131,22 @@
                 : sourceMap;
         }
 
+        function translationMap() {
+            var map = {};
+            Object.keys(namespaceMaps).forEach(function (namespace) {
+                if (namespace !== activeNamespace) {
+                    map = Object.assign(map, namespaceMaps[namespace]);
+                }
+            });
+            map = Object.assign(map, sourceMap);
+            if (activeNamespace && namespaceMaps[activeNamespace]) {
+                map = Object.assign(map, namespaceMaps[activeNamespace]);
+            }
+            return map;
+        }
+
         function rebuildPatterns() {
-            var map = activeMap();
+            var map = translationMap();
             patterns = Object.keys(map)
                 .filter(function (source) { return /\{\d+\}/.test(source); })
                 .map(function (source) {
@@ -153,7 +167,7 @@
             var trailing = value.match(/\s*$/)[0];
             var text = value.trim();
             if (!text) return value;
-            var map = activeMap();
+            var map = translationMap();
             if (Object.prototype.hasOwnProperty.call(map, text)) {
                 return leading + map[text] + trailing;
             }
@@ -236,7 +250,7 @@
 
         window.ncfST = function (source) {
             var args = Array.prototype.slice.call(arguments, 1);
-            var map = activeMap();
+            var map = translationMap();
             var translated = Object.prototype.hasOwnProperty.call(map, source) ? map[source] : source;
             return translated.replace(/\{(\d+)\}/g, function (token, index) {
                 return typeof args[index] === 'undefined' ? token : args[index];
@@ -246,6 +260,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
 
         return function (translations, namespace) {
+            window.ncfI18n = Object.assign(window.ncfI18n || {}, translations || {});
             if (namespace) {
                 namespaceMaps[namespace] = Object.assign(namespaceMaps[namespace] || {}, translations || {});
                 activeNamespace = namespace;

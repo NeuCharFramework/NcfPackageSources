@@ -10,29 +10,27 @@
                                   </template>
                             </el-menu-item>
                         </template>
-                        <template v-else-if="shouldDrillDown">
-                            <el-menu-item :index="item.index" :data-menu-index="item.index" @click="openChildren(item)">
-                                  <template slot='title'>
-                                        <i v-if="item.icon" :class="''+item.icon"></i>
-                                        <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                        <span>{{item.menuName}}</span>
-                                        <i class="el-icon-arrow-right admin-nav-drill-icon"></i>
-                                  </template>
-                            </el-menu-item>
-                        </template>
                         <!--递归-->
                         <el-submenu v-else :index="item.index" :data-menu-index="item.index">
                             <template slot='title'>
                                 <i v-if="item.icon" :class="''+item.icon"></i>
                                 <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                <span >{{item.menuName}}</span>
+                                <span class="admin-nav-submenu-label">{{item.menuName}}</span>
+                                <button v-if="canEnter"
+                                        type="button"
+                                        class="admin-nav-submenu-enter"
+                                        :aria-label="ncfAdminNavEnterLabel"
+                                        :title="ncfAdminNavEnterLabel"
+                                        @click.stop="openChildren(item)">
+                                    <i class="el-icon-arrow-right"></i>
+                                </button>
                             </template>
                                 <sidebar-item
                                     v-for="child in item.children"
                                     :key="child.id"
                                     :is-nest="true"
                                     :item="child"
-                                    :drilldown="drilldown || item.isXncfModule"
+                                    :drilldown="drilldown"
                                     class="nest-menu"
                                   />
                         </el-submenu>
@@ -55,7 +53,7 @@
         hasChildren() {
             return !!(this.item && this.item.children && this.item.children.length);
         },
-        shouldDrillDown() {
+        canEnter() {
             return this.hasChildren && this.drilldown;
         }
     },

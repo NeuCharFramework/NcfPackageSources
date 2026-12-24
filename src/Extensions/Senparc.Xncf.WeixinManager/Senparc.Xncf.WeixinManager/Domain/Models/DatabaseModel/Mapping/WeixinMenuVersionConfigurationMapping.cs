@@ -11,6 +11,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
@@ -20,7 +21,11 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         public override void Configure(EntityTypeBuilder<WeixinMenuVersion> builder)
         {
             base.Configure(builder);
-            builder.Property(z => z.MenuJson).HasColumnType("TEXT");
+            var menuJsonColumnType = DatabaseConfigurationFactory.Instance.Current?.MultipleDatabaseType
+                == MultipleDatabaseType.Dm
+                ? "NCLOB"
+                : "TEXT";
+            builder.Property(z => z.MenuJson).HasColumnType(menuJsonColumnType);
             builder.HasIndex(z => new { z.MpAccountId, z.VersionNo }).IsUnique();
             builder.HasIndex(z => new { z.MpAccountId, z.Status });
         }

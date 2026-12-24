@@ -7,6 +7,7 @@ Vue.prototype.toggleSideBar = function () {
 };
 
 Vue.prototype.ncfAdminNavBackLabel = (window.NCF_ADMIN_TABS_TEXT || {}).backMenu || '返回上级菜单';
+Vue.prototype.ncfAdminNavEnterLabel = (window.NCF_ADMIN_TABS_TEXT || {}).enterMenu || '进入下级菜单';
 
 
 Vue.prototype.menuSelect = function (key, keypath) {

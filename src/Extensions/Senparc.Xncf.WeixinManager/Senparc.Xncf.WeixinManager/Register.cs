@@ -142,6 +142,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<MpAccountService>();
             services.AddScoped<WeixinArticleService>();
             services.AddScoped<WeixinOfficialAccountGateway>();
+            services.AddScoped<WeixinOperationsService>();
             services.AddScoped<WeixinMenuService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
@@ -204,6 +205,17 @@ namespace Senparc.Xncf.WeixinManager
                 typeof(WeixinClawMessageReceipt),
                 typeof(WeixinClawMessageRecord),
                 typeof(WeixinClawBindingProfile),
+                typeof(WeixinQrCodeCampaign),
+                typeof(WeixinAnalyticsSnapshot),
+                typeof(WeixinGroupMessageTask),
+                typeof(WeixinTemplateMessageTask),
+                typeof(WeixinMessageRecord),
+                typeof(WeixinAutoReplyRule),
+                typeof(WeixinMenuVersion),
+                typeof(WeixinArticlePublishRecord),
+                typeof(WeixinArticleVersion),
+                typeof(WeixinArticle),
+                typeof(WeixinMediaAsset),
                 typeof(UserTag_WeixinUser),
                 typeof(UserTag),
                 typeof(WeixinUser),

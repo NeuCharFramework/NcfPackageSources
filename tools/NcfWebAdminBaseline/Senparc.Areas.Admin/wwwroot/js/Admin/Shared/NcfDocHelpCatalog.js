@@ -106,6 +106,7 @@
             'weixin.menu': xncf('weixin-manager', 'weixin-menu'),
             'weixin.users': xncf('weixin-manager', 'weixin-users'),
             'weixin.articles': xncf('weixin-manager', 'weixin-articles'),
+            'weixin.operations': xncf('weixin-manager', 'weixin-operations'),
             'weixin.claw': xncf('weixin-bot', 'weixin-claw'),
             'weixin.integration': xncf('weixin-bot', 'weixin-integration'),
             'modules.database-sample': operations('database-samples')
@@ -139,6 +140,8 @@
             '/admin/weixinmanager/menu': 'weixin.menu',
             '/admin/weixinmanager/article': 'weixin.articles',
             '/admin/weixinmanager/article/edit': 'weixin.articles',
+            '/admin/weixinmanager/media': 'weixin.articles',
+            '/admin/weixinmanager/operations': 'weixin.operations',
             '/admin/weixinmanager/tokenhealth': 'weixin.accounts',
             '/admin/weixinmanager/mpaccount': 'weixin.accounts',
             '/admin/weixinmanager/mpaccount/edit': 'weixin.accounts',

@@ -1,0 +1,59 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Media.IndexModel
+@{
+    ViewData["Title"] = XR["Media.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Media.Title"]</el-breadcrumb-item>
+}
+
+<div id="weixin-media-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Media.Title"]</span>
+            <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+        </div>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="loadData">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <el-button size="small" type="primary" @@click="loadData">{{ ncfST('Operations.Refresh') }}</el-button>
+        </div>
+        <el-table :data="items" border>
+            <el-table-column prop="name" :label="ncfST('Media.Name')"></el-table-column>
+            <el-table-column prop="mediaType" :label="ncfST('Media.Type')" width="150"></el-table-column>
+            <el-table-column prop="contentType" label="MIME" width="160"></el-table-column>
+            <el-table-column prop="status" :label="ncfST('Media.Status')" width="120"></el-table-column>
+            <el-table-column prop="remoteMediaId" label="media_id" min-width="220"></el-table-column>
+            <el-table-column :label="ncfST('Media.RemoteUrl')" min-width="220">
+                <template slot-scope="scope"><a v-if="scope.row.remoteUrl" :href="scope.row.remoteUrl" target="_blank">{{ scope.row.remoteUrl }}</a></template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-if="!items.length" :description="ncfST('Media.Empty')"></el-empty>
+    </el-card>
+</div>
+
+@section scripts {
+    @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-media-app',
+            data: { accountId: @Model.AccountId, items: [] },
+            created() { this.loadData(); },
+            methods: {
+                loadData() {
+                    if (!this.accountId) return;
+                    return service.get('@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId))
+                        .then(res => { this.items = ((res.data || {}).data || {}).items || []; });
+                }
+            }
+        });
+    </script>
+}

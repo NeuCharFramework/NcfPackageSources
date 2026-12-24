@@ -584,4 +584,70 @@
   <data name="Article.CoverUploaded" xml:space="preserve"><value>封面已上传</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
+  <data name="Mp.Draft.Refresh" xml:space="preserve"><value>刷新草稿列表</value></data>
+  <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>打开文章编辑器</value></data>
+  <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>新建和编辑图文请使用文章编辑器。支持所见即所得编辑、粘贴图片、封面上传、本地版本和微信草稿同步。</value></data>
+  <data name="Mp.Draft.RemoteMediaId" xml:space="preserve"><value>media_id</value></data>
+  <data name="Mp.Draft.TitleColumn" xml:space="preserve"><value>标题</value></data>
+  <data name="Mp.Draft.UpdatedAt" xml:space="preserve"><value>更新时间</value></data>
+  <data name="Mp.Draft.Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Mp.Draft.Empty" xml:space="preserve"><value>暂无远程草稿</value></data>
+  <data name="Area.WeixinManager.Operations" xml:space="preserve"><value>运营中心</value></data>
+  <data name="Area.WeixinManager.ContentOperations" xml:space="preserve"><value>内容运营</value></data>
+  <data name="Area.WeixinManager.UsersAndAuthorization" xml:space="preserve"><value>用户与授权</value></data>
+  <data name="Area.WeixinManager.DevelopmentTools" xml:space="preserve"><value>开发工具</value></data>
+  <data name="Operations.AutoReply" xml:space="preserve"><value>自动回复</value></data>
+  <data name="Operations.Messages" xml:space="preserve"><value>消息收件箱</value></data>
+  <data name="Operations.Templates" xml:space="preserve"><value>模板消息</value></data>
+  <data name="Operations.GroupMessages" xml:space="preserve"><value>群发任务</value></data>
+  <data name="Operations.Analytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="Operations.QrCampaigns" xml:space="preserve"><value>渠道二维码</value></data>
+  <data name="Operations.NewRule" xml:space="preserve"><value>新增规则</value></data>
+  <data name="Operations.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Operations.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Operations.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Operations.Trigger" xml:space="preserve"><value>触发方式</value></data>
+  <data name="Operations.Keywords" xml:space="preserve"><value>关键词</value></data>
+  <data name="Operations.Reply" xml:space="preserve"><value>回复内容</value></data>
+  <data name="Operations.OpenId" xml:space="preserve"><value>用户 OpenId</value></data>
+  <data name="Operations.TemplateId" xml:space="preserve"><value>模板 ID</value></data>
+  <data name="Operations.DataJson" xml:space="preserve"><value>模板数据 JSON</value></data>
+  <data name="Operations.Send" xml:space="preserve"><value>发送</value></data>
+  <data name="Operations.TagId" xml:space="preserve"><value>标签 ID</value></data>
+  <data name="Operations.MediaId" xml:space="preserve"><value>图文 media_id</value></data>
+  <data name="Operations.Submit" xml:space="preserve"><value>提交任务</value></data>
+  <data name="Operations.SceneValue" xml:space="preserve"><value>场景值</value></data>
+  <data name="Operations.CreateQr" xml:space="preserve"><value>创建二维码</value></data>
+  <data name="Operations.Refresh" xml:space="preserve"><value>刷新数据</value></data>
+  <data name="Operations.Empty" xml:space="preserve"><value>暂无数据</value></data>
+  <data name="Operations.Type" xml:space="preserve"><value>类型</value></data>
+  <data name="Operations.Event" xml:space="preserve"><value>事件</value></data>
+  <data name="Operations.Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Operations.Date" xml:space="preserve"><value>日期</value></data>
+  <data name="Operations.Metric" xml:space="preserve"><value>指标</value></data>
+  <data name="Operations.Data" xml:space="preserve"><value>数据</value></data>
+  <data name="Operations.Scans" xml:space="preserve"><value>扫码数</value></data>
+  <data name="Operations.Enabled" xml:space="preserve"><value>启用</value></data>
+  <data name="Operations.Priority" xml:space="preserve"><value>优先级</value></data>
+  <data name="Operations.Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Operations.AnalyticsHint" xml:space="preserve"><value>数据分析快照由后台任务或接口同步写入，本页展示本地可追溯结果。</value></data>
+  <data name="Operations.Url" xml:space="preserve"><value>链接</value></data>
+  <data name="Operations.KeywordHint" xml:space="preserve"><value>多个关键词用 | 分隔</value></data>
+  <data name="Operations.Disabled" xml:space="preserve"><value>停用</value></data>
+  <data name="Operations.DataKey" xml:space="preserve"><value>字段</value></data>
+  <data name="Operations.DataValue" xml:space="preserve"><value>字段值</value></data>
+  <data name="Operations.AddField" xml:space="preserve"><value>添加字段</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>素材库</value></data>
+  <data name="Media.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Media.Type" xml:space="preserve"><value>素材类型</value></data>
+  <data name="Media.Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Media.RemoteUrl" xml:space="preserve"><value>远程地址</value></data>
+  <data name="Media.Empty" xml:space="preserve"><value>暂无素材</value></data>
+  <data name="Operations.LoadFailed" xml:space="preserve"><value>运营数据加载失败</value></data>
+  <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>规则保存失败</value></data>
+  <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>模板消息发送失败</value></data>
+  <data name="Operations.GroupSubmitFailed" xml:space="preserve"><value>群发任务提交失败</value></data>
+  <data name="Operations.QrCreateFailed" xml:space="preserve"><value>二维码创建失败</value></data>
+  <data name="Operations.AnalyticsRefreshFailed" xml:space="preserve"><value>数据分析刷新失败</value></data>
+  <data name="Operations.DeleteConfirm" xml:space="preserve"><value>确认删除？</value></data>
 </root>

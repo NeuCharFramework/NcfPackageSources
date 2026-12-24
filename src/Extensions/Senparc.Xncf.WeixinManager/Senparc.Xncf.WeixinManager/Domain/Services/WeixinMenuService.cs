@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261224
     Change description: Normalize menu payloads before validation and Weixin publication.
 
+    Modified by: Senparc - 20261224
+    Change description: Align menu-name validation with Weixin byte and Han-character limits.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json.Linq;
@@ -20,6 +23,7 @@ using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Services
@@ -131,10 +135,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         private static JObject NormalizeButton(JObject button, bool isRoot)
         {
             var name = RequiredValue(button, "name", "菜单名称");
-            if (isRoot && name.Length > 4)
-            {
-                throw new InvalidOperationException("一级菜单名称不能超过 4 个字符。");
-            }
+            ValidateMenuName(name, isRoot);
 
             if (button["sub_button"] is JArray children && children.Count > 0)
             {
@@ -205,6 +206,26 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
             return normalized;
         }
+
+        private static void ValidateMenuName(string name, bool isRoot)
+        {
+            var maxBytes = isRoot ? 16 : 60;
+            var maxHanCharacters = isRoot ? 4 : 8;
+            var byteCount = Encoding.UTF8.GetByteCount(name);
+            var hanCharacterCount = name.Count(IsHanCharacter);
+
+            if (byteCount > maxBytes || hanCharacterCount > maxHanCharacters)
+            {
+                var level = isRoot ? "一级" : "二级";
+                throw new InvalidOperationException(
+                    $"{level}菜单名称不能超过 {maxBytes} 字节，且汉字不超过 {maxHanCharacters} 个。");
+            }
+        }
+
+        private static bool IsHanCharacter(char value)
+            => value is >= '\u3400' and <= '\u4DBF'
+                or >= '\u4E00' and <= '\u9FFF'
+                or >= '\uF900' and <= '\uFAFF';
 
         private static string RequiredValue(JObject button, string propertyName, string displayName)
         {

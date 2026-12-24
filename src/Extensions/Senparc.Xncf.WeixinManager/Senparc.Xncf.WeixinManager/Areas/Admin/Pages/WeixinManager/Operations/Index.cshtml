@@ -1,0 +1,248 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations.IndexModel
+@{
+    ViewData["Title"] = XR["Area.WeixinManager.Operations"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Area.WeixinManager.Operations"]</el-breadcrumb-item>
+}
+
+<div id="weixin-operations-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Area.WeixinManager.Operations"]</span>
+            <ncf-doc-help topic="weixin.operations"></ncf-doc-help>
+        </div>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="loadData">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <el-button size="small" class="filter-item" type="primary" icon="el-icon-refresh" @@click="loadData">
+                {{ ncfST('Operations.Refresh') }}
+            </el-button>
+        </div>
+
+        <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
+        <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
+
+        <el-tabs v-model="activeTab" type="border-card">
+            <el-tab-pane :label="ncfST('Operations.AutoReply')" name="rules">
+                <el-button size="small" type="primary" icon="el-icon-plus" @@click="newRule">
+                    {{ ncfST('Operations.NewRule') }}
+                </el-button>
+                <el-table :data="rules" border style="margin-top:12px">
+                    <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
+                    <el-table-column prop="triggerType" :label="ncfST('Operations.Trigger')" width="130"></el-table-column>
+                    <el-table-column prop="keywords" :label="ncfST('Operations.Keywords')"></el-table-column>
+                    <el-table-column prop="replyContent" :label="ncfST('Operations.Reply')" min-width="220"></el-table-column>
+                    <el-table-column :label="ncfST('Audit.Result')" width="100">
+                        <template slot-scope="scope"><el-tag size="mini" :type="scope.row.enabled ? 'success' : 'info'">{{ scope.row.enabled ? ncfST('Operations.Enabled') : ncfST('Operations.Disabled') }}</el-tag></template>
+                    </el-table-column>
+                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="150">
+                        <template slot-scope="scope">
+                            <el-button size="mini" type="primary" @@click="editRule(scope.row)">{{ ncfST('Frontend.WeixinManager.Edit') }}</el-button>
+                            <el-button size="mini" type="danger" @@click="deleteRule(scope.row)">{{ ncfST('Operations.Delete') }}</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+                <el-empty v-if="!rules.length" :description="ncfST('Operations.Empty')"></el-empty>
+                <el-dialog :title="ruleForm.id ? ncfST('Operations.Save') : ncfST('Operations.NewRule')" :visible.sync="ruleDialog" width="520px">
+                    <el-form label-width="100px">
+                        <el-form-item :label="ncfST('Operations.Name')"><el-input v-model="ruleForm.name"></el-input></el-form-item>
+                        <el-form-item :label="ncfST('Operations.Trigger')">
+                            <select v-model="ruleForm.triggerType" class="el-input__inner">
+                                <option value="keyword">keyword</option><option value="subscribe">subscribe</option><option value="event">event</option><option value="fallback">fallback</option>
+                            </select>
+                        </el-form-item>
+                        <el-form-item :label="ncfST('Operations.Keywords')"><el-input v-model="ruleForm.keywords" :placeholder="ncfST('Operations.KeywordHint')"></el-input></el-form-item>
+                        <el-form-item :label="ncfST('Operations.Reply')"><el-input v-model="ruleForm.replyContent" type="textarea" :rows="4"></el-input></el-form-item>
+                        <el-form-item :label="ncfST('Operations.Priority')"><el-input-number v-model="ruleForm.priority" :min="0" :max="999"></el-input-number></el-form-item>
+                        <el-form-item :label="ncfST('Operations.Enabled')"><el-switch v-model="ruleForm.enabled"></el-switch></el-form-item>
+                    </el-form>
+                    <span slot="footer"><el-button @@click="ruleDialog=false">{{ ncfST('Operations.Cancel') }}</el-button><el-button type="primary" @@click="saveRule">{{ ncfST('Operations.Save') }}</el-button></span>
+                </el-dialog>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.Messages')" name="messages">
+                <el-table :data="messages" border>
+                    <el-table-column prop="openId" :label="ncfST('Operations.OpenId')" width="220"></el-table-column>
+                    <el-table-column prop="messageType" :label="ncfST('Operations.Type')" width="110"></el-table-column>
+                    <el-table-column prop="eventType" :label="ncfST('Operations.Event')" width="130"></el-table-column>
+                    <el-table-column prop="content" :label="ncfST('Operations.Reply')" min-width="260"></el-table-column>
+                    <el-table-column prop="processingStatus" :label="ncfST('Audit.Result')" width="120"></el-table-column>
+                    <el-table-column prop="receivedAt" :label="ncfST('Audit.Time')" width="180"></el-table-column>
+                </el-table>
+                <el-empty v-if="!messages.length" :description="ncfST('Operations.Empty')"></el-empty>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.Templates')" name="templates">
+                <el-form inline class="operations-inline-form">
+                    <el-input v-model="templateForm.openId" :placeholder="ncfST('Operations.OpenId')"></el-input>
+                    <el-input v-model="templateForm.templateId" :placeholder="ncfST('Operations.TemplateId')"></el-input>
+                    <el-input v-model="templateForm.url" :placeholder="ncfST('Operations.Url')"></el-input>
+                    <el-button size="small" @@click="addTemplateField">{{ ncfST('Operations.AddField') }}</el-button>
+                    <el-button type="primary" @@click="sendTemplate">{{ ncfST('Operations.Send') }}</el-button>
+                </el-form>
+                <div v-for="(field, index) in templateForm.dataEntries" :key="index" class="operations-template-field">
+                    <el-input v-model="field.key" :placeholder="ncfST('Operations.DataKey')"></el-input>
+                    <el-input v-model="field.value" :placeholder="ncfST('Operations.DataValue')"></el-input>
+                    <el-button size="mini" type="danger" @@click="removeTemplateField(index)">{{ ncfST('Operations.Delete') }}</el-button>
+                </div>
+                <el-table :data="templates" border style="margin-top:12px">
+                    <el-table-column prop="openId" :label="ncfST('Operations.OpenId')" width="220"></el-table-column>
+                    <el-table-column prop="templateId" :label="ncfST('Operations.TemplateId')" min-width="220"></el-table-column>
+                    <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
+                    <el-table-column prop="errorMessage" :label="ncfST('Operations.Error')" min-width="220"></el-table-column>
+                </el-table>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.GroupMessages')" name="groups">
+                <el-form inline class="operations-inline-form">
+                    <el-input v-model="groupForm.name" :placeholder="ncfST('Operations.Name')"></el-input>
+                    <el-input v-model="groupForm.tagId" :placeholder="ncfST('Operations.TagId')"></el-input>
+                    <el-input v-model="groupForm.mediaId" :placeholder="ncfST('Operations.MediaId')"></el-input>
+                    <el-button type="warning" @@click="submitGroup">{{ ncfST('Operations.Submit') }}</el-button>
+                </el-form>
+                <el-table :data="groups" border style="margin-top:12px">
+                    <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
+                    <el-table-column prop="targetValue" :label="ncfST('Operations.TagId')" width="140"></el-table-column>
+                    <el-table-column prop="mediaId" :label="ncfST('Operations.MediaId')" min-width="220"></el-table-column>
+                    <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
+                    <el-table-column prop="errorMessage" :label="ncfST('Operations.Error')" min-width="220"></el-table-column>
+                </el-table>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.Analytics')" name="analytics">
+                <el-button size="small" type="primary" @@click="refreshAnalytics">{{ ncfST('Operations.Refresh') }}</el-button>
+                <el-alert type="info" :closable="false" show-icon :title="ncfST('Operations.AnalyticsHint')"></el-alert>
+                <el-table :data="analytics" border style="margin-top:12px">
+                    <el-table-column prop="snapshotDate" :label="ncfST('Operations.Date')" width="140"></el-table-column>
+                    <el-table-column prop="metricType" :label="ncfST('Operations.Metric')" width="180"></el-table-column>
+                    <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
+                    <el-table-column prop="dataJson" :label="ncfST('Operations.Data')" min-width="320"></el-table-column>
+                </el-table>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.QrCampaigns')" name="campaigns">
+                <el-form inline class="operations-inline-form">
+                    <el-input v-model="campaignForm.name" :placeholder="ncfST('Operations.Name')"></el-input>
+                    <el-input v-model="campaignForm.sceneValue" :placeholder="ncfST('Operations.SceneValue')"></el-input>
+                    <el-button type="primary" @@click="createCampaign">{{ ncfST('Operations.CreateQr') }}</el-button>
+                </el-form>
+                <el-table :data="campaigns" border style="margin-top:12px">
+                    <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
+                    <el-table-column prop="sceneValue" :label="ncfST('Operations.SceneValue')" width="180"></el-table-column>
+                    <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
+                    <el-table-column prop="scanCount" :label="ncfST('Operations.Scans')" width="100"></el-table-column>
+                    <el-table-column :label="ncfST('Operations.QrCampaigns')" min-width="220">
+                        <template slot-scope="scope"><a v-if="scope.row.qrUrl" :href="scope.row.qrUrl" target="_blank">{{ scope.row.qrUrl }}</a></template>
+                    </el-table-column>
+                </el-table>
+            </el-tab-pane>
+        </el-tabs>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .operations-inline-form { padding: 12px !important; margin-bottom: 12px; }
+        .operations-inline-form .el-input { width: 210px; margin-right: 8px; margin-bottom: 8px; }
+        .operations-inline-form .el-button { margin-bottom: 8px; }
+        .operations-template-field { display:flex; gap:8px; margin:8px 0; max-width:720px; }
+        .operations-template-field .el-input { flex:1; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-operations-app',
+            data: {
+                accountId: @Model.AccountId,
+                activeTab: 'rules',
+                rules: [], messages: [], templates: [], groups: [], analytics: [], campaigns: [],
+                error: '', message: '',
+                ruleDialog: false,
+                ruleForm: { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true },
+                templateForm: { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] },
+                groupForm: { name: '', tagId: '', mediaId: '' },
+                campaignForm: { name: '', sceneValue: '' }
+            },
+            created() { this.loadData(); },
+            methods: {
+                loadData() {
+                    if (!this.accountId) return;
+                    return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId))
+                        .then(res => {
+                            const data = (res.data || {}).data || {};
+                            this.rules = data.rules || []; this.messages = data.messages || [];
+                            this.templates = data.templates || []; this.groups = data.groups || [];
+                            this.analytics = data.analytics || []; this.campaigns = data.campaigns || [];
+                        }).catch(error => { this.error = error.message || ncfST('Operations.LoadFailed'); });
+                },
+                newRule() {
+                    this.ruleForm = { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true };
+                    this.ruleDialog = true;
+                },
+                editRule(row) { this.ruleForm = Object.assign({}, row); this.ruleDialog = true; },
+                saveRule() {
+                    return service.post('@Url.Page("Index")?handler=SaveRuleAjax&uid=@Model.Uid', Object.assign({}, this.ruleForm, { accountId: this.accountId }))
+                        .then(() => { this.ruleDialog = false; this.message = ncfST('Operations.Save'); return this.loadData(); })
+                        .catch(error => { this.error = error.message || ncfST('Operations.RuleSaveFailed'); });
+                },
+                deleteRule(row) {
+                    return this.$confirm(ncfST('Operations.DeleteConfirm'), { type: 'warning' }).then(() =>
+                        service.post('@Url.Page("Index")?handler=DeleteRuleAjax&uid=@Model.Uid', { accountId: this.accountId, id: row.id })
+                    ).then(() => this.loadData()).catch(() => {});
+                },
+                addTemplateField() { this.templateForm.dataEntries.push({ key: '', value: '' }); },
+                removeTemplateField(index) {
+                    if (this.templateForm.dataEntries.length > 1) this.templateForm.dataEntries.splice(index, 1);
+                },
+                sendTemplate() {
+                    const data = {};
+                    this.templateForm.dataEntries.filter(item => item.key).forEach(item => { data[item.key] = { value: item.value }; });
+                    return service.post('@Url.Page("Index")?handler=SendTemplateAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        openId: this.templateForm.openId,
+                        templateId: this.templateForm.templateId,
+                        url: this.templateForm.url,
+                        dataJson: JSON.stringify(data)
+                    })
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.Send'); return this.loadData(); })
+                        .catch(error => { this.error = error.message || ncfST('Operations.TemplateSendFailed'); });
+                },
+                submitGroup() {
+                    return service.post('@Url.Page("Index")?handler=SubmitGroupAjax&uid=@Model.Uid', Object.assign({}, this.groupForm, { accountId: this.accountId }))
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.Submit'); return this.loadData(); })
+                        .catch(error => { this.error = error.message || ncfST('Operations.GroupSubmitFailed'); });
+                },
+                createCampaign() {
+                    return service.post('@Url.Page("Index")?handler=CreateCampaignAjax&uid=@Model.Uid', Object.assign({}, this.campaignForm, { accountId: this.accountId }))
+                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.message = ncfST('Operations.CreateQr'); return this.loadData(); })
+                        .catch(error => { this.error = error.message || ncfST('Operations.QrCreateFailed'); });
+                },
+                refreshAnalytics() {
+                    return service.post('@Url.Page("Index")?handler=RefreshAnalyticsAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        snapshotDate: new Date().toISOString()
+                    }).then(res => {
+                        const body = res.data || {};
+                        if (!body.success) throw new Error(body.msg);
+                        this.message = ncfST('Operations.Refresh');
+                        return this.loadData();
+                    }).catch(error => { this.error = error.message || ncfST('Operations.AnalyticsRefreshFailed'); });
+                }
+            }
+        });
+    </script>
+}

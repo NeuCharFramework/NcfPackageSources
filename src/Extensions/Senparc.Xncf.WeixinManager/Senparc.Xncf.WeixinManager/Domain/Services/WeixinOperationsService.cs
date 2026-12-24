@@ -1,0 +1,189 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinOperationsService.cs
+    File description: Application workflows for official-account operations.
+
+    Created by: Senparc - 20261224
+
+----------------------------------------------------------------*/
+
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Senparc.Ncf.Service;
+using Senparc.Weixin.MP;
+using Senparc.Weixin.MP.AdvancedAPIs;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Senparc.Xncf.WeixinManager.Domain.Services
+{
+    public sealed class WeixinOperationsService
+    {
+        private readonly MpAccountService _accounts;
+        private readonly WeixinOfficialAccountGateway _gateway;
+        private readonly ServiceBase<WeixinTemplateMessageTask> _templateTasks;
+        private readonly ServiceBase<WeixinGroupMessageTask> _groupTasks;
+        private readonly ServiceBase<WeixinQrCodeCampaign> _qrCampaigns;
+        private readonly ServiceBase<WeixinAnalyticsSnapshot> _analyticsSnapshots;
+        private readonly WeixinAuditLogService _audit;
+
+        public WeixinOperationsService(
+            MpAccountService accounts,
+            WeixinOfficialAccountGateway gateway,
+            ServiceBase<WeixinTemplateMessageTask> templateTasks,
+            ServiceBase<WeixinGroupMessageTask> groupTasks,
+            ServiceBase<WeixinQrCodeCampaign> qrCampaigns,
+            ServiceBase<WeixinAnalyticsSnapshot> analyticsSnapshots,
+            WeixinAuditLogService audit)
+        {
+            _accounts = accounts;
+            _gateway = gateway;
+            _templateTasks = templateTasks;
+            _groupTasks = groupTasks;
+            _qrCampaigns = qrCampaigns;
+            _analyticsSnapshots = analyticsSnapshots;
+            _audit = audit;
+        }
+
+        public async Task<WeixinTemplateMessageTask> SendTemplateAsync(
+            WeixinTemplateMessageTask task)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            try
+            {
+                var credentials = _accounts.GetCredentials(account);
+                var data = JsonConvert.DeserializeObject<Dictionary<string, object>>(task.DataJson)
+                    ?? new Dictionary<string, object>();
+                var result = await TemplateApi.SendTemplateMessageAsync(
+                    credentials.AppId,
+                    task.OpenId,
+                    task.TemplateId,
+                    task.Url,
+                    data,
+                    null,
+                    120000).ConfigureAwait(false);
+                if (result.errcode != 0)
+                {
+                    task.MarkFailed(result.errmsg);
+                }
+                else
+                {
+                    task.MarkSent(result.msgid.ToString());
+                }
+                await _templateTasks.SaveObjectAsync(task).ConfigureAwait(false);
+                await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP, task.OperatorName,
+                    "template.send", result.errcode == 0, result.errmsg).ConfigureAwait(false);
+                return task;
+            }
+            catch (Exception ex)
+            {
+                task.MarkFailed(ex.Message);
+                await _templateTasks.SaveObjectAsync(task).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        public async Task<WeixinGroupMessageTask> SubmitGroupMessageAsync(
+            WeixinGroupMessageTask task)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            if (!string.Equals(task.TargetType, "tag", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("当前群发任务只支持按标签发送。");
+            }
+
+            var credentials = _accounts.GetCredentials(account);
+            var result = await GroupMessageApi.SendGroupMessageByTagIdAsync(
+                credentials.AppId,
+                task.TargetValue,
+                task.MediaId,
+                GroupMessageType.mpnews,
+                false,
+                false,
+                null,
+                120000).ConfigureAwait(false);
+            if (result.errcode != 0)
+            {
+                task.MarkFailed(result.errmsg);
+            }
+            else
+            {
+                task.MarkSubmitted(result.msg_id.ToString());
+            }
+            await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
+            await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP, task.OperatorName,
+                "group-message.submit", result.errcode == 0, result.errmsg).ConfigureAwait(false);
+            return task;
+        }
+
+        public async Task<WeixinQrCodeCampaign> CreateQrCodeAsync(WeixinQrCodeCampaign campaign)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == campaign.MpAccountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            var credentials = _accounts.GetCredentials(account);
+            var result = await QrCodeApi.CreateAsync(
+                credentials.AppId,
+                campaign.ExpireAt.HasValue ? Math.Max(0, (int)(campaign.ExpireAt.Value - DateTime.UtcNow).TotalSeconds) : 0,
+                0,
+                QrCode_ActionName.QR_LIMIT_STR_SCENE,
+                campaign.SceneValue,
+                120000).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(result?.ticket))
+            {
+                throw new InvalidOperationException(result?.errmsg ?? "二维码创建失败。");
+            }
+            campaign.MarkReady(result.ticket, result.url);
+            await _qrCampaigns.SaveObjectAsync(campaign).ConfigureAwait(false);
+            await _audit.RecordAsync(campaign.MpAccountId, Senparc.Weixin.PlatformType.MP, null,
+                "qrcode.create", true, $"campaign:{campaign.Id}").ConfigureAwait(false);
+            return campaign;
+        }
+
+        public async Task<WeixinAnalyticsSnapshot> RefreshUserAnalyticsAsync(int accountId, DateTime snapshotDate)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            var credentials = _accounts.GetCredentials(account);
+            var begin = snapshotDate.Date.ToString("yyyy-MM-dd");
+            var end = snapshotDate.Date.ToString("yyyy-MM-dd");
+            var result = await AnalysisApi.GetUserSummaryAsync(credentials.AppId, begin, end, 120000)
+                .ConfigureAwait(false);
+            var json = JsonConvert.SerializeObject(result);
+            var payload = JObject.Parse(json);
+            if (payload["errcode"]?.Value<int>() is int errorCode && errorCode != 0)
+            {
+                throw new InvalidOperationException(payload["errmsg"]?.Value<string>() ?? "数据分析接口返回失败。");
+            }
+
+            var snapshot = await _analyticsSnapshots.GetObjectAsync(z =>
+                z.MpAccountId == accountId
+                && z.SnapshotDate == snapshotDate.Date
+                && z.MetricType == "user-summary").ConfigureAwait(false);
+            if (snapshot == null)
+            {
+                snapshot = new WeixinAnalyticsSnapshot(accountId, snapshotDate, "user-summary", json);
+                await _analyticsSnapshots.SaveObjectAsync(snapshot).ConfigureAwait(false);
+            }
+            else
+            {
+                snapshot.UpdateData(json);
+                await _analyticsSnapshots.SaveObjectAsync(snapshot).ConfigureAwait(false);
+            }
+            await _audit.RecordAsync(accountId, Senparc.Weixin.PlatformType.MP, null,
+                "analytics.refresh", true, $"metric:user-summary;date:{begin}").ConfigureAwait(false);
+            return snapshot;
+        }
+
+        private static void EnsureAccount(MpAccount account)
+        {
+            if (account == null) throw new InvalidOperationException("公众号配置不存在。");
+            if (!account.Enabled) throw new InvalidOperationException("公众号已停用。");
+        }
+    }
+}

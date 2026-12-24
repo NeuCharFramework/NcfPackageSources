@@ -175,6 +175,9 @@
   <data name="Admin.Nav.Back" xml:space="preserve">
     <value>Retour au menu parent</value>
   </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>Ouvrir le sous-menu</value>
+  </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Saisir un mot-clé pour filtrer le menu</value>
   </data>
