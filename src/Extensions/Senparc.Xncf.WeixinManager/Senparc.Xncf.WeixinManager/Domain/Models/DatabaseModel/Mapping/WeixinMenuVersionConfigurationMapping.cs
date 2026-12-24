@@ -21,10 +21,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         public override void Configure(EntityTypeBuilder<WeixinMenuVersion> builder)
         {
             base.Configure(builder);
-            var menuJsonColumnType = DatabaseConfigurationFactory.Instance.Current?.MultipleDatabaseType
-                == MultipleDatabaseType.Dm
-                ? "NCLOB"
-                : "TEXT";
+            var databaseType = DatabaseConfigurationFactory.Instance.Current?.MultipleDatabaseType;
+            var menuJsonColumnType = databaseType switch
+            {
+                MultipleDatabaseType.Dm => "NCLOB",
+                MultipleDatabaseType.SqlServer => "nvarchar(max)",
+                _ => "TEXT"
+            };
             builder.Property(z => z.MenuJson).HasColumnType(menuJsonColumnType);
             builder.HasIndex(z => new { z.MpAccountId, z.VersionNo }).IsUnique();
             builder.HasIndex(z => new { z.MpAccountId, z.Status });

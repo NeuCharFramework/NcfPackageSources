@@ -1121,7 +1121,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.SqlServer
 
                     b.Property<string>("MenuJson")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("MpAccountId")
                         .HasColumnType("int");

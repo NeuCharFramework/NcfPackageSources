@@ -583,6 +583,8 @@
   <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>Load version</value></data>
   <data name="Article.UploadCover" xml:space="preserve"><value>Upload cover</value></data>
   <data name="Article.CoverUploaded" xml:space="preserve"><value>Cover uploaded</value></data>
+  <data name="Article.CoverLimit" xml:space="preserve"><value>Cover images must be 10 MB or smaller.</value></data>
+  <data name="Article.CoverFormat" xml:space="preserve"><value>Cover images support BMP, PNG, JPEG, JPG, and GIF.</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>

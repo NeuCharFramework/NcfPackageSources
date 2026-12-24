@@ -163,17 +163,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
             if (length > ArticleImageLimit)
             {
-                throw new InvalidOperationException("正文图片不能超过 1 MB。");
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Article.ImageLimit", "Article images must be 1 MB or smaller."));
             }
             if (!string.Equals(contentType, "image/jpeg", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(contentType, "image/png", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("正文图片仅支持 JPG 或 PNG。");
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Article.ImageFormat", "Article images must be JPG or PNG."));
             }
 
             var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
             EnsureAccount(account);
-            var temporaryPath = Path.Combine(Path.GetTempPath(), $"ncf-weixin-{Guid.NewGuid():N}.img");
+            var temporaryPath = Path.Combine(
+                Path.GetTempPath(),
+                $"ncf-weixin-{Guid.NewGuid():N}{GetImageExtension(fileName, contentType)}");
             try
             {
                 await CopyWithLimitAsync(input, temporaryPath, ArticleImageLimit).ConfigureAwait(false);
@@ -223,17 +227,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
             if (length > coverLimit)
             {
-                throw new InvalidOperationException("封面图片不能超过 10 MB。");
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Article.CoverLimit", "Cover images must be 10 MB or smaller."));
             }
-            if (!string.Equals(contentType, "image/jpeg", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(contentType, "image/png", StringComparison.OrdinalIgnoreCase))
+            if (!IsSupportedPermanentImage(contentType))
             {
-                throw new InvalidOperationException("封面图片仅支持 JPG 或 PNG。");
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Article.CoverFormat", "Cover images support BMP, PNG, JPEG, JPG, and GIF."));
             }
 
             var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
             EnsureAccount(account);
-            var temporaryPath = Path.Combine(Path.GetTempPath(), $"ncf-weixin-cover-{Guid.NewGuid():N}.img");
+            var temporaryPath = Path.Combine(
+                Path.GetTempPath(),
+                $"ncf-weixin-cover-{Guid.NewGuid():N}{GetImageExtension(fileName, contentType)}");
             try
             {
                 await CopyWithLimitAsync(input, temporaryPath, coverLimit).ConfigureAwait(false);
@@ -424,6 +431,36 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 "${attribute}#",
                 RegexOptions.IgnoreCase);
             return sanitized;
+        }
+
+        private static bool IsSupportedPermanentImage(string contentType)
+        {
+            var normalized = contentType?.Split(';')[0].Trim();
+            return string.Equals(normalized, "image/bmp", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "image/png", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "image/jpeg", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalized, "image/gif", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string GetImageExtension(string fileName, string contentType)
+        {
+            var normalized = contentType?.Split(';')[0].Trim().ToLowerInvariant();
+            return normalized switch
+            {
+                "image/png" => ".png",
+                "image/bmp" => ".bmp",
+                "image/gif" => ".gif",
+                "image/jpeg" => ".jpg",
+                _ => Path.GetExtension(fileName)?.ToLowerInvariant() switch
+                {
+                    ".png" => ".png",
+                    ".bmp" => ".bmp",
+                    ".gif" => ".gif",
+                    ".jpeg" => ".jpg",
+                    ".jpg" => ".jpg",
+                    _ => ".jpg"
+                }
+            };
         }
 
         private static void EnsureAccount(MpAccount account)

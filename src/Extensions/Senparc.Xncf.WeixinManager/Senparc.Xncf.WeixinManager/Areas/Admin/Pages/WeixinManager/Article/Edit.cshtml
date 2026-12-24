@@ -51,7 +51,7 @@
                                 {{ ncfST('Article.UploadCover') }}
                             </el-button>
                         </el-input>
-                        <input ref="coverInput" type="file" accept="image/jpeg,image/png" style="display:none" @@change="onCoverSelected" />
+                        <input ref="coverInput" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="onCoverSelected" />
                     </el-form-item>
                     <el-form-item :label="ncfST('Article.ChangeNote')">
                         <el-input v-model="article.changeNote" maxlength="300"></el-input>
@@ -121,7 +121,7 @@
 }
 
 @section scripts {
-    @await Html.PartialAsync("_LocalizationScripts")
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
     <script>
         (function () {
             const initial = @Html.Raw(articleJson);

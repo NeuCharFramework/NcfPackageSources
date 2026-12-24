@@ -96,7 +96,7 @@
   <data name="Vector.Add" xml:space="preserve"><value>添加</value></data>
   <data name="Vector.Alias" xml:space="preserve"><value>别名</value></data>
   <data name="Vector.DeploymentName" xml:space="preserve"><value>部署名称</value></data>
-  <data name="Vector.Endpoint" xml:space="preserve"><value>Endpoint</value></data>
+  <data name="Vector.Endpoint" xml:space="preserve"><value>终结点</value></data>
   <data name="Vector.DatabaseType" xml:space="preserve"><value>向量数据库类型</value></data>
   <data name="Vector.Note" xml:space="preserve"><value>备注</value></data>
   <data name="Vector.AddTime" xml:space="preserve"><value>添加时间</value></data>
@@ -849,13 +849,13 @@
   <data name="FineTuning.DiagnosticsTitle" xml:space="preserve"><value>环境诊断</value></data>
   <data name="FineTuning.RunDiagnostics" xml:space="preserve"><value>运行诊断</value></data>
   <data name="FineTuning.DiagnosticsHelp" xml:space="preserve"><value>只检查配置、Worker、模型目录和 FileManager，不会安装软件或执行任意命令。</value></data>
-  <data name="FineTuning.DiagnosticsWorker" xml:space="preserve"><value>Worker</value></data>
+  <data name="FineTuning.DiagnosticsWorker" xml:space="preserve"><value>Worker 进程</value></data>
   <data name="FineTuning.DiagnosticsModels" xml:space="preserve"><value>可用模型</value></data>
-  <data name="FineTuning.DiagnosticsFileManager" xml:space="preserve"><value>FileManager</value></data>
+  <data name="FineTuning.DiagnosticsFileManager" xml:space="preserve"><value>文件管理</value></data>
   <data name="FineTuning.ModelPreparationTitle" xml:space="preserve"><value>安全模型准备</value></data>
   <data name="FineTuning.ModelPreparationHelp" xml:space="preserve"><value>搜索仅通过运维配置的白名单 Provider 目录进行。选择的模型和 Revision 下载前仍会经过 manifest、大小、路径及完整性校验；不会执行命令，也不会把 Token 暴露给浏览器。</value></data>
-  <data name="FineTuning.Provider" xml:space="preserve"><value>Provider</value></data>
-  <data name="FineTuning.Revision" xml:space="preserve"><value>Revision</value></data>
+  <data name="FineTuning.Provider" xml:space="preserve"><value>提供程序</value></data>
+  <data name="FineTuning.Revision" xml:space="preserve"><value>版本</value></data>
   <data name="FineTuning.TargetDirectory" xml:space="preserve"><value>目标目录</value></data>
   <data name="FineTuning.CheckModel" xml:space="preserve"><value>检查模型</value></data>
   <data name="FineTuning.DownloadModel" xml:space="preserve"><value>下载模型</value></data>
@@ -944,9 +944,9 @@
   <data name="FineTuning.BehaviorProposalHelp" xml:space="preserve"><value>默认 Chat 提供程序只读取所选 owner 和 Workspace 范围内明确点赞的回复，原始对话不会返回到此页面。</value></data>
   <data name="FineTuning.ProviderKey" xml:space="preserve"><value>提供程序 Key</value></data>
   <data name="FineTuning.ProposalKey" xml:space="preserve"><value>提案 Key</value></data>
-  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>Workspace ID</value></data>
+  <data name="FineTuning.WorkspaceId" xml:space="preserve"><value>工作区 ID</value></data>
   <data name="FineTuning.SourceRevision" xml:space="preserve"><value>源版本</value></data>
-  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>ChangeSet ID</value></data>
+  <data name="FineTuning.ChangeSetId" xml:space="preserve"><value>变更集 ID</value></data>
   <data name="FineTuning.MaxExamples" xml:space="preserve"><value>最大样本数</value></data>
   <data name="FineTuning.MaxRows" xml:space="preserve"><value>最大行数</value></data>
   <data name="FineTuning.EvaluationRatio" xml:space="preserve"><value>评估集比例</value></data>
@@ -962,7 +962,7 @@
   <data name="FineTuning.ModelProposalHelp" xml:space="preserve"><value>只有完成的 Artifact 已导入 FileManager 后才可填写 Worker Artifact 绑定。服务端会重新验证清单、哈希、基础模型指纹和租户绑定。</value></data>
   <data name="FineTuning.DatasetProposalId" xml:space="preserve"><value>数据集提案 ID</value></data>
   <data name="FineTuning.JobExternalId" xml:space="preserve"><value>Worker 任务 ID</value></data>
-  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>Artifact ID</value></data>
+  <data name="FineTuning.ArtifactExternalId" xml:space="preserve"><value>制品 ID</value></data>
   <data name="FineTuning.ModelAlias" xml:space="preserve"><value>模型别名</value></data>
   <data name="FineTuning.ModelId" xml:space="preserve"><value>模型 ID</value></data>
   <data name="FineTuning.ExpectedBaseModel" xml:space="preserve"><value>预期基础模型</value></data>

@@ -582,6 +582,8 @@
   <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>载入版本</value></data>
   <data name="Article.UploadCover" xml:space="preserve"><value>上传封面</value></data>
   <data name="Article.CoverUploaded" xml:space="preserve"><value>封面已上传</value></data>
+  <data name="Article.CoverLimit" xml:space="preserve"><value>封面图片不能超过 10 MB</value></data>
+  <data name="Article.CoverFormat" xml:space="preserve"><value>封面图片支持 BMP、PNG、JPEG、JPG 和 GIF</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>刷新草稿列表</value></data>

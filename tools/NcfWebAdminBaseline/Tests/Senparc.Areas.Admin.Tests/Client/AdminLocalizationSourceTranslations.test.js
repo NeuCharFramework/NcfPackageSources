@@ -41,4 +41,6 @@ test('source translation lookup falls back across namespaces instead of exposing
 
     assert.equal(window.ncfST('User.FilterKeyword'), 'OpenId / 昵称 / 备注');
     assert.equal(window.ncfST('Other.Key'), 'Other value');
+    assert.equal(window.ncfI18n['User.FilterKeyword'], 'OpenId / 昵称 / 备注');
+    assert.equal(window.ncfI18n['Other.Key'], 'Other value');
 });
