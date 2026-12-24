@@ -37,6 +37,15 @@ Vue.prototype.leaveNavMenu = function () {
     Store.commit('setNavigationPath', path);
 };
 
+Vue.prototype.goNavMenuLevel = function (level) {
+    var requestedLevel = Number(level);
+    var path = Store.state.navMenu.navigationPath.slice();
+    if (!Number.isInteger(requestedLevel) || requestedLevel < 0 || requestedLevel >= path.length) {
+        return;
+    }
+    Store.commit('setNavigationPath', path.slice(0, requestedLevel + 1));
+};
+
 function currentAdminTab() {
     var tabs = Store.state.adminTabs && Store.state.adminTabs.tabs || [];
     return tabs.find(function (tab) {
@@ -77,6 +86,15 @@ function findRenderedMenuItem(index) {
     return null;
 }
 
+function isRenderedMenuItemVisible(index) {
+    var target = findRenderedMenuItem(index);
+    if (!target || typeof target.getBoundingClientRect !== 'function') {
+        return false;
+    }
+    var rect = target.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+}
+
 function scrollNavMenuItemIntoView(index) {
     Vue.nextTick(function () {
         var schedule = window.requestAnimationFrame || function (callback) {
@@ -114,10 +132,14 @@ window.ncfEnterAdminMenu = function (menuId) {
     if (!id) {
         return;
     }
-    var path = Store.state.navMenu.navigationPath.slice();
-    if (path.indexOf(id) < 0) {
-        path.push(id);
-        Store.commit('setNavigationPath', path);
+    var menuPath = window.NcfAdminNavMenu.findMenuPath(
+        Store.state.navMenu.navMenuList,
+        id,
+        '');
+    if (menuPath.length) {
+        Store.commit(
+            'setNavigationPath',
+            window.NcfAdminNavMenu.navigationPathForMenuPath(menuPath));
     }
 };
 
@@ -137,6 +159,15 @@ window.ncfSyncAdminMenuSelection = function (menuIndex, menuUrl) {
 
     var navigation = window.NcfAdminNavMenu.navigationForTarget(menuList, targetIndex, targetUrl);
     if (!navigation.menuPath.length) {
+        return;
+    }
+
+    var targetNode = navigation.menuPath[navigation.menuPath.length - 1];
+    var targetIsLeaf = !(targetNode.children && targetNode.children.length);
+    if (targetIsLeaf && isRenderedMenuItemVisible(navigation.targetId)) {
+        // Clicking a visible page must not unexpectedly replace the expanded
+        // XNCF menu with a deeper level. Deep navigation is only for folders.
+        scrollNavMenuItemIntoView(navigation.targetId);
         return;
     }
 

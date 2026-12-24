@@ -1421,10 +1421,16 @@ li {
 .admin-nav-level-header {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-height: 44px;
     padding: 4px 8px 0;
+    overflow-x: auto;
     box-sizing: border-box;
+    scrollbar-width: none;
+}
+
+.admin-nav-level-header::-webkit-scrollbar {
+    display: none;
 }
 
 .admin-nav-level-back {
@@ -1448,6 +1454,49 @@ li {
     background: rgba(255, 255, 255, 0.14);
     border-color: rgba(255, 255, 255, 0.22);
     outline: none;
+}
+
+.admin-nav-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 3px;
+    min-width: 0;
+}
+
+.admin-nav-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 32px;
+    padding: 0 5px;
+    color: rgba(191, 203, 217, 0.72);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-nav-breadcrumb:hover,
+.admin-nav-breadcrumb:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    outline: none;
+}
+
+.admin-nav-breadcrumb.is-current {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    cursor: default;
+}
+
+.admin-nav-breadcrumb i {
+    color: rgba(191, 203, 217, 0.5);
+    font-size: 10px;
 }
 
 .admin-nav-level-title {

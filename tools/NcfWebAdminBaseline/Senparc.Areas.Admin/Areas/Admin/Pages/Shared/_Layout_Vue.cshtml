@@ -120,7 +120,18 @@
                             <i class="el-icon-arrow-left"></i>
                             <span>{{ ncfAdminNavBackLabel }}</span>
                         </button>
-                        <span class="admin-nav-level-title">{{ Store.getters.currentNavMenuTitle }}</span>
+                        <div class="admin-nav-breadcrumbs" aria-label="@AR["Admin.Nav.Back"]">
+                            <button v-for="(node, index) in Store.getters.currentNavMenu.nodes"
+                                    :key="node.id || node.index || index"
+                                    type="button"
+                                    class="admin-nav-breadcrumb"
+                                    :class="{ 'is-current': index === Store.getters.currentNavMenu.nodes.length - 1 }"
+                                    @@click="goNavMenuLevel(index)">
+                                <span>{{ node.menuName }}</span>
+                                <i v-if="index < Store.getters.currentNavMenu.nodes.length - 1"
+                                   class="el-icon-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
                     <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : (Store.state.navMenu.navigationPath.length ? 'calc(100vh - 166px)' : 'calc(100vh - 122px)')}">
                         <el-menu :key="Store.getters.navMenuRenderKey"

@@ -362,8 +362,6 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
     #region Legacy section
 
     /// <summary>
-    /// Stores the apply ai change.
-    /// </summary>
     /// Generates a board change from a natural-language instruction, validates every
     /// selected Function against the catalog, and persists the accepted blocks.
     /// </summary>

@@ -12,7 +12,7 @@ test('legacy flat area menus resolve without a navigation drill-down', function 
         }
     ];
     const result = navMenu.navigationForTarget(menu, 'home', '/Admin/Module/Index');
-    assert.deepEqual(result.navigationPath, []);
+    assert.deepEqual(result.navigationPath, ['module']);
     assert.deepEqual(result.openedMenus, ['module']);
     assert.equal(result.targetId, 'home');
 });
@@ -38,7 +38,7 @@ test('nested XNCF menus resolve every focused level and keep the parent menu ope
         }
     ];
     const result = navMenu.navigationForTarget(menu, 'accounts', '/Admin/Weixin/Mp/Accounts');
-    assert.deepEqual(result.navigationPath, ['weixin', 'mp']);
+    assert.deepEqual(result.navigationPath, ['extensions', 'weixin', 'mp']);
     assert.deepEqual(result.openedMenus, ['extensions']);
     assert.deepEqual(result.menuPath.map(navMenu.nodeId), ['extensions', 'weixin', 'mp', 'accounts']);
 });
@@ -53,13 +53,35 @@ test('childrenAtPath returns the current recursive menu level', function () {
     assert.deepEqual(result.items.map(navMenu.nodeId), ['page']);
 });
 
-test('XNCF module roots remain dropdown menus before an explicit drill-down', function () {
+test('generated menu IDs can change while URL keeps the active tab on its level', function () {
     const menu = [{
-        id: 'module',
+        id: 'published-module',
         isXncfModule: true,
-        children: [{ id: 'group', children: [{ id: 'page', children: [] }] }]
+        children: [{ id: 'page', url: '/Admin/Module/Page?uid=module', children: [] }]
     }];
-    const result = navMenu.navigationForTarget(menu, 'group', '');
-    assert.deepEqual(result.navigationPath, ['module', 'group']);
-    assert.equal(menu[0].isXncfModule, true);
+    const result = navMenu.navigationForTarget(
+        menu,
+        'old-generated-id',
+        '/Admin/Module/Page/?embedded=1&ncfTab=1&uid=module#session-15');
+    assert.deepEqual(result.navigationPath, ['published-module']);
+    assert.equal(result.targetId, 'page');
+});
+
+test('clicking a directory includes that directory in the visible path', function () {
+    const menu = [{
+        id: 'extensions',
+        children: [{
+            id: 'module',
+            isXncfModule: true,
+            children: [{ id: 'group', children: [{ id: 'page', children: [] }] }]
+        }]
+    }];
+    const path = navMenu.findMenuPath(menu, 'group', '');
+    assert.deepEqual(navMenu.navigationPathForMenuPath(path), ['extensions', 'module', 'group']);
+});
+
+test('invalid navigation paths do not render the root menu as a deeper level', function () {
+    const result = navMenu.childrenAtPath([{ id: 'root', children: [] }], ['missing']);
+    assert.deepEqual(result.items, []);
+    assert.equal(result.valid, false);
 });

@@ -24,26 +24,36 @@
     }
 
     function normalizeUrl(url) {
-        return String(url || '')
-            .replace(/^https?:\/\/[^/]+/i, '')
-            .replace(/[?&](embedded|ncfTab)=1(?=&|$)/gi, '')
-            .replace(/[?&]$/, '')
-            .toLowerCase();
+        var raw = String(url || '').trim();
+        if (!raw) {
+            return '';
+        }
+        try {
+            var parsed = new URL(raw, 'http://localhost');
+            ['embedded', 'ncfTab', 'ncfShell', 'ncfOpen'].forEach(function (name) {
+                parsed.searchParams.delete(name);
+            });
+            if (typeof parsed.searchParams.sort === 'function') {
+                parsed.searchParams.sort();
+            }
+            var pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+            return pathname.toLowerCase()
+                + (parsed.search ? parsed.search.toLowerCase() : '');
+        } catch (error) {
+            return raw
+                .replace(/^https?:\/\/[^/]+/i, '')
+                .replace(/[?&](embedded|ncfTab|ncfShell|ncfOpen)=[^&]*/gi, '')
+                .replace(/[?&]$/, '')
+                .toLowerCase();
+        }
     }
 
-    function findMenuPath(menuList, targetIndex, targetUrl) {
-        var wantedIndex = targetIndex === undefined || targetIndex === null || targetIndex === ''
-            ? ''
-            : String(targetIndex);
-        var wantedUrl = normalizeUrl(targetUrl);
-
+    function findMenuPathByValue(menuList, matcher) {
         function visit(list, ancestors) {
             for (var i = 0; i < (list || []).length; i += 1) {
                 var item = list[i];
                 var path = (ancestors || []).concat([item]);
-                var indexMatches = wantedIndex && nodeIndex(item) === wantedIndex;
-                var urlMatches = wantedUrl && normalizeUrl(item.url) === wantedUrl;
-                if (indexMatches || (!wantedIndex && urlMatches)) {
+                if (matcher(item)) {
                     return path;
                 }
                 var nested = visit(item && item.children, path);
@@ -54,22 +64,42 @@
             return null;
         }
 
-        return visit(menuList, []) || [];
+        return visit(menuList, []);
     }
 
-    function drilldownPath(menuPath) {
-        var result = [];
-        var focused = false;
-        (menuPath || []).forEach(function (item) {
-            var children = item && item.children || [];
-            if (item && item.isXncfModule) {
-                focused = true;
-            }
-            if (focused && children.length) {
-                result.push(nodeId(item));
-            }
-        });
-        return result;
+    function findMenuPath(menuList, targetIndex, targetUrl) {
+        var wantedIndex = targetIndex === undefined || targetIndex === null || targetIndex === ''
+            ? ''
+            : String(targetIndex);
+        var wantedUrl = normalizeUrl(targetUrl);
+        var path = wantedIndex
+            ? findMenuPathByValue(menuList, function (item) {
+                return nodeIndex(item) === wantedIndex;
+            })
+            : null;
+
+        // Generated menu IDs can change when a module is published, hidden, or
+        // unavailable. Fall back to the stable URL so an existing tab still
+        // resolves to the correct level.
+        if (!path && wantedUrl) {
+            path = findMenuPathByValue(menuList, function (item) {
+                return normalizeUrl(item.url) === wantedUrl;
+            });
+        }
+
+        return path || [];
+    }
+
+    function navigationPathForMenuPath(menuPath) {
+        if (!menuPath || !menuPath.length) {
+            return [];
+        }
+        var target = menuPath[menuPath.length - 1];
+        var targetHasChildren = target && target.children && target.children.length;
+        var visiblePath = targetHasChildren
+            ? menuPath
+            : menuPath.slice(0, -1);
+        return visiblePath.map(nodeId);
     }
 
     function openedPath(menuPath) {
@@ -91,7 +121,7 @@
         var path = findMenuPath(menuList, targetIndex, targetUrl);
         return {
             menuPath: path,
-            navigationPath: drilldownPath(path),
+            navigationPath: navigationPathForMenuPath(path),
             openedMenus: openedPath(path),
             targetId: path.length ? nodeIndex(path[path.length - 1]) : ''
         };
@@ -113,6 +143,7 @@
         (path || []).forEach(function (id) {
             var node = findNodeById(items, id);
             if (!node) {
+                items = [];
                 return;
             }
             nodes.push(node);
@@ -120,13 +151,15 @@
         });
         return {
             items: items,
-            nodes: nodes
+            nodes: nodes,
+            valid: nodes.length === (path || []).length
         };
     }
 
     return {
         childrenAtPath: childrenAtPath,
         findMenuPath: findMenuPath,
+        navigationPathForMenuPath: navigationPathForMenuPath,
         navigationForTarget: navigationForTarget,
         nodeId: nodeId,
         nodeIndex: nodeIndex
