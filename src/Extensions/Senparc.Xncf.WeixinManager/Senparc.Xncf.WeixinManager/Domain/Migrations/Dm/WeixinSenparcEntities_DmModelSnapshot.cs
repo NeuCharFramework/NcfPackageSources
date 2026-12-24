@@ -286,6 +286,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Dm
                     b.Property<bool>("Flag")
                         .HasColumnType("BIT");
 
+                    b.Property<string>("GroupKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
                     b.Property<DateTime?>("LastPublishedAt")
                         .HasColumnType("TIMESTAMP");
 
@@ -311,6 +315,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Dm
                         .HasMaxLength(2000)
                         .HasColumnType("NVARCHAR2(2000)");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INT");
+
                     b.Property<string>("Status")
                         .HasMaxLength(30)
                         .HasColumnType("NVARCHAR2(30)");
@@ -324,6 +331,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Dm
                         .HasColumnType("NVARCHAR2(120)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MpAccountId", "GroupKey", "SortOrder");
 
                     b.HasIndex("MpAccountId", "Status", "LastUpdateTime");
 

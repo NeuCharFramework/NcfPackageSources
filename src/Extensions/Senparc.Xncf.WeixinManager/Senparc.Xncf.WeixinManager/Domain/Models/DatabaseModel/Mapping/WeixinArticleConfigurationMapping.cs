@@ -21,6 +21,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         {
             base.Configure(builder);
             builder.HasIndex(z => new { z.MpAccountId, z.Status, z.LastUpdateTime });
+            builder.HasIndex(z => new { z.MpAccountId, z.GroupKey, z.SortOrder });
             builder.HasMany(z => z.Versions)
                 .WithOne(z => z.Article)
                 .HasForeignKey(z => z.WeixinArticleId)

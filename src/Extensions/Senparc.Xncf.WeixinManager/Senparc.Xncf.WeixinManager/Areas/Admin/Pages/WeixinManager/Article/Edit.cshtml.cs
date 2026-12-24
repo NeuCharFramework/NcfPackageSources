@@ -32,6 +32,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
         public WeixinArticleEditDto Article { get; set; } = new();
 
         public IReadOnlyList<MpAccount> Accounts { get; private set; } = Array.Empty<MpAccount>();
+        public IReadOnlyList<WeixinArticleEditDto> GroupArticles { get; private set; } = Array.Empty<WeixinArticleEditDto>();
         public int AccountId { get; private set; }
         public bool IsEdit => Article.Id > 0;
 
@@ -54,10 +55,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
                 {
                     return RenderError(WeixinManagerResource.Get("Article.Error.NotFound", "The article was not found."));
                 }
+                GroupArticles = await _articles.GetGroupEditDtosAsync(AccountId, id).ConfigureAwait(false);
             }
             else
             {
                 Article.AccountId = AccountId;
+                Article.GroupKey = Guid.NewGuid().ToString("N");
+                GroupArticles = new[] { Article };
             }
 
             return Page();

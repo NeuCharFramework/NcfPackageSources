@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = Model.IsEdit ? XR["Article.EditTitle"] : XR["Article.NewTitle"];
     Layout = "_Layout_Vue";
-    var articleJson = JsonSerializer.Serialize(Model.Article, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    var articlesJson = JsonSerializer.Serialize(Model.GroupArticles, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 }
 
 @section breadcrumbs {
@@ -22,6 +22,21 @@
         </div>
         <el-alert v-if="message" :title="message" type="success" :closable="false" show-icon></el-alert>
         <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon></el-alert>
+        <div class="weixin-article-series-toolbar">
+            <el-button v-for="(item, index) in articles" :key="index"
+                       size="small" :type="activeArticleIndex === index ? 'primary' : ''"
+                       @@click="selectArticle(index)">
+                {{ index + 1 }}. {{ item.title || ncfST('Article.Untitled') }}
+            </el-button>
+            <el-button-group v-if="articles.length > 1">
+                <el-button size="mini" :disabled="activeArticleIndex === 0" @@click="moveArticle(-1)">↑</el-button>
+                <el-button size="mini" :disabled="activeArticleIndex === articles.length - 1" @@click="moveArticle(1)">↓</el-button>
+            </el-button-group>
+            <el-button size="small" icon="el-icon-plus" :disabled="articles.length >= 8" @@click="addArticle">
+                {{ ncfST('Article.AddArticle') }}
+            </el-button>
+            <span class="weixin-article-series-hint">{{ ncfST('Article.SeriesHint') }}</span>
+        </div>
         <el-row :gutter="20">
             <el-col :xs="24" :lg="15">
                 <el-form label-width="110px" class="weixin-article-form">
@@ -74,11 +89,13 @@
                              class="weixin-wysiwyg-editor"
                              contenteditable="true"
                              spellcheck="true"
+                             aria-label="@XR["Article.Content"]"
                              @@input="syncContent"
+                             @@compositionstart="compositionStart"
+                             @@compositionend="compositionEnd"
                              @@paste="handlePaste"
                              @@drop.prevent="handleDrop"
-                             @@dragover.prevent
-                             v-html="article.contentHtml"></div>
+                             @@dragover.prevent></div>
                         <div class="weixin-editor-hint">{{ ncfST('Article.ImagePasteHint') }}</div>
                     </el-form-item>
                 </el-form>
@@ -86,6 +103,9 @@
             <el-col :xs="24" :lg="9">
                 <el-card shadow="never" class="weixin-article-preview">
                     <div slot="header">{{ ncfST('Article.Content') }}</div>
+                    <div class="weixin-article-preview-cover" v-if="coverPreviewUrl">
+                        <img :src="coverPreviewUrl" alt="" />
+                    </div>
                     <h2>{{ article.title || ncfST('Article.Title') }}</h2>
                     <div class="weixin-article-preview-meta">{{ article.author }}</div>
                     <div class="weixin-article-preview-body" v-html="article.contentHtml"></div>
@@ -106,12 +126,16 @@
     <style>
         .weixin-article-form { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
         .weixin-editor-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+        .weixin-article-series-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+        .weixin-article-series-hint { color:var(--admin-muted); font-size:12px; }
         .weixin-wysiwyg-editor { min-height:520px; padding:18px; border:1px solid var(--admin-border); border-radius:8px; color:var(--admin-text); background:var(--admin-input-bg); line-height:1.8; overflow:auto; }
         .weixin-wysiwyg-editor:focus { outline:0; border-color:var(--admin-link); box-shadow:0 0 0 3px rgba(64,158,255,.14); }
         .weixin-wysiwyg-editor img { max-width:100%; height:auto; }
         .weixin-editor-hint { margin-top:6px; color:var(--admin-muted); font-size:12px; }
         .weixin-article-preview { position:sticky; top:12px; }
         .weixin-article-preview h2 { color:var(--admin-text); font-size:22px; line-height:1.4; }
+        .weixin-article-preview-cover { margin:-18px -18px 16px; }
+        .weixin-article-preview-cover img { display:block; width:100%; max-height:260px; object-fit:cover; }
         .weixin-article-preview-meta { margin-bottom:16px; color:var(--admin-muted); font-size:12px; }
         .weixin-article-preview-body { color:var(--admin-text); line-height:1.8; overflow-wrap:anywhere; }
         .weixin-article-preview-body img { max-width:100%; height:auto; }
@@ -124,11 +148,13 @@
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
     <script>
         (function () {
-            const initial = @Html.Raw(articleJson);
+            const initial = @Html.Raw(articlesJson);
             new Vue({
                 el: '#weixin-article-editor',
                 data: {
-                    article: initial || { accountId: @Model.Article.AccountId, title: '', author: '', digest: '', contentHtml: '', contentSourceUrl: '', coverMediaId: '', changeNote: '' },
+                    articles: initial && initial.length ? initial : [{ accountId: @Model.Article.AccountId, groupKey: '@(Model.Article.GroupKey ?? "")', sortOrder: 0, title: '', author: '', digest: '', contentHtml: '', contentSourceUrl: '', coverMediaId: '', changeNote: '' }],
+                    activeArticleIndex: 0,
+                    coverPreviewUrls: {},
                     saving: false,
                     savingDraft: false,
                     publishing: false,
@@ -137,9 +163,13 @@
                     message: '',
                     error: '',
                     uid: '',
-                    dirty: false
+                    dirty: false,
+                    coverPreviewUrl: '',
+                    composing: false
                 },
                 computed: {
+                    article() { return this.articles[this.activeArticleIndex]; },
+                    coverPreviewUrl() { return this.coverPreviewUrls[this.activeArticleIndex] || ''; },
                     isEdit() { return !!this.article.id; }
                 },
                 mounted() {
@@ -149,15 +179,56 @@
                 },
                 beforeDestroy() { window.removeEventListener('beforeunload', this.beforeUnload); },
                 methods: {
+                    selectArticle(index) {
+                        this.activeArticleIndex = index;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = this.article.contentHtml || ''; });
+                    },
+                    addArticle() {
+                        if (this.articles.length >= 8) return;
+                        const groupKey = this.article.groupKey || ('group-' + Date.now());
+                        this.articles.push({
+                            accountId: this.article.accountId,
+                            groupKey: groupKey,
+                            sortOrder: this.articles.length,
+                            title: '',
+                            author: this.article.author || '',
+                            digest: '',
+                            contentHtml: '',
+                            contentSourceUrl: '',
+                            coverMediaId: '',
+                            changeNote: ''
+                        });
+                        this.activeArticleIndex = this.articles.length - 1;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = ''; });
+                    },
+                    moveArticle(direction) {
+                        const nextIndex = this.activeArticleIndex + direction;
+                        if (nextIndex < 0 || nextIndex >= this.articles.length) return;
+                        const items = this.articles.slice();
+                        const current = items[this.activeArticleIndex];
+                        items[this.activeArticleIndex] = items[nextIndex];
+                        items[nextIndex] = current;
+                        items.forEach((item, index) => { item.sortOrder = index; });
+                        this.articles = items;
+                        this.activeArticleIndex = nextIndex;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = this.article.contentHtml || ''; });
+                    },
                     beforeUnload(event) {
                         if (this.dirty) {
                             event.preventDefault();
                             event.returnValue = '';
                         }
                     },
-                    syncContent() {
+                    syncContent(event) {
                         this.article.contentHtml = this.$refs.editor.innerHTML;
                         this.dirty = true;
+                    },
+                    compositionStart() {
+                        this.composing = true;
+                    },
+                    compositionEnd() {
+                        this.composing = false;
+                        this.syncContent();
                     },
                     command(name, value) {
                         this.$refs.editor.focus();
@@ -216,6 +287,7 @@
                         form.append('file', file);
                         this.uploadingCover = true;
                         this.error = '';
+                        this.$set(this.coverPreviewUrls, this.activeArticleIndex, URL.createObjectURL(file));
                         return service.post('@Url.Page("Edit")?handler=UploadCoverAjax&uid=@Model.Uid', form, { customAlert: true })
                             .then(response => {
                                 const body = response.data || {};
@@ -263,19 +335,27 @@
                             .catch(error => { this.error = error.message || ncfST('Article.Error.Invalid'); })
                             .finally(() => { this.saving = false; });
                     },
+                    saveAllLocal() {
+                        let chain = Promise.resolve();
+                        this.articles.forEach(item => {
+                            chain = chain.then(() => service.post('@Url.Page("Edit")?handler=SaveAjax&uid=@Model.Uid', item, { customAlert: true })
+                                .then(response => {
+                                    const body = response.data || {};
+                                    if (!body.success) throw new Error(body.msg || ncfST('Article.Error.Invalid'));
+                                    item.id = body.data.articleId;
+                                }));
+                        });
+                        return chain;
+                    },
                     saveDraft() {
-                        if (!this.article.id) {
-                            return this.saveLocal().then(() => {
-                                if (this.article.id) return this.saveDraft();
-                            });
-                        }
+                        if (!this.articles.length) return Promise.resolve();
                         this.savingDraft = true;
                         this.message = '';
                         this.error = '';
-                        return service.post('@Url.Page("Edit")?handler=SaveDraftAjax&uid=@Model.Uid', {
+                        return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=SaveDraftAjax&uid=@Model.Uid', {
                             accountId: this.article.accountId,
-                            articleId: this.article.id
-                        }, { customAlert: true })
+                            articleId: this.articles[0].id
+                        }, { customAlert: true }))
                             .then(response => {
                                 const body = response.data || {};
                                 if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));
@@ -286,18 +366,13 @@
                             .finally(() => { this.savingDraft = false; });
                     },
                     publish() {
-                        if (!this.article.id) {
-                            return this.saveLocal().then(() => {
-                                if (this.article.id) return this.publish();
-                            });
-                        }
                         this.publishing = true;
                         this.message = '';
                         this.error = '';
-                        return service.post('@Url.Page("Edit")?handler=PublishAjax&uid=@Model.Uid', {
+                        return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=PublishAjax&uid=@Model.Uid', {
                             accountId: this.article.accountId,
-                            articleId: this.article.id
-                        }, { customAlert: true })
+                            articleId: this.articles[0].id
+                        }, { customAlert: true }))
                             .then(response => {
                                 const body = response.data || {};
                                 if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));

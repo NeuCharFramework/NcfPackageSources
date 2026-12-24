@@ -104,6 +104,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             {
                 Id = article.Id,
                 AccountId = article.MpAccountId,
+                GroupKey = article.GroupKey,
+                SortOrder = article.SortOrder,
                 Title = version?.Title ?? article.Title,
                 Author = version?.Author ?? article.Author,
                 Digest = version?.Digest ?? article.Digest,
@@ -112,6 +114,30 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 CoverMediaId = version?.CoverMediaId,
                 ChangeNote = version?.ChangeNote
             };
+        }
+
+        public async Task<IReadOnlyList<WeixinArticleEditDto>> GetGroupEditDtosAsync(int accountId, int articleId)
+        {
+            var article = await _articles.GetObjectAsync(z => z.Id == articleId && z.MpAccountId == accountId)
+                .ConfigureAwait(false);
+            if (article == null)
+            {
+                return Array.Empty<WeixinArticleEditDto>();
+            }
+
+            var group = string.IsNullOrWhiteSpace(article.GroupKey)
+                ? new[] { article }
+                : (await _articles.GetFullListAsync(
+                    z => z.MpAccountId == accountId && z.GroupKey == article.GroupKey,
+                    z => z.SortOrder,
+                    OrderingType.Ascending).ConfigureAwait(false)).ToArray();
+            var result = new List<WeixinArticleEditDto>();
+            foreach (var item in group)
+            {
+                var dto = await GetEditDtoAsync(accountId, item.Id).ConfigureAwait(false);
+                if (dto != null) result.Add(dto);
+            }
+            return result;
         }
 
         public async Task<WeixinArticle> SaveAsync(WeixinArticleEditDto dto, string operatorName)
@@ -129,6 +155,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             article.UpdateProfile(dto.Title, dto.Author, dto.Digest, dto.ContentSourceUrl);
+            article.SetGroup(dto.GroupKey ?? article.GroupKey, dto.SortOrder);
             await _articles.SaveObjectAsync(article).ConfigureAwait(false);
 
             var latestVersion = (await _versions.GetFullListAsync(
@@ -287,9 +314,39 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var version = await _versions.GetObjectAsync(
                 z => z.WeixinArticleId == article.Id && z.VersionNo == article.CurrentVersionNo)
                 .ConfigureAwait(false);
-            if (version == null || string.IsNullOrWhiteSpace(version.CoverMediaId))
+            if (version == null) throw new InvalidOperationException("文章版本不存在。");
+
+            var groupArticles = string.IsNullOrWhiteSpace(article.GroupKey)
+                ? new[] { article }
+                : (await _articles.GetFullListAsync(
+                    z => z.MpAccountId == accountId && z.GroupKey == article.GroupKey,
+                    z => z.SortOrder,
+                    OrderingType.Ascending).ConfigureAwait(false)).ToArray();
+            if (groupArticles.Length > 8)
             {
-                throw new InvalidOperationException("发布到微信草稿箱前必须设置封面 media_id。");
+                throw new InvalidOperationException("一次微信图文草稿最多包含 8 篇文章。");
+            }
+
+            var drafts = new List<DraftModel>();
+            foreach (var groupArticle in groupArticles)
+            {
+                var groupVersion = await _versions.GetObjectAsync(
+                    z => z.WeixinArticleId == groupArticle.Id && z.VersionNo == groupArticle.CurrentVersionNo)
+                    .ConfigureAwait(false);
+                if (groupVersion == null || string.IsNullOrWhiteSpace(groupVersion.CoverMediaId))
+                {
+                    throw new InvalidOperationException("图文合集中的每篇文章都必须设置封面 media_id。");
+                }
+                drafts.Add(new DraftModel
+                {
+                    title = groupVersion.Title,
+                    author = groupVersion.Author,
+                    digest = groupVersion.Digest,
+                    content = groupVersion.ContentHtml,
+                    content_source_url = groupArticle.ContentSourceUrl,
+                    thumb_media_id = groupVersion.CoverMediaId,
+                    show_cover_pic = "1"
+                });
             }
 
             var record = new WeixinArticlePublishRecord(
@@ -297,16 +354,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             await _publishRecords.SaveObjectAsync(record).ConfigureAwait(false);
             try
             {
-                var result = await _gateway.SaveDraftAsync(account, new DraftModel
-                {
-                    title = version.Title,
-                    author = version.Author,
-                    digest = version.Digest,
-                    content = version.ContentHtml,
-                    content_source_url = article.ContentSourceUrl,
-                    thumb_media_id = version.CoverMediaId,
-                    show_cover_pic = "1"
-                }).ConfigureAwait(false);
+                var result = await _gateway.SaveDraftAsync(account, drafts.ToArray()).ConfigureAwait(false);
                 if (!result.Success)
                 {
                     record.MarkFailed(result.ErrorCode, result.ErrorMessage ?? "微信未返回草稿 media_id。");

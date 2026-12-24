@@ -18,6 +18,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
     {
         public int Id { get; set; }
         public int AccountId { get; set; }
+        public string GroupKey { get; set; }
+        public int SortOrder { get; set; }
         public string Title { get; set; }
         public string Author { get; set; }
         public string Digest { get; set; }

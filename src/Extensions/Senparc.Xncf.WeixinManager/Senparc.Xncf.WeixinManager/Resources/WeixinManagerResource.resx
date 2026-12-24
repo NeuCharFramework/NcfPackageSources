@@ -584,6 +584,9 @@
   <data name="Article.CoverUploaded" xml:space="preserve"><value>封面已上传</value></data>
   <data name="Article.CoverLimit" xml:space="preserve"><value>封面图片不能超过 10 MB</value></data>
   <data name="Article.CoverFormat" xml:space="preserve"><value>封面图片支持 BMP、PNG、JPEG、JPG 和 GIF</value></data>
+  <data name="Article.Untitled" xml:space="preserve"><value>未命名文章</value></data>
+  <data name="Article.AddArticle" xml:space="preserve"><value>添加文章</value></data>
+  <data name="Article.SeriesHint" xml:space="preserve"><value>一次图文草稿最多包含 8 篇文章，可拖动前后顺序后统一保存。</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>刷新草稿列表</value></data>

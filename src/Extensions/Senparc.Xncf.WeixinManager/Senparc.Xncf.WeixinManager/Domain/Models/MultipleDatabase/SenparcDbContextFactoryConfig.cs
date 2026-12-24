@@ -23,17 +23,18 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.MultipleDatabase
         {
             var projectPath = Path.GetFullPath(
                 Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-            var candidates = new List<string>
-            {
-                Path.GetFullPath(Path.Combine(projectPath, "..", "Senparc.Web")),
-                projectPath
-            };
+            var candidates = new List<string>();
+            candidates.Add(Path.GetFullPath(
+                Path.Combine(Directory.GetCurrentDirectory(), "tools", "NcfWebAdminBaseline", "Senparc.Web")));
 
             for (var directory = new DirectoryInfo(projectPath); directory != null; directory = directory.Parent)
             {
                 candidates.Add(Path.Combine(directory.FullName, "tools", "NcfWebAdminBaseline", "Senparc.Web"));
                 candidates.Add(Path.Combine(directory.FullName, "src", "back-end", "Senparc.Web"));
             }
+
+            candidates.Add(Path.GetFullPath(Path.Combine(projectPath, "..", "Senparc.Web")));
+            candidates.Add(projectPath);
 
             return candidates.FirstOrDefault(HasDatabaseConfiguration) ?? projectPath;
         }

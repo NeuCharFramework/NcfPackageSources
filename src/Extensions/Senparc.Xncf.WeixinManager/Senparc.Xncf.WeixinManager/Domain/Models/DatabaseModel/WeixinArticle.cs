@@ -24,6 +24,11 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
     {
         public int MpAccountId { get; private set; }
 
+        [MaxLength(64)]
+        public string GroupKey { get; private set; }
+
+        public int SortOrder { get; private set; }
+
         [Required, MaxLength(120)]
         public string Title { get; private set; }
 
@@ -61,6 +66,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public WeixinArticle(int mpAccountId, string title)
         {
             MpAccountId = mpAccountId;
+            GroupKey = Guid.NewGuid().ToString("N");
+            SortOrder = 0;
             Title = title?.Trim();
             Status = "draft";
             CurrentVersionNo = 0;
@@ -80,6 +87,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         {
             CurrentVersionNo = versionNo;
             Status = "draft";
+            SetUpdateTime();
+        }
+
+        public void SetGroup(string groupKey, int sortOrder)
+        {
+            GroupKey = string.IsNullOrWhiteSpace(groupKey) ? Guid.NewGuid().ToString("N") : groupKey.Trim();
+            SortOrder = Math.Max(0, sortOrder);
             SetUpdateTime();
         }
 

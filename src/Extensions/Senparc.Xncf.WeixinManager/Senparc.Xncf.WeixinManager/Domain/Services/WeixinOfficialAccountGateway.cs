@@ -22,6 +22,7 @@ using System.Net.Http.Json;
 using System.Text;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
+using System.Text.Json;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -71,6 +72,22 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
             var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
             var result = await DraftApi.AddDraftAsync(credentials.AppId, draft: draft).ConfigureAwait(false);
+            return new WeixinGatewayResult(
+                !string.IsNullOrWhiteSpace(result?.media_id),
+                result?.media_id,
+                result?.errcode.ToString(),
+                result?.errmsg);
+        }
+
+        public async Task<WeixinGatewayResult> SaveDraftAsync(MpAccount account, DraftModel[] drafts)
+        {
+            if (drafts == null || drafts.Length == 0 || drafts.Length > 8)
+            {
+                throw new InvalidOperationException("微信图文草稿必须包含 1 到 8 篇文章。");
+            }
+
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await DraftApi.AddDraftAsync(credentials.AppId, draft: drafts).ConfigureAwait(false);
             return new WeixinGatewayResult(
                 !string.IsNullOrWhiteSpace(result?.media_id),
                 result?.media_id,
@@ -152,8 +169,38 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 "https://api.weixin.qq.com/cgi-bin/freepublish/submit?access_token="
                 + Uri.EscapeDataString(accessToken),
                 new { media_id = mediaId }).ConfigureAwait(false);
-            var payload = await response.Content.ReadFromJsonAsync<FreePublishResponse>()
-                .ConfigureAwait(false);
+            var raw = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return new WeixinGatewayResult(
+                    false,
+                    null,
+                    ((int)response.StatusCode).ToString(),
+                    "微信发布接口返回了空响应。");
+            }
+
+            FreePublishResponse payload;
+            try
+            {
+                payload = System.Text.Json.JsonSerializer.Deserialize<FreePublishResponse>(raw);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return new WeixinGatewayResult(
+                    false,
+                    null,
+                    ((int)response.StatusCode).ToString(),
+                    $"微信发布接口返回了非 JSON 响应：{raw[..Math.Min(raw.Length, 200)]}");
+            }
+
+            if (payload == null)
+            {
+                return new WeixinGatewayResult(
+                    false,
+                    null,
+                    ((int)response.StatusCode).ToString(),
+                    "微信发布接口返回了无效响应。");
+            }
             var success = response.IsSuccessStatusCode && payload?.errcode == 0;
             return new WeixinGatewayResult(
                 success,
