@@ -27,21 +27,26 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
     {
         private readonly WeixinPlatformAccountService _platformAccounts;
         private readonly MpAccountService _mpAccounts;
+        private readonly WeixinAccountOperationService _accountOperations;
 
         public IReadOnlyList<PlatformCard> Cards { get; private set; } = Array.Empty<PlatformCard>();
         public PlatformCard Selected { get; private set; }
+        public IReadOnlyList<SectionCard> Sections { get; private set; } = Array.Empty<SectionCard>();
+        public SectionCard SelectedSection { get; private set; }
         public string PlatformKey { get; private set; }
 
         public PlatformModel(
             Lazy<XncfModuleService> xncfModuleService,
             WeixinPlatformAccountService platformAccounts,
-            MpAccountService mpAccounts) : base(xncfModuleService)
+            MpAccountService mpAccounts,
+            WeixinAccountOperationService accountOperations) : base(xncfModuleService)
         {
             _platformAccounts = platformAccounts;
             _mpAccounts = mpAccounts;
+            _accountOperations = accountOperations;
         }
 
-        public async Task OnGetAsync(string platform = null)
+        public async Task OnGetAsync(string platform = null, string section = null)
         {
             var definitions = WeixinPlatformHubCatalog.All;
             var configured = await _platformAccounts.GetDtosAsync().ConfigureAwait(false);
@@ -73,7 +78,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                     ConfiguredCount = configuredCount,
                     Enabled = enabled,
                     IsImplemented = definition.IsImplemented,
-                    HubUrl = WeixinPlatformHubCatalog.BuildUrl(definition),
+                    HubUrl = WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
+                    AccountId = matching.OrderBy(z => z.Id).Select(z => z.Id).FirstOrDefault(),
                     SettingsUrl = $"/Admin/WeixinManager/Settings?uid={Uri.EscapeDataString(Uid ?? string.Empty)}&new=true&platform={Uri.EscapeDataString(definition.Key)}"
                 };
             }).ToList();
@@ -82,6 +88,52 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             Selected = string.IsNullOrWhiteSpace(platform)
                 ? null
                 : Cards.FirstOrDefault(z => string.Equals(z.Key, platform, StringComparison.OrdinalIgnoreCase));
+            if (Selected != null)
+            {
+                var definition = WeixinPlatformHubCatalog.Require(Selected.Key);
+                Sections = WeixinPlatformHubCatalog.GetSections(Selected.Key)
+                    .Select(item => new SectionCard
+                    {
+                        Key = item.Key,
+                        Title = WeixinManagerResource.Get(item.TitleResourceKey, item.Key),
+                        Summary = WeixinManagerResource.Get(item.SummaryResourceKey, "Platform capability"),
+                        Status = item.IsImplemented
+                            ? WeixinManagerResource.Get("PlatformHub.Available", "Available")
+                            : WeixinManagerResource.Get("PlatformHub.InDevelopment", "In development"),
+                        StatusType = item.IsImplemented ? "success" : "warning",
+                        Url = BuildSectionUrl(definition, item)
+                    }).ToList();
+                SelectedSection = Sections.FirstOrDefault(z =>
+                    string.Equals(z.Key, section, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        public async Task<IActionResult> OnPostCheckAjaxAsync([FromBody] CheckRequest request)
+            {
+                if (request == null || request.AccountId <= 0)
+                {
+                    return Ok(new { }, false, WeixinManagerResource.Get(
+                        "PlatformHub.ConnectionCheckFailed", "A configured platform account is required."));
+                }
+
+                try
+                {
+                    var results = await _accountOperations.CheckAsync(
+                        request.AccountId, User?.Identity?.Name).ConfigureAwait(false);
+                    return Ok(new
+                    {
+                        results = results.Select(z => new
+                        {
+                            platform = z.Platform.ToString(),
+                            success = z.Success,
+                            code = z.Code
+                        }).ToList()
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return Ok(new { }, false, ex.Message);
+            }
         }
 
         public sealed class PlatformCard
@@ -97,8 +149,47 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public int ConfiguredCount { get; init; }
             public bool Enabled { get; init; }
             public bool IsImplemented { get; init; }
+            public int AccountId { get; init; }
             public string HubUrl { get; init; }
             public string SettingsUrl { get; init; }
+        }
+
+        public sealed class CheckRequest
+        {
+            public int AccountId { get; set; }
+        }
+
+        public sealed class SectionCard
+        {
+            public string Key { get; init; }
+            public string Title { get; init; }
+            public string Summary { get; init; }
+            public string Status { get; init; }
+            public string StatusType { get; init; }
+            public string Url { get; init; }
+        }
+
+        private string BuildSectionUrl(
+            WeixinPlatformHubDefinition definition,
+            WeixinPlatformSectionDefinition section)
+        {
+            if (definition.Kind == WeixinPlatformKind.OfficialAccount)
+            {
+                var actualPath = section.Key switch
+                {
+                    "accounts" => "/Admin/WeixinManager/MpAccount",
+                    "content" => "/Admin/WeixinManager/Article",
+                    "audience" => "/Admin/WeixinManager/WeixinUser",
+                    "engagement" => "/Admin/WeixinManager/Operations",
+                    _ => null
+                };
+                if (actualPath != null)
+                {
+                    return $"{actualPath}?uid={Uri.EscapeDataString(Uid ?? string.Empty)}";
+                }
+            }
+
+            return WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid);
         }
     }
 }

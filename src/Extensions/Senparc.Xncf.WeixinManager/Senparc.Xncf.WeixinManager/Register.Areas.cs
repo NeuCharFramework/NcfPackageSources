@@ -106,55 +106,14 @@ namespace Senparc.Xncf.WeixinManager
             new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.Platforms", "微信平台中心"), "fa fa-weixin")
             {
                 Id = "weixin-platform-hub",
-                Children = WeixinPlatformHubCatalog.All.Select(definition =>
-                    MenuItem(
-                        "weixin-platform-" + definition.Key,
-                        WeixinPlatformHubCatalog.BuildUrl(definition),
-                        WeixinManagerResource.Get($"Platform.{definition.Kind}", definition.Kind.ToString()),
-                        definition.Icon)).ToList()
+                Children = new List<AreaPageMenuItem>
+                {
+                    MenuItem("weixin-platform-overview", GetAreaUrl("/Admin/WeixinManager/Platform"), WeixinManagerResource.Get("PlatformHub.Overview", "平台总览"), "fa fa-th-large")
+                }.Concat(WeixinPlatformHubCatalog.All.Select(BuildPlatformMenu)).ToList()
             },
             MenuItem("weixin-token-health", GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"), "fa fa-heartbeat"),
             MenuItem("weixin-capabilities", GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"), "fa fa-th-list"),
             MenuItem("weixin-audit", GetAreaUrl("/Admin/WeixinManager/Audit"), WeixinManagerResource.Get("Audit.Title", "操作审计"), "fa fa-history"),
-            new AreaPageMenuItem(null, WeixinManagerResource.Get("Settings.OfficialAccount", "公众号"), "fa fa-comments")
-            {
-                Id = "weixin-official-account",
-                Children = new List<AreaPageMenuItem>
-                {
-                    MenuItem("weixin-official-accounts", GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"), "fa fa-comments"),
-                    new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.ContentOperations", "内容运营"), "fa fa-file-text-o")
-                    {
-                        Id = "weixin-content-operations",
-                        Children = new List<AreaPageMenuItem>
-                        {
-                            MenuItem("weixin-article", GetAreaUrl("/Admin/WeixinManager/Article"), WeixinManagerResource.Get("Area.WeixinManager.Articles", "文章管理"), "fa fa-file-text-o"),
-                            MenuItem("weixin-article-publish-records", GetAreaUrl("/Admin/WeixinManager/Article/PublishRecords"), WeixinManagerResource.Get("Article.PublishRecords", "发布记录"), "fa fa-history"),
-                            MenuItem("weixin-draft", GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"), "fa fa-newspaper-o"),
-                            MenuItem("weixin-menu", GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"), "fa fa-bars"),
-                            MenuItem("weixin-media", GetAreaUrl("/Admin/WeixinManager/Media"), WeixinManagerResource.Get("Media.Title", "素材库"), "fa fa-picture-o")
-                        }
-                    },
-                    new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.UsersAndAuthorization", "用户与授权"), "fa fa-users")
-                    {
-                        Id = "weixin-users-authorization",
-                        Children = new List<AreaPageMenuItem>
-                        {
-                            MenuItem("weixin-user", GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"), "fa fa-users"),
-                            MenuItem("weixin-oauth", GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"), "fa fa-sign-in")
-                        }
-                    },
-                    new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.Interaction", "互动中心"), "fa fa-comments")
-                    {
-                        Id = "weixin-interaction-center",
-                        Children = new List<AreaPageMenuItem>
-                        {
-                            MenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks"),
-                            MenuItem("weixin-customer-service", GetAreaUrl("/Admin/WeixinManager/CustomerService"), WeixinManagerResource.Get("CustomerService.Title", "客服管理"), "fa fa-comments"),
-                            MenuItem("weixin-message-handler", GetAreaUrl("/Admin/WeixinManager/MessageHandler"), WeixinManagerResource.Get("MessageHandler.Title", "消息处理器"), "fa fa-code-fork")
-                        }
-                    }
-                }
-            },
             MenuItem("weixin-personal-bot", GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), WeixinManagerResource.Get("Frontend.WeixinManager.PersonalWeChatBotAlternate", "个人微信 Bot"), "fa fa-wechat"),
             new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.DevelopmentTools", "开发工具"), "fa fa-wrench")
             {
@@ -165,6 +124,46 @@ namespace Senparc.Xncf.WeixinManager
                 }
             }
         };
+
+        private AreaPageMenuItem BuildPlatformMenu(WeixinPlatformHubDefinition definition)
+        {
+            return new AreaPageMenuItem(
+                "weixin-platform-" + definition.Key,
+                WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
+                WeixinManagerResource.Get($"Platform.{definition.Kind}", definition.Kind.ToString()),
+                definition.Icon,
+                null,
+                MenuType.菜单)
+            {
+                Children = WeixinPlatformHubCatalog.GetSections(definition.Key)
+                    .Select(section => BuildPlatformSectionMenu(definition, section))
+                    .ToList()
+            };
+        }
+
+        private AreaPageMenuItem BuildPlatformSectionMenu(
+            WeixinPlatformHubDefinition definition,
+            WeixinPlatformSectionDefinition section)
+        {
+            var actualPath = definition.Kind == WeixinPlatformKind.OfficialAccount
+                ? section.Key switch
+                {
+                    "accounts" => "/Admin/WeixinManager/MpAccount",
+                    "content" => "/Admin/WeixinManager/Article",
+                    "audience" => "/Admin/WeixinManager/WeixinUser",
+                    "engagement" => "/Admin/WeixinManager/Operations",
+                    _ => null
+                }
+                : null;
+            var url = actualPath == null
+                ? WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid)
+                : GetAreaUrl(actualPath);
+            return MenuItem(
+                $"weixin-platform-{definition.Key}-{section.Key}",
+                url,
+                WeixinManagerResource.Get(section.TitleResourceKey, section.Key),
+                "fa fa-angle-right");
+        }
 
         private static AreaPageMenuItem MenuItem(string id, string url, string name, string icon)
         {

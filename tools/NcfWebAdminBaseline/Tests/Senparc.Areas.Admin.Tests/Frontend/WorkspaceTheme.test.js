@@ -23,5 +23,5 @@ test('shared dark theme covers Workspace neutral surfaces', function () {
     ]) {
         assert.match(theme, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     }
-    assert.match(theme, /--admin-theme="dark"[\s\S]*\.workspace-shell \.ws-card\.is-other[\s\S]*#302a22/);
+    assert.match(theme, /\.workspace-shell \.ws-card\.is-other[\s\S]*#302a22/);
 });

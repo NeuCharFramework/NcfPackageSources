@@ -19,6 +19,34 @@ public class WeixinCapabilityCatalogTests
     }
 
     [TestMethod]
+    public void PlatformHubProvidesMultiLevelOperatorSectionsForEveryPlatform()
+    {
+        foreach (var platform in WeixinPlatformHubCatalog.All)
+        {
+            Assert.IsTrue(
+                WeixinPlatformHubCatalog.GetSections(platform.Key).Count >= 3,
+                platform.Key);
+        }
+    }
+
+    [TestMethod]
+    public void AreaMenuContainsOverviewAndAllFivePlatformBranches()
+    {
+        var platformMenu = new Senparc.Xncf.WeixinManager.Register()
+            .AreaPageMenuTree
+            .First(item => item.Id == "weixin-platform-hub");
+
+        Assert.AreEqual(6, platformMenu.Children.Count);
+        foreach (var platform in WeixinPlatformHubCatalog.All)
+        {
+            var branch = platformMenu.Children.FirstOrDefault(
+                item => item.Id == "weixin-platform-" + platform.Key);
+            Assert.IsNotNull(branch, platform.Key);
+            Assert.IsTrue(branch.Children.Count >= 3, platform.Key);
+        }
+    }
+
+    [TestMethod]
     public void CatalogCoversAllFivePlatforms()
     {
         foreach (var platform in Enum.GetValues<WeixinPlatformKind>())

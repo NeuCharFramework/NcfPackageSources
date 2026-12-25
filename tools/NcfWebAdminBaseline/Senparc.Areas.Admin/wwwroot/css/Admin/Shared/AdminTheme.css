@@ -1117,3 +1117,570 @@ html[data-admin-theme="dark"] .workspace-shell .ws-upload-toast {
         display: none;
     }
 }
+
+/* AdminChat dark surface system. Chat.css contains a large, legacy light
+   palette, so these selectors deliberately cover each neutral layer while
+   leaving semantic accent gradients and status colors intact. */
+html[data-admin-theme="dark"] .admin-chat-container {
+    --chat-surface: var(--admin-surface);
+    --chat-surface-muted: var(--admin-surface-muted);
+    --chat-surface-deep: #172131;
+    --chat-border: var(--admin-border-soft);
+    --chat-text: var(--admin-text);
+    --chat-text-secondary: var(--admin-text-secondary);
+    --chat-muted: var(--admin-muted);
+    color: var(--chat-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-main-container,
+    .chat-sidebar,
+    .chat-content,
+    .sidebar-body,
+    .session-list,
+    .messages-stage,
+    .messages-container,
+    .input-container,
+    .chat-workspace-preview,
+    .chat-workspace-preview-body,
+    .chat-workspace-file-preview,
+    .workspace-share-dialog,
+    .chat-memory-dialog,
+    .trajectory-dialog,
+    .user-stats-drawer,
+    .chat-agent-task-preview,
+    .chat-rich-preview,
+    .chat-empty-launcher,
+    .chat-entrance-card
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .sidebar-header,
+    .chat-header,
+    .chat-context-bar,
+    .chat-reference-picker,
+    .chat-module-detail-wrapper,
+    .message-manage-toolbar,
+    .message-harness-steps,
+    .harness-step-body,
+    .trajectory-toolbar,
+    .trajectory-replay-banner,
+    .live-run-panel,
+    .live-answer-preview,
+    .live-thinking-preview,
+    .chat-inline-settings,
+    .chat-advanced-settings,
+    .chat-inline-settings-panel,
+    .chat-mode-popover-content,
+    .chat-mention-popover,
+    .chat-command-popover,
+    .chat-workspace-preview-header,
+    .chat-workspace-file-preview-header,
+    .chat-workspace-window-bar,
+    .chat-workspace-text-editor,
+    .workspace-version-compare,
+    .workspace-version-compare-notice,
+    .chat-memory-panel-heading,
+    .chat-memory-preview,
+    .chat-memory-empty,
+    .chat-memory-update-result
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-item,
+    .message-text,
+    .chat-context-popover-item,
+    .trajectory-list-item,
+    .trajectory-event,
+    .live-task-item,
+    .chat-workspace-file-item,
+    .chat-memory-proposal,
+    .chat-memory-entry-editor,
+    .chat-mode-option,
+    .chat-command-option,
+    .chat-mention-option,
+    .chat-message-action-card,
+    .chat-attachment-card,
+    .workspace-share-item
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-item:hover,
+    .trajectory-list-item:hover,
+    .trajectory-list-item.active,
+    .trajectory-event:hover,
+    .chat-context-popover-item:hover,
+    .chat-mode-option:hover,
+    .chat-command-option:hover,
+    .chat-mention-option:hover,
+    .chat-message-action-card:hover,
+    .chat-workspace-file-item:hover,
+    .workspace-share-item:hover
+) {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-title,
+    .chat-title,
+    .sidebar-title,
+    .message-text,
+    .trajectory-event-title,
+    .trajectory-event-content,
+    .live-generation-text,
+    .live-thinking-content,
+    .chat-workspace-preview-title,
+    .chat-workspace-file-name,
+    .chat-memory-heading,
+    .chat-memory-panel-heading,
+    .chat-memory-user-name,
+    .user-stats-user-name,
+    .chat-history-search-title
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-time,
+    .session-actions,
+    .empty-sessions,
+    .empty-messages,
+    .message-meta,
+    .message-role,
+    .message-time,
+    .message-manage-count,
+    .input-tip,
+    .chat-usage-status,
+    .trajectory-status,
+    .trajectory-empty,
+    .live-run-status,
+    .live-thinking-label,
+    .live-approval-hint,
+    .user-stats-tip,
+    .chat-workspace-preview-subtitle,
+    .chat-workspace-preview-path,
+    .chat-workspace-file-size,
+    .chat-workspace-empty,
+    .chat-memory-caption,
+    .chat-memory-help,
+    .chat-history-search-hint,
+    .chat-history-search-kind,
+    .chat-history-search-snippet
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-main-container,
+    .chat-sidebar,
+    .chat-header,
+    .sidebar-header,
+    .chat-content,
+    .messages-container,
+    .input-container,
+    .chat-workspace-preview,
+    .chat-memory-dialog,
+    .trajectory-dialog,
+    .user-stats-drawer,
+    .workspace-share-dialog
+) {
+    border-color: var(--chat-border) !important;
+}
+
+/* The message rail is a separate vertical navigation surface and must not
+   inherit the white popover/menu palette from the light Chat stylesheet. */
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-message-rail,
+    .chat-message-rail-track
+) {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu-dot {
+    background: #64748b !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot.is-active::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot:hover::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot:focus-visible::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button.is-active .chat-message-rail-menu-dot {
+    background: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button {
+    color: var(--chat-text-secondary) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button:hover,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button.is-active {
+    color: var(--chat-text) !important;
+    background: #2a3950 !important;
+}
+
+/* Markdown/content surfaces inside messages and workspace previews. */
+html[data-admin-theme="dark"] .admin-chat-container .message-text {
+    background: var(--chat-surface) !important;
+    color: var(--chat-text) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-assistant .message-text {
+    background: linear-gradient(135deg, #25324a 0%, #1f2937 100%) !important;
+    border-left-color: var(--admin-primary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table,
+html[data-admin-theme="dark"] .admin-chat-container .message-text table th,
+html[data-admin-theme="dark"] .admin-chat-container .message-text table td {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table thead {
+    background: var(--chat-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table tbody tr:hover {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .message-text pre,
+    .message-text code,
+    .chat-workspace-code-block,
+    .chat-workspace-text-editor,
+    .chat-rich-preview-source,
+    .workspace-version-compare-columns pre
+) {
+    color: var(--chat-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .message-text blockquote,
+    .message-text hr,
+    .chat-workspace-change-summary,
+    .chat-workspace-change-heading
+) {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .el-input__inner,
+    .el-textarea__inner,
+    .chat-entrance-input .el-textarea__inner,
+    .chat-history-search-input,
+    .chat-workspace-text-editor textarea
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder,
+    .chat-history-search-input::placeholder
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-entrance-input .el-textarea__inner,
+    .chat-entrance-input .el-textarea__inner:focus
+) {
+    background: #172131 !important;
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-history-search,
+    .chat-history-search-popover,
+    .chat-command-popover,
+    .chat-mention-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .admin-chat-mode-popper
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-entrance-card,
+    .chat-entrance-composer,
+    .chat-launcher-toolbar,
+    .chat-reference-picker,
+    .chat-module-picker,
+    .chat-pending-attachments,
+    .chat-workspace-preview-toolbar,
+    .workspace-version-toolbar
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-window-bar,
+    .chat-workspace-file-preview-header,
+    .chat-agent-task-preview-title,
+    .chat-memory-footer,
+    .chat-memory-editor-actions
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-context-popover-item,
+    .chat-context-popover-kind,
+    .chat-context-popover-name,
+    .chat-module-detail-wrapper,
+    .chat-attachment-card,
+    .chat-message-actions,
+    .chat-message-action-card,
+    .chat-agent-task-preview .el-drawer__body,
+    .chat-workspace-change-summary,
+    .chat-workspace-file-item,
+    .chat-workspace-html-frame,
+    .chat-workspace-image-preview,
+    .chat-workspace-text-preview,
+    .chat-workspace-text-editor,
+    .chat-workspace-window-bar,
+    .chat-workspace-code-block,
+    .chat-workspace-lines,
+    .chat-workspace-json-tree,
+    .chat-memory-heading-icon,
+    .chat-memory-private,
+    .chat-memory-count,
+    .chat-memory-help,
+    .chat-memory-scope,
+    .chat-memory-entry-editor,
+    .chat-memory-token-meter,
+    .chat-archive-panel,
+    .chat-archive-item,
+    .chat-history-search,
+    .chat-history-search-popover,
+    .chat-history-search-hit,
+    .chat-empty-launcher,
+    .chat-entrance-composer,
+    .chat-advanced-settings,
+    .launcher-control,
+    .launcher-workspace-controls,
+    .chat-reference-picker,
+    .chat-module-picker,
+    .module-selector-list-pane,
+    .module-selector-preview-pane,
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-function-item,
+    .module-selector-preview-section,
+    .chat-rich-preview,
+    .chat-rich-preview-toolbar,
+    .chat-rich-preview-frame,
+    .chat-rich-preview-source,
+    .workspace-version-compare-notice,
+    .workspace-version-compare-columns,
+    .prompt-shotting-defaults,
+    .prompt-shotting-output,
+    .prompt-shotting-output-content
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-file-item:hover,
+    .chat-workspace-file-item.is-selected,
+    .chat-archive-item.is-current,
+    .chat-archive-item:hover,
+    .chat-history-search-hit:hover,
+    .chat-mode-option:hover,
+    .chat-mode-option.is-active,
+    .chat-command-option:hover,
+    .chat-command-option.is-active,
+    .chat-mention-option:hover,
+    .chat-mention-option.is-active
+) {
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-archive-panel-title,
+    .chat-history-search-title,
+    .chat-history-search-snippet,
+    .chat-history-search-kind,
+    .chat-workspace-preview-subtitle,
+    .chat-workspace-preview-path,
+    .chat-workspace-file-size,
+    .chat-memory-help,
+    .chat-memory-caption,
+    .prompt-shotting-result-meta
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-html-frame,
+    .chat-rich-preview-frame,
+    .chat-agent-task-preview iframe,
+    .chat-workspace-html-frame
+) {
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-text-preview,
+    .chat-workspace-text-editor,
+    .chat-workspace-code-block,
+    .chat-workspace-lines,
+    .workspace-version-compare-columns pre,
+    .prompt-shotting-code
+) {
+    color: var(--chat-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-table,
+    .chat-memory-dialog .el-table th,
+    .chat-memory-dialog .el-table td,
+    .chat-memory-dialog .el-table__expanded-cell
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-table th,
+    .chat-memory-dialog .el-table__header-wrapper
+) {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-dialog__header,
+    .chat-memory-dialog .el-dialog__body,
+    .chat-memory-dialog .el-dialog__footer,
+    .chat-agent-task-preview .el-drawer__header,
+    .chat-agent-task-preview .el-drawer__body,
+    .user-stats-drawer .el-drawer__header,
+    .user-stats-drawer .el-drawer__body
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+/* Element UI's default loading mask is opaque white. Override it globally
+   so sidebar, main content, dialogs, and Chat loading states share the same
+   dark overlay and accent spinner. */
+html[data-admin-theme="dark"] .el-loading-mask {
+    background-color: rgba(17, 24, 39, .78) !important;
+}
+
+html[data-admin-theme="dark"] .el-loading-spinner .el-loading-text,
+html[data-admin-theme="dark"] .el-loading-spinner i {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .el-loading-spinner .path {
+    stroke: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .el-loading-mask {
+    background-color: rgba(17, 24, 39, .84) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .module-selector-list-pane,
+    .module-selector-preview-pane,
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-function-item,
+    .module-selector-preview-section
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-row:hover,
+    .selector-module-row.is-selected,
+    .selector-module-card:hover,
+    .selector-module-card.is-selected
+) {
+    color: var(--chat-text) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-row-title,
+    .selector-module-name,
+    .selector-module-function-name,
+    .module-selector-preview-title,
+    .module-selector-preview-section-title
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-version,
+    .selector-module-description,
+    .selector-module-function-description,
+    .module-selector-preview-subtitle,
+    .module-selector-function-selection-help,
+    .module-selector-empty,
+    .module-selector-toolbar-right
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-panel-heading,
+    .chat-memory-system-divider,
+    .chat-memory-token-meter,
+    .trajectory-detail-head,
+    .live-trajectory-event-title
+) {
+    color: var(--chat-text-secondary) !important;
+    border-color: var(--chat-border) !important;
+}
