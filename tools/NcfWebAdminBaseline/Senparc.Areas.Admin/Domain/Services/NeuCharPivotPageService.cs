@@ -154,6 +154,22 @@ public sealed class NeuCharPivotPageService : BaseClientService<NeuCharPivotPage
     }
 
     /// <summary>
+    /// Lists every Admin-owned page in the current tenant. The caller remains
+    /// responsible for deciding which registered module pages to display.
+    /// </summary>
+    public async Task<IReadOnlyList<NeuCharPivotPage>> GetAllOwnedAsync(int ownerId)
+    {
+        var pages = await GetFullListAsync(
+                page => page.OwnerType == NeuCharPivotPageOwnerType.Admin &&
+                        (page.OwnerId == ownerId ||
+                         (page.OwnerId == null && page.AdminUserId == ownerId)),
+                page => page.PageKey,
+                OrderingType.Ascending)
+            .ConfigureAwait(false);
+        return pages?.ToList() ?? new List<NeuCharPivotPage>();
+    }
+
+    /// <summary>
     /// Creates an immutable draft revision after the caller has validated the DSL.
     /// The page and revision are both checked against the current administrator.
     /// </summary>

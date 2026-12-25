@@ -26,5 +26,6 @@ public class ConnectorTemplateCatalogTests
         Assert.AreEqual("https://api.githubcopilot.com/mcp/", github.Endpoint);
         Assert.AreEqual("http", github.EndpointType);
         Assert.IsFalse(string.IsNullOrWhiteSpace(github.AuthLabel));
+        Assert.IsTrue(github.RequiresAuthentication);
     }
 }

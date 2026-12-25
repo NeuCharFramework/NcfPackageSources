@@ -73,6 +73,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
         NeuCharPivotService neuCharPivotService,
         NeuCharPivotFunctionService neuCharPivotFunctionService,
         NeuCharPivotLoopTaskService neuCharPivotLoopTaskService,
+        NeuCharPivotVirtualPageService neuCharPivotVirtualPageService,
         NeuCharExecutionLogService neuCharExecutionLogService,
         NeuCharParameterProtector neuCharParameterProtector,
         IEventBusRequestClient eventBusRequestClient,
@@ -91,6 +92,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
         private readonly NeuCharPivotService _neuCharPivotService = neuCharPivotService;
         private readonly NeuCharPivotFunctionService _neuCharPivotFunctionService = neuCharPivotFunctionService;
         private readonly NeuCharPivotLoopTaskService _neuCharPivotLoopTaskService = neuCharPivotLoopTaskService;
+        private readonly NeuCharPivotVirtualPageService _neuCharPivotVirtualPageService = neuCharPivotVirtualPageService;
         private readonly NeuCharExecutionLogService _neuCharExecutionLogService = neuCharExecutionLogService;
         private readonly NeuCharParameterProtector _neuCharParameterProtector = neuCharParameterProtector;
         private readonly IEventBusRequestClient _eventBusRequestClient = eventBusRequestClient;
@@ -788,6 +790,8 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                         Interfaces = Array.Empty<string>(),
                         FunctionCount = 0,
                         registeredThreadInfo = Array.Empty<object>()
+                        ,
+                        virtualPages = Array.Empty<object>()
                     }
                 });
             }
@@ -825,6 +829,11 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
             }
 
             IEnumerable<KeyValuePair<ThreadInfo, Thread>> registeredThreadInfo = xncfRegister.RegisteredThreadInfo;
+            var virtualPages = await _neuCharPivotVirtualPageService.GetCatalogAsync(
+                    _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                    uid,
+                    HttpContext.RequestAborted)
+                .ConfigureAwait(false);
             return Ok(new
             {
                 mustUpdate,
@@ -838,6 +847,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                     xncfRegister.Version,
                     xncfRegister.Uid,
                     areaPageMenuItems = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuTree?.ToList() ?? new List<Ncf.Core.Areas.AreaPageMenuItem>(),
+                    virtualPages,
                     Interfaces = xncfRegister.GetType().GetInterfaces().Select(z => z.Name),
                     FunctionCount = functionParameterInfoCollection.Count,
                     registeredThreadInfo = xncfRegister.RegisteredThreadInfo.Select(z => new

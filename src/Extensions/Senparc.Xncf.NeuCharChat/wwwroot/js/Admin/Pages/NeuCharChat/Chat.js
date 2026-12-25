@@ -841,6 +841,10 @@ var chatApp = new Vue({
     }
   },
   mounted() {
+    const chatRoot = this.$el && this.$el.querySelector
+      ? this.$el.querySelector('.admin-chat-container[v-cloak]')
+      : null;
+    if (chatRoot) chatRoot.removeAttribute('v-cloak');
     this.chatCommandResizeHandler = () => {
       if (this.chatCommandMenuOpen) this.positionSlashCommandPopover(this.chatCommandSuggestionsFor);
     };

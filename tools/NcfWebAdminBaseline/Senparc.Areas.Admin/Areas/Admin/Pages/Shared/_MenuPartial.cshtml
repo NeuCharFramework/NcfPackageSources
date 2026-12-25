@@ -132,9 +132,7 @@
                                     }
                                     @if (xncfRegister != null)
                                     {
-                                            var xncfMenuTree = xncfRegister is Senparc.Ncf.Core.Areas.IAreaRegister
-                                                ? _virtualPageService.BuildAreaMenu(xncfRegister)
-                                                : Array.Empty<Senparc.Ncf.Core.Areas.AreaPageMenuItem>();
+                                            var xncfMenuTree = _virtualPageService.BuildModuleMenu(xncfRegister);
                                             if (xncfMenuTree.Count > 0)
                                         {
                                             //这是一个 XNCF UI 模块菜单，并且包含多个菜单配置

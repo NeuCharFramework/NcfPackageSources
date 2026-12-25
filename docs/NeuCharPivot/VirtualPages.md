@@ -1,10 +1,17 @@
 # NeuCharPivot virtual pages
 
-NeuCharPivot virtual pages let an XNCF module expose an editable, portable
-administration page without compiling a new `.cshtml` file. A module keeps its
-normal `IAreaRegister` menu and optionally adds `PivotPageRegistrations`; the
-Admin shell appends those entries below the module menu and keeps nested
-`ParentMenuId` relationships.
+NeuCharPivot virtual pages let **any XNCF module** expose an editable,
+portable administration page without compiling a new `.cshtml` file. A module
+may implement `IAreaRegister` for normal Razor pages, but virtual pages are
+registered on the base `IXncfRegister` contract. This means modules without an
+area can also provide pages and receive them below their module menu.
+
+The implementation deliberately separates four concerns:
+
+1. **Module registration** declares stable page identity and menu placement.
+2. **Blueprint** describes the visual tree and data/action bindings.
+3. **Visual editor** edits the same blueprint used by runtime rendering.
+4. **Runtime gates** validate tenant, owner, Function capability and output.
 
 ## Register a page
 
@@ -24,19 +31,42 @@ public IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
     };
 ```
 
-`pageKey` is module-local. NCF qualifies it as
+`PivotPageRegistrations` is available directly on `XncfRegisterBase`, so an
+ordinary module does not need to implement `IAreaRegister`. `pageKey` is
+module-local. NCF qualifies it as
 `<moduleUid>:<pageKey>` before persistence and routing, so two modules cannot
 silently address the same page. Set `appendToAreaMenu` to `false` when a page
 should be available to a module-controlled link but not appear in the area
 menu.
 
-## Portable JSON format
+## AI-friendly blueprint format
 
-The editor saves JSON revisions. JSON is used rather than YAML so the same
-document can be validated by the server, transported through the existing
-ChangeSet API, and rendered by the browser without an additional parser.
-`tenantId`, `ownerId`, and `moduleUid` are server-bound metadata; exported
-definitions must not be trusted to change them.
+The canonical interchange format is JSON, validated by
+[VirtualPages.schema.json](./VirtualPages.schema.json). JSON was chosen as the
+runtime format because it is directly supported by the browser, ASP.NET, the
+ChangeSet API, and structured AI output without adding a second parser. An AI
+agent can generate the blueprint using the schema, then the visual editor can
+show and refine it. A future YAML adapter can compile YAML into this same JSON
+contract; YAML must not create a second runtime dialect.
+
+Recommended AI generation rules:
+
+- always emit `schemaVersion: 1`;
+- always emit the registered qualified `pageKey`;
+- use stable, descriptive node IDs and never use array indexes as IDs;
+- use `Function` only for a registered Function key;
+- connect `Table`/`List` through `properties.sourceNodeId`;
+- connect `Button` through `properties.functionNodeId`;
+- declare every `PageParameter` in the root `parameters` array;
+- never invent tenant, owner, permission, or Function capability values;
+- keep text in `Text`/`Alert` properties, never raw HTML or scripts;
+- return only the blueprint JSON, without Markdown fences, when calling an
+  automated import endpoint.
+
+`tenantId` and `ownerId` are server-bound metadata. `moduleUid` is descriptive
+in an export, while the server derives the authoritative module from the
+route and registration. Client JSON cannot use these fields to cross module,
+tenant, or owner boundaries.
 
 ```json
 {

@@ -119,12 +119,24 @@
         doc.documentElement.__ncfFrameHeightInstalled = true;
         doc.documentElement.style.setProperty('--ncf-tab-chrome', TAB_CHROME);
         patchStyleDeclaration(doc);
+        var applyTimer = null;
         var apply = function () {
+            applyTimer = null;
             var count = rewriteSheets(doc);
             console.debug('[NCF][AdminFrame] 已补偿标签页高度', { chrome: TAB_CHROME, rules: count });
         };
-        apply();
-        doc.addEventListener('DOMContentLoaded', apply);
+        // CSSOM traversal is deferred because this script runs in every tab iframe.
+        var scheduleApply = function () {
+            if (applyTimer !== null) {
+                return;
+            }
+            applyTimer = doc.defaultView.setTimeout(apply, 0);
+        };
+        if (doc.readyState === 'loading') {
+            doc.addEventListener('DOMContentLoaded', scheduleApply, { once: true });
+        } else {
+            scheduleApply();
+        }
         if (doc.defaultView.MutationObserver) {
             var observer = new doc.defaultView.MutationObserver(function (mutations) {
                 var added = false;
@@ -137,7 +149,7 @@
                     }
                 });
                 if (added) {
-                    apply();
+                    scheduleApply();
                 }
             });
             observer.observe(doc.documentElement, { childList: true, subtree: true });

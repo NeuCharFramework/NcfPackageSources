@@ -41,7 +41,7 @@ public sealed class NeuCharPivotVirtualPageService
         _tenantInfo = tenantInfo;
     }
 
-    /// <summary>Gets the registration owned by a loaded XNCF module.</summary>
+    /// <summary>Gets the registration owned by any loaded XNCF module.</summary>
     public PivotPageRegistration GetRegistration(
         string moduleUid,
         string pageKey)
@@ -54,11 +54,6 @@ public sealed class NeuCharPivotVirtualPageService
 
         var register = XncfRegisterManager.RegisterList.FirstOrDefault(item =>
             string.Equals(item.Uid, moduleUid.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (register is not IAreaRegister areaRegister)
-        {
-            return null;
-        }
-
         var localKey = pageKey.Trim();
         var prefix = moduleUid.Trim() + ":";
         if (localKey.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
@@ -66,27 +61,132 @@ public sealed class NeuCharPivotVirtualPageService
             localKey = localKey[prefix.Length..];
         }
 
-        return areaRegister.PivotPageRegistrations?
+        return GetPageRegistrations(register)
             .FirstOrDefault(item =>
                 string.Equals(item.PageKey, localKey, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
-    /// Merges module virtual pages below the area registration menu. A
-    /// registration with a parent menu id is inserted into that menu's child
-    /// collection; an unknown parent safely falls back to the module root.
+    /// Builds the complete module menu for any XNCF registration. Area menus
+    /// are preserved when present; virtual pages are then inserted into the
+    /// requested parent or appended at the module root.
     /// </summary>
     public IReadOnlyList<AreaPageMenuItem> BuildAreaMenu(IXncfRegister register)
     {
-        if (register is not IAreaRegister areaRegister)
+        return BuildModuleMenu(register);
+    }
+
+    /// <summary>Describes one registered or already persisted module page.</summary>
+    public sealed record VirtualPageCatalogItem(
+        string ModuleUid,
+        string ModuleName,
+        string PageKey,
+        string Title,
+        string Icon,
+        int CurrentRevision,
+        bool IsPublished,
+        bool IsRegistered,
+        string EditorUrl,
+        string RuntimeUrl);
+
+    /// <summary>
+    /// Returns the current administrator's page catalog for one module or all
+    /// modules. Registered pages are included before a first draft exists.
+    /// </summary>
+    public async Task<IReadOnlyList<VirtualPageCatalogItem>> GetCatalogAsync(
+        int ownerId,
+        string moduleUid = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var persisted = await _pageService.GetAllOwnedAsync(ownerId)
+            .ConfigureAwait(false);
+        var persistedByKey = persisted.ToDictionary(
+            page => page.PageKey,
+            StringComparer.OrdinalIgnoreCase);
+        var modules = XncfRegisterManager.RegisterList
+            .Where(register => string.IsNullOrWhiteSpace(moduleUid) ||
+                               string.Equals(register.Uid, moduleUid,
+                                   StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        var result = new List<VirtualPageCatalogItem>();
+        foreach (var register in modules)
+        {
+            foreach (var registration in GetPageRegistrations(register)
+                         .OrderBy(page => page.SortOrder)
+                         .ThenBy(page => page.Title, StringComparer.OrdinalIgnoreCase))
+            {
+                var qualifiedKey = registration.GetQualifiedPageKey(register.Uid);
+                persistedByKey.TryGetValue(qualifiedKey, out var page);
+                result.Add(CreateCatalogItem(
+                    register,
+                    registration,
+                    page));
+            }
+        }
+
+        foreach (var page in persisted)
+        {
+            var separator = page.PageKey.IndexOf(':');
+            if (separator <= 0)
+            {
+                continue;
+            }
+            var persistedModuleUid = page.PageKey[..separator];
+            if (!string.IsNullOrWhiteSpace(moduleUid) &&
+                !string.Equals(persistedModuleUid, moduleUid,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (result.Any(item => string.Equals(
+                    item.PageKey,
+                    page.PageKey,
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            var register = XncfRegisterManager.RegisterList.FirstOrDefault(
+                item => string.Equals(item.Uid, persistedModuleUid,
+                    StringComparison.OrdinalIgnoreCase));
+            var title = page.Name;
+            result.Add(new VirtualPageCatalogItem(
+                persistedModuleUid,
+                register?.MenuName ?? persistedModuleUid,
+                page.PageKey,
+                title,
+                "fa fa-file-o",
+                page.CurrentRevision,
+                page.PublishedRevisionId.HasValue,
+                false,
+                BuildEditorUrl(persistedModuleUid, page.PageKey),
+                BuildVirtualPageUrl(persistedModuleUid, page.PageKey)));
+        }
+
+        return result
+            .OrderBy(item => item.ModuleName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Builds a menu for all XNCF modules, including modules that do not
+    /// implement <see cref="IAreaRegister"/>.
+    /// </summary>
+    public IReadOnlyList<AreaPageMenuItem> BuildModuleMenu(IXncfRegister register)
+    {
+        if (register == null)
         {
             return Array.Empty<AreaPageMenuItem>();
         }
 
-        var roots = (areaRegister.AreaPageMenuTree ?? Array.Empty<AreaPageMenuItem>())
+        var roots = (register is IAreaRegister areaRegister
+                ? areaRegister.AreaPageMenuTree
+                : Array.Empty<AreaPageMenuItem>())
             .Select(CloneMenu)
             .ToList();
-        var pages = (areaRegister.PivotPageRegistrations ?? Array.Empty<PivotPageRegistration>())
+        var pages = GetPageRegistrations(register)
             .Where(item => item.AppendToAreaMenu)
             .OrderBy(item => item.SortOrder)
             .ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
@@ -117,9 +217,31 @@ public sealed class NeuCharPivotVirtualPageService
         return roots;
     }
 
+    private static IReadOnlyList<PivotPageRegistration> GetPageRegistrations(
+        IXncfRegister register)
+    {
+        var registrations = (register?.PivotPageRegistrations ??
+            Array.Empty<PivotPageRegistration>())
+            .Concat(register is IAreaRegister areaRegister
+                ? areaRegister.PivotPageRegistrations ??
+                  Array.Empty<PivotPageRegistration>()
+                : Array.Empty<PivotPageRegistration>())
+            .Where(item => item != null)
+            .GroupBy(item => item.PageKey, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToArray();
+        return registrations;
+    }
+
     /// <summary>Builds the safe Admin route for a qualified virtual page key.</summary>
     public static string BuildVirtualPageUrl(string moduleUid, string pageKey) =>
         $"/Admin/NeuCharPivot/Virtual?moduleUid={Uri.EscapeDataString(moduleUid ?? string.Empty)}" +
+        $"&pageKey={Uri.EscapeDataString(pageKey ?? string.Empty)}" +
+        $"&uid={Uri.EscapeDataString(moduleUid ?? string.Empty)}";
+
+    /// <summary>Builds the common editor route for a qualified page key.</summary>
+    public static string BuildEditorUrl(string moduleUid, string pageKey) =>
+        $"/Admin/NeuCharPivot/Editor?moduleUid={Uri.EscapeDataString(moduleUid ?? string.Empty)}" +
         $"&pageKey={Uri.EscapeDataString(pageKey ?? string.Empty)}" +
         $"&uid={Uri.EscapeDataString(moduleUid ?? string.Empty)}";
 
@@ -225,6 +347,26 @@ public sealed class NeuCharPivotVirtualPageService
         };
         return clone;
     }
+
+    private static VirtualPageCatalogItem CreateCatalogItem(
+        IXncfRegister register,
+        PivotPageRegistration registration,
+        NeuCharPivotPage page) =>
+        new(
+            register.Uid,
+            register.MenuName,
+            registration.GetQualifiedPageKey(register.Uid),
+            page?.Name ?? registration.Title,
+            registration.Icon,
+            page?.CurrentRevision ?? 0,
+            page?.PublishedRevisionId.HasValue == true,
+            true,
+            BuildEditorUrl(
+                register.Uid,
+                registration.GetQualifiedPageKey(register.Uid)),
+            BuildVirtualPageUrl(
+                register.Uid,
+                registration.GetQualifiedPageKey(register.Uid)));
 
     private static bool TryFindMenu(
         IEnumerable<AreaPageMenuItem> items,

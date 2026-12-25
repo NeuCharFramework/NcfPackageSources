@@ -94,6 +94,19 @@ public class NeuCharPivotPageAppServiceTests
             "pageKey=module.test%3Aoverview");
     }
 
+    [TestMethod]
+    public void VirtualPageMenu_IsAvailableToNonAreaXncfModules()
+    {
+        var register = new NonAreaTestRegister();
+        var service = new NeuCharPivotVirtualPageService(null, null);
+
+        var menu = service.BuildModuleMenu(register);
+
+        Assert.AreEqual(1, menu.Count);
+        Assert.AreEqual("Virtual", menu[0].Name);
+        StringAssert.Contains(menu[0].Url, "moduleUid=module.non-area");
+    }
+
     private sealed class TestRegister : XncfRegisterBase, IAreaRegister
     {
         public override string Name => "Test";
@@ -125,5 +138,21 @@ public class NeuCharPivotPageAppServiceTests
             };
 
         public IMvcBuilder AuthorizeConfig(IMvcBuilder builder, IHostEnvironment env) => builder;
+    }
+
+    private sealed class NonAreaTestRegister : XncfRegisterBase
+    {
+        public override string Name => "Non-area test";
+        public override string Uid => "module.non-area";
+        public override string Version => "1.0.0";
+        public override string MenuName => "Non-area test";
+        public override string Icon => "fa fa-test";
+        public override string Description => "Test";
+
+        public override IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            new[]
+            {
+                new PivotPageRegistration("overview", "Virtual")
+            };
     }
 }

@@ -45,6 +45,7 @@ using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.Exceptions;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Database;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using Senparc.Ncf.XncfBase.Threads;
 using System;
 using System.Collections.Concurrent;
@@ -85,6 +86,13 @@ namespace Senparc.Ncf.XncfBase
         public abstract string Icon { get; }
         /// <summary>Gets the module description shown to administrators.</summary>
         public abstract string Description { get; }
+
+        /// <summary>
+        /// Gets module-owned NeuCharPivot virtual pages. Modules without an
+        /// area can still expose these pages through the module menu.
+        /// </summary>
+        public virtual IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            Array.Empty<PivotPageRegistration>();
         // The former Functions contract was removed from the public register API.
         // MCP and function discovery now use the module assembly and registered metadata.
 

@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261225
+    Change description: Require a GitHub access token when creating the GitHub MCP connector.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Encodings.Web;
@@ -182,6 +185,18 @@ public sealed class Index : Senparc.Ncf.AreaBase.Admin.AdminXncfModulePageModelB
             {
                 success = false,
                 message = ConnectorsResource.Get("Error.TemplateNotFound", "The connector template was not found.")
+            });
+        }
+
+        if (template.RequiresAuthentication && string.IsNullOrWhiteSpace(input.Token))
+        {
+            return new JsonResult(new
+            {
+                success = false,
+                message = ConnectorsResource.Format(
+                    "Error.FieldRequired",
+                    "Please fill in {0}.",
+                    template.AuthLabel)
             });
         }
 

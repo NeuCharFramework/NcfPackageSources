@@ -83,7 +83,7 @@
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
-    <div id="app" v-cloak :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
+    <div id="app" @(!isEmbedded ? "v-cloak" : null) :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
         <div class="app-wrapper">
             <el-container class="admin-shell">
                 @*菜单栏*@
@@ -177,8 +177,7 @@
                             </el-breadcrumb>
                         </div>
                         <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled">
-                            <button v-if="Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId"
-                                    type="button" class="admin-page-tabs-arrow"
+                            <button type="button" class="admin-page-tabs-arrow"
                                     :title="ncfAdminTabRefreshLabel" :aria-label="ncfAdminTabRefreshLabel"
                                     @@click="ncfRefreshActiveAdminTab">
                                 <i class="el-icon-refresh"></i>
@@ -353,7 +352,7 @@
                                     :title="tab.title"
                                     @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
                         </div>
-                        <div class="ifram-wrapper" v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
+                        <div class="ifram-wrapper" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
                             @RenderBody()
                         </div>
                     </el-main>
@@ -633,6 +632,10 @@
             var embeddedAdminApp = document.getElementById('app');
             if (embeddedAdminApp) {
                 embeddedAdminApp.removeAttribute('v-cloak');
+            }
+            var embeddedAdminContent = document.querySelector('.ifram-wrapper[v-cloak]');
+            if (embeddedAdminContent) {
+                embeddedAdminContent.removeAttribute('v-cloak');
             }
         }
     </script>

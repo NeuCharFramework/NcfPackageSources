@@ -485,6 +485,7 @@ namespace Senparc.Areas.Admin
             new AreaPageMenuItem(GetAreaUrl("/Admin/Menu/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.MenuManagement", "菜单管理"),"fa fa-bug"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/SenparcTrace/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.TraceLog", "SenparcTrace 日志"),"fa fa-calendar-o"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/Looping/Review"), ResourceStringLocalizer.Get(typeof(AdminResource), "Reviewer.Title", "ChangeSet 审批"),"fa fa-check-square-o"),
+            new AreaPageMenuItem(GetAreaUrl("/Admin/NeuCharPivot/Pages"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.NeuCharPivotPages", "NeuCharPivot 虚拟页面"),"fa fa-th-large"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinClaw/Index"), "个人微信集成", "fa fa-wechat"),
         };
 
@@ -633,6 +634,7 @@ namespace Senparc.Areas.Admin
 
                 options.Conventions.AuthorizePage("/", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AuthorizePage("/NeuCharPivot/Aggregate", NcfAuthorizationPolicyNames.AdminOnly);
+                options.Conventions.AuthorizePage("/NeuCharPivot/Pages", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AuthorizePage("/NeuCharPivot/Access", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AllowAnonymousToPage("/Login");
 

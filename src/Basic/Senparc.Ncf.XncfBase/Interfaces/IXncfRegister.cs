@@ -28,6 +28,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Senparc.CO2NET.RegisterServices;
 using Senparc.Ncf.Core.Enums;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using Senparc.Ncf.XncfBase.Database;
 using Senparc.Ncf.XncfBase.Threads;
 using System;
@@ -85,6 +86,14 @@ namespace Senparc.Ncf.XncfBase
         /// Gets the localized module description shown in registration surfaces.
         /// </summary>
         string Description { get; }
+
+        /// <summary>
+        /// Gets the optional module-owned NeuCharPivot virtual pages. This
+        /// contract is available to every XNCF module; area registration is
+        /// only one possible menu host.
+        /// </summary>
+        IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            Array.Empty<PivotPageRegistration>();
 
         // Historical function-discovery contract retained for source compatibility reference.
         // IList<Type> Functions { get; }

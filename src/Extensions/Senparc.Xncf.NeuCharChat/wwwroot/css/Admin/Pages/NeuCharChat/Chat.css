@@ -2846,7 +2846,7 @@ body.is-resizing-chat-sidebar iframe {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 8px 7px;
+    padding: 7px 8px;
     color: #9aa2af;
     font-size: 11px;
     font-weight: 600;

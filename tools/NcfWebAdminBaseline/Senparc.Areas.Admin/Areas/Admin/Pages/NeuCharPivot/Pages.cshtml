@@ -1,0 +1,106 @@
+@page
+@model Senparc.Areas.Admin.Areas.Admin.Pages.NeuCharPivot.PagesModel
+@{
+    Layout = "_Layout_Vue";
+    ViewData["Title"] = "NeuCharPivot · 虚拟页面";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>NeuCharPivot</el-breadcrumb-item>
+    <el-breadcrumb-item>虚拟页面</el-breadcrumb-item>
+}
+
+@section Style {
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
+    <style>
+        .pivot-page-catalog-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:16px; }
+        .pivot-page-catalog-toolbar .el-input { width:280px; }
+        .pivot-page-catalog-card { margin-bottom:12px; }
+        .pivot-page-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .pivot-page-catalog-title { display:flex; align-items:center; gap:10px; min-width:0; }
+        .pivot-page-catalog-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .pivot-page-catalog-meta { color:#909399; font-size:12px; margin-top:8px; }
+        .pivot-page-catalog-actions { display:flex; gap:6px; flex-shrink:0; }
+    </style>
+}
+
+<div id="pivot-page-catalog" class="neuchar-page" v-loading="loading">
+    <header class="neuchar-page-header">
+        <div>
+            <h2>NeuCharPivot 虚拟页面 <ncf-doc-help topic="pivot.virtual-pages"></ncf-doc-help></h2>
+            <p>统一查看和管理所有 XNCF 模块注册的虚拟页面；页面内容使用 NeuCharPivotPage 的 Draft、Revision、ChangeSet 和发布流程。</p>
+        </div>
+        <el-button icon="el-icon-refresh" @@click="load" :loading="loading">刷新</el-button>
+    </header>
+
+    <div class="pivot-page-catalog-toolbar">
+        <el-input v-model="keyword" clearable prefix-icon="el-icon-search" placeholder="搜索模块、页面名称或 PageKey"></el-input>
+        <el-select v-model="status" clearable placeholder="状态" style="width:150px">
+            <el-option label="已发布" value="published"></el-option>
+            <el-option label="有草稿" value="draft"></el-option>
+            <el-option label="未创建" value="not-created"></el-option>
+        </el-select>
+    </div>
+
+    <el-card v-for="page in filteredPages" :key="page.moduleUid + '|' + page.pageKey"
+             class="pivot-page-catalog-card" shadow="hover">
+        <div class="pivot-page-catalog-head">
+            <div class="pivot-page-catalog-title">
+                <i :class="page.icon || 'fa fa-file-o'"></i>
+                <strong>{{page.title}}</strong>
+                <el-tag size="mini" type="info">{{page.moduleName}}</el-tag>
+                <el-tag size="mini" :type="page.isPublished ? 'success' : (page.currentRevision ? 'warning' : 'info')">
+                    {{page.isPublished ? '已发布' : (page.currentRevision ? '有草稿' : '未创建')}}
+                </el-tag>
+            </div>
+            <div class="pivot-page-catalog-actions">
+                <el-button size="mini" icon="el-icon-edit" type="primary" @@click="open(page.editorUrl)">编辑</el-button>
+                <el-button size="mini" icon="el-icon-view" @@click="open(page.runtimeUrl)">运行页</el-button>
+            </div>
+        </div>
+        <div class="pivot-page-catalog-meta">
+            PageKey：{{page.pageKey}} · Revision：{{page.currentRevision || 0}}
+        </div>
+    </el-card>
+    <el-empty v-if="!loading && !filteredPages.length" description="当前管理员暂无已注册的 XNCF 虚拟页面"></el-empty>
+</div>
+
+@section scripts {
+    <script>
+        new Vue({
+            el: '#pivot-page-catalog',
+            data: {
+                pages: [],
+                keyword: '',
+                status: '',
+                loading: false
+            },
+            computed: {
+                filteredPages() {
+                    const keyword = this.keyword.trim().toLowerCase();
+                    return this.pages.filter(page => {
+                        const matchesKeyword = !keyword ||
+                            [page.moduleName, page.title, page.pageKey]
+                                .some(value => String(value || '').toLowerCase().includes(keyword));
+                        const matchesStatus = !this.status ||
+                            (this.status === 'published' && page.isPublished) ||
+                            (this.status === 'draft' && !page.isPublished && page.currentRevision > 0) ||
+                            (this.status === 'not-created' && !page.currentRevision);
+                        return matchesKeyword && matchesStatus;
+                    });
+                }
+            },
+            created() { this.load(); },
+            methods: {
+                load() {
+                    this.loading = true;
+                    return service.get('@Url.Page("/NeuCharPivot/Pages", "List")', { customAlert: true })
+                        .then(response => { this.pages = response.data || []; })
+                        .catch(error => this.$message.error(error.message || '虚拟页面加载失败'))
+                        .finally(() => { this.loading = false; });
+                },
+                open(url) { window.location.href = url; }
+            }
+        });
+    </script>
+}

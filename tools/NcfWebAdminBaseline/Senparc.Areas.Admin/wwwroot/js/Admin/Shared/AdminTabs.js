@@ -1572,6 +1572,15 @@
             if (!tabId) {
                 return false;
             }
+            var current = snapshot();
+            if (tabId === current.shellId) {
+                if (!root.location || typeof root.location.reload !== 'function') {
+                    console.error('[NCF][AdminTabs] Admin shell is unavailable:', tabId);
+                    return false;
+                }
+                root.location.reload();
+                return true;
+            }
             var frames = root.document.querySelectorAll('.admin-tab-frame');
             var frame = Array.from(frames).find(function (item) {
                 return item.getAttribute('data-tab-id') === tabId;
