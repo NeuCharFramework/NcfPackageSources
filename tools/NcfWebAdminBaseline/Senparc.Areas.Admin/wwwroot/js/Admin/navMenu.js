@@ -243,8 +243,56 @@ function restoreNavMenuScroll() {
 }
 
 
+var navMenuRequest = null;
+
+function isEmbeddedAdminDocument() {
+    if (window.top !== window) {
+        return true;
+    }
+
+    var body = document.body;
+    if (body && body.classList.contains('ncf-admin-embedded')) {
+        return true;
+    }
+
+    var params = new URLSearchParams(window.location.search || '');
+    return params.get('embedded') === '1' || params.get('ncfTab') === '1';
+}
+
+function copyParentNavMenu() {
+    if (!isEmbeddedAdminDocument() || window.top === window) {
+        return false;
+    }
+
+    try {
+        var parentStore = window.top.Store;
+        var parentNavMenu = parentStore
+            && parentStore.state
+            && parentStore.state.navMenu
+            && parentStore.state.navMenu.navMenuList;
+        if (!Array.isArray(parentNavMenu) || parentNavMenu.length === 0) {
+            return false;
+        }
+
+        Store.commit('savenavMenuList', parentNavMenu);
+        return true;
+    } catch (error) {
+        console.debug('[NCF][AdminNav] Unable to reuse the parent menu', error && error.message);
+        return false;
+    }
+}
+
 function getNavMenu() {
-    return service.get("/Admin/index?handler=MenuResource").then(res => {
+    if (isEmbeddedAdminDocument()) {
+        copyParentNavMenu();
+        return Promise.resolve();
+    }
+
+    if (navMenuRequest) {
+        return navMenuRequest;
+    }
+
+    navMenuRequest = service.get("/Admin/index?handler=MenuResource").then(res => {
         if (res.data.success) {
             var temp = res.data.data.menuList;
             myfunctionMain(temp);
@@ -266,7 +314,11 @@ function getNavMenu() {
             return;
         }
         throw new Error('Failed to refresh the administrator menu.');
+    }).finally(function () {
+        navMenuRequest = null;
     });
+
+    return navMenuRequest;
 }
 
 window.ncfRefreshAdminMenu = function () {

@@ -20,3 +20,17 @@ test('embedded Admin layouts mark iframe documents before mounting and hide dupl
     assert.match(styles, /html\.ncf-admin-embedded \.admin-header/);
     assert.match(styles, /\.ncf-admin-embedded \.admin-header/);
 });
+
+test('embedded Admin documents reuse the parent menu instead of requesting it', function () {
+    const navMenu = fs.readFileSync(
+        path.join(admin, 'wwwroot/js/Admin/navMenu.js'),
+        'utf8');
+    const voiceNavigation = fs.readFileSync(
+        path.join(admin, 'wwwroot/js/Admin/Shared/VoiceNavigation.js'),
+        'utf8');
+
+    assert.match(navMenu, /function isEmbeddedAdminDocument\(\)/);
+    assert.match(navMenu, /if \(isEmbeddedAdminDocument\(\)\) \{[\s\S]*?return Promise\.resolve\(\);/);
+    assert.match(navMenu, /if \(navMenuRequest\) \{\s*return navMenuRequest;/);
+    assert.match(voiceNavigation, /if \(window\.top !== window\) \{\s*return Promise\.resolve\(currentMenus\(\)\);/);
+});
