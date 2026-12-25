@@ -66,6 +66,12 @@ namespace Senparc.Xncf.AreasBase
                 var areaRegister = register as IAreaRegister;
 
                 Console.WriteLine("[IAreaRegister] " + register.Name);
+                // XNCF area assemblies are discovered dynamically and are not
+                // guaranteed to be included by the host entry assembly's
+                // default Razor application parts. Register each area assembly
+                // before applying its route and authorization conventions so
+                // Url.Page can resolve its pages from other assemblies.
+                builder.AddApplicationPart(register.GetType().Assembly);
                 Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuTree.FirstOrDefault()?.Url);
 
                 areaRegister.AuthorizeConfig(builder, env);

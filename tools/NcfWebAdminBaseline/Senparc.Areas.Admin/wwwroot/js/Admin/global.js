@@ -72,6 +72,10 @@ function formatCurrency(num) {
     var checkTimer = null;
     var remindTimer = null;
     var currentExpiresAtMs = 0;
+    var promptReadyAtMs = 0;
+    var activeTabId = '';
+    var INITIAL_RENDER_SETTLE_MS = 5000;
+    var TAB_SWITCH_RENDER_SETTLE_MS = 3000;
 
     function getConfig() {
         var cfg = window.NCF_SESSION_CONFIG || {};
@@ -108,6 +112,18 @@ function formatCurrency(num) {
         }
     }
 
+    function resetPromptReadiness(delayMs) {
+        var nextReadyAtMs = Date.now() + delayMs;
+        promptReadyAtMs = Math.max(promptReadyAtMs, nextReadyAtMs);
+        if (currentExpiresAtMs) {
+            scheduleReminder();
+        }
+    }
+
+    function isPromptReady() {
+        return Date.now() >= promptReadyAtMs;
+    }
+
     function scheduleReminder() {
         if (remindTimer) {
             clearTimeout(remindTimer);
@@ -120,10 +136,8 @@ function formatCurrency(num) {
 
         var remindMs = getConfig().remindBeforeMinutes * 60 * 1000;
         var delayMs = currentExpiresAtMs - Date.now() - remindMs;
-        if (delayMs <= 0) {
-            showReminderDialog();
-            return;
-        }
+        var settleDelayMs = Math.max(0, promptReadyAtMs - Date.now());
+        delayMs = Math.max(delayMs, settleDelayMs);
 
         remindTimer = setTimeout(function () {
             showReminderDialog();
@@ -191,6 +205,11 @@ function formatCurrency(num) {
             return;
         }
 
+        if (!isPromptReady()) {
+            scheduleReminder();
+            return;
+        }
+
         if (typeof app === 'undefined' || !app.$confirm) {
             return;
         }
@@ -234,6 +253,16 @@ function formatCurrency(num) {
             return;
         }
 
+        window.addEventListener('ncf-admin-tabs-changed', function (event) {
+            var state = event && event.detail;
+            var nextActiveTabId = state && state.activeId ? String(state.activeId) : '';
+            if (!nextActiveTabId || nextActiveTabId === activeTabId) {
+                return;
+            }
+            activeTabId = nextActiveTabId;
+            resetPromptReadiness(TAB_SWITCH_RENDER_SETTLE_MS);
+        });
+
         var waitAndStart = function () {
             if (!window.service || typeof app === 'undefined') {
                 setTimeout(waitAndStart, 800);
@@ -241,6 +270,7 @@ function formatCurrency(num) {
             }
 
             started = true;
+            resetPromptReadiness(INITIAL_RENDER_SETTLE_MS);
             fetchSessionStatus().catch(function () { });
             checkTimer = setInterval(function () {
                 fetchSessionStatus().catch(function () { });

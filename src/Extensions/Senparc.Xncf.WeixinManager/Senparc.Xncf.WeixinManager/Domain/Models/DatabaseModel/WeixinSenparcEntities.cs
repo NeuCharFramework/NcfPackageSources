@@ -21,6 +21,9 @@
 
     Created by: Senparc - 20250712
 
+    Modified by: Senparc - 20261225
+    Change description: Expose customer-service entities as DbSet properties for NCF repository entity-set discovery.
+
     Modified by: Senparc - 20260704
     Change description: vNext: add the standardized file header comment
 
@@ -73,6 +76,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinGroupMessageTask> WeixinGroupMessageTasks { get; set; }
         public DbSet<WeixinAnalyticsSnapshot> WeixinAnalyticsSnapshots { get; set; }
         public DbSet<WeixinQrCodeCampaign> WeixinQrCodeCampaigns { get; set; }
+        public DbSet<WeixinCustomerServiceConversation> WeixinCustomerServiceConversations { get; set; }
+        public DbSet<WeixinCustomerServiceMessage> WeixinCustomerServiceMessages { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

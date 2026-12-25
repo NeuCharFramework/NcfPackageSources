@@ -1602,10 +1602,17 @@
 
         root.ncfScrollAdminTabs = scrollAdminTabs;
 
+        function setContextMenuLayer(visible) {
+            if (root.document && root.document.body && root.document.body.classList) {
+                root.document.body.classList.toggle('ncf-admin-tab-context-open', !!visible);
+            }
+        }
+
         root.ncfCloseAdminTabContextMenu = function () {
             var contextMenu = root.Store.state.adminTabs.contextMenu;
             contextMenu.visible = false;
             contextMenu.tabId = '';
+            setContextMenuLayer(false);
         };
 
         root.ncfOpenAdminTabContextMenu = function (id, event) {
@@ -1622,6 +1629,7 @@
             contextMenu.y = Math.max(8, Math.min(event.clientY || 0, viewportHeight - 150));
             contextMenu.tabId = id;
             contextMenu.visible = true;
+            setContextMenuLayer(true);
         };
 
         root.ncfCloseAdminTab = function (id) {
