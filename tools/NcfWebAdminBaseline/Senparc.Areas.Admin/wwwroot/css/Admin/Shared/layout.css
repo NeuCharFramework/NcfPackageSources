@@ -91,10 +91,61 @@ li {
 }
 
 .admin-footer-copyright {
+    flex: 1 1 auto;
     justify-content: flex-end;
-    gap: 4px;
+    gap: 10px;
     overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.admin-footer-preferences {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding-right: 10px;
+    border-right: 1px solid #ebeef5;
+}
+
+.admin-footer-preference {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #909399;
+    white-space: nowrap;
+}
+
+.admin-footer-preference > i {
+    font-size: 12px;
+}
+
+.admin-footer-preference-label {
+    color: inherit;
+    font-size: 11px;
+}
+
+.admin-footer-select {
+    height: 24px;
+    max-width: 96px;
+    padding: 1px 4px;
+    color: #606266;
+    font-size: 11px;
+    background: #fff;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+}
+
+.admin-footer-select:focus {
+    border-color: #409eff;
+    outline: none;
+}
+
+.admin-footer-copyright-text {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
     text-overflow: ellipsis;
 }
 
@@ -1295,7 +1346,21 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
 
 @media (max-width: 900px) {
     .admin-footer-copyright {
-        max-width: 42%;
+        max-width: 55%;
+        gap: 6px;
+    }
+
+    .admin-footer-preferences {
+        gap: 6px;
+        padding-right: 6px;
+    }
+
+    .admin-footer-preference-label {
+        display: none;
+    }
+
+    .admin-footer-select {
+        max-width: 72px;
     }
 
     .admin-footer-action span:not(.admin-footer-badge) {

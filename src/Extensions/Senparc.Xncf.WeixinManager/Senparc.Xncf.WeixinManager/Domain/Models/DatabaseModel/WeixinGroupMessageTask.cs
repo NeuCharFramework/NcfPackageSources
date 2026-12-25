@@ -10,6 +10,7 @@
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -30,6 +31,15 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
 
         [MaxLength(200)]
         public string TargetValue { get; private set; }
+
+        public bool IsToAll { get; private set; }
+
+        public string TargetOpenIds { get; private set; }
+
+        public bool SendIgnoreReprint { get; private set; }
+
+        [MaxLength(32)]
+        public string ClientMessageId { get; private set; }
 
         [Required, MaxLength(30)]
         public string MessageType { get; private set; }
@@ -54,14 +64,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         private WeixinGroupMessageTask() { }
 
         public WeixinGroupMessageTask(int mpAccountId, string name, string targetType,
-            string targetValue, string messageType, string mediaId, string operatorName)
+            string targetValue, string messageType, string mediaId, string operatorName,
+            string targetOpenIds = null, bool isToAll = false,
+            bool sendIgnoreReprint = false, string clientMessageId = null)
         {
             MpAccountId = mpAccountId;
             Name = name?.Trim();
-            TargetType = targetType?.Trim();
+            TargetType = WeixinGroupMessageTargetRules.NormalizeTargetType(targetType);
             TargetValue = targetValue?.Trim();
+            TargetOpenIds = targetOpenIds?.Trim();
+            IsToAll = isToAll;
             MessageType = messageType?.Trim();
             MediaId = mediaId?.Trim();
+            SendIgnoreReprint = sendIgnoreReprint;
+            ClientMessageId = WeixinGroupMessageTargetRules.NormalizeClientMessageId(clientMessageId);
             Status = "draft";
             OperatorName = operatorName?.Trim();
             SetUpdateTime();

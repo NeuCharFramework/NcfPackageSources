@@ -135,7 +135,7 @@ var Store = new Vuex.Store({
                 return [];
             }
             return state.adminTabs.tabs.filter(function (tab) {
-                return tab.isShell || tab.pinned;
+                return !tab.isShell && tab.pinned;
             });
         },
         adminScrollableTabs: function (state) {
@@ -143,7 +143,7 @@ var Store = new Vuex.Store({
                 return [];
             }
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.isShell && !tab.pinned;
+                return !tab.pinned;
             });
         },
         adminTabContextTab: function (state) {

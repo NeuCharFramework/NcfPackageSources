@@ -1026,6 +1026,92 @@ html[data-admin-theme="dark"] .quick-ai-content {
     background: transparent !important;
 }
 
+/* Workspace has its own dense card system; cover every neutral sub-surface,
+   including quota figures, empty states, guides, badges, and upload toasts. */
+html[data-admin-theme="dark"] .workspace-shell {
+    color: var(--admin-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric,
+    .ws-card,
+    .ws-create,
+    .ws-empty,
+    .ws-guide,
+    .ws-note,
+    .ws-upload-toast
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card.is-other {
+    background: #302a22 !important;
+    border-color: #72552b !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric-kicker,
+    .ws-metric-detail,
+    .ws-card-time,
+    .ws-note,
+    .ws-card-figures span,
+    .ws-card-usage span,
+    .ws-empty p,
+    .ws-guide-side p
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric strong,
+    .ws-section-head h2,
+    .ws-card-title h3,
+    .ws-card-figures strong
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card-figures div {
+    background: #28364d !important;
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card.is-other .ws-card-figures div {
+    background: #3a3023 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-badge.is-own {
+    color: #b8e8a8 !important;
+    background: #254025 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-badge.is-other {
+    color: #f2c77e !important;
+    background: #4a3620 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-empty i {
+    color: #aebcff !important;
+    background: #2c3560 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-guide-side {
+    border-left-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .step-list li {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-upload-toast {
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
 @media (max-width: 900px) {
     .header-theme-label {
         display: none;

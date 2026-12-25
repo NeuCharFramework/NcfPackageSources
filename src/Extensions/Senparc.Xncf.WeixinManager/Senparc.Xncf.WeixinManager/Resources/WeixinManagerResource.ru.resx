@@ -693,6 +693,16 @@
   <data name="Operations.Send" xml:space="preserve"><value>Send</value></data>
   <data name="Operations.TagId" xml:space="preserve"><value>Tag ID</value></data>
   <data name="Operations.MediaId" xml:space="preserve"><value>Article media_id</value></data>
+  <data name="Operations.GroupTarget" xml:space="preserve"><value>Audience</value></data>
+  <data name="Operations.GroupTargetAll" xml:space="preserve"><value>All users</value></data>
+  <data name="Operations.GroupTargetTag" xml:space="preserve"><value>By tag</value></data>
+  <data name="Operations.GroupTargetOpenId" xml:space="preserve"><value>By OpenID</value></data>
+  <data name="Operations.OpenIdListHint" xml:space="preserve"><value>OpenIDs separated by line breaks, commas or semicolons, 2-10000</value></data>
+  <data name="Operations.ClientMessageId" xml:space="preserve"><value>clientmsgid (optional)</value></data>
+  <data name="Operations.SendIgnoreReprint" xml:space="preserve"><value>Continue on reprint</value></data>
+  <data name="Operations.GroupTargetInvalid" xml:space="preserve"><value>Select a valid mass-message audience.</value></data>
+  <data name="Operations.GroupOpenIdCountInvalid" xml:space="preserve"><value>OpenID mass messaging requires 2-10000 unique OpenIDs.</value></data>
+  <data name="Operations.GroupClientMessageIdTooLong" xml:space="preserve"><value>clientmsgid cannot exceed 32 characters.</value></data>
   <data name="Operations.Submit" xml:space="preserve"><value>Submit task</value></data>
   <data name="Operations.SceneValue" xml:space="preserve"><value>Scene value</value></data>
   <data name="Operations.CreateQr" xml:space="preserve"><value>Create QR code</value></data>

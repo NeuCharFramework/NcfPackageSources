@@ -348,6 +348,24 @@ WeixinManager 从现在开始采用“统一基础 + 平台 bounded context”�
 
 当前公众号内容中心已补充独立的文章发布记录页面，可按账号和任务状态查看草稿保存、发布提交、远程 media_id / publish_id、错误信息和操作人。
 
+### 4.1 群发任务受众模型（按微信官方接口）
+
+微信官方文档确认公众号群发不是只有“按标签”一种方式：
+
+- [根据标签群发消息](https://developers.weixin.qq.com/doc/service/api/notify/message/api_sendall.html)：请求路径为 `message/mass/sendall`；`filter.is_to_all=true` 发送给全部用户，`false` 时使用 `filter.tag_id` 指定标签；
+- [根据 OpenID 群发消息](https://developers.weixin.qq.com/doc/service/api/notify/message/api_masssend.html)：请求路径为 `message/mass/send`；使用 `touser` OpenID 列表，官方限制为最少 2 个、最多 10000 个；
+- 两类接口都支持 `clientmsgid` 用于 24 小时内的幂等/重复群发识别；图文群发支持 `send_ignore_reprint` 控制原创转载校验后的继续群发行为；
+- 官方接口返回成功只代表任务提交成功，最终发送结果仍需通过群发完成事件或查询接口确认。
+
+因此任务中心的业务表单和本地任务模型现在支持：
+
+1. 全部用户：对应 `is_to_all=true`；
+2. 按标签：对应 `tag_id`；
+3. 按 OpenID：运营人员粘贴 2-10000 个 OpenID，系统自动按换行、逗号、分号拆分并去重；
+4. `clientmsgid`、转载文章继续群发选项和消息类型。
+
+页面不要求操作人员填写微信请求 JSON；服务端根据受众选择调用官方 SDK 的 `SendGroupMessageByTagIdAsync` 或 `SendGroupMessageByOpenIdAsync`。
+
 ### Phase 3：菜单、二维码和网页授权
 
 - 菜单本地版本、预览、发布、回滚和条件菜单；

@@ -311,32 +311,6 @@
                                 </el-dropdown>
                             </div>
                             <ncf-doc-help class="ncf-doc-help-header" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
-                            <div class="header-language">
-                                <label for="ncf-lang" class="header-language-label">@AR["Admin.Language.SelectLanguage"]</label>
-                                <select id="ncf-lang" class="header-language-select" onchange="ncfSwitchLanguage(this.value)" data-i18n-skip>
-                                    <option value="zh-CN" selected="@(currentCulture == "zh-CN" ? "selected" : null)">简体中文</option>
-                                    <option value="en" selected="@(currentCulture.StartsWith("en") ? "selected" : null)">English</option>
-                                    <option value="ja" selected="@(currentCulture.StartsWith("ja") ? "selected" : null)">日本語</option>
-                                    <option value="fr" selected="@(currentCulture.StartsWith("fr") ? "selected" : null)">Français</option>
-                                    <option value="es" selected="@(currentCulture.StartsWith("es") ? "selected" : null)">Español</option>
-                                    <option value="ru" selected="@(currentCulture.StartsWith("ru") ? "selected" : null)">Русский</option>
-                                </select>
-                            </div>
-                            @if (!isEmbedded)
-                            {
-                                <div class="header-theme">
-                                    <label for="ncf-theme" class="header-theme-label">@AR["Admin.Theme.SelectTheme"]</label>
-                                    <select id="ncf-theme"
-                                            class="header-theme-select"
-                                            data-admin-theme-select
-                                            onchange="window.NcfAdminTheme.setPreference(this.value)"
-                                            data-i18n-skip>
-                                        <option value="system">@AR["Admin.Theme.System"]</option>
-                                        <option value="light">@AR["Admin.Theme.Light"]</option>
-                                        <option value="dark">@AR["Admin.Theme.Dark"]</option>
-                                    </select>
-                                </div>
-                            }
                         </div>
                         <div v-if="Store.state.adminTabs.contextMenu.visible && Store.getters.adminTabContextTab"
                              class="admin-page-tab-context-menu"
@@ -433,9 +407,46 @@
                             </button>
                         </div>
                         <div class="admin-footer-copyright">
-                            @AR["Admin.Layout.PoweredBy"] <a href="https://www.ncf.pub" target="_blank" rel="noopener noreferrer">NeuCharFramework</a>
-                            <span class="admin-footer-separator">·</span>
-                            @Html.Raw(FooterContentSanitizer.Sanitize(Model?.FullSystemConfig?.FooterContent))
+                            @if (!isEmbedded)
+                            {
+                                <div class="admin-footer-preferences">
+                                    <div class="admin-footer-preference">
+                                        <i class="fa fa-language" aria-hidden="true"></i>
+                                        <label for="ncf-lang" class="admin-footer-preference-label">@AR["Admin.Language.SelectLanguage"]</label>
+                                        <select id="ncf-lang"
+                                                class="admin-footer-select"
+                                                title="@AR["Admin.Language.SelectLanguage"]"
+                                                onchange="ncfSwitchLanguage(this.value)"
+                                                data-i18n-skip>
+                                            <option value="zh-CN" selected="@(currentCulture == "zh-CN" ? "selected" : null)">简体中文</option>
+                                            <option value="en" selected="@(currentCulture.StartsWith("en") ? "selected" : null)">English</option>
+                                            <option value="ja" selected="@(currentCulture.StartsWith("ja") ? "selected" : null)">日本語</option>
+                                            <option value="fr" selected="@(currentCulture.StartsWith("fr") ? "selected" : null)">Français</option>
+                                            <option value="es" selected="@(currentCulture.StartsWith("es") ? "selected" : null)">Español</option>
+                                            <option value="ru" selected="@(currentCulture.StartsWith("ru") ? "selected" : null)">Русский</option>
+                                        </select>
+                                    </div>
+                                    <div class="admin-footer-preference">
+                                        <i class="fa fa-adjust" aria-hidden="true"></i>
+                                        <label for="ncf-theme" class="admin-footer-preference-label">@AR["Admin.Theme.SelectTheme"]</label>
+                                        <select id="ncf-theme"
+                                                class="admin-footer-select"
+                                                title="@AR["Admin.Theme.SelectTheme"]"
+                                                data-admin-theme-select
+                                                onchange="window.NcfAdminTheme.setPreference(this.value)"
+                                                data-i18n-skip>
+                                            <option value="system">@AR["Admin.Theme.System"]</option>
+                                            <option value="light">@AR["Admin.Theme.Light"]</option>
+                                            <option value="dark">@AR["Admin.Theme.Dark"]</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            }
+                            <span class="admin-footer-copyright-text">
+                                @AR["Admin.Layout.PoweredBy"] <a href="https://www.ncf.pub" target="_blank" rel="noopener noreferrer">NeuCharFramework</a>
+                                <span class="admin-footer-separator">·</span>
+                                @Html.Raw(FooterContentSanitizer.Sanitize(Model?.FullSystemConfig?.FooterContent))
+                            </span>
                         </div>
                     </el-footer>
                 </el-container>

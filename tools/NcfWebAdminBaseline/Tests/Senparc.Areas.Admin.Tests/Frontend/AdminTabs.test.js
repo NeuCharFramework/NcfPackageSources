@@ -81,7 +81,7 @@ test('关闭当前标签后切到相邻标签，最后一个标签不能关闭',
     assert.equal(only.tabs.length, 1);
 });
 
-test('首页固定在最左边，并且不能关闭', function () {
+test('首页在标签状态中保持第一，并且不能关闭', function () {
     let state = initial();
     state = tabs.openTab(state, '/Admin/Menu/Index', '菜单', 1, 20, shellHref).state;
     state = tabs.openTab(state, '/Admin/Index', '控制台', 2, 30, shellHref).state;

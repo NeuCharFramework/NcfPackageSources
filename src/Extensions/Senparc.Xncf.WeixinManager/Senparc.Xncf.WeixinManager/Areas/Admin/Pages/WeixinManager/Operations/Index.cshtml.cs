@@ -158,17 +158,35 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations
                 return Ok(new { id = 0 }, false, "群发任务参数不完整。");
             }
 
-            var task = new WeixinGroupMessageTask(request.AccountId, request.Name,
-                "tag", request.TagId, "mpnews", request.MediaId, User?.Identity?.Name);
-            await _groups.SaveObjectAsync(task).ConfigureAwait(false);
             try
             {
+                var targetType = WeixinGroupMessageTargetRules.NormalizeTargetType(request.TargetType);
+                var targetOpenIds = targetType == "openid"
+                    ? WeixinGroupMessageTargetRules.NormalizeOpenIds(request.TargetOpenIds)
+                    : Array.Empty<string>();
+                var targetValue = targetType == "tag" ? request.TagId?.Trim() : null;
+                if (targetType == "tag" && string.IsNullOrWhiteSpace(targetValue))
+                {
+                    return Ok(new { id = 0 }, false, "标签 ID 不能为空。");
+                }
+
+                var task = new WeixinGroupMessageTask(request.AccountId, request.Name,
+                    targetType,
+                    targetValue,
+                    string.IsNullOrWhiteSpace(request.MessageType) ? "mpnews" : request.MessageType,
+                    request.MediaId,
+                    User?.Identity?.Name,
+                    WeixinGroupMessageTargetRules.NormalizeOpenIdsForStorage(targetOpenIds),
+                    targetType == "all",
+                    request.SendIgnoreReprint,
+                    request.ClientMessageId);
+                await _groups.SaveObjectAsync(task).ConfigureAwait(false);
                 await _operations.SubmitGroupMessageAsync(task).ConfigureAwait(false);
                 return Ok(new { id = task.Id, status = task.Status });
             }
             catch (Exception ex)
             {
-                return Ok(new { id = task.Id }, false, ex.Message);
+                return Ok(new { id = 0 }, false, ex.Message);
             }
         }
 
@@ -241,8 +259,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations
         {
             public int AccountId { get; set; }
             public string Name { get; set; }
+            public string TargetType { get; set; }
             public string TagId { get; set; }
+            public string TargetOpenIds { get; set; }
+            public string MessageType { get; set; }
             public string MediaId { get; set; }
+            public bool SendIgnoreReprint { get; set; }
+            public string ClientMessageId { get; set; }
         }
 
         public sealed class CampaignRequest

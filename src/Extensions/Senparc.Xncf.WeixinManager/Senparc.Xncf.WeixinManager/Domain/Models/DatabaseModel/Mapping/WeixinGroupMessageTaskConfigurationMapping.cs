@@ -10,6 +10,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         {
             base.Configure(builder);
             builder.HasIndex(z => new { z.MpAccountId, z.Status, z.AddTime });
+            builder.Property(z => z.TargetOpenIds)
+                .HasColumnType(WeixinColumnTypeHelper.UnicodeLongText);
         }
     }
 }

@@ -17,6 +17,7 @@ using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Services
@@ -93,21 +94,43 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
             var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
             EnsureAccount(account);
-            if (!string.Equals(task.TargetType, "tag", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException("当前群发任务只支持按标签发送。");
-            }
 
             var credentials = _accounts.GetCredentials(account);
-            var result = await GroupMessageApi.SendGroupMessageByTagIdAsync(
-                credentials.AppId,
-                task.TargetValue,
-                task.MediaId,
-                GroupMessageType.mpnews,
-                false,
-                false,
-                null,
-                120000).ConfigureAwait(false);
+            var messageType = Enum.Parse<GroupMessageType>(task.MessageType, ignoreCase: true);
+            // Senparc.Weixin's GroupMessageApi parameter is named sendIgnoreReprint,
+            // but its current serializer maps false to the official payload value 1.
+            var sdkSendIgnoreReprint = !task.SendIgnoreReprint;
+            var result = task.TargetType switch
+            {
+                "all" => await GroupMessageApi.SendGroupMessageByTagIdAsync(
+                    credentials.AppId,
+                    null,
+                    task.MediaId,
+                    messageType,
+                    true,
+                    sdkSendIgnoreReprint,
+                    task.ClientMessageId,
+                    120000).ConfigureAwait(false),
+                "tag" => await GroupMessageApi.SendGroupMessageByTagIdAsync(
+                    credentials.AppId,
+                    task.TargetValue,
+                    task.MediaId,
+                    messageType,
+                    false,
+                    sdkSendIgnoreReprint,
+                    task.ClientMessageId,
+                    120000).ConfigureAwait(false),
+                "openid" => await GroupMessageApi.SendGroupMessageByOpenIdAsync(
+                    credentials.AppId,
+                    messageType,
+                    task.MediaId,
+                    task.ClientMessageId,
+                    120000,
+                    WeixinGroupMessageTargetRules.NormalizeOpenIds(task.TargetOpenIds).ToArray())
+                    .ConfigureAwait(false),
+                _ => throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Operations.GroupTargetInvalid", "Select a valid mass-message audience."))
+            };
             if (result.errcode != 0)
             {
                 task.MarkFailed(result.errmsg);

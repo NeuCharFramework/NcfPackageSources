@@ -103,12 +103,22 @@
             <el-tab-pane :label="ncfST('Operations.GroupMessages')" name="groups">
                 <el-form inline class="operations-inline-form">
                     <el-input v-model="groupForm.name" :placeholder="ncfST('Operations.Name')"></el-input>
-                    <el-input v-model="groupForm.tagId" :placeholder="ncfST('Operations.TagId')"></el-input>
+                    <select v-model="groupForm.targetType" class="el-input__inner operations-target-type">
+                        <option value="all">{{ ncfST('Operations.GroupTargetAll') }}</option>
+                        <option value="tag">{{ ncfST('Operations.GroupTargetTag') }}</option>
+                        <option value="openid">{{ ncfST('Operations.GroupTargetOpenId') }}</option>
+                    </select>
+                    <el-input v-if="groupForm.targetType === 'tag'" v-model="groupForm.tagId" :placeholder="ncfST('Operations.TagId')"></el-input>
+                    <el-input v-if="groupForm.targetType === 'openid'" v-model="groupForm.targetOpenIds"
+                              type="textarea" :rows="2" :placeholder="ncfST('Operations.OpenIdListHint')"></el-input>
                     <el-input v-model="groupForm.mediaId" :placeholder="ncfST('Operations.MediaId')"></el-input>
+                    <el-input v-model="groupForm.clientMessageId" maxlength="32" :placeholder="ncfST('Operations.ClientMessageId')"></el-input>
+                    <el-checkbox v-model="groupForm.sendIgnoreReprint">{{ ncfST('Operations.SendIgnoreReprint') }}</el-checkbox>
                     <el-button type="warning" :loading="submitting" @@click="submitGroup">{{ ncfST('Operations.Submit') }}</el-button>
                 </el-form>
                 <el-table :data="groups" border style="margin-top:12px">
                     <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
+                    <el-table-column prop="targetType" :label="ncfST('Operations.GroupTarget')" width="140"></el-table-column>
                     <el-table-column prop="targetValue" :label="ncfST('Operations.TagId')" width="140"></el-table-column>
                     <el-table-column prop="mediaId" :label="ncfST('Operations.MediaId')" min-width="220"></el-table-column>
                     <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
@@ -152,6 +162,7 @@
     <style>
         .operations-inline-form { padding: 12px !important; margin-bottom: 12px; }
         .operations-inline-form .el-input { width: 210px; margin-right: 8px; margin-bottom: 8px; }
+        .operations-inline-form .operations-target-type { width: 190px; margin-right: 8px; margin-bottom: 8px; }
         .operations-inline-form .el-button { margin-bottom: 8px; }
         .operations-template-field { display:flex; gap:8px; margin:8px 0; max-width:720px; }
         .operations-template-field .el-input { flex:1; }
@@ -170,7 +181,10 @@
                 ruleDialog: false,
                 ruleForm: { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true },
                 templateForm: { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] },
-                groupForm: { name: '', tagId: '', mediaId: '' },
+                groupForm: {
+                    name: '', targetType: 'tag', tagId: '', targetOpenIds: '',
+                    mediaId: '', sendIgnoreReprint: false, clientMessageId: ''
+                },
                 campaignForm: { name: '', sceneValue: '' },
                 loading: false,
                 saving: false,

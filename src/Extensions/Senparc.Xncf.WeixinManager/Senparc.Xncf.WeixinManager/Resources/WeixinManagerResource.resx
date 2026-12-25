@@ -692,6 +692,16 @@
   <data name="Operations.Send" xml:space="preserve"><value>发送</value></data>
   <data name="Operations.TagId" xml:space="preserve"><value>标签 ID</value></data>
   <data name="Operations.MediaId" xml:space="preserve"><value>图文 media_id</value></data>
+  <data name="Operations.GroupTarget" xml:space="preserve"><value>受众方式</value></data>
+  <data name="Operations.GroupTargetAll" xml:space="preserve"><value>全部用户</value></data>
+  <data name="Operations.GroupTargetTag" xml:space="preserve"><value>按标签</value></data>
+  <data name="Operations.GroupTargetOpenId" xml:space="preserve"><value>按 OpenID</value></data>
+  <data name="Operations.OpenIdListHint" xml:space="preserve"><value>OpenID 列表，支持换行、逗号或分号分隔，2-10000 个</value></data>
+  <data name="Operations.ClientMessageId" xml:space="preserve"><value>clientmsgid（可选）</value></data>
+  <data name="Operations.SendIgnoreReprint" xml:space="preserve"><value>转载文章继续群发</value></data>
+  <data name="Operations.GroupTargetInvalid" xml:space="preserve"><value>请选择有效的群发受众方式</value></data>
+  <data name="Operations.GroupOpenIdCountInvalid" xml:space="preserve"><value>按 OpenID 群发需要 2 到 10000 个不重复的 OpenID</value></data>
+  <data name="Operations.GroupClientMessageIdTooLong" xml:space="preserve"><value>clientmsgid 不能超过 32 个字符</value></data>
   <data name="Operations.Submit" xml:space="preserve"><value>提交任务</value></data>
   <data name="Operations.SceneValue" xml:space="preserve"><value>场景值</value></data>
   <data name="Operations.CreateQr" xml:space="preserve"><value>创建二维码</value></data>
