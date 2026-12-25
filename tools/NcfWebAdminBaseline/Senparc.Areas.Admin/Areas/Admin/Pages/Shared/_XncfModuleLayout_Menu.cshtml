@@ -1,6 +1,15 @@
 ﻿@* XNCF 模块页面的模板页的菜单部分 *@
 @model IAreaRegister
 @using Senparc.Ncf.Core.Areas;
+@using Senparc.Ncf.XncfBase;
+@inject Senparc.Areas.Admin.Domain.Services.NeuCharPivotVirtualPageService _virtualPageService
+@{
+    var register = XncfRegisterManager.RegisterList.FirstOrDefault(item =>
+        item is IAreaRegister area && area.GetType() == Model.GetType());
+    var menuTree = register == null
+        ? Model.AreaPageMenuTree
+        : _virtualPageService.BuildAreaMenu(register);
+}
 <ul class="nav side-menu">
-    @await Html.PartialAsync("_XncfModuleLayout_MenuItems", Model.AreaPageMenuTree)
+    @await Html.PartialAsync("_XncfModuleLayout_MenuItems", menuTree)
 </ul>

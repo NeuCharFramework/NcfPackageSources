@@ -113,7 +113,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("AppId", "Enabled");
 
-                    b.ToTable("WeixinManager_MpAccount");
+                    b.ToTable("WeixinManager_MpAccount", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.UserTag", b =>
@@ -161,7 +161,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId");
 
-                    b.ToTable("WeixinManager_UserTag");
+                    b.ToTable("WeixinManager_UserTag", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.UserTag_WeixinUser", b =>
@@ -196,7 +196,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("WeixinUserId");
 
-                    b.ToTable("WeixinManager_UserTag_WeixinUser");
+                    b.ToTable("WeixinManager_UserTag_WeixinUser", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinAnalyticsSnapshot", b =>
@@ -216,7 +216,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.Property<string>("DataJson")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<string>("ErrorMessage")
                         .HasMaxLength(1000)
@@ -255,7 +255,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                     b.HasIndex("MpAccountId", "SnapshotDate", "MetricType")
                         .IsUnique();
 
-                    b.ToTable("WeixinManager_WeixinAnalyticsSnapshot");
+                    b.ToTable("WeixinManager_WeixinAnalyticsSnapshot", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinArticle", b =>
@@ -341,7 +341,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "Status", "LastUpdateTime");
 
-                    b.ToTable("WeixinManager_WeixinArticle");
+                    b.ToTable("WeixinManager_WeixinArticle", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinArticlePublishRecord", b =>
@@ -420,7 +420,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "WeixinArticleId", "AddTime");
 
-                    b.ToTable("WeixinManager_WeixinArticlePublishRecord");
+                    b.ToTable("WeixinManager_WeixinArticlePublishRecord", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinArticleVersion", b =>
@@ -449,7 +449,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                     b.Property<string>("ContentHtml")
                         .IsRequired()
                         .HasMaxLength(2000000)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<string>("CoverMediaId")
                         .HasMaxLength(500)
@@ -496,7 +496,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                     b.HasIndex("WeixinArticleId", "VersionNo")
                         .IsUnique();
 
-                    b.ToTable("WeixinManager_WeixinArticleVersion");
+                    b.ToTable("WeixinManager_WeixinArticleVersion", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinAuditLog", b =>
@@ -560,7 +560,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("AccountId", "AddTime");
 
-                    b.ToTable("WeixinManager_WeixinAuditLog");
+                    b.ToTable("WeixinManager_WeixinAuditLog", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinAutoReplyRule", b =>
@@ -608,7 +608,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.Property<string>("ReplyContent")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<string>("ReplyType")
                         .IsRequired()
@@ -627,7 +627,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "TriggerType", "Enabled", "Priority");
 
-                    b.ToTable("WeixinManager_WeixinAutoReplyRule");
+                    b.ToTable("WeixinManager_WeixinAutoReplyRule", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinClawAccount", b =>
@@ -718,7 +718,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("IlinkBotId");
 
-                    b.ToTable("WeixinManager_WeixinClawAccount");
+                    b.ToTable("WeixinManager_WeixinClawAccount", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinClawBindingProfile", b =>
@@ -790,7 +790,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("WeixinClawAccountId", "Enabled");
 
-                    b.ToTable("WeixinManager_WeixinClawBindingProfile");
+                    b.ToTable("WeixinManager_WeixinClawBindingProfile", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinClawMessageReceipt", b =>
@@ -840,7 +840,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                     b.HasIndex("WeixinClawAccountId", "MessageId", "Seq")
                         .IsUnique();
 
-                    b.ToTable("WeixinManager_WeixinClawMessageReceipt");
+                    b.ToTable("WeixinManager_WeixinClawMessageReceipt", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinClawMessageRecord", b =>
@@ -934,7 +934,166 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("WeixinClawAccountId", "Direction", "MessageId");
 
-                    b.ToTable("WeixinManager_WeixinClawMessageRecord");
+                    b.ToTable("WeixinManager_WeixinClawMessageRecord", (string)null);
+                });
+
+            modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinCustomerServiceConversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int?>("AssignedAdminUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AssignedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("LastMessageAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LastMessagePreview")
+                        .HasMaxLength(1000)
+                        .HasColumnType("LONGTEXT");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("MpAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OpenId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnreadCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MpAccountId", "OpenId")
+                        .IsUnique();
+
+                    b.HasIndex("MpAccountId", "AssignedAdminUserId", "Status")
+                        .HasDatabaseName("IX_WeixinManager_WeixinCustomerServiceConversation_MpAccountId~1");
+
+                    b.HasIndex("MpAccountId", "Status", "LastMessageAt")
+                        .HasDatabaseName("IX_WeixinManager_WeixinCustomerServiceConversation_MpAccountId~2");
+
+                    b.ToTable("WeixinManager_WeixinCustomerServiceConversation", (string)null);
+                });
+
+            modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinCustomerServiceMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("AdminRemark")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Content")
+                        .HasMaxLength(1000)
+                        .HasColumnType("LONGTEXT");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<bool>("Flag")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("LastUpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("MediaId")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("MessageAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("MpAccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OpenId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int?>("OperatorAdminUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("RemoteMessageId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId", "MessageAt");
+
+                    b.HasIndex("MpAccountId", "OpenId", "MessageAt");
+
+                    b.ToTable("WeixinManager_WeixinCustomerServiceMessage", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinGroupMessageTask", b =>
@@ -1016,7 +1175,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "Status", "AddTime");
 
-                    b.ToTable("WeixinManager_WeixinGroupMessageTask");
+                    b.ToTable("WeixinManager_WeixinGroupMessageTask", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinMediaAsset", b =>
@@ -1100,7 +1259,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "MediaType", "Status");
 
-                    b.ToTable("WeixinManager_WeixinMediaAsset");
+                    b.ToTable("WeixinManager_WeixinMediaAsset", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinMenuVersion", b =>
@@ -1130,7 +1289,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.Property<string>("MenuJson")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<int>("MpAccountId")
                         .HasColumnType("int");
@@ -1164,7 +1323,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                     b.HasIndex("MpAccountId", "VersionNo")
                         .IsUnique();
 
-                    b.ToTable("WeixinManager_WeixinMenuVersion");
+                    b.ToTable("WeixinManager_WeixinMenuVersion", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinMessageRecord", b =>
@@ -1184,7 +1343,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.Property<string>("Content")
                         .HasMaxLength(4000)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<string>("ErrorMessage")
                         .HasMaxLength(1000)
@@ -1236,7 +1395,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "OpenId", "ReceivedAt");
 
-                    b.ToTable("WeixinManager_WeixinMessageRecord");
+                    b.ToTable("WeixinManager_WeixinMessageRecord", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinPlatformAccount", b =>
@@ -1428,7 +1587,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasKey("Id");
 
-                    b.ToTable("WeixinManager_WeixinPlatformAccount");
+                    b.ToTable("WeixinManager_WeixinPlatformAccount", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinQrCodeCampaign", b =>
@@ -1506,7 +1665,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "Status");
 
-                    b.ToTable("WeixinManager_WeixinQrCodeCampaign");
+                    b.ToTable("WeixinManager_WeixinQrCodeCampaign", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinTemplateMessageTask", b =>
@@ -1526,7 +1685,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.Property<string>("DataJson")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("LONGTEXT");
 
                     b.Property<string>("ErrorMessage")
                         .HasMaxLength(1000)
@@ -1582,7 +1741,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId", "Status", "AddTime");
 
-                    b.ToTable("WeixinManager_WeixinTemplateMessageTask");
+                    b.ToTable("WeixinManager_WeixinTemplateMessageTask", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.WeixinUser", b =>
@@ -1666,7 +1825,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
 
                     b.HasIndex("MpAccountId");
 
-                    b.ToTable("WeixinManager_WeixinUser");
+                    b.ToTable("WeixinManager_WeixinUser", (string)null);
                 });
 
             modelBuilder.Entity("Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.UserTag", b =>

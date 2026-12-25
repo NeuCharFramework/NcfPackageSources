@@ -1,0 +1,120 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article.PublishRecordsModel
+@{
+    ViewData["Title"] = XR["Article.PublishRecords"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Article.ListTitle"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Article.PublishRecords"]</el-breadcrumb-item>
+}
+
+<div id="weixin-publish-records" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Article.PublishRecords"]</span>
+            <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+        </div>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="load">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <select v-model="status" class="el-input__inner filter-item" @@change="load">
+                <option value="">@XR["Article.AllPublishStatuses"]</option>
+                <option value="running">@XR["Article.StatusRunning"]</option>
+                <option value="succeeded">@XR["Article.StatusSucceeded"]</option>
+                <option value="submitted">@XR["Article.StatusSubmitted"]</option>
+                <option value="failed">@XR["Article.StatusFailed"]</option>
+            </select>
+            <el-button size="small" type="primary" icon="el-icon-refresh" :loading="loading" @@click="load">
+                {{ ncfST('Operations.Refresh') }}
+            </el-button>
+        </div>
+        <el-table :data="items" border>
+            <el-table-column prop="operation" :label="ncfST('Article.PublishOperation')" width="130"></el-table-column>
+            <el-table-column prop="articleId" :label="ncfST('Article.ArticleId')" width="90"></el-table-column>
+            <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120">
+                <template slot-scope="scope">
+                    <el-tag size="mini" :type="statusType(scope.row.status)">{{ statusLabel(scope.row.status) }}</el-tag>
+                </template>
+            </el-table-column>
+            <el-table-column prop="remoteMediaId" label="media_id" min-width="190"></el-table-column>
+            <el-table-column prop="remotePublishId" label="publish_id" min-width="170"></el-table-column>
+            <el-table-column prop="errorMessage" :label="ncfST('Operations.Error')" min-width="220"></el-table-column>
+            <el-table-column prop="operatorName" :label="ncfST('Audit.Operator')" width="130"></el-table-column>
+            <el-table-column :label="ncfST('Audit.Time')" width="180">
+                <template slot-scope="scope">{{ formatTime(scope.row.addTime) }}</template>
+            </el-table-column>
+        </el-table>
+        <pagination :total="total" :page.sync="pageIndex" :limit.sync="pageSize" @@pagination="load"></pagination>
+        <el-empty v-if="!loading && !items.length" :description="ncfST('Article.PublishRecordsEmpty')"></el-empty>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-publish-records',
+            data: {
+                accountId: @Model.AccountId,
+                status: '',
+                items: [],
+                total: 0,
+                pageIndex: 1,
+                pageSize: 20,
+                loading: false,
+                uid: ''
+            },
+            created() {
+                this.uid = resizeUrl().uid;
+                this.load();
+            },
+            methods: {
+                load() {
+                    if (!this.accountId) return;
+                    this.loading = true;
+                    return service.get('@Url.Page("PublishRecords")?handler=Ajax&uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&status=' + encodeURIComponent(this.status || '')
+                        + '&pageIndex=' + this.pageIndex
+                        + '&pageSize=' + this.pageSize, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Article.PublishRecordsLoadFailed'));
+                            this.items = body.data.items || [];
+                            this.total = body.data.totalCount || 0;
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('Article.PublishRecordsLoadFailed')); })
+                        .finally(() => { this.loading = false; });
+                },
+                statusType(status) {
+                    return status === 'succeeded' || status === 'submitted'
+                        ? 'success' : (status === 'failed' ? 'danger' : 'warning');
+                },
+                statusLabel(status) {
+                    const map = {
+                        running: ncfST('Article.StatusRunning'),
+                        succeeded: ncfST('Article.StatusSucceeded'),
+                        submitted: ncfST('Article.StatusSubmitted'),
+                        failed: ncfST('Article.StatusFailed')
+                    };
+                    return map[status] || status;
+                },
+                formatTime(value) {
+                    return value ? new Date(value).toLocaleString() : '';
+                }
+            }
+        });
+    </script>
+}

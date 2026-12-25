@@ -1,0 +1,128 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.PlatformModel
+@{
+    ViewData["Title"] = XR["PlatformHub.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["PlatformHub.Title"]</el-breadcrumb-item>
+    @if (Model.Selected != null)
+    {
+        <el-breadcrumb-item>@Model.Selected.Name</el-breadcrumb-item>
+    }
+}
+
+<div class="weixin-manager-page weixin-platform-hub">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-weixin"></i> @XR["PlatformHub.Title"]</span>
+            <ncf-doc-help topic="weixin.overview"></ncf-doc-help>
+        </div>
+        <p class="weixin-platform-hub-hint">@XR["PlatformHub.Hint"]</p>
+
+        @if (Model.Selected == null)
+        {
+            <div class="weixin-platform-architecture">
+                <div class="weixin-platform-architecture-node is-primary">
+                    <i class="fa fa-weixin"></i>
+                    <strong>@XR["PlatformHub.SharedCore"]</strong>
+                    <span>@XR["PlatformHub.SharedCoreHint"]</span>
+                </div>
+                <div class="weixin-platform-architecture-line"></div>
+                <div class="weixin-platform-architecture-caption">@XR["PlatformHub.BoundedContexts"]</div>
+            </div>
+        }
+        else
+        {
+            <el-alert type="@Model.Selected.StatusType" :closable="false" show-icon
+                      title="@Model.Selected.Status"></el-alert>
+            <div class="weixin-platform-detail">
+                <div class="weixin-platform-detail-title">
+                    <i class="@Model.Selected.Icon"></i>
+                    <div>
+                        <h2>@Model.Selected.Name</h2>
+                        <p>@Model.Selected.Summary</p>
+                    </div>
+                </div>
+                <el-divider></el-divider>
+                <h3>@XR["PlatformHub.BusinessScope"]</h3>
+                <p>@Model.Selected.Scope</p>
+                <div class="weixin-platform-actions">
+                    <a class="el-button el-button--primary"
+                       href="@Model.Selected.SettingsUrl">
+                        <i class="el-icon-setting"></i> @XR["PlatformHub.Configure"]
+                    </a>
+                    @if (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.OfficialAccount)
+                    {
+                        <a class="el-button el-button--success" href="/Admin/WeixinManager/Operations?uid=@Model.Uid">
+                            <i class="el-icon-s-data"></i> @XR["PlatformHub.OpenOperations"]
+                        </a>
+                    }
+                </div>
+                @if (!Model.Selected.IsImplemented)
+                {
+                    <el-alert type="info" :closable="false" show-icon
+                              title="@XR["PlatformHub.InDevelopmentHint"]"></el-alert>
+                }
+            </div>
+        }
+
+        <el-row :gutter="18" class="weixin-platform-card-grid">
+            @foreach (var card in Model.Cards)
+            {
+                <el-col :xs="24" :sm="12" :lg="8">
+                    <el-card shadow="hover" class="weixin-platform-card">
+                        <div class="weixin-platform-card-icon"><i class="@card.Icon"></i></div>
+                        <div class="weixin-platform-card-heading">
+                            <h3>@card.Name</h3>
+                            <el-tag size="mini" type="@card.StatusType">@card.Status</el-tag>
+                        </div>
+                        <p>@card.Summary</p>
+                        <div class="weixin-platform-card-meta">
+                            <span>@XR["PlatformHub.ConfiguredProfiles"]: @card.ConfiguredCount</span>
+                            <span>@XR["PlatformHub.Enabled"]: @(card.Enabled ? XR["PlatformHub.Yes"] : XR["PlatformHub.No"])</span>
+                        </div>
+                        <div class="weixin-platform-card-actions">
+                            <a class="el-button el-button--primary el-button--small" href="@card.HubUrl">
+                                @XR["PlatformHub.Enter"]
+                            </a>
+                            <a class="el-button el-button--default el-button--small" href="@card.SettingsUrl">
+                                @XR["PlatformHub.Configure"]
+                            </a>
+                        </div>
+                    </el-card>
+                </el-col>
+            }
+        </el-row>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-platform-hub-hint { color:var(--admin-muted); margin:0 0 18px; }
+        .weixin-platform-architecture { display:flex; flex-direction:column; align-items:center; padding:8px 0 18px; }
+        .weixin-platform-architecture-node { display:flex; flex-direction:column; align-items:center; gap:5px; padding:16px 30px; border:1px solid var(--admin-border); border-radius:12px; color:var(--admin-text); background:var(--admin-input-bg); text-align:center; }
+        .weixin-platform-architecture-node i { font-size:26px; color:#07c160; }
+        .weixin-platform-architecture-node span { color:var(--admin-muted); font-size:12px; }
+        .weixin-platform-architecture-line { height:24px; border-left:1px dashed var(--admin-border); }
+        .weixin-platform-architecture-caption { color:var(--admin-muted); font-size:13px; }
+        .weixin-platform-detail { padding:18px 0 4px; }
+        .weixin-platform-detail-title { display:flex; align-items:center; gap:14px; color:var(--admin-text); }
+        .weixin-platform-detail-title > i { font-size:32px; color:#07c160; }
+        .weixin-platform-detail-title h2 { margin:0 0 4px; }
+        .weixin-platform-detail-title p, .weixin-platform-detail p { color:var(--admin-muted); }
+        .weixin-platform-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+        .weixin-platform-card-grid { margin-top:4px; }
+        .weixin-platform-card { min-height:230px; margin-bottom:18px; background:var(--admin-card-bg); }
+        .weixin-platform-card-icon { color:#07c160; font-size:26px; margin-bottom:8px; }
+        .weixin-platform-card-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        .weixin-platform-card-heading h3 { margin:0; color:var(--admin-text); }
+        .weixin-platform-card p { color:var(--admin-muted); min-height:42px; line-height:1.6; }
+        .weixin-platform-card-meta { display:flex; flex-direction:column; gap:4px; color:var(--admin-muted); font-size:12px; }
+        .weixin-platform-card-actions { display:flex; gap:8px; margin-top:14px; }
+    </style>
+}

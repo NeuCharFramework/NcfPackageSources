@@ -10,6 +10,15 @@ namespace Senparc.Xncf.WeixinManager.Tests.Capabilities;
 public class WeixinCapabilityCatalogTests
 {
     [TestMethod]
+    public void PlatformHubDefinesFiveUniquePlatformContexts()
+    {
+        Assert.AreEqual(5, WeixinPlatformHubCatalog.All.Count);
+        Assert.AreEqual(5, WeixinPlatformHubCatalog.All.Select(z => z.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.IsNotNull(WeixinPlatformHubCatalog.Find("MiniProgram"));
+        Assert.IsNull(WeixinPlatformHubCatalog.Find("UnknownPlatform"));
+    }
+
+    [TestMethod]
     public void CatalogCoversAllFivePlatforms()
     {
         foreach (var platform in Enum.GetValues<WeixinPlatformKind>())

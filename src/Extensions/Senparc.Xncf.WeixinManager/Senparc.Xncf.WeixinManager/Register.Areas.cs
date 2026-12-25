@@ -60,6 +60,7 @@ using Senparc.CO2NET.Utilities;
 using Senparc.CO2NET.WebApi.WebApiEngines;
 using Senparc.Ncf.Core.Areas;
 using Senparc.Ncf.Core.Models.DataBaseModel;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
 
 namespace Senparc.Xncf.WeixinManager
 {
@@ -74,6 +75,7 @@ namespace Senparc.Xncf.WeixinManager
         public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>()
         {
             new AreaPageMenuItem("weixin-home", GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"), "fa fa-laptop", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-platform-hub", GetAreaUrl("/Admin/WeixinManager/Platform"), WeixinManagerResource.Get("Area.WeixinManager.Platforms", "微信平台中心"), "fa fa-weixin", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-settings", GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"), "fa fa-cog", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-token-health", GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"), "fa fa-heartbeat", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-capabilities", GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"), "fa fa-th-list", null, MenuType.菜单),
@@ -86,8 +88,11 @@ namespace Senparc.Xncf.WeixinManager
             new AreaPageMenuItem("weixin-menu", GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"), "fa fa-bars", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-draft", GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"), "fa fa-newspaper-o", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-article", GetAreaUrl("/Admin/WeixinManager/Article"), WeixinManagerResource.Get("Area.WeixinManager.Articles", "文章管理"), "fa fa-file-text-o", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-article-publish-records", GetAreaUrl("/Admin/WeixinManager/Article/PublishRecords"), WeixinManagerResource.Get("Article.PublishRecords", "发布记录"), "fa fa-history", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-media", GetAreaUrl("/Admin/WeixinManager/Media"), WeixinManagerResource.Get("Media.Title", "素材库"), "fa fa-picture-o", null, MenuType.菜单),
-            new AreaPageMenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks", null, MenuType.菜单)
+            new AreaPageMenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-customer-service", GetAreaUrl("/Admin/WeixinManager/CustomerService"), WeixinManagerResource.Get("CustomerService.Title", "客服管理"), "fa fa-comments", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-message-handler", GetAreaUrl("/Admin/WeixinManager/MessageHandler"), WeixinManagerResource.Get("MessageHandler.Title", "消息处理器"), "fa fa-code-fork", null, MenuType.菜单)
         };
 
         /// <summary>
@@ -98,6 +103,16 @@ namespace Senparc.Xncf.WeixinManager
         {
             MenuItem("weixin-home", GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"), "fa fa-laptop"),
             MenuItem("weixin-settings", GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"), "fa fa-cog"),
+            new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.Platforms", "微信平台中心"), "fa fa-weixin")
+            {
+                Id = "weixin-platform-hub",
+                Children = WeixinPlatformHubCatalog.All.Select(definition =>
+                    MenuItem(
+                        "weixin-platform-" + definition.Key,
+                        WeixinPlatformHubCatalog.BuildUrl(definition),
+                        WeixinManagerResource.Get($"Platform.{definition.Kind}", definition.Kind.ToString()),
+                        definition.Icon)).ToList()
+            },
             MenuItem("weixin-token-health", GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"), "fa fa-heartbeat"),
             MenuItem("weixin-capabilities", GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"), "fa fa-th-list"),
             MenuItem("weixin-audit", GetAreaUrl("/Admin/WeixinManager/Audit"), WeixinManagerResource.Get("Audit.Title", "操作审计"), "fa fa-history"),
@@ -107,13 +122,13 @@ namespace Senparc.Xncf.WeixinManager
                 Children = new List<AreaPageMenuItem>
                 {
                     MenuItem("weixin-official-accounts", GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"), "fa fa-comments"),
-                    MenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks"),
                     new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.ContentOperations", "内容运营"), "fa fa-file-text-o")
                     {
                         Id = "weixin-content-operations",
                         Children = new List<AreaPageMenuItem>
                         {
                             MenuItem("weixin-article", GetAreaUrl("/Admin/WeixinManager/Article"), WeixinManagerResource.Get("Area.WeixinManager.Articles", "文章管理"), "fa fa-file-text-o"),
+                            MenuItem("weixin-article-publish-records", GetAreaUrl("/Admin/WeixinManager/Article/PublishRecords"), WeixinManagerResource.Get("Article.PublishRecords", "发布记录"), "fa fa-history"),
                             MenuItem("weixin-draft", GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"), "fa fa-newspaper-o"),
                             MenuItem("weixin-menu", GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"), "fa fa-bars"),
                             MenuItem("weixin-media", GetAreaUrl("/Admin/WeixinManager/Media"), WeixinManagerResource.Get("Media.Title", "素材库"), "fa fa-picture-o")
@@ -126,6 +141,16 @@ namespace Senparc.Xncf.WeixinManager
                         {
                             MenuItem("weixin-user", GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"), "fa fa-users"),
                             MenuItem("weixin-oauth", GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"), "fa fa-sign-in")
+                        }
+                    },
+                    new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.Interaction", "互动中心"), "fa fa-comments")
+                    {
+                        Id = "weixin-interaction-center",
+                        Children = new List<AreaPageMenuItem>
+                        {
+                            MenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks"),
+                            MenuItem("weixin-customer-service", GetAreaUrl("/Admin/WeixinManager/CustomerService"), WeixinManagerResource.Get("CustomerService.Title", "客服管理"), "fa fa-comments"),
+                            MenuItem("weixin-message-handler", GetAreaUrl("/Admin/WeixinManager/MessageHandler"), WeixinManagerResource.Get("MessageHandler.Title", "消息处理器"), "fa fa-code-fork")
                         }
                     }
                 }

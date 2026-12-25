@@ -1,0 +1,19 @@
+.pivot-virtual-page { min-height: calc(100vh - 140px); }
+.pivot-virtual-subtitle { color: #909399; font-size: 12px; margin: 6px 0 0; }
+.pivot-virtual-actions { display: flex; gap: 8px; align-items: center; }
+.pivot-virtual-canvas { padding: 4px 0 24px; }
+.pivot-virtual-stack, .pivot-virtual-grid { display: grid; gap: 14px; }
+.pivot-virtual-stack { grid-template-columns: minmax(0, 1fr); }
+.pivot-virtual-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.pivot-virtual-card { border-radius: 10px; }
+.pivot-virtual-card .el-card__body { min-height: 42px; }
+.pivot-virtual-text { color: #303133; white-space: pre-wrap; line-height: 1.7; }
+.pivot-virtual-function { border: 1px dashed #dcdfe6; border-radius: 8px; padding: 14px; color: #909399; }
+.pivot-virtual-function.is-loaded { border-style: solid; color: #303133; }
+.pivot-virtual-list { margin: 0; padding-left: 20px; }
+.pivot-virtual-empty { color: #a0a4aa; padding: 10px 0; }
+.pivot-virtual-table { width: 100%; }
+.pivot-virtual-input { max-width: 460px; }
+@media (max-width: 720px) {
+    .pivot-virtual-actions { width: 100%; margin-top: 8px; }
+}

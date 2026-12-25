@@ -7,11 +7,13 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261225
+    Change description: Share provider-specific Unicode long-text column mapping.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
@@ -21,14 +23,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         public override void Configure(EntityTypeBuilder<WeixinMenuVersion> builder)
         {
             base.Configure(builder);
-            var databaseType = DatabaseConfigurationFactory.Instance.Current?.MultipleDatabaseType;
-            var menuJsonColumnType = databaseType switch
-            {
-                MultipleDatabaseType.Dm => "NCLOB",
-                MultipleDatabaseType.SqlServer => "nvarchar(max)",
-                _ => "TEXT"
-            };
-            builder.Property(z => z.MenuJson).HasColumnType(menuJsonColumnType);
+            builder.Property(z => z.MenuJson).HasColumnType(WeixinColumnTypeHelper.UnicodeLongText);
             builder.HasIndex(z => new { z.MpAccountId, z.VersionNo }).IsUnique();
             builder.HasIndex(z => new { z.MpAccountId, z.Status });
         }

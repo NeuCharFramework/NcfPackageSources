@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>タブを閉じる</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>これ以外をすべて閉じる</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>固定</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>固定を解除</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>固定できるタブは最大 3 個です</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>無題のページ</value>
   </data>

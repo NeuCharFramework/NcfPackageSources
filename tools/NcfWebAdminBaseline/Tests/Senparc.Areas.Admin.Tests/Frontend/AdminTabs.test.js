@@ -93,6 +93,58 @@ test('首页固定在最左边，并且不能关闭', function () {
     assert.equal(closed.activeId, state.shellId);
 });
 
+test('固定标签最多三个，并且固定标签不会被标签上限淘汰', function () {
+    let state = initial();
+    for (let i = 0; i < 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pinned/Item?id=' + i, '固定' + i, i, i + 1, shellHref).state;
+    }
+
+    for (let i = 0; i < 3; i++) {
+        const result = tabs.toggleTabPinned(state, '/admin/pinned/item?id=' + i);
+        assert.equal(result.limitReached, false);
+        state = result.state;
+    }
+    const rejected = tabs.toggleTabPinned(state, '/admin/pinned/item?id=3');
+    assert.equal(rejected.limitReached, true);
+    assert.equal(rejected.changed, false);
+    assert.equal(state.tabs.filter(function (tab) { return tab.pinned; }).length, 3);
+
+    for (let i = 4; i < tabs.MAX_ADMIN_TABS + 2; i++) {
+        state = tabs.openTab(state, '/Admin/Other/Item?id=' + i, '页面' + i, i, i + 10, shellHref).state;
+    }
+    assert.equal(state.tabs.some(function (tab) { return tab.id === '/admin/pinned/item?id=0'; }), true);
+});
+
+test('关闭除此之外的标签时保留首页和固定标签', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/Pinned/Index', '固定', 1, 20, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/pinned/index').state;
+    state = tabs.openTab(state, '/Admin/Keep/Index', '当前', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Close/Index', '关闭', 3, 40, shellHref).state;
+
+    const closed = tabs.closeOtherTabs(state, '/admin/keep/index');
+    assert.equal(closed.activeId, '/admin/keep/index');
+    assert.equal(closed.tabs.some(function (tab) { return tab.isShell; }), true);
+    assert.equal(closed.tabs.some(function (tab) { return tab.pinned; }), true);
+    assert.equal(closed.tabs.some(function (tab) { return tab.id === '/admin/close/index'; }), false);
+});
+
+test('双击标签切换最大化状态并自动激活目标标签', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+
+    state = tabs.toggleTabMaximized(state, '/admin/first/index');
+    assert.equal(state.maximized, true);
+    assert.equal(state.maximizedTabId, '/admin/first/index');
+    assert.equal(state.activeId, '/admin/first/index');
+    assert.equal(state.tabs.find(function (tab) { return tab.id === state.activeId; }).loaded, true);
+
+    state = tabs.toggleTabMaximized(state, '/admin/first/index');
+    assert.equal(state.maximized, false);
+    assert.equal(state.maximizedTabId, '');
+});
+
 test('菜单名称会回填到相同地址的标签', function () {
     const state = tabs.openTab(initial(), '/Admin/Menu/Index', 'Menu', null, 20, shellHref).state;
     const applied = tabs.applyMenuTitles(state, [

@@ -2,6 +2,57 @@
   return typeof ncfT === 'function' ? ncfT(key) : fallback;
 }
 
+const CHAT_HANDOFF_STORAGE_PREFIX = 'ncf.chat.handoff.';
+
+function chatHandoffStorageEntries(handoffId) {
+  if (typeof window === 'undefined') return [];
+  const entries = [];
+  const sessionKey = CHAT_HANDOFF_STORAGE_PREFIX + handoffId;
+  try {
+    if (window.sessionStorage) entries.push({ storage: window.sessionStorage, key: sessionKey });
+  } catch (error) {
+    console.debug('Unable to access Chat handoff sessionStorage:', error);
+  }
+  try {
+    const account = String((window.NCF_ADMIN_FOOTER_INITIAL_STATE || {}).account || '').trim();
+    if (window.localStorage && account && account !== '-') {
+      entries.push({
+        storage: window.localStorage,
+        key: CHAT_HANDOFF_STORAGE_PREFIX + encodeURIComponent(account) + '.' + handoffId
+      });
+    }
+  } catch (error) {
+    console.debug('Unable to access Chat handoff localStorage:', error);
+  }
+  return entries;
+}
+
+function readChatHandoff(handoffId) {
+  let parseError = null;
+  for (const entry of chatHandoffStorageEntries(handoffId)) {
+    try {
+      const saved = entry.storage.getItem(entry.key);
+      if (!saved) continue;
+      const state = JSON.parse(saved);
+      if (state && typeof state === 'object' && !Array.isArray(state)) return state;
+    } catch (error) {
+      parseError = error;
+    }
+  }
+  if (parseError) throw parseError;
+  throw new Error(adminChatText('NeuCharChat.HandoffFailed', '无法恢复对话草稿，请返回原窗口检查。'));
+}
+
+function removeChatHandoff(handoffId) {
+  chatHandoffStorageEntries(handoffId).forEach(entry => {
+    try {
+      entry.storage.removeItem(entry.key);
+    } catch (error) {
+      console.debug('Unable to remove Chat handoff:', error);
+    }
+  });
+}
+
 function adminChatModuleCommands() {
   return ((window.INITIAL_DATA && window.INITIAL_DATA.chatTools) || [])
     .map(item => {
@@ -852,13 +903,12 @@ var chatApp = new Vue({
     let chatHandoff = null;
     if (handoffId) {
       try {
-        const key = 'ncf.chat.handoff.' + handoffId;
-        const saved = sessionStorage.getItem(key);
-        if (!saved) throw new Error(ncfT('NeuCharChat.HandoffFailed'));
-        chatHandoff = JSON.parse(saved);
+        chatHandoff = this.readChatHandoff(handoffId);
       } catch (error) {
         console.error('Unable to restore Chat draft:', error);
         this.$message.error(error.message);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       }
     }
     this.loadSidebarPreferences();
@@ -929,6 +979,27 @@ var chatApp = new Vue({
       return state;
     },
 
+    readChatHandoff(handoffId) {
+      return readChatHandoff(handoffId);
+    },
+
+    removeChatHandoff(handoffId) {
+      removeChatHandoff(handoffId);
+    },
+
+    clearChatHandoffLocation() {
+      if (typeof window === 'undefined' || !window.location || !window.history
+        || typeof window.history.replaceState !== 'function') return;
+      try {
+        const url = new URL(window.location.href);
+        if (!url.searchParams.has('handoff')) return;
+        url.searchParams.delete('handoff');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch (error) {
+        console.error('Unable to clear Chat handoff URL:', error);
+      }
+    },
+
     async restoreChatHandoff(state) {
       if ((Number(state.currentSessionId) || 0) !== (Number(this.currentSessionId) || 0)) {
         throw new Error(ncfT('NeuCharChat.HandoffFailed'));
@@ -954,13 +1025,13 @@ var chatApp = new Vue({
     async consumeChatHandoff(state, handoffId) {
       try {
         await this.restoreChatHandoff(state);
-        sessionStorage.removeItem('ncf.chat.handoff.' + handoffId);
-        const url = new URL(window.location.href);
-        url.searchParams.delete('handoff');
-        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       } catch (error) {
         console.error('Unable to restore Chat draft:', error);
         this.$message.error(error.message);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       }
     },
     typeInitialMessage(message) {

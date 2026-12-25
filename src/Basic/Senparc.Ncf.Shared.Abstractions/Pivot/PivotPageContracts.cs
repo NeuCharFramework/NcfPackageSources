@@ -28,8 +28,14 @@ public enum PivotPageNodeType
     Page,
     Stack,
     Grid,
+    Card,
     Text,
-    Function
+    Function,
+    Table,
+    List,
+    Input,
+    Button,
+    Alert
 }
 
 /// <summary>Identifies where a Function binding may obtain a value.</summary>
@@ -85,6 +91,13 @@ public sealed record PivotPageValueBinding
         new(PivotPageValueSource.PageParameter, parameterName);
 }
 
+/// <summary>Describes one safe table column in a portable page definition.</summary>
+public sealed record PivotPageColumn(
+    string Key,
+    string Label,
+    int? Width = null,
+    bool Sortable = false);
+
 /// <summary>Describes one node in a safe Pivot page component tree.</summary>
 public sealed record PivotPageNode
 {
@@ -95,6 +108,8 @@ public sealed record PivotPageNode
     public string? FunctionKey { get; }
     public PivotPageScope RequiredScope { get; }
     public IReadOnlyDictionary<string, PivotPageValueBinding> Bindings { get; }
+    public IReadOnlyDictionary<string, string> Properties { get; }
+    public IReadOnlyList<PivotPageColumn> Columns { get; }
     public IReadOnlyList<PivotPageNode> Children { get; }
 
     private PivotPageNode(
@@ -105,6 +120,8 @@ public sealed record PivotPageNode
         string? functionKey,
         PivotPageScope requiredScope,
         IReadOnlyDictionary<string, PivotPageValueBinding>? bindings,
+        IReadOnlyDictionary<string, string>? properties,
+        IReadOnlyList<PivotPageColumn>? columns,
         IReadOnlyList<PivotPageNode>? children)
     {
         Id = NormalizeRequired(id, nameof(id));
@@ -116,6 +133,10 @@ public sealed record PivotPageNode
         Bindings = new Dictionary<string, PivotPageValueBinding>(
             bindings ?? new Dictionary<string, PivotPageValueBinding>(),
             StringComparer.OrdinalIgnoreCase);
+        Properties = new Dictionary<string, string>(
+            properties ?? new Dictionary<string, string>(),
+            StringComparer.OrdinalIgnoreCase);
+        Columns = (columns ?? Array.Empty<PivotPageColumn>()).ToArray();
         Children = (children ?? Array.Empty<PivotPageNode>()).ToArray();
     }
 
@@ -127,12 +148,12 @@ public sealed record PivotPageNode
         type is PivotPageNodeType.Page
             or PivotPageNodeType.Stack
             or PivotPageNodeType.Grid
-            ? new(id, type, null, null, null, PivotPageScope.None, null, children?.ToArray())
+            ? new(id, type, null, null, null, PivotPageScope.None, null, null, null, children?.ToArray())
             : throw new ArgumentException("The node type must be a container.", nameof(type));
 
     /// <summary>Creates an escaped text node.</summary>
     public static PivotPageNode TextNode(string id, string text) =>
-        new(id, PivotPageNodeType.Text, text, null, null, PivotPageScope.None, null, null);
+        new(id, PivotPageNodeType.Text, text, null, null, PivotPageScope.None, null, null, null, null);
 
     /// <summary>Creates a Function node with explicit scope and safe value bindings.</summary>
     public static PivotPageNode FunctionNode(
@@ -141,7 +162,23 @@ public sealed record PivotPageNode
         string functionKey,
         PivotPageScope requiredScope,
         IReadOnlyDictionary<string, PivotPageValueBinding>? bindings = null) =>
-        new(id, PivotPageNodeType.Function, null, moduleUid, functionKey, requiredScope, bindings, null);
+        new(id, PivotPageNodeType.Function, null, moduleUid, functionKey, requiredScope, bindings, null, null, null);
+
+    /// <summary>Creates a bounded visual component node.</summary>
+    public static PivotPageNode ComponentNode(
+        string id,
+        PivotPageNodeType type,
+        IReadOnlyDictionary<string, string>? properties = null,
+        IReadOnlyList<PivotPageColumn>? columns = null,
+        IReadOnlyList<PivotPageNode>? children = null) =>
+        type is PivotPageNodeType.Card
+            or PivotPageNodeType.Table
+            or PivotPageNodeType.List
+            or PivotPageNodeType.Input
+            or PivotPageNodeType.Button
+            or PivotPageNodeType.Alert
+            ? new(id, type, null, null, null, PivotPageScope.None, null, properties, columns, children)
+            : throw new ArgumentException("The node type must be a visual component.", nameof(type));
 
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -226,7 +263,8 @@ public static class PivotPageDefinitionValidator
         PivotPageDefinition? definition,
         int currentTenantId,
         int currentOwnerId,
-        IEnumerable<string>? allowedFunctions)
+        IEnumerable<string>? allowedFunctions,
+        bool requireFunctionAllowList = true)
     {
         var errors = new List<PivotPageValidationError>();
         if (definition == null)
@@ -260,7 +298,15 @@ public static class PivotPageDefinitionValidator
         var nodeCount = 0;
         foreach (var node in definition.Nodes)
         {
-            ValidateNode(node, "$.nodes", 1, parameters, functions, errors, ref nodeCount);
+            ValidateNode(
+                node,
+                "$.nodes",
+                1,
+                parameters,
+                functions,
+                requireFunctionAllowList,
+                errors,
+                ref nodeCount);
         }
 
         if (nodeCount > MaxNodes)
@@ -290,12 +336,35 @@ public static class PivotPageDefinitionValidator
         return Validate(definition, currentTenantId, definition.OwnerId, Array.Empty<string>());
     }
 
+    /// <summary>
+    /// Validates a published page for the authenticated runtime. Function
+    /// identity and binding shape are checked, while authorization is evaluated
+    /// immediately before each execution.
+    /// </summary>
+    public static PivotPageValidationResult ValidatePublishedRuntime(
+        PivotPageDefinition? definition,
+        int currentTenantId)
+    {
+        if (definition == null)
+        {
+            return Validate(null, currentTenantId, 0, Array.Empty<string>());
+        }
+
+        return Validate(
+            definition,
+            currentTenantId,
+            definition.OwnerId,
+            allowedFunctions: null,
+            requireFunctionAllowList: false);
+    }
+
     private static void ValidateNode(
         PivotPageNode? node,
         string path,
         int depth,
         IReadOnlySet<string> parameters,
         IReadOnlySet<string> functions,
+        bool requireFunctionAllowList,
         ICollection<PivotPageValidationError> errors,
         ref int nodeCount)
     {
@@ -316,6 +385,7 @@ public static class PivotPageDefinitionValidator
             case PivotPageNodeType.Page:
             case PivotPageNodeType.Stack:
             case PivotPageNodeType.Grid:
+            case PivotPageNodeType.Card:
                 for (var index = 0; index < node.Children.Count; index++)
                 {
                     ValidateNode(
@@ -324,6 +394,7 @@ public static class PivotPageDefinitionValidator
                         depth + 1,
                         parameters,
                         functions,
+                        requireFunctionAllowList,
                         errors,
                         ref nodeCount);
                 }
@@ -339,11 +410,104 @@ public static class PivotPageDefinitionValidator
                 }
                 break;
             case PivotPageNodeType.Function:
-                ValidateFunctionNode(node, path, parameters, functions, errors);
+                ValidateFunctionNode(
+                    node,
+                    path,
+                    parameters,
+                    functions,
+                    requireFunctionAllowList,
+                    errors);
+                break;
+            case PivotPageNodeType.Table:
+            case PivotPageNodeType.List:
+            case PivotPageNodeType.Input:
+            case PivotPageNodeType.Button:
+            case PivotPageNodeType.Alert:
+                ValidateComponentNode(node, path, errors);
                 break;
             default:
                 errors.Add(Error("node.type.denied", path, "The page node type is not allowed."));
                 break;
+        }
+    }
+
+    private static void ValidateComponentNode(
+        PivotPageNode node,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (node.Children.Count > 0)
+        {
+            errors.Add(Error(
+                "component.children.denied",
+                $"{path}.children",
+                "Only Card components may contain children."));
+        }
+
+        if (node.Properties.Count > 32)
+        {
+            errors.Add(Error(
+                "component.properties.limit",
+                $"{path}.properties",
+                "A component contains too many properties."));
+        }
+        foreach (var property in node.Properties)
+        {
+            if (string.IsNullOrWhiteSpace(property.Key) || property.Key.Length > 80)
+            {
+                errors.Add(Error(
+                    "component.property.invalid",
+                    $"{path}.properties",
+                    "Component property names must be non-empty and bounded."));
+            }
+            if (property.Value?.Length > 2_000)
+            {
+                errors.Add(Error(
+                    "component.property.limit",
+                    $"{path}.properties.{property.Key}",
+                    "Component property values are too long."));
+            }
+        }
+
+        if (node.Columns.Count > 32)
+        {
+            errors.Add(Error(
+                "component.columns.limit",
+                $"{path}.columns",
+                "A table contains too many columns."));
+        }
+        foreach (var column in node.Columns)
+        {
+            if (string.IsNullOrWhiteSpace(column.Key) ||
+                string.IsNullOrWhiteSpace(column.Label) ||
+                column.Key.Length > 80 ||
+                column.Label.Length > 200 ||
+                column.Width is <= 0 or > 2_000)
+            {
+                errors.Add(Error(
+                    "component.column.invalid",
+                    $"{path}.columns",
+                    "Table column metadata is invalid."));
+            }
+        }
+
+        if (node.Type == PivotPageNodeType.Input &&
+            (!node.Properties.TryGetValue("name", out var name) ||
+             string.IsNullOrWhiteSpace(name)))
+        {
+            errors.Add(Error(
+                "input.name.required",
+                $"{path}.properties.name",
+                "An Input component must declare a name."));
+        }
+        if (node.Type == PivotPageNodeType.Alert &&
+            (!node.Properties.TryGetValue("message", out var message) ||
+             string.IsNullOrWhiteSpace(message)))
+        {
+            errors.Add(Error(
+                "alert.message.required",
+                $"{path}.properties.message",
+                "An Alert component must declare a message."));
         }
     }
 
@@ -352,6 +516,7 @@ public static class PivotPageDefinitionValidator
         string path,
         IReadOnlySet<string> parameters,
         IReadOnlySet<string> functions,
+        bool requireFunctionAllowList,
         ICollection<PivotPageValidationError> errors)
     {
         var functionId = $"{node.ModuleUid}|{node.FunctionKey}";
@@ -359,7 +524,7 @@ public static class PivotPageDefinitionValidator
         {
             errors.Add(Error("function.identity.required", path, "A Function node must identify its module and Function."));
         }
-        else if (!functions.Contains(functionId))
+        else if (requireFunctionAllowList && !functions.Contains(functionId))
         {
             errors.Add(Error("function.not.allowed", path, "The Function is not in the server-provided allow-list."));
         }
@@ -548,6 +713,16 @@ public static class PivotPageDefinitionJsonCodec
                     ReadNodes(value, "children", $"{path}.children", errors));
             }
 
+            if (type == PivotPageNodeType.Card)
+            {
+                return PivotPageNode.ComponentNode(
+                    id,
+                    type,
+                    ReadProperties(value, "properties", $"{path}.properties", errors),
+                    columns: null,
+                    children: ReadNodes(value, "children", $"{path}.children", errors));
+            }
+
             if (type == PivotPageNodeType.Text)
             {
                 var text = ReadString(value, "text");
@@ -557,6 +732,15 @@ public static class PivotPageDefinitionJsonCodec
                     return null;
                 }
                 return PivotPageNode.TextNode(id, text);
+            }
+
+            if (type != PivotPageNodeType.Function)
+            {
+                return PivotPageNode.ComponentNode(
+                    id,
+                    type,
+                    ReadProperties(value, "properties", $"{path}.properties", errors),
+                    ReadColumns(value, "columns", $"{path}.columns", errors));
             }
 
             var moduleUid = ReadString(value, "moduleUid");
@@ -570,6 +754,114 @@ public static class PivotPageDefinitionJsonCodec
             errors.Add(Error("node.invalid", path, exception.Message));
             return null;
         }
+    }
+
+    private static IReadOnlyDictionary<string, string> ReadProperties(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        }
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add(Error("properties.object.required", path, "Component properties must be an object."));
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var property in value.EnumerateObject())
+        {
+            if (property.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array)
+            {
+                errors.Add(Error(
+                    "property.value.invalid",
+                    $"{path}.{property.Name}",
+                    "Component property values must be JSON scalar values."));
+                continue;
+            }
+            var rawValue = ReadRawValue(value, property.Name);
+            if (rawValue == null)
+            {
+                errors.Add(Error(
+                    "property.value.invalid",
+                    $"{path}.{property.Name}",
+                    "Component property values must be JSON scalar values."));
+                continue;
+            }
+            properties[property.Name] = rawValue;
+        }
+        return properties;
+    }
+
+    private static IReadOnlyList<PivotPageColumn> ReadColumns(
+        JsonElement parent,
+        string propertyName,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, propertyName, out var value))
+        {
+            return Array.Empty<PivotPageColumn>();
+        }
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add(Error("columns.array.required", path, "Table columns must be an array."));
+            return Array.Empty<PivotPageColumn>();
+        }
+
+        var columns = new List<PivotPageColumn>();
+        var index = 0;
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add(Error(
+                    "column.object.required",
+                    $"{path}[{index}]",
+                    "Each table column must be an object."));
+                index++;
+                continue;
+            }
+
+            var key = ReadString(item, "key");
+            var label = ReadString(item, "label");
+            int? width = null;
+            if (TryGetProperty(item, "width", out var widthValue))
+            {
+                if (widthValue.ValueKind != JsonValueKind.Number ||
+                    !widthValue.TryGetInt32(out var parsedWidth))
+                {
+                    errors.Add(Error(
+                        "column.width.invalid",
+                        $"{path}[{index}].width",
+                        "A table column width must be an integer."));
+                }
+                else
+                {
+                    width = parsedWidth;
+                }
+            }
+
+            var sortable = TryGetProperty(item, "sortable", out var sortableValue) &&
+                sortableValue.ValueKind == JsonValueKind.True;
+            if (key == null || label == null)
+            {
+                errors.Add(Error(
+                    "column.identity.required",
+                    $"{path}[{index}]",
+                    "A table column requires a key and label."));
+            }
+            else
+            {
+                columns.Add(new PivotPageColumn(key, label, width, sortable));
+            }
+            index++;
+        }
+        return columns;
     }
 
     private static IReadOnlyDictionary<string, PivotPageValueBinding> ReadBindings(

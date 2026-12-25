@@ -294,6 +294,9 @@ namespace Senparc.Areas.Admin
             services.AddScoped<Senparc.Ncf.Shared.Abstractions.Installation.IInstallerAdminBootstrapService,
                 InstallerAdminBootstrapService>();
             services.AddScoped<AdminAuthConfigService>();
+            services.AddScoped<
+                Senparc.Ncf.Shared.Abstractions.Admin.IAdminAssigneeDirectory,
+                AdminAssigneeDirectory>();
             services.AddScoped<Senparc.Xncf.NeuCharChat.Domain.Services.INeuCharChatUserDirectory,
                 AdminNeuCharUserDirectory>();
             services.AddScoped<AdminMenuLocalizationService>();
@@ -324,6 +327,8 @@ namespace Senparc.Areas.Admin
             services.AddScoped<NeuCharPivotBoardService>();
             services.AddScoped<NeuCharPivotPageRevisionService>();
             services.AddScoped<NeuCharPivotPageService>();
+            services.AddScoped<NeuCharPivotVirtualPageService>();
+            services.AddScoped<NeuCharPivotVirtualPageRuntimeService>();
             services.AddScoped<NeuCharPivotPublishedPageAppService>();
             services.AddScoped<NeuCharPivotUserPageAppService>();
             services.AddScoped<NeuCharPivotPublishedFunctionPolicyService>();

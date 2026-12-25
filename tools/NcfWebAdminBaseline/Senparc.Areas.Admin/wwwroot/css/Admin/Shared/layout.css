@@ -836,6 +836,16 @@ html.ncf-admin-embedded .admin-voice-nav {
     height: 0;
 }
 
+.admin-page-tabs-pinned {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .admin-page-tabs-arrow {
     display: inline-flex;
     flex: 0 0 auto;
@@ -953,6 +963,60 @@ html.ncf-admin-embedded .admin-voice-nav {
 .admin-page-tab-close:hover,
 .admin-page-tab-close:focus {
     background: rgba(102, 126, 234, .12);
+}
+
+.admin-page-tab-context-menu {
+    position: fixed;
+    z-index: 3000;
+    display: grid;
+    gap: 2px;
+    min-width: 196px;
+    padding: 6px;
+    color: #303133;
+    background: #fff;
+    border: 1px solid #dfe5ef;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(31, 45, 61, .18);
+}
+
+.admin-page-tab-context-menu button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 9px;
+    color: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-page-tab-context-menu button:hover,
+.admin-page-tab-context-menu button:focus {
+    color: #409eff;
+    background: #f0f7ff;
+    outline: none;
+}
+
+.admin-page-tab-context-menu button:disabled {
+    color: #c0c4cc;
+    background: transparent;
+    cursor: not-allowed;
+}
+
+.admin-page-tab-context-menu button i {
+    width: 14px;
+    color: #909399;
+    text-align: center;
+}
+
+.admin-page-tab-context-menu button:hover i,
+.admin-page-tab-context-menu button:focus i {
+    color: inherit;
 }
 
 .admin-page-tab-popover {
@@ -1176,6 +1240,49 @@ html.ncf-admin-embedded .admin-voice-nav {
     background: #fff;
 }
 
+#app.ncf-admin-tab-maximized .el-aside-index,
+#app.ncf-admin-tab-maximized .admin-workspace > .footer {
+    display: none !important;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace {
+    width: 100%;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace > .el-header.admin-header {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2000;
+    width: 100%;
+    height: 40px !important;
+    min-height: 40px;
+    padding: 0 8px;
+    background: #fff;
+    box-shadow: 0 -1px 6px rgba(0, 21, 41, .12);
+}
+
+#app.ncf-admin-tab-maximized .admin-header > .header-menu,
+#app.ncf-admin-tab-maximized .admin-header > .header-tools {
+    display: none;
+}
+
+#app.ncf-admin-tab-maximized .admin-page-tabs {
+    width: 100%;
+    height: 40px;
+}
+
+#app.ncf-admin-tab-maximized .admin-content.is-tab-frame {
+    height: 100%;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+#app.ncf-admin-tab-maximized .admin-content.is-tab-frame .admin-tab-frames {
+    height: 100%;
+}
+
 .ncf-admin-embedded .admin-chat-container {
     height: 100vh;
 }
@@ -1200,9 +1307,11 @@ html.ncf-admin-embedded .admin-voice-nav {
 
 /*侧边栏*/
 .el-aside-index {
+    position: relative;
+    z-index: 10;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
     transition: width 0.28s;
     width: 240px;
     background-color: #304156;
@@ -1430,18 +1539,14 @@ html.ncf-admin-embedded .admin-voice-nav {
 }
 
 .admin-nav-level-header {
+    position: relative;
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
     padding: 4px 8px 0;
-    overflow-x: auto;
     box-sizing: border-box;
-    scrollbar-width: none;
-}
-
-.admin-nav-level-header::-webkit-scrollbar {
-    display: none;
 }
 
 .admin-nav-level-back {
@@ -1470,9 +1575,11 @@ html.ncf-admin-embedded .admin-voice-nav {
 .admin-nav-breadcrumbs {
     display: flex;
     align-items: center;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
     gap: 3px;
     min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 .admin-nav-breadcrumb {
@@ -1508,6 +1615,44 @@ html.ncf-admin-embedded .admin-voice-nav {
 .admin-nav-breadcrumb i {
     color: rgba(191, 203, 217, 0.5);
     font-size: 10px;
+}
+
+/* Keep long paths compact by default, but let the complete path float over
+   the sidebar on hover/focus without changing the menu layout. */
+.admin-nav-level-header:hover,
+.admin-nav-level-header:focus-within {
+    width: max-content;
+    min-width: 100%;
+    max-width: min(720px, calc(100vw - 24px));
+    padding-right: 12px;
+    background: rgba(38, 54, 79, 0.98);
+    border: 1px solid rgba(191, 203, 217, 0.2);
+    border-radius: 10px;
+    box-shadow: 12px 10px 28px rgba(8, 18, 35, 0.32);
+    animation: ncf-nav-breadcrumb-float-in .2s ease-out both;
+}
+
+.admin-nav-level-header:hover .admin-nav-breadcrumbs,
+.admin-nav-level-header:focus-within .admin-nav-breadcrumbs {
+    flex: 0 1 auto;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.admin-nav-level-header:hover .admin-nav-breadcrumb,
+.admin-nav-level-header:focus-within .admin-nav-breadcrumb {
+    flex: 0 0 auto;
+}
+
+@keyframes ncf-nav-breadcrumb-float-in {
+    from {
+        opacity: .72;
+        transform: translateX(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 .admin-nav-level-title {

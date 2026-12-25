@@ -30,6 +30,7 @@ using Senparc.Ncf.XncfBase;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Extensions.Hosting;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 
 namespace Template_OrgName.Xncf.Template_XncfName
 {
@@ -47,6 +48,20 @@ namespace Template_OrgName.Xncf.Template_XncfName
 
                           new AreaPageMenuItem(GetAreaUrl($"/Admin/Template_XncfName/DatabaseSample"), Template_XncfNameResource.Get("Area.DatabaseSample"), "fa fa-bookmark-o")
         };
+
+        /// <summary>
+        /// Registers an optional module-owned virtual page. The Admin menu
+        /// merges this page below the regular IAreaRegister entries.
+        /// </summary>
+        public IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            new[]
+            {
+                new PivotPageRegistration(
+                    "overview",
+                    Template_XncfNameResource.Get("Area.VirtualOverview", "Overview"),
+                    "fa fa-th-large",
+                    sortOrder: 100)
+            };
 
         /// <summary>
         /// Registers the template Razor Pages area and emits the localized startup log.

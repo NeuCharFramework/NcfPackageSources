@@ -22,8 +22,10 @@ using Senparc.Ncf.Service;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Services;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
@@ -42,14 +44,30 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             _service = service;
         }
 
-        public async Task OnGetAsync(int id = 0, bool @new = false)
+        public async Task OnGetAsync(int id = 0, bool @new = false, string platform = null)
         {
             Accounts = await _service.GetDtosAsync();
+            var definition = WeixinPlatformHubCatalog.Find(platform);
             var item = id > 0
                 ? await _service.GetObjectAsync(z => z.Id == id)
-                : @new ? null : await _service.GetPrimaryAsync();
+                : @new
+                    ? null
+                    : definition == null
+                        ? await _service.GetPrimaryAsync()
+                        : (await _service.GetFullListAsync(
+                            z => z.PlatformType == definition.SdkPlatformType,
+                            z => z.Id,
+                            Senparc.Ncf.Core.Enums.OrderingType.Ascending))
+                            .FirstOrDefault();
             Account = item == null
-                ? new WeixinPlatformAccountDto { Name = WeixinManagerResource.Get("Settings.DefaultName", "Default Weixin account") }
+                ? new WeixinPlatformAccountDto
+                {
+                    Name = definition == null
+                        ? WeixinManagerResource.Get("Settings.DefaultName", "Default Weixin account")
+                        : WeixinManagerResource.Get("Settings.DefaultName", "Default Weixin account")
+                            + " - " + WeixinManagerResource.Get($"Platform.{definition.Kind}", definition.Kind.ToString()),
+                    PlatformType = definition?.SdkPlatformType ?? Senparc.Weixin.PlatformType.MP
+                }
                 : _service.ToDto(item);
         }
 

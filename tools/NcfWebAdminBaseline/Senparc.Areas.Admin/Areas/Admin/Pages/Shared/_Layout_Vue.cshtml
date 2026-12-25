@@ -83,7 +83,7 @@
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
-    <div id="app" v-cloak>
+    <div id="app" v-cloak :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
         <div class="app-wrapper">
             <el-container class="admin-shell">
                 @*菜单栏*@
@@ -192,12 +192,16 @@
                                     @@click="ncfScrollAdminTabs(-1)">
                                 <i class="el-icon-arrow-left"></i>
                             </button>
-                            <div class="admin-page-tabs-scroller">
-                                <div v-for="tab in Store.state.adminTabs.tabs"
+                            <div v-for="(tabGroup, groupIndex) in [Store.getters.adminPinnedTabs, Store.getters.adminScrollableTabs]"
+                                 :key="groupIndex"
+                                 :class="groupIndex === 0 ? 'admin-page-tabs-pinned' : 'admin-page-tabs-scroller'">
+                                <div v-for="tab in tabGroup"
                                      :key="tab.id"
                                      class="admin-page-tab"
                                      :class="{ 'is-active': tab.id === Store.state.adminTabs.activeId }"
-                                     :style="{ '--admin-tab-accent': tab.accentColor || '#c0c4cc' }">
+                                     :style="{ '--admin-tab-accent': tab.accentColor || '#c0c4cc' }"
+                                     @@dblclick.stop="ncfToggleAdminTabMaximized(tab.id)"
+                                     @@contextmenu.stop.prevent="ncfOpenAdminTabContextMenu(tab.id, $event)">
                                     <el-popover v-if="!tab.isShell && tab.moduleName"
                                                 placement="bottom-start"
                                                 trigger="hover"
@@ -333,6 +337,34 @@
                                     </select>
                                 </div>
                             }
+                        </div>
+                        <div v-if="Store.state.adminTabs.contextMenu.visible && Store.getters.adminTabContextTab"
+                             class="admin-page-tab-context-menu"
+                             role="menu"
+                             :style="{ left: Store.state.adminTabs.contextMenu.x + 'px', top: Store.state.adminTabs.contextMenu.y + 'px' }"
+                             @@click.stop>
+                            <button type="button"
+                                    role="menuitem"
+                                    :disabled="!ncfCanCloseOtherAdminTabs(Store.state.adminTabs.contextMenu.tabId)"
+                                    @@click="ncfCloseOtherAdminTabs(Store.state.adminTabs.contextMenu.tabId)">
+                                <i class="el-icon-minus"></i>
+                                <span>{{ ncfAdminTabCloseOthersLabel }}</span>
+                            </button>
+                            <button type="button"
+                                    role="menuitem"
+                                    :disabled="Store.getters.adminTabContextTab.isShell"
+                                    @@click="ncfCloseAdminTab(Store.state.adminTabs.contextMenu.tabId)">
+                                <i class="el-icon-close"></i>
+                                <span>{{ ncfAdminTabCloseLabel }}</span>
+                            </button>
+                            <button v-if="!Store.getters.adminTabContextTab.isShell"
+                                    type="button"
+                                    role="menuitem"
+                                    :title="ncfAdminTabMaxPinnedLabel"
+                                    @@click="ncfToggleAdminTabPinned(Store.state.adminTabs.contextMenu.tabId)">
+                                <i :class="Store.getters.adminTabContextTab.pinned ? 'el-icon-unlock' : 'el-icon-lock'"></i>
+                                <span>{{ Store.getters.adminTabContextTab.pinned ? ncfAdminTabUnpinLabel : ncfAdminTabPinLabel }}</span>
+                            </button>
                         </div>
                     </el-header>
                     <el-main class="admin-content" :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }">
@@ -525,6 +557,10 @@
         window.NCF_ADMIN_TABS_TEXT = {
             home: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Home"].Value)),
             close: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Close"].Value)),
+            closeOthers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CloseOthers"].Value)),
+            pin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Pin"].Value)),
+            unpin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Unpin"].Value)),
+            maxPinned: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.MaxPinned"].Value)),
             refresh: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Refresh"].Value)),
             chatHandoffFailed: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Chat.HandoffFailed"].Value)),
             scrollLeft: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.ScrollLeft"].Value)),

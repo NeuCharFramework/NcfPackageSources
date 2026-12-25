@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Close tab</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Close all other tabs</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Up to 3 tabs can be pinned</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Untitled page</value>
   </data>

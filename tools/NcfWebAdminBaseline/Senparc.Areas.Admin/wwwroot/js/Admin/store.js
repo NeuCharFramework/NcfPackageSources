@@ -55,6 +55,14 @@ var Store = new Vuex.Store({
             shellId: '',
             activeId: '',
             tabs: [],
+            maximized: false,
+            maximizedTabId: '',
+            contextMenu: {
+                visible: false,
+                x: 0,
+                y: 0,
+                tabId: ''
+            },
             canScrollLeft: false,
             canScrollRight: false
         },
@@ -121,6 +129,30 @@ var Store = new Vuex.Store({
             return state.adminTabs.tabs.filter(function (tab) {
                 return !tab.isShell;
             });
+        },
+        adminPinnedTabs: function (state) {
+            if (!state.adminTabs || !state.adminTabs.enabled) {
+                return [];
+            }
+            return state.adminTabs.tabs.filter(function (tab) {
+                return tab.isShell || tab.pinned;
+            });
+        },
+        adminScrollableTabs: function (state) {
+            if (!state.adminTabs || !state.adminTabs.enabled) {
+                return [];
+            }
+            return state.adminTabs.tabs.filter(function (tab) {
+                return !tab.isShell && !tab.pinned;
+            });
+        },
+        adminTabContextTab: function (state) {
+            if (!state.adminTabs || !state.adminTabs.contextMenu) {
+                return null;
+            }
+            return state.adminTabs.tabs.find(function (tab) {
+                return tab.id === state.adminTabs.contextMenu.tabId;
+            }) || null;
         },
         navMenuRenderKey: function (state) {
             var keyword = String(state.navMenu.searchKeyword || '').trim();

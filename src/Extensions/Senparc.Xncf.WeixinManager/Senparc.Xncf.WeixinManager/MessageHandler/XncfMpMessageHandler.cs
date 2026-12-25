@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.AI.Entities;
@@ -48,6 +49,7 @@ using Senparc.Weixin.MP.MessageHandlers;
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.AI.AgentKernel.Handlers;
 
@@ -166,6 +168,18 @@ namespace Senparc.Xncf.WeixinManager
                 await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
             }
 
+            if (_services?.GetService<WeixinCustomerServiceService>() is
+                WeixinCustomerServiceService customerService &&
+                _mpAccountDto != null)
+            {
+                await customerService.RecordInboundAsync(
+                        _mpAccountDto.Id,
+                        requestMessage.FromUserName,
+                        "text",
+                        requestMessage.Content)
+                    .ConfigureAwait(false);
+            }
+
             var autoReplyHandled = await TryHandleAutoReplyAsync(
                 requestMessage, messageRecord, messageService).ConfigureAwait(false);
             if (autoReplyHandled)
@@ -221,7 +235,18 @@ namespace Senparc.Xncf.WeixinManager
                 string.Equals(z.TriggerType, "fallback", StringComparison.OrdinalIgnoreCase));
             if (rule == null || !string.Equals(rule.ReplyType, "text", StringComparison.OrdinalIgnoreCase))
             {
-                return false;
+                if (rule == null ||
+                    !string.Equals(rule.ReplyType, "flow", StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                return await TryExecuteVisualFlowAsync(
+                        rule,
+                        requestMessage,
+                        messageRecord,
+                        messageService)
+                    .ConfigureAwait(false);
             }
 
             try
@@ -242,6 +267,17 @@ namespace Senparc.Xncf.WeixinManager
                     }
                     await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
                 }
+                if (result.errcode == 0 &&
+                    _services.GetService<WeixinCustomerServiceService>() is
+                    WeixinCustomerServiceService customerService)
+                {
+                    await customerService.RecordOutboundAsync(
+                            _mpAccountDto.Id,
+                            requestMessage.FromUserName,
+                            "text",
+                            rule.ReplyContent)
+                        .ConfigureAwait(false);
+                }
                 return result.errcode == 0;
             }
             catch (Exception ex)
@@ -255,6 +291,116 @@ namespace Senparc.Xncf.WeixinManager
                 return false;
             }
         }
+
+        private async Task<bool> TryExecuteVisualFlowAsync(
+                WeixinAutoReplyRule rule,
+                RequestMessageText requestMessage,
+                WeixinMessageRecord messageRecord,
+                ServiceBase<WeixinMessageRecord> messageService)
+            {
+                try
+                {
+                    using var document = JsonDocument.Parse(rule.ReplyContent ?? string.Empty);
+                    if (!document.RootElement.TryGetProperty("actions", out var actions) ||
+                        actions.ValueKind != JsonValueKind.Array)
+                    {
+                        throw new InvalidOperationException("消息处理流程缺少 actions。");
+                    }
+
+                    var customerService = _services.GetService<WeixinCustomerServiceService>();
+                    foreach (var action in actions.EnumerateArray())
+                    {
+                        if (!action.TryGetProperty("type", out var typeElement) ||
+                            typeElement.ValueKind != JsonValueKind.String)
+                        {
+                            throw new InvalidOperationException("消息处理动作类型无效。");
+                        }
+
+                        var type = typeElement.GetString();
+                        if (string.Equals(type, "sendText", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var content = action.TryGetProperty("content", out var contentElement)
+                                ? contentElement.GetString()
+                                : null;
+                            if (string.IsNullOrWhiteSpace(content))
+                            {
+                                throw new InvalidOperationException("发送文本动作不能为空。");
+                            }
+
+                            var result = await CustomApi.SendTextAsync(
+                                    _mpAccountDto.AppId,
+                                    requestMessage.FromUserName,
+                                    content)
+                                .ConfigureAwait(false);
+                            if (result.errcode != 0)
+                            {
+                                throw new InvalidOperationException(result.errmsg);
+                            }
+                            if (customerService != null)
+                            {
+                                await customerService.RecordOutboundAsync(
+                                        _mpAccountDto.Id,
+                                        requestMessage.FromUserName,
+                                        "text",
+                                        content)
+                                    .ConfigureAwait(false);
+                            }
+                        }
+                        else if (string.Equals(type, "handoff", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (customerService == null)
+                            {
+                                throw new InvalidOperationException("客服服务未注册。");
+                            }
+                            var adminUserId = action.TryGetProperty("adminUserId", out var adminElement) &&
+                                              adminElement.TryGetInt32(out var assigned)
+                                ? assigned
+                                : 0;
+                            var conversation = await customerService.GetOrCreateConversationAsync(
+                                    _mpAccountDto.Id,
+                                    requestMessage.FromUserName)
+                                .ConfigureAwait(false);
+                            await customerService.AssignAsync(
+                                    conversation.Id,
+                                    adminUserId > 0 ? adminUserId : null)
+                                .ConfigureAwait(false);
+                        }
+                        else if (string.Equals(type, "close", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (customerService != null)
+                            {
+                                var conversation = await customerService.GetOrCreateConversationAsync(
+                                        _mpAccountDto.Id,
+                                        requestMessage.FromUserName)
+                                    .ConfigureAwait(false);
+                                await customerService.SetClosedAsync(conversation.Id, true)
+                                    .ConfigureAwait(false);
+                            }
+                        }
+                        else if (!string.Equals(type, "markProcessed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new InvalidOperationException($"不支持的消息处理动作：{type}");
+                        }
+                    }
+
+                    if (messageRecord != null && messageService != null)
+                    {
+                        messageRecord.MarkProcessed();
+                        await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
+                    }
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    if (messageRecord != null && messageService != null)
+                    {
+                        messageRecord.MarkFailed(ex.Message);
+                        await messageService.SaveObjectAsync(messageRecord).ConfigureAwait(false);
+                    }
+                    Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
+                    return true;
+                }
+            }
 
 
         public override IResponseMessageBase DefaultResponseMessage(IRequestMessageBase requestMessage)

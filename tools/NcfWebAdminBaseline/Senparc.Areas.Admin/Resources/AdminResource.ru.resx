@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Закрыть вкладку</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Закрыть все остальные вкладки</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Закрепить</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Открепить</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Можно закрепить не более 3 вкладок</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Страница без названия</value>
   </data>

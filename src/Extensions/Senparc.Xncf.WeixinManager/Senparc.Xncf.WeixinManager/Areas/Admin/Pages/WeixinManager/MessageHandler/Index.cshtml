@@ -1,0 +1,220 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MessageHandler.IndexModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = XR["MessageHandler.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["MessageHandler.Title"]</el-breadcrumb-item>
+}
+
+<div id="weixin-message-handler-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["MessageHandler.Title"]</span>
+            <ncf-doc-help topic="weixin.message-handler"></ncf-doc-help>
+        </div>
+        <div class="message-handler-toolbar">
+            <select v-model.number="accountId" class="el-input__inner" @@change="load">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <el-button type="primary" icon="el-icon-plus" @@click="newFlow">@XR["MessageHandler.New"]</el-button>
+            <el-button icon="el-icon-refresh" :loading="loading" @@click="load">@XR["Common.Refresh"]</el-button>
+        </div>
+
+        <el-alert type="info" :closable="false" show-icon
+                  title="@XR["MessageHandler.Hint"]"></el-alert>
+
+        <el-table :data="flows" border style="margin-top:14px">
+            <el-table-column prop="name" label="@XR["MessageHandler.Name"]" min-width="180"></el-table-column>
+            <el-table-column prop="triggerType" label="@XR["MessageHandler.Trigger"]" width="130"></el-table-column>
+            <el-table-column prop="keywords" label="@XR["MessageHandler.Keywords"]" min-width="180"></el-table-column>
+            <el-table-column prop="priority" label="@XR["MessageHandler.Priority"]" width="100"></el-table-column>
+            <el-table-column label="@XR["MessageHandler.Actions"]" min-width="220">
+                <template slot-scope="scope">
+                    <el-tag v-for="(action, index) in parseActions(scope.row.definitionJson)" :key="index" size="mini" style="margin:2px">
+                        {{actionLabel(action.type)}}
+                    </el-tag>
+                </template>
+            </el-table-column>
+            <el-table-column label="@XR["MessageHandler.Enabled"]" width="100">
+                <template slot-scope="scope"><el-tag size="mini" :type="scope.row.enabled ? 'success' : 'info'">{{scope.row.enabled ? '@XR["MessageHandler.Enabled"]' : '@XR["MessageHandler.Disabled"]'}}</el-tag></template>
+            </el-table-column>
+            <el-table-column label="@XR["Frontend.WeixinManager.Actions"]" width="150">
+                <template slot-scope="scope">
+                    <el-button size="mini" type="primary" @@click="editFlow(scope.row)">@XR["Frontend.WeixinManager.Edit"]</el-button>
+                    <el-button size="mini" type="danger" :loading="deletingId === scope.row.id" @@click="deleteFlow(scope.row)">@XR["MessageHandler.Delete"]</el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-if="!flows.length" :description="ncfST('MessageHandler.Empty')"></el-empty>
+    </el-card>
+
+    <el-dialog :title="form.id ? '@XR["MessageHandler.Edit"]' : '@XR["MessageHandler.New"]'"
+               :visible.sync="dialog" width="720px" :close-on-click-modal="false">
+        <el-form label-width="110px">
+            <el-form-item label="@XR["MessageHandler.Name"]"><el-input v-model="form.name" maxlength="120"></el-input></el-form-item>
+            <el-form-item label="@XR["MessageHandler.Trigger"]">
+                <el-select v-model="form.triggerType">
+                    <el-option label="keyword" value="keyword"></el-option>
+                    <el-option label="subscribe" value="subscribe"></el-option>
+                    <el-option label="event" value="event"></el-option>
+                    <el-option label="fallback" value="fallback"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item v-if="form.triggerType === 'keyword'" label="@XR["MessageHandler.Keywords"]">
+                <el-input v-model="form.keywords" placeholder="@XR["MessageHandler.KeywordHint"]"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MessageHandler.Priority"]"><el-input-number v-model="form.priority" :min="0" :max="999"></el-input-number></el-form-item>
+            <el-form-item label="@XR["MessageHandler.Enabled"]"><el-switch v-model="form.enabled"></el-switch></el-form-item>
+        </el-form>
+
+        <div class="message-handler-flow-toolbar">
+            <strong>@XR["MessageHandler.Flow"]</strong>
+            <el-button size="mini" type="primary" plain icon="el-icon-plus" @@click="addAction('sendText')">@XR["MessageHandler.SendText"]</el-button>
+            <el-button size="mini" plain icon="el-icon-user" @@click="addAction('handoff')">@XR["MessageHandler.Handoff"]</el-button>
+            <el-button size="mini" plain icon="el-icon-circle-close" @@click="addAction('close')">@XR["MessageHandler.Close"]</el-button>
+            <el-button size="mini" plain icon="el-icon-check" @@click="addAction('markProcessed')">@XR["MessageHandler.MarkProcessed"]</el-button>
+        </div>
+        <div class="message-handler-flow-list">
+            <div v-for="(action, index) in form.actions" :key="action._key" class="message-handler-flow-item"
+                 draggable="true" @@dragstart="dragIndex=index" @@dragover.prevent @@drop.prevent="dropAction(index)">
+                <i class="el-icon-rank"></i>
+                <span class="message-handler-flow-index">{{index + 1}}</span>
+                <div class="message-handler-flow-content">
+                    <strong>{{actionLabel(action.type)}}</strong>
+                    <el-input v-if="action.type === 'sendText'" v-model="action.content" type="textarea" :rows="2" maxlength="1000" show-word-limit></el-input>
+                    <el-select v-if="action.type === 'handoff'" v-model.number="action.adminUserId" clearable placeholder="@XR["MessageHandler.SelectAdmin"]">
+                        <el-option :label="ncfST('MessageHandler.Unassigned')" :value="0"></el-option>
+                        <el-option v-for="user in assignees" :key="user.id" :label="user.displayName" :value="user.id"></el-option>
+                    </el-select>
+                </div>
+                <el-button type="text" icon="el-icon-delete" @@click="removeAction(index)"></el-button>
+            </div>
+            <el-empty v-if="!form.actions.length" :description="ncfST('MessageHandler.NoActions')"></el-empty>
+        </div>
+        <span slot="footer">
+            <el-button @@click="dialog=false">@XR["Common.Cancel"]</el-button>
+            <el-button type="primary" :loading="saving" @@click="save">@XR["Common.Save"]</el-button>
+        </span>
+    </el-dialog>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .message-handler-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+        .message-handler-toolbar > .el-input__inner { width:240px; }
+        .message-handler-flow-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
+        .message-handler-flow-toolbar strong { margin-right:auto; }
+        .message-handler-flow-list { min-height:120px; padding:12px 0; }
+        .message-handler-flow-item { display:flex; align-items:flex-start; gap:8px; padding:10px; margin-bottom:8px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:6px; cursor:grab; }
+        .message-handler-flow-item > i { color:#909399; padding-top:5px; }
+        .message-handler-flow-index { width:22px; height:22px; border-radius:50%; background:#ecf5ff; color:#409eff; text-align:center; line-height:22px; font-size:12px; }
+        .message-handler-flow-content { flex:1; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .message-handler-flow-content strong { width:110px; }
+        .message-handler-flow-content .el-textarea,.message-handler-flow-content .el-select { flex:1; min-width:240px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-message-handler-app',
+            data: {
+                accountId: @Model.AccountId,
+                flows: [],
+                assignees: @Html.Raw(JsonSerializer.Serialize(Model.Assignees, new JsonSerializerOptions(JsonSerializerDefaults.Web))),
+                loading: false, saving: false, deletingId: 0, draggingIndex: -1,
+                dialog: false,
+                form: { id: 0, name: '', triggerType: 'keyword', keywords: '', priority: 100, enabled: true, actions: [] }
+            },
+            created() { this.load(); },
+            methods: {
+                load() {
+                    if (!this.accountId) return;
+                    this.loading = true;
+                    return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(response => {
+                            const payload = response.data || {};
+                            const data = payload.data || payload;
+                            this.flows = data.flows || [];
+                            this.assignees = data.assignees || this.assignees;
+                        }).catch(error => this.$message.error(error.message || ncfST('MessageHandler.LoadFailed')))
+                        .finally(() => { this.loading = false; });
+                },
+                newFlow() {
+                    this.form = { id: 0, name: '', triggerType: 'keyword', keywords: '', priority: 100, enabled: true, actions: [] };
+                    this.dialog = true;
+                },
+                editFlow(row) {
+                    let definition = { actions: [] };
+                    try { definition = JSON.parse(row.definitionJson || '{}'); } catch (_) {}
+                    this.form = {
+                        id: row.id, name: row.name, triggerType: row.triggerType, keywords: row.keywords || '',
+                        priority: row.priority, enabled: row.enabled,
+                        actions: (definition.actions || []).map(action => Object.assign({}, action, { _key: Date.now() + Math.random() }))
+                    };
+                    this.dialog = true;
+                },
+                addAction(type) {
+                    const action = { type: type, _key: Date.now() + Math.random() };
+                    if (type === 'sendText') action.content = '';
+                    if (type === 'handoff') action.adminUserId = 0;
+                    this.form.actions.push(action);
+                },
+                removeAction(index) { this.form.actions.splice(index, 1); },
+                dropAction(index) {
+                    if (this.dragIndex < 0 || this.dragIndex === index) return;
+                    const action = this.form.actions.splice(this.dragIndex, 1)[0];
+                    this.form.actions.splice(index > this.dragIndex ? index - 1 : index, 0, action);
+                    this.dragIndex = -1;
+                },
+                parseActions(json) {
+                    try { return JSON.parse(json || '{}').actions || []; } catch (_) { return []; }
+                },
+                actionLabel(type) {
+                    return { sendText: ncfST('MessageHandler.SendText'), handoff: ncfST('MessageHandler.Handoff'), close: ncfST('MessageHandler.Close'), markProcessed: ncfST('MessageHandler.MarkProcessed') }[type] || type;
+                },
+                save() {
+                    if (this.saving) return;
+                    this.saving = true;
+                    const actions = this.form.actions.map(action => {
+                        const result = { type: action.type };
+                        if (action.type === 'sendText') result.content = action.content || '';
+                        if (action.type === 'handoff') result.adminUserId = Number(action.adminUserId || 0);
+                        return result;
+                    });
+                    return service.post('@Url.Page("Index")?handler=SaveAjax&uid=@Model.Uid', {
+                        accountId: this.accountId, id: this.form.id, name: this.form.name,
+                        triggerType: this.form.triggerType, keywords: this.form.keywords,
+                        priority: this.form.priority, enabled: this.form.enabled,
+                        definitionJson: JSON.stringify({ version: 1, actions: actions })
+                    }, { customAlert: true }).then(() => {
+                        this.dialog = false;
+                        this.$message.success(ncfST('MessageHandler.Saved'));
+                        return this.load();
+                    }).catch(error => this.$message.error(error.message || ncfST('MessageHandler.SaveFailed')))
+                    .finally(() => { this.saving = false; });
+                },
+                deleteFlow(row) {
+                    if (this.deletingId) return;
+                    this.deletingId = row.id;
+                    return this.$confirm(ncfST('MessageHandler.DeleteConfirm'), { type: 'warning' }).then(() =>
+                        service.post('@Url.Page("Index")?handler=DeleteAjax&uid=@Model.Uid', { accountId: this.accountId, id: row.id }, { customAlert: true })
+                    ).then(() => this.load()).catch(error => {
+                        if (error !== 'cancel') this.$message.error(error.message || ncfST('MessageHandler.DeleteFailed'));
+                    }).finally(() => { this.deletingId = 0; });
+                }
+            }
+        });
+    </script>
+}

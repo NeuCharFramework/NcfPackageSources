@@ -23,6 +23,7 @@
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -60,5 +61,12 @@ namespace Senparc.Ncf.Core.Areas
         /// <see cref="AreaPageMenuItem.Children"/> for nested navigation.
         /// </summary>
         IReadOnlyList<AreaPageMenuItem> AreaPageMenuTree => AreaPageMenuItems;
+
+        /// <summary>
+        /// Gets optional module-owned NeuCharPivot virtual pages. These
+        /// registrations are merged below the regular area menu at runtime.
+        /// </summary>
+        IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            Array.Empty<PivotPageRegistration>();
     }
 }

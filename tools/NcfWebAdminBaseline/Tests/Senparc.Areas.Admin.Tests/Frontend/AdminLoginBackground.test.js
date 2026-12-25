@@ -19,6 +19,7 @@ test('Admin login keeps the original background layer visible above the page bac
     assert.match(page, /<body class="ncf-admin-login">/);
     assert.match(loginCss, /body:before[\s\S]*background-image:\s*url\('\/images\/Admin\/base\/AdminLogin\/admin_login\.jpg'\)/);
     assert.match(loginCss, /body:before[\s\S]*z-index:\s*0/);
-    assert.match(loginCss, /\.content[\s\S]*z-index:\s*1/);
+    assert.match(loginCss, /\.content[\s\S]*height:\s*100%[\s\S]*z-index:\s*1/);
+    assert.match(loginCss, /\.login-container[\s\S]*height:\s*100%[\s\S]*min-height:\s*100vh/);
     assert.match(themeCss, /body\.ncf-admin-login #app,\s*body\.ncf-admin-login \.content[\s\S]*background:\s*transparent !important/);
 });

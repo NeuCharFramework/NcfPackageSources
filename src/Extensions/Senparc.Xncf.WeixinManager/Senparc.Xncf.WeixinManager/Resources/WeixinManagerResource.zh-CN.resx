@@ -494,6 +494,32 @@
   <data name="Platform.Payment" xml:space="preserve"><value>微信支付</value></data>
   <data name="Platform.WorkWeixin" xml:space="preserve"><value>企业微信</value></data>
   <data name="Platform.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
+  <data name="PlatformHub.Title" xml:space="preserve"><value>微信平台中心</value></data>
+  <data name="PlatformHub.Hint" xml:space="preserve"><value>以统一的账号、凭据、权限、审计和任务基础，分别管理公众号、小程序、微信支付、企业微信和开放平台。</value></data>
+  <data name="PlatformHub.SharedCore" xml:space="preserve"><value>微信统一基础</value></data>
+  <data name="PlatformHub.SharedCoreHint" xml:space="preserve"><value>账号、凭据保护、Token 健康、权限和审计</value></data>
+  <data name="PlatformHub.BoundedContexts" xml:space="preserve"><value>按业务边界进入各平台管理中心</value></data>
+  <data name="PlatformHub.BusinessScope" xml:space="preserve"><value>业务范围</value></data>
+  <data name="PlatformHub.Configure" xml:space="preserve"><value>配置平台</value></data>
+  <data name="PlatformHub.Enter" xml:space="preserve"><value>进入中心</value></data>
+  <data name="PlatformHub.OpenOperations" xml:space="preserve"><value>打开运营中心</value></data>
+  <data name="PlatformHub.InDevelopmentHint" xml:space="preserve"><value>该平台的业务接口和运营页面正在按 SPEC 分阶段开发，当前先提供配置、边界和能力路线图。</value></data>
+  <data name="PlatformHub.ConfiguredProfiles" xml:space="preserve"><value>配置档案</value></data>
+  <data name="PlatformHub.Enabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="PlatformHub.Yes" xml:space="preserve"><value>是</value></data>
+  <data name="PlatformHub.No" xml:space="preserve"><value>否</value></data>
+  <data name="PlatformHub.Available" xml:space="preserve"><value>已交付</value></data>
+  <data name="PlatformHub.InDevelopment" xml:space="preserve"><value>开发中</value></data>
+  <data name="PlatformHub.OfficialAccountSummary" xml:space="preserve"><value>内容运营、用户标签、菜单、素材、互动、群发和数据分析。</value></data>
+  <data name="PlatformHub.OfficialAccountScope" xml:space="preserve"><value>公众号运营人员可以在统一后台完成文章制作、素材复用、草稿发布、用户分群、自动回复和运营分析。</value></data>
+  <data name="PlatformHub.MiniProgramSummary" xml:space="preserve"><value>小程序账号、版本、体验成员、代码上传、审核和发布。</value></data>
+  <data name="PlatformHub.MiniProgramScope" xml:space="preserve"><value>后续围绕小程序版本管理、发布审核、订阅消息和数据看板建设。</value></data>
+  <data name="PlatformHub.PaymentSummary" xml:space="preserve"><value>商户、证书、订单、退款、账单、分账和支付通知。</value></data>
+  <data name="PlatformHub.PaymentScope" xml:space="preserve"><value>后续独立建设支付业务域，严格隔离商户密钥、证书和财务操作权限。</value></data>
+  <data name="PlatformHub.WorkWeixinSummary" xml:space="preserve"><value>企业、应用、通讯录、客户联系、素材和消息运营。</value></data>
+  <data name="PlatformHub.WorkWeixinScope" xml:space="preserve"><value>后续围绕企业组织、应用消息、客户联系和服务商授权建设企业微信管理中心。</value></data>
+  <data name="PlatformHub.OpenPlatformSummary" xml:space="preserve"><value>第三方平台、组件凭据、授权应用、授权回调和代运营。</value></data>
+  <data name="PlatformHub.OpenPlatformScope" xml:space="preserve"><value>后续独立建设开放平台授权与应用托管边界，不与公众号业务页面混用。</value></data>
   <data name="Status.Planned" xml:space="preserve"><value>计划中</value></data>
   <data name="Status.Partial" xml:space="preserve"><value>部分交付</value></data>
   <data name="Status.Implemented" xml:space="preserve"><value>已交付</value></data>
@@ -540,6 +566,7 @@
   <data name="Audit.Result" xml:space="preserve"><value>结果</value></data>
   <data name="Audit.ErrorCode" xml:space="preserve"><value>错误码</value></data>
   <data name="Area.WeixinManager.Articles" xml:space="preserve"><value>文章管理</value></data>
+  <data name="Area.WeixinManager.Platforms" xml:space="preserve"><value>微信平台中心</value></data>
   <data name="Article.ListTitle" xml:space="preserve"><value>文章管理</value></data>
   <data name="Article.NewTitle" xml:space="preserve"><value>新建文章</value></data>
   <data name="Article.EditTitle" xml:space="preserve"><value>编辑文章</value></data>
@@ -619,6 +646,16 @@
   <data name="Article.Untitled" xml:space="preserve"><value>未命名文章</value></data>
   <data name="Article.AddArticle" xml:space="preserve"><value>添加文章</value></data>
   <data name="Article.SeriesHint" xml:space="preserve"><value>一次图文草稿最多包含 8 篇文章，可拖动前后顺序后统一保存。</value></data>
+  <data name="Article.PublishRecords" xml:space="preserve"><value>发布记录</value></data>
+  <data name="Article.AllPublishStatuses" xml:space="preserve"><value>全部发布状态</value></data>
+  <data name="Article.PublishOperation" xml:space="preserve"><value>操作</value></data>
+  <data name="Article.ArticleId" xml:space="preserve"><value>文章 ID</value></data>
+  <data name="Article.StatusRunning" xml:space="preserve"><value>处理中</value></data>
+  <data name="Article.StatusSucceeded" xml:space="preserve"><value>已完成</value></data>
+  <data name="Article.StatusSubmitted" xml:space="preserve"><value>已提交</value></data>
+  <data name="Article.StatusFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="Article.PublishRecordsEmpty" xml:space="preserve"><value>暂无发布记录</value></data>
+  <data name="Article.PublishRecordsLoadFailed" xml:space="preserve"><value>发布记录加载失败</value></data>
   <data name="Article.SelectMaterial" xml:space="preserve"><value>选择已有素材</value></data>
   <data name="Article.MaterialPicker" xml:space="preserve"><value>素材选择</value></data>
   <data name="Article.UseMaterial" xml:space="preserve"><value>使用</value></data>
@@ -694,4 +731,55 @@
   <data name="Operations.QrCreateFailed" xml:space="preserve"><value>二维码创建失败</value></data>
   <data name="Operations.AnalyticsRefreshFailed" xml:space="preserve"><value>数据分析刷新失败</value></data>
   <data name="Operations.DeleteConfirm" xml:space="preserve"><value>确认删除？</value></data>
+  <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>互动中心</value></data>
+  <data name="CustomerService.Title" xml:space="preserve"><value>客服管理</value></data>
+  <data name="CustomerService.Open" xml:space="preserve"><value>进行中</value></data>
+  <data name="CustomerService.Closed" xml:space="preserve"><value>已关闭</value></data>
+  <data name="CustomerService.All" xml:space="preserve"><value>全部</value></data>
+  <data name="CustomerService.Assignee" xml:space="preserve"><value>对接人员</value></data>
+  <data name="CustomerService.Conversations" xml:space="preserve"><value>会话列表</value></data>
+  <data name="CustomerService.Unassigned" xml:space="preserve"><value>未分配</value></data>
+  <data name="CustomerService.Empty" xml:space="preserve"><value>暂无客服会话</value></data>
+  <data name="CustomerService.NoMessages" xml:space="preserve"><value>暂无消息</value></data>
+  <data name="CustomerService.SelectConversation" xml:space="preserve"><value>请选择一个会话</value></data>
+  <data name="CustomerService.MessagePlaceholder" xml:space="preserve"><value>输入客服消息，Ctrl+Enter 发送</value></data>
+  <data name="CustomerService.Send" xml:space="preserve"><value>发送</value></data>
+  <data name="CustomerService.Admin" xml:space="preserve"><value>管理员</value></data>
+  <data name="CustomerService.User" xml:space="preserve"><value>用户</value></data>
+  <data name="CustomerService.Reopen" xml:space="preserve"><value>重新打开</value></data>
+  <data name="CustomerService.Close" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="CustomerService.Assigned" xml:space="preserve"><value>分配成功</value></data>
+  <data name="CustomerService.AssignFailed" xml:space="preserve"><value>分配失败</value></data>
+  <data name="CustomerService.StateSaved" xml:space="preserve"><value>状态已更新</value></data>
+  <data name="CustomerService.StateFailed" xml:space="preserve"><value>状态更新失败</value></data>
+  <data name="CustomerService.Sent" xml:space="preserve"><value>消息已发送</value></data>
+  <data name="CustomerService.SendFailed" xml:space="preserve"><value>消息发送失败</value></data>
+  <data name="CustomerService.LoadFailed" xml:space="preserve"><value>客服数据加载失败</value></data>
+  <data name="MessageHandler.Title" xml:space="preserve"><value>消息处理器</value></data>
+  <data name="MessageHandler.New" xml:space="preserve"><value>新建流程</value></data>
+  <data name="MessageHandler.Edit" xml:space="preserve"><value>编辑流程</value></data>
+  <data name="MessageHandler.Hint" xml:space="preserve"><value>普通公众号消息会先进入流程匹配；流程通过后才会进入 AI 或默认处理。所有动作都会记录处理状态。</value></data>
+  <data name="MessageHandler.Name" xml:space="preserve"><value>流程名称</value></data>
+  <data name="MessageHandler.Trigger" xml:space="preserve"><value>触发条件</value></data>
+  <data name="MessageHandler.Keywords" xml:space="preserve"><value>关键词</value></data>
+  <data name="MessageHandler.KeywordHint" xml:space="preserve"><value>多个关键词使用 | 分隔</value></data>
+  <data name="MessageHandler.Priority" xml:space="preserve"><value>优先级</value></data>
+  <data name="MessageHandler.Actions" xml:space="preserve"><value>动作</value></data>
+  <data name="MessageHandler.Enabled" xml:space="preserve"><value>启用</value></data>
+  <data name="MessageHandler.Disabled" xml:space="preserve"><value>停用</value></data>
+  <data name="MessageHandler.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="MessageHandler.Flow" xml:space="preserve"><value>可视化动作流程</value></data>
+  <data name="MessageHandler.SendText" xml:space="preserve"><value>发送文本</value></data>
+  <data name="MessageHandler.Handoff" xml:space="preserve"><value>转人工</value></data>
+  <data name="MessageHandler.Close" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="MessageHandler.MarkProcessed" xml:space="preserve"><value>标记已处理</value></data>
+  <data name="MessageHandler.SelectAdmin" xml:space="preserve"><value>选择对接人员</value></data>
+  <data name="MessageHandler.Unassigned" xml:space="preserve"><value>不指定人员</value></data>
+  <data name="MessageHandler.Empty" xml:space="preserve"><value>暂无消息处理流程</value></data>
+  <data name="MessageHandler.NoActions" xml:space="preserve"><value>请添加至少一个动作</value></data>
+  <data name="MessageHandler.LoadFailed" xml:space="preserve"><value>消息处理流程加载失败</value></data>
+  <data name="MessageHandler.Saved" xml:space="preserve"><value>消息处理流程已保存</value></data>
+  <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>消息处理流程保存失败</value></data>
+  <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>确认删除此消息处理流程？</value></data>
+  <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>消息处理流程删除失败</value></data>
 </root>

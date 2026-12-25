@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>关闭标签</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>除此之外全部关闭</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>固定</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>取消固定</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>最多只能固定 3 个标签</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>未命名页面</value>
   </data>

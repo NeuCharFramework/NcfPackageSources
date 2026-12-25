@@ -1,0 +1,59 @@
+@page
+@model Senparc.Areas.Admin.Areas.Admin.Pages.NeuCharPivot.VirtualModel
+@{
+    Layout = "_Layout_Vue";
+    ViewData["Title"] = Model.Title;
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>NeuCharPivot</el-breadcrumb-item>
+    <el-breadcrumb-item>@Model.Title</el-breadcrumb-item>
+}
+
+@section Style {
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/Virtual.css" />
+}
+
+<div id="pivot-virtual-page"
+     class="neuchar-page pivot-virtual-page"
+     data-module-uid="@Model.ModuleUid"
+     data-page-key="@Model.PageKey"
+     data-title="@Model.Title"
+     data-definition-url="@Url.Page("/NeuCharPivot/Virtual", "Definition", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })"
+     data-execute-url="@Url.Page("/NeuCharPivot/Virtual", "Execute", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })"
+     data-editor-url="@Url.Page("/NeuCharPivot/Editor", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })"
+     data-published="@Model.HasPublishedRevision.ToString().ToLowerInvariant()">
+    @Html.AntiForgeryToken()
+    <header class="neuchar-page-header">
+        <div>
+            <h2>{{title}}</h2>
+            <p class="pivot-virtual-subtitle">XNCF 虚拟页面 · 权限由模块 Function 与 Admin 策略共同控制</p>
+        </div>
+        <div class="pivot-virtual-actions">
+            <el-button icon="el-icon-edit" @@click="openEditor">编辑页面</el-button>
+            <el-button icon="el-icon-refresh" @@click="load" :loading="loading">刷新</el-button>
+        </div>
+    </header>
+
+    <el-alert v-if="!published && !loading"
+              title="页面尚未发布"
+              type="info"
+              show-icon
+              :closable="false">
+        <span>请先编辑并保存草稿，再按 ChangeSet 流程审批发布。</span>
+    </el-alert>
+
+    <section v-if="published" class="pivot-virtual-canvas" v-loading="loading">
+        <pivot-node v-for="node in nodes"
+                    :key="node.id"
+                    :node="node"
+                    :data-map="dataMap"
+                    :form-values="formValues"
+                    @@invoke="invoke"></pivot-node>
+    </section>
+</div>
+
+@section scripts {
+    <script src="~/js/Admin/Pages/NeuCharPivot/Virtual.js"></script>
+}

@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Fermer l'onglet</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Fermer tous les autres onglets</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Épingler</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Désépingler</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Jusqu'à 3 onglets peuvent être épinglés</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Page sans titre</value>
   </data>

@@ -38,7 +38,9 @@ public static class NeuCharPivotPublishedFunctionParameterBinder
         PivotPageNode node,
         int tenantId,
         int currentUserId,
-        JsonElement suppliedParameters)
+        JsonElement suppliedParameters,
+        bool allowOwnerBinding = false,
+        int currentOwnerId = 0)
     {
         if (node == null || node.Type != PivotPageNodeType.Function)
             return Denied("function-node-invalid", "A Function node is required.");
@@ -86,8 +88,18 @@ public static class NeuCharPivotPublishedFunctionParameterBinder
                     value = JsonNode.Parse(parameter.GetRawText());
                     break;
                 case PivotPageValueSource.CurrentOwnerId:
-                    return Denied("owner-binding-forbidden",
-                        "Ordinary-user published Functions cannot bind the authoring owner.");
+                    if (!allowOwnerBinding)
+                    {
+                        return Denied("owner-binding-forbidden",
+                            "Ordinary-user published Functions cannot bind the authoring owner.");
+                    }
+                    if (currentOwnerId <= 0)
+                    {
+                        return Denied("owner-invalid",
+                            "The virtual page owner is invalid.");
+                    }
+                    value = JsonValue.Create(currentOwnerId);
+                    break;
                 default:
                     return Denied("binding-source-unsupported", "The Function binding source is unsupported.");
             }

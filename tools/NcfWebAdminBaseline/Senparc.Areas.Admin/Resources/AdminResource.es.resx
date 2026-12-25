@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Cerrar pestaña</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Cerrar todas las demás pestañas</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Fijar</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Desfijar</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Se pueden fijar como máximo 3 pestañas</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Página sin título</value>
   </data>

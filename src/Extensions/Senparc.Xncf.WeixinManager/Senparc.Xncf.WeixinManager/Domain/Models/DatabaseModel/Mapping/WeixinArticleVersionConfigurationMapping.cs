@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261225
+    Change description: Store article content in provider-appropriate Unicode long-text columns.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +24,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
         {
             base.Configure(builder);
             builder.HasIndex(z => new { z.WeixinArticleId, z.VersionNo }).IsUnique();
-            builder.Property(z => z.ContentHtml).HasColumnType("TEXT");
+            builder.Property(z => z.ContentHtml).HasColumnType(WeixinColumnTypeHelper.UnicodeLongText);
         }
     }
 }

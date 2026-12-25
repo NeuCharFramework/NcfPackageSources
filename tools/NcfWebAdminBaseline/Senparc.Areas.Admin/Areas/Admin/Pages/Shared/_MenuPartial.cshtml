@@ -3,6 +3,7 @@
 @using Senparc.Ncf.Core.Areas;
 @using Microsoft.AspNetCore.Http;
 @inject Senparc.Areas.Admin.Domain.Services.SysMenuService _sysMenuService
+@inject Senparc.Areas.Admin.Domain.Services.NeuCharPivotVirtualPageService _virtualPageService
 @inject IHttpContextAccessor _httpContextAccessor
 @addTagHelper *, Senparc.Areas.Admin
 @{
@@ -131,8 +132,10 @@
                                     }
                                     @if (xncfRegister != null)
                                     {
-                                        if (xncfRegister is Senparc.Ncf.Core.Areas.IAreaRegister xncfAreapage &&
-                                        xncfAreapage.AreaPageMenuTree.Count > 0)
+                                            var xncfMenuTree = xncfRegister is Senparc.Ncf.Core.Areas.IAreaRegister
+                                                ? _virtualPageService.BuildAreaMenu(xncfRegister)
+                                                : Array.Empty<Senparc.Ncf.Core.Areas.AreaPageMenuItem>();
+                                            if (xncfMenuTree.Count > 0)
                                         {
                                             //这是一个 XNCF UI 模块菜单，并且包含多个菜单配置
                                             <a><i class="@childrenItem.Icon"></i> @childrenItem.MenuName<span class="fa fa-chevron-down"></span></a>
@@ -143,7 +146,7 @@
                                                         <text>@AR["Xncf.SettingsAndExecute"]</text>
                                                     </a>
                                                 </li>
-                                                @await Html.PartialAsync("_MenuPartial_XncfItems", xncfAreapage.AreaPageMenuTree)
+                                                @await Html.PartialAsync("_MenuPartial_XncfItems", xncfMenuTree)
                                             </ul>
                                         }
                                         else
