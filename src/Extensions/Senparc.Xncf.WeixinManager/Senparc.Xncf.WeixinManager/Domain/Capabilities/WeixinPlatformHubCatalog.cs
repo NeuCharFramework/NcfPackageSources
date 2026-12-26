@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261225
+    Change description: Add operator workflow sections for all Weixin platform contexts.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin;

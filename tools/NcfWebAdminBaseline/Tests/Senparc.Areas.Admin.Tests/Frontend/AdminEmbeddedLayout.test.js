@@ -22,6 +22,17 @@ test('embedded Admin layouts mark iframe documents before mounting and hide dupl
     assert.match(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
     assert.match(styles, /html\.ncf-admin-embedded \.admin-header/);
     assert.match(styles, /\.ncf-admin-embedded \.admin-header/);
+    const firstContentRule = styles.match(
+        /\.ncf-admin-tabbed\.ncf-admin-embedded \.admin-content > \.ifram-wrapper > :first-of-type[^{]+/);
+    assert.ok(firstContentRule);
+    for (const helperRoot of [
+        ':not(.ncf-doc-help-button)',
+        ':not(.ncf-doc-help-group)',
+        ':not(.ncf-doc-help-standalone)',
+        ':not([data-ncf-doc-help-root])'
+    ]) {
+        assert.ok(firstContentRule[0].includes(helperRoot), helperRoot);
+    }
 });
 
 test('Admin tab refresh remains available on the home tab and reloads the shell', function () {

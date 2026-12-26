@@ -48,6 +48,9 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Add Weixin platform account administration pages
 
+    Modified by: Senparc - 20261225
+    Change description: Register multi-level menus for all Weixin platform workbenches.
+
 ----------------------------------------------------------------*/
 
 using System;

@@ -734,7 +734,7 @@ html.ncf-admin-embedded .admin-voice-nav {
     overflow: auto;
 }
 
-.ncf-admin-tabbed.ncf-admin-embedded .admin-content > .ifram-wrapper > :first-of-type:not(.el-dialog__wrapper):not(.el-drawer__wrapper) {
+.ncf-admin-tabbed.ncf-admin-embedded .admin-content > .ifram-wrapper > :first-of-type:not(.el-dialog__wrapper):not(.el-drawer__wrapper):not(.ncf-doc-help-button):not(.ncf-doc-help-group):not(.ncf-doc-help-standalone):not([data-ncf-doc-help-root]) {
     box-sizing: border-box;
     min-height: 100%;
 }

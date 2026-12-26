@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261225
+    Change description: Add multi-level workflow sections and platform connection checks.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

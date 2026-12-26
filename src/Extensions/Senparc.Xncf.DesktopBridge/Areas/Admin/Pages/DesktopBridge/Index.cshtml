@@ -74,7 +74,7 @@
                     <el-table-column :label="ncfST('Frontend.DesktopBridge.ExpiresAt')" min-width="170">
                         <template slot-scope="scope">{{ formatDate(scope.row.expiresAt) }}</template>
                     </el-table-column>
-                    <el-table-column :label="ncfST('Frontend.DesktopBridge.Actions')" width="170" fixed="right" class-name="ncf-table-actions-column">
+                    <el-table-column :label="ncfST('Frontend.DesktopBridge.Actions')" width="205" fixed="right" class-name="ncf-table-actions-column">
                         <template slot-scope="scope">
                             <form class="d-inline-block" method="post" asp-page-handler="Approve">
                                 <input type="hidden" name="Uid" value="@Model.Uid" />
@@ -118,7 +118,7 @@
                     <el-table-column :label="ncfST('Frontend.DesktopBridge.Status')" width="90">
                         <template slot-scope="scope"><el-tag type="success" size="small">{{ ncfST('Frontend.DesktopBridge.Authorized') }}</el-tag></template>
                     </el-table-column>
-                    <el-table-column :label="ncfST('Frontend.DesktopBridge.Actions')" width="100" fixed="right" class-name="ncf-table-actions-column">
+                    <el-table-column :label="ncfST('Frontend.DesktopBridge.Actions')" width="120" fixed="right" class-name="ncf-table-actions-column">
                         <template slot-scope="scope">
                             <form method="post" asp-page-handler="Revoke">
                                 <input type="hidden" name="Uid" value="@Model.Uid" />

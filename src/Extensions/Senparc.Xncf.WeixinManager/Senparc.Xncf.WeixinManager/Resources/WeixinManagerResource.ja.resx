@@ -490,6 +490,57 @@
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
   <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
+  <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
+  <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
+  <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="CustomerService.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="CustomerService.All" xml:space="preserve"><value>All</value></data>
+  <data name="CustomerService.Assignee" xml:space="preserve"><value>Assignee</value></data>
+  <data name="CustomerService.Conversations" xml:space="preserve"><value>Conversations</value></data>
+  <data name="CustomerService.Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="CustomerService.Empty" xml:space="preserve"><value>No conversations.</value></data>
+  <data name="CustomerService.NoMessages" xml:space="preserve"><value>No messages.</value></data>
+  <data name="CustomerService.SelectConversation" xml:space="preserve"><value>Select a conversation.</value></data>
+  <data name="CustomerService.MessagePlaceholder" xml:space="preserve"><value>Enter a message. Ctrl+Enter to send.</value></data>
+  <data name="CustomerService.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="CustomerService.Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="CustomerService.User" xml:space="preserve"><value>User</value></data>
+  <data name="CustomerService.Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="CustomerService.Close" xml:space="preserve"><value>Close conversation</value></data>
+  <data name="CustomerService.Assigned" xml:space="preserve"><value>Assigned.</value></data>
+  <data name="CustomerService.AssignFailed" xml:space="preserve"><value>Assignment failed.</value></data>
+  <data name="CustomerService.StateSaved" xml:space="preserve"><value>State updated.</value></data>
+  <data name="CustomerService.StateFailed" xml:space="preserve"><value>State update failed.</value></data>
+  <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent.</value></data>
+  <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message sending failed.</value></data>
+  <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Failed to load customer service data.</value></data>
+  <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
+  <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
+  <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
+  <data name="MessageHandler.Hint" xml:space="preserve"><value>Messages enter flow matching before AI or default handling. Every action records a processing state.</value></data>
+  <data name="MessageHandler.Name" xml:space="preserve"><value>Flow name</value></data>
+  <data name="MessageHandler.Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="MessageHandler.Keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="MessageHandler.KeywordHint" xml:space="preserve"><value>Separate keywords with |</value></data>
+  <data name="MessageHandler.Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="MessageHandler.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="MessageHandler.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="MessageHandler.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="MessageHandler.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MessageHandler.Flow" xml:space="preserve"><value>Visual action flow</value></data>
+  <data name="MessageHandler.SendText" xml:space="preserve"><value>Send text</value></data>
+  <data name="MessageHandler.Handoff" xml:space="preserve"><value>Handoff to human</value></data>
+  <data name="MessageHandler.Close" xml:space="preserve"><value>Close conversation</value></data>
+  <data name="MessageHandler.MarkProcessed" xml:space="preserve"><value>Mark processed</value></data>
+  <data name="MessageHandler.SelectAdmin" xml:space="preserve"><value>Select assignee</value></data>
+  <data name="MessageHandler.Unassigned" xml:space="preserve"><value>No assignee</value></data>
+  <data name="MessageHandler.Empty" xml:space="preserve"><value>No message flows.</value></data>
+  <data name="MessageHandler.NoActions" xml:space="preserve"><value>Add at least one action.</value></data>
+  <data name="MessageHandler.LoadFailed" xml:space="preserve"><value>Failed to load message flows.</value></data>
+  <data name="MessageHandler.Saved" xml:space="preserve"><value>Message flow saved.</value></data>
+  <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>Failed to save message flow.</value></data>
+  <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>Delete this message flow?</value></data>
+  <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>Failed to delete message flow.</value></data>
   <data name="Platform.MiniProgram" xml:space="preserve"><value>Mini Program</value></data>
   <data name="Platform.Payment" xml:space="preserve"><value>WeChat Pay</value></data>
   <data name="Platform.WorkWeixin" xml:space="preserve"><value>WeCom (Work Weixin)</value></data>
