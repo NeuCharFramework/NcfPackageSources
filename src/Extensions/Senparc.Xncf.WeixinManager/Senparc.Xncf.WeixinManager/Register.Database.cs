@@ -87,6 +87,7 @@ namespace Senparc.Xncf.WeixinManager
             modelBuilder.ApplyConfiguration(new WeixinQrCodeCampaignConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinCustomerServiceConversationConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinCustomerServiceMessageConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinOpenPlatformAuthorizerConfigurationMapping());
         }
 
         /// <summary>

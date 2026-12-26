@@ -5,6 +5,7 @@
 @inject IStringLocalizer<SandboxResource> XR
 @{
     ViewData["Title"] = $"{Model.XncfRegister.MenuName}";
+    ViewData["NcfAdminEmbeddedFeatures"] = new[] { "pivot" };
     Layout = "_Layout_Vue";
 }
 

@@ -33,6 +33,8 @@ var app = new Vue({
       resourceMonitorStart: 0,
       resourceMonitorEnd: 0,
       homeDashboardActive: true,
+      homeDashboardLoaded: false,
+      echartsLoadPromise: null,
       homeDashboardActivationHandler: null,
       homeDashboardVisibilityHandler: null,
       homeThemeChangeHandler: null,
@@ -64,12 +66,7 @@ var app = new Vue({
     if (window.addEventListener) {
       window.addEventListener('ncf-admin-theme-change', this.homeThemeChangeHandler);
     }
-    this.getXncfStat();
-    this.getXncfOpening();
-    this.fetchChartData();
-    this.fetchTodayLogData();
     this.syncHomeDashboardActivity(null, true);
-    this.loadPivotBoard();
 
     this.initializeHoverEffects();
   },
@@ -147,6 +144,7 @@ var app = new Vue({
         if (!this.homeDashboardActive) {
           return;
         }
+        this.loadHomeDashboard();
         this.fetchHostMetrics();
         this.startHostMetricsPolling();
         this.fetchResourceMonitor();
@@ -154,6 +152,57 @@ var app = new Vue({
         this.fetchAgentsOverview();
         this.startAgentsOverviewPolling();
       });
+    },
+    loadHomeDashboard() {
+      if (!this.homeDashboardActive || this.homeDashboardLoaded) {
+        return;
+      }
+
+      this.homeDashboardLoaded = true;
+      this.getXncfStat();
+      this.getXncfOpening();
+      this.loadPivotBoard();
+      this.ensureEcharts()
+        .then(() => {
+          if (!this.homeDashboardActive) {
+            return;
+          }
+          this.fetchChartData();
+          this.fetchTodayLogData();
+        })
+        .catch(error => {
+          console.error('Error loading home dashboard charts:', error);
+        });
+    },
+    ensureEcharts() {
+      if (window.echarts) {
+        return Promise.resolve();
+      }
+      if (this.echartsLoadPromise) {
+        return this.echartsLoadPromise;
+      }
+
+      const source = window.NCF_ADMIN_ECHARTS_URL;
+      if (!source) {
+        return Promise.reject(new Error('ECharts source is not configured.'));
+      }
+
+      this.echartsLoadPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-ncf-echarts]');
+        if (existing) {
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', () => reject(new Error('ECharts failed to load.')), { once: true });
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = source;
+        script.dataset.ncfEcharts = 'true';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('ECharts failed to load.'));
+        document.head.appendChild(script);
+      });
+      return this.echartsLoadPromise;
     },
     startAgentsOverviewPolling() {
       if (this.agentsOverviewTimer) {

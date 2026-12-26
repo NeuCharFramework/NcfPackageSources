@@ -9,6 +9,10 @@
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Payment.MerchantDiagnostics"]</span>
             <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <a class="el-button el-button--default el-button--small"
+               href="@Url.Page("Orders", new { uid = Model.Uid, accountId = Model.AccountId })">
+                @XR["Payment.OrderManagement"]
+            </a>
         </div>
         <p class="weixin-payment-hint">@XR["Payment.MerchantDiagnosticsHint"]</p>
         <div class="filter-container">

@@ -78,6 +78,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinQrCodeCampaign> WeixinQrCodeCampaigns { get; set; }
         public DbSet<WeixinCustomerServiceConversation> WeixinCustomerServiceConversations { get; set; }
         public DbSet<WeixinCustomerServiceMessage> WeixinCustomerServiceMessages { get; set; }
+        public DbSet<WeixinOpenPlatformAuthorizer> WeixinOpenPlatformAuthorizers { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

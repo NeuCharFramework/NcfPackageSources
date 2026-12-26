@@ -193,13 +193,40 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             }
             if (definition.Kind == WeixinPlatformKind.MiniProgram)
             {
-                return $"/Admin/WeixinManager/MiniProgram/Diagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                var miniProgramPath = string.Equals(section.Key, "versions", StringComparison.OrdinalIgnoreCase)
+                    ? "/Admin/WeixinManager/MiniProgram/Releases"
+                    : "/Admin/WeixinManager/MiniProgram/Diagnostics";
+                return $"{miniProgramPath}?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
             if (definition.Kind == WeixinPlatformKind.Payment &&
                 string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
             {
                 return $"/Admin/WeixinManager/Payment/MerchantDiagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "orders", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/Payment/Orders?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
+                string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/OpenPlatform/Authorization?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
+                string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/WorkWeixin/Diagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
+                string.Equals(section.Key, "messaging", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/WorkWeixin/Messaging?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
 

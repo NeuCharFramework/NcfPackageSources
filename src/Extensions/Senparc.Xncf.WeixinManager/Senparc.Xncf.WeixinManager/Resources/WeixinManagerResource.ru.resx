@@ -616,6 +616,68 @@
   <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>Connected</value></data>
   <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>Connection failed</value></data>
   <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>Result code</value></data>
+  <data name="OpenPlatform.AuthorizationTitle" xml:space="preserve"><value>Open Platform authorization</value></data>
+  <data name="OpenPlatform.ComponentVerifyTicket" xml:space="preserve"><value>Component VerifyTicket</value></data>
+  <data name="OpenPlatform.RedirectUrl" xml:space="preserve"><value>Authorization callback</value></data>
+  <data name="OpenPlatform.BuildAuthorizationUrl" xml:space="preserve"><value>Build authorization URL</value></data>
+  <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>Authorization URL</value></data>
+  <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>Open authorization page</value></data>
+  <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>Configure an Open Platform account first.</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>Enter the latest VerifyTicket delivered by the component callback. It is not persisted.</value></data>
+  <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>The value must be an absolute HTTP or HTTPS URL.</value></data>
+  <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>Open this URL in a new window to start the official authorization flow.</value></data>
+  <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>Authorization URL created.</value></data>
+  <data name="OpenPlatform.Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="OpenPlatform.CopyFailed" xml:space="preserve"><value>Copy failed.</value></data>
+  <data name="OpenPlatform.NoConfig" xml:space="preserve"><value>No Open Platform configuration was found.</value></data>
+  <data name="OpenPlatform.Disabled" xml:space="preserve"><value>The Open Platform configuration is disabled.</value></data>
+  <data name="OpenPlatform.ConnectionRequired" xml:space="preserve"><value>Configure the component AppId and secret first.</value></data>
+  <data name="OpenPlatform.VerifyTicketRequired" xml:space="preserve"><value>A fresh component VerifyTicket is required and must come from the Weixin callback.</value></data>
+  <data name="OpenPlatform.RedirectUrlInvalid" xml:space="preserve"><value>The authorization callback must be an absolute HTTP or HTTPS URL.</value></data>
+  <data name="OpenPlatform.AuthorizationCode" xml:space="preserve"><value>Authorization code</value></data>
+  <data name="OpenPlatform.ImportAuthorizer" xml:space="preserve"><value>Import authorized app</value></data>
+  <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>Authorized apps</value></data>
+  <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
+  <data name="OpenPlatform.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>Last synced</value></data>
+  <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>Authorized app imported.</value></data>
+  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>Authorized app import failed.</value></data>
+  <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>Mini Program version release</value></data>
+  <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>Review and release affect the real Mini Program. Confirm the version, categories and authorized app first.</value></data>
+  <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>Open Platform account</value></data>
+  <data name="MiniProgram.AuthorizedApp" xml:space="preserve"><value>Authorized Mini Program</value></data>
+  <data name="MiniProgram.TemplateId" xml:space="preserve"><value>Template ID</value></data>
+  <data name="MiniProgram.LoadTemplates" xml:space="preserve"><value>Load templates</value></data>
+  <data name="MiniProgram.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="MiniProgram.Description" xml:space="preserve"><value>Version description</value></data>
+  <data name="MiniProgram.ExtJson" xml:space="preserve"><value>Extension JSON</value></data>
+  <data name="MiniProgram.CommitVersion" xml:space="preserve"><value>Commit version</value></data>
+  <data name="MiniProgram.SubmitAudit" xml:space="preserve"><value>Submit review</value></data>
+  <data name="MiniProgram.AuditStatus" xml:space="preserve"><value>Review status</value></data>
+  <data name="MiniProgram.Release" xml:space="preserve"><value>Release</value></data>
+  <data name="MiniProgram.PageAddress" xml:space="preserve"><value>Page path</value></data>
+  <data name="MiniProgram.Category" xml:space="preserve"><value>Review category</value></data>
+  <data name="MiniProgram.Result" xml:space="preserve"><value>API result</value></data>
+  <data name="MiniProgram.OperationFailed" xml:space="preserve"><value>Mini Program operation failed.</value></data>
+  <data name="MiniProgram.TemplatesLoaded" xml:space="preserve"><value>Template list loaded.</value></data>
+  <data name="MiniProgram.CommitSucceeded" xml:space="preserve"><value>Version committed.</value></data>
+  <data name="MiniProgram.AuditSubmitted" xml:space="preserve"><value>Review submitted.</value></data>
+  <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>Review status loaded.</value></data>
+  <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>Release the currently approved version?</value></data>
+  <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>Release request submitted.</value></data>
+  <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>WeCom application messaging</value></data>
+  <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>Messages reach enterprise members directly. Confirm the app, recipients and content before sending.</value></data>
+  <data name="WorkWeixin.Account" xml:space="preserve"><value>WeCom account</value></data>
+  <data name="WorkWeixin.AgentId" xml:space="preserve"><value>Application AgentId</value></data>
+  <data name="WorkWeixin.Content" xml:space="preserve"><value>Message content</value></data>
+  <data name="WorkWeixin.ToUser" xml:space="preserve"><value>Member UserId</value></data>
+  <data name="WorkWeixin.ToParty" xml:space="preserve"><value>Department ID</value></data>
+  <data name="WorkWeixin.ToTag" xml:space="preserve"><value>Tag ID</value></data>
+  <data name="WorkWeixin.DuplicateCheck" xml:space="preserve"><value>Enable duplicate check</value></data>
+  <data name="WorkWeixin.Send" xml:space="preserve"><value>Send application message</value></data>
+  <data name="WorkWeixin.Result" xml:space="preserve"><value>Send result</value></data>
+  <data name="WorkWeixin.SendSucceeded" xml:space="preserve"><value>Application message submitted.</value></data>
+  <data name="WorkWeixin.SendFailed" xml:space="preserve"><value>Application message failed.</value></data>
   <data name="MiniProgram.Title" xml:space="preserve"><value>Mini Program operations</value></data>
   <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>Runtime diagnostics</value></data>
   <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>Use the official Operation APIs to inspect client versions and development domains for operational troubleshooting.</value></data>
@@ -642,6 +704,28 @@
   <data name="Payment.Checked" xml:space="preserve"><value>Merchant configuration check completed.</value></data>
   <data name="Payment.LoadFailed" xml:space="preserve"><value>Merchant configuration check failed.</value></data>
   <data name="Payment.NoConfig" xml:space="preserve"><value>No WeChat Pay configuration was found.</value></data>
+  <data name="Payment.OrderManagement" xml:space="preserve"><value>Merchant order management</value></data>
+  <data name="Payment.OrderManagementHint" xml:space="preserve"><value>Query orders or close unpaid orders with an enabled WeChat Pay merchant configuration. No key or certificate content is displayed.</value></data>
+  <data name="Payment.QueryOrder" xml:space="preserve"><value>Query order</value></data>
+  <data name="Payment.QueryOrderHint" xml:space="preserve"><value>Enter either a WeChat transaction ID or a merchant order number.</value></data>
+  <data name="Payment.CloseOrder" xml:space="preserve"><value>Close order</value></data>
+  <data name="Payment.CloseOrderHint" xml:space="preserve"><value>Only merchant order numbers can close unpaid orders. The result is determined by WeChat Pay.</value></data>
+  <data name="Payment.NoMerchantAccounts" xml:space="preserve"><value>No enabled WeChat Pay merchant configuration is available.</value></data>
+  <data name="Payment.TransactionId" xml:space="preserve"><value>WeChat transaction ID</value></data>
+  <data name="Payment.OutTradeNo" xml:space="preserve"><value>Merchant order number</value></data>
+  <data name="Payment.Or" xml:space="preserve"><value>or</value></data>
+  <data name="Payment.OrderQueryResult" xml:space="preserve"><value>Order query result</value></data>
+  <data name="Payment.TradeState" xml:space="preserve"><value>Trade state</value></data>
+  <data name="Payment.TradeStateDescription" xml:space="preserve"><value>State description</value></data>
+  <data name="Payment.TradeType" xml:space="preserve"><value>Trade type</value></data>
+  <data name="Payment.TotalFee" xml:space="preserve"><value>Total fee</value></data>
+  <data name="Payment.TimeEnd" xml:space="preserve"><value>Payment completed at</value></data>
+  <data name="Payment.QueryInputRequired" xml:space="preserve"><value>Enter either a WeChat transaction ID or a merchant order number.</value></data>
+  <data name="Payment.CloseInputRequired" xml:space="preserve"><value>Enter a merchant order number.</value></data>
+  <data name="Payment.CloseConfirm" xml:space="preserve"><value>Request WeChat Pay to close this order?</value></data>
+  <data name="Payment.QuerySucceeded" xml:space="preserve"><value>Order query completed.</value></data>
+  <data name="Payment.CloseSucceeded" xml:space="preserve"><value>WeChat Pay confirmed the close-order request.</value></data>
+  <data name="Payment.OperationFailed" xml:space="preserve"><value>The WeChat Pay operation was not successful.</value></data>
   <data name="Status.Planned" xml:space="preserve"><value>Planned</value></data>
   <data name="Status.Partial" xml:space="preserve"><value>Partially delivered</value></data>
   <data name="Status.Implemented" xml:space="preserve"><value>Delivered</value></data>

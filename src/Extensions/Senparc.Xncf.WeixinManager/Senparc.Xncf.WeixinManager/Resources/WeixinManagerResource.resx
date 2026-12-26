@@ -564,6 +564,68 @@
   <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>连接成功</value></data>
   <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
   <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>结果代码</value></data>
+  <data name="OpenPlatform.AuthorizationTitle" xml:space="preserve"><value>开放平台授权</value></data>
+  <data name="OpenPlatform.ComponentVerifyTicket" xml:space="preserve"><value>组件 VerifyTicket</value></data>
+  <data name="OpenPlatform.RedirectUrl" xml:space="preserve"><value>授权回调地址</value></data>
+  <data name="OpenPlatform.BuildAuthorizationUrl" xml:space="preserve"><value>生成授权链接</value></data>
+  <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>授权链接</value></data>
+  <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>打开授权页面</value></data>
+  <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>请先配置开放平台账号。</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>输入微信通过组件回调推送的最新 VerifyTicket；该值不会保存。</value></data>
+  <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>必须是绝对 HTTP 或 HTTPS 地址。</value></data>
+  <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>在新窗口打开此链接，开始官方授权流程。</value></data>
+  <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>授权链接已生成。</value></data>
+  <data name="OpenPlatform.Copied" xml:space="preserve"><value>已复制。</value></data>
+  <data name="OpenPlatform.CopyFailed" xml:space="preserve"><value>复制失败。</value></data>
+  <data name="OpenPlatform.NoConfig" xml:space="preserve"><value>未找到开放平台配置。</value></data>
+  <data name="OpenPlatform.Disabled" xml:space="preserve"><value>开放平台配置已停用。</value></data>
+  <data name="OpenPlatform.ConnectionRequired" xml:space="preserve"><value>请先配置组件 AppId 和 Secret。</value></data>
+  <data name="OpenPlatform.VerifyTicketRequired" xml:space="preserve"><value>需要最新的组件 VerifyTicket，该值必须来自微信回调。</value></data>
+  <data name="OpenPlatform.RedirectUrlInvalid" xml:space="preserve"><value>授权回调地址必须是绝对 HTTP 或 HTTPS 地址。</value></data>
+  <data name="OpenPlatform.AuthorizationCode" xml:space="preserve"><value>授权码</value></data>
+  <data name="OpenPlatform.ImportAuthorizer" xml:space="preserve"><value>导入已授权应用</value></data>
+  <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>已授权应用</value></data>
+  <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
+  <data name="OpenPlatform.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>最近同步</value></data>
+  <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>授权应用已导入。</value></data>
+  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>授权应用导入失败。</value></data>
+  <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>小程序版本发布</value></data>
+  <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>提交审核和正式发布会影响真实小程序，请先确认版本、类目和授权应用。</value></data>
+  <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>开放平台账号</value></data>
+  <data name="MiniProgram.AuthorizedApp" xml:space="preserve"><value>已授权小程序</value></data>
+  <data name="MiniProgram.TemplateId" xml:space="preserve"><value>模板 ID</value></data>
+  <data name="MiniProgram.LoadTemplates" xml:space="preserve"><value>读取模板</value></data>
+  <data name="MiniProgram.Version" xml:space="preserve"><value>版本号</value></data>
+  <data name="MiniProgram.Description" xml:space="preserve"><value>版本说明</value></data>
+  <data name="MiniProgram.ExtJson" xml:space="preserve"><value>扩展配置 JSON</value></data>
+  <data name="MiniProgram.CommitVersion" xml:space="preserve"><value>提交版本</value></data>
+  <data name="MiniProgram.SubmitAudit" xml:space="preserve"><value>提交审核</value></data>
+  <data name="MiniProgram.AuditStatus" xml:space="preserve"><value>查询审核状态</value></data>
+  <data name="MiniProgram.Release" xml:space="preserve"><value>正式发布</value></data>
+  <data name="MiniProgram.PageAddress" xml:space="preserve"><value>页面路径</value></data>
+  <data name="MiniProgram.Category" xml:space="preserve"><value>审核类目</value></data>
+  <data name="MiniProgram.Result" xml:space="preserve"><value>接口结果</value></data>
+  <data name="MiniProgram.OperationFailed" xml:space="preserve"><value>小程序操作失败。</value></data>
+  <data name="MiniProgram.TemplatesLoaded" xml:space="preserve"><value>模板列表已读取。</value></data>
+  <data name="MiniProgram.CommitSucceeded" xml:space="preserve"><value>版本已提交。</value></data>
+  <data name="MiniProgram.AuditSubmitted" xml:space="preserve"><value>审核已提交。</value></data>
+  <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>审核状态已读取。</value></data>
+  <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>确定发布当前已审核版本吗？</value></data>
+  <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>正式发布请求已提交。</value></data>
+  <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>企业微信应用消息</value></data>
+  <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>消息发送会直接触达企业微信成员，请确认应用、接收范围和内容后再发送。</value></data>
+  <data name="WorkWeixin.Account" xml:space="preserve"><value>企业微信账号</value></data>
+  <data name="WorkWeixin.AgentId" xml:space="preserve"><value>应用 AgentId</value></data>
+  <data name="WorkWeixin.Content" xml:space="preserve"><value>消息内容</value></data>
+  <data name="WorkWeixin.ToUser" xml:space="preserve"><value>成员 UserId</value></data>
+  <data name="WorkWeixin.ToParty" xml:space="preserve"><value>部门 ID</value></data>
+  <data name="WorkWeixin.ToTag" xml:space="preserve"><value>标签 ID</value></data>
+  <data name="WorkWeixin.DuplicateCheck" xml:space="preserve"><value>开启重复消息检查</value></data>
+  <data name="WorkWeixin.Send" xml:space="preserve"><value>发送应用消息</value></data>
+  <data name="WorkWeixin.Result" xml:space="preserve"><value>发送结果</value></data>
+  <data name="WorkWeixin.SendSucceeded" xml:space="preserve"><value>应用消息已提交。</value></data>
+  <data name="WorkWeixin.SendFailed" xml:space="preserve"><value>应用消息发送失败。</value></data>
   <data name="MiniProgram.Title" xml:space="preserve"><value>小程序运营</value></data>
   <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>运行诊断</value></data>
   <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>通过微信小程序官方 Operation API 查看客户端版本分布和开发域名配置，帮助运营与技术人员定位版本和环境问题。</value></data>
@@ -590,6 +652,28 @@
   <data name="Payment.Checked" xml:space="preserve"><value>商户配置体检完成</value></data>
   <data name="Payment.LoadFailed" xml:space="preserve"><value>商户配置体检失败</value></data>
   <data name="Payment.NoConfig" xml:space="preserve"><value>没有找到微信支付配置</value></data>
+  <data name="Payment.OrderManagement" xml:space="preserve"><value>商户订单管理</value></data>
+  <data name="Payment.OrderManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置查询订单，或关闭未支付订单。不会显示任何密钥或证书内容。</value></data>
+  <data name="Payment.QueryOrder" xml:space="preserve"><value>查询订单</value></data>
+  <data name="Payment.QueryOrderHint" xml:space="preserve"><value>请输入微信订单号或商户订单号（二选一）。</value></data>
+  <data name="Payment.CloseOrder" xml:space="preserve"><value>关闭订单</value></data>
+  <data name="Payment.CloseOrderHint" xml:space="preserve"><value>仅支持使用商户订单号关闭未支付订单；操作结果以微信支付返回为准。</value></data>
+  <data name="Payment.NoMerchantAccounts" xml:space="preserve"><value>没有可用的微信支付商户配置</value></data>
+  <data name="Payment.TransactionId" xml:space="preserve"><value>微信订单号</value></data>
+  <data name="Payment.OutTradeNo" xml:space="preserve"><value>商户订单号</value></data>
+  <data name="Payment.Or" xml:space="preserve"><value>或</value></data>
+  <data name="Payment.OrderQueryResult" xml:space="preserve"><value>订单查询结果</value></data>
+  <data name="Payment.TradeState" xml:space="preserve"><value>交易状态</value></data>
+  <data name="Payment.TradeStateDescription" xml:space="preserve"><value>状态说明</value></data>
+  <data name="Payment.TradeType" xml:space="preserve"><value>交易类型</value></data>
+  <data name="Payment.TotalFee" xml:space="preserve"><value>订单金额</value></data>
+  <data name="Payment.TimeEnd" xml:space="preserve"><value>支付完成时间</value></data>
+  <data name="Payment.QueryInputRequired" xml:space="preserve"><value>请输入微信订单号或商户订单号中的一个</value></data>
+  <data name="Payment.CloseInputRequired" xml:space="preserve"><value>请输入商户订单号</value></data>
+  <data name="Payment.CloseConfirm" xml:space="preserve"><value>确定要请求微信支付关闭此订单吗？</value></data>
+  <data name="Payment.QuerySucceeded" xml:space="preserve"><value>订单查询完成</value></data>
+  <data name="Payment.CloseSucceeded" xml:space="preserve"><value>关闭订单请求已由微信支付确认成功</value></data>
+  <data name="Payment.OperationFailed" xml:space="preserve"><value>微信支付操作未成功</value></data>
   <data name="Status.Planned" xml:space="preserve"><value>计划中</value></data>
   <data name="Status.Partial" xml:space="preserve"><value>部分交付</value></data>
   <data name="Status.Implemented" xml:space="preserve"><value>已交付</value></data>

@@ -160,12 +160,34 @@ namespace Senparc.Xncf.WeixinManager
                 : null;
             if (definition.Kind == WeixinPlatformKind.MiniProgram)
             {
-                actualPath = "/Admin/WeixinManager/MiniProgram/Diagnostics";
+                actualPath = string.Equals(section.Key, "versions", StringComparison.OrdinalIgnoreCase)
+                    ? "/Admin/WeixinManager/MiniProgram/Releases"
+                    : "/Admin/WeixinManager/MiniProgram/Diagnostics";
             }
             if (definition.Kind == WeixinPlatformKind.Payment &&
                 string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
             {
                 actualPath = "/Admin/WeixinManager/Payment/MerchantDiagnostics";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "orders", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/Payment/Orders";
+            }
+            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
+                string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/OpenPlatform/Authorization";
+            }
+            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
+                string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/WorkWeixin/Diagnostics";
+            }
+            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
+                string.Equals(section.Key, "messaging", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/WorkWeixin/Messaging";
             }
             var url = actualPath == null
                 ? WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid)

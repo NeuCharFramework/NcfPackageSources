@@ -5,6 +5,10 @@
     var isTabFrame = string.Equals(Context.Request.Query["ncfTab"], "1", StringComparison.Ordinal);
     var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal)
         || isTabFrame;
+    var embeddedFeatures = (ViewData["NcfAdminEmbeddedFeatures"] as string[]) ?? Array.Empty<string>();
+    var loadEmbeddedAdminTabs = !isEmbedded || Array.IndexOf(embeddedFeatures, "tabs") >= 0;
+    var loadEmbeddedPromptFeatures = !isEmbedded || Array.IndexOf(embeddedFeatures, "prompt") >= 0;
+    ViewData["NcfAdminVueLayout"] = true;
     // Session status is refreshed asynchronously after Vue mounts. Keep the layout
     // render free of a synchronous database read on every administrator page.
     var webLoginExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultAdminWebLoginExpireMinutes;
@@ -563,7 +567,10 @@
     <script src="~/lib/vue/vue.js"></script>
     <script src="~/lib/element-ui_2.13.2/element.js"></script>
     <script src="~/lib/axios/axios.min.js"></script>
-    <script src="~/lib/vuex.js"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/lib/vuex.js"></script>
+    }
     @await Html.PartialAsync("_LocalizationScripts")
     <!--js-->
     <script>
@@ -586,17 +593,25 @@
             enterMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Enter"].Value))
         };
     </script>
-    <script src="~/js/Admin/store.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/AdminTabs.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/AdminNavMenu.js" asp-append-version="true"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/js/Admin/store.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminTabs.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminNavMenu.js" asp-append-version="true"></script>
+    }
     <script src="~/js/Admin/axios.js" asp-append-version="true"></script>
     <script src="~/js/Admin/global.js" asp-append-version="true"></script>
     <!--菜单栏-->
-    <script src="~/js/Admin/navMenu.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/vuePermission.js"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/js/Admin/navMenu.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/vuePermission.js"></script>
+    }
     <script src="~/js/Admin/Pages/Components/Components.js"></script>
-    <script src="~/js/Admin/dompurify.min.js"></script>
-    <script src="~/js/Admin/GlobalNeuCharPivot.js" asp-append-version="true"></script>
+    @if (!isEmbedded || Array.IndexOf(embeddedFeatures, "pivot") >= 0)
+    {
+        <script src="~/js/Admin/GlobalNeuCharPivot.js" asp-append-version="true"></script>
+    }
     <script>
         window.NCF_ADMIN_FOOTER_AI_INITIAL_MESSAGE = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             ViewData["AdminFooterAiInitialMessage"]?.ToString() ?? string.Empty));
@@ -608,10 +623,16 @@
                 ViewData["AdminFooterAiInitialMessage"]?.ToString() ?? string.Empty))
         };
     </script>
-    <script src="~/js/Admin/Shared/VoiceNavigation.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/AdminFooter.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/PromptReferences.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/PromptRangeSelector.js" asp-append-version="true"></script>
+    @if (!isEmbedded)
+    {
+        <script src="~/js/Admin/Shared/VoiceNavigation.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminFooter.js" asp-append-version="true"></script>
+    }
+    @if (loadEmbeddedPromptFeatures)
+    {
+        <script src="~/js/Admin/Shared/PromptReferences.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/PromptRangeSelector.js" asp-append-version="true"></script>
+    }
     <script src="~/js/Admin/Shared/NcfDocHelpCatalog.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Shared/NcfDocHelp.js" asp-append-version="true"></script>
     <!--页面js-->

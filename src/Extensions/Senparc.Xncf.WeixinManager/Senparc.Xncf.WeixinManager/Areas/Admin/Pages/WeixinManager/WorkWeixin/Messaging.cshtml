@@ -1,0 +1,113 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.MessagingModel
+@{
+    ViewData["Title"] = XR["WorkWeixin.MessagingTitle"];
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-messaging" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-send"></i> @XR["WorkWeixin.MessagingTitle"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="warning" :closable="false" show-icon
+                  title="@XR["WorkWeixin.MessagingSafety"]"></el-alert>
+        <el-form label-width="180px" class="weixin-work-message-form">
+            <el-form-item label="@XR["WorkWeixin.Account"]">
+                <el-select v-model="accountId" filterable>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.WeixinCorpId)"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.AgentId"]">
+                <el-input v-model.trim="agentId"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.Content"]">
+                <el-input v-model="content" type="textarea" :rows="6" maxlength="2048" show-word-limit></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.ToUser"]">
+                <el-input v-model.trim="toUser" placeholder="userid1|userid2"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.ToParty"]">
+                <el-input v-model.trim="toParty" placeholder="department id"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.ToTag"]">
+                <el-input v-model.trim="toTag" placeholder="tag id"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["WorkWeixin.DuplicateCheck"]">
+                <el-switch v-model="duplicateCheck"></el-switch>
+                <el-input-number v-model="duplicateCheckInterval" :min="1" :max="14400"></el-input-number>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                           @@click="send">
+                    <i class="el-icon-s-promotion"></i> @XR["WorkWeixin.Send"]
+                </el-button>
+            </el-form-item>
+        </el-form>
+        <el-card v-if="result" shadow="never" class="weixin-work-message-result">
+            <div slot="header">@XR["WorkWeixin.Result"]</div>
+            <pre>{{ result }}</pre>
+        </el-card>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-message-form { max-width: 900px; margin-top: 18px; }
+        .weixin-work-message-form .el-select, .weixin-work-message-form .el-input { width: 100%; max-width: 680px; }
+        .weixin-work-message-result { margin-top:18px; background:var(--admin-input-bg); }
+        .weixin-work-message-result pre { white-space:pre-wrap; word-break:break-word; color:var(--admin-text); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-messaging',
+            data: {
+                accountId: @Model.AccountId,
+                agentId: '',
+                content: '',
+                toUser: '@@all',
+                toParty: '',
+                toTag: '',
+                safe: false,
+                duplicateCheck: true,
+                duplicateCheckInterval: 1800,
+                result: '',
+                loading: false
+            },
+            methods: {
+                send() {
+                    if (this.loading) return;
+                    this.loading = true;
+                    return service.post('@Url.Page("Messaging")?handler=SendAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        agentId: this.agentId,
+                        content: this.content,
+                        toUser: this.toUser,
+                        toParty: this.toParty,
+                        toTag: this.toTag,
+                        safe: this.safe,
+                        duplicateCheck: this.duplicateCheck,
+                        duplicateCheckInterval: Number(this.duplicateCheckInterval)
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('WorkWeixin.SendFailed'));
+                            this.result = JSON.stringify(body.data, null, 2);
+                            this.$message.success(ncfST('WorkWeixin.SendSucceeded'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('WorkWeixin.SendFailed')))
+                        .finally(() => { this.loading = false; });
+                }
+            }
+        });
+    </script>
+}

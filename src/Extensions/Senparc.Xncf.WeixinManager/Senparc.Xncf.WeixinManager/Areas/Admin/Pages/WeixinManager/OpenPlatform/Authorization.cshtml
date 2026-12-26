@@ -1,0 +1,156 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.AuthorizationModel
+@{
+    ViewData["Title"] = XR["OpenPlatform.AuthorizationTitle"];
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-open-platform-authorization" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-sitemap"></i> @XR["OpenPlatform.AuthorizationTitle"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="@XR["PlatformHub.Section.OpenComponentSummary"]"></el-alert>
+        <el-form label-width="180px" class="weixin-open-platform-form">
+            <el-form-item label="@XR["PlatformHub.Section.OpenComponent"]">
+                <el-select v-model="accountId" filterable>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
+                    }
+                </el-select>
+                @if (Model.Accounts.Count == 0)
+                {
+                    <p class="weixin-manager-muted">@XR["OpenPlatform.ConfigureFirst"]</p>
+                }
+            </el-form-item>
+            <el-form-item label="@XR["OpenPlatform.ComponentVerifyTicket"]">
+                <el-input v-model="componentVerifyTicket" type="password" show-password
+                          autocomplete="off"></el-input>
+                <p class="weixin-manager-muted">@XR["OpenPlatform.VerifyTicketHint"]</p>
+            </el-form-item>
+            <el-form-item label="@XR["OpenPlatform.RedirectUrl"]">
+                <el-input v-model="redirectUrl" placeholder="https://example.com/weixin/open/callback"></el-input>
+                <p class="weixin-manager-muted">@XR["OpenPlatform.RedirectUrlHint"]</p>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                           @@click="buildAuthorizationUrl">
+                    <i class="el-icon-link"></i> @XR["OpenPlatform.BuildAuthorizationUrl"]
+                </el-button>
+            </el-form-item>
+        </el-form>
+        <el-card v-if="authorizationUrl" shadow="never" class="weixin-open-platform-result">
+            <h4>@XR["OpenPlatform.AuthorizationUrl"]</h4>
+            <el-input :value="authorizationUrl" readonly>
+                <el-button slot="append" icon="el-icon-document-copy" @@click="copyUrl"></el-button>
+            </el-input>
+            <p class="weixin-manager-muted">@XR["OpenPlatform.AuthorizationUrlHint"]</p>
+            <a class="el-button el-button--success" :href="authorizationUrl" target="_blank" rel="noopener">
+                @XR["OpenPlatform.OpenAuthorizationPage"]
+            </a>
+        </el-card>
+        <el-divider></el-divider>
+        <h3>@XR["OpenPlatform.AuthorizedApps"]</h3>
+        <el-form label-width="180px" class="weixin-open-platform-form">
+            <el-form-item label="@XR["OpenPlatform.ComponentVerifyTicket"]">
+                <el-input v-model="importVerifyTicket" type="password" show-password
+                          autocomplete="off"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["OpenPlatform.AuthorizationCode"]">
+                <el-input v-model="authorizationCode" autocomplete="off"></el-input>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="success" :loading="importing" :disabled="!accountId"
+                           @@click="importAuthorizer">
+                    <i class="el-icon-download"></i> @XR["OpenPlatform.ImportAuthorizer"]
+                </el-button>
+            </el-form-item>
+        </el-form>
+        <el-table v-if="authorizers.length" :data="authorizers" border size="mini">
+            <el-table-column prop="authorizerAppId" label="@XR["OpenPlatform.AppId"]" width="240"></el-table-column>
+            <el-table-column prop="nickName" label="@XR["OpenPlatform.Name"]" min-width="180"></el-table-column>
+            <el-table-column prop="lastSyncedAt" label="@XR["OpenPlatform.LastSynced"]" width="210"></el-table-column>
+        </el-table>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-open-platform-form { max-width: 900px; margin-top: 18px; }
+        .weixin-open-platform-form .el-select, .weixin-open-platform-form .el-input { width: 100%; max-width: 680px; }
+        .weixin-open-platform-result { margin-top: 18px; background: var(--admin-input-bg); }
+        .weixin-manager-muted { color: var(--admin-muted); font-size: 12px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-open-platform-authorization',
+            data: {
+                accountId: @Model.AccountId,
+                componentVerifyTicket: '',
+                redirectUrl: window.location.origin + '/weixin/open/callback',
+                authorizationUrl: '',
+                loading: false,
+                importVerifyTicket: '',
+                authorizationCode: '',
+                importing: false,
+                authorizers: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Authorizers.Select(z => new
+                {
+                    authorizerAppId = z.AuthorizerAppId,
+                    nickName = z.NickName,
+                    lastSyncedAt = z.LastSyncedAt
+                })))
+            },
+            methods: {
+                buildAuthorizationUrl() {
+                    if (this.loading) return;
+                    this.loading = true;
+                    service.post('@Url.Page("Authorization")?handler=BuildPreAuthAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        componentVerifyTicket: this.componentVerifyTicket,
+                        redirectUrl: this.redirectUrl
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Unable to build authorization URL.');
+                            this.authorizationUrl = (body.data || {}).authorizationUrl || '';
+                            this.$message.success(ncfST('OpenPlatform.UrlCreated'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('OpenPlatform.RedirectUrlInvalid')))
+                        .finally(() => { this.loading = false; });
+                },
+                copyUrl() {
+                    navigator.clipboard.writeText(this.authorizationUrl)
+                        .then(() => this.$message.success(ncfST('OpenPlatform.Copied')))
+                        .catch(() => this.$message.error(ncfST('OpenPlatform.CopyFailed')));
+                },
+                importAuthorizer() {
+                    if (this.importing) return;
+                    this.importing = true;
+                    service.post('@Url.Page("Authorization")?handler=ImportAuthorizerAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        componentVerifyTicket: this.importVerifyTicket,
+                        authorizationCode: this.authorizationCode
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Unable to import the authorized app.');
+                            this.authorizers.push(body.data);
+                            this.authorizationCode = '';
+                            this.importVerifyTicket = '';
+                            this.$message.success(ncfST('OpenPlatform.AuthorizerImported'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('OpenPlatform.AuthorizerImportFailed')))
+                        .finally(() => { this.importing = false; });
+                }
+            }
+        });
+    </script>
+}

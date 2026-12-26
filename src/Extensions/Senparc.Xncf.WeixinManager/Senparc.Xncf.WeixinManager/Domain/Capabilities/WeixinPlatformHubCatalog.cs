@@ -95,7 +95,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
                 ["MiniProgram"] = new[]
                 {
                     new WeixinPlatformSectionDefinition("accounts", "PlatformHub.Section.MiniAccounts", "PlatformHub.Section.MiniAccountsSummary", false),
-                    new WeixinPlatformSectionDefinition("versions", "PlatformHub.Section.MiniVersions", "PlatformHub.Section.MiniVersionsSummary", false),
+                    new WeixinPlatformSectionDefinition("versions", "PlatformHub.Section.MiniVersions", "PlatformHub.Section.MiniVersionsSummary", true),
                     new WeixinPlatformSectionDefinition("operations", "PlatformHub.Section.MiniOperations", "PlatformHub.Section.MiniOperationsSummary", false)
                 },
                 ["Payment"] = new[]
@@ -107,14 +107,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
                 ["WorkWeixin"] = new[]
                 {
                     new WeixinPlatformSectionDefinition("enterprise", "PlatformHub.Section.WorkEnterprise", "PlatformHub.Section.WorkEnterpriseSummary", false),
-                    new WeixinPlatformSectionDefinition("contacts", "PlatformHub.Section.WorkContacts", "PlatformHub.Section.WorkContactsSummary", false),
+                    new WeixinPlatformSectionDefinition("contacts", "PlatformHub.Section.WorkContacts", "PlatformHub.Section.WorkContactsSummary", true),
                     new WeixinPlatformSectionDefinition("messaging", "PlatformHub.Section.WorkMessaging", "PlatformHub.Section.WorkMessagingSummary", false)
                 },
                 ["OpenPlatform"] = new[]
                 {
                     new WeixinPlatformSectionDefinition("component", "PlatformHub.Section.OpenComponent", "PlatformHub.Section.OpenComponentSummary", false),
-                    new WeixinPlatformSectionDefinition("apps", "PlatformHub.Section.OpenApps", "PlatformHub.Section.OpenAppsSummary", false),
-                    new WeixinPlatformSectionDefinition("authorization", "PlatformHub.Section.OpenAuthorization", "PlatformHub.Section.OpenAuthorizationSummary", false)
+                    new WeixinPlatformSectionDefinition("apps", "PlatformHub.Section.OpenApps", "PlatformHub.Section.OpenAppsSummary", true),
+                    new WeixinPlatformSectionDefinition("authorization", "PlatformHub.Section.OpenAuthorization", "PlatformHub.Section.OpenAuthorizationSummary", true)
                 }
             };
 

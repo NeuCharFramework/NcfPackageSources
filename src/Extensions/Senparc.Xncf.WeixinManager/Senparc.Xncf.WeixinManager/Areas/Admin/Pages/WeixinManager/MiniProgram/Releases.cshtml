@@ -1,0 +1,157 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.ReleasesModel
+@{
+    ViewData["Title"] = XR["MiniProgram.ReleaseTitle"];
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-mini-releases" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-code-fork"></i> @XR["MiniProgram.ReleaseTitle"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="warning" :closable="false" show-icon
+                  title="@XR["MiniProgram.ReleaseSafety"]"></el-alert>
+        <el-form label-width="180px" class="weixin-mini-release-form">
+            <el-form-item label="@XR["MiniProgram.OpenAccount"]">
+                <el-select v-model="accountId" filterable @@change="authorizerId = 0">
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.AuthorizedApp"]">
+                <el-select v-model="authorizerId" filterable>
+                    @foreach (var authorizer in Model.Authorizers)
+                    {
+                        <el-option value="@authorizer.Id" label="@($"{authorizer.NickName} ({authorizer.AuthorizerAppId})")"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="@XR["OpenPlatform.ComponentVerifyTicket"]">
+                <el-input v-model="componentVerifyTicket" type="password" show-password></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.TemplateId"]">
+                <el-input-number v-model="templateId" :min="1"></el-input-number>
+                <el-button size="small" @@click="loadTemplates" :loading="loading">
+                    @XR["MiniProgram.LoadTemplates"]
+                </el-button>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.Version"]">
+                <el-input v-model.trim="userVersion" maxlength="64"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.Description"]">
+                <el-input v-model="userDescription" type="textarea" maxlength="500"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.ExtJson"]">
+                <el-input v-model="extJson" type="textarea" :rows="4"
+                          placeholder="{ &quot;extEnable&quot;: true }"></el-input>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" @@click="commit">
+                    @XR["MiniProgram.CommitVersion"]
+                </el-button>
+                <el-button type="warning" :loading="loading" @@click="submitAudit">
+                    @XR["MiniProgram.SubmitAudit"]
+                </el-button>
+                <el-button :loading="loading" @@click="auditStatus">
+                    @XR["MiniProgram.AuditStatus"]
+                </el-button>
+                <el-button type="success" :loading="loading" @@click="release">
+                    @XR["MiniProgram.Release"]
+                </el-button>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.PageAddress"]">
+                <el-input v-model.trim="pageAddress" placeholder="pages/index/index"></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.Category"]">
+                <el-input v-model.trim="firstClass" placeholder="一级类目"></el-input>
+                <el-input v-model.trim="secondClass" placeholder="二级类目"></el-input>
+                <el-input v-model.trim="thirdClass" placeholder="三级类目（可选）"></el-input>
+            </el-form-item>
+        </el-form>
+        <el-card v-if="result" shadow="never" class="weixin-mini-release-result">
+            <div slot="header">@XR["MiniProgram.Result"]</div>
+            <pre>{{ result }}</pre>
+        </el-card>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-mini-release-form { max-width: 960px; margin-top: 18px; }
+        .weixin-mini-release-form .el-select, .weixin-mini-release-form .el-input { width: 100%; max-width: 680px; }
+        .weixin-mini-release-form .el-input-number { width: 220px; }
+        .weixin-mini-release-result { margin-top:18px; background:var(--admin-input-bg); }
+        .weixin-mini-release-result pre { white-space:pre-wrap; word-break:break-word; color:var(--admin-text); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-mini-releases',
+            data: {
+                accountId: @Model.AccountId,
+                authorizerId: @Model.AuthorizerId,
+                componentVerifyTicket: '',
+                templateId: 0,
+                userVersion: '',
+                userDescription: '',
+                extJson: '',
+                pageAddress: 'pages/index/index',
+                firstClass: '',
+                secondClass: '',
+                thirdClass: '',
+                result: '',
+                loading: false
+            },
+            methods: {
+                post(handler, payload, successMessage) {
+                    if (this.loading) return;
+                    this.loading = true;
+                    return service.post('@Url.Page("Releases")?handler=' + handler + '&uid=@Model.Uid', payload, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.OperationFailed'));
+                            this.result = JSON.stringify(body.data, null, 2);
+                            if (successMessage) this.$message.success(successMessage);
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('MiniProgram.OperationFailed')))
+                        .finally(() => { this.loading = false; });
+                },
+                context() {
+                    return { accountId: Number(this.accountId), authorizerId: Number(this.authorizerId),
+                        componentVerifyTicket: this.componentVerifyTicket };
+                },
+                loadTemplates() {
+                    return this.post('TemplatesAjax', this.context(), ncfST('MiniProgram.TemplatesLoaded'));
+                },
+                commit() {
+                    return this.post('CommitAjax', Object.assign(this.context(), {
+                        templateId: Number(this.templateId), extJson: this.extJson,
+                        userVersion: this.userVersion, userDescription: this.userDescription
+                    }), ncfST('MiniProgram.CommitSucceeded'));
+                },
+                submitAudit() {
+                    return this.post('SubmitAuditAjax', Object.assign(this.context(), {
+                        pageAddress: this.pageAddress, firstClass: this.firstClass,
+                        secondClass: this.secondClass, thirdClass: this.thirdClass
+                    }), ncfST('MiniProgram.AuditSubmitted'));
+                },
+                auditStatus() {
+                    return this.post('AuditStatusAjax', this.context(), ncfST('MiniProgram.StatusLoaded'));
+                },
+                release() {
+                    this.$confirm(ncfST('MiniProgram.ReleaseConfirm'), ncfST('MiniProgram.Release'), { type: 'warning' })
+                        .then(() => this.post('ReleaseAjax', this.context(), ncfST('MiniProgram.ReleaseSucceeded')))
+                        .catch(() => {});
+                }
+            }
+        });
+    </script>
+}

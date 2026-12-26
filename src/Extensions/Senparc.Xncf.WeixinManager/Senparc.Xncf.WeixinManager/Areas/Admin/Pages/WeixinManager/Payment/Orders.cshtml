@@ -1,0 +1,169 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.OrdersModel
+@{
+    ViewData["Title"] = XR["Payment.OrderManagement"];
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-orders" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Payment.OrderManagement"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-payment-hint">@XR["Payment.OrderManagementHint"]</p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                <option v-if="!accountsConfigured" value="0">@XR["Payment.NoMerchantAccounts"]</option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+        </div>
+        <el-row :gutter="18" class="weixin-payment-operation-row">
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.QueryOrder"]</div>
+                    <p class="weixin-payment-operation-hint">@XR["Payment.QueryOrderHint"]</p>
+                    <el-input v-model.trim="transactionId" maxlength="64"
+                              :placeholder="ncfST('Payment.TransactionId')"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">@XR["Payment.Or"]</div>
+                    <el-input v-model.trim="queryOutTradeNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutTradeNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="queryLoading" @@click="queryOrder">
+                        {{ ncfST('Payment.QueryOrder') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.CloseOrder"]</div>
+                    <p class="weixin-payment-operation-hint">@XR["Payment.CloseOrderHint"]</p>
+                    <el-input v-model.trim="closeOutTradeNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutTradeNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="danger" :loading="closeLoading" @@click="closeOrder">
+                        {{ ncfST('Payment.CloseOrder') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+        </el-row>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  :title="ncfST('Payment.NoMerchantAccounts')"></el-alert>
+        <el-card v-if="queryResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Payment.OrderQueryResult"]</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item :label="ncfST('Payment.Account')">
+                    {{queryResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.MerchantId')">
+                    {{queryResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TransactionId')">
+                    {{queryResult.transactionId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.OutTradeNo')">
+                    {{queryResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TradeState')">
+                    {{queryResult.tradeState || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TradeStateDescription')">
+                    {{queryResult.tradeStateDescription || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TradeType')">
+                    {{queryResult.tradeType || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TotalFee')">
+                    {{queryResult.totalFee || '-'}} {{queryResult.feeType || ''}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TimeEnd')">
+                    {{queryResult.timeEnd || '-'}}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+        <el-alert v-if="closeResult" class="weixin-payment-result"
+                  :type="closeResult.success ? 'success' : 'error'" show-icon
+                  :title="closeResult.success ? ncfST('Payment.CloseSucceeded') : (closeResult.errorMessage || ncfST('Payment.OperationFailed'))">
+        </el-alert>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint, .weixin-payment-operation-hint { color:var(--admin-muted); }
+        .weixin-payment-operation-row { margin-top:18px; }
+        .weixin-payment-operation-row .el-card { min-height:220px; }
+        .weixin-payment-input { margin-bottom:12px; }
+        .weixin-payment-or { color:var(--admin-muted); text-align:center; margin:-4px 0 8px; }
+        .weixin-payment-result { margin-top:18px; }
+    </style>
+}
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-payment-orders',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                transactionId: '',
+                queryOutTradeNo: '',
+                closeOutTradeNo: '',
+                queryResult: null,
+                closeResult: null,
+                queryLoading: false,
+                closeLoading: false
+            },
+            methods: {
+                queryOrder() {
+                    if (!this.accountId || this.queryLoading) return;
+                    if (!!this.transactionId === !!this.queryOutTradeNo) {
+                        this.$message.error(ncfST('Payment.QueryInputRequired'));
+                        return;
+                    }
+                    this.queryLoading = true;
+                    return service.post('@Url.Page("Orders")?handler=QueryAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        transactionId: this.transactionId,
+                        outTradeNo: this.queryOutTradeNo
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                            this.queryResult = body.data;
+                            this.$message.success(ncfST('Payment.QuerySucceeded'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('Payment.OperationFailed')))
+                        .finally(() => { this.queryLoading = false; });
+                },
+                closeOrder() {
+                    if (!this.accountId || this.closeLoading) return;
+                    if (!this.closeOutTradeNo) {
+                        this.$message.error(ncfST('Payment.CloseInputRequired'));
+                        return;
+                    }
+                    this.$confirm(ncfST('Payment.CloseConfirm'), ncfST('Payment.CloseOrder'), {
+                        type: 'warning'
+                    }).then(() => {
+                        this.closeLoading = true;
+                        return service.post('@Url.Page("Orders")?handler=CloseAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            outTradeNo: this.closeOutTradeNo
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                        this.closeResult = body.data;
+                        this.$message.success(ncfST('Payment.CloseSucceeded'));
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(error.message || ncfST('Payment.OperationFailed'));
+                    }).finally(() => { this.closeLoading = false; });
+                }
+            }
+        });
+    </script>
+}

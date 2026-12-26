@@ -1620,7 +1620,9 @@
 </div>
 
 @section scripts {
-    <script src="~/lib/echarts/dist/echarts.js"></script>
+    <script>
+        window.NCF_ADMIN_ECHARTS_URL = '@Url.Content("~/lib/echarts/dist/echarts.js")';
+    </script>
     <script src="~/js/Admin/Pages/Index/ResourceMonitor.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Pages/Index/Index.js" asp-append-version="true"></script>
 }

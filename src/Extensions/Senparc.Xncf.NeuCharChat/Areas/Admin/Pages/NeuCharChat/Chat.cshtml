@@ -3,6 +3,7 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider ChatFileVersions
 @{
     ViewData["Title"] = AR["Admin.Home.AiTitle"];
+    ViewData["NcfAdminEmbeddedFeatures"] = new[] { "tabs", "prompt" };
     Layout = "_Layout_Vue";
 }
 

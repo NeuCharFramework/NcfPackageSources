@@ -146,6 +146,12 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinCustomerServiceService>();
             services.AddScoped<WeixinMiniProgramService>();
             services.AddScoped<WeixinPaymentConfigurationService>();
+            services.AddScoped<WeixinPaymentOrderService>();
+            services.AddScoped<WeixinOpenPlatformService>();
+            services.AddScoped<WeixinOpenPlatformAuthorizerService>();
+            services.AddScoped<WeixinMiniProgramReleaseService>();
+            services.AddScoped<WeixinWorkDiagnosticsService>();
+            services.AddScoped<WeixinWorkMessagingService>();
             services.AddScoped<WeixinMenuService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
@@ -211,6 +217,7 @@ namespace Senparc.Xncf.WeixinManager
                 typeof(WeixinQrCodeCampaign),
                 typeof(WeixinCustomerServiceMessage),
                 typeof(WeixinCustomerServiceConversation),
+                typeof(WeixinOpenPlatformAuthorizer),
                 typeof(WeixinAnalyticsSnapshot),
                 typeof(WeixinGroupMessageTask),
                 typeof(WeixinTemplateMessageTask),
