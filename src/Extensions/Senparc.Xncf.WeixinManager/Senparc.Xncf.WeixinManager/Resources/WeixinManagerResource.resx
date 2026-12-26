@@ -564,6 +564,32 @@
   <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>连接成功</value></data>
   <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
   <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>结果代码</value></data>
+  <data name="MiniProgram.Title" xml:space="preserve"><value>小程序运营</value></data>
+  <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>运行诊断</value></data>
+  <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>通过微信小程序官方 Operation API 查看客户端版本分布和开发域名配置，帮助运营与技术人员定位版本和环境问题。</value></data>
+  <data name="MiniProgram.Check" xml:space="preserve"><value>检查小程序</value></data>
+  <data name="MiniProgram.Account" xml:space="preserve"><value>小程序账号</value></data>
+  <data name="MiniProgram.CheckedAt" xml:space="preserve"><value>检查时间</value></data>
+  <data name="MiniProgram.Status" xml:space="preserve"><value>连接状态</value></data>
+  <data name="MiniProgram.VersionStatus" xml:space="preserve"><value>客户端版本与运行数据</value></data>
+  <data name="MiniProgram.DomainInfo" xml:space="preserve"><value>开发域名与环境信息</value></data>
+  <data name="MiniProgram.Checked" xml:space="preserve"><value>小程序诊断完成</value></data>
+  <data name="MiniProgram.LoadFailed" xml:space="preserve"><value>小程序诊断失败</value></data>
+  <data name="MiniProgram.NoConfig" xml:space="preserve"><value>没有找到小程序配置</value></data>
+  <data name="MiniProgram.Disabled" xml:space="preserve"><value>小程序配置已停用</value></data>
+  <data name="MiniProgram.ConnectionRequired" xml:space="preserve"><value>请先配置小程序 AppId 和 AppSecret</value></data>
+  <data name="Payment.MerchantDiagnostics" xml:space="preserve"><value>商户与证书体检</value></data>
+  <data name="Payment.MerchantDiagnosticsHint" xml:space="preserve"><value>检查商户号、AppId、APIv3 密钥、商户证书和私钥配置。不会回显密钥内容，也不会伪造支付订单结果。</value></data>
+  <data name="Payment.CheckMerchant" xml:space="preserve"><value>检查商户配置</value></data>
+  <data name="Payment.Account" xml:space="preserve"><value>支付配置</value></data>
+  <data name="Payment.MerchantId" xml:space="preserve"><value>商户号</value></data>
+  <data name="Payment.CertificateExpiresAt" xml:space="preserve"><value>证书有效期至</value></data>
+  <data name="Payment.CheckItem" xml:space="preserve"><value>检查项</value></data>
+  <data name="Payment.Passed" xml:space="preserve"><value>通过</value></data>
+  <data name="Payment.Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Payment.Checked" xml:space="preserve"><value>商户配置体检完成</value></data>
+  <data name="Payment.LoadFailed" xml:space="preserve"><value>商户配置体检失败</value></data>
+  <data name="Payment.NoConfig" xml:space="preserve"><value>没有找到微信支付配置</value></data>
   <data name="Status.Planned" xml:space="preserve"><value>计划中</value></data>
   <data name="Status.Partial" xml:space="preserve"><value>部分交付</value></data>
   <data name="Status.Implemented" xml:space="preserve"><value>已交付</value></data>

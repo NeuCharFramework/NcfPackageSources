@@ -191,6 +191,17 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                     return $"{actualPath}?uid={Uri.EscapeDataString(Uid ?? string.Empty)}";
                 }
             }
+            if (definition.Kind == WeixinPlatformKind.MiniProgram)
+            {
+                return $"/Admin/WeixinManager/MiniProgram/Diagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/Payment/MerchantDiagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
 
             return WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid);
         }

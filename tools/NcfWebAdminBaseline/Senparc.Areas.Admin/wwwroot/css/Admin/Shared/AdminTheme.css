@@ -2498,3 +2498,338 @@ html[data-admin-theme="dark"] .admin-voice-nav-button:focus-visible {
     box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
     outline: none;
 }
+
+/* Chat poppers and the module selector dialog are appended directly to body
+   by Element UI, so they do not inherit the .admin-chat-container scope. */
+html[data-admin-theme="dark"] {
+    --chat-surface: var(--admin-surface);
+    --chat-surface-muted: var(--admin-surface-muted);
+    --chat-surface-deep: #172131;
+    --chat-border: var(--admin-border-soft);
+    --chat-text: var(--admin-text);
+    --chat-text-secondary: var(--admin-text-secondary);
+    --chat-muted: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover
+) :where(
+    .chat-module-detail-wrapper,
+    .chat-context-popover-list,
+    .launcher-popover-content,
+    .launcher-reference-popover,
+    .launcher-popover-heading,
+    .launcher-popover-options,
+    .launcher-reference-summary
+) {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-title,
+    .module-selector-preview-body,
+    .module-selector-preview-section,
+    .module-selector-functions-list,
+    .module-selector-menu-tree
+) {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-title,
+    .module-selector-preview-section-title,
+    .module-selector-function-name
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-subtitle,
+    .module-selector-function-description,
+    .module-selector-preview-empty,
+    .selector-module-version
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover .module-selector-preview-section {
+    border-bottom-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover .module-selector-function-item,
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item:hover,
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item:focus-visible {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover :where(
+    .chat-context-popover-kind,
+    .chat-context-popover-name,
+    .chat-context-popover-chevron
+) {
+    color: var(--chat-text-secondary) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-kind {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-kind.workflow {
+    color: #9de2b5 !important;
+    background: #214535 !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-heading strong,
+    .launcher-popover-heading span,
+    .launcher-popover-options .el-checkbox,
+    .launcher-workspace-help
+) {
+    color: var(--chat-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-heading span,
+    .launcher-workspace-help
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-content .el-input__inner,
+    .launcher-popover-content .el-select .el-input__inner,
+    .launcher-popover-content .el-textarea__inner,
+    .launcher-popover-content .launcher-workspace-select
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag.el-tag {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag .el-tag__close {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag .el-tag__close:hover {
+    color: #fff !important;
+    background: var(--admin-button-primary) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-selector-dialog .el-dialog__header,
+    .chat-module-selector-dialog .el-dialog__body,
+    .chat-module-selector-dialog .el-dialog__footer,
+    .chat-module-selector-dialog .el-tabs,
+    .chat-module-selector-dialog .el-tabs__content,
+    .chat-module-selector-dialog .module-selector-toolbar,
+    .chat-module-selector-dialog .module-selector-toolbar-left,
+    .chat-module-selector-dialog .module-selector-toolbar-right,
+    .chat-module-selector-dialog .module-selector-layout,
+    .chat-module-selector-dialog .module-selector-list-pane,
+    .chat-module-selector-dialog .module-selector-preview-pane,
+    .chat-module-selector-dialog .module-selector-preview-body
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__header {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__footer {
+    background: var(--chat-surface-deep) !important;
+    border-top: 1px solid var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__title {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__headerbtn {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__headerbtn:hover {
+    color: #fff !important;
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .module-selector-toolbar-right,
+    .selector-module-version,
+    .selector-module-description,
+    .selector-module-menu-empty,
+    .module-selector-function-selection-help,
+    .module-selector-preview-subtitle,
+    .module-selector-function-description,
+    .module-selector-preview-empty
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-preview-section,
+    .module-selector-function-item
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-row:hover,
+    .selector-module-row.is-selected,
+    .selector-module-row.is-active,
+    .selector-module-card:hover,
+    .selector-module-card.is-selected,
+    .module-selector-function-item:hover
+) {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-name,
+    .selector-module-card-title,
+    .module-selector-preview-title,
+    .module-selector-preview-section-title,
+    .module-selector-function-name
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .module-selector-preview-header,
+    .module-selector-preview-section
+) {
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-icon,
+    .module-selector-toolbar .el-checkbox__input.is-checked + .el-checkbox__label,
+    .module-selector-toolbar .el-checkbox__input.is-indeterminate + .el-checkbox__label
+) {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree-node__content {
+    color: var(--chat-text-secondary) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree-node__content:hover {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-checkbox,
+    .el-checkbox__label,
+    .el-tabs__item,
+    .el-tabs__nav-wrap::after
+) {
+    color: var(--chat-text-secondary) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tabs__item.is-active {
+    color: var(--admin-link) !important;
+    border-bottom-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-button,
+    button
+) {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-button:hover:not(:disabled):not(.is-disabled),
+    .el-button:focus-visible:not(:disabled):not(.is-disabled),
+    button:hover:not(:disabled),
+    button:focus-visible:not(:disabled)
+) {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary,
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary.is-plain {
+    color: #c7d5ff !important;
+    background: rgba(95, 125, 240, .24) !important;
+    border-color: #7896e4 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary:hover,
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary:focus-visible {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .42) !important;
+    border-color: #a7bbff !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) ::-webkit-scrollbar-track {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) ::-webkit-scrollbar-thumb {
+    background: #526887 !important;
+    border-color: var(--chat-surface-deep) !important;
+}

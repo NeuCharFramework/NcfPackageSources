@@ -136,6 +136,7 @@
             '/admin/looping/review': 'admin.change-approval',
             '/admin/weixinmanager': 'weixin.overview',
             '/admin/weixinmanager/platform': 'weixin.platforms',
+            '/admin/weixinmanager/miniprogram/diagnostics': 'weixin.platforms',
             '/admin/weixinmanager/audit': 'weixin.overview',
             '/admin/weixinmanager/capabilities': 'weixin.overview',
             '/admin/weixinmanager/draft': 'weixin.accounts',

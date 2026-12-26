@@ -1,11 +1,12 @@
 ﻿@model Senparc.Ncf.AreaBase.Admin.IAdminPageModelBase
-@inject Senparc.Areas.Admin.Domain.AdminUserInfoService AdminUserInfoService
 @using Senparc.Ncf.Core.Utility
 @{
     var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
     var isTabFrame = string.Equals(Context.Request.Query["ncfTab"], "1", StringComparison.Ordinal);
     var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal)
         || isTabFrame;
+    // Session status is refreshed asynchronously after Vue mounts. Keep the layout
+    // render free of a synchronous database read on every administrator page.
     var webLoginExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultAdminWebLoginExpireMinutes;
     var jwtExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultBackendJwtExpireMinutes;
     var currentAccountName = !string.IsNullOrWhiteSpace(User?.Identity?.Name)
@@ -15,15 +16,6 @@
             : !string.IsNullOrWhiteSpace(Model?.UserName)
                 ? Model.UserName
                 : "-";
-    try
-    {
-        webLoginExpireMinutes = AdminUserInfoService.GetAdminWebLoginExpireMinutes();
-        jwtExpireMinutes = AdminUserInfoService.GetBackendJwtExpireMinutes();
-    }
-    catch
-    {
-        // 忽略异常并回退默认值，避免布局渲染被配置异常中断。
-    }
 }
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Senparc.Areas.Admin.AdminResource> AR
 

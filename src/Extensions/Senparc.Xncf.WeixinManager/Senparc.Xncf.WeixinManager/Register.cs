@@ -144,6 +144,8 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinOfficialAccountGateway>();
             services.AddScoped<WeixinOperationsService>();
             services.AddScoped<WeixinCustomerServiceService>();
+            services.AddScoped<WeixinMiniProgramService>();
+            services.AddScoped<WeixinPaymentConfigurationService>();
             services.AddScoped<WeixinMenuService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();

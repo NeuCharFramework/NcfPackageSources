@@ -158,6 +158,15 @@ namespace Senparc.Xncf.WeixinManager
                     _ => null
                 }
                 : null;
+            if (definition.Kind == WeixinPlatformKind.MiniProgram)
+            {
+                actualPath = "/Admin/WeixinManager/MiniProgram/Diagnostics";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/Payment/MerchantDiagnostics";
+            }
             var url = actualPath == null
                 ? WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid)
                 : GetAreaUrl(actualPath);

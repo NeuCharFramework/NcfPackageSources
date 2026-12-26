@@ -616,6 +616,32 @@
   <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>Connected</value></data>
   <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>Connection failed</value></data>
   <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>Result code</value></data>
+  <data name="MiniProgram.Title" xml:space="preserve"><value>Mini Program operations</value></data>
+  <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>Runtime diagnostics</value></data>
+  <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>Use the official Operation APIs to inspect client versions and development domains for operational troubleshooting.</value></data>
+  <data name="MiniProgram.Check" xml:space="preserve"><value>Check Mini Program</value></data>
+  <data name="MiniProgram.Account" xml:space="preserve"><value>Mini Program</value></data>
+  <data name="MiniProgram.CheckedAt" xml:space="preserve"><value>Checked at</value></data>
+  <data name="MiniProgram.Status" xml:space="preserve"><value>Connection status</value></data>
+  <data name="MiniProgram.VersionStatus" xml:space="preserve"><value>Client versions and runtime data</value></data>
+  <data name="MiniProgram.DomainInfo" xml:space="preserve"><value>Development domains and environment</value></data>
+  <data name="MiniProgram.Checked" xml:space="preserve"><value>Mini Program diagnostics completed.</value></data>
+  <data name="MiniProgram.LoadFailed" xml:space="preserve"><value>Mini Program diagnostics failed.</value></data>
+  <data name="MiniProgram.NoConfig" xml:space="preserve"><value>No Mini Program configuration was found.</value></data>
+  <data name="MiniProgram.Disabled" xml:space="preserve"><value>The Mini Program configuration is disabled.</value></data>
+  <data name="MiniProgram.ConnectionRequired" xml:space="preserve"><value>Configure the Mini Program AppId and AppSecret first.</value></data>
+  <data name="Payment.MerchantDiagnostics" xml:space="preserve"><value>Merchant and certificate check</value></data>
+  <data name="Payment.MerchantDiagnosticsHint" xml:space="preserve"><value>Check merchant ID, AppId, APIv3 key, merchant certificate and private key configuration without revealing secrets or pretending to process orders.</value></data>
+  <data name="Payment.CheckMerchant" xml:space="preserve"><value>Check merchant configuration</value></data>
+  <data name="Payment.Account" xml:space="preserve"><value>Payment configuration</value></data>
+  <data name="Payment.MerchantId" xml:space="preserve"><value>Merchant ID</value></data>
+  <data name="Payment.CertificateExpiresAt" xml:space="preserve"><value>Certificate expires</value></data>
+  <data name="Payment.CheckItem" xml:space="preserve"><value>Check item</value></data>
+  <data name="Payment.Passed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Payment.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Payment.Checked" xml:space="preserve"><value>Merchant configuration check completed.</value></data>
+  <data name="Payment.LoadFailed" xml:space="preserve"><value>Merchant configuration check failed.</value></data>
+  <data name="Payment.NoConfig" xml:space="preserve"><value>No WeChat Pay configuration was found.</value></data>
   <data name="Status.Planned" xml:space="preserve"><value>Planned</value></data>
   <data name="Status.Partial" xml:space="preserve"><value>Partially delivered</value></data>
   <data name="Status.Implemented" xml:space="preserve"><value>Delivered</value></data>
