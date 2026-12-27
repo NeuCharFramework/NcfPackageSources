@@ -12,6 +12,7 @@ const pageModel = fs.readFileSync(path.join(pagesRoot, 'Index.cshtml.cs'), 'utf8
 
 test('dashboard uses the unified WeixinManager card theme and current workbench routes', () => {
     assert.match(page, /_WeixinManagerPageStyles/);
+    assert.match(page, /NcfAdminEmbeddedFeatures.*new\[\]\s*\{\s*"tabs"\s*\}/);
     assert.match(page, /Admin\/WeixinManager\/Platform\?uid=/);
     assert.match(page, /Admin\/WeixinManager\/TokenHealth\?uid=/);
     assert.match(page, /Admin\/WeixinManager\/Capabilities\?uid=/);
