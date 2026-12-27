@@ -1,0 +1,318 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.ApiV3Model
+@{
+    ViewData["Title"] = "WeChat Pay API v3";
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-api-v3" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>WeChat Pay API v3</span>
+            <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
+                Legacy order workflows
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Refunds")?uid=@Model.Uid">
+                Legacy refund workflows
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-payment-hint">
+            These calls use the selected merchant's protected API v3 private key,
+            serial number, APIv3 key, and encryption type. Legacy XML workflows remain
+            available separately.
+        </p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                <option v-if="!accountsConfigured" value="0">
+                    No enabled API v3 merchant accounts
+                </option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+        </div>
+        <el-row :gutter="18" class="weixin-payment-operation-row">
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">Merchant order</div>
+                    <p class="weixin-payment-operation-hint">
+                        Query by transaction ID or merchant order number, or close a
+                        pending merchant order.
+                    </p>
+                    <el-input v-model.trim="transactionId" maxlength="64"
+                              placeholder="Transaction ID"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">or</div>
+                    <el-input v-model.trim="queryOutTradeNo" maxlength="64"
+                              placeholder="Merchant order number"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="queryLoading"
+                               @@click="queryOrder">
+                        Query order
+                    </el-button>
+                    <el-divider></el-divider>
+                    <el-input v-model.trim="closeOutTradeNo" maxlength="64"
+                              placeholder="Merchant order number to close"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="danger" :loading="closeLoading"
+                               @@click="closeOrder">
+                        Close order
+                    </el-button>
+                </el-card>
+            </el-col>
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">Refund</div>
+                    <p class="weixin-payment-operation-hint">
+                        API v3 refund queries use the merchant refund number.
+                        Requests require integer amounts in fen.
+                    </p>
+                    <el-input v-model.trim="refundQueryNo" maxlength="64"
+                              placeholder="Refund number to query"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="refundQueryLoading"
+                               @@click="queryRefund">
+                        Query refund
+                    </el-button>
+                    <el-divider></el-divider>
+                    <el-input v-model.trim="refundTransactionId" maxlength="64"
+                              placeholder="Original transaction ID"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">or</div>
+                    <el-input v-model.trim="refundOutTradeNo" maxlength="64"
+                              placeholder="Original merchant order number"
+                              class="weixin-payment-input"></el-input>
+                    <el-input v-model.trim="refundOutRefundNo" maxlength="64"
+                              placeholder="New merchant refund number"
+                              class="weixin-payment-input"></el-input>
+                    <el-row :gutter="10">
+                        <el-col :span="12">
+                            <el-input-number v-model="totalFee" :min="1"
+                                             controls-position="right"
+                                             placeholder="Original amount (fen)">
+                            </el-input-number>
+                        </el-col>
+                        <el-col :span="12">
+                            <el-input-number v-model="refundFee" :min="1"
+                                             controls-position="right"
+                                             placeholder="Refund amount (fen)">
+                            </el-input-number>
+                        </el-col>
+                    </el-row>
+                    <el-input v-model.trim="reason" maxlength="80"
+                              placeholder="Refund reason (optional)"
+                              class="weixin-payment-input weixin-payment-reason"></el-input>
+                    <el-button type="warning" :loading="refundLoading"
+                               @@click="requestRefund">
+                        Request refund
+                    </el-button>
+                </el-card>
+            </el-col>
+        </el-row>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon
+                  :closable="false" title="Configure an enabled API v3 merchant account first.">
+        </el-alert>
+        <el-card v-if="orderResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">Order result</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="Merchant">
+                    {{orderResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Merchant ID">
+                    {{orderResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Transaction ID">
+                    {{orderResult.transactionId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Merchant order">
+                    {{orderResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Trade state">
+                    {{orderResult.tradeState || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Description">
+                    {{orderResult.tradeStateDescription || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Trade type">
+                    {{orderResult.tradeType || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Amount (fen)">
+                    {{orderResult.totalFee || '-'}} {{orderResult.currency || ''}}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+        <el-alert v-if="closeResult" class="weixin-payment-result"
+                  :type="closeResult.success ? 'success' : 'error'" show-icon
+                  :title="closeResult.success ? 'Order closed.' : (closeResult.errorMessage || 'Close failed.')">
+        </el-alert>
+        <el-card v-if="refundResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">Refund result</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="Merchant">
+                    {{refundResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Merchant ID">
+                    {{refundResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Refund status">
+                    {{refundResult.status || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Refund ID">
+                    {{refundResult.refundId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Merchant refund">
+                    {{refundResult.outRefundNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Original order">
+                    {{refundResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="Refund amount (fen)">
+                    {{refundResult.refundFee || '-'}} {{refundResult.currency || ''}}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint, .weixin-payment-operation-hint { color:var(--admin-muted); }
+        .weixin-payment-operation-row { margin-top:18px; }
+        .weixin-payment-operation-row .el-card { min-height:220px; }
+        .weixin-payment-input { margin-bottom:12px; }
+        .weixin-payment-or { color:var(--admin-muted); text-align:center; margin:-4px 0 8px; }
+        .weixin-payment-reason { margin-top:18px; }
+        .weixin-payment-result { margin-top:18px; }
+    </style>
+}
+@section scripts {
+    <script>
+        new Vue({
+            el: '#weixin-payment-api-v3',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                transactionId: '',
+                queryOutTradeNo: '',
+                closeOutTradeNo: '',
+                refundQueryNo: '',
+                refundTransactionId: '',
+                refundOutTradeNo: '',
+                refundOutRefundNo: '',
+                totalFee: 0,
+                refundFee: 0,
+                reason: '',
+                orderResult: null,
+                closeResult: null,
+                refundResult: null,
+                queryLoading: false,
+                closeLoading: false,
+                refundQueryLoading: false,
+                refundLoading: false
+            },
+            methods: {
+                queryOrder() {
+                    if (!this.accountId || this.queryLoading) return;
+                    if (!!this.transactionId === !!this.queryOutTradeNo) {
+                        this.$message.error('Provide exactly one order identifier.');
+                        return;
+                    }
+                    this.queryLoading = true;
+                    return service.post('@Url.Page("ApiV3")?handler=QueryOrderAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        transactionId: this.transactionId,
+                        outTradeNo: this.queryOutTradeNo
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Order query failed.');
+                            this.orderResult = body.data;
+                            this.$message.success('API v3 order query completed.');
+                        })
+                        .catch(error => this.$message.error(
+                            error.message || 'API v3 order query failed.'))
+                        .finally(() => { this.queryLoading = false; });
+                },
+                closeOrder() {
+                    if (!this.accountId || this.closeLoading) return;
+                    if (!this.closeOutTradeNo) {
+                        this.$message.error('Provide a merchant order number.');
+                        return;
+                    }
+                    this.$confirm('Close this merchant order?', 'Close order', {
+                        type: 'warning'
+                    }).then(() => {
+                        this.closeLoading = true;
+                        return service.post('@Url.Page("ApiV3")?handler=CloseOrderAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            outTradeNo: this.closeOutTradeNo
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || 'Close failed.');
+                        this.closeResult = body.data;
+                        this.$message.success('API v3 order closed.');
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(
+                            error.message || 'API v3 close failed.');
+                    }).finally(() => { this.closeLoading = false; });
+                },
+                queryRefund() {
+                    if (!this.accountId || this.refundQueryLoading) return;
+                    if (!this.refundQueryNo) {
+                        this.$message.error('Provide a merchant refund number.');
+                        return;
+                    }
+                    this.refundQueryLoading = true;
+                    return service.post('@Url.Page("ApiV3")?handler=QueryRefundAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        outRefundNo: this.refundQueryNo
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Refund query failed.');
+                            this.refundResult = body.data;
+                            this.$message.success('API v3 refund query completed.');
+                        })
+                        .catch(error => this.$message.error(
+                            error.message || 'API v3 refund query failed.'))
+                        .finally(() => { this.refundQueryLoading = false; });
+                },
+                requestRefund() {
+                    if (!this.accountId || this.refundLoading) return;
+                    if (!!this.refundTransactionId === !!this.refundOutTradeNo
+                        || !this.refundOutRefundNo || this.totalFee <= 0
+                        || this.refundFee <= 0 || this.refundFee > this.totalFee) {
+                        this.$message.error('Provide one order identifier and valid refund amounts.');
+                        return;
+                    }
+                    this.$confirm('Submit this refund request?', 'Request refund', {
+                        type: 'warning'
+                    }).then(() => {
+                        this.refundLoading = true;
+                        return service.post('@Url.Page("ApiV3")?handler=RequestRefundAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            transactionId: this.refundTransactionId,
+                            outTradeNo: this.refundOutTradeNo,
+                            outRefundNo: this.refundOutRefundNo,
+                            totalFee: this.totalFee,
+                            refundFee: this.refundFee,
+                            reason: this.reason
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || 'Refund failed.');
+                        this.refundResult = body.data;
+                        this.$message.success('API v3 refund request completed.');
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(
+                            error.message || 'API v3 refund failed.');
+                    }).finally(() => { this.refundLoading = false; });
+                }
+            }
+        });
+    </script>
+}

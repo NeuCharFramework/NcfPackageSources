@@ -8,6 +8,9 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Payment.OrderManagement"]</span>
+            <a class="el-button el-button--text" href="@Url.Page("ApiV3")?uid=@Model.Uid">
+                Modern API v3
+            </a>
             <a class="el-button el-button--text" href="@Url.Page("Queries")?uid=@Model.Uid">
                 Read-only queries
             </a>

@@ -83,15 +83,11 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
             [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeTemplateApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.TesterApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.Payment, "V3.TenPayV3")] = WeixinImplementationStatus.Partial,
         };
 
         /// <summary>Confirmed gaps between the requested scope and the referenced packages.</summary>
-        private static readonly WeixinCapabilityEntry[] Gaps =
-        {
-            new(WeixinPlatformKind.Payment, "Senparc.Weixin.TenPayV3 (WeChat Pay APIv3)", "TenPayV3", 0, WeixinRiskLevel.High,
-                WeixinImplementationStatus.SdkGap,
-                "Modern JSON/APIv3 orders, refunds, bills, profit sharing, coupons and service-provider APIs live in the separate Senparc.Weixin.TenPayV3 package, which is not referenced. The legacy Senparc.Weixin.TenPay package remains separately supported for the implemented XML workflows."),
-        };
+        private static readonly WeixinCapabilityEntry[] Gaps = Array.Empty<WeixinCapabilityEntry>();
 
         public static IReadOnlyList<WeixinCapabilityEntry> All { get; } = Build();
 

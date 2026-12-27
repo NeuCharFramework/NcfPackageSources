@@ -67,7 +67,6 @@ public class WeixinCapabilityCatalogTests
     public void UnsupportedCapabilitiesAreReportedAsGapsNotDelivered()
     {
         var gaps = WeixinCapabilityCatalog.Query(null, null, WeixinImplementationStatus.SdkGap, null).ToList();
-        Assert.IsTrue(gaps.Count > 0);
         Assert.IsTrue(gaps.All(z => z.MethodCount == 0 && !string.IsNullOrEmpty(z.Note)));
     }
 

@@ -179,6 +179,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinMiniProgramAnalyticsService>();
             services.AddScoped<WeixinPaymentConfigurationService>();
             services.AddScoped<WeixinPaymentOrderService>();
+            services.AddScoped<WeixinTenPayV3Service>();
             services.AddScoped<IWeixinPaymentNotificationVerifier, LegacyTenPayNotificationVerifier>();
             services.AddScoped<WeixinPaymentNotificationService>();
             services.AddScoped<WeixinPaymentBillService>();
