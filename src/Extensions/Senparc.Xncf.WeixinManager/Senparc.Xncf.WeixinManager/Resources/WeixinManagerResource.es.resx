@@ -623,7 +623,7 @@
   <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>Authorization URL</value></data>
   <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>Open authorization page</value></data>
   <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>Configure an Open Platform account first.</value></data>
-  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>Enter the latest VerifyTicket delivered by the component callback. It is not persisted.</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>El VerifyTicket más reciente solo se guarda después de validar la devolución del componente. Configure primero la URL de devolución.</value></data>
   <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>The value must be an absolute HTTP or HTTPS URL.</value></data>
   <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>Open this URL in a new window to start the official authorization flow.</value></data>
   <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>Authorization URL created.</value></data>
@@ -639,9 +639,25 @@
   <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>Authorized apps</value></data>
   <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
   <data name="OpenPlatform.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="OpenPlatform.Principal" xml:space="preserve"><value>Entidad principal</value></data>
+  <data name="OpenPlatform.Operations" xml:space="preserve"><value>Operaciones</value></data>
   <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>Last synced</value></data>
+  <data name="OpenPlatform.AuthorizerInfo" xml:space="preserve"><value>Leer información</value></data>
+  <data name="OpenPlatform.AuthorizerInfoFailed" xml:space="preserve"><value>No se pudo leer la información de la aplicación autorizada.</value></data>
+  <data name="OpenPlatform.AuthorizerInfoRefreshed" xml:space="preserve"><value>Se actualizó la información de la aplicación autorizada.</value></data>
+  <data name="OpenPlatform.RefreshAuthorizer" xml:space="preserve"><value>Actualizar token</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshed" xml:space="preserve"><value>Se actualizó el token de la aplicación autorizada.</value></data>
+  <data name="OpenPlatform.AuthorizerListFailed" xml:space="preserve"><value>No se pudo cargar la lista de aplicaciones autorizadas.</value></data>
+  <data name="OpenPlatform.NoAuthorizedApps" xml:space="preserve"><value>No hay aplicaciones autorizadas.</value></data>
+  <data name="OpenPlatform.RevocationHint" xml:space="preserve"><value>Weixin informa la revocación mediante la devolución unauthorized; el SDK instalado no expone una API de revocación del proveedor.</value></data>
   <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>Authorized app imported.</value></data>
-  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>Authorized app import failed.</value></data>
+  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>Falló la importación de la aplicación autorizada.</value></data>
+  <data name="OpenPlatform.RefreshAuthorizers" xml:space="preserve"><value>Actualizar aplicaciones autorizadas</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshFailed" xml:space="preserve"><value>Falló la actualización de aplicaciones autorizadas.</value></data>
+  <data name="OpenPlatform.AuthorizersRefreshed" xml:space="preserve"><value>Aplicaciones autorizadas actualizadas.</value></data>
+  <data name="OpenPlatform.CallbackConnectionRequired" xml:space="preserve"><value>Configure primero el Token y EncodingAESKey de devolución del componente.</value></data>
+  <data name="OpenPlatform.CallbackSignatureInvalid" xml:space="preserve"><value>La firma o el cifrado de la devolución del componente no son válidos.</value></data>
+  <data name="OpenPlatform.CallbackDataInvalid" xml:space="preserve"><value>Los datos de devolución del componente están incompletos.</value></data>
   <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>Mini Program version release</value></data>
   <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>Review and release affect the real Mini Program. Confirm the version, categories and authorized app first.</value></data>
   <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>Open Platform account</value></data>
@@ -673,6 +689,29 @@
   <data name="MiniProgram.TesterBound" xml:space="preserve"><value>Tester binding submitted.</value></data>
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>Tester unbinding submitted.</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>Tester operation failed.</value></data>
+  <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>
+  <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>Get gray plan</value></data>
+  <data name="MiniProgram.StartGray" xml:space="preserve"><value>Start gray release</value></data>
+  <data name="MiniProgram.RevertGray" xml:space="preserve"><value>Revert gray release</value></data>
+  <data name="MiniProgram.GrayPlanLoaded" xml:space="preserve"><value>Gray plan loaded.</value></data>
+  <data name="MiniProgram.StartGrayConfirm" xml:space="preserve"><value>Start gray release at the selected percentage?</value></data>
+  <data name="MiniProgram.GrayStarted" xml:space="preserve"><value>Gray release request submitted.</value></data>
+  <data name="MiniProgram.RevertGrayConfirm" xml:space="preserve"><value>Revert the current gray release?</value></data>
+  <data name="MiniProgram.GrayReverted" xml:space="preserve"><value>Gray release revert request submitted.</value></data>
+  <data name="MiniProgram.SubscriptionTitle" xml:space="preserve"><value>Mensajes de suscripción del miniprograma</value></data>
+  <data name="MiniProgram.SubscriptionSafety" xml:space="preserve"><value>El mensaje se enviará a usuarios reales. El servidor usa credenciales protegidas y solo informa éxito cuando WeChat acepta la solicitud.</value></data>
+  <data name="MiniProgram.SubscriptionOffset" xml:space="preserve"><value>Paginación de plantillas (desplazamiento/cantidad)</value></data>
+  <data name="MiniProgram.LoadSubscriptionTemplates" xml:space="preserve"><value>Cargar biblioteca y plantillas de la cuenta</value></data>
+  <data name="MiniProgram.SubscriptionLibrary" xml:space="preserve"><value>Títulos de la biblioteca</value></data>
+  <data name="MiniProgram.InstalledTemplates" xml:space="preserve"><value>Plantillas instaladas</value></data>
+  <data name="MiniProgram.SubscriptionOpenId" xml:space="preserve"><value>OpenId del usuario</value></data>
+  <data name="MiniProgram.SubscriptionTemplateId" xml:space="preserve"><value>ID de plantilla instalada</value></data>
+  <data name="MiniProgram.SubscriptionPage" xml:space="preserve"><value>Página de destino (opcional)</value></data>
+  <data name="MiniProgram.SubscriptionData" xml:space="preserve"><value>JSON de datos de plantilla</value></data>
+  <data name="MiniProgram.SendSubscription" xml:space="preserve"><value>Enviar un mensaje de suscripción</value></data>
+  <data name="MiniProgram.SubscriptionTemplatesLoaded" xml:space="preserve"><value>Biblioteca y plantillas de la cuenta cargadas.</value></data>
+  <data name="MiniProgram.SubscriptionSent" xml:space="preserve"><value>WeChat aceptó la solicitud de envío.</value></data>
+  <data name="MiniProgram.SubscriptionFailed" xml:space="preserve"><value>La operación de mensaje de suscripción falló.</value></data>
   <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>WeCom application messaging</value></data>
   <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>Messages reach enterprise members directly. Confirm the app, recipients and content before sending.</value></data>
   <data name="WorkWeixin.Account" xml:space="preserve"><value>WeCom account</value></data>
@@ -976,4 +1015,19 @@
   <data name="Payment.RefundConfirm" xml:space="preserve"><value>Submit this refund request to WeChat Pay? This operation cannot be undone.</value></data>
   <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>Refund query completed</value></data>
   <data name="Payment.RefundResult" xml:space="preserve"><value>Refund result</value></data>
+  <data name="Payment.BillManagement" xml:space="preserve"><value>Bill downloads</value></data>
+  <data name="Payment.BillManagementHint" xml:space="preserve"><value>Download a trade bill or fundflow bill using an enabled WeChat Pay merchant configuration. The provider response is authoritative; success is never fabricated.</value></data>
+  <data name="Payment.DownloadBill" xml:space="preserve"><value>Download bill</value></data>
+  <data name="Payment.DownloadBillHint" xml:space="preserve"><value>The bill date must use yyyy-MM-dd and cannot be in the future. Merchant key and certificate configuration are required.</value></data>
+  <data name="Payment.BillDate" xml:space="preserve"><value>Bill date</value></data>
+  <data name="Payment.BillSafetyHint" xml:space="preserve"><value>The server generates the file name; a file is returned only after WeChat Pay provides valid bill content.</value></data>
+  <data name="Payment.TradeBill" xml:space="preserve"><value>Trade bill</value></data>
+  <data name="Payment.FundflowBill" xml:space="preserve"><value>Fundflow bill</value></data>
+  <data name="Payment.TradeBillAll" xml:space="preserve"><value>All trades</value></data>
+  <data name="Payment.TradeBillSuccess" xml:space="preserve"><value>Successful trades</value></data>
+  <data name="Payment.TradeBillRefund" xml:space="preserve"><value>Refund trades</value></data>
+  <data name="Payment.FundflowBasic" xml:space="preserve"><value>Basic account</value></data>
+  <data name="Payment.FundflowOperation" xml:space="preserve"><value>Operation account</value></data>
+  <data name="Payment.FundflowFees" xml:space="preserve"><value>Fees account</value></data>
+  <data name="Payment.BillInputInvalid" xml:space="preserve"><value>Check the bill date, bill type, and merchant configuration.</value></data>
 </root>

@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261226
 
+    Modified by: Senparc - 20261227
+    Change description: Support protected token rotation and callback revocation state.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -104,6 +107,52 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public void SetEnabled(bool enabled)
         {
             Enabled = enabled;
+            SetUpdateTime(DateTime.UtcNow);
+        }
+
+        public void UpdateTokens(
+            string refreshTokenProtected,
+            string accessTokenProtected,
+            DateTime? accessTokenExpiresAt)
+        {
+            if (!string.IsNullOrWhiteSpace(refreshTokenProtected))
+            {
+                AuthorizerRefreshTokenProtected = refreshTokenProtected;
+            }
+            if (!string.IsNullOrWhiteSpace(accessTokenProtected))
+            {
+                AuthorizerAccessTokenProtected = accessTokenProtected;
+            }
+            AccessTokenExpiresAt = accessTokenExpiresAt;
+            Enabled = true;
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime(DateTime.UtcNow);
+        }
+
+        public void UpdateInfo(
+            string nickName,
+            string principalName,
+            string serviceTypeInfo,
+            string funcInfoJson)
+        {
+            if (!string.IsNullOrWhiteSpace(nickName))
+            {
+                NickName = nickName.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(principalName))
+            {
+                PrincipalName = principalName.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(serviceTypeInfo))
+            {
+                ServiceTypeInfo = serviceTypeInfo.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(funcInfoJson))
+            {
+                FuncInfoJson = funcInfoJson;
+            }
+
+            LastSyncedAt = DateTime.UtcNow;
             SetUpdateTime(DateTime.UtcNow);
         }
     }

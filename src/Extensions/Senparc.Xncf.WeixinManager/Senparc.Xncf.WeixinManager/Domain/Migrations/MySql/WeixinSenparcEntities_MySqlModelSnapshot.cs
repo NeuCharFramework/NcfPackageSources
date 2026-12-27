@@ -1529,6 +1529,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.MySql
                         .HasMaxLength(4000)
                         .HasColumnType("varchar(4000)");
 
+                    b.Property<string>("ComponentVerifyTicketProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<DateTime?>("ComponentVerifyTicketReceivedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<bool>("Enabled")
                         .HasColumnType("tinyint(1)");
 

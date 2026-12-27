@@ -571,7 +571,7 @@
   <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>授权链接</value></data>
   <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>打开授权页面</value></data>
   <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>请先配置开放平台账号。</value></data>
-  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>输入微信通过组件回调推送的最新 VerifyTicket；该值不会保存。</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>最新 VerifyTicket 仅在组件回调验证成功后保存；请先配置微信回调地址。</value></data>
   <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>必须是绝对 HTTP 或 HTTPS 地址。</value></data>
   <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>在新窗口打开此链接，开始官方授权流程。</value></data>
   <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>授权链接已生成。</value></data>
@@ -587,9 +587,25 @@
   <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>已授权应用</value></data>
   <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
   <data name="OpenPlatform.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="OpenPlatform.Principal" xml:space="preserve"><value>主体</value></data>
+  <data name="OpenPlatform.Operations" xml:space="preserve"><value>操作</value></data>
   <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>最近同步</value></data>
+  <data name="OpenPlatform.AuthorizerInfo" xml:space="preserve"><value>读取信息</value></data>
+  <data name="OpenPlatform.AuthorizerInfoFailed" xml:space="preserve"><value>读取授权应用信息失败。</value></data>
+  <data name="OpenPlatform.AuthorizerInfoRefreshed" xml:space="preserve"><value>授权应用信息已更新。</value></data>
+  <data name="OpenPlatform.RefreshAuthorizer" xml:space="preserve"><value>刷新令牌</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshed" xml:space="preserve"><value>授权应用令牌已刷新。</value></data>
+  <data name="OpenPlatform.AuthorizerListFailed" xml:space="preserve"><value>读取授权应用列表失败。</value></data>
+  <data name="OpenPlatform.NoAuthorizedApps" xml:space="preserve"><value>暂无已授权应用。</value></data>
+  <data name="OpenPlatform.RevocationHint" xml:space="preserve"><value>解除授权由微信通过 unauthorized 回调通知；当前 SDK 不提供服务商主动撤销接口。</value></data>
   <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>授权应用已导入。</value></data>
   <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>授权应用导入失败。</value></data>
+  <data name="OpenPlatform.RefreshAuthorizers" xml:space="preserve"><value>刷新授权应用</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshFailed" xml:space="preserve"><value>授权应用刷新失败。</value></data>
+  <data name="OpenPlatform.AuthorizersRefreshed" xml:space="preserve"><value>授权应用已刷新。</value></data>
+  <data name="OpenPlatform.CallbackConnectionRequired" xml:space="preserve"><value>请先配置组件回调 Token 和 EncodingAESKey。</value></data>
+  <data name="OpenPlatform.CallbackSignatureInvalid" xml:space="preserve"><value>组件回调签名或加密数据无效。</value></data>
+  <data name="OpenPlatform.CallbackDataInvalid" xml:space="preserve"><value>组件回调数据不完整。</value></data>
   <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>小程序版本发布</value></data>
   <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>提交审核和正式发布会影响真实小程序，请先确认版本、类目和授权应用。</value></data>
   <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>开放平台账号</value></data>
@@ -621,6 +637,29 @@
   <data name="MiniProgram.TesterBound" xml:space="preserve"><value>体验成员绑定请求已提交。</value></data>
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>体验成员解绑请求已提交。</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>体验成员操作失败。</value></data>
+  <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>
+  <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>查询灰度计划</value></data>
+  <data name="MiniProgram.StartGray" xml:space="preserve"><value>开始灰度发布</value></data>
+  <data name="MiniProgram.RevertGray" xml:space="preserve"><value>撤销灰度发布</value></data>
+  <data name="MiniProgram.GrayPlanLoaded" xml:space="preserve"><value>灰度计划已读取。</value></data>
+  <data name="MiniProgram.StartGrayConfirm" xml:space="preserve"><value>确定按当前比例开始灰度发布吗？</value></data>
+  <data name="MiniProgram.GrayStarted" xml:space="preserve"><value>灰度发布请求已提交。</value></data>
+  <data name="MiniProgram.RevertGrayConfirm" xml:space="preserve"><value>确定撤销当前灰度发布吗？</value></data>
+  <data name="MiniProgram.GrayReverted" xml:space="preserve"><value>灰度发布撤销请求已提交。</value></data>
+  <data name="MiniProgram.SubscriptionTitle" xml:space="preserve"><value>小程序订阅消息</value></data>
+  <data name="MiniProgram.SubscriptionSafety" xml:space="preserve"><value>消息会直接发送给真实用户。系统只使用服务器端受保护的 AppSecret 和 access token，并且仅在微信接口返回成功后报告发送成功。</value></data>
+  <data name="MiniProgram.SubscriptionOffset" xml:space="preserve"><value>模板分页（偏移/数量）</value></data>
+  <data name="MiniProgram.LoadSubscriptionTemplates" xml:space="preserve"><value>读取模板库和帐号模板</value></data>
+  <data name="MiniProgram.SubscriptionLibrary" xml:space="preserve"><value>模板库标题</value></data>
+  <data name="MiniProgram.InstalledTemplates" xml:space="preserve"><value>帐号已安装模板</value></data>
+  <data name="MiniProgram.SubscriptionOpenId" xml:space="preserve"><value>用户 OpenId</value></data>
+  <data name="MiniProgram.SubscriptionTemplateId" xml:space="preserve"><value>已安装模板 ID</value></data>
+  <data name="MiniProgram.SubscriptionPage" xml:space="preserve"><value>跳转页面（可选）</value></data>
+  <data name="MiniProgram.SubscriptionData" xml:space="preserve"><value>模板数据 JSON</value></data>
+  <data name="MiniProgram.SendSubscription" xml:space="preserve"><value>发送一条订阅消息</value></data>
+  <data name="MiniProgram.SubscriptionTemplatesLoaded" xml:space="preserve"><value>模板库和帐号模板已读取。</value></data>
+  <data name="MiniProgram.SubscriptionSent" xml:space="preserve"><value>微信已接受订阅消息发送请求。</value></data>
+  <data name="MiniProgram.SubscriptionFailed" xml:space="preserve"><value>订阅消息操作失败。</value></data>
   <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>企业微信应用消息</value></data>
   <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>消息发送会直接触达企业微信成员，请确认应用、接收范围和内容后再发送。</value></data>
   <data name="WorkWeixin.Account" xml:space="preserve"><value>企业微信账号</value></data>
@@ -975,4 +1014,19 @@
   <data name="Payment.RefundConfirm" xml:space="preserve"><value>确定要向微信支付提交退款申请吗？该操作不可撤销。</value></data>
   <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>退款查询完成</value></data>
   <data name="Payment.RefundResult" xml:space="preserve"><value>退款结果</value></data>
+  <data name="Payment.BillManagement" xml:space="preserve"><value>账单下载</value></data>
+  <data name="Payment.BillManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置下载交易账单或资金流水账单。下载结果以微信支付返回为准，不会伪造成功。</value></data>
+  <data name="Payment.DownloadBill" xml:space="preserve"><value>下载账单</value></data>
+  <data name="Payment.DownloadBillHint" xml:space="preserve"><value>账单日期必须使用 yyyy-MM-dd，且不能是未来日期。下载需要商户密钥和证书配置。</value></data>
+  <data name="Payment.BillDate" xml:space="preserve"><value>账单日期</value></data>
+  <data name="Payment.BillSafetyHint" xml:space="preserve"><value>文件名由服务器生成；只有在微信支付返回有效账单内容后才会下载文件。</value></data>
+  <data name="Payment.TradeBill" xml:space="preserve"><value>交易账单</value></data>
+  <data name="Payment.FundflowBill" xml:space="preserve"><value>资金流水账单</value></data>
+  <data name="Payment.TradeBillAll" xml:space="preserve"><value>全部交易</value></data>
+  <data name="Payment.TradeBillSuccess" xml:space="preserve"><value>成功交易</value></data>
+  <data name="Payment.TradeBillRefund" xml:space="preserve"><value>退款交易</value></data>
+  <data name="Payment.FundflowBasic" xml:space="preserve"><value>基本账户</value></data>
+  <data name="Payment.FundflowOperation" xml:space="preserve"><value>运营账户</value></data>
+  <data name="Payment.FundflowFees" xml:space="preserve"><value>手续费账户</value></data>
+  <data name="Payment.BillInputInvalid" xml:space="preserve"><value>请检查账单日期、账单类型和商户配置。</value></data>
 </root>

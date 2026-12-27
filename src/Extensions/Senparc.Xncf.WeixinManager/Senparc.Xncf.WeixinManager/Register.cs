@@ -51,6 +51,15 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Register Weixin platform account services and administration
 
+    Modified by: Senparc - 20261227
+    Change description: Add official-account comment management services.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the WeCom customer-service workflow.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the legacy WeChat Pay notification workflow.
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;
@@ -147,13 +156,21 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinMiniProgramService>();
             services.AddScoped<WeixinPaymentConfigurationService>();
             services.AddScoped<WeixinPaymentOrderService>();
+            services.AddScoped<IWeixinPaymentNotificationVerifier, LegacyTenPayNotificationVerifier>();
+            services.AddScoped<WeixinPaymentNotificationService>();
+            services.AddScoped<WeixinPaymentBillService>();
             services.AddScoped<WeixinOpenPlatformService>();
             services.AddScoped<WeixinOpenPlatformAuthorizerService>();
             services.AddScoped<WeixinMiniProgramReleaseService>();
             services.AddScoped<WeixinMiniProgramTesterService>();
             services.AddScoped<WeixinWorkDiagnosticsService>();
             services.AddScoped<WeixinWorkMessagingService>();
+            services.AddScoped<WeixinWorkCustomerServiceService>();
             services.AddScoped<WeixinMenuService>();
+            services.AddScoped<IWeixinCommentAccountProvider, MpAccountCommentAccountProvider>();
+            services.AddScoped<IWeixinCommentApiClient, SenparcWeixinCommentApiClient>();
+            services.AddScoped<IWeixinCommentAuditSink, WeixinCommentAuditLogSink>();
+            services.AddScoped<WeixinCommentService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
             services.AddScoped<WeixinAccountOperationService>();

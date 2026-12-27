@@ -7,13 +7,21 @@
 
     Created by: Senparc - 20261226
 
+    Modified by: Senparc - 20261227
+    Change description: Add real subscription template and message workflows.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json.Linq;
 using Senparc.Weixin;
+using Senparc.Weixin.Entities.TemplateMessage;
+using Senparc.Weixin.WxOpen.AdvancedAPIs;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.Operation;
+using Senparc.Weixin.WxOpen.AdvancedAPIs.Template;
 using Senparc.Weixin.WxOpen.Containers;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Domain.Services
@@ -103,13 +111,369 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
         }
 
-        private static void EnsureSuccess(JObject payload)
+        /// <summary>
+        /// Reads both the public Mini Program template library and the templates
+        /// already installed for the selected account.
+        /// </summary>
+        public async Task<JObject> GetSubscriptionTemplatesAsync(
+            int accountId, int offset, int count, string operatorName)
         {
-            if (payload["errcode"] != null && payload["errcode"].Value<int>() != 0)
+            ValidatePage(offset, count);
+            var account = await GetMiniProgramAccountAsync(accountId).ConfigureAwait(false);
+            const string action = "mini-program.subscription-templates";
+
+            try
+            {
+                var accessToken = await GetAccessTokenAsync(account).ConfigureAwait(false);
+                var library = ToPayload(await TemplateApi.LibraryListAsync(
+                    accessToken, offset, count, DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                EnsureStrictSuccess(library, "The Mini Program template library request failed.");
+
+                var templates = ToPayload(await TemplateApi.ListAsync(
+                    accessToken, offset, count, DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                EnsureStrictSuccess(templates, "The Mini Program template list request failed.");
+
+                await _audit.RecordAsync(
+                    account.Id,
+                    PlatformType.WxOpen,
+                    operatorName,
+                    action,
+                    true,
+                    $"offset:{offset};count:{count}").ConfigureAwait(false);
+
+                return new JObject
+                {
+                    ["library"] = library,
+                    ["templates"] = templates
+                };
+            }
+            catch (Exception ex)
+            {
+                await RecordFailureAsync(account, operatorName, action, ex).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Sends exactly one template-based subscription message using the
+        /// installed Senparc.Weixin.WxOpen SDK. The template must already exist
+        /// in the account's template list and the SDK response must be successful.
+        /// </summary>
+        public async Task<JObject> SendSubscriptionMessageAsync(
+            int accountId,
+            string openId,
+            string templateId,
+            string page,
+            string dataJson,
+            string operatorName)
+        {
+            var account = await GetMiniProgramAccountAsync(accountId).ConfigureAwait(false);
+            const string action = "mini-program.subscription-send";
+
+            try
+            {
+                var normalized = ValidateSubscriptionMessage(
+                    openId, templateId, page, dataJson);
+                var accessToken = await GetAccessTokenAsync(account).ConfigureAwait(false);
+
+                await EnsureTemplateInstalledAsync(
+                    accessToken, normalized.TemplateId).ConfigureAwait(false);
+
+                var result = ToPayload(await MessageApi.SendSubscribeAsync(
+                    accessToken,
+                    normalized.OpenId,
+                    normalized.TemplateId,
+                    ToTemplateMessageData(normalized.Data),
+                    normalized.Page,
+                    "formal",
+                    "zh_CN",
+                    DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                EnsureStrictSuccess(result, "The Mini Program subscription message was not accepted.");
+
+                await _audit.RecordAsync(
+                    account.Id,
+                    PlatformType.WxOpen,
+                    operatorName,
+                    action,
+                    true,
+                    $"template:{normalized.TemplateId}").ConfigureAwait(false);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                await RecordFailureAsync(account, operatorName, action, ex).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Validates and normalizes the request data used by the template-message
+        /// endpoint. This is public so the administrative boundary can be tested
+        /// without making a live WeChat request.
+        /// </summary>
+        public static WeixinMiniProgramSubscriptionMessage ValidateSubscriptionMessage(
+            string openId,
+            string templateId,
+            string page,
+            string dataJson)
+        {
+            var normalizedOpenId = RequireValue(openId, "A Mini Program user OpenId is required.", 128);
+            var normalizedTemplateId = RequireValue(templateId, "A template ID is required.", 128);
+            var normalizedPage = NormalizeOptional(page, "The Mini Program page is too long.", 512);
+
+            if (string.IsNullOrWhiteSpace(dataJson))
+            {
+                throw new ArgumentException("Template data is required.", nameof(dataJson));
+            }
+            if (dataJson.Length > MaximumDataLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dataJson), "Template data is too long.");
+            }
+
+            JObject data;
+            try
+            {
+                data = JObject.Parse(dataJson);
+            }
+            catch (Exception ex)
+            {
+                throw new ArgumentException("Template data must be a JSON object.", nameof(dataJson), ex);
+            }
+
+            var properties = data.Properties().ToList();
+            if (properties.Count == 0)
+            {
+                throw new ArgumentException("Template data must contain at least one field.", nameof(dataJson));
+            }
+            if (properties.Count > MaximumDataFieldCount)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(dataJson), $"Template data cannot contain more than {MaximumDataFieldCount} fields.");
+            }
+
+            foreach (var property in properties)
+            {
+                if (string.IsNullOrWhiteSpace(property.Name)
+                    || property.Value.Type != JTokenType.Object
+                    || property.Value["value"] == null
+                    || property.Value["value"].Type == JTokenType.Null
+                    || (property.Value["value"].Type == JTokenType.String
+                        && string.IsNullOrWhiteSpace(property.Value.Value<string>("value"))))
+                {
+                    throw new ArgumentException(
+                        $"Template field '{property.Name}' must contain a non-empty value.",
+                        nameof(dataJson));
+                }
+            }
+
+            return new WeixinMiniProgramSubscriptionMessage(
+                normalizedOpenId,
+                normalizedTemplateId,
+                normalizedPage,
+                data);
+        }
+
+        private const int DefaultTimeoutMilliseconds = 15_000;
+        private const int MaximumTemplatePageSize = 20;
+        private const int MaximumTemplateSearchOffset = 1_000;
+        private const int MaximumDataLength = 32 * 1024;
+        private const int MaximumDataFieldCount = 20;
+
+        private async Task<WeixinPlatformAccount> GetMiniProgramAccountAsync(int accountId)
+        {
+            if (accountId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(accountId), "A Mini Program account is required.");
+            }
+
+            var account = await _accounts.GetObjectAsync(
+                z => z.Id == accountId && z.PlatformType == PlatformType.WxOpen)
+                .ConfigureAwait(false);
+            if (account == null)
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "MiniProgram.NoConfig", "No Mini Program configuration was found."));
+            }
+            if (!account.Enabled)
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "MiniProgram.Disabled", "The Mini Program configuration is disabled."));
+            }
+            if (string.IsNullOrWhiteSpace(account.WxOpenAppId))
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "MiniProgram.ConnectionRequired", "Configure the Mini Program AppId and secret first."));
+            }
+
+            return account;
+        }
+
+        private async Task<string> GetAccessTokenAsync(WeixinPlatformAccount account)
+        {
+            string secret;
+            try
+            {
+                secret = _accounts.Unprotect(account.WxOpenAppSecretProtected);
+            }
+            catch (Exception ex)
             {
                 throw new InvalidOperationException(
-                    payload["errmsg"]?.Value<string>() ?? "Mini Program API returned an error.");
+                    "The Mini Program AppSecret could not be read from protected storage.", ex);
             }
+
+            if (string.IsNullOrWhiteSpace(secret))
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "MiniProgram.ConnectionRequired", "Configure the Mini Program AppId and secret first."));
+            }
+
+            await AccessTokenContainer.RegisterAsync(account.WxOpenAppId, secret)
+                .ConfigureAwait(false);
+            var token = await AccessTokenContainer.GetAccessTokenResultAsync(
+                account.WxOpenAppId, true).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(token?.access_token))
+            {
+                throw new InvalidOperationException("The Mini Program access token was empty.");
+            }
+
+            return token.access_token;
+        }
+
+        private async Task RecordFailureAsync(
+            WeixinPlatformAccount account,
+            string operatorName,
+            string action,
+            Exception exception)
+        {
+            await _audit.RecordAsync(
+                account.Id,
+                PlatformType.WxOpen,
+                operatorName,
+                action,
+                false,
+                "operation-failed",
+                exception.GetBaseException().GetType().Name).ConfigureAwait(false);
+        }
+
+        private static bool HasTemplate(JObject payload, string templateId)
+        {
+            var list = payload["list"] as JArray;
+            return list?.OfType<JObject>().Any(z =>
+                string.Equals(z.Value<string>("template_id"), templateId, StringComparison.Ordinal)) == true;
+        }
+
+        private static async Task EnsureTemplateInstalledAsync(
+            string accessToken,
+            string templateId)
+        {
+            for (var offset = 0; offset <= MaximumTemplateSearchOffset; offset += MaximumTemplatePageSize)
+            {
+                var installedTemplates = ToPayload(await TemplateApi.ListAsync(
+                    accessToken, offset, MaximumTemplatePageSize, DefaultTimeoutMilliseconds)
+                    .ConfigureAwait(false));
+                EnsureStrictSuccess(installedTemplates, "The Mini Program template list request failed.");
+                if (HasTemplate(installedTemplates, templateId))
+                {
+                    return;
+                }
+
+                var list = installedTemplates["list"] as JArray;
+                if (list == null || list.Count < MaximumTemplatePageSize)
+                {
+                    break;
+                }
+            }
+
+            throw new InvalidOperationException(
+                "The selected template is not installed in this Mini Program account.");
+        }
+
+        private static TemplateMessageData ToTemplateMessageData(JObject data)
+        {
+            var result = new TemplateMessageData();
+            foreach (var property in data.Properties())
+            {
+                var value = property.Value["value"];
+                result[property.Name] = new TemplateMessageDataValue(
+                    value.Type == JTokenType.String
+                        ? value.Value<string>()
+                        : value.ToObject<object>());
+            }
+
+            return result;
+        }
+
+        private static void ValidatePage(int offset, int count)
+        {
+            if (offset < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(offset), "Template offset cannot be negative.");
+            }
+            if (count < 1 || count > MaximumTemplatePageSize)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(count), $"Template count must be between 1 and {MaximumTemplatePageSize}.");
+            }
+        }
+
+        private static string RequireValue(string value, string message, int maxLength)
+        {
+            var normalized = value?.Trim();
+            if (string.IsNullOrWhiteSpace(normalized))
+            {
+                throw new ArgumentException(message);
+            }
+            if (normalized.Length > maxLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), message);
+            }
+            return normalized;
+        }
+
+        private static string NormalizeOptional(string value, string message, int maxLength)
+        {
+            var normalized = value?.Trim();
+            if (!string.IsNullOrWhiteSpace(normalized) && normalized.Length > maxLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), message);
+            }
+            return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
+        }
+
+        private static JObject ToPayload(object result)
+        {
+            if (result == null)
+            {
+                throw new InvalidOperationException("The Mini Program API returned an empty response.");
+            }
+
+            var payload = JObject.Parse(
+                Newtonsoft.Json.JsonConvert.SerializeObject(result));
+            return payload;
+        }
+
+        private static void EnsureSuccess(JObject payload)
+        {
+            EnsureSuccess(payload, "Mini Program API returned an error.");
+        }
+
+        private static void EnsureSuccess(JObject payload, string fallback)
+        {
+            if ((payload["errcode"]?.Value<int>() ?? 0) != 0)
+            {
+                throw new InvalidOperationException(
+                    payload["errmsg"]?.Value<string>() ?? fallback);
+            }
+        }
+
+        private static void EnsureStrictSuccess(JObject payload, string fallback)
+        {
+            if (payload["errcode"] == null)
+            {
+                throw new InvalidOperationException($"{fallback} The response did not contain an errcode.");
+            }
+
+            EnsureSuccess(payload, fallback);
         }
     }
 
@@ -120,4 +484,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         JObject VersionData,
         JObject DomainData,
         DateTimeOffset CheckedAt);
+
+    public sealed record WeixinMiniProgramSubscriptionMessage(
+        string OpenId,
+        string TemplateId,
+        string Page,
+        JObject Data);
 }

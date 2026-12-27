@@ -145,6 +145,54 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             return task;
         }
 
+        public async Task<WeixinGroupMessageTask> RefreshGroupMessageStatusAsync(
+            WeixinGroupMessageTask task, string operatorName = null)
+        {
+            if (task == null)
+            {
+                throw new ArgumentNullException(nameof(task));
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            if (string.IsNullOrWhiteSpace(task.RemoteMessageId))
+            {
+                throw new InvalidOperationException("该群发任务没有可查询的微信消息 ID。");
+            }
+
+            var auditOperator = operatorName ?? task.OperatorName;
+            var providerErrorAudited = false;
+            try
+            {
+                var result = await _gateway.GetGroupMessageStatusAsync(
+                    account, task.RemoteMessageId).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    providerErrorAudited = true;
+                    await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP,
+                        auditOperator, "group-message.status", false,
+                        result.ErrorMessage, result.ErrorCode).ConfigureAwait(false);
+                    throw new InvalidOperationException(
+                        $"微信群发状态查询失败：{result.ErrorMessage}（错误代码：{result.ErrorCode}）。");
+                }
+
+                task.RecordRemoteStatus(result.Status);
+                await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
+                await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP,
+                    auditOperator, "group-message.status", true,
+                    $"msg_id:{result.MessageId};status:{result.Status}", result.ErrorCode)
+                    .ConfigureAwait(false);
+                return task;
+            }
+            catch (Exception ex) when (!providerErrorAudited)
+            {
+                await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP,
+                    auditOperator, "group-message.status", false, ex.Message,
+                    ex.GetType().Name).ConfigureAwait(false);
+                throw;
+            }
+        }
+
         public async Task<WeixinQrCodeCampaign> CreateQrCodeAsync(WeixinQrCodeCampaign campaign)
         {
             var account = await _accounts.GetObjectAsync(z => z.Id == campaign.MpAccountId).ConfigureAwait(false);

@@ -102,7 +102,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
                 {
                     new WeixinPlatformSectionDefinition("merchant", "PlatformHub.Section.PaymentMerchant", "PlatformHub.Section.PaymentMerchantSummary", true),
                     new WeixinPlatformSectionDefinition("orders", "PlatformHub.Section.PaymentOrders", "PlatformHub.Section.PaymentOrdersSummary", true),
-                    new WeixinPlatformSectionDefinition("funds", "PlatformHub.Section.PaymentFunds", "PlatformHub.Section.PaymentFundsSummary", false)
+                    new WeixinPlatformSectionDefinition("funds", "PlatformHub.Section.PaymentFunds", "PlatformHub.Section.PaymentFundsSummary", true)
                 },
                 ["WorkWeixin"] = new[]
                 {

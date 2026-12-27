@@ -12,6 +12,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261227
+    Change description: Store protected Open Platform VerifyTicket callback credentials.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;
@@ -62,6 +65,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 TenPayV3TenpayNotify = item.TenPayV3TenpayNotify,
                 TenPayV3WxOpenTenpayNotify = item.TenPayV3WxOpenTenpayNotify,
                 EncryptionType = item.EncryptionType, ComponentAppId = item.ComponentAppId,
+                ComponentVerifyTicketReceivedAt = item.ComponentVerifyTicketReceivedAt,
                 AgentUrl = item.AgentUrl, HasSecrets = HasSecrets(item)
             };
         }
@@ -112,12 +116,42 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         public string Unprotect(string protectedValue)
             => string.IsNullOrWhiteSpace(protectedValue) ? null : _protector.Unprotect(protectedValue);
 
+        public async Task<WeixinPlatformAccount> SaveComponentVerifyTicketAsync(
+            int accountId,
+            string componentVerifyTicket)
+        {
+            if (string.IsNullOrWhiteSpace(componentVerifyTicket))
+            {
+                throw new InvalidOperationException("The component VerifyTicket is required.");
+            }
+            if (componentVerifyTicket.Trim().Length > 4000)
+            {
+                throw new InvalidOperationException("The component VerifyTicket is too long.");
+            }
+
+            var item = await GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            if (item == null || item.PlatformType != Senparc.Weixin.PlatformType.Open)
+            {
+                throw new InvalidOperationException("The Open Platform account was not found.");
+            }
+
+            item.SetComponentVerifyTicket(
+                _protector.Protect(componentVerifyTicket.Trim()),
+                DateTime.UtcNow);
+            await SaveObjectAsync(item).ConfigureAwait(false);
+            return item;
+        }
+
+        public string GetComponentVerifyTicket(WeixinPlatformAccount item)
+            => item == null ? null : Unprotect(item.ComponentVerifyTicketProtected);
+
         private string ProtectOrKeep(string value, string existing)
             => string.IsNullOrWhiteSpace(value) ? existing : _protector.Protect(value.Trim());
 
         private static bool HasSecrets(WeixinPlatformAccount item)
             => new[] { item.WeixinAppSecretProtected, item.TokenProtected, item.WxOpenAppSecretProtected,
                 item.WeixinCorpSecretProtected, item.TenPayV3ApiV3KeyProtected, item.TenPayV3PrivateKeyProtected,
-                item.ComponentSecretProtected, item.AgentTokenProtected }.Any(z => !string.IsNullOrWhiteSpace(z));
+                item.ComponentSecretProtected, item.ComponentTokenProtected, item.ComponentEncodingAESKeyProtected,
+                item.ComponentVerifyTicketProtected, item.AgentTokenProtected }.Any(z => !string.IsNullOrWhiteSpace(z));
     }
 }

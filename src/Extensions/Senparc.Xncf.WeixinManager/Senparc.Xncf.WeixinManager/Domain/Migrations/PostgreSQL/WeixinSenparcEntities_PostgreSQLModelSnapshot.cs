@@ -1530,6 +1530,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.PostgreSQL
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<string>("ComponentVerifyTicketProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime?>("ComponentVerifyTicketReceivedAt")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("Enabled")
                         .HasColumnType("boolean");
 

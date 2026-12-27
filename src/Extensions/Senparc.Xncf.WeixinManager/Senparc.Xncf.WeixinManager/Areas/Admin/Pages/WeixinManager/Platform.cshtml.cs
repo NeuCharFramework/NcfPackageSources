@@ -196,7 +196,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 var miniProgramPath = section.Key switch
                 {
                     "versions" => "/Admin/WeixinManager/MiniProgram/Releases",
-                    "operations" => "/Admin/WeixinManager/MiniProgram/Testers",
+                    "operations" => "/Admin/WeixinManager/MiniProgram/Subscriptions",
                     _ => "/Admin/WeixinManager/MiniProgram/Diagnostics"
                 };
                 return $"{miniProgramPath}?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
@@ -212,6 +212,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 string.Equals(section.Key, "orders", StringComparison.OrdinalIgnoreCase))
             {
                 return $"/Admin/WeixinManager/Payment/Orders?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "funds", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/Payment/Bills?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
             if (definition.Kind == WeixinPlatformKind.OpenPlatform &&

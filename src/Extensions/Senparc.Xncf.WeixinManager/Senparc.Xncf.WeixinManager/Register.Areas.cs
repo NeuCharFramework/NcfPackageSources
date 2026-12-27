@@ -51,6 +51,9 @@
     Modified by: Senparc - 20261225
     Change description: Register multi-level menus for all Weixin platform workbenches.
 
+    Modified by: Senparc - 20261227
+    Change description: Add official-account comment management navigation.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -94,6 +97,7 @@ namespace Senparc.Xncf.WeixinManager
             new AreaPageMenuItem("weixin-article-publish-records", GetAreaUrl("/Admin/WeixinManager/Article/PublishRecords"), WeixinManagerResource.Get("Article.PublishRecords", "发布记录"), "fa fa-history", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-media", GetAreaUrl("/Admin/WeixinManager/Media"), WeixinManagerResource.Get("Media.Title", "素材库"), "fa fa-picture-o", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-comments", GetAreaUrl("/Admin/WeixinManager/Comments"), "公众号评论管理", "fa fa-commenting", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-customer-service", GetAreaUrl("/Admin/WeixinManager/CustomerService"), WeixinManagerResource.Get("CustomerService.Title", "客服管理"), "fa fa-comments", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-message-handler", GetAreaUrl("/Admin/WeixinManager/MessageHandler"), WeixinManagerResource.Get("MessageHandler.Title", "消息处理器"), "fa fa-code-fork", null, MenuType.菜单)
         };
@@ -130,6 +134,18 @@ namespace Senparc.Xncf.WeixinManager
 
         private AreaPageMenuItem BuildPlatformMenu(WeixinPlatformHubDefinition definition)
         {
+            var children = WeixinPlatformHubCatalog.GetSections(definition.Key)
+                .Select(section => BuildPlatformSectionMenu(definition, section))
+                .ToList();
+            if (definition.Kind == WeixinPlatformKind.OfficialAccount)
+            {
+                children.Add(MenuItem(
+                    "weixin-platform-official-account-comments",
+                    GetAreaUrl("/Admin/WeixinManager/Comments"),
+                    "公众号评论管理",
+                    "fa fa-commenting"));
+            }
+
             return new AreaPageMenuItem(
                 "weixin-platform-" + definition.Key,
                 WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
@@ -138,9 +154,7 @@ namespace Senparc.Xncf.WeixinManager
                 null,
                 MenuType.菜单)
             {
-                Children = WeixinPlatformHubCatalog.GetSections(definition.Key)
-                    .Select(section => BuildPlatformSectionMenu(definition, section))
-                    .ToList()
+                Children = children
             };
         }
 
@@ -163,7 +177,7 @@ namespace Senparc.Xncf.WeixinManager
                 actualPath = section.Key switch
                 {
                     "versions" => "/Admin/WeixinManager/MiniProgram/Releases",
-                    "operations" => "/Admin/WeixinManager/MiniProgram/Testers",
+                    "operations" => "/Admin/WeixinManager/MiniProgram/Subscriptions",
                     _ => "/Admin/WeixinManager/MiniProgram/Diagnostics"
                 };
             }
@@ -176,6 +190,11 @@ namespace Senparc.Xncf.WeixinManager
                 string.Equals(section.Key, "orders", StringComparison.OrdinalIgnoreCase))
             {
                 actualPath = "/Admin/WeixinManager/Payment/Orders";
+            }
+            if (definition.Kind == WeixinPlatformKind.Payment &&
+                string.Equals(section.Key, "funds", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/Payment/Bills";
             }
             if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
                 string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))

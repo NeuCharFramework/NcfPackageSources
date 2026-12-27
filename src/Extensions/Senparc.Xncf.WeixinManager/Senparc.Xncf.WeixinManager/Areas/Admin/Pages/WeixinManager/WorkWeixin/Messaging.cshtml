@@ -46,6 +46,9 @@
                            @@click="send">
                     <i class="el-icon-s-promotion"></i> @XR["WorkWeixin.Send"]
                 </el-button>
+                <a class="el-button" href="@Url.Page("CustomerService", new { uid = Model.Uid, accountId = Model.AccountId })">
+                    企业微信客服
+                </a>
             </el-form-item>
         </el-form>
         <el-card v-if="result" shadow="never" class="weixin-work-message-result">

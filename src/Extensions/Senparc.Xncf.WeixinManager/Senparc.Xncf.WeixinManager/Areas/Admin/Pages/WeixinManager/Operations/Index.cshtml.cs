@@ -190,6 +190,38 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations
             }
         }
 
+        public async Task<IActionResult> OnPostRefreshGroupStatusAjaxAsync(
+            [FromBody] GroupStatusRequest request)
+        {
+            if (request == null || request.AccountId <= 0 || request.TaskId <= 0)
+            {
+                return Ok(new { }, false, "群发任务参数不完整。");
+            }
+
+            var task = await _groups.GetObjectAsync(z =>
+                z.Id == request.TaskId && z.MpAccountId == request.AccountId).ConfigureAwait(false);
+            if (task == null)
+            {
+                return Ok(new { }, false, "群发任务不存在。");
+            }
+
+            try
+            {
+                await _operations.RefreshGroupMessageStatusAsync(task, User?.Identity?.Name)
+                    .ConfigureAwait(false);
+                return Ok(new
+                {
+                    id = task.Id,
+                    status = task.Status,
+                    remoteMessageId = task.RemoteMessageId
+                });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { id = task.Id, status = task.Status }, false, ex.Message);
+            }
+        }
+
         public async Task<IActionResult> OnPostCreateCampaignAjaxAsync([FromBody] CampaignRequest request)
         {
             if (request == null || request.AccountId <= 0)
@@ -266,6 +298,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations
             public string MediaId { get; set; }
             public bool SendIgnoreReprint { get; set; }
             public string ClientMessageId { get; set; }
+        }
+
+        public sealed class GroupStatusRequest
+        {
+            public int AccountId { get; set; }
+            public int TaskId { get; set; }
         }
 
         public sealed class CampaignRequest

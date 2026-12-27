@@ -63,6 +63,18 @@
                     @XR["MiniProgram.Release"]
                 </el-button>
             </el-form-item>
+            <el-form-item label="@XR["MiniProgram.GrayPercentage"]">
+                <el-input-number v-model="grayPercentage" :min="1" :max="100"></el-input-number>
+                <el-button :loading="loading" @@click="grayPlan">
+                    @XR["MiniProgram.GrayPlan"]
+                </el-button>
+                <el-button type="warning" :loading="loading" @@click="startGray">
+                    @XR["MiniProgram.StartGray"]
+                </el-button>
+                <el-button type="danger" :loading="loading" @@click="revertGray">
+                    @XR["MiniProgram.RevertGray"]
+                </el-button>
+            </el-form-item>
             <el-form-item label="@XR["MiniProgram.PageAddress"]">
                 <el-input v-model.trim="pageAddress" placeholder="pages/index/index"></el-input>
             </el-form-item>
@@ -107,6 +119,7 @@
                 firstClass: '',
                 secondClass: '',
                 thirdClass: '',
+                grayPercentage: 5,
                 result: '',
                 loading: false
             },
@@ -149,6 +162,21 @@
                 release() {
                     this.$confirm(ncfST('MiniProgram.ReleaseConfirm'), ncfST('MiniProgram.Release'), { type: 'warning' })
                         .then(() => this.post('ReleaseAjax', this.context(), ncfST('MiniProgram.ReleaseSucceeded')))
+                        .catch(() => {});
+                },
+                grayPlan() {
+                    return this.post('GrayPlanAjax', this.context(), ncfST('MiniProgram.GrayPlanLoaded'));
+                },
+                startGray() {
+                    this.$confirm(ncfST('MiniProgram.StartGrayConfirm'), ncfST('MiniProgram.StartGray'), { type: 'warning' })
+                        .then(() => this.post('GrayStartAjax', Object.assign(this.context(), {
+                            grayPercentage: Number(this.grayPercentage)
+                        }), ncfST('MiniProgram.GrayStarted')))
+                        .catch(() => {});
+                },
+                revertGray() {
+                    this.$confirm(ncfST('MiniProgram.RevertGrayConfirm'), ncfST('MiniProgram.RevertGray'), { type: 'warning' })
+                        .then(() => this.post('GrayRevertAjax', this.context(), ncfST('MiniProgram.GrayReverted')))
                         .catch(() => {});
                 }
             }

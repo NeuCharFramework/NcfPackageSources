@@ -41,4 +41,11 @@ test('dark theme covers every XNCF module detail tab surface and title hierarchy
     assert.match(page, /name="virtual-pages"/);
     assert.match(page, /name="capabilities"/);
     assert.match(page, /name="entities"/);
+
+    const moduleStyles = fs.readFileSync(
+        path.join(admin, 'wwwroot/css/Admin/XncfModule/XncfModule.css'),
+        'utf8'
+    );
+    assert.match(moduleStyles, /\.module-insight-summary \.el-tag[\s\S]*display:\s*inline-flex/);
+    assert.match(moduleStyles, /\.module-insight-summary \.el-tag[\s\S]*align-items:\s*center/);
 });

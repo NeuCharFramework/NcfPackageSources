@@ -47,6 +47,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
     public sealed record WeixinRemoteTag(int Id, string Name, int Count);
 
+    public sealed record WeixinGroupMessageStatusResult(
+        bool Success,
+        string MessageId,
+        string Status,
+        string ErrorCode,
+        string ErrorMessage);
+
     /// <summary>
     /// Owns credential selection and SDK calls for official-account operations.
     /// </summary>
@@ -345,6 +352,40 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 null,
                 "-1",
                 WeixinManagerResource.Get("User.NoSelectedUser", "Select at least one followed user."));
+        }
+
+        public async Task<WeixinGroupMessageStatusResult> GetGroupMessageStatusAsync(
+            MpAccount account, string messageId)
+        {
+            if (string.IsNullOrWhiteSpace(messageId))
+            {
+                throw new ArgumentException("微信群发消息 ID 不能为空。", nameof(messageId));
+            }
+
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await GroupMessageApi.GetGroupMessageResultAsync(
+                credentials.AppId, messageId.Trim(), 120000).ConfigureAwait(false);
+            var errorCode = result == null ? "-1" : result.ErrorCodeValue.ToString();
+            var status = result?.msg_status?.Trim();
+            var success = result != null
+                && result.errcode == 0
+                && !string.IsNullOrWhiteSpace(status);
+            var errorMessage = result?.errmsg;
+            if (!success && string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = result == null
+                    ? "微信群发状态接口未返回响应。"
+                    : result.errcode == 0
+                        ? "微信群发状态接口未返回 msg_status。"
+                        : "微信群发状态接口返回失败。";
+            }
+
+            return new WeixinGroupMessageStatusResult(
+                success,
+                result?.msg_id?.Trim() ?? messageId.Trim(),
+                status,
+                errorCode,
+                errorMessage);
         }
 
         private async Task<MpAccountCredentials> EnsureRegisteredAsync(MpAccount account)

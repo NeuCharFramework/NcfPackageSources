@@ -1,0 +1,207 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Comments.IndexModel
+@{
+    ViewData["Title"] = "公众号评论管理";
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>公众号评论管理</el-breadcrumb-item>
+}
+
+<div id="weixin-comments-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>公众号评论管理</span>
+            <ncf-doc-help topic="weixin.comments"></ncf-doc-help>
+        </div>
+        <div class="comments-toolbar">
+            <select v-model.number="accountId" class="el-input__inner">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            <el-input v-model.number="msgDataId" size="small" type="number" min="1"
+                      placeholder="群发文章 msg_data_id"></el-input>
+            <el-input v-model.number="articleIndex" size="small" type="number" min="0"
+                      placeholder="多图文序号（可选）"></el-input>
+            <el-select v-model.number="commentType" size="small" style="width:150px">
+                <el-option label="全部评论" :value="0"></el-option>
+                <el-option label="普通评论" :value="1"></el-option>
+                <el-option label="精选评论" :value="2"></el-option>
+            </el-select>
+            <el-button type="primary" size="small" icon="el-icon-search"
+                       :loading="loading" :disabled="!canLoad" @@click="load">
+                读取评论
+            </el-button>
+            <el-button size="small" :loading="articleChanging"
+                       :disabled="!canLoad" @@click="toggleComments">
+                {{commentsOpen ? '关闭评论' : '打开评论'}}
+            </el-button>
+        </div>
+
+        <el-alert v-if="lastError" type="error" :closable="false" show-icon
+                  :title="lastError" class="comments-alert"></el-alert>
+        <el-table :data="comments" border stripe v-loading="loading">
+            <el-table-column prop="userCommentId" label="评论 ID" width="110"></el-table-column>
+            <el-table-column prop="openId" label="用户 OpenId" min-width="190"></el-table-column>
+            <el-table-column prop="content" label="评论内容" min-width="260"></el-table-column>
+            <el-table-column label="回复" min-width="220">
+                <template slot-scope="scope">
+                    <span v-if="scope.row.reply">{{scope.row.reply.content}}</span>
+                    <span v-else class="comments-muted">暂无回复</span>
+                </template>
+            </el-table-column>
+            <el-table-column label="操作" width="310" fixed="right">
+                <template slot-scope="scope">
+                    <el-button-group>
+                        <el-button size="mini" @@click="mark(scope.row)">精选</el-button>
+                        <el-button size="mini" @@click="unmark(scope.row)">取消精选</el-button>
+                        <el-button size="mini" type="primary" @@click="reply(scope.row)">回复</el-button>
+                        <el-button v-if="scope.row.reply" size="mini"
+                                   @@click="deleteReply(scope.row)">删回复</el-button>
+                        <el-button size="mini" type="danger" @@click="remove(scope.row)">删除</el-button>
+                    </el-button-group>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-if="!loading && !comments.length" description="暂无评论"></el-empty>
+        <div class="comments-footer">
+            <span>共 {{total}} 条</span>
+            <el-button size="mini" :disabled="begin === 0" @@click="previous">上一页</el-button>
+            <el-button size="mini" :disabled="comments.length < count" @@click="next">下一页</el-button>
+        </div>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .comments-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+        .comments-toolbar > .el-input__inner { width:230px; }
+        .comments-toolbar > .el-input { width:190px; }
+        .comments-toolbar > .el-input:nth-of-type(2) { width:170px; }
+        .comments-alert { margin-bottom:12px; }
+        .comments-muted { color:#909399; }
+        .comments-footer { display:flex; gap:10px; align-items:center; justify-content:flex-end; padding-top:14px; color:#606266; }
+        @@media(max-width:800px) { .comments-toolbar > .el-input__inner, .comments-toolbar > .el-input { width:100%; } }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-comments-app',
+            data: {
+                accountId: @Model.AccountId,
+                msgDataId: 0,
+                articleIndex: null,
+                commentType: 0,
+                begin: 0,
+                count: 20,
+                total: 0,
+                comments: [],
+                commentsOpen: true,
+                loading: false,
+                articleChanging: false,
+                lastError: ''
+            },
+            computed: {
+                canLoad() { return !!this.accountId && Number(this.msgDataId) > 0; }
+            },
+            methods: {
+                requestPayload() {
+                    return {
+                        accountId: Number(this.accountId),
+                        msgDataId: Number(this.msgDataId),
+                        index: this.articleIndex === null || this.articleIndex === ''
+                            ? null : Number(this.articleIndex)
+                    };
+                },
+                checkResponse(response) {
+                    const body = response.data || {};
+                    if (!body.success) throw new Error(body.msg || '微信评论操作失败。');
+                    return body.data || {};
+                },
+                load() {
+                    if (!this.canLoad || this.loading) return;
+                    this.loading = true;
+                    this.lastError = '';
+                    const payload = this.requestPayload();
+                    let query = '@Url.Page("Index")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(payload.accountId)
+                        + '&msgDataId=' + encodeURIComponent(payload.msgDataId)
+                        + '&begin=' + encodeURIComponent(this.begin)
+                        + '&count=' + encodeURIComponent(this.count)
+                        + '&type=' + encodeURIComponent(this.commentType);
+                    if (payload.index !== null) query += '&index=' + encodeURIComponent(payload.index);
+                    return service.get(query, { customAlert: false })
+                        .then(response => {
+                            const data = this.checkResponse(response);
+                            this.total = data.total || 0;
+                            this.comments = data.comments || [];
+                        })
+                        .catch(error => { this.lastError = error.message || '读取评论失败。'; })
+                        .finally(() => { this.loading = false; });
+                },
+                post(handler, payload) {
+                    return service.post('@Url.Page("Index")?handler=' + handler + '&uid=@Model.Uid',
+                        payload, { customAlert: false }).then(response => this.checkResponse(response));
+                },
+                operation(handler, row, content) {
+                    const payload = Object.assign({}, this.requestPayload(), {
+                        userCommentId: row.userCommentId
+                    });
+                    if (content !== undefined) payload.content = content;
+                    return this.post(handler, payload).then(() => {
+                        this.$message.success('评论操作成功。');
+                        return this.load();
+                    }).catch(error => this.$message.error(error.message || '评论操作失败。'));
+                },
+                mark(row) { return this.operation('MarkAjax', row); },
+                unmark(row) { return this.operation('UnmarkAjax', row); },
+                remove(row) {
+                    return this.$confirm('确定删除此评论吗？', '请确认', { type: 'warning' })
+                        .then(() => this.operation('DeleteAjax', row))
+                        .catch(() => {});
+                },
+                reply(row) {
+                    return this.$prompt('请输入回复内容（最多 100 个字符）', '回复评论', {
+                        inputValidator: value => value && value.trim().length <= 100
+                            ? true : '回复内容不能为空且不能超过 100 个字符',
+                        inputType: 'textarea'
+                    }).then(({ value }) => this.operation('ReplyAjax', row, value));
+                },
+                deleteReply(row) {
+                    return this.$confirm('确定删除此回复吗？', '请确认', { type: 'warning' })
+                        .then(() => this.operation('DeleteReplyAjax', row))
+                        .catch(() => {});
+                },
+                toggleComments() {
+                    if (!this.canLoad || this.articleChanging) return;
+                    this.articleChanging = true;
+                    const handler = this.commentsOpen ? 'CloseAjax' : 'OpenAjax';
+                    this.post(handler, this.requestPayload())
+                        .then(() => {
+                            this.commentsOpen = !this.commentsOpen;
+                            this.$message.success('评论开关操作成功。');
+                        })
+                        .catch(error => this.$message.error(error.message || '评论开关操作失败。'))
+                        .finally(() => { this.articleChanging = false; });
+                },
+                previous() {
+                    this.begin = Math.max(0, this.begin - this.count);
+                    return this.load();
+                },
+                next() {
+                    this.begin += this.count;
+                    return this.load();
+                }
+            }
+        });
+    </script>
+}

@@ -123,6 +123,15 @@
                     <el-table-column prop="mediaId" :label="ncfST('Operations.MediaId')" min-width="220"></el-table-column>
                     <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
                     <el-table-column prop="errorMessage" :label="ncfST('Operations.Error')" min-width="220"></el-table-column>
+                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="120">
+                        <template slot-scope="scope">
+                            <el-button v-if="scope.row.remoteMessageId" size="mini" type="primary"
+                                       :loading="refreshingGroupId === scope.row.id"
+                                       @@click="refreshGroupStatus(scope.row)">
+                                {{ ncfST('Operations.Refresh') }}
+                            </el-button>
+                        </template>
+                    </el-table-column>
                 </el-table>
             </el-tab-pane>
 
@@ -192,6 +201,7 @@
                 submitting: false,
                 creating: false,
                 refreshing: false,
+                refreshingGroupId: 0,
                 deletingRuleId: 0
             },
             created() { this.loadData(); },
@@ -257,6 +267,20 @@
                         .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Submit')); return this.loadData(); })
                         .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); })
                         .finally(() => { this.submitting = false; });
+                },
+                refreshGroupStatus(row) {
+                    if (this.refreshingGroupId) return;
+                    this.refreshingGroupId = row.id;
+                    return service.post('@Url.Page("Index")?handler=RefreshGroupStatusAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        taskId: row.id
+                    }, { customAlert: true }).then(res => {
+                        const body = res.data || {};
+                        if (!body.success) throw new Error(body.msg);
+                        return this.loadData();
+                    }).catch(error => {
+                        this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed'));
+                    }).finally(() => { this.refreshingGroupId = 0; });
                 },
                 createCampaign() {
                     if (this.creating) return;

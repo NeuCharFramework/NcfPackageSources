@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261226
     Change description: Add certificate-backed refund request and query operations with audit logging.
 
+    Modified by: Senparc - 20261227
+    Change description: Expose validated merchant configuration for payment notifications.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin;
@@ -611,6 +614,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     tooLongErrorCode, tooLongErrorMessage)
                 : WeixinPaymentInputValidation.Valid();
         }
+
+        public Task<WeixinPaymentMerchantConfiguration> GetMerchantConfigurationAsync(
+            int accountId)
+            => GetConfigurationAsync(accountId);
 
         private async Task<WeixinPaymentMerchantConfiguration> GetConfigurationAsync(
             int accountId, bool requiresCertificate = false)

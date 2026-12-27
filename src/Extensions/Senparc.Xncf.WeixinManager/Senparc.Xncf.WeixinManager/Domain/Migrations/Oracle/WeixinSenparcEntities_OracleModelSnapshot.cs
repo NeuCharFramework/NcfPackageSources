@@ -1527,6 +1527,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Oracle
                         .HasMaxLength(4000)
                         .HasColumnType("NCLOB");
 
+                    b.Property<string>("ComponentVerifyTicketProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("NCLOB");
+
+                    b.Property<DateTime?>("ComponentVerifyTicketReceivedAt")
+                        .HasColumnType("TIMESTAMP(7)");
+
                     b.Property<bool>("Enabled")
                         .HasColumnType("NUMBER(1)");
 

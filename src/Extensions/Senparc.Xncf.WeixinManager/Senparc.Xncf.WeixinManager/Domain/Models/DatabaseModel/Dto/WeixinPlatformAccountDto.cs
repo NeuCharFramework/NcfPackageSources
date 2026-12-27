@@ -9,6 +9,9 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
 
+    Modified by: Senparc - 20261227
+    Change description: Expose non-secret VerifyTicket receipt time for Open Platform administration.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -57,6 +60,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
         public string ComponentSecret { get; set; }
         public string ComponentToken { get; set; }
         public string ComponentEncodingAESKey { get; set; }
+        public System.DateTime? ComponentVerifyTicketReceivedAt { get; set; }
         public string AgentUrl { get; set; }
         public string AgentToken { get; set; }
         public string SenparcWechatAgentKey { get; set; }

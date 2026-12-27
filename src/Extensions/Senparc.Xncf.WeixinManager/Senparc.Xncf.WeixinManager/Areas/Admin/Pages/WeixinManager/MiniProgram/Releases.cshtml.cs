@@ -154,6 +154,58 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
             }
         }
 
+        public async Task<IActionResult> OnPostGrayPlanAjaxAsync(
+            [FromBody] ReleaseContextRequest request)
+        {
+            try
+            {
+                return Ok(await _releases.GetGrayReleasePlanAsync(
+                    request.AccountId,
+                    request.AuthorizerId,
+                    request.ComponentVerifyTicket,
+                    User?.Identity?.Name).ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostGrayStartAjaxAsync(
+            [FromBody] GrayReleaseRequest request)
+        {
+            try
+            {
+                return Ok(await _releases.StartGrayReleaseAsync(
+                    request.AccountId,
+                    request.AuthorizerId,
+                    request.ComponentVerifyTicket,
+                    request.GrayPercentage,
+                    User?.Identity?.Name).ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostGrayRevertAjaxAsync(
+            [FromBody] ReleaseContextRequest request)
+        {
+            try
+            {
+                return Ok(await _releases.RevertGrayReleaseAsync(
+                    request.AccountId,
+                    request.AuthorizerId,
+                    request.ComponentVerifyTicket,
+                    User?.Identity?.Name).ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
         public class ReleaseContextRequest
         {
             public int AccountId { get; set; }
@@ -175,6 +227,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
             public string FirstClass { get; set; }
             public string SecondClass { get; set; }
             public string ThirdClass { get; set; }
+        }
+
+        public sealed class GrayReleaseRequest : ReleaseContextRequest
+        {
+            public int GrayPercentage { get; set; }
         }
     }
 }

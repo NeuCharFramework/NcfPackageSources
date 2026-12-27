@@ -1506,6 +1506,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Dm
                         .HasMaxLength(4000)
                         .HasColumnType("NVARCHAR2(4000)");
 
+                    b.Property<string>("ComponentVerifyTicketProtected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("NVARCHAR2(4000)");
+
+                    b.Property<DateTime?>("ComponentVerifyTicketReceivedAt")
+                        .HasColumnType("TIMESTAMP");
+
                     b.Property<bool>("Enabled")
                         .HasColumnType("BIT");
 

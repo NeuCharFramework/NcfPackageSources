@@ -97,5 +97,24 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             ErrorMessage = errorMessage?.Trim();
             SetUpdateTime();
         }
+
+        public void RecordRemoteStatus(string remoteStatus)
+        {
+            if (string.IsNullOrWhiteSpace(remoteStatus))
+            {
+                throw new ArgumentException("微信群发状态不能为空。", nameof(remoteStatus));
+            }
+
+            remoteStatus = remoteStatus.Trim();
+            if (remoteStatus.Length > 30)
+            {
+                throw new ArgumentOutOfRangeException(nameof(remoteStatus),
+                    "微信群发状态长度不能超过 30 个字符。");
+            }
+
+            Status = remoteStatus;
+            ErrorMessage = null;
+            SetUpdateTime();
+        }
     }
 }

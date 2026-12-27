@@ -287,6 +287,94 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
         }
 
+        public Task<JObject> GetGrayReleasePlanAsync(
+            int accountId,
+            int authorizerId,
+            string componentVerifyTicket,
+            string operatorName)
+            => ExecuteGrayReleaseAsync(
+                accountId,
+                authorizerId,
+                componentVerifyTicket,
+                operatorName,
+                "mini-program.gray-plan",
+                token => CodeApi.GetGrayReleasePlan(token));
+
+        public Task<JObject> StartGrayReleaseAsync(
+            int accountId,
+            int authorizerId,
+            string componentVerifyTicket,
+            int grayPercentage,
+            string operatorName)
+        {
+            if (grayPercentage is < 1 or > 100)
+            {
+                throw new InvalidOperationException("Gray release percentage must be between 1 and 100.");
+            }
+
+            return ExecuteGrayReleaseAsync(
+                accountId,
+                authorizerId,
+                componentVerifyTicket,
+                operatorName,
+                "mini-program.gray-start",
+                token => CodeApi.GrayRelease(token, grayPercentage),
+                $"percentage:{grayPercentage}");
+        }
+
+        public Task<JObject> RevertGrayReleaseAsync(
+            int accountId,
+            int authorizerId,
+            string componentVerifyTicket,
+            string operatorName)
+            => ExecuteGrayReleaseAsync(
+                accountId,
+                authorizerId,
+                componentVerifyTicket,
+                operatorName,
+                "mini-program.gray-revert",
+                token => CodeApi.RevertGrayRelease(token));
+
+        private async Task<JObject> ExecuteGrayReleaseAsync(
+            int accountId,
+            int authorizerId,
+            string componentVerifyTicket,
+            string operatorName,
+            string action,
+            Func<string, object> request,
+            string detail = null)
+        {
+            var account = await GetOpenAccountAsync(accountId).ConfigureAwait(false);
+            var authorizer = await GetAuthorizerAsync(accountId, authorizerId).ConfigureAwait(false);
+            try
+            {
+                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
+                var authorizerToken = RefreshAuthorizerToken(account, componentAccessToken, authorizer);
+                await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
+                var payload = ToPayload(request(authorizerToken.AccessToken));
+                EnsureSuccess(payload, "The Mini Program gray release operation failed.");
+                await _audit.RecordAsync(
+                    account.Id,
+                    PlatformType.Open,
+                    operatorName,
+                    action,
+                    true,
+                    $"authorizer:{authorizer.AuthorizerAppId};{detail ?? "gray-release"}").ConfigureAwait(false);
+                return payload;
+            }
+            catch (Exception ex)
+            {
+                await _audit.RecordAsync(
+                    account.Id,
+                    PlatformType.Open,
+                    operatorName,
+                    action,
+                    false,
+                    ex.Message).ConfigureAwait(false);
+                throw;
+            }
+        }
+
         private async Task<WeixinPlatformAccount> GetOpenAccountAsync(int accountId)
         {
             var account = await _accounts.GetObjectAsync(
