@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261218
     Change description: Add mail-folder and Mail.ReadWrite actions with delegated-scope metadata.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;

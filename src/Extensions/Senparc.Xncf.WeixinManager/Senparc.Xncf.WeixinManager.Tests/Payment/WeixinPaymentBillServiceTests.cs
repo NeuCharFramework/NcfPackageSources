@@ -38,7 +38,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
             Assert.IsFalse(futureDate.IsValid);
             Assert.AreEqual("BILL_DATE_FUTURE", futureDate.ErrorCode);
             Assert.IsFalse(invalidType.IsValid);
-            Assert.AreEqual("BILL_TYPE_INVALID", invalidType.ErrorCode);
+            Assert.AreEqual("BILL_KIND_UNSUPPORTED", invalidType.ErrorCode);
         }
 
         [TestMethod]
@@ -65,7 +65,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
         }
 
         [TestMethod]
-        public async Task FundflowBillMapsToFundflowProviderDiscriminator()
+        public async Task FundflowBillIsNotRoutedThroughTradeDownload()
         {
             var sdk = new FakeBillSdk("资金流水\r\n2026-12-26,100\r\n");
             var audit = new FakeAuditSink();
@@ -74,11 +74,10 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
             var result = await service.DownloadAsync(
                 42, "2026-12-26", "fundflow", "BASIC", "operator");
 
-            Assert.IsTrue(result.Success);
-            Assert.AreEqual("fundflow", result.BillKind);
-            Assert.AreEqual("BASIC", result.BillType);
-            Assert.AreEqual("FUND_FLOW", sdk.Request.LegacyRequest.BillType);
-            Assert.AreEqual("BASIC", sdk.Request.BillType);
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual("BILL_KIND_UNSUPPORTED", result.ErrorCode);
+            Assert.IsNull(sdk.Request);
+            Assert.IsFalse(audit.Records[0].Success);
         }
 
         [TestMethod]

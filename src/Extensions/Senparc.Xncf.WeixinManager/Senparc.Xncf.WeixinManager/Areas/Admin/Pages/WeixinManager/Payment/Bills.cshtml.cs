@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Bills.cshtml.cs
-    File description: Administrative WeChat Pay trade and fundflow bill downloads.
+    File description: Administrative WeChat Pay trade bill downloads.
 
     Created by: Senparc - 20261227
 

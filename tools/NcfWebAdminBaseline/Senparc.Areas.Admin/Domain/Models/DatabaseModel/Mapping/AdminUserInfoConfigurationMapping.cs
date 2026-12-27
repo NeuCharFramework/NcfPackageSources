@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261222
     Change description: Expand Admin password storage for post-quantum password envelopes.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

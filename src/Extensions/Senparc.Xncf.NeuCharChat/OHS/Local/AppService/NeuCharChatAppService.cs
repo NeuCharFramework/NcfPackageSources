@@ -97,6 +97,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Xncf.NeuCharChat.Domain;

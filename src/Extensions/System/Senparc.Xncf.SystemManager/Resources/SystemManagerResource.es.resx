@@ -50,4 +50,34 @@
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>La revisión objetivo del ChangeSet falta o está obsoleta.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>No se pudo publicar el objetivo.</value></data>
   <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>Se requiere un motivo de rechazo.</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>Ejecutar comprobación de seguridad</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>Comprobaciones solo para administradores del hash de contraseñas, la capacidad PQC, los directorios de claves y la configuración de firma JWT</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>Superado</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>Advertencia</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>Fallido</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>Hash de contraseñas</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Los hashes Argon2id se pueden crear y verificar correctamente.</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>La comprobación automática de Argon2id ha fallado; el sistema no puede crear o verificar de forma fiable el nuevo formato de hash de contraseñas.</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>Tiempo de ejecución de criptografía poscuántica</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>MLKem.IsSupported es false para el proveedor criptográfico activo; los nuevos valores seguirán usando la protección v1 compatible.</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>Implemente un entorno de Windows compatible con PQC o una imagen Linux con OpenSSL 3.5 o posterior.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>ML-KEM es compatible, pero no hay ningún proveedor de claves poscuánticas registrado.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>Compruebe el registro de dependencias de IPostQuantumKeyProvider.</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 y el proveedor de claves poscuánticas están habilitados.</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>Clave de firma JWT</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey no está configurado.</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey todavía es un valor de plantilla.</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>Proporcione mediante una configuración segura una clave aleatoria de alta entropía de al menos 32 bytes.</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey tiene menos de 32 bytes.</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>Rote la clave por una clave aleatoria de alta entropía de al menos 32 bytes.</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>La clave de firma JWT cumple la longitud mínima actual.</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>Directorio de claves criptográficas</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} todavía no existe.</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>Confirme el acceso de escritura persistente y restaure o rote el material de clave que falta.</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} existe; audite las ACL de Windows por separado mediante la política del host.</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} existe y sus permisos Unix no están abiertos al grupo ni a otros usuarios.</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>{0} concede permisos demasiado amplios al grupo o a otros usuarios.</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>Restrinja el directorio y los archivos de claves privadas a la cuenta de la aplicación.</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} existe, pero no se pudieron leer sus permisos.</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>Solicite a operaciones que verifique la ACL del directorio o los permisos Unix.</value></data>
 </root>

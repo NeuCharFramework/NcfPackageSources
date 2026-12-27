@@ -55,6 +55,9 @@
     Modified by: Senparc - 20261215
     Change description: v1.2.0-preview.7 Add explicit development identity binding management.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;

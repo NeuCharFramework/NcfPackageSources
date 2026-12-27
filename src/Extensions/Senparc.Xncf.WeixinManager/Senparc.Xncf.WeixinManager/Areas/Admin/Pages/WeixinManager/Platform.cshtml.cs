@@ -184,6 +184,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                     "content" => "/Admin/WeixinManager/Article",
                     "audience" => "/Admin/WeixinManager/WeixinUser",
                     "engagement" => "/Admin/WeixinManager/Operations",
+                    "analytics" => "/Admin/WeixinManager/Analytics",
                     _ => null
                 };
                 if (actualPath != null)
@@ -224,6 +225,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))
             {
                 return $"/Admin/WeixinManager/OpenPlatform/Authorization?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                    + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
+            }
+            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
+                string.Equals(section.Key, "apps", StringComparison.OrdinalIgnoreCase))
+            {
+                return $"/Admin/WeixinManager/OpenPlatform/CodeTemplates?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&

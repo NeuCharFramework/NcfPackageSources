@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WorkBuddyRunChatToolAsyncActionMonitor.cs
+    File description: Senparc.Xncf.WorkBuddy.Application.ChatTools related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using Senparc.Ncf.XncfBase.ChatTools;
 using Senparc.Xncf.WorkBuddy.Domain.Services;
 

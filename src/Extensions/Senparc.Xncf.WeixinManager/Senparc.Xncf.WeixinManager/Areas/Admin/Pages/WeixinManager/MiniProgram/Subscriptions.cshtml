@@ -12,6 +12,9 @@
             <a class="el-button el-button--text" href="@Url.Page("Testers", new { uid = Model.Uid, accountId = Model.AccountId })">
                 @XR["MiniProgram.TesterTitle"]
             </a>
+            <a class="el-button el-button--text" href="@Url.Page("Links", new { uid = Model.Uid, accountId = Model.AccountId })">
+                URL links
+            </a>
             <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
         </div>
         <el-alert type="warning" :closable="false" show-icon

@@ -61,8 +61,9 @@
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Dependency update from Senparc.Xncf.XncfBuilder to 1.0.2-preview.3
         [2026-12-16] v1.0.3-preview.5 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
-        [2026-12-18] v1.0.4-preview.6 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.9
+        [2026-12-27] v1.0.4-preview.6 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.9
         1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
+        2. Updated referenced Senparc packages for compatibility with the current module integrations.
 </PackageReleaseNotes>
     <Configurations>Debug;Release;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
   </PropertyGroup>

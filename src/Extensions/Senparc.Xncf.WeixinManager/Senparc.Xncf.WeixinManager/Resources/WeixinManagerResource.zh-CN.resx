@@ -638,6 +638,8 @@
   <data name="MiniProgram.TesterBound" xml:space="preserve"><value>体验成员绑定请求已提交。</value></data>
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>体验成员解绑请求已提交。</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>体验成员操作失败。</value></data>
+  <data name="MiniProgram.Analytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="Payment.AdvancedQueries" xml:space="preserve"><value>海关与分账查询</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>查询灰度计划</value></data>
   <data name="MiniProgram.StartGray" xml:space="preserve"><value>开始灰度发布</value></data>

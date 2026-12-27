@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.1-preview.6 Recover existing module menu entries when rebuilding admin navigation.
+
 ----------------------------------------------------------------*/
 
 
@@ -144,6 +147,16 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
             var topMenu = await _sysMenuService.Value.GetObjectAsync(z => z.MenuName == "扩展模块").ConfigureAwait(false);
             var startUrl = GetStartUrl(register);
             var currentMenu = await _sysMenuService.Value.GetObjectAsync(z => z.ParentId == topMenu.Id && z.Url == startUrl).ConfigureAwait(false);
+            if (currentMenu == null)
+            {
+                var installedModule = await base.GetObjectAsync(z => z.Uid == register.Uid).ConfigureAwait(false);
+                if (installedModule != null && !installedModule.MenuId.IsNullOrEmpty())
+                {
+                    currentMenu = await _sysMenuService.Value
+                        .GetObjectAsync(z => z.Id == installedModule.MenuId)
+                        .ConfigureAwait(false);
+                }
+            }
 
             SysMenuDto menuDto;
 
@@ -153,6 +166,7 @@ namespace Senparc.Xncf.XncfModuleManager.Domain.Services
                 menuDto = _sysMenuService.Value.Mapper.Map<SysMenuDto>(currentMenu);
                 menuDto.MenuName = register.MenuName;//updatemenu name
                 menuDto.Icon = register.Icon;
+                menuDto.Url = startUrl;
             }
             else
             {

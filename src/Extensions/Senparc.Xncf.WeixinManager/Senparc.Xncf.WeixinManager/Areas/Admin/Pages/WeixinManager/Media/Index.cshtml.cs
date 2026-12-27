@@ -1,3 +1,18 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Index.cshtml.cs
+    File description: Official-account media inventory administration.
+
+    Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20261227
+    Change description: Use real MP permanent-media inventory APIs with paging,
+    counts, audited deletion, and account-token validation.
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using Senparc.Ncf.Core.Enums;
@@ -15,20 +30,20 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Media
     public class IndexModel : BaseAdminWeixinManagerModel
     {
         private readonly MpAccountService _accounts;
-        private readonly ServiceBase<WeixinMediaAsset> _assets;
         private readonly WeixinArticleService _articles;
+        private readonly WeixinMediaInventoryService _inventory;
 
         public IReadOnlyList<MpAccount> Accounts { get; private set; } = Array.Empty<MpAccount>();
         public int AccountId { get; private set; }
 
         public IndexModel(Lazy<XncfModuleService> xncfModuleService,
-            MpAccountService accounts, ServiceBase<WeixinMediaAsset> assets,
-            WeixinArticleService articles)
+            MpAccountService accounts, WeixinArticleService articles,
+            WeixinMediaInventoryService inventory)
             : base(xncfModuleService)
         {
             _accounts = accounts;
-            _assets = assets;
             _articles = articles;
+            _inventory = inventory;
         }
 
         public async Task OnGetAsync(int accountId = 0)
@@ -38,21 +53,47 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Media
             AccountId = accountId > 0 ? accountId : (Accounts.Count > 0 ? Accounts[0].Id : 0);
         }
 
-        public async Task<IActionResult> OnGetAjaxAsync(int accountId)
+        public async Task<IActionResult> OnGetAjaxAsync(
+            int accountId, string mediaType = "image", int page = 1, int pageSize = 20)
         {
-            var assets = await _assets.GetObjectListAsync(1, 200, z => z.MpAccountId == accountId,
-                z => z.AddTime, OrderingType.Descending).ConfigureAwait(false);
-            return Ok(new { items = assets.Select(z => new
+            try
             {
-                z.Id,
-                z.Name,
-                z.MediaType,
-                z.ContentType,
-                z.Status,
-                z.RemoteMediaId,
-                z.RemoteUrl,
-                z.Size
-            }).ToList() });
+                var result = await _inventory.ListAsync(
+                    accountId, mediaType, page, pageSize, User?.Identity?.Name)
+                    .ConfigureAwait(false);
+                var response = new
+                {
+                    items = result.Items.Select(z => new
+                    {
+                        mediaId = z.MediaId,
+                        mediaType = z.MediaType,
+                        name = z.Name,
+                        url = z.Url,
+                        updateTime = z.UpdateTime
+                    }).ToList(),
+                    mediaType = result.MediaType,
+                    page = result.Page,
+                    pageSize = result.PageSize,
+                    total = result.TotalCount,
+                    itemCount = result.ItemCount,
+                    hasMore = result.HasMore,
+                    counts = new
+                    {
+                        image = result.Counts.ImageCount,
+                        voice = result.Counts.VoiceCount,
+                        video = result.Counts.VideoCount,
+                        thumb = result.Counts.ThumbCount,
+                        news = result.Counts.NewsCount
+                    }
+                };
+                return result.Success
+                    ? Ok(response)
+                    : Ok(response, false, result.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
         }
 
         public async Task<IActionResult> OnPostUploadAjaxAsync(
@@ -80,6 +121,38 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Media
             {
                 return Ok(new { }, false, ex.Message);
             }
+        }
+
+        public async Task<IActionResult> OnPostDeleteAjaxAsync(
+            [FromBody] DeleteRequest request)
+        {
+            if (request == null)
+            {
+                return Ok(new { }, false, "素材删除参数不完整。");
+            }
+
+            try
+            {
+                var result = await _inventory.DeleteAsync(
+                    request.AccountId,
+                    request.MediaId,
+                    request.Confirm,
+                    User?.Identity?.Name).ConfigureAwait(false);
+                return result.Success
+                    ? Ok(new { mediaId = result.MediaId })
+                    : Ok(new { mediaId = result.MediaId }, false, result.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public sealed class DeleteRequest
+        {
+            public int AccountId { get; set; }
+            public string MediaId { get; set; }
+            public bool Confirm { get; set; }
         }
     }
 }

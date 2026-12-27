@@ -60,6 +60,12 @@
     Modified by: Senparc - 20261227
     Change description: Register the legacy WeChat Pay notification workflow.
 
+    Modified by: Senparc - 20261227
+    Change description: Register the official-account media inventory workflow.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the WeCom permanent-media inventory workflow.
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;
@@ -94,6 +100,7 @@ using Senparc.Xncf.PromptRange.Domain.Services;
 using Senparc.Xncf.WeixinManager.Domain.Models.AutoMapper;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Services;
+using Senparc.Xncf.WeixinManager.Domain.Services.OpenPlatform;
 using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.WeixinManager.Connectors;
 using Senparc.Xncf.WeixinManager.WeixinClaw;
@@ -151,26 +158,63 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<MpAccountService>();
             services.AddScoped<WeixinArticleService>();
             services.AddScoped<WeixinOfficialAccountGateway>();
+            services.AddScoped<IWeixinMediaAccountProvider, MpAccountMediaAccountProvider>();
+            services.AddScoped<IWeixinMediaApiClient, SenparcWeixinMediaApiClient>();
+            services.AddScoped<IWeixinMediaAuditSink, WeixinMediaAuditLogSink>();
+            services.AddScoped<WeixinMediaInventoryService>();
+            services.AddScoped<IWeixinAnalyticsAccountProvider, MpAccountAnalyticsAccountProvider>();
+            services.AddScoped<IWeixinAnalyticsApiClient, WeixinOfficialAccountGateway>();
+            services.AddScoped<IWeixinAnalyticsSnapshotStore, WeixinAnalyticsSnapshotStore>();
+            services.AddScoped<IWeixinAnalyticsAuditSink, WeixinAuditLogAnalyticsSink>();
+            services.AddScoped<WeixinAnalyticsService>();
             services.AddScoped<WeixinOperationsService>();
             services.AddScoped<WeixinCustomerServiceService>();
             services.AddScoped<WeixinMiniProgramService>();
+            services.AddScoped<IWeixinMiniProgramAccountProvider,
+                WeixinMiniProgramAccountProvider>();
+            services.AddScoped<IWeixinMiniProgramDataCubeApiClient,
+                SenparcWeixinMiniProgramDataCubeApiClient>();
+            services.AddScoped<IWeixinMiniProgramAnalyticsAuditSink,
+                WeixinMiniProgramAnalyticsAuditLogSink>();
+            services.AddScoped<WeixinMiniProgramAnalyticsService>();
             services.AddScoped<WeixinPaymentConfigurationService>();
             services.AddScoped<WeixinPaymentOrderService>();
             services.AddScoped<IWeixinPaymentNotificationVerifier, LegacyTenPayNotificationVerifier>();
             services.AddScoped<WeixinPaymentNotificationService>();
             services.AddScoped<WeixinPaymentBillService>();
+            services.AddScoped<WeixinPaymentReadOnlyService>();
             services.AddScoped<WeixinOpenPlatformService>();
             services.AddScoped<WeixinOpenPlatformAuthorizerService>();
+            services.AddScoped<WeixinOpenPlatformDiagnosticsService>();
+            services.AddScoped<WeixinOpenPlatformCodeTemplateService>();
             services.AddScoped<WeixinMiniProgramReleaseService>();
             services.AddScoped<WeixinMiniProgramTesterService>();
             services.AddScoped<WeixinWorkDiagnosticsService>();
             services.AddScoped<WeixinWorkMessagingService>();
+            services.AddScoped<IWeixinWorkMediaAccountProvider,
+                WeixinWorkMediaAccountProvider>();
+            services.AddScoped<IWeixinWorkMediaApiClient,
+                SenparcWeixinWorkMediaApiClient>();
+            services.AddScoped<IWeixinWorkMediaAuditSink,
+                WeixinWorkMediaAuditLogSink>();
+            services.AddScoped<WeixinWorkMediaService>();
             services.AddScoped<WeixinWorkCustomerServiceService>();
+            services.AddScoped<IWeixinWorkCustomerTagAccountProvider,
+                WeixinWorkCustomerTagAccountProvider>();
+            services.AddScoped<IWeixinWorkCustomerTagApiClient,
+                SenparcWeixinWorkCustomerTagApiClient>();
+            services.AddScoped<IWeixinWorkCustomerTagAuditSink,
+                WeixinWorkCustomerTagAuditLogSink>();
+            services.AddScoped<WeixinWorkCustomerTagService>();
             services.AddScoped<WeixinMenuService>();
             services.AddScoped<IWeixinCommentAccountProvider, MpAccountCommentAccountProvider>();
             services.AddScoped<IWeixinCommentApiClient, SenparcWeixinCommentApiClient>();
             services.AddScoped<IWeixinCommentAuditSink, WeixinCommentAuditLogSink>();
             services.AddScoped<WeixinCommentService>();
+            services.AddScoped<IWeixinSemanticAccountProvider, MpAccountSemanticAccountProvider>();
+            services.AddScoped<IWeixinSemanticApiClient, SenparcWeixinSemanticApiClient>();
+            services.AddScoped<IWeixinSemanticAuditSink, WeixinSemanticAuditLogSink>();
+            services.AddScoped<WeixinSemanticService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
             services.AddScoped<WeixinAccountOperationService>();

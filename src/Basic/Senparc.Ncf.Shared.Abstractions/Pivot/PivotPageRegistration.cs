@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Ncf.Shared.Abstractions capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

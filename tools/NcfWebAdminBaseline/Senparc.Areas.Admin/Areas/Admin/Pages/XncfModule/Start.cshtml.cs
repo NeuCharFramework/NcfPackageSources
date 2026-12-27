@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -745,14 +748,22 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
             bool mustUpdate = false;
             if (uid.IsNullOrEmpty())
             {
-                throw new Exception(_localizer["Xncf.ModuleIdNotProvided"]);
+                return BadRequest(new
+                {
+                    success = false,
+                    msg = _localizer["Xncf.ModuleIdNotProvided"].Value
+                });
             }
 
             Ncf.Core.Models.DataBaseModel.XncfModule xncfModule = await _xncfModuleService.GetObjectAsync(z => z.Uid == uid).ConfigureAwait(false);
 
             if (xncfModule == null)
             {
-                throw new Exception(_localizer["Xncf.ModuleNotAdded"]);
+                return NotFound(new
+                {
+                    success = false,
+                    msg = _localizer["Xncf.ModuleNotAdded"].Value
+                });
             }
             IEnumerable<string> xncfModuleUpdateLog = new List<string>();
             if (!xncfModule.UpdateLog.IsNullOrEmpty())

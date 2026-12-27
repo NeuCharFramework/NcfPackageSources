@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261218
     Change description: Allow safe RTF extraction and Workspace preview.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

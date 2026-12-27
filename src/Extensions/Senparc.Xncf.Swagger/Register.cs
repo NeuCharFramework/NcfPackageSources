@@ -34,6 +34,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.0.2-preview.3 Sanitize duplicate XML documentation members before Swagger generation.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Xncf.Swagger capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;

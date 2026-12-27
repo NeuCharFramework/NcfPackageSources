@@ -244,9 +244,16 @@
             [2026-12-16] Extend administrator password protection with a versioned ML-KEM-768 protected verifier and automatic legacy migration.
             1. Keep Argon2id for password work-factor resistance while protecting the stored verifier envelope with the existing post-quantum secret protector.
             2. Create new administrators with the latest format and upgrade older formats after successful authentication.
-            [2026-12-18] v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+            [2026-12-27] v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
             1. Add safe ChangeSet promotion controls and expose stable FunctionRender keys to Chat selectors.
             2. Keep administrator authentication, OAuth callback handling, and tenant-scoped administration behavior compatible.
+            3. Synchronized user-facing localization resources and preserved format placeholders across supported cultures.
+            4. refactor AdminFooter.js to simplify footer visibility handling and remove unused tab activity handler.
+            5. add Weixin Open Platform services for authorization, payment, diagnostics, and messaging.
+            6. add mini program diagnostics and merchant diagnostics pages.
+            7. enhance platform management with multi-level workflows and customer service features.
+            8. update CSS variables for admin layout and components.
+            9. Refined affected module integration behavior while preserving the existing public contract.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

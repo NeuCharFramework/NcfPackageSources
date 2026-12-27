@@ -1731,4 +1731,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>一括インストールの結果を取得できませんでした。</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>モジュールの一括インストールと有効化に失敗しました。</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>下書きを転送できませんでした。元のウィンドウはそのままです。再試行してください。</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>ステータス</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>却下</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>却下済み</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>却下理由を入力してください</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>却下理由が必要です</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>元のページに戻る</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>変更概要</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>検証計画</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>シークレットの取り扱い</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>検証証拠</value></data>
 </root>

@@ -1,0 +1,128 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.AnalyticsModel
+@{
+    ViewData["Title"] = "Mini Program DataCube analytics";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-mini-analytics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-line-chart"></i> Mini Program DataCube analytics</span>
+            <a class="el-button el-button--text"
+               href="@Url.Page("Diagnostics", new { uid = Model.Uid, accountId = Model.AccountId })">
+                @XR["MiniProgram.Diagnostics"]
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="Read-only analytics from WeChat DataCube. Daily metrics accept one completed date; no metrics are stored locally."></el-alert>
+        <el-form label-width="180px" class="weixin-mini-analytics-form">
+            <el-form-item :label="ncfST('MiniProgram.Account')">
+                <el-select v-model="accountId" filterable>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="Start date">
+                <el-date-picker v-model="beginDate" type="date" value-format="yyyy-MM-dd"
+                                :picker-options="dateOptions"></el-date-picker>
+            </el-form-item>
+            <el-form-item label="End date">
+                <el-date-picker v-model="endDate" type="date" value-format="yyyy-MM-dd"
+                                :picker-options="dateOptions"></el-date-picker>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" @@click="load">
+                    Load analytics
+                </el-button>
+            </el-form-item>
+        </el-form>
+
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  title="Configure and enable a Mini Program account before loading analytics."></el-alert>
+        <template v-if="result">
+            <el-descriptions :column="2" border size="small" class="weixin-mini-analytics-summary">
+                <el-descriptions-item :label="ncfST('MiniProgram.Account')">{{ result.accountName }}</el-descriptions-item>
+                <el-descriptions-item label="AppId">{{ result.appId }}</el-descriptions-item>
+                <el-descriptions-item label="Date range">{{ result.beginDate }} – {{ result.endDate }}</el-descriptions-item>
+                <el-descriptions-item label="Retrieved at">{{ formatTime(result.retrievedAt) }}</el-descriptions-item>
+            </el-descriptions>
+            <el-tabs v-model="activeTab" class="weixin-mini-analytics-tabs">
+                <el-tab-pane label="Daily summary" name="summary">
+                    <pre>{{ pretty(result.dailySummary) }}</pre>
+                </el-tab-pane>
+                <el-tab-pane label="Daily visit trend" name="trend">
+                    <pre>{{ pretty(result.dailyVisitTrend) }}</pre>
+                </el-tab-pane>
+                <el-tab-pane label="Page visits" name="pages">
+                    <pre>{{ pretty(result.visitPage) }}</pre>
+                </el-tab-pane>
+            </el-tabs>
+        </template>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-mini-analytics-form { max-width: 900px; margin-top: 18px; }
+        .weixin-mini-analytics-form .el-select,
+        .weixin-mini-analytics-form .el-date-editor { width: 100%; max-width: 680px; }
+        .weixin-mini-analytics-summary { margin-top: 18px; }
+        .weixin-mini-analytics-tabs { margin-top: 18px; }
+        .weixin-mini-analytics-tabs pre { max-height: 520px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--admin-text); background: var(--admin-input-bg); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-mini-analytics',
+            data: {
+                accountId: @Model.AccountId,
+                beginDate: '@Model.DefaultBeginDate',
+                endDate: '@Model.DefaultEndDate',
+                activeTab: 'summary',
+                result: null,
+                loading: false,
+                accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
+                dateOptions: {
+                    disabledDate(date) {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        return date.getTime() >= today.getTime();
+                    }
+                }
+            },
+            methods: {
+                load() {
+                    if (this.loading || !this.accountId) return;
+                    if (!this.beginDate || !this.endDate || this.beginDate !== this.endDate) {
+                        this.$message.error('DataCube daily metrics require the same completed start and end date.');
+                        return;
+                    }
+                    this.loading = true;
+                    return service.post('@Url.Page("Analytics")?handler=AnalyticsAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        beginDate: this.beginDate,
+                        endDate: this.endDate
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Mini Program analytics failed.');
+                            this.result = body.data;
+                            this.$message.success('Mini Program analytics loaded.');
+                        })
+                        .catch(error => this.$message.error(error.message || 'Mini Program analytics failed.'))
+                        .finally(() => { this.loading = false; });
+                },
+                pretty(value) { return JSON.stringify(value || {}, null, 2); },
+                formatTime(value) { return value ? new Date(value).toLocaleString() : ''; }
+            }
+        });
+    </script>
+}

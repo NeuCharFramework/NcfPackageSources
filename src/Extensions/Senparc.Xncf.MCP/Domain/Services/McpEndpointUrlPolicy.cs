@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Align shared AI package integration for compatible module builds.
+
 ----------------------------------------------------------------*/
 
 using System;

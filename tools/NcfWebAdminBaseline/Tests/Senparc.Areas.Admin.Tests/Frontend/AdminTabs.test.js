@@ -37,6 +37,9 @@ test('XNCF URLs resolve module UIDs from uid or moduleUid query parameters', fun
     assert.equal(
         tabs.moduleUidFromUrl('/Admin/NeuCharPivot/Access?moduleUid=module-b', shellHref),
         'module-b');
+    assert.equal(
+        tabs.moduleUidFromUrl('/Admin/XncfModule/Start?uid=undefined', shellHref),
+        '');
 });
 
 test('登录、外链和 Razor handler 不进入标签', function () {

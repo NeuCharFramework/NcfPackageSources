@@ -43,6 +43,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -255,12 +258,25 @@ namespace Senparc.Areas.Admin.Pages
             List<SysMenuDto> dest = new List<SysMenuDto>();
             var xncfModuleMetadata = new Dictionary<string, (string Name, string Uid)>(StringComparer.OrdinalIgnoreCase);
             int index = 60000;
+            var installedXncfModules = await _xncfModuleServiceEx
+                .GetFullListAsync(z => true)
+                .ConfigureAwait(false);
+            var moduleUidsByMenuId = installedXncfModules
+                .Where(z => !string.IsNullOrWhiteSpace(z.MenuId) && !string.IsNullOrWhiteSpace(z.Uid))
+                .GroupBy(z => z.MenuId, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(z => z.Key, z => z.First().Uid, StringComparer.OrdinalIgnoreCase);
 
             XncfRegisterManager xncfRegisterManager = new XncfRegisterManager(_serviceProvider);
 
 
             foreach (var item in sysMenuTreeItems)
             {
+                if (IsXncfModuleStartUrl(item.Url)
+                    && !item.Url.Contains("uid=", StringComparison.OrdinalIgnoreCase)
+                    && moduleUidsByMenuId.TryGetValue(item.Id, out var storedModuleUid))
+                {
+                    item.Url = AppendModuleUid(item.Url, storedModuleUid);
+                }
 
                 IXncfRegister xncfRegister = XncfRegisterList
                     .FirstOrDefault(z => !string.IsNullOrEmpty(item.Url) &&
@@ -531,6 +547,19 @@ namespace Senparc.Areas.Admin.Pages
         {
             return !string.IsNullOrWhiteSpace(url)
                    && url.Contains("/Admin/XncfModule/Start", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Restores the UID on legacy module-start menu URLs that predate the
+        /// persisted menu binding format.
+        /// </summary>
+        /// <param name="url">The stored module-start URL.</param>
+        /// <param name="uid">The UID bound to the persisted menu.</param>
+        /// <returns>The URL with the module UID appended.</returns>
+        private static string AppendModuleUid(string url, string uid)
+        {
+            var separator = url.Contains("?", StringComparison.Ordinal) ? "&" : "?";
+            return $"{url}{separator}uid={Uri.EscapeDataString(uid)}";
         }
 
         /// <summary>

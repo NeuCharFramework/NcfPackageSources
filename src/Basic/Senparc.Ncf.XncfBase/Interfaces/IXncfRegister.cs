@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend shared chat-tool contracts for admin task initiation.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Ncf.XncfBase capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;

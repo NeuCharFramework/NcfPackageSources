@@ -49,6 +49,9 @@
                 <a class="el-button" href="@Url.Page("CustomerService", new { uid = Model.Uid, accountId = Model.AccountId })">
                     企业微信客服
                 </a>
+                <a class="el-button" href="@Url.Page("Media", new { uid = Model.Uid, accountId = Model.AccountId })">
+                    企业微信素材
+                </a>
             </el-form-item>
         </el-form>
         <el-card v-if="result" shadow="never" class="weixin-work-message-result">

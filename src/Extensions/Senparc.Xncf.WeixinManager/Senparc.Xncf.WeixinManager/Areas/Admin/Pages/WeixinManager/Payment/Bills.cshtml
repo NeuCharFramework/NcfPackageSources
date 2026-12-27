@@ -8,15 +8,25 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Payment.BillManagement"]</span>
+            <a class="el-button el-button--text" href="@Url.Page("Queries")?uid=@Model.Uid">
+                Read-only queries
+            </a>
             <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
                 @XR["Payment.OrderManagement"]
             </a>
             <a class="el-button el-button--text" href="@Url.Page("Refunds")?uid=@Model.Uid">
                 @XR["Payment.RefundManagement"]
             </a>
+            <a class="el-button el-button--text" href="@Url.Page("Queries")?uid=@Model.Uid">
+                @XR["Payment.AdvancedQueries"]
+            </a>
             <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
         </div>
-        <p class="weixin-payment-hint">@XR["Payment.BillManagementHint"]</p>
+        <p class="weixin-payment-hint">
+            The installed legacy TenPay API supports trade bill downloads only.
+            Fundflow is not exposed here because it must not be routed through the
+            trade-download endpoint.
+        </p>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item">
                 <option v-if="!accountsConfigured" value="0">@XR["Payment.NoMerchantAccounts"]</option>
@@ -38,10 +48,8 @@
                                     :placeholder="ncfST('Payment.BillDate')"
                                     class="weixin-payment-input">
                     </el-date-picker>
-                    <select v-model="billKind" class="el-input__inner weixin-payment-input"
-                            @@change="changeBillKind">
+                    <select v-model="billKind" class="el-input__inner weixin-payment-input">
                         <option value="trade">@XR["Payment.TradeBill"]</option>
-                        <option value="fundflow">@XR["Payment.FundflowBill"]</option>
                     </select>
                     <select v-model="billType" class="el-input__inner weixin-payment-input">
                         <option v-for="item in billTypes" :key="item.value"
@@ -86,27 +94,13 @@
                 billKind: 'trade',
                 billType: 'ALL',
                 downloadLoading: false,
-                tradeBillTypes: [
+                billTypes: [
                     { value: 'ALL', label: ncfST('Payment.TradeBillAll') },
                     { value: 'SUCCESS', label: ncfST('Payment.TradeBillSuccess') },
                     { value: 'REFUND', label: ncfST('Payment.TradeBillRefund') }
-                ],
-                fundflowBillTypes: [
-                    { value: 'BASIC', label: ncfST('Payment.FundflowBasic') },
-                    { value: 'OPERATION', label: ncfST('Payment.FundflowOperation') },
-                    { value: 'FEES', label: ncfST('Payment.FundflowFees') }
                 ]
             },
-            computed: {
-                billTypes() {
-                    return this.billKind === 'trade'
-                        ? this.tradeBillTypes : this.fundflowBillTypes;
-                }
-            },
             methods: {
-                changeBillKind() {
-                    this.billType = this.billKind === 'trade' ? 'ALL' : 'BASIC';
-                },
                 downloadBill() {
                     if (!this.accountId || this.downloadLoading) return;
                     if (!this.billDate || !/^\d{4}-\d{2}-\d{2}$/.test(this.billDate)

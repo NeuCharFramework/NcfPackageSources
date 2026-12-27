@@ -1,0 +1,131 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AnalyticsModel
+@{
+    ViewData["Title"] = "公众号数据分析";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-mp-analytics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-line-chart"></i> 公众号每日数据分析</span>
+            <ncf-doc-help topic="weixin.operations"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="查询微信官方 AnalysisApi 的用户、图文内容和消息每日趋势；结果同时写入分析快照和操作审计。"></el-alert>
+        <el-form label-width="120px" class="weixin-mp-analytics-form">
+            <el-form-item label="公众号">
+                <el-select v-model="accountId" filterable>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.AppId)"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="起始日期">
+                <el-date-picker v-model="beginDate" type="date" value-format="yyyy-MM-dd"
+                                :picker-options="dateOptions"></el-date-picker>
+            </el-form-item>
+            <el-form-item label="结束日期">
+                <el-date-picker v-model="endDate" type="date" value-format="yyyy-MM-dd"
+                                :picker-options="dateOptions"></el-date-picker>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" @@click="load">
+                    查询每日趋势
+                </el-button>
+            </el-form-item>
+        </el-form>
+
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  title="请先配置并启用公众号账号。"></el-alert>
+        <template v-if="result">
+            <el-descriptions :column="2" border size="small" class="weixin-mp-analytics-summary">
+                <el-descriptions-item label="公众号">{{ result.accountName }}</el-descriptions-item>
+                <el-descriptions-item label="AppId">{{ result.appId }}</el-descriptions-item>
+                <el-descriptions-item label="日期范围">{{ result.beginDate }} – {{ result.endDate }}</el-descriptions-item>
+                <el-descriptions-item label="查询时间">{{ formatTime(result.retrievedAt) }}</el-descriptions-item>
+            </el-descriptions>
+            <el-table :data="result.daily" border stripe class="weixin-mp-analytics-table">
+                <el-table-column prop="date" label="日期" width="130"></el-table-column>
+                <el-table-column label="用户趋势" min-width="260">
+                    <template slot-scope="scope">
+                        <pre>{{ pretty(scope.row.userSummary) }}</pre>
+                    </template>
+                </el-table-column>
+                <el-table-column label="内容趋势" min-width="260">
+                    <template slot-scope="scope">
+                        <pre>{{ pretty(scope.row.articleSummary) }}</pre>
+                    </template>
+                </el-table-column>
+                <el-table-column label="消息趋势" min-width="260">
+                    <template slot-scope="scope">
+                        <pre>{{ pretty(scope.row.upstreamMessage) }}</pre>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </template>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-mp-analytics-form { max-width: 760px; margin-top: 18px; }
+        .weixin-mp-analytics-form .el-select,
+        .weixin-mp-analytics-form .el-date-editor { width: 100%; max-width: 620px; }
+        .weixin-mp-analytics-summary { margin-top: 18px; }
+        .weixin-mp-analytics-table { margin-top: 18px; }
+        .weixin-mp-analytics-table pre {
+            max-height: 180px; overflow: auto; white-space: pre-wrap;
+            word-break: break-word; margin: 0; color: var(--admin-text);
+            background: var(--admin-input-bg);
+        }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-mp-analytics',
+            data: {
+                accountId: @Model.AccountId,
+                beginDate: '@Model.DefaultBeginDate',
+                endDate: '@Model.DefaultEndDate',
+                result: null,
+                loading: false,
+                accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
+                dateOptions: {
+                    disabledDate(date) {
+                        const yesterday = new Date();
+                        yesterday.setHours(0, 0, 0, 0);
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        return date.getTime() > yesterday.getTime();
+                    }
+                }
+            },
+            methods: {
+                load() {
+                    if (this.loading || !this.accountId) return;
+                    this.loading = true;
+                    return service.post('@Url.Page("Analytics")?handler=DailyTrendsAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        beginDate: this.beginDate,
+                        endDate: this.endDate
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '公众号数据分析失败。');
+                            this.result = body.data;
+                            this.$message.success('公众号每日趋势已加载。');
+                        })
+                        .catch(error => this.$message.error(error.message || '公众号数据分析失败。'))
+                        .finally(() => { this.loading = false; });
+                },
+                pretty(value) { return JSON.stringify(value || {}, null, 2); },
+                formatTime(value) { return value ? new Date(value).toLocaleString() : ''; }
+            }
+        });
+    </script>
+}

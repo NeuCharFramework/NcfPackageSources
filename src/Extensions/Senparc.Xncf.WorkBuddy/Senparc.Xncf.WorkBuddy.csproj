@@ -2,8 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Version>0.1.1-preview.11</Version>
-    <PackageReleaseNotes>[2026-12-22] Add a distinct WorkBuddy Managed Agents connector alongside CodeBuddy Code.
-        1. Add WorkBuddy OpenAPI session management and ACP prompt integration.
+    <PackageReleaseNotes>        1. Add WorkBuddy OpenAPI session management and ACP prompt integration.
         2. Synchronize connector metadata across all WorkBuddy module resource locales.
         [2026-12-15] Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
         [2026-12-15] v0.1.0-preview.9 Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
@@ -12,6 +11,13 @@
         1. Updated package references and client integration metadata for the current AI WorkBuddy contract.
         [2026-12-18] v0.1.1-preview.10 Dependency update from Senparc.Ncf.AreaBase to 1.0.2-preview.3
         1. Kept project references compatible with the updated Senparc.Ncf.AreaBase contract.
+        [2026-12-22] Add a distinct WorkBuddy Managed Agents connector alongside CodeBuddy Code.
+        [2026-12-27] v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+        1. Updated referenced Senparc packages for compatibility with the current module integrations.
+        2. Implement WorkBuddy connector and associated services.
+        3. add WorkBuddyConnector to manage tasks via WorkBuddy API.
+        4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+        5. Refined affected module integration behavior while preserving the existing public contract.
 </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.WorkBuddy</AssemblyName>
     <RootNamespace>Senparc.Xncf.WorkBuddy</RootNamespace>

@@ -17,6 +17,9 @@
     Modified by: Senparc - 20261225
     Change description: Require authentication for the GitHub MCP connector template.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Connectors.Domain.Services;

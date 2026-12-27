@@ -94,6 +94,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;

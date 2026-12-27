@@ -31,6 +31,9 @@
     Modified by: Senparc - 20261218
     Change description: Register RTF content type and shared preview classification.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 

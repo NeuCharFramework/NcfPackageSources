@@ -18,11 +18,18 @@
             <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
         </div>
         <div class="filter-container">
-            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="loadData">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
                 }
+            </select>
+            <select v-model="mediaType" class="el-input__inner filter-item" @@change="changeMediaType">
+                <option value="image">image</option>
+                <option value="voice">voice</option>
+                <option value="video">video</option>
+                <option value="thumb">thumb</option>
+                <option value="news">news</option>
             </select>
             <el-button size="small" type="primary" :loading="loading" @@click="loadData">{{ ncfST('Operations.Refresh') }}</el-button>
             <el-button size="small" type="success" icon="el-icon-upload2" :loading="uploading" @@click="$refs.upload.click()">
@@ -31,16 +38,39 @@
             <input ref="upload" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="uploadFile" />
         </div>
         <el-table :data="items" border>
-            <el-table-column prop="name" :label="ncfST('Media.Name')"></el-table-column>
-            <el-table-column prop="mediaType" :label="ncfST('Media.Type')" width="150"></el-table-column>
-            <el-table-column prop="contentType" label="MIME" width="160"></el-table-column>
-            <el-table-column prop="status" :label="ncfST('Media.Status')" width="120"></el-table-column>
-            <el-table-column prop="remoteMediaId" label="media_id" min-width="220"></el-table-column>
+            <el-table-column prop="name" :label="ncfST('Media.Name')" min-width="220"></el-table-column>
+            <el-table-column prop="mediaType" :label="ncfST('Media.Type')" width="120"></el-table-column>
+            <el-table-column prop="mediaId" label="media_id" min-width="220"></el-table-column>
             <el-table-column :label="ncfST('Media.RemoteUrl')" min-width="220">
-                <template slot-scope="scope"><a v-if="scope.row.remoteUrl" :href="scope.row.remoteUrl" target="_blank">{{ scope.row.remoteUrl }}</a></template>
+                <template slot-scope="scope"><a v-if="scope.row.url" :href="scope.row.url" target="_blank">{{ scope.row.url }}</a></template>
+            </el-table-column>
+            <el-table-column label="更新时间" width="160">
+                <template slot-scope="scope">{{ formatTime(scope.row.updateTime) }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="100">
+                <template slot-scope="scope">
+                    <el-button size="mini" type="danger" @@click="deleteMedia(scope.row)">删除</el-button>
+                </template>
             </el-table-column>
         </el-table>
         <el-empty v-if="!items.length" :description="ncfST('Media.Empty')"></el-empty>
+        <div class="filter-container" style="margin-top: 12px;">
+            <span>image: {{ counts.image }}</span>
+            <span style="margin-left: 12px;">voice: {{ counts.voice }}</span>
+            <span style="margin-left: 12px;">video: {{ counts.video }}</span>
+            <span style="margin-left: 12px;">thumb: {{ counts.thumb < 0 ? 'n/a' : counts.thumb }}</span>
+            <span style="margin-left: 12px;">news: {{ counts.news }}</span>
+        </div>
+        <el-pagination
+            background
+            layout="prev, pager, next, sizes, total"
+            :current-page="page"
+            :page-size="pageSize"
+            :page-sizes="[10, 20]"
+            :total="total"
+            @@current-change="changePage"
+            @@size-change="changePageSize">
+        </el-pagination>
     </el-card>
 </div>
 
@@ -49,15 +79,64 @@
     <script>
         new Vue({
             el: '#weixin-media-app',
-            data: { accountId: @Model.AccountId, items: [], loading: false, uploading: false },
+            data: {
+                accountId: @Model.AccountId,
+                mediaType: 'image',
+                items: [],
+                counts: { image: 0, voice: 0, video: 0, thumb: 0, news: 0 },
+                page: 1,
+                pageSize: 20,
+                total: 0,
+                loading: false,
+                uploading: false
+            },
             created() { this.loadData(); },
             methods: {
                 loadData() {
                     if (!this.accountId) return;
                     this.loading = true;
-                    return service.get('@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId))
-                        .then(res => { this.items = ((res.data || {}).data || {}).items || []; })
+                    const query = '?handler=Ajax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId)
+                        + '&mediaType=' + encodeURIComponent(this.mediaType)
+                        + '&page=' + encodeURIComponent(this.page)
+                        + '&pageSize=' + encodeURIComponent(this.pageSize);
+                    return service.get('@Url.Page("Index")' + query)
+                        .then(res => {
+                            const body = (res.data || {}).data || {};
+                            this.items = body.items || [];
+                            this.counts = body.counts || this.counts;
+                            this.total = body.total || 0;
+                        })
                         .finally(() => { this.loading = false; });
+                },
+                changeAccount() { this.page = 1; this.loadData(); },
+                changeMediaType() { this.page = 1; this.loadData(); },
+                changePage(page) { this.page = page; this.loadData(); },
+                changePageSize(size) { this.pageSize = size; this.page = 1; this.loadData(); },
+                formatTime(value) {
+                    if (!value) return '';
+                    return new Date(value * 1000).toLocaleString();
+                },
+                deleteMedia(row) {
+                    return this.$confirm(
+                        '删除后将从微信公众号永久素材库移除，且无法恢复。确定继续吗？',
+                        '确认删除',
+                        { type: 'warning' })
+                        .then(() => service.post(
+                            '@Url.Page("Index")?handler=DeleteAjax&uid=@Model.Uid',
+                            { accountId: this.accountId, mediaId: row.mediaId, confirm: true },
+                            { customAlert: true }))
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '素材删除失败');
+                            if (this.items.length === 1 && this.page > 1) this.page -= 1;
+                            return this.loadData();
+                        })
+                        .catch(error => {
+                            if (error !== 'cancel' && error !== 'close') {
+                                this.$message.error(error.message || '素材删除失败');
+                            }
+                        });
                 },
                 uploadFile(event) {
                     const file = event.target.files && event.target.files[0];

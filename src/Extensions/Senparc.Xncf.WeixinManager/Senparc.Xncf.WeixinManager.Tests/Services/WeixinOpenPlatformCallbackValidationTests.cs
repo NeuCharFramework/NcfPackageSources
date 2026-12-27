@@ -49,4 +49,17 @@ public class WeixinOpenPlatformCallbackValidationTests
         StringAssert.Contains(exception.Message, "listed=2");
         Assert.IsFalse(exception.Message.Contains("refresh token", StringComparison.OrdinalIgnoreCase));
     }
+
+    [TestMethod]
+    public void QueryAuthArgumentsMatchInstalledSdkOrder()
+    {
+        var request = WeixinOpenPlatformService.BuildQueryAuthRequest(
+            "component-app",
+            "component-token",
+            "authorization-code");
+
+        Assert.AreEqual("component-app", request.ComponentAppId);
+        Assert.AreEqual("component-token", request.ComponentAccessToken);
+        Assert.AreEqual("authorization-code", request.AuthorizationCode);
+    }
 }

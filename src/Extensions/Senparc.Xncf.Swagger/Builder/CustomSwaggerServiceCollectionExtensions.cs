@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Xncf.Swagger capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;

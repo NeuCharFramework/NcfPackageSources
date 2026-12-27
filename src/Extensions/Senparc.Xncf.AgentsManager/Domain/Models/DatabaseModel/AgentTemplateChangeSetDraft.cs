@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.AgentsManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;

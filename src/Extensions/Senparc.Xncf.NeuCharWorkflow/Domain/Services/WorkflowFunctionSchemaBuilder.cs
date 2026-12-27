@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Preserve connector instance selection metadata in workflow schemas.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.NeuCharWorkflow capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.XncfBase;

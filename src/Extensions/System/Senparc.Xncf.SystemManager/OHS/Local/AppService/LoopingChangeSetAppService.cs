@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.4 Promote safe Agent and Workflow ChangeSets after approval.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Xncf.SystemManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

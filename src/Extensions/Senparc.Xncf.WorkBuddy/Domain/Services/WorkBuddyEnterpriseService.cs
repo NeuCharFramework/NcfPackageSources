@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WorkBuddyEnterpriseService.cs
+    File description: Senparc.Xncf.WorkBuddy.Domain.Services related implementation
+
+    Created by: Senparc - 20261222
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;

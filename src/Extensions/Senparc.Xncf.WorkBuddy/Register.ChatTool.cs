@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.ChatTool.cs
+    File description: Senparc.Xncf.WorkBuddy related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.XncfBase.ChatTools;
 using Senparc.Xncf.WorkBuddy.Application.ChatTools;

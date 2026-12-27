@@ -1731,4 +1731,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Результат пакетной установки не получен.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>Запрос пакетной установки и включения завершился ошибкой.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Не удалось перенести черновик. Повторите попытку; исходное окно не изменено.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Статус</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Отклонено</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Введите причину отклонения</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Требуется причина отклонения</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Вернуться на исходную страницу</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Описание изменения</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>План проверки</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Обработка секретов</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Данные проверки</value></data>
 </root>

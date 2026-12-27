@@ -1731,4 +1731,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>No se devolvió ningún resultado de instalación por lotes.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La solicitud de instalación y habilitación por lotes falló.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>No se pudo transferir el borrador. Inténtelo de nuevo; la ventana original no ha cambiado.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rechazado</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Introduzca un motivo de rechazo</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Se requiere un motivo de rechazo</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Volver a la página original</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Resumen del cambio</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Plan de validación</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Tratamiento de secretos</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Evidencia de validación</value></data>
 </root>

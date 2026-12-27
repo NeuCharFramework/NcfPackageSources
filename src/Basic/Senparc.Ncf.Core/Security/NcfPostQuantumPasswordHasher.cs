@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.3 Add post-quantum administrator password verification support.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.3 Extend Senparc.Ncf.Core capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

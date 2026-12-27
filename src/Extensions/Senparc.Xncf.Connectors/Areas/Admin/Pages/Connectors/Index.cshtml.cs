@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261225
     Change description: Require a GitHub access token when creating the GitHub MCP connector.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Encodings.Web;

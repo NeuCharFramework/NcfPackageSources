@@ -116,7 +116,8 @@
         }
         try {
             var url = new URL(String(rawUrl), baseHref || 'http://localhost/Admin/Index');
-            return String(url.searchParams.get('uid') || '').trim();
+            var uid = String(url.searchParams.get('uid') || '').trim();
+            return /^(undefined|null)$/i.test(uid) ? '' : uid;
         } catch (error) {
             return '';
         }
@@ -128,7 +129,8 @@
         }
         try {
             var url = new URL(String(rawUrl), baseHref || 'http://localhost/Admin/Index');
-            return String(url.searchParams.get('moduleUid') || url.searchParams.get('uid') || '').trim();
+            var moduleUid = String(url.searchParams.get('moduleUid') || url.searchParams.get('uid') || '').trim();
+            return /^(undefined|null)$/i.test(moduleUid) ? '' : moduleUid;
         } catch (error) {
             return '';
         }

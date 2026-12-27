@@ -638,6 +638,8 @@
   <data name="MiniProgram.TesterBound" xml:space="preserve"><value>Tester binding submitted.</value></data>
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>Tester unbinding submitted.</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>Tester operation failed.</value></data>
+  <data name="MiniProgram.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Payment.AdvancedQueries" xml:space="preserve"><value>Customs and profit-sharing queries</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>Get gray plan</value></data>
   <data name="MiniProgram.StartGray" xml:space="preserve"><value>Start gray release</value></data>

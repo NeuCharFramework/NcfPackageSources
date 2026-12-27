@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.2.0-preview.9 Add safe RTF preview rendering for Workspace documents.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

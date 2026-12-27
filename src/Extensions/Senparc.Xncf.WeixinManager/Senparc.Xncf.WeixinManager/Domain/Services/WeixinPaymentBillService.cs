@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: WeixinPaymentBillService.cs
-    File description: WeChat Pay trade and fundflow bill downloads.
+    File description: WeChat Pay trade bill downloads.
 
     Created by: Senparc - 20261227
 
@@ -190,26 +190,31 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     "A bill date cannot be in the future.");
             }
 
+            if (string.Equals(billKind?.Trim(), "fundflow",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return WeixinPaymentInputValidation.Invalid(
+                    "BILL_KIND_UNSUPPORTED",
+                    "The installed legacy TenPay API supports trade bills only.");
+            }
+
             if (string.IsNullOrWhiteSpace(billKind)
                 || !IsBillKind(billKind))
             {
                 return WeixinPaymentInputValidation.Invalid(
                     "BILL_KIND_INVALID",
-                    "The bill kind must be trade or fundflow.");
+                    "The bill kind must be trade.");
             }
 
             var normalizedKind = NormalizeBillKind(billKind);
             var normalizedType = billType?.Trim().ToUpperInvariant();
-            var validType = normalizedKind == "trade"
-                ? new[] { "ALL", "SUCCESS", "REFUND" }.Contains(normalizedType)
-                : new[] { "BASIC", "OPERATION", "FEES" }.Contains(normalizedType);
+            var validType = new[] { "ALL", "SUCCESS", "REFUND" }
+                .Contains(normalizedType);
             if (!validType)
             {
                 return WeixinPaymentInputValidation.Invalid(
                     "BILL_TYPE_INVALID",
-                    normalizedKind == "trade"
-                        ? "Trade bill type must be ALL, SUCCESS, or REFUND."
-                        : "Fundflow account type must be BASIC, OPERATION, or FEES.");
+                    "Trade bill type must be ALL, SUCCESS, or REFUND.");
             }
 
             return WeixinPaymentInputValidation.Valid();
@@ -221,12 +226,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string billType,
             WeixinPaymentOrderService.WeixinPaymentMerchantConfiguration configuration)
         {
-            // The installed Senparc.Weixin.TenPay package exposes the legacy downloadbill
-            // request. Keep the normalized kind and type alongside that exact SDK request
-            // so a provider adapter can map fundflow account_type without losing it.
-            var providerBillType = NormalizeBillKind(billKind) == "fundflow"
-                ? "FUND_FLOW"
-                : billType.ToUpperInvariant();
             return new WeixinPaymentBillSdkRequest(
                 new TenPayV3DownloadBillRequestData(
                     configuration.AppId,
@@ -234,7 +233,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     Guid.NewGuid().ToString("N"),
                     null,
                     billDate,
-                    providerBillType,
+                    billType.ToUpperInvariant(),
                     configuration.Key,
                     null,
                     "MD5"),
@@ -479,13 +478,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         }
 
         private static bool IsBillKind(string value)
-            => string.Equals(value?.Trim(), "trade", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(value?.Trim(), "fundflow", StringComparison.OrdinalIgnoreCase);
+            => string.Equals(value?.Trim(), "trade", StringComparison.OrdinalIgnoreCase);
 
         private static string NormalizeBillKind(string value)
-            => string.Equals(value?.Trim(), "fundflow", StringComparison.OrdinalIgnoreCase)
-                ? "fundflow"
-                : "trade";
+            => "trade";
 
         private sealed class PaymentConfigurationException : Exception
         {

@@ -97,3 +97,30 @@ test('info and token refresh handlers do not report success for failed responses
     assert.equal(h.messages[0].type, 'error');
     assert.equal(h.messages[1].type, 'error');
 });
+
+test('successful authorizer info refresh opens a token-safe detail view', async () => {
+    const h = harness(async url => {
+        assert.match(url, /handler=AuthorizerInfoAjax/);
+        return {
+            data: {
+                success: true,
+                data: {
+                    id: 12,
+                    authorizerAppId: 'wx-app',
+                    nickName: 'Demo',
+                    principalName: 'Demo Company',
+                    accessTokenExpiresAt: '2026-12-27T14:00:00Z',
+                    lastSyncedAt: '2026-12-27T13:45:00Z',
+                    funcInfoJson: '{"funcscope_category":{"id":1}}'
+                }
+            }
+        };
+    });
+    const row = { id: 12, authorizerAppId: 'wx-app' };
+    await h.model.getAuthorizerInfo(row);
+    assert.equal(h.model.infoVisible, true);
+    assert.equal(h.model.detailAuthorizer.principalName, 'Demo Company');
+    assert.equal(h.model.detailAuthorizer.funcInfoJson, '{"funcscope_category":{"id":1}}');
+    assert.equal(h.model.detailAuthorizer.authorizerAccessToken, undefined);
+    assert.equal(h.model.detailAuthorizer.authorizerRefreshToken, undefined);
+});

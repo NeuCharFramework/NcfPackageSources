@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261227
     Change description: Add real subscription template and message workflows.
 
+    Modified by: Senparc - 20261227
+    Change description: Add protected-credential URL Link, URL Scheme, and Short Link workflows.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json.Linq;
@@ -18,6 +21,8 @@ using Senparc.Weixin.Entities.TemplateMessage;
 using Senparc.Weixin.WxOpen.AdvancedAPIs;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.Operation;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.Template;
+using Senparc.Weixin.WxOpen.AdvancedAPIs.UrlScheme;
+using Senparc.Weixin.WxOpen.AdvancedAPIs.WxApp;
 using Senparc.Weixin.WxOpen.Containers;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
@@ -207,6 +212,258 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         }
 
         /// <summary>
+        /// Generates a real Mini Program URL Link, URL Scheme, or Short Link
+        /// through the installed Senparc.Weixin.WxOpen SDK.
+        /// </summary>
+        public async Task<JObject> GenerateLinkAsync(
+            int accountId,
+            string linkType,
+            string path,
+            string query,
+            string title,
+            string environmentVersion,
+            bool isPermanent,
+            DateTimeOffset? expiresAtUtc,
+            string operatorName)
+        {
+            var account = await GetMiniProgramAccountAsync(accountId).ConfigureAwait(false);
+            const string action = "mini-program.link-generate";
+
+            try
+            {
+                var request = ValidateLinkRequest(
+                    linkType,
+                    path,
+                    query,
+                    title,
+                    environmentVersion,
+                    isPermanent,
+                    expiresAtUtc);
+                var accessToken = await GetAccessTokenAsync(account).ConfigureAwait(false);
+
+                JObject response;
+                string link;
+                switch (request.LinkType)
+                {
+                    case WeixinMiniProgramLinkType.UrlLink:
+                        response = ToPayload(await UrlLinkApi.GenerateAsync(
+                            accessToken,
+                            request.Path,
+                            request.Query,
+                            request.EnvironmentVersion,
+                            !request.IsPermanent,
+                            request.IsPermanent ? (int?)null : 1,
+                            request.ExpiresAtUtc?.ToUnixTimeSeconds(),
+                            null,
+                            null,
+                            null,
+                            DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                        link = response.Value<string>("url_link");
+                        break;
+                    case WeixinMiniProgramLinkType.Scheme:
+                        response = ToPayload(await UrlSchemeApi.GenerateSchemeAsync(
+                            accessToken,
+                            new GenerateSchemeJumpWxa(
+                                request.Path,
+                                request.Query,
+                                request.EnvironmentVersion),
+                            !request.IsPermanent,
+                            request.ExpiresAtUtc?.UtcDateTime,
+                            DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                        link = response.Value<string>("openlink");
+                        break;
+                    case WeixinMiniProgramLinkType.ShortLink:
+                        var pageUrl = request.Path
+                            + (string.IsNullOrWhiteSpace(request.Query)
+                                ? string.Empty
+                                : "?" + request.Query);
+                        response = ToPayload(await ShortLinkApi.GenerateAsync(
+                            accessToken,
+                            pageUrl,
+                            request.Title,
+                            request.IsPermanent,
+                            DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                        link = response.Value<string>("link");
+                        break;
+                    default:
+                        throw new InvalidOperationException("Unsupported Mini Program link type.");
+                }
+
+                EnsureStrictSuccess(response, "The Mini Program link request failed.");
+                if (string.IsNullOrWhiteSpace(link))
+                {
+                    throw new InvalidOperationException(
+                        "The Mini Program link API did not return a link.");
+                }
+
+                await _audit.RecordAsync(
+                    account.Id,
+                    PlatformType.WxOpen,
+                    operatorName,
+                    action,
+                    true,
+                    $"type:{request.LinkType};path:{request.Path};permanent:{request.IsPermanent}")
+                    .ConfigureAwait(false);
+
+                return new JObject
+                {
+                    ["type"] = request.LinkType.ToString(),
+                    ["link"] = link,
+                    ["path"] = request.Path,
+                    ["query"] = request.Query,
+                    ["environmentVersion"] = request.EnvironmentVersion,
+                    ["isPermanent"] = request.IsPermanent,
+                    ["expiresAtUtc"] = request.ExpiresAtUtc?.ToString("O"),
+                    ["response"] = response
+                };
+            }
+            catch (Exception ex)
+            {
+                await RecordFailureAsync(account, operatorName, action, ex).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Validates and normalizes the input shared by the Mini Program link
+        /// endpoints without making a network request.
+        /// </summary>
+        public static WeixinMiniProgramLinkRequest ValidateLinkRequest(
+            string linkType,
+            string path,
+            string query,
+            string title,
+            string environmentVersion,
+            bool isPermanent,
+            DateTimeOffset? expiresAtUtc)
+        {
+            var normalizedType = RequireValue(
+                linkType,
+                "A Mini Program link type is required.",
+                32).ToLowerInvariant();
+            var type = normalizedType switch
+            {
+                "urllink" or "url-link" => WeixinMiniProgramLinkType.UrlLink,
+                "scheme" or "urlscheme" or "url-scheme" => WeixinMiniProgramLinkType.Scheme,
+                "shortlink" or "short-link" => WeixinMiniProgramLinkType.ShortLink,
+                _ => throw new ArgumentException(
+                    "Link type must be UrlLink, Scheme, or ShortLink.",
+                    nameof(linkType))
+            };
+
+            var normalizedPath = RequireValue(
+                path,
+                "A Mini Program page path is required.",
+                MaximumLinkPartLength);
+            if (normalizedPath.StartsWith("/", StringComparison.Ordinal)
+                || normalizedPath.IndexOfAny(new[] { '?', '#', ' ' }) >= 0
+                || normalizedPath.Any(char.IsControl))
+            {
+                throw new ArgumentException(
+                    "The Mini Program page path must not start with '/' or contain query, fragment, or whitespace characters.",
+                    nameof(path));
+            }
+
+            var normalizedQuery = NormalizeOptional(
+                query,
+                "The Mini Program query is too long.",
+                MaximumLinkPartLength);
+            if (!string.IsNullOrEmpty(normalizedQuery)
+                && normalizedQuery[0] == '?')
+            {
+                normalizedQuery = normalizedQuery.Substring(1);
+            }
+            if (!string.IsNullOrEmpty(normalizedQuery)
+                && (normalizedQuery.IndexOf('#') >= 0
+                    || normalizedQuery.Any(char.IsControl)
+                    || normalizedQuery.Any(char.IsWhiteSpace)))
+            {
+                throw new ArgumentException(
+                    "The Mini Program query must be URL-encoded and must not contain a fragment or whitespace.",
+                    nameof(query));
+            }
+
+            var normalizedEnvironment = string.IsNullOrWhiteSpace(environmentVersion)
+                ? "release"
+                : environmentVersion.Trim().ToLowerInvariant();
+            if (normalizedEnvironment != "release"
+                && normalizedEnvironment != "trial"
+                && normalizedEnvironment != "develop")
+            {
+                throw new ArgumentException(
+                    "Environment version must be release, trial, or develop.",
+                    nameof(environmentVersion));
+            }
+
+            var normalizedTitle = NormalizeOptional(
+                title,
+                "The Mini Program page title is too long.",
+                MaximumShortLinkTitleLength);
+            if (type == WeixinMiniProgramLinkType.ShortLink
+                && string.IsNullOrWhiteSpace(normalizedTitle))
+            {
+                throw new ArgumentException(
+                    "A page title is required when generating a Short Link.",
+                    nameof(title));
+            }
+            if (type == WeixinMiniProgramLinkType.ShortLink
+                && normalizedEnvironment != "release")
+            {
+                throw new ArgumentException(
+                    "Short Links can only target the published release version.",
+                    nameof(environmentVersion));
+            }
+
+            if (type == WeixinMiniProgramLinkType.ShortLink && expiresAtUtc.HasValue)
+            {
+                throw new ArgumentException(
+                    "Short Links do not accept a caller-supplied expiration time.",
+                    nameof(expiresAtUtc));
+            }
+            if (isPermanent && expiresAtUtc.HasValue)
+            {
+                throw new ArgumentException(
+                    "A permanent link must not include an expiration time.",
+                    nameof(expiresAtUtc));
+            }
+            if (!isPermanent && type != WeixinMiniProgramLinkType.ShortLink)
+            {
+                if (!expiresAtUtc.HasValue)
+                {
+                    throw new ArgumentException(
+                        "An expiration time is required for a temporary link.",
+                        nameof(expiresAtUtc));
+                }
+                if (expiresAtUtc.Value <= DateTimeOffset.UtcNow.AddMinutes(1))
+                {
+                    throw new ArgumentException(
+                        "The expiration time must be more than one minute in the future.",
+                        nameof(expiresAtUtc));
+                }
+            }
+
+            if (type == WeixinMiniProgramLinkType.ShortLink
+                && (normalizedPath.Length
+                    + (string.IsNullOrEmpty(normalizedQuery)
+                        ? 0
+                        : normalizedQuery.Length + 1)) > MaximumShortLinkUrlLength)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(path),
+                    "The Short Link page URL cannot exceed 1024 characters.");
+            }
+
+            return new WeixinMiniProgramLinkRequest(
+                type,
+                normalizedPath,
+                normalizedQuery,
+                normalizedTitle,
+                normalizedEnvironment,
+                isPermanent,
+                expiresAtUtc?.ToUniversalTime());
+        }
+
+        /// <summary>
         /// Validates and normalizes the request data used by the template-message
         /// endpoint. This is public so the administrative boundary can be tested
         /// without making a live WeChat request.
@@ -278,6 +535,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         private const int MaximumTemplateSearchOffset = 1_000;
         private const int MaximumDataLength = 32 * 1024;
         private const int MaximumDataFieldCount = 20;
+        private const int MaximumLinkPartLength = 1_024;
+        private const int MaximumShortLinkTitleLength = 20;
+        private const int MaximumShortLinkUrlLength = 1_024;
 
         private async Task<WeixinPlatformAccount> GetMiniProgramAccountAsync(int accountId)
         {
@@ -490,4 +750,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string TemplateId,
         string Page,
         JObject Data);
+
+    public enum WeixinMiniProgramLinkType
+    {
+        UrlLink,
+        Scheme,
+        ShortLink
+    }
+
+    public sealed record WeixinMiniProgramLinkRequest(
+        WeixinMiniProgramLinkType LinkType,
+        string Path,
+        string Query,
+        string Title,
+        string EnvironmentVersion,
+        bool IsPermanent,
+        DateTimeOffset? ExpiresAtUtc);
 }

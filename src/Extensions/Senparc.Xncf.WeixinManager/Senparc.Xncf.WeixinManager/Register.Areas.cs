@@ -169,6 +169,7 @@ namespace Senparc.Xncf.WeixinManager
                     "content" => "/Admin/WeixinManager/Article",
                     "audience" => "/Admin/WeixinManager/WeixinUser",
                     "engagement" => "/Admin/WeixinManager/Operations",
+                    "analytics" => "/Admin/WeixinManager/Analytics",
                     _ => null
                 }
                 : null;
@@ -200,6 +201,11 @@ namespace Senparc.Xncf.WeixinManager
                 string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))
             {
                 actualPath = "/Admin/WeixinManager/OpenPlatform/Authorization";
+            }
+            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
+                string.Equals(section.Key, "apps", StringComparison.OrdinalIgnoreCase))
+            {
+                actualPath = "/Admin/WeixinManager/OpenPlatform/CodeTemplates";
             }
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
                 string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))

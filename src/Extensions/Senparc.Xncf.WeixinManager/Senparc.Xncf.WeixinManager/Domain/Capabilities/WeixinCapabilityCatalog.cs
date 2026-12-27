@@ -64,11 +64,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
         private static readonly Dictionary<string, WeixinImplementationStatus> Delivered = new()
         {
             [Key(WeixinPlatformKind.OfficialAccount, "CommonAPIs.CommonApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.AnalysisApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.CommentApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.CustomApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.GroupMessageApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.MediaApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.UserApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OfficialAccount, "AdvancedAPIs.UserTagApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.WorkWeixin, "CommonAPIs.CommonApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.MailListApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.AppApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.MassApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.CustomerTag.CustomerTagApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.WeChatCustomerService.WeChatCustomerServiceApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.MiniProgram, "AdvancedAPIs.Operation.OperationApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.MiniProgram, "AdvancedAPIs.DataCube.DataCubeApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.OpenPlatform, "ComponentAPIs.ComponentApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeTemplateApi")] = WeixinImplementationStatus.Partial,
@@ -80,7 +90,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
         {
             new(WeixinPlatformKind.Payment, "Senparc.Weixin.TenPayV3 (WeChat Pay APIv3)", "TenPayV3", 0, WeixinRiskLevel.High,
                 WeixinImplementationStatus.SdkGap,
-                "Orders, refunds, bills, profit sharing, coupons and service-provider APIs live in the Senparc.Weixin.TenPayV3 package, which is not referenced by this module."),
+                "Modern JSON/APIv3 orders, refunds, bills, profit sharing, coupons and service-provider APIs live in the separate Senparc.Weixin.TenPayV3 package, which is not referenced. The legacy Senparc.Weixin.TenPay package remains separately supported for the implemented XML workflows."),
         };
 
         public static IReadOnlyList<WeixinCapabilityEntry> All { get; } = Build();

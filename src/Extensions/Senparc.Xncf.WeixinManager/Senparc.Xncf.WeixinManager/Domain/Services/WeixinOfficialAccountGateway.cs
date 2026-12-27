@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261224
     Change description: Read draft lists with tolerant JSON handling.
 
+    Modified by: Senparc - 20261227
+    Change description: Add official-account AnalysisApi analytics calls.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin.MP.AdvancedAPIs;
@@ -57,7 +60,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
     /// <summary>
     /// Owns credential selection and SDK calls for official-account operations.
     /// </summary>
-    public sealed class WeixinOfficialAccountGateway
+    public sealed class WeixinOfficialAccountGateway : IWeixinAnalyticsApiClient
     {
         private readonly MpAccountService _accounts;
         private readonly IHttpClientFactory _httpClientFactory;
@@ -220,6 +223,46 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 null,
                 result?.errcode.ToString(),
                 result?.errmsg);
+        }
+
+        public async Task<WeixinGatewayResult> GetAsync(
+            MpAccount account, string metricType, string beginDate, string endDate)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            object result = WeixinAnalyticsService.ResolveMetric(metricType).Key switch
+            {
+                "user-summary" => await AnalysisApi.GetUserSummaryAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "user-cumulate" => await AnalysisApi.GetUserCumulateAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "article-summary" => await AnalysisApi.GetArticleSummaryAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "article-total" => await AnalysisApi.GetArticleTotalAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "user-read" => await AnalysisApi.GetUserReadAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "user-share" => await AnalysisApi.GetUserShareAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "interface-summary" => await AnalysisApi.GetInterfaceSummaryAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                "upstream-message" => await AnalysisApi.GetUpStreamMsgAsync(
+                    credentials.AppId, beginDate, endDate, 120000).ConfigureAwait(false),
+                _ => throw new InvalidOperationException("不支持的公众号数据分析指标。")
+            };
+
+            if (result == null)
+            {
+                return new WeixinGatewayResult(
+                    false, null, "-1", "微信数据分析接口未返回响应。");
+            }
+
+            var payload = JObject.Parse(JsonConvert.SerializeObject(result));
+            var errorCode = payload["errcode"]?.Value<int>() ?? 0;
+            return new WeixinGatewayResult(
+                errorCode == 0,
+                payload.ToString(Formatting.None),
+                errorCode.ToString(),
+                payload["errmsg"]?.Value<string>());
         }
 
         private static void RemoveNullValues(JToken token)

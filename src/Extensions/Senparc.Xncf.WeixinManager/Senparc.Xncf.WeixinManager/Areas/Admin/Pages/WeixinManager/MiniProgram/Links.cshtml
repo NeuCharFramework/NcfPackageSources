@@ -1,0 +1,151 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.LinksModel
+@{
+    ViewData["Title"] = "Mini Program Links";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-mini-links" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-link"></i> Mini Program URL Link / Scheme / Short Link</span>
+            <a class="el-button el-button--text"
+               href="@Url.Page("Subscriptions", new { uid = Model.Uid, accountId = Model.AccountId })">
+                Subscription messages
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="warning" :closable="false" show-icon
+                  title="Only generate links for approved Mini Program pages. The AppSecret remains protected on the server."></el-alert>
+        <el-form label-width="180px" class="weixin-mini-link-form">
+            <el-form-item label="Mini Program account">
+                <el-select v-model="accountId" filterable>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <el-option value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
+                    }
+                </el-select>
+            </el-form-item>
+            <el-form-item label="Link type">
+                <el-radio-group v-model="linkType" @@change="typeChanged">
+                    <el-radio-button label="UrlLink">URL Link</el-radio-button>
+                    <el-radio-button label="Scheme">URL Scheme</el-radio-button>
+                    <el-radio-button label="ShortLink">Short Link</el-radio-button>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="Page path">
+                <el-input v-model.trim="path" maxlength="1024"
+                          placeholder="pages/index/index"></el-input>
+            </el-form-item>
+            <el-form-item label="Query">
+                <el-input v-model.trim="query" maxlength="1024"
+                          placeholder="id=123&amp;source=admin"></el-input>
+            </el-form-item>
+            <el-form-item v-if="linkType === 'ShortLink'" label="Page title">
+                <el-input v-model.trim="title" maxlength="20"
+                          placeholder="Required for Short Link"></el-input>
+            </el-form-item>
+            <el-form-item label="Environment">
+                <el-select v-model="environmentVersion" :disabled="linkType === 'ShortLink'">
+                    <el-option label="Release" value="release"></el-option>
+                    <el-option label="Trial" value="trial"></el-option>
+                    <el-option label="Develop" value="develop"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="Lifetime">
+                <el-switch v-model="isPermanent"
+                           :disabled="linkType === 'ShortLink'"
+                           active-text="Permanent"
+                           inactive-text="Temporary"></el-switch>
+            </el-form-item>
+            <el-form-item v-if="!isPermanent && linkType !== 'ShortLink'" label="Expires at (UTC)">
+                <el-date-picker v-model="expiresAtUtc" type="datetime" value-format="yyyy-MM-ddTHH:mm:ssZ"
+                                :picker-options="{ disabledDate: disablePast }"></el-date-picker>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" @@click="generate">
+                    Generate link
+                </el-button>
+            </el-form-item>
+        </el-form>
+        <el-card v-if="result" shadow="never" class="weixin-mini-link-result">
+            <div slot="header">Generated link</div>
+            <el-input v-model="result.link" readonly>
+                <el-button slot="append" @@click="copyLink">Copy</el-button>
+            </el-input>
+            <pre>{{ pretty(result) }}</pre>
+        </el-card>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-mini-link-form { max-width: 960px; margin-top: 18px; }
+        .weixin-mini-link-form .el-select, .weixin-mini-link-form .el-input { width: 100%; max-width: 680px; }
+        .weixin-mini-link-result { margin-top: 18px; background: var(--admin-input-bg); }
+        .weixin-mini-link-result pre { max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--admin-text); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-mini-links',
+            data: {
+                accountId: @Model.AccountId,
+                linkType: 'UrlLink',
+                path: '',
+                query: '',
+                title: '',
+                environmentVersion: 'release',
+                isPermanent: true,
+                expiresAtUtc: null,
+                result: null,
+                loading: false
+            },
+            methods: {
+                typeChanged(type) {
+                    if (type === 'ShortLink') {
+                        this.environmentVersion = 'release';
+                        this.isPermanent = false;
+                        this.expiresAtUtc = null;
+                    }
+                },
+                disablePast(date) {
+                    return date.getTime() < Date.now() + 60 * 1000;
+                },
+                generate() {
+                    if (this.loading || !this.accountId) return;
+                    this.loading = true;
+                    return service.post('@Url.Page("Links")?handler=GenerateAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        linkType: this.linkType,
+                        path: this.path,
+                        query: this.query,
+                        title: this.title,
+                        environmentVersion: this.environmentVersion,
+                        isPermanent: this.isPermanent,
+                        expiresAtUtc: this.isPermanent || this.linkType === 'ShortLink' ? null : this.expiresAtUtc
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Mini Program link generation failed.');
+                            this.result = body.data;
+                            this.$message.success('Mini Program link generated.');
+                        })
+                        .catch(error => this.$message.error(error.message || 'Mini Program link generation failed.'))
+                        .finally(() => { this.loading = false; });
+                },
+                copyLink() {
+                    if (!this.result || !this.result.link) return;
+                    navigator.clipboard.writeText(this.result.link)
+                        .then(() => this.$message.success('Link copied.'))
+                        .catch(() => this.$message.warning('Copy failed; select the link manually.'));
+                },
+                pretty(value) { return JSON.stringify(value || {}, null, 2); }
+            }
+        });
+    </script>
+}

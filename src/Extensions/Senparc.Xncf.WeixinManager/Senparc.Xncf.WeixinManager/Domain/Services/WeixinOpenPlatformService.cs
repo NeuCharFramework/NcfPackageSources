@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261227
 
+    Modified by: Senparc - 20261227
+    Change description: Fix QueryAuth argument order against Senparc.Weixin.Open 4.25.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.DataProtection;
@@ -140,10 +143,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 var componentAccessToken = await GetComponentAccessTokenAsync(
                     account,
                     componentVerifyTicket).ConfigureAwait(false);
-                var queryResult = await ComponentApi.QueryAuthAsync(
-                    componentAccessToken,
+                var queryAuth = BuildQueryAuthRequest(
                     account.ComponentAppId,
-                    authorizationCode).ConfigureAwait(false);
+                    componentAccessToken,
+                    authorizationCode);
+                var queryResult = await ComponentApi.QueryAuthAsync(
+                    queryAuth.ComponentAppId,
+                    queryAuth.ComponentAccessToken,
+                    queryAuth.AuthorizationCode).ConfigureAwait(false);
                 return await SaveAuthorizationInfoAsync(
                     account,
                     queryResult,
@@ -977,6 +984,12 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         private static JObject ToPayload(object result)
             => JObject.Parse(Newtonsoft.Json.JsonConvert.SerializeObject(result));
 
+        internal static QueryAuthRequest BuildQueryAuthRequest(
+            string componentAppId,
+            string componentAccessToken,
+            string authorizationCode)
+            => new(componentAppId, componentAccessToken, authorizationCode);
+
         private static void EnsureSuccess(JObject payload, string fallback)
         {
             var errorCode = payload["errcode"]?.Value<int>() ?? 0;
@@ -1087,4 +1100,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string NickName,
         DateTime? AccessTokenExpiresAt,
         DateTime LastSyncedAt);
+
+    internal sealed record QueryAuthRequest(
+        string ComponentAppId,
+        string ComponentAccessToken,
+        string AuthorizationCode);
 }

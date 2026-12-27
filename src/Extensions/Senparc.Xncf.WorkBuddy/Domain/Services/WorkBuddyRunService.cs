@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WorkBuddyRunService.cs
+    File description: Senparc.Xncf.WorkBuddy.Domain.Services related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Senparc.AI.WorkBuddy;

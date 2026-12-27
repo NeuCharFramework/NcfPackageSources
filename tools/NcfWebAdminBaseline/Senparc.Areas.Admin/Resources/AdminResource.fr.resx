@@ -1731,4 +1731,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Aucun résultat d’installation par lots n’a été renvoyé.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La demande d’installation et d’activation par lots a échoué.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Impossible de transférer le brouillon. Réessayez ; la fenêtre d’origine reste inchangée.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Rejeter</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rejeté</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Saisissez un motif de rejet</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Un motif de rejet est requis</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Retourner à la page d’origine</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Résumé de la modification</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Plan de validation</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Gestion des secrets</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Preuves de validation</value></data>
 </root>

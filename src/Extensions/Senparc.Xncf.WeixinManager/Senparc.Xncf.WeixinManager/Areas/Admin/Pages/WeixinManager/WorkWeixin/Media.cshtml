@@ -1,0 +1,206 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.MediaModel
+@{
+    ViewData["Title"] = "企业微信素材";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-media" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-picture-o"></i> 企业微信永久素材</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="本页仅调用企业微信 Work MediaApi，AccessToken 不会返回或写入审计。上传使用服务器可访问的本地文件路径。"></el-alert>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            <el-button type="primary" :loading="loading" :disabled="!accountId"
+                       @@click="load">
+                读取素材
+            </el-button>
+            <a class="el-button" href="@Url.Page("Messaging", new { uid = Model.Uid, accountId = Model.AccountId })">
+                返回消息发送
+            </a>
+            <a class="el-button" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">
+                成员与客户库存
+            </a>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  title="尚未配置启用的企业微信账号，请先保存 CorpId、Secret 和 AgentId。"></el-alert>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <el-card shadow="never" class="weixin-work-media-card">
+            <div slot="header">素材库存</div>
+            <div class="filter-container">
+                <el-select v-model="mediaType" :disabled="loading">
+                    <el-option label="图片 image" value="image"></el-option>
+                    <el-option label="语音 voice" value="voice"></el-option>
+                    <el-option label="视频 video" value="video"></el-option>
+                    <el-option label="文件 file" value="file"></el-option>
+                </el-select>
+                <el-input-number v-model="page" :min="1" :disabled="loading"></el-input-number>
+                <el-input-number v-model="pageSize" :min="1" :max="100" :disabled="loading"></el-input-number>
+                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                           @@click="load">
+                    查询
+                </el-button>
+                <span v-if="counts" class="weixin-work-media-counts">
+                    图片 {{ counts.imageCount }} / 语音 {{ counts.voiceCount }} /
+                    视频 {{ counts.videoCount }} / 文件 {{ counts.fileCount }} /
+                    图文 {{ counts.mpNewsCount }}
+                </span>
+            </div>
+            <el-table v-if="inventory" :data="inventory.items" stripe size="small"
+                      max-height="440">
+                <el-table-column prop="mediaId" label="media_id" min-width="260"></el-table-column>
+                <el-table-column prop="name" label="文件名" min-width="220"></el-table-column>
+                <el-table-column prop="updateTime" label="更新时间" width="150"></el-table-column>
+                <el-table-column label="操作" width="110">
+                    <template slot-scope="scope">
+                        <el-button type="text" :loading="loading"
+                                   @@click="remove(scope.row)">删除</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+            <el-empty v-else description="选择素材类型后读取库存"></el-empty>
+            <el-pagination v-if="inventory && inventory.totalCount"
+                           background layout="prev, pager, next"
+                           :current-page.sync="page"
+                           :page-size="pageSize"
+                           :total="inventory.totalCount"
+                           @@current-change="load">
+            </el-pagination>
+        </el-card>
+
+        <el-card shadow="never" class="weixin-work-media-card">
+            <div slot="header">上传永久素材</div>
+            <el-alert type="warning" :closable="false"
+                      title="SDK 的 AddMaterialAsync 接收服务器本地路径；请不要把客户端路径或敏感文件提交到此处。"></el-alert>
+            <el-form label-width="160px" class="weixin-work-media-form">
+                <el-form-item label="素材类型">
+                    <el-select v-model="uploadType">
+                        <el-option label="图片 image" value="image"></el-option>
+                        <el-option label="语音 voice" value="voice"></el-option>
+                        <el-option label="视频 video" value="video"></el-option>
+                        <el-option label="文件 file" value="file"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="服务器本地路径">
+                    <el-input v-model.trim="mediaPath"
+                              placeholder="/srv/uploads/example.png"></el-input>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" :loading="loading"
+                               :disabled="!accountId || !mediaPath"
+                               @@click="upload">
+                        上传并获取 media_id
+                    </el-button>
+                </el-form-item>
+            </el-form>
+        </el-card>
+        <el-card v-if="result" shadow="never" class="weixin-work-media-card">
+            <div slot="header">最近操作结果</div>
+            <pre>{{ result }}</pre>
+        </el-card>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-media-card { margin-top:18px; }
+        .weixin-work-media-card .el-select,
+        .weixin-work-media-card .el-input { width:320px; max-width:100%; }
+        .weixin-work-media-card .el-input-number { margin-right:10px; }
+        .weixin-work-media-counts { margin-left:12px; color:var(--admin-secondary-text); }
+        .weixin-work-media-form { max-width:900px; margin-top:18px; }
+        .weixin-work-media-card pre { white-space:pre-wrap; word-break:break-word; color:var(--admin-text); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-media',
+            data: {
+                accountId: @Model.AccountId,
+                mediaType: 'image',
+                uploadType: 'image',
+                page: 1,
+                pageSize: 20,
+                mediaPath: '',
+                counts: null,
+                inventory: null,
+                result: '',
+                error: '',
+                loading: false,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false")
+            },
+            methods: {
+                request(url, options) {
+                    this.loading = true;
+                    this.error = '';
+                    return (options
+                        ? service.post(url, options, { customAlert: true })
+                        : service.get(url, { customAlert: true }))
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '企业微信素材操作失败。');
+                            return body.data;
+                        })
+                        .catch(error => {
+                            this.error = error.message || '企业微信素材操作失败。';
+                            this.$message.error(this.error);
+                            throw error;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                load() {
+                    if (!this.accountId || this.loading) return;
+                    const url = '@Url.Page("Media")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&mediaType=' + encodeURIComponent(this.mediaType)
+                        + '&page=' + encodeURIComponent(this.page)
+                        + '&pageSize=' + encodeURIComponent(this.pageSize);
+                    this.request(url).then(data => {
+                        this.inventory = data;
+                        this.counts = data.counts;
+                    }).catch(() => { });
+                },
+                upload() {
+                    if (!this.accountId || !this.mediaPath || this.loading) return;
+                    this.request('@Url.Page("Media")?handler=UploadAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        mediaType: this.uploadType,
+                        mediaPath: this.mediaPath
+                    }).then(data => {
+                        this.result = JSON.stringify(data, null, 2);
+                        this.$message.success('企业微信永久素材上传完成。');
+                        this.load();
+                    }).catch(() => { });
+                },
+                remove(item) {
+                    if (!item || !item.mediaId || this.loading) return;
+                    this.$confirm('确认删除永久素材 ' + item.mediaId + '？', '删除确认', {
+                        type: 'warning'
+                    }).then(() => this.request(
+                        '@Url.Page("Media")?handler=DeleteAjax&uid=@Model.Uid',
+                        { accountId: Number(this.accountId), mediaId: item.mediaId, confirmed: true }
+                    )).then(data => {
+                        this.result = JSON.stringify(data, null, 2);
+                        this.$message.success('企业微信永久素材已删除。');
+                        this.load();
+                    }).catch(() => { });
+                }
+            }
+        });
+    </script>
+}

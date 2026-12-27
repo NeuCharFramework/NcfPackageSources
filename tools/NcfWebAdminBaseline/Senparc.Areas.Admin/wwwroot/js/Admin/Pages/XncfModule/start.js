@@ -231,9 +231,43 @@
                 if (event && event.target) event.target.value = '';
             }
         },
-        async  getList() {
-            const uid = resizeUrl().uid;
-            const res = await service.get(`/Admin/XncfModule/Start?handler=Detail&uid=${uid}`);
+        getModuleUid() {
+            const params = new URLSearchParams(window.location.search || '');
+            const normalizeUid = value => {
+                const candidate = String(value || '').trim();
+                return candidate && !/^(undefined|null)$/i.test(candidate) ? candidate : '';
+            };
+            return normalizeUid(params.get('uid') || params.get('moduleUid'));
+        },
+        async getList() {
+            const uid = this.getModuleUid();
+            if (!uid) {
+                this.$message.error(ncfT('Xncf.ModuleIdNotProvided'));
+                return;
+            }
+
+            let res;
+            try {
+                res = await service.get(
+                    `/Admin/XncfModule/Start?handler=Detail&uid=${encodeURIComponent(uid)}`,
+                    { customAlert: true });
+            } catch (error) {
+                const responseData = error && error.response && error.response.data;
+                this.$message.error(responseData && (responseData.msg
+                    || responseData.errorMessage
+                    || responseData.message)
+                    || (error && error.message
+                        ? error.message
+                        : ncfT('Xncf.ModuleNotAdded')));
+                return;
+            }
+
+            if (!res || !res.data || !res.data.success || !res.data.data) {
+                this.$message.error((res && res.data && (res.data.msg || res.data.errorMessage))
+                    || ncfT('Xncf.ModuleNotAdded'));
+                return;
+            }
+
             this.data = res.data.data;
             this.data.xncfRegister.interfaces = this.data.xncfRegister.interfaces || [];
             this.data.xncfRegister.interfaces = this.data.xncfRegister.interfaces.slice(1);
@@ -243,7 +277,7 @@
             this.applyFunctionNavigation();
         },
         async loadCapabilities() {
-            const uid = resizeUrl().uid;
+            const uid = this.getModuleUid();
             this.insights.capabilitiesLoading = true;
             try {
                 const response = await service.get(`/Admin/XncfModule/Start?handler=Capabilities&uid=${encodeURIComponent(uid)}`);
@@ -255,7 +289,7 @@
             }
         },
         async loadEntities() {
-            const uid = resizeUrl().uid;
+            const uid = this.getModuleUid();
             if (!this.insights.password) {
                 this.$message.warning(ncfT('Xncf.EnterCurrentAdministratorPassword'));
                 return;
@@ -279,7 +313,7 @@
             }
         },
         openAccessControl() {
-            const uid = resizeUrl().uid;
+            const uid = this.getModuleUid();
             const url = `/Admin/NeuCharPivot/Access?moduleUid=${encodeURIComponent(uid)}`;
             if (window.ncfOpenAdminPage) {
                 window.ncfOpenAdminPage(url, ncfT('Xncf.NeuCharPivotAccessControl'));
@@ -384,7 +418,7 @@
             }
         },
         async loadPivot() {
-            const uid = resizeUrl().uid;
+            const uid = this.getModuleUid();
             if (!uid) {
                 return;
             }
@@ -849,8 +883,8 @@
         },
         // 更新版本
         async  updataVersion() {
-            const uid = resizeUrl().uid;
-            await service.get(`/Admin/XncfModule/Index?handler=ScanAjax&uid=${uid}`);
+            const uid = this.getModuleUid();
+            await service.get(`/Admin/XncfModule/Index?handler=ScanAjax&uid=${encodeURIComponent(uid)}`);
             window.location.reload();
         },
         // 删除

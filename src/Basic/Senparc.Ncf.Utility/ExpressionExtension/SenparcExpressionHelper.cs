@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.2 Extend Senparc.Ncf.Utility capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

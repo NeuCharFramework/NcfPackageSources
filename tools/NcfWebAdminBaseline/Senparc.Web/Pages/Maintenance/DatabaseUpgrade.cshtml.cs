@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.6 Improve maintenance actions and host integration for module management.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.7 Extend Senparc.Web capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc.RazorPages;

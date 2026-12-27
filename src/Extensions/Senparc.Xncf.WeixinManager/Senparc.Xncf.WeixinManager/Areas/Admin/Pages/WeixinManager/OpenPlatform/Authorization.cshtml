@@ -10,6 +10,9 @@
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-sitemap"></i> @XR["OpenPlatform.AuthorizationTitle"]</span>
             <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <a class="el-button el-button--text" href="@Url.Page("Diagnostics", new { accountId = Model.AccountId, uid = Model.Uid })">
+                Open Platform domain diagnostics
+            </a>
         </div>
         <el-alert type="info" :closable="false" show-icon
                   title="@XR["PlatformHub.Section.OpenComponentSummary"]"></el-alert>
@@ -85,6 +88,29 @@
             </el-table-column>
         </el-table>
         <el-empty v-else description="@XR["OpenPlatform.NoAuthorizedApps"]"></el-empty>
+        <el-dialog :title="@XR["OpenPlatform.AuthorizerInfo"]" :visible.sync="infoVisible"
+                   width="600px">
+            <el-form v-if="detailAuthorizer" label-width="160px" class="weixin-open-platform-detail">
+                <el-form-item label="@XR["OpenPlatform.AppId"]">
+                    <span>{{ detailAuthorizer.authorizerAppId }}</span>
+                </el-form-item>
+                <el-form-item label="@XR["OpenPlatform.Name"]">
+                    <span>{{ detailAuthorizer.nickName || '-' }}</span>
+                </el-form-item>
+                <el-form-item label="@XR["OpenPlatform.Principal"]">
+                    <span>{{ detailAuthorizer.principalName || '-' }}</span>
+                </el-form-item>
+                <el-form-item label="@XR["Token.ExpireTime"]">
+                    <span>{{ detailAuthorizer.accessTokenExpiresAt || '-' }}</span>
+                </el-form-item>
+                <el-form-item label="@XR["OpenPlatform.LastSynced"]">
+                    <span>{{ detailAuthorizer.lastSyncedAt || '-' }}</span>
+                </el-form-item>
+                <el-form-item label="@XR["Operations.Data"]">
+                    <pre class="weixin-open-platform-func-info">{{ detailAuthorizer.funcInfoJson || '-' }}</pre>
+                </el-form-item>
+            </el-form>
+        </el-dialog>
         <el-pagination v-if="totalCount" class="weixin-open-platform-pagination"
                        background layout="total, sizes, prev, pager, next"
                        :current-page="pageIndex" :page-size="pageSize"
@@ -102,6 +128,7 @@
         .weixin-open-platform-result { margin-top: 18px; background: var(--admin-input-bg); }
         .weixin-manager-muted { color: var(--admin-muted); font-size: 12px; }
         .weixin-open-platform-pagination { margin-top: 16px; text-align: right; }
+        .weixin-open-platform-func-info { white-space: pre-wrap; word-break: break-word; margin: 0; }
     </style>
 }
 
@@ -118,6 +145,8 @@
                 authorizationCode: '',
                 importing: false,
                 refreshing: false,
+                infoVisible: false,
+                detailAuthorizer: null,
                 authorizers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Authorizers.Select(z => new
                 {
                     id = z.Id,
@@ -141,6 +170,8 @@
                 changeAccount() {
                     this.setCallbackUrl();
                     this.pageIndex = 1;
+                    this.infoVisible = false;
+                    this.detailAuthorizer = null;
                     this.loadAuthorizers(1);
                 },
                 loadAuthorizers(pageIndex) {
@@ -234,6 +265,8 @@
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('OpenPlatform.AuthorizerInfoFailed'));
                             Object.assign(row, body.data || {});
+                            this.detailAuthorizer = Object.assign({}, row, body.data || {});
+                            this.infoVisible = true;
                             this.$message.success(ncfST('OpenPlatform.AuthorizerInfoRefreshed'));
                         })
                         .catch(error => this.$message.error(

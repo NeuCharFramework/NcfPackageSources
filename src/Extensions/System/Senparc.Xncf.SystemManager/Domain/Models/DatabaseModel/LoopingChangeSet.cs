@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Xncf.SystemManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;

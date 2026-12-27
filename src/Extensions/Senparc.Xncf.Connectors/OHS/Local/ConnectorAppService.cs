@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System.ComponentModel.DataAnnotations;
