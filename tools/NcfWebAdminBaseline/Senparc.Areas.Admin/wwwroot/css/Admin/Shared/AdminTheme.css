@@ -3636,3 +3636,129 @@ html[data-admin-theme="dark"] body #weixin-claw-app .claw-message.failed .claw-m
     background-color: #482d38 !important;
     border-color: #9e4c5a !important;
 }
+
+/* NeuCharPivot Editor.css keeps palette titles and helper text in the light
+   theme's dark gray values. Promote every editor text tier explicitly. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-palette-item span,
+    .pivot-editor-node-head strong,
+    .pivot-editor-node-preview,
+    .pivot-editor-meta .el-form-item__label,
+    .pivot-editor-inspector .el-form-item__label
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-palette-item small,
+    .pivot-editor-node-head,
+    .pivot-editor-node-head span,
+    .pivot-editor-help,
+    .pivot-editor-no-selection,
+    .pivot-editor-empty
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item i {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-node-head i,
+html[data-admin-theme="dark"] .admin-content .pivot-editor-empty i {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item:hover {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item:hover :where(
+    span,
+    small
+) {
+    color: #fff !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-node-preview :where(
+    .el-alert,
+    .el-card,
+    .el-table,
+    ul
+) {
+    color: var(--admin-text) !important;
+}
+
+/* Slash-command tool popover: Chat.css styles the option internals for
+   light mode, so the row-level surface override is not enough. */
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option:hover,
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option.is-active {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option.is-active {
+    box-shadow: inset 3px 0 0 var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option :where(
+    strong,
+    span,
+    small,
+    .chat-command-module
+) {
+    color: var(--chat-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option strong {
+    color: #aebeff !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option small,
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-status,
+html[data-admin-theme="dark"] .chat-command-shortcuts {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option kbd {
+    color: #d8e3ff !important;
+    background: #273650 !important;
+    border-color: #5d78a3 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .28) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option mark {
+    color: #ffe7a3 !important;
+    background: #5b4a1a !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option .chat-command-module {
+    color: #d6e0ff !important;
+    background: color-mix(in srgb, var(--chat-command-accent) 20%, #172131) !important;
+    border-color: color-mix(in srgb, var(--chat-command-accent) 48%, #334155) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover::-webkit-scrollbar-track {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover::-webkit-scrollbar-thumb {
+    background: #526887 !important;
+    border-color: var(--chat-surface-deep) !important;
+}

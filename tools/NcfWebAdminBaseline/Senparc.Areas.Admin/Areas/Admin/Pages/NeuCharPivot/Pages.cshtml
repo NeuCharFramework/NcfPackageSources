@@ -14,26 +14,26 @@
     <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
     <style>
         .pivot-page-catalog-toolbar {
-            display:flex;
-            flex-wrap:wrap;
+            display:grid;
+            grid-template-columns:minmax(220px, 1fr) minmax(140px, 170px) max-content;
             gap:10px;
             align-items:center;
             width:100%;
             margin-bottom:16px;
         }
-        .pivot-page-catalog-toolbar > .el-input {
-            flex:1 1 360px;
-            min-width:220px;
-            width:auto;
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-search,
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-status,
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-create {
+            min-width:0;
+            width:100%;
         }
-        .pivot-page-catalog-toolbar > .el-select {
-            flex:0 1 170px;
-            width:170px !important;
-            min-width:140px;
+        .pivot-page-catalog-toolbar .el-input,
+        .pivot-page-catalog-toolbar .el-select {
+            display:block;
+            width:100% !important;
+            min-width:0;
         }
-        .pivot-page-catalog-toolbar > .el-button {
-            flex:0 0 auto;
-            margin-left:auto;
+        .pivot-page-catalog-toolbar .el-button {
             white-space:nowrap;
         }
         .pivot-page-catalog-card { margin-bottom:12px; }
@@ -43,13 +43,8 @@
         .pivot-page-catalog-meta { color:#909399; font-size:12px; margin-top:8px; }
         .pivot-page-catalog-actions { display:flex; gap:6px; flex-shrink:0; }
         @@media (max-width: 760px) {
-            .pivot-page-catalog-toolbar > .el-input,
-            .pivot-page-catalog-toolbar > .el-select {
-                flex-basis:100%;
-                width:100% !important;
-            }
-            .pivot-page-catalog-toolbar > .el-button {
-                margin-left:0;
+            .pivot-page-catalog-toolbar {
+                grid-template-columns:minmax(0, 1fr);
             }
         }
     </style>
@@ -65,13 +60,19 @@
     </header>
 
     <div class="pivot-page-catalog-toolbar">
-        <el-input v-model="keyword" clearable prefix-icon="el-icon-search" placeholder="搜索模块、页面名称或 PageKey"></el-input>
-        <el-select v-model="status" clearable placeholder="状态" style="width:150px">
-            <el-option label="已发布" value="published"></el-option>
-            <el-option label="有草稿" value="draft"></el-option>
-            <el-option label="未创建" value="not-created"></el-option>
-        </el-select>
-        <el-button type="primary" icon="el-icon-plus" @@click="openCreate">创建模块页面</el-button>
+        <div class="pivot-page-catalog-search">
+            <el-input v-model="keyword" clearable prefix-icon="el-icon-search" placeholder="搜索模块、页面名称或 PageKey"></el-input>
+        </div>
+        <div class="pivot-page-catalog-status">
+            <el-select v-model="status" clearable placeholder="状态">
+                <el-option label="已发布" value="published"></el-option>
+                <el-option label="有草稿" value="draft"></el-option>
+                <el-option label="未创建" value="not-created"></el-option>
+            </el-select>
+        </div>
+        <div class="pivot-page-catalog-create">
+            <el-button type="primary" icon="el-icon-plus" @@click="openCreate">创建模块页面</el-button>
+        </div>
     </div>
 
     <el-card v-for="page in filteredPages" :key="page.moduleUid + '|' + page.pageKey"
@@ -155,6 +156,38 @@
             },
             created() { this.load(); },
             methods: {
+                errorMessage(error, fallback) {
+                    const responseData = error &&
+                        error.response &&
+                        error.response.data;
+                    return (responseData && (
+                        responseData.errorMessage ||
+                        responseData.msg ||
+                        responseData.message)) ||
+                        (error && error.message) ||
+                        fallback;
+                },
+                showMessage(type, message) {
+                    const text = String(message || '');
+                    const api = this.$message;
+                    if (typeof api === 'function') {
+                        if (typeof api[type] === 'function') {
+                            return api[type](text);
+                        }
+                        return api({ type: type, message: text });
+                    }
+                    if (api && typeof api[type] === 'function') {
+                        return api[type](text);
+                    }
+                    const elementMessage = window.ELEMENT && window.ELEMENT.Message;
+                    if (typeof elementMessage === 'function') {
+                        if (typeof elementMessage[type] === 'function') {
+                            return elementMessage[type](text);
+                        }
+                        return elementMessage({ type: type, message: text });
+                    }
+                    console.error('[NCF][NeuCharPivotPages] ' + type + ': ' + text);
+                },
                 load() {
                     this.loading = true;
                     return service.get('@Url.Page("/NeuCharPivot/Pages", "List")', { customAlert: true })
@@ -166,7 +199,9 @@
                                 : (Array.isArray(data) ? data : []);
                             this.modules = Array.isArray(data.modules) ? data.modules : [];
                         })
-                        .catch(error => this.$message.error(error.message || '虚拟页面加载失败'))
+                        .catch(error => this.showMessage(
+                            'error',
+                            this.errorMessage(error, '虚拟页面加载失败')))
                         .finally(() => { this.loading = false; });
                 },
                 openCreate() {
@@ -182,7 +217,7 @@
                     if (!this.createForm.moduleUid ||
                         !this.createForm.pageKey.trim() ||
                         !this.createForm.title.trim()) {
-                        this.$message.warning('请选择模块并填写页面标识和名称。');
+                        this.showMessage('warning', '请选择模块并填写页面标识和名称。');
                         return;
                     }
                     this.creating = true;
@@ -194,10 +229,12 @@
                                 throw new Error(payload.errorMessage || '页面创建失败');
                             }
                             this.createVisible = false;
-                            this.$message.success('页面已创建，请继续编辑并保存草稿。');
+                            this.showMessage('success', '页面已创建，请继续编辑并保存草稿。');
                             window.location.href = result.editorUrl;
                         })
-                        .catch(error => this.$message.error(error.message || '页面创建失败'))
+                        .catch(error => this.showMessage(
+                            'error',
+                            this.errorMessage(error, '页面创建失败')))
                         .finally(() => { this.creating = false; });
                 },
                 open(url) { window.location.href = url; }

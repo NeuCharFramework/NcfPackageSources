@@ -32,8 +32,26 @@
         },
         computed: {
             nodes() { return this.definition.nodes || []; },
-            selected() { return this.nodes.find(node => node.id === this.selectedId); },
-            functionNodes() { return this.nodes.filter(node => node.type === 'Function'); },
+            selected() { return this.findNode(this.nodes, this.selectedId); },
+            functionNodes() {
+                const result = [];
+                this.collectNodes(this.nodes, node => {
+                    if (node.type === 'Function') result.push(node);
+                });
+                return result;
+            },
+            gridColumns: {
+                get() {
+                    return this.selected && this.selected.type === 'Grid'
+                        ? Number(this.selected.properties.columns || 2)
+                        : 2;
+                },
+                set(value) {
+                    if (this.selected && this.selected.type === 'Grid') {
+                        this.$set(this.selected.properties, 'columns', Math.min(6, Math.max(1, Number(value) || 2)));
+                    }
+                }
+            },
             functionValue: {
                 get() { return this.selected ? (this.selected.moduleUid || '') + '|' + (this.selected.functionKey || '') : ''; },
                 set() {}
@@ -78,17 +96,41 @@
             this.loadFunctions();
         },
         methods: {
+            showMessage(type, message) {
+                const text = String(message || '');
+                const api = this.$message;
+                if (typeof api === 'function') {
+                    if (typeof api[type] === 'function') return api[type](text);
+                    return api({ type: type, message: text });
+                }
+                if (api && typeof api[type] === 'function') return api[type](text);
+                const elementMessage = window.ELEMENT && window.ELEMENT.Message;
+                if (typeof elementMessage === 'function') {
+                    if (typeof elementMessage[type] === 'function') return elementMessage[type](text);
+                    return elementMessage({ type: type, message: text });
+                }
+                console.error('[NCF][NeuCharPivotEditor] ' + type + ': ' + text);
+            },
+            errorMessage(error, fallback) {
+                const responseData = error && error.response && error.response.data;
+                return (responseData && (
+                    responseData.errorMessage ||
+                    responseData.msg ||
+                    responseData.message)) ||
+                    (error && error.message) ||
+                    fallback;
+            },
             async load() {
                 this.loading = true;
                 try {
                     const response = await fetch(root.dataset.definitionUrl, { credentials: 'same-origin' });
                     const body = await response.json();
                     this.definition = JSON.parse(body.definitionJson || '{}');
-                    this.definition.nodes = this.definition.nodes || [];
+                    this.normalizeDefinition();
                     this.definition.parameters = this.definition.parameters || [];
                     this.revision = Number(body.revision || 0);
                 } catch (error) {
-                    this.$message.error(error.message || '页面定义加载失败');
+                    this.showMessage('error', this.errorMessage(error, '页面定义加载失败'));
                 } finally { this.loading = false; }
             },
             async loadFunctions() {
@@ -96,13 +138,14 @@
                     const response = await fetch(root.dataset.functionsUrl, { credentials: 'same-origin' });
                     this.functions = await response.json();
                 } catch (error) {
-                    this.$message.error(error.message || 'Function 目录加载失败');
+                    this.showMessage('error', this.errorMessage(error, 'Function 目录加载失败'));
                 }
             },
             addNode(type) {
                 const node = this.createNode(type);
                 this.definition.nodes.push(node);
                 this.select(node);
+                this.$nextTick(() => this.ensureNodeVisible(node.id));
             },
             addFunction() {
                 const node = this.createNode('Function');
@@ -114,11 +157,14 @@
                 }
                 this.definition.nodes.push(node);
                 this.select(node);
+                this.$nextTick(() => this.ensureNodeVisible(node.id));
             },
             createNode(type) {
                 const id = type.toLowerCase() + '-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
                 const node = { id: id, type: type, children: [], properties: {}, columns: [] };
                 if (type === 'Text') node.text = '请输入文本';
+                if (type === 'Grid') Object.assign(node.properties, { columns: 2, gap: 12 });
+                if (type === 'Card') node.properties.title = '卡片标题';
                 if (type === 'Input') Object.assign(node.properties, { name: 'field', label: '字段', placeholder: '请输入' });
                 if (type === 'Button') node.properties.label = '提交';
                 if (type === 'Alert') Object.assign(node.properties, { message: '这是一个提示', type: 'info' });
@@ -133,23 +179,71 @@
                 }
                 return node;
             },
-            select(node) { this.selectedId = node.id; },
+            select(node) {
+                this.selectedId = node.id;
+                this.ensureNodeVisible(node.id);
+            },
             removeNode(index) {
                 const removed = this.definition.nodes.splice(index, 1)[0];
                 if (removed && removed.id === this.selectedId) this.selectedId = '';
             },
-            dropNode(index) {
-                if (this.dragType) {
-                    const node = this.createNode(this.dragType);
+            beginPaletteDrag(event, type) {
+                this.dragType = type;
+                if (event && event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = 'copy';
+                    event.dataTransfer.setData('text/plain', 'palette:' + type);
+                }
+            },
+            beginNodeDrag(event, index) {
+                this.dragIndex = index;
+                this.dragType = '';
+                if (event && event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', 'node:' + index);
+                }
+            },
+            clearDrag() {
+                this.dragType = '';
+                this.dragIndex = -1;
+            },
+            dropNode(index, event) {
+                const transferred = event && event.dataTransfer
+                    ? event.dataTransfer.getData('text/plain')
+                    : '';
+                const paletteType = this.dragType ||
+                    (transferred.indexOf('palette:') === 0 ? transferred.slice(8) : '');
+                if (paletteType) {
+                    const node = this.createNode(paletteType);
                     this.definition.nodes.splice(index, 0, node);
                     this.select(node);
-                    this.dragType = '';
+                    this.clearDrag();
                     return;
                 }
-                if (this.dragIndex < 0 || this.dragIndex === index) return;
-                const moved = this.definition.nodes.splice(this.dragIndex, 1)[0];
-                this.definition.nodes.splice(index > this.dragIndex ? index - 1 : index, 0, moved);
-                this.dragIndex = -1;
+                const transferredIndex = transferred.indexOf('node:') === 0
+                    ? Number(transferred.slice(5))
+                    : this.dragIndex;
+                if (transferredIndex < 0 || transferredIndex === index) {
+                    this.clearDrag();
+                    return;
+                }
+                const moved = this.definition.nodes.splice(transferredIndex, 1)[0];
+                this.definition.nodes.splice(index > transferredIndex ? index - 1 : index, 0, moved);
+                this.clearDrag();
+            },
+            dropInto(node, event) {
+                const transferred = event && event.dataTransfer
+                    ? event.dataTransfer.getData('text/plain')
+                    : '';
+                const paletteType = this.dragType ||
+                    (transferred.indexOf('palette:') === 0 ? transferred.slice(8) : '');
+                if (!paletteType || !node || !['Grid', 'Card', 'Stack'].includes(node.type)) {
+                    this.clearDrag();
+                    return;
+                }
+                if (!Array.isArray(node.children)) this.$set(node, 'children', []);
+                node.children.push(this.createNode(paletteType));
+                this.select(node.children[node.children.length - 1]);
+                this.clearDrag();
             },
             changeFunction(value) {
                 if (!this.selected || !value) return;
@@ -161,6 +255,40 @@
                 if (node.type === 'Function') return node.functionKey || 'Function';
                 if (node.type === 'Text') return node.text || '文本';
                 return node.properties && (node.properties.label || node.properties.message) || node.type;
+            },
+            updateText(node, event) {
+                if (node) this.$set(node, 'text', event.target.innerText || '');
+            },
+            findNode(nodes, id) {
+                for (const node of (nodes || [])) {
+                    if (node.id === id) return node;
+                    const child = this.findNode(node.children, id);
+                    if (child) return child;
+                }
+                return null;
+            },
+            collectNodes(nodes, callback) {
+                (nodes || []).forEach(node => {
+                    callback(node);
+                    this.collectNodes(node.children, callback);
+                });
+            },
+            normalizeDefinition() {
+                this.definition.nodes = this.definition.nodes || [];
+                this.collectNodes(this.definition.nodes, node => {
+                    if (!node.properties) this.$set(node, 'properties', {});
+                    if (!node.columns) this.$set(node, 'columns', []);
+                    if (!node.children) this.$set(node, 'children', []);
+                    if (node.type === 'Grid' && !node.properties.columns) {
+                        this.$set(node.properties, 'columns', 2);
+                    }
+                });
+            },
+            ensureNodeVisible(id) {
+                this.$nextTick(() => {
+                    const element = document.querySelector('[data-node-id="' + id + '"]');
+                    if (element) element.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                });
             },
             serialized() {
                 return JSON.stringify(this.definition, null, 2);
@@ -177,12 +305,12 @@
                     const body = await response.json();
                     if (!response.ok || !body.success) throw new Error(body.errorMessage || '保存失败');
                     this.revision = body.data.revision;
-                    this.$message.success('草稿已保存，请提交 ChangeSet 审批。');
-                } catch (error) { this.$message.error(error.message || '保存失败'); }
+                    this.showMessage('success', '草稿已保存，请提交 ChangeSet 审批。');
+                } catch (error) { this.showMessage('error', this.errorMessage(error, '保存失败')); }
                 finally { this.saving = false; }
             },
             async transition(url, label, state) {
-                if (!this.revision) { this.$message.warning('请先保存草稿。'); return; }
+                if (!this.revision) { this.showMessage('warning', '请先保存草稿。'); return; }
                 this[state] = true;
                 try {
                     const response = await fetch(url + '&revision=' + encodeURIComponent(this.revision), {
@@ -191,8 +319,8 @@
                     });
                     const body = await response.json();
                     if (!response.ok || !body.success) throw new Error(body.errorMessage || label + '失败');
-                    this.$message.success(label + '成功');
-                } catch (error) { this.$message.error(error.message || label + '失败'); }
+                    this.showMessage('success', label + '成功');
+                } catch (error) { this.showMessage('error', this.errorMessage(error, label + '失败')); }
                 finally { this[state] = false; }
             },
             submit() { this.transition(root.dataset.submitUrl, '提交审批', 'submitting'); },
@@ -202,9 +330,10 @@
                     const parsed = JSON.parse(this.jsonText);
                     if (!parsed.pageKey || !Array.isArray(parsed.nodes)) throw new Error('JSON 缺少 pageKey 或 nodes');
                     this.definition = parsed;
+                    this.normalizeDefinition();
                     this.showJson = false;
                     this.selectedId = '';
-                } catch (error) { this.$message.error(error.message || 'JSON 无效'); }
+                } catch (error) { this.showMessage('error', this.errorMessage(error, 'JSON 无效')); }
             },
             back() {
                 window.location.href = '/Admin/NeuCharPivot/Virtual?moduleUid='

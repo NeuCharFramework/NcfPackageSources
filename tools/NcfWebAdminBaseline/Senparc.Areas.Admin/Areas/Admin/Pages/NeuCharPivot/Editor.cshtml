@@ -47,8 +47,8 @@
             <div v-for="item in palette" :key="item.type"
                  class="pivot-editor-palette-item"
                  draggable="true"
-                 @@dragstart="dragType = item.type"
-                 @@dragend="dragType = ''"
+                 @@dragstart="beginPaletteDrag($event, item.type)"
+                 @@dragend="clearDrag"
                  @@click="addNode(item.type)">
                 <i :class="item.icon"></i>
                 <span>{{item.label}}</span>
@@ -69,18 +69,20 @@
             </el-form>
             <section class="pivot-editor-canvas"
                      @@dragover.prevent
-                     @@drop.prevent="dropNode(nodes.length)">
+                     @@drop.prevent="dropNode(nodes.length, $event)">
                 <div v-if="!nodes.length" class="pivot-editor-empty">
                     <i class="el-icon-plus"></i>
                     <p>把左侧组件拖到这里开始设计</p>
                 </div>
                 <div v-for="(node, index) in nodes" :key="node.id"
                      class="pivot-editor-node"
+                     :data-node-id="node.id"
                      :class="{selected: selectedId === node.id}"
                      draggable="true"
-                     @@dragstart="dragIndex = index"
+                     @@dragstart="beginNodeDrag($event, index)"
                      @@dragover.prevent
-                     @@drop.prevent="dropNode(index)"
+                     @@drop.prevent="dropNode(index, $event)"
+                     @@dragend="clearDrag"
                      @@click.stop="select(node)">
                     <div class="pivot-editor-node-head">
                         <i class="el-icon-rank"></i>
@@ -89,13 +91,54 @@
                         <el-button type="text" icon="el-icon-delete" @@click.stop="removeNode(index)"></el-button>
                     </div>
                     <div class="pivot-editor-node-preview">
-                        <span v-if="node.type === 'Text'">{{node.text || '文本'}}</span>
+                        <div v-if="node.type === 'Text'"
+                             class="pivot-editor-inline-text"
+                             contenteditable="true"
+                             spellcheck="false"
+                             @@input="updateText(node, $event)"
+                             @@click.stop
+                             v-text="node.text || '文本'"></div>
                         <el-alert v-else-if="node.type === 'Alert'" :title="node.properties.message || '提示'" :type="node.properties.type || 'info'" :closable="false"></el-alert>
                         <el-input v-else-if="node.type === 'Input'" :placeholder="node.properties.placeholder || '输入框'" disabled></el-input>
                         <el-button v-else-if="node.type === 'Button'" type="primary" plain>{{node.properties.label || '提交'}}</el-button>
                         <el-table v-else-if="node.type === 'Table'" :data="[]" border><el-table-column v-for="column in node.columns" :key="column.key" :label="column.label"></el-table-column></el-table>
                         <ul v-else-if="node.type === 'List'"><li>{{node.properties.emptyText || '列表数据将在运行时显示'}}</li></ul>
-                        <el-card v-else-if="node.type === 'Card'" shadow="never">卡片容器</el-card>
+                        <div v-else-if="node.type === 'Grid'"
+                             class="pivot-editor-grid-preview"
+                             :style="{gridTemplateColumns: 'repeat(' + (node.properties.columns || 2) + ', minmax(0, 1fr))', gap: (node.properties.gap || 12) + 'px'}"
+                             @@dragover.prevent.stop
+                             @@drop.prevent.stop="dropInto(node, $event)">
+                            <div v-for="child in node.children" :key="child.id"
+                                 class="pivot-editor-grid-child"
+                                 :data-node-id="child.id"
+                                 @@click.stop="select(child)">
+                                <div v-if="child.type === 'Text'"
+                                     class="pivot-editor-inline-text"
+                                     contenteditable="true"
+                                     @@input="updateText(child, $event)"
+                                     v-text="child.text || '文本'"></div>
+                                <span v-else>{{nodeLabel(child)}}</span>
+                            </div>
+                            <div v-if="!node.children.length" class="pivot-editor-grid-drop-hint">拖入组件到网格</div>
+                        </div>
+                        <div v-else-if="node.type === 'Card'"
+                             class="pivot-editor-card-preview"
+                             @@dragover.prevent.stop
+                             @@drop.prevent.stop="dropInto(node, $event)">
+                            <strong v-if="node.properties.title">{{node.properties.title}}</strong>
+                            <div v-for="child in node.children" :key="child.id"
+                                 class="pivot-editor-card-child"
+                                 :data-node-id="child.id"
+                                 @@click.stop="select(child)">
+                                <div v-if="child.type === 'Text'"
+                                     class="pivot-editor-inline-text"
+                                     contenteditable="true"
+                                     @@input="updateText(child, $event)"
+                                     v-text="child.text || '文本'"></div>
+                                <span v-else>{{nodeLabel(child)}}</span>
+                            </div>
+                            <div v-if="!node.children.length" class="pivot-editor-grid-drop-hint">拖入组件到卡片</div>
+                        </div>
                         <div v-else class="pivot-editor-placeholder">{{node.functionKey || node.type}}</div>
                     </div>
                 </div>
@@ -108,6 +151,17 @@
                 <el-form label-position="top" size="small">
                     <el-form-item label="组件 ID"><el-input v-model="selected.id" maxlength="80"></el-input></el-form-item>
                     <el-form-item v-if="selected.type === 'Text'" label="文本"><el-input v-model="selected.text" type="textarea" :rows="4"></el-input></el-form-item>
+                    <template v-if="selected.type === 'Grid'">
+                        <el-form-item label="列数">
+                            <el-input-number v-model="gridColumns" :min="1" :max="6"></el-input-number>
+                        </el-form-item>
+                        <el-form-item label="间距（px）">
+                            <el-input-number v-model.number="selected.properties.gap" :min="0" :max="64"></el-input-number>
+                        </el-form-item>
+                    </template>
+                    <el-form-item v-if="selected.type === 'Card'" label="卡片标题">
+                        <el-input v-model="selected.properties.title"></el-input>
+                    </el-form-item>
                     <el-form-item v-if="selected.type === 'Alert'" label="提示"><el-input v-model="selected.properties.message"></el-input></el-form-item>
                     <el-form-item v-if="selected.type === 'Alert'" label="类型">
                         <el-select v-model="selected.properties.type"><el-option label="提示" value="info"></el-option><el-option label="成功" value="success"></el-option><el-option label="警告" value="warning"></el-option><el-option label="错误" value="error"></el-option></el-select>

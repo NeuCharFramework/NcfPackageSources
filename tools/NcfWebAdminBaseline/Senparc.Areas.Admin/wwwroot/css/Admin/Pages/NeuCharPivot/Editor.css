@@ -22,6 +22,55 @@
 .pivot-editor-node-head strong { flex: 1; color: #303133; }
 .pivot-editor-node-head span { font-size: 11px; color: #a0a4aa; }
 .pivot-editor-node-preview { padding: 12px; min-height: 32px; color: #606266; }
+.pivot-editor-inline-text {
+    min-height: 28px;
+    padding: 7px 9px;
+    border: 1px dashed transparent;
+    border-radius: 5px;
+    outline: none;
+    white-space: pre-wrap;
+    line-height: 1.55;
+}
+.pivot-editor-inline-text:hover,
+.pivot-editor-inline-text:focus {
+    border-color: #409eff;
+    background: #f5faff;
+}
+.pivot-editor-grid-preview {
+    display: grid;
+    min-height: 82px;
+    padding: 10px;
+    border: 1px dashed #b3d8ff;
+    border-radius: 7px;
+    background: #f5faff;
+}
+.pivot-editor-grid-child,
+.pivot-editor-card-child {
+    min-height: 42px;
+    padding: 8px;
+    border: 1px solid #d9ecff;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+}
+.pivot-editor-card-preview {
+    min-height: 82px;
+    padding: 10px;
+    border: 1px dashed #c6e2ff;
+    border-radius: 7px;
+    background: #fbfdff;
+}
+.pivot-editor-card-preview > strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #303133;
+}
+.pivot-editor-grid-drop-hint {
+    grid-column: 1 / -1;
+    padding: 10px;
+    color: #a0a4aa;
+    text-align: center;
+}
 .pivot-editor-placeholder { padding: 11px; color: #8c52ff; background: #faf7ff; border: 1px dashed #c7a8ff; border-radius: 6px; }
 .pivot-editor-no-selection { color: #a0a4aa; text-align: center; padding: 40px 10px; }
 .pivot-editor-help { color: #a0a4aa; font-size: 11px; line-height: 1.5; }

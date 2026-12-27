@@ -354,6 +354,8 @@
                             @RenderBody()
                         </div>
                     </el-main>
+                    @if (!isEmbedded)
+                    {
                     <el-footer class="footer" height="36px">
                         <button v-if="Store.state.adminTabs.maximized"
                                 type="button"
@@ -460,10 +462,13 @@
                             </div>
                         </div>
                     </el-footer>
+                    }
                 </el-container>
             </el-container>
         </div>
 
+        @if (!isEmbedded)
+        {
         <el-dialog
             title="AI 快捷对话"
             :visible.sync="footerAiDialogVisible"
@@ -565,6 +570,7 @@
                 {{ neuBellToastExpanded ? '收起' : '还有 ' + neuBellToastOverflowCount + ' 条，点击展开' }}
             </button>
         </section>
+                }
     </div>
     }
     else
