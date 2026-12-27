@@ -160,9 +160,12 @@ namespace Senparc.Xncf.WeixinManager
                 : null;
             if (definition.Kind == WeixinPlatformKind.MiniProgram)
             {
-                actualPath = string.Equals(section.Key, "versions", StringComparison.OrdinalIgnoreCase)
-                    ? "/Admin/WeixinManager/MiniProgram/Releases"
-                    : "/Admin/WeixinManager/MiniProgram/Diagnostics";
+                actualPath = section.Key switch
+                {
+                    "versions" => "/Admin/WeixinManager/MiniProgram/Releases",
+                    "operations" => "/Admin/WeixinManager/MiniProgram/Testers",
+                    _ => "/Admin/WeixinManager/MiniProgram/Diagnostics"
+                };
             }
             if (definition.Kind == WeixinPlatformKind.Payment &&
                 string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
@@ -182,7 +185,7 @@ namespace Senparc.Xncf.WeixinManager
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
                 string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))
             {
-                actualPath = "/Admin/WeixinManager/WorkWeixin/Diagnostics";
+                actualPath = "/Admin/WeixinManager/WorkWeixin/Inventory";
             }
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
                 string.Equals(section.Key, "messaging", StringComparison.OrdinalIgnoreCase))

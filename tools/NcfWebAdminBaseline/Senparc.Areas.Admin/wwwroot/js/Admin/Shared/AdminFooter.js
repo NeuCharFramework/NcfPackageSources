@@ -339,7 +339,6 @@
                 footerPageHideHandler: null,
                 footerPageShowHandler: null,
                 footerVisibilityHandler: null,
-                footerTabActivityHandler: null,
                 voiceNavEmbedded: !!initialState.embedded,
                 voiceNavListening: false,
                 voiceNavPanelVisible: false,
@@ -409,13 +408,6 @@
 
             this.footerPageHideHandler = () => this.pauseFooter();
             this.footerPageShowHandler = () => this.resumeFooter();
-            this.footerTabActivityHandler = event => {
-                if (this.isAdminShellActive(event && event.detail)) {
-                    this.resumeFooter();
-                } else {
-                    this.pauseFooter();
-                }
-            };
             this.footerVisibilityHandler = () => {
                 if (document.hidden) {
                     this.pauseFooter();
@@ -425,13 +417,8 @@
             };
             window.addEventListener('pagehide', this.footerPageHideHandler);
             window.addEventListener('pageshow', this.footerPageShowHandler);
-            window.addEventListener('ncf-admin-tabs-changed', this.footerTabActivityHandler);
             document.addEventListener('visibilitychange', this.footerVisibilityHandler);
-            if (this.isAdminShellActive()) {
-                this.refreshFooterState();
-            } else {
-                this.pauseFooter();
-            }
+            this.refreshFooterState();
         },
         beforeDestroy() {
             if (!this.footerCommunicationOwner) {
@@ -440,14 +427,6 @@
             this.disposeFooter();
         },
         methods: {
-            isAdminShellActive(tabState) {
-                if (document.hidden) {
-                    return false;
-                }
-                const state = tabState
-                    || (window.Store && window.Store.state && window.Store.state.adminTabs);
-                return !state || state.enabled !== true || state.activeId === state.shellId;
-            },
             openFooterAi() {
                 const initialMessage = this.footerAiInitialMessage();
                 this.footerAiUrl = '/Admin/NeuCharChat/Chat?embedded=1&footer=' + Date.now()
@@ -971,7 +950,7 @@
                 }
             },
             resumeFooter() {
-                if (this.footerDisposed || !this.isAdminShellActive()) {
+                if (this.footerDisposed || document.hidden) {
                     return;
                 }
                 this.footerPaused = false;
@@ -1007,9 +986,6 @@
                 }
                 if (this.footerVisibilityHandler) {
                     document.removeEventListener('visibilitychange', this.footerVisibilityHandler);
-                }
-                if (this.footerTabActivityHandler) {
-                    window.removeEventListener('ncf-admin-tabs-changed', this.footerTabActivityHandler);
                 }
                 this.unbindVoiceNavDismiss();
                 this.footerCommunicationOwner = false;

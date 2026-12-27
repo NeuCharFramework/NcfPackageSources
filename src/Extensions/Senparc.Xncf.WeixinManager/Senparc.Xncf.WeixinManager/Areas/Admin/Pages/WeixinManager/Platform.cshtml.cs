@@ -193,9 +193,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             }
             if (definition.Kind == WeixinPlatformKind.MiniProgram)
             {
-                var miniProgramPath = string.Equals(section.Key, "versions", StringComparison.OrdinalIgnoreCase)
-                    ? "/Admin/WeixinManager/MiniProgram/Releases"
-                    : "/Admin/WeixinManager/MiniProgram/Diagnostics";
+                var miniProgramPath = section.Key switch
+                {
+                    "versions" => "/Admin/WeixinManager/MiniProgram/Releases",
+                    "operations" => "/Admin/WeixinManager/MiniProgram/Testers",
+                    _ => "/Admin/WeixinManager/MiniProgram/Diagnostics"
+                };
                 return $"{miniProgramPath}?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
@@ -220,7 +223,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
                 string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))
             {
-                return $"/Admin/WeixinManager/WorkWeixin/Diagnostics?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                return $"/Admin/WeixinManager/WorkWeixin/Inventory?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
                     + $"&accountId={Uri.EscapeDataString(Selected?.AccountId.ToString() ?? "0")}";
             }
             if (definition.Kind == WeixinPlatformKind.WorkWeixin &&

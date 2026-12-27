@@ -33,6 +33,38 @@ test('embedded admin pages skip shell-only scripts unless they opt into a featur
     assert.doesNotMatch(layout, /<script src="~\/js\/Admin\/dompurify\.min\.js"><\/script>/);
 });
 
+test('embedded admin pages without tabs render content without Store-bound shell markup', function () {
+    const layout = fs.readFileSync(
+        path.join(adminRoot, 'Areas/Admin/Pages/Shared/_Layout_Vue.cshtml'),
+        'utf8');
+    const shellStart = layout.indexOf('@if (loadEmbeddedAdminTabs)');
+    const fallbackStart = layout.indexOf('    else\n', shellStart);
+    const fallbackEnd = layout.indexOf('    <div id="ncf-global-function-host"></div>', fallbackStart);
+
+    assert.ok(shellStart >= 0);
+    assert.ok(fallbackStart > shellStart);
+    assert.ok(fallbackEnd > fallbackStart);
+
+    const fallback = layout.slice(fallbackStart, fallbackEnd);
+    assert.match(fallback, /<div id="app" class="ncf-admin-embedded-content">[\s\S]*<div class="admin-content">[\s\S]*<div class="ifram-wrapper ncf-admin-page-pending"[^>]*>[\s\S]*@RenderBody\(\)/);
+    assert.match(fallback, /ifram-wrapper ncf-admin-page-pending[^>]*v-cloak/);
+    assert.match(fallback, /@RenderSection\("breadcrumbs", false\)/);
+    assert.doesNotMatch(fallback, /\bStore\./);
+});
+
+test('embedded page content is revealed only after its Vue root mounts', function () {
+    const layout = fs.readFileSync(
+        path.join(adminRoot, 'Areas/Admin/Pages/Shared/_Layout_Vue.cshtml'),
+        'utf8');
+
+    assert.match(layout, /ncf-admin-page-pending/);
+    assert.match(layout, /hasMountedVue/);
+    assert.match(layout, /layoutRoot && layoutRoot\.__vue__/);
+    assert.match(layout, /content\.removeAttribute\('v-cloak'\)/);
+    assert.match(layout, /Vue 页面未在预期时间内完成挂载/);
+    assert.doesNotMatch(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
+});
+
 test('standalone help does not repeat Vue layout styles', function () {
     const partial = fs.readFileSync(
         path.join(adminRoot, 'Areas/Admin/Pages/Shared/_DocHelpStandalone.cshtml'),

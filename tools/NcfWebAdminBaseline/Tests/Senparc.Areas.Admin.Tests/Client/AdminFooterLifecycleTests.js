@@ -265,12 +265,37 @@ async function run() {
     assert.strictEqual(temporaryRoot.footerCommunicationOwner, false);
     assert.strictEqual(stateRequestCount, 0);
 
+    window.Store = {
+        state: {
+            adminTabs: {
+                enabled: true,
+                shellId: 'shell',
+                activeId: 'tab'
+            }
+        }
+    };
     const layoutRoot = createViewModel(layoutElement);
     capturedMixin.mounted.call(layoutRoot);
     await flushPromises();
     assert.strictEqual(layoutRoot.footerCommunicationOwner, true);
+    assert.ok(layoutRoot.footerClockTimer,
+        'The Footer clock must continue ticking when a non-shell admin tab is active.');
     assert.strictEqual(stateRequestCount, 1);
     assert.strictEqual(eventSourceCount, 1);
+    delete window.Store;
+    const clockTimerBeforeTabSwitch = layoutRoot.footerClockTimer;
+    const tabActivityHandler = windowListeners.get('ncf-admin-tabs-changed');
+    if (tabActivityHandler) {
+        tabActivityHandler({
+            detail: {
+                enabled: true,
+                shellId: 'shell',
+                activeId: 'tab'
+            }
+        });
+    }
+    assert.strictEqual(layoutRoot.footerClockTimer, clockTimerBeforeTabSwitch,
+        'Switching to a non-shell admin tab must not stop the Footer clock.');
 
 
     stateProviders = [{

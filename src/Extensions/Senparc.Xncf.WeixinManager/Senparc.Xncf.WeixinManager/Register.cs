@@ -150,6 +150,7 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<WeixinOpenPlatformService>();
             services.AddScoped<WeixinOpenPlatformAuthorizerService>();
             services.AddScoped<WeixinMiniProgramReleaseService>();
+            services.AddScoped<WeixinMiniProgramTesterService>();
             services.AddScoped<WeixinWorkDiagnosticsService>();
             services.AddScoped<WeixinWorkMessagingService>();
             services.AddScoped<WeixinMenuService>();

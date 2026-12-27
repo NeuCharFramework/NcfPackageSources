@@ -65,6 +65,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
         {
             [Key(WeixinPlatformKind.OfficialAccount, "CommonAPIs.CommonApi")] = WeixinImplementationStatus.Partial,
             [Key(WeixinPlatformKind.WorkWeixin, "CommonAPIs.CommonApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.MailListApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.AppApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.WorkWeixin, "AdvancedAPIs.MassApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.MiniProgram, "AdvancedAPIs.Operation.OperationApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OpenPlatform, "ComponentAPIs.ComponentApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.CodeTemplateApi")] = WeixinImplementationStatus.Partial,
+            [Key(WeixinPlatformKind.OpenPlatform, "WxaAPIs.TesterApi")] = WeixinImplementationStatus.Partial,
         };
 
         /// <summary>Confirmed gaps between the requested scope and the referenced packages.</summary>

@@ -94,21 +94,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
                 },
                 ["MiniProgram"] = new[]
                 {
-                    new WeixinPlatformSectionDefinition("accounts", "PlatformHub.Section.MiniAccounts", "PlatformHub.Section.MiniAccountsSummary", false),
+                    new WeixinPlatformSectionDefinition("accounts", "PlatformHub.Section.MiniAccounts", "PlatformHub.Section.MiniAccountsSummary", true),
                     new WeixinPlatformSectionDefinition("versions", "PlatformHub.Section.MiniVersions", "PlatformHub.Section.MiniVersionsSummary", true),
-                    new WeixinPlatformSectionDefinition("operations", "PlatformHub.Section.MiniOperations", "PlatformHub.Section.MiniOperationsSummary", false)
+                    new WeixinPlatformSectionDefinition("operations", "PlatformHub.Section.MiniOperations", "PlatformHub.Section.MiniOperationsSummary", true)
                 },
                 ["Payment"] = new[]
                 {
-                    new WeixinPlatformSectionDefinition("merchant", "PlatformHub.Section.PaymentMerchant", "PlatformHub.Section.PaymentMerchantSummary", false),
-                    new WeixinPlatformSectionDefinition("orders", "PlatformHub.Section.PaymentOrders", "PlatformHub.Section.PaymentOrdersSummary", false),
+                    new WeixinPlatformSectionDefinition("merchant", "PlatformHub.Section.PaymentMerchant", "PlatformHub.Section.PaymentMerchantSummary", true),
+                    new WeixinPlatformSectionDefinition("orders", "PlatformHub.Section.PaymentOrders", "PlatformHub.Section.PaymentOrdersSummary", true),
                     new WeixinPlatformSectionDefinition("funds", "PlatformHub.Section.PaymentFunds", "PlatformHub.Section.PaymentFundsSummary", false)
                 },
                 ["WorkWeixin"] = new[]
                 {
                     new WeixinPlatformSectionDefinition("enterprise", "PlatformHub.Section.WorkEnterprise", "PlatformHub.Section.WorkEnterpriseSummary", false),
                     new WeixinPlatformSectionDefinition("contacts", "PlatformHub.Section.WorkContacts", "PlatformHub.Section.WorkContactsSummary", true),
-                    new WeixinPlatformSectionDefinition("messaging", "PlatformHub.Section.WorkMessaging", "PlatformHub.Section.WorkMessagingSummary", false)
+                    new WeixinPlatformSectionDefinition("messaging", "PlatformHub.Section.WorkMessaging", "PlatformHub.Section.WorkMessagingSummary", true)
                 },
                 ["OpenPlatform"] = new[]
                 {

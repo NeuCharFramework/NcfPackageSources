@@ -31,6 +31,9 @@
             <a class="el-button" href="@Url.Page("../Settings", new { uid = Model.Uid })">
                 微信统一配置
             </a>
+            <a class="el-button" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">
+                成员与客户库存
+            </a>
         </div>
         <el-alert v-if="!accounts.length" type="warning" show-icon :closable="false"
                   title="尚未配置企业微信账号，请先保存 CorpId 和企业微信 Secret。"></el-alert>

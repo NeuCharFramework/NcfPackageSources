@@ -2833,3 +2833,806 @@ html[data-admin-theme="dark"] :where(
     background: #526887 !important;
     border-color: var(--chat-surface-deep) !important;
 }
+
+/* Final table contract. Some page styles (notably Menu.css) use
+   !important and Element UI renders several table layers side by side.
+   Keep every layer in the same dark surface hierarchy. */
+html[data-admin-theme="dark"] .admin-content .el-table,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__inner-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-right,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-body-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expanded-cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__append-wrapper {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header tr,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header th.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper th.el-table__cell {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer td.el-table__cell {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__row--striped td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.el-table__row--striped td.el-table__cell {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr:hover > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.current-row > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.hover-row > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.el-table__row--striped:hover > td.el-table__cell {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table::before,
+html[data-admin-theme="dark"] .admin-content .el-table::after,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed::before,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-right::before {
+    background-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__empty-block,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__empty-text {
+    color: var(--admin-muted) !important;
+    background-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__sort-caret,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expand-icon,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expand-icon > i {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__inner {
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__input.is-checked .el-checkbox__inner,
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: var(--admin-link) !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer),
+    .table,
+    .table-responsive
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead th,
+    .table thead,
+    .table thead th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody tr,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody td,
+    .table tbody,
+    .table tbody tr,
+    .table tbody td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody tr:hover td,
+    .table tbody tr:hover td,
+    .table-hover tbody tr:hover td
+) {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .table-striped tbody tr:nth-of-type(odd) td,
+    .table-striped tbody tr:nth-of-type(odd) th
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+/* Menu.css has a second, independent configuration surface and sticky-row
+   clone. These rules intentionally use explicit selectors plus !important
+   because that page's light-mode rules do the same. */
+html[data-admin-theme="dark"] .admin-content .menu-config-mode,
+html[data-admin-theme="dark"] .admin-content .menu-config-body {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-bg) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-mode-header,
+html[data-admin-theme="dark"] .admin-content .menu-config-list {
+    color: var(--admin-text) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item,
+html[data-admin-theme="dark"] .admin-content .menu-config-item.is-dragging {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item:hover {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item.is-drag-over {
+    color: #fff !important;
+    background-color: #203a59 !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .2) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .menu-config-mode-title,
+    .menu-config-name,
+    .menu-config-sort,
+    .menu-config-empty
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-drag-handle {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-icon {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-sort-input {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-sort-input:focus {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-deep, #172131) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button {
+    color: var(--admin-link) !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:hover:not(:disabled),
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:focus-visible:not(:disabled) {
+    color: #fff !important;
+    background-color: rgba(138, 184, 255, .16) !important;
+    border-color: rgba(138, 184, 255, .3) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:disabled {
+    color: #77869d !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .sticky-clone,
+html[data-admin-theme="dark"] .admin-content .sticky-clone tr,
+html[data-admin-theme="dark"] .admin-content .sticky-clone td {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .sticky-clone:hover td {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+/* Element tables inside append-to-body dialogs/popovers are outside
+   .admin-content; keep them on the same palette as in-page tables. */
+html[data-admin-theme="dark"] body .el-table,
+html[data-admin-theme="dark"] body .el-table .el-table__inner-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__header-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__body-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-right,
+html[data-admin-theme="dark"] body .el-table .el-table__expanded-cell,
+html[data-admin-theme="dark"] body .el-table .el-table__empty-block {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__header,
+html[data-admin-theme="dark"] body .el-table .el-table__header tr,
+html[data-admin-theme="dark"] body .el-table .el-table__header th.el-table__cell,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-header-wrapper th.el-table__cell {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__body,
+html[data-admin-theme="dark"] body .el-table .el-table__body tr,
+html[data-admin-theme="dark"] body .el-table .el-table__body td.el-table__cell {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__body tr:hover > td.el-table__cell {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+/* Final global contrast pass. Component styles often set title/input colors
+   directly, so these rules deliberately use the theme scope and !important
+   at the end of the shared sheet. */
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__title,
+    .el-drawer__title,
+    .el-popover__title,
+    .el-message-box__title
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__header,
+    .el-dialog__body,
+    .el-dialog__footer,
+    .el-drawer__header,
+    .el-drawer__body,
+    .el-popover,
+    .el-message-box
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__header,
+    .el-drawer__header,
+    .el-message-box__header
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__footer,
+    .el-message-box__btns
+) {
+    border-top-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__headerbtn,
+    .el-drawer__close-btn,
+    .el-message-box__headerbtn
+) {
+    color: var(--admin-muted) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__headerbtn:hover,
+    .el-dialog__headerbtn:focus,
+    .el-drawer__close-btn:hover,
+    .el-drawer__close-btn:focus,
+    .el-message-box__headerbtn:hover,
+    .el-message-box__headerbtn:focus
+) {
+    color: #fff !important;
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner,
+    .el-textarea__inner,
+    .el-select .el-input__inner,
+    .el-input-number .el-input__inner,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+    textarea,
+    select,
+    .form-control
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+    caret-color: var(--admin-link);
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner:hover,
+    .el-textarea__inner:hover,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):hover,
+    textarea:hover,
+    select:hover,
+    .form-control:hover
+) {
+    border-color: #6685b3 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner:focus,
+    .el-textarea__inner:focus,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18) !important;
+    outline: none;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input.is-disabled .el-input__inner,
+    .el-textarea.is-disabled .el-textarea__inner,
+    .el-input-number.is-disabled .el-input__inner,
+    input:disabled:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea:disabled,
+    select:disabled,
+    .form-control:disabled
+) {
+    color: #77869d !important;
+    background-color: #202a3c !important;
+    border-color: #34445f !important;
+    cursor: not-allowed;
+    opacity: .82;
+}
+
+html[data-admin-theme="dark"] body :where(
+    input::placeholder,
+    textarea::placeholder,
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder
+) {
+    color: var(--admin-muted) !important;
+    opacity: 1;
+}
+
+/* WeixinManager has a legacy Bootstrap-style skin and one dashboard without
+   the shared .weixin-manager-page class. Normalize both variants together. */
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page,
+    #weixin-dashboard-app
+) {
+    color: var(--admin-text) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card,
+    .weixin-manager-page .x_panel,
+    #weixin-dashboard-app .wxmanager-item,
+    #weixin-dashboard-app .el-container,
+    #weixin-dashboard-app .el-main
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card-header,
+    .weixin-manager-page .x_title,
+    .weixin-manager-page .x_title h2,
+    #weixin-dashboard-app .module-header
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card-content,
+    .weixin-manager-page .x_content,
+    .weixin-manager-page .form-horizontal,
+    #weixin-dashboard-app .chart-li,
+    #weixin-dashboard-app .quick-list
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    #weixin-dashboard-app .wxmanager-item .count,
+    #weixin-dashboard-app .wxmanager-item .tit,
+    #weixin-dashboard-app .wxmanager-item .des
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-dashboard-app .wxmanager-item .icon {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .table,
+    .weixin-manager-page .table th,
+    .weixin-manager-page .table td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .table th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .table-striped tbody tr:nth-child(even) td {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .form-control,
+    .weixin-manager-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .weixin-manager-page textarea,
+    .weixin-manager-page select
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page .form-control,
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page textarea,
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page select {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .btn,
+    .weixin-manager-page .btn-default
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .btn:hover {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .alert-success,
+    .weixin-manager-page .alert-warning,
+    .weixin-manager-page .alert-danger
+) {
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-success {
+    color: #b9f2ce !important;
+    background-color: #214535 !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-warning {
+    color: #ffe0a3 !important;
+    background-color: #49391f !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-danger {
+    color: #ffb5bd !important;
+    background-color: #482d38 !important;
+}
+
+/* XNCF module details use a dedicated light-mode stylesheet for all five
+   module tabs. Keep the tab shell, generated Pivot surfaces, and insight
+   panels readable when the shared dark theme is active. */
+html[data-admin-theme="dark"] body .module-start-shell {
+    color: var(--admin-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header,
+    .module-summary-bar,
+    .module-function-toolbar,
+    .module-insight-card,
+    .pivot-empty,
+    .pivot-stat-item,
+    .pivot-filter-bar,
+    .pivot-section,
+    .pivot-function-card
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header,
+    .module-function-toolbar,
+    .module-insight-card > .el-card__header,
+    .pivot-filter-bar
+) {
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .start-title,
+    .module-summary-primary,
+    .module-function-toolbar,
+    .module-insight-card,
+    .pivot-empty h3,
+    .pivot-toolbar h3,
+    .pivot-section h4,
+    .pivot-function-title,
+    .module-insight-grid strong,
+    .module-insight-card .el-card__header strong,
+    .no-content
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header-v,
+    .module-summary-description,
+    .box-card-des,
+    .box-card-tip,
+    .pivot-empty p,
+    .pivot-panel-description,
+    .pivot-toolbar p,
+    .pivot-function-card p,
+    .pivot-stat-item span,
+    .pivot-stat-item small,
+    .pivot-parameter label,
+    .pivot-parameter small,
+    .pivot-function-actions small,
+    .pivot-workflow-link,
+    .module-insight-grid label,
+    .chat-agent-note,
+    .start-des
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-insight-grid > div,
+    .module-column-chip,
+    .chat-agent-note
+) {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .pivot-section h4,
+    .pivot-function-actions,
+    .module-insight-grid > div,
+    .module-column-chip
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs > .el-tabs__header,
+    .pivot-panel-tabs > .el-tabs__header,
+    .module-mode-tabs > .el-tabs__content,
+    .pivot-panel-tabs > .el-tabs__content
+) {
+    background: transparent !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item,
+    .pivot-panel-tabs .el-tabs__item
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item:hover,
+    .pivot-panel-tabs .el-tabs__item:hover
+) {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item.is-active,
+    .pivot-panel-tabs .el-tabs__item.is-active
+) {
+    color: var(--admin-link) !important;
+    border-bottom-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__nav-wrap::after,
+    .pivot-panel-tabs .el-tabs__nav-wrap::after
+) {
+    background-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .pivot-panel-tabs.el-tabs--card > .el-tabs__header,
+    .pivot-panel-tabs.el-tabs--card > .el-tabs__header .el-tabs__item
+) {
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .pivot-panel-tabs.el-tabs--card > .el-tabs__header .el-tabs__item.is-active {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface) !important;
+    border-bottom-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-collapse-item__header,
+    .el-collapse-item__wrap,
+    .el-collapse-item__content
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-divider,
+    .el-divider__text
+) {
+    color: var(--admin-text-secondary) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-divider__text {
+    background: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-alert--info,
+    .el-alert--warning,
+    .el-alert--error
+) {
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--info {
+    color: #d8e8ff !important;
+    background: #203a59 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--warning {
+    color: #ffe0a3 !important;
+    background: #49391f !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--error {
+    color: #ffb5bd !important;
+    background: #482d38 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-alert__title,
+    .el-alert__description,
+    .el-alert__icon
+) {
+    color: inherit !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--success {
+    color: #b9f2ce !important;
+    background: #214535 !important;
+    border-color: #428b61 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--warning {
+    color: #ffe0a3 !important;
+    background: #49391f !important;
+    border-color: #92713b !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--danger {
+    color: #ffb5bd !important;
+    background: #482d38 !important;
+    border-color: #9e4c5a !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--info {
+    color: #d8e8ff !important;
+    background: #203a59 !important;
+    border-color: #466d9e !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-table,
+    .claw-table tbody,
+    .claw-table tbody tr,
+    .claw-table tbody td,
+    .claw-panel,
+    .claw-sessions,
+    .claw-message.inbound .claw-message-body,
+    .claw-media-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-table thead,
+    .claw-table th,
+    .claw-session:hover,
+    .claw-session.active
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app .claw-chat {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-field label,
+    .claw-session-preview,
+    .claw-session-time,
+    .claw-message-meta,
+    .claw-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app .claw-message.failed .claw-message-body {
+    color: #ffb5bd !important;
+    background-color: #482d38 !important;
+    border-color: #9e4c5a !important;
+}

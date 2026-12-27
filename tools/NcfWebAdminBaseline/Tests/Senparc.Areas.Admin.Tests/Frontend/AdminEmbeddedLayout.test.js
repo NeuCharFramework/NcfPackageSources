@@ -18,8 +18,9 @@ test('embedded Admin layouts mark iframe documents before mounting and hide dupl
     assert.match(layout, /documentElement\.classList\.add\('ncf-admin-embedded'\)/);
     assert.match(layout, /var isEmbedded =[\s\S]*\|\| isTabFrame;/);
     assert.match(layout, /<div id="app" @\(!isEmbedded \? "v-cloak" : null\)/);
-    assert.match(layout, /<div class="ifram-wrapper" @\(!isEmbedded \? null : "v-cloak"\)/);
-    assert.match(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
+    assert.match(layout, /<div class="ifram-wrapper ncf-admin-page-pending" @\(!isEmbedded \? null : "v-cloak"\)/);
+    assert.match(layout, /hasMountedVue/);
+    assert.doesNotMatch(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
     assert.match(styles, /html\.ncf-admin-embedded \.admin-header/);
     assert.match(styles, /\.ncf-admin-embedded \.admin-header/);
     const firstContentRule = styles.match(

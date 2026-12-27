@@ -542,7 +542,7 @@
   <data name="PlatformHub.Section.PaymentMerchant" xml:space="preserve"><value>商户与安全</value></data>
   <data name="PlatformHub.Section.PaymentMerchantSummary" xml:space="preserve"><value>商户号、证书、APIv3 密钥和操作权限。</value></data>
   <data name="PlatformHub.Section.PaymentOrders" xml:space="preserve"><value>订单与退款</value></data>
-  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>订单查询、关闭、退款和对账。</value></data>
+  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>订单查询、关单、退款申请和退款查询；对账能力后续接入。</value></data>
   <data name="PlatformHub.Section.PaymentFunds" xml:space="preserve"><value>账单与资金</value></data>
   <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>账单下载、分账、资金流水和支付通知。</value></data>
   <data name="PlatformHub.Section.WorkEnterprise" xml:space="preserve"><value>企业与应用</value></data>
@@ -613,6 +613,14 @@
   <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>审核状态已读取。</value></data>
   <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>确定发布当前已审核版本吗？</value></data>
   <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>正式发布请求已提交。</value></data>
+  <data name="MiniProgram.TesterTitle" xml:space="preserve"><value>小程序体验成员</value></data>
+  <data name="MiniProgram.TesterSafety" xml:space="preserve"><value>绑定或解除体验成员会立即影响真实小程序，请确认微信号和授权应用。</value></data>
+  <data name="MiniProgram.TesterWechatId" xml:space="preserve"><value>体验成员微信号</value></data>
+  <data name="MiniProgram.BindTester" xml:space="preserve"><value>绑定体验成员</value></data>
+  <data name="MiniProgram.UnbindTester" xml:space="preserve"><value>解除绑定</value></data>
+  <data name="MiniProgram.TesterBound" xml:space="preserve"><value>体验成员绑定请求已提交。</value></data>
+  <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>体验成员解绑请求已提交。</value></data>
+  <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>体验成员操作失败。</value></data>
   <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>企业微信应用消息</value></data>
   <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>消息发送会直接触达企业微信成员，请确认应用、接收范围和内容后再发送。</value></data>
   <data name="WorkWeixin.Account" xml:space="preserve"><value>企业微信账号</value></data>
@@ -946,4 +954,25 @@
   <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>消息处理流程保存失败</value></data>
   <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>确认删除此消息处理流程？</value></data>
   <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>消息处理流程删除失败</value></data>
+
+  <data name="Payment.RefundManagement" xml:space="preserve"><value>退款管理</value></data>
+  <data name="Payment.RefundManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置申请退款或查询退款。退款金额单位为分，结果以微信支付返回为准。</value></data>
+  <data name="Payment.RequestRefund" xml:space="preserve"><value>申请退款</value></data>
+  <data name="Payment.RequestRefundHint" xml:space="preserve"><value>退款申请需要订单标识、商户退款单号、原订单金额和退款金额，并使用商户证书。</value></data>
+  <data name="Payment.QueryRefund" xml:space="preserve"><value>查询退款</value></data>
+  <data name="Payment.QueryRefundHint" xml:space="preserve"><value>请输入微信订单号、商户订单号、商户退款单号或微信退款单号中的一个。</value></data>
+  <data name="Payment.OutRefundNo" xml:space="preserve"><value>商户退款单号</value></data>
+  <data name="Payment.RefundId" xml:space="preserve"><value>微信退款单号</value></data>
+  <data name="Payment.TotalFeeFen" xml:space="preserve"><value>原订单金额（分）</value></data>
+  <data name="Payment.RefundFeeFen" xml:space="preserve"><value>退款金额（分）</value></data>
+  <data name="Payment.RefundDescription" xml:space="preserve"><value>退款说明（可选）</value></data>
+  <data name="Payment.RefundCount" xml:space="preserve"><value>退款次数</value></data>
+  <data name="Payment.RefundStatus" xml:space="preserve"><value>退款状态</value></data>
+  <data name="Payment.RefundSuccessTime" xml:space="preserve"><value>退款完成时间</value></data>
+  <data name="Payment.RefundSucceeded" xml:space="preserve"><value>微信支付已确认退款申请成功</value></data>
+  <data name="Payment.RefundInputInvalid" xml:space="preserve"><value>请检查退款订单标识、退款单号和金额；退款金额不能超过原订单金额。</value></data>
+  <data name="Payment.RefundQueryInputInvalid" xml:space="preserve"><value>请输入且仅输入一个退款查询标识。</value></data>
+  <data name="Payment.RefundConfirm" xml:space="preserve"><value>确定要向微信支付提交退款申请吗？该操作不可撤销。</value></data>
+  <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>退款查询完成</value></data>
+  <data name="Payment.RefundResult" xml:space="preserve"><value>退款结果</value></data>
 </root>

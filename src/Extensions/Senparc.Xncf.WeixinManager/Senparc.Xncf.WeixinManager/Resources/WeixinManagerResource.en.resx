@@ -543,7 +543,7 @@
   <data name="PlatformHub.Section.PaymentMerchant" xml:space="preserve"><value>Merchant and security</value></data>
   <data name="PlatformHub.Section.PaymentMerchantSummary" xml:space="preserve"><value>Merchant ID, certificates, APIv3 keys and permissions.</value></data>
   <data name="PlatformHub.Section.PaymentOrders" xml:space="preserve"><value>Orders and refunds</value></data>
-  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>Order queries, closing, refunds and reconciliation.</value></data>
+  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>Order queries, close orders, refund requests and refund queries; reconciliation follows.</value></data>
   <data name="PlatformHub.Section.PaymentFunds" xml:space="preserve"><value>Bills and funds</value></data>
   <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>Bill downloads, profit sharing, fund flows and notifications.</value></data>
   <data name="PlatformHub.Section.WorkEnterprise" xml:space="preserve"><value>Enterprise and apps</value></data>
@@ -614,6 +614,14 @@
   <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>Review status loaded.</value></data>
   <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>Release the currently approved version?</value></data>
   <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>Release request submitted.</value></data>
+  <data name="MiniProgram.TesterTitle" xml:space="preserve"><value>Mini Program experience testers</value></data>
+  <data name="MiniProgram.TesterSafety" xml:space="preserve"><value>Binding or unbinding changes the real Mini Program. Confirm the WeChat ID and authorized app.</value></data>
+  <data name="MiniProgram.TesterWechatId" xml:space="preserve"><value>Tester WeChat ID</value></data>
+  <data name="MiniProgram.BindTester" xml:space="preserve"><value>Bind tester</value></data>
+  <data name="MiniProgram.UnbindTester" xml:space="preserve"><value>Unbind tester</value></data>
+  <data name="MiniProgram.TesterBound" xml:space="preserve"><value>Tester binding submitted.</value></data>
+  <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>Tester unbinding submitted.</value></data>
+  <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>Tester operation failed.</value></data>
   <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>WeCom application messaging</value></data>
   <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>Messages reach enterprise members directly. Confirm the app, recipients and content before sending.</value></data>
   <data name="WorkWeixin.Account" xml:space="preserve"><value>WeCom account</value></data>
@@ -947,4 +955,25 @@
   <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>Message flow save failed</value></data>
   <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>Delete this message flow?</value></data>
   <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>Message flow delete failed</value></data>
+
+  <data name="Payment.RefundManagement" xml:space="preserve"><value>Refund management</value></data>
+  <data name="Payment.RefundManagementHint" xml:space="preserve"><value>Use an enabled WeChat Pay merchant configuration to request or query refunds. Amounts are in fen; the provider response is authoritative.</value></data>
+  <data name="Payment.RequestRefund" xml:space="preserve"><value>Request refund</value></data>
+  <data name="Payment.RequestRefundHint" xml:space="preserve"><value>A refund request requires an order identifier, merchant refund number, original amount, refund amount, and merchant certificate.</value></data>
+  <data name="Payment.QueryRefund" xml:space="preserve"><value>Query refund</value></data>
+  <data name="Payment.QueryRefundHint" xml:space="preserve"><value>Provide exactly one transaction ID, merchant order number, merchant refund number, or WeChat refund ID.</value></data>
+  <data name="Payment.OutRefundNo" xml:space="preserve"><value>Merchant refund number</value></data>
+  <data name="Payment.RefundId" xml:space="preserve"><value>WeChat refund ID</value></data>
+  <data name="Payment.TotalFeeFen" xml:space="preserve"><value>Original amount (fen)</value></data>
+  <data name="Payment.RefundFeeFen" xml:space="preserve"><value>Refund amount (fen)</value></data>
+  <data name="Payment.RefundDescription" xml:space="preserve"><value>Refund description (optional)</value></data>
+  <data name="Payment.RefundCount" xml:space="preserve"><value>Refund count</value></data>
+  <data name="Payment.RefundStatus" xml:space="preserve"><value>Refund status</value></data>
+  <data name="Payment.RefundSuccessTime" xml:space="preserve"><value>Refund completed at</value></data>
+  <data name="Payment.RefundSucceeded" xml:space="preserve"><value>WeChat Pay confirmed the refund request.</value></data>
+  <data name="Payment.RefundInputInvalid" xml:space="preserve"><value>Check the order identifier, refund number, and amounts; the refund cannot exceed the original amount.</value></data>
+  <data name="Payment.RefundQueryInputInvalid" xml:space="preserve"><value>Provide exactly one refund query identifier.</value></data>
+  <data name="Payment.RefundConfirm" xml:space="preserve"><value>Submit this refund request to WeChat Pay? This operation cannot be undone.</value></data>
+  <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>Refund query completed</value></data>
+  <data name="Payment.RefundResult" xml:space="preserve"><value>Refund result</value></data>
 </root>

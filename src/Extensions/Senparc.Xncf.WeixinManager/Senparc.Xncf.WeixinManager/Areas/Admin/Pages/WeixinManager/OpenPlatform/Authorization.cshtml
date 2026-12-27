@@ -101,7 +101,7 @@
                 importVerifyTicket: '',
                 authorizationCode: '',
                 importing: false,
-                authorizers: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Authorizers.Select(z => new
+                authorizers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Authorizers.Select(z => new
                 {
                     authorizerAppId = z.AuthorizerAppId,
                     nickName = z.NickName,

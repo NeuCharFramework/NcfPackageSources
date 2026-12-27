@@ -79,6 +79,8 @@
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
+    @if (loadEmbeddedAdminTabs)
+    {
     <div id="app" @(!isEmbedded ? "v-cloak" : null) :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
         <div class="app-wrapper">
             <el-container class="admin-shell">
@@ -348,7 +350,7 @@
                                     :title="tab.title"
                                     @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
                         </div>
-                        <div class="ifram-wrapper" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
+                        <div class="ifram-wrapper ncf-admin-page-pending" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
                             @RenderBody()
                         </div>
                     </el-main>
@@ -561,6 +563,20 @@
             </button>
         </section>
     </div>
+    }
+    else
+    {
+        <div id="app" class="ncf-admin-embedded-content">
+            <div class="admin-content">
+                <div class="ifram-wrapper ncf-admin-page-pending" v-cloak>
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+        <div class="ncf-admin-embedded-breadcrumbs" hidden>
+            @RenderSection("breadcrumbs", false)
+        </div>
+    }
     <div id="ncf-global-function-host"></div>
     @Html.AntiForgeryToken()
     <!--lib-->
@@ -639,18 +655,51 @@
     @*<script src="~/js/Admin/Pages/Index/Index.js"></script>*@
     @RenderSection("scripts", false)
     <script>
-        // Embedded XNCF pages mount their own Vue app inside #app. Remove the
-        // outer cloak after that page app has been initialized.
-        if (document.body.classList.contains('ncf-admin-embedded')) {
-            var embeddedAdminApp = document.getElementById('app');
-            if (embeddedAdminApp) {
-                embeddedAdminApp.removeAttribute('v-cloak');
+        (function () {
+            if (!document.body.classList.contains('ncf-admin-embedded')) {
+                return;
             }
-            var embeddedAdminContent = document.querySelector('.ifram-wrapper[v-cloak]');
-            if (embeddedAdminContent) {
-                embeddedAdminContent.removeAttribute('v-cloak');
+
+            var content = document.querySelector('.ifram-wrapper.ncf-admin-page-pending');
+            if (!content) {
+                return;
             }
-        }
+
+            var startedAt = performance.now();
+            var maxWaitMs = 5000;
+            var hasMountedVue = function () {
+                var layoutRoot = document.getElementById('app');
+                if (layoutRoot && layoutRoot.__vue__) {
+                    return true;
+                }
+
+                return Array.prototype.some.call(
+                    content.querySelectorAll('[id], [v-cloak]'),
+                    function (element) { return !!element.__vue__; });
+            };
+            var hasVueTemplate = function () {
+                return content.querySelector('[v-cloak], [v-if], [v-for], [v-model], [v-bind], [v-on]')
+                    || /\{\{[\s\S]*?\}\}/.test(content.textContent || '');
+            };
+            var reveal = function () {
+                if (hasMountedVue() || !hasVueTemplate()) {
+                    content.removeAttribute('v-cloak');
+                    content.classList.remove('ncf-admin-page-pending');
+                    return;
+                }
+
+                if (performance.now() - startedAt >= maxWaitMs) {
+                    console.error('[NCF][Admin] Vue 页面未在预期时间内完成挂载。');
+                    return;
+                }
+
+                (window.requestAnimationFrame || function (callback) {
+                    window.setTimeout(callback, 0);
+                })(reveal);
+            };
+
+            reveal();
+        })();
     </script>
     <script>
         window.NCF_SESSION_CONFIG = {
