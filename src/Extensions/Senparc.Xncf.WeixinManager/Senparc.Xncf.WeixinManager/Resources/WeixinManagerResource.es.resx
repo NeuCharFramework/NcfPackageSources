@@ -144,6 +144,9 @@
   <data name="Frontend.WeixinManager.Notes" xml:space="preserve">
     <value>Notas</value>
   </data>
+  <data name="Frontend.WeixinManager.AppId" xml:space="preserve">
+    <value>App ID</value>
+  </data>
   <data name="Frontend.WeixinManager.Description" xml:space="preserve">
     <value>Descripción</value>
   </data>

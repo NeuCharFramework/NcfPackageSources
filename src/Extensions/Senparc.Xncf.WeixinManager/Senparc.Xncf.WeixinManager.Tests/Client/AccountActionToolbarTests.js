@@ -1,0 +1,27 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const pages = path.resolve(
+    __dirname,
+    '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager');
+
+test('account-driven workbenches expose settings, create and refresh actions', function () {
+    const toolbar = fs.readFileSync(path.join(pages, '_WeixinAccountActions.cshtml'), 'utf8');
+    assert.match(toolbar, /AccountActions\.Settings/);
+    assert.match(toolbar, /AccountActions\.New/);
+    assert.match(toolbar, /AccountActions\.Refresh/);
+    assert.match(toolbar, /AccountActions\.Empty/);
+
+    for (const relativePath of [
+        'Operations/Index.cshtml',
+        'MiniProgram/Subscriptions.cshtml',
+        'Payment/ApiV3.cshtml',
+        'WorkWeixin/Inventory.cshtml',
+        'OpenPlatform/Authorization.cshtml'
+    ]) {
+        const source = fs.readFileSync(path.join(pages, relativePath), 'utf8');
+        assert.match(source, /_WeixinAccountActions/, relativePath);
+    }
+});
