@@ -1032,4 +1032,6 @@
   <data name="Payment.FundflowOperation" xml:space="preserve"><value>Operation account</value></data>
   <data name="Payment.FundflowFees" xml:space="preserve"><value>Fees account</value></data>
   <data name="Payment.BillInputInvalid" xml:space="preserve"><value>Check the bill date, bill type, and merchant configuration.</value></data>
+  <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>Weixin アカウントを一覧表示</value></data>
+  <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>登録済みの公式アカウント、ミニプログラムなどを名前と AppId 付きで一覧表示します。</value></data>
 </root>

@@ -3762,3 +3762,179 @@ html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover::-webk
     background: #526887 !important;
     border-color: var(--chat-surface-deep) !important;
 }
+
+/* Global contrast contract for legacy XNCF CSS and Razor inline styles.
+   These selectors intentionally sit last: module styles load in different
+   orders, but the dark theme must provide the same readable text tiers
+   everywhere. Semantic success/warning/danger colors remain scoped above. */
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#303133" i],
+    [style*="color: #303133" i],
+    [style*="color:#303640" i],
+    [style*="color: #303640" i],
+    [style*="color:#303b52" i],
+    [style*="color: #303b52" i],
+    [style*="color:#303846" i],
+    [style*="color: #303846" i],
+    [style*="color:#465466" i],
+    [style*="color: #465466" i]
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#657080" i],
+    [style*="color: #657080" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i],
+    [style*="color:#687383" i],
+    [style*="color: #687383" i],
+    [style*="color:#697485" i],
+    [style*="color: #697485" i],
+    [style*="color:#6b7280" i],
+    [style*="color: #6b7280" i],
+    [style*="color:#6f7888" i],
+    [style*="color: #6f7888" i],
+    [style*="color:#7b8492" i],
+    [style*="color: #7b8492" i],
+    [style*="color:#7b8497" i],
+    [style*="color: #7b8497" i],
+    [style*="color:#8492a6" i],
+    [style*="color: #8492a6" i],
+    [style*="color:#8993a5" i],
+    [style*="color: #8993a5" i],
+    [style*="color:#8b93a3" i],
+    [style*="color: #8b93a3" i]
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#98a0ad" i],
+    [style*="color: #98a0ad" i],
+    [style*="color:#a0a4aa" i],
+    [style*="color: #a0a4aa" i],
+    [style*="color:#a0a8b5" i],
+    [style*="color: #a0a8b5" i],
+    [style*="color:#aab2bf" i],
+    [style*="color: #aab2bf" i],
+    [style*="color:#bfcbd9" i],
+    [style*="color: #bfcbd9" i],
+    [style*="color:#c0c4cc" i],
+    [style*="color: #c0c4cc" i]
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .text-muted,
+    .muted,
+    [class*="muted"],
+    [class*="description"],
+    [class*="desc"],
+    [class*="hint"],
+    [class*="helper"],
+    [class*="caption"],
+    [class*="meta"],
+    [class*="subtext"],
+    [class*="secondary"],
+    [class*="detail"],
+    [class*="scope"],
+    [class*="time"],
+    .control-label,
+    .form-label,
+    .el-form-item__label,
+    small
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .text-primary,
+    .text-body,
+    .content-title,
+    .page-title,
+    .section-title,
+    .card-title,
+    .panel-title,
+    .modal-title
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-form-item__label,
+    .control-label,
+    .form-label
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [class*="icon"].is-off,
+    [class*="status"].off,
+    [class*="status"].disabled
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table,
+    .table,
+    .table-responsive
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table thead,
+    table thead th,
+    .table thead,
+    .table thead th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table tbody,
+    table tbody tr,
+    table tbody td,
+    .table tbody,
+    .table tbody tr,
+    .table tbody td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table tbody tr:hover td,
+    .table tbody tr:hover td,
+    .table-hover tbody tr:hover td
+) {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .table-striped tbody tr:nth-of-type(odd) td,
+    .table-striped tbody tr:nth-of-type(odd) th
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .table-striped tbody tr:nth-of-type(even) td,
+    .table-striped tbody tr:nth-of-type(even) th
+) {
+    background-color: var(--admin-surface) !important;
+}

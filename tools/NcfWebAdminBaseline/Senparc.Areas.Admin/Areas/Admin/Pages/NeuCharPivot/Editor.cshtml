@@ -149,7 +149,7 @@
             <h3>属性</h3>
             <div v-if="selected">
                 <el-form label-position="top" size="small">
-                    <el-form-item label="组件 ID"><el-input v-model="selected.id" maxlength="80"></el-input></el-form-item>
+                    <el-form-item label="组件 ID"><el-input :value="selected.id" maxlength="80" @@input="setSelectedId"></el-input></el-form-item>
                     <el-form-item v-if="selected.type === 'Text'" label="文本"><el-input v-model="selected.text" type="textarea" :rows="4"></el-input></el-form-item>
                     <template v-if="selected.type === 'Grid'">
                         <el-form-item label="列数">
@@ -160,19 +160,19 @@
                         </el-form-item>
                     </template>
                     <el-form-item v-if="selected.type === 'Card'" label="卡片标题">
-                        <el-input v-model="selected.properties.title"></el-input>
+                        <el-input :value="selected.properties.title" @@input="setSelectedProperty('title', $event)"></el-input>
                     </el-form-item>
-                    <el-form-item v-if="selected.type === 'Alert'" label="提示"><el-input v-model="selected.properties.message"></el-input></el-form-item>
+                    <el-form-item v-if="selected.type === 'Alert'" label="提示"><el-input :value="selected.properties.message" @@input="setSelectedProperty('message', $event)"></el-input></el-form-item>
                     <el-form-item v-if="selected.type === 'Alert'" label="类型">
                         <el-select v-model="selected.properties.type"><el-option label="提示" value="info"></el-option><el-option label="成功" value="success"></el-option><el-option label="警告" value="warning"></el-option><el-option label="错误" value="error"></el-option></el-select>
                     </el-form-item>
                     <template v-if="selected.type === 'Input'">
-                        <el-form-item label="字段名"><el-input v-model="selected.properties.name"></el-input></el-form-item>
-                        <el-form-item label="标签"><el-input v-model="selected.properties.label"></el-input></el-form-item>
-                        <el-form-item label="占位符"><el-input v-model="selected.properties.placeholder"></el-input></el-form-item>
+                        <el-form-item label="字段名"><el-input :value="selected.properties.name" @@input="setSelectedProperty('name', $event)"></el-input></el-form-item>
+                        <el-form-item label="标签"><el-input :value="selected.properties.label" @@input="setSelectedProperty('label', $event)"></el-input></el-form-item>
+                        <el-form-item label="占位符"><el-input :value="selected.properties.placeholder" @@input="setSelectedProperty('placeholder', $event)"></el-input></el-form-item>
                     </template>
                     <template v-if="selected.type === 'Button'">
-                        <el-form-item label="按钮文字"><el-input v-model="selected.properties.label"></el-input></el-form-item>
+                        <el-form-item label="按钮文字"><el-input :value="selected.properties.label" @@input="setSelectedProperty('label', $event)"></el-input></el-form-item>
                         <el-form-item label="调用 Function 节点">
                             <el-select v-model="selected.properties.functionNodeId" clearable>
                                 <el-option v-for="fn in functionNodes" :key="fn.id" :label="fn.functionKey" :value="fn.id"></el-option>
@@ -189,7 +189,7 @@
                         <el-form-item label="数据 Function 节点">
                             <el-select v-model="selected.properties.sourceNodeId" clearable><el-option v-for="fn in functionNodes" :key="fn.id" :label="fn.functionKey" :value="fn.id"></el-option></el-select>
                         </el-form-item>
-                        <el-form-item label="空数据提示"><el-input v-model="selected.properties.emptyText"></el-input></el-form-item>
+                        <el-form-item label="空数据提示"><el-input :value="selected.properties.emptyText" @@input="setSelectedProperty('emptyText', $event)"></el-input></el-form-item>
                     </template>
                     <template v-if="selected.type === 'Function'">
                         <el-form-item label="Function">

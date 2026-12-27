@@ -1032,4 +1032,6 @@
   <data name="Payment.FundflowOperation" xml:space="preserve"><value>Operation account</value></data>
   <data name="Payment.FundflowFees" xml:space="preserve"><value>Fees account</value></data>
   <data name="Payment.BillInputInvalid" xml:space="preserve"><value>Check the bill date, bill type, and merchant configuration.</value></data>
+  <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>Listar cuentas de Weixin</value></data>
+  <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>Enumera las cuentas oficiales, mini programas y otras cuentas de Weixin registradas con su nombre y AppId.</value></data>
 </root>

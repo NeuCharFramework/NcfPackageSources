@@ -104,7 +104,10 @@ public sealed class EditorModel(
         return Ok(new
         {
             definitionJson,
-            revision = page?.CurrentRevision ?? 0
+            revision = page?.CurrentRevision ?? 0,
+            moduleUid = moduleUid.Trim(),
+            pageKey = registration.GetQualifiedPageKey(moduleUid),
+            title = page?.Name ?? registration.Title
         });
     }
 

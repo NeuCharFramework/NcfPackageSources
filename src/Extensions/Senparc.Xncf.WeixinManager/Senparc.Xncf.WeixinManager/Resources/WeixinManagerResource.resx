@@ -1031,4 +1031,6 @@
   <data name="Payment.FundflowOperation" xml:space="preserve"><value>运营账户</value></data>
   <data name="Payment.FundflowFees" xml:space="preserve"><value>手续费账户</value></data>
   <data name="Payment.BillInputInvalid" xml:space="preserve"><value>请检查账单日期、账单类型和商户配置。</value></data>
+  <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>获取微信账号</value></data>
+  <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>列出已注册的公众号、小程序及其他微信账号（名称和 AppId）</value></data>
 </root>

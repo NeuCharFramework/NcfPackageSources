@@ -109,7 +109,7 @@
                                   placeholder="@XR["CustomerService.MessagePlaceholder"]"
                                   @@keyup.ctrl.enter.native="sendMessage"></el-input>
                         <el-input v-else v-model="mediaId"
-                                  :placeholder="@XR["Operations.MediaId"]"></el-input>
+                                  :placeholder="ncfST('Operations.MediaId')"></el-input>
                         <el-button type="primary" icon="el-icon-s-promotion" :loading="sending"
                                    :disabled="messageType === 'text' ? !draft.trim() : !mediaId.trim()" @@click="sendMessage">
                             @XR["CustomerService.Send"]

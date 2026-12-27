@@ -88,7 +88,7 @@
             </el-table-column>
         </el-table>
         <el-empty v-else description="@XR["OpenPlatform.NoAuthorizedApps"]"></el-empty>
-        <el-dialog :title="@XR["OpenPlatform.AuthorizerInfo"]" :visible.sync="infoVisible"
+        <el-dialog :title="ncfST('OpenPlatform.AuthorizerInfo')" :visible.sync="infoVisible"
                    width="600px">
             <el-form v-if="detailAuthorizer" label-width="160px" class="weixin-open-platform-detail">
                 <el-form-item label="@XR["OpenPlatform.AppId"]">

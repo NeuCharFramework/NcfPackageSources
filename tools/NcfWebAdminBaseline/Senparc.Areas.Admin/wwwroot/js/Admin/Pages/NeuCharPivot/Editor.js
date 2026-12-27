@@ -125,10 +125,19 @@
                 try {
                     const response = await fetch(root.dataset.definitionUrl, { credentials: 'same-origin' });
                     const body = await response.json();
-                    this.definition = JSON.parse(body.definitionJson || '{}');
+                    const payload = body && body.data ? body.data : body;
+                    this.definition = JSON.parse((payload && payload.definitionJson) || '{}');
+                    this.definition.pageKey = this.definition.pageKey ||
+                        (payload && payload.pageKey) ||
+                        root.dataset.pageKey ||
+                        '';
+                    this.definition.title = this.definition.title ||
+                        (payload && payload.title) ||
+                        root.dataset.title ||
+                        '';
                     this.normalizeDefinition();
                     this.definition.parameters = this.definition.parameters || [];
-                    this.revision = Number(body.revision || 0);
+                    this.revision = Number((payload && payload.revision) || 0);
                 } catch (error) {
                     this.showMessage('error', this.errorMessage(error, '页面定义加载失败'));
                 } finally { this.loading = false; }
@@ -258,6 +267,15 @@
             },
             updateText(node, event) {
                 if (node) this.$set(node, 'text', event.target.innerText || '');
+            },
+            setSelectedProperty(name, value) {
+                if (this.selected) {
+                    if (!this.selected.properties) this.$set(this.selected, 'properties', {});
+                    this.$set(this.selected.properties, name, value);
+                }
+            },
+            setSelectedId(value) {
+                if (this.selected) this.$set(this.selected, 'id', value);
             },
             findNode(nodes, id) {
                 for (const node of (nodes || [])) {
