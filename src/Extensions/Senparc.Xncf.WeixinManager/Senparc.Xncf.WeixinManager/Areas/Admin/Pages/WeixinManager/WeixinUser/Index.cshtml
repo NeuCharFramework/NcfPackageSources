@@ -160,6 +160,8 @@
                 </template>
             </el-table-column>*@
         </el-table>
+        <el-alert v-if="associationFallback" type="warning" show-icon :closable="false"
+                  :title="ncfST('User.AssociationFallback')"></el-alert>
         <pagination :total="searchData.total"
                     :page.sync="searchData.pageIndex"
                     :limit.sync="searchData.pageSize"
@@ -224,6 +226,7 @@
         var app = new Vue({
             el: '#weixin-user-app',
             data: {
+                selectedMpAccountId: @Model.SelectedMpAccountId,
                 searchData: {
                     pageIndex: 1,
                     pageSize: 10,
@@ -235,6 +238,7 @@
                     tagId: ''
                 },
                 tableData: [],
+                associationFallback: false,
                 mpAccountDto: null,
                 userTags: [],
                 uid: '',
@@ -259,9 +263,13 @@
                 this.uid = resizeUrl().uid;
             },
             methods: {
+                getMpAccountId: function () {
+                    var parsed = resizeUrl();
+                    return Number(this.selectedMpAccountId || parsed.mpid || parsed.mpId || 0);
+                },
                 fetchData: function () {
                     this.fetchLoading = true;
-                    var mpId = resizeUrl().mpid || null;
+                    var mpId = this.getMpAccountId() || null;
                     const query = `@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
                         + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
                         + `&subscribe=${encodeURIComponent(this.filters.subscribe || '')}`
@@ -277,6 +285,7 @@
                         })
                         this.tableData = responseData.weixinUserDtos.list;
                         this.mpAccountDto = responseData.mpAccountDto;
+                        this.associationFallback = !!responseData.usedSingleAccountFallback;
                         this.userTags = responseData.userTags || [];
                         this.searchData.total = responseData.weixinUserDtos.totalCount || responseData.weixinUserDtos.count || 0;
                         this.docTitle = this.mpAccountDto !== null
@@ -298,7 +307,7 @@
                     } else {
                         this.addLoading = true;
                     }
-                    var mpId = resizeUrl().mpid;
+                    var mpId = this.getMpAccountId();
                     return service.get(`@Url.Page("Index")?handler=SyncUser&uid=@Model.Uid&mpId=${mpId}&synctype=${synctype}`, { customAlert: true }).then(res => {
                         var body = res.data || {};
                         if (!body.success) throw new Error(body.msg || ncfST('User.SyncFailed'));
@@ -323,7 +332,7 @@
                 },
                 refreshTags: function () {
                     var self = this;
-                    var mpId = resizeUrl().mpid || 0;
+                    var mpId = this.getMpAccountId();
                     if (!mpId) return Promise.resolve();
                     self.tagLoading = true;
                     return service.get('@Url.Page("Index")?handler=Ajax&pageIndex=1&pageSize=1&mpId=' + encodeURIComponent(mpId) + '&uid=@Model.Uid')
@@ -351,7 +360,7 @@
                         self.$message.warning(ncfST('User.TagNameRequired'));
                         return;
                     }
-                    var mpId = resizeUrl().mpid || 0;
+                    var mpId = this.getMpAccountId();
                     self.tagSaving = true;
                     var handler = self.tagForm.tagId ? 'UpdateTagAjax' : 'CreateTagAjax';
                     var request = { mpId: mpId, name: name };
@@ -375,7 +384,7 @@
                         .then(function () {
                             self.tagSaving = true;
                             return service.post('@Url.Page("Index")?handler=DeleteTagAjax&uid=@Model.Uid', {
-                                mpId: resizeUrl().mpid || 0,
+                                mpId: this.getMpAccountId(),
                                 tagId: tag.tagId
                             }, { customAlert: true });
                         })
@@ -405,7 +414,7 @@
                         self.$message.warning(ncfST('User.SelectTag'));
                         return;
                     }
-                    var mpId = resizeUrl().mpid || 0;
+                    var mpId = this.getMpAccountId();
                     self.tagSaving = true;
                     return service.post('@Url.Page("Index")?handler=BatchTagAjax&uid=@Model.Uid', {
                         mpId: mpId,

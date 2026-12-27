@@ -23,7 +23,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <select v-model.number="accountId" class="el-input__inner filter-item" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {

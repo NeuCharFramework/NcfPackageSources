@@ -95,7 +95,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <button type="button" class="el-button el-button--primary el-button--small"
                     :loading="loading" :disabled="loading" @@click="loadMenu">读取当前菜单</button>
             <button type="button" class="el-button el-button--danger el-button--small"

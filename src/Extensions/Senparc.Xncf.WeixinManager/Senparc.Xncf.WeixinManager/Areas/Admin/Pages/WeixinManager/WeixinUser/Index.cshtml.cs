@@ -48,6 +48,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
     {
         public MpAccountDto MpAccountDto { get; set; }
         public PagedList<WeixinUserDto> WeixinUserDtos { get; set; }
+        public int SelectedMpAccountId { get; private set; }
 
         private readonly ServiceBase<Domain.Models.DatabaseModel.MpAccount> _mpAccountService;
         private readonly ServiceBase<Domain.Models.DatabaseModel.WeixinUser> _weixinUserService;
@@ -94,6 +95,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         /// <returns>The Razor Page result for the Weixin-user administration view.</returns>
         public async Task<IActionResult> OnGetAsync(int mpId = 0, int pageIndex = 1, int pageSize = 20)
         {
+            SelectedMpAccountId = mpId;
             //if (mpId > 0)
             //{
             //    var mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == mpId);
@@ -128,6 +130,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         {
             try
             {
+                var usedSingleAccountFallback = false;
                 MpAccountDto mpAccountDto = null;// new MpAccountDto();
                 if (mpId > 0)
                 {
@@ -150,11 +153,30 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 var result = await _weixinUserService.GetObjectListAsync(pageIndex, pageSize, where,
                     z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
 
+                if (mpId > 0
+                    && result.TotalCount == 0
+                    && string.IsNullOrWhiteSpace(keyword)
+                    && !subscribe.HasValue
+                    && !tagId.HasValue
+                    && await _mpAccountService.GetCountAsync(z => z.Enabled).ConfigureAwait(false) == 1
+                    && await _weixinUserService.GetCountAsync(z => true).ConfigureAwait(false) > 0)
+                {
+                    usedSingleAccountFallback = true;
+                    result = await _weixinUserService.GetObjectListAsync(
+                        pageIndex,
+                        pageSize,
+                        z => true,
+                        z => z.Id,
+                        Ncf.Core.Enums.OrderingType.Descending,
+                        z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
+                }
+
                 //ViewData["Test"] = result.FirstOrDefault();
                 var weixinUserDtos = new PagedList<WeixinUserDto>(result.Select(z => _weixinUserService.Mapper.Map<WeixinUserDto>(z)).ToList(), result.PageIndex, result.PageCount, result.TotalCount);
                 return Ok(new
                 {
                     mpAccountDto,
+                    usedSingleAccountFallback,
                     userTags = mpAccountDto == null
                         ? new List<object>()
                         : (await _userTagService.GetFullListAsync(z => z.MpAccountId == mpAccountDto.Id))

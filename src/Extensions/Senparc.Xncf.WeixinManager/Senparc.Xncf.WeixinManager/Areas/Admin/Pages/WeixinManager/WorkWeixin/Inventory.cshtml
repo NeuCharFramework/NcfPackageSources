@@ -26,7 +26,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <a class="el-button" href="@Url.Page("Diagnostics", new { uid = Model.Uid, accountId = Model.AccountId })">
                 返回企业微信诊断
             </a>

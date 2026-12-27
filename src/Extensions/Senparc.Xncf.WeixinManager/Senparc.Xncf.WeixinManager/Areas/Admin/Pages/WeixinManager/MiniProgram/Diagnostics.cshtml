@@ -32,7 +32,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-button type="primary" :loading="loading" @@click="check">
                 {{ ncfST('MiniProgram.Check') }}
             </el-button>

@@ -29,7 +29,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-input v-model="keyword" size="small" class="filter-item"
                       :placeholder="ncfST('Article.Search')" clearable @@keyup.enter.native="fetchData"></el-input>
             <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="loading" @@click="fetchData">

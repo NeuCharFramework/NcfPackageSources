@@ -15,6 +15,7 @@ test('account-driven workbenches expose settings, create and refresh actions', f
     assert.match(toolbar, /AccountActions\.Empty/);
 
     for (const relativePath of [
+        'Analytics.cshtml',
         'Operations/Index.cshtml',
         'MiniProgram/Subscriptions.cshtml',
         'Payment/ApiV3.cshtml',
@@ -22,6 +23,10 @@ test('account-driven workbenches expose settings, create and refresh actions', f
         'OpenPlatform/Authorization.cshtml'
     ]) {
         const source = fs.readFileSync(path.join(pages, relativePath), 'utf8');
-        assert.match(source, /_WeixinAccountActions/, relativePath);
+        assert.match(
+            source,
+            /PartialAsync\("~\/Areas\/Admin\/Pages\/WeixinManager\/_WeixinAccountActions\.cshtml"\)/,
+            relativePath);
+        assert.doesNotMatch(source, /PartialAsync\("\.\.\/_WeixinAccountActions"\)/, relativePath);
     }
 });

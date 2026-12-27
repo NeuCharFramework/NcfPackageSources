@@ -31,7 +31,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-form-item label="Link type">
                 <el-radio-group v-model="linkType" @@change="typeChanged">
                     <el-radio-button label="UrlLink">URL Link</el-radio-button>

@@ -29,7 +29,7 @@
                     ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                     ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
                 }
-                @await Html.PartialAsync("../_WeixinAccountActions")
+                @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
                 @if (Model.Accounts.Count == 0)
                 {
                     <p class="weixin-manager-muted">Configure an enabled Open Platform account first.</p>

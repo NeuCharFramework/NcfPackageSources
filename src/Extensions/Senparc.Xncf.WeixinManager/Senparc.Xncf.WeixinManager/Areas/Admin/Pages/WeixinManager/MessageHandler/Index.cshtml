@@ -30,7 +30,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-button type="primary" icon="el-icon-plus" @@click="newFlow">@XR["MessageHandler.New"]</el-button>
             <el-button icon="el-icon-refresh" :loading="loading" @@click="load">@XR["Common.Refresh"]</el-button>
         </div>

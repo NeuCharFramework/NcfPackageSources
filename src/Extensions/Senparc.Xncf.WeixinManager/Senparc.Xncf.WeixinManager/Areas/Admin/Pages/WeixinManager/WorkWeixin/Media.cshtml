@@ -26,7 +26,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-button type="primary" :loading="loading" :disabled="!accountId"
                        @@click="load">
                 读取素材

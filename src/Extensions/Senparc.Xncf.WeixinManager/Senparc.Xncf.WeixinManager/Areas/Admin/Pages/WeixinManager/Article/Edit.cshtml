@@ -50,7 +50,7 @@
                             ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                             ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
                         }
-                        @await Html.PartialAsync("../_WeixinAccountActions")
+                        @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
                     </el-form-item>
                     <el-form-item :label="ncfST('Article.Title')" required>
                         <el-input v-model="article.title" maxlength="120" show-word-limit></el-input>

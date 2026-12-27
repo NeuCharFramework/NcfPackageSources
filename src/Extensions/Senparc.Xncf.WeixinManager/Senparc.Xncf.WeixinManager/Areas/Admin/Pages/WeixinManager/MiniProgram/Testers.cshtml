@@ -27,7 +27,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-form-item label="@XR["MiniProgram.AuthorizedApp"]">
                 <el-select v-model="authorizerId" filterable>
                     @foreach (var authorizer in Model.Authorizers)

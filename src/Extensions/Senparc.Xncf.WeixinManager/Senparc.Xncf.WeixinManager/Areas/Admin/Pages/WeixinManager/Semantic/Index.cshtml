@@ -31,7 +31,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-select v-model="category" size="small" filterable placeholder="语义类别">
                 @foreach (var category in Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Semantic.IndexModel.Categories)
                 {

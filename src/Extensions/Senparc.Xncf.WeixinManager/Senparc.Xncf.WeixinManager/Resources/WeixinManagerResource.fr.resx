@@ -698,6 +698,7 @@
   <data name="AccountActions.New" xml:space="preserve"><value>New account</value></data>
   <data name="AccountActions.Refresh" xml:space="preserve"><value>Refresh list</value></data>
   <data name="AccountActions.Empty" xml:space="preserve"><value>No usable account is configured. Create and save an account, then refresh this list.</value></data>
+  <data name="User.AssociationFallback" xml:space="preserve"><value>Historical users are not associated with the current Official Account. Because only one account exists, all users are shown temporarily; synchronize user profiles to repair the association.</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>Customs and profit-sharing queries</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>Get gray plan</value></data>

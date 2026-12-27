@@ -33,7 +33,7 @@
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
-            @await Html.PartialAsync("../_WeixinAccountActions")
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-form-item label="@XR["MiniProgram.SubscriptionOffset"]">
                 <el-input-number v-model="offset" :min="0"></el-input-number>
                 <el-input-number v-model="count" :min="1" :max="20"></el-input-number>
