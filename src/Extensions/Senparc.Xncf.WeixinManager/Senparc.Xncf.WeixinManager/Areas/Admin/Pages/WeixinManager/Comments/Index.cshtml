@@ -24,6 +24,12 @@
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-input v-model.number="msgDataId" size="small" type="number" min="1"
                       placeholder="群发文章 msg_data_id"></el-input>
             <el-input v-model.number="articleIndex" size="small" type="number" min="0"

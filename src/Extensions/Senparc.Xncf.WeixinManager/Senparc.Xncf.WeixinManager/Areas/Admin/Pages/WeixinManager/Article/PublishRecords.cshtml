@@ -25,6 +25,12 @@
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <select v-model="status" class="el-input__inner filter-item" @@change="load">
                 <option value="">@XR["Article.AllPublishStatuses"]</option>
                 <option value="running">@XR["Article.StatusRunning"]</option>

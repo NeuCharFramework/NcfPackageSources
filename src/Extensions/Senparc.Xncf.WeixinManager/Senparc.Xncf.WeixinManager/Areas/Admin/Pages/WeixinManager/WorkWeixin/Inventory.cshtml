@@ -21,6 +21,12 @@
                     <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <a class="el-button" href="@Url.Page("Diagnostics", new { uid = Model.Uid, accountId = Model.AccountId })">
                 返回企业微信诊断
             </a>

@@ -57,6 +57,10 @@ public sealed class NeuCharPivotVirtualPageService
 
         var register = XncfRegisterManager.RegisterList.FirstOrDefault(item =>
             string.Equals(item.Uid, moduleUid.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (register == null)
+        {
+            return null;
+        }
         var localKey = pageKey.Trim();
         var prefix = moduleUid.Trim() + ":";
         if (localKey.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
@@ -216,6 +220,44 @@ public sealed class NeuCharPivotVirtualPageService
             {
                 roots.Add(item);
             }
+        }
+
+        return roots;
+    }
+
+    /// <summary>
+    /// Builds a module menu including pages created from the global catalog.
+    /// Persisted pages do not need to be compiled into module registration code.
+    /// </summary>
+    public async Task<IReadOnlyList<AreaPageMenuItem>> BuildModuleMenuAsync(
+        IXncfRegister register,
+        int ownerId,
+        CancellationToken cancellationToken = default)
+    {
+        var roots = BuildModuleMenu(register).ToList();
+        if (register == null || ownerId <= 0)
+        {
+            return roots;
+        }
+
+        var registeredKeys = GetPageRegistrations(register)
+            .Select(page => page.GetQualifiedPageKey(register.Uid))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var catalog = await GetCatalogAsync(
+                ownerId,
+                register.Uid,
+                cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var page in catalog.Where(item =>
+                     !registeredKeys.Contains(item.PageKey)))
+        {
+            roots.Add(new AreaPageMenuItem(
+                $"pivot-page:{page.ModuleUid}:{page.PageKey}",
+                page.RuntimeUrl,
+                page.Title,
+                page.Icon,
+                null,
+                Senparc.Ncf.Core.Models.DataBaseModel.MenuType.菜单));
         }
 
         return roots;

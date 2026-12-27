@@ -3,12 +3,16 @@
 @using Senparc.Ncf.Core.Areas;
 @using Senparc.Ncf.XncfBase;
 @inject Senparc.Areas.Admin.Domain.Services.NeuCharPivotVirtualPageService _virtualPageService
+@inject Senparc.Ncf.Core.WorkContext.Provider.IAdminWorkContextProvider _adminWorkContextProvider
 @{
     var register = XncfRegisterManager.RegisterList.FirstOrDefault(item =>
         item is IAreaRegister area && area.GetType() == Model.GetType());
     var menuTree = register == null
         ? Model.AreaPageMenuTree
-        : _virtualPageService.BuildAreaMenu(register);
+        : await _virtualPageService.BuildModuleMenuAsync(
+            register,
+            _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+            Context.RequestAborted);
 }
 <ul class="nav side-menu">
     @await Html.PartialAsync("_XncfModuleLayout_MenuItems", menuTree)

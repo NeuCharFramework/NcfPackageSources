@@ -22,6 +22,12 @@
                     }
                 </el-select>
             </el-form-item>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-form-item label="@XR["WorkWeixin.AgentId"]">
                 <el-input v-model.trim="agentId"></el-input>
             </el-form-item>

@@ -262,17 +262,18 @@
                 </el-tab-pane>
                 <el-tab-pane label="虚拟页面" name="virtual-pages">
                     <div class="module-function-toolbar">
-                        <span>当前模块的 NeuCharPivot 虚拟页面</span>
-                        <a class="box-card-action"
-                           href="/Admin/NeuCharPivot/Pages"
-                           target="_self">查看全部模块页面</a>
+                        <span>当前 XNCF 模块的 NeuCharPivot 页面</span>
+                        <el-button size="mini" icon="el-icon-s-grid"
+                                   @@click="window.location.href='/Admin/NeuCharPivot/Pages'">
+                            查看全部模块页面
+                        </el-button>
                     </div>
                     <el-alert v-if="!data.virtualPages || !data.virtualPages.length"
                               type="info"
                               show-icon
                               :closable="false"
-                              title="当前模块尚未注册虚拟页面">
-                        <p>模块需要在 IXncfRegister/XncfRegisterBase 的 PivotPageRegistrations 中声明页面身份。</p>
+                              title="当前模块暂无虚拟页面">
+                        <p>可以从全局 NeuCharPivot 虚拟页面目录创建页面，并选择当前模块作为归属。</p>
                     </el-alert>
                     <el-card v-for="page in data.virtualPages"
                              :key="page.pageKey"
@@ -281,17 +282,20 @@
                         <div slot="header" class="clearfix">
                             <span><i :class="page.icon || 'fa fa-file-o'"></i> {{page.title}}</span>
                             <span style="float:right">
-                                <el-button size="mini" type="primary" icon="el-icon-edit"
-                                           @@click="openUrl(page.editorUrl, data.xncfModule.state)">编辑页面</el-button>
-                                <el-button size="mini" icon="el-icon-view"
-                                           @@click="openUrl(page.runtimeUrl, data.xncfModule.state)">打开运行页</el-button>
+                                <el-button size="mini" type="primary"
+                                           @@click="openUrl(page.editorUrl, data.xncfModule.state)">
+                                    编辑页面
+                                </el-button>
+                                <el-button size="mini"
+                                           @@click="openUrl(page.runtimeUrl, data.xncfModule.state)">
+                                    打开运行页
+                                </el-button>
                             </span>
                         </div>
-                        <p class="box-card-des">PageKey：{{page.pageKey}}</p>
+                        <p class="box-card-des">PageKey：{{page.pageKey}} · Revision：{{page.currentRevision || 0}}</p>
                         <el-tag size="mini" :type="page.isPublished ? 'success' : (page.currentRevision ? 'warning' : 'info')">
                             {{page.isPublished ? '已发布' : (page.currentRevision ? '有草稿' : '未创建')}}
                         </el-tag>
-                        <el-tag size="mini" type="info">Revision {{page.currentRevision || 0}}</el-tag>
                     </el-card>
                 </el-tab-pane>
                 <el-tab-pane label="@AR["Xncf.Capabilities"]" name="capabilities">

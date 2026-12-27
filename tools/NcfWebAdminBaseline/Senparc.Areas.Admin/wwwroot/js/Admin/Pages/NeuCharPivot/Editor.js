@@ -12,6 +12,7 @@
             publishing: false,
             revision: 0,
             definition: { pageKey: root.dataset.pageKey || '', title: root.dataset.title || '', parameters: [], nodes: [] },
+            moduleUid: root.dataset.moduleUid || '',
             functions: [],
             selectedId: '',
             dragType: '',
@@ -40,6 +41,32 @@
                 });
                 return result;
             },
+            functionGroups() {
+                const groups = {};
+                (this.functions || []).forEach(fn => {
+                    const key = fn.moduleUid || 'unknown';
+                    if (!groups[key]) {
+                        groups[key] = {
+                            moduleUid: key,
+                            moduleName: fn.moduleName || key,
+                            functions: []
+                        };
+                    }
+                    groups[key].functions.push(fn);
+                });
+                return Object.values(groups)
+                    .sort((left, right) => {
+                        const preferred = this.moduleUid === left.moduleUid ? -1 :
+                            this.moduleUid === right.moduleUid ? 1 : 0;
+                        return preferred || left.moduleName.localeCompare(right.moduleName);
+                    })
+                    .map(group => {
+                        group.functions.sort((left, right) =>
+                            String(left.name || left.functionKey)
+                                .localeCompare(String(right.name || right.functionKey)));
+                        return group;
+                    });
+            },
             gridColumns: {
                 get() {
                     return this.selected && this.selected.type === 'Grid'
@@ -54,7 +81,7 @@
             },
             functionValue: {
                 get() { return this.selected ? (this.selected.moduleUid || '') + '|' + (this.selected.functionKey || '') : ''; },
-                set() {}
+                set(value) { this.changeFunction(value); }
             },
             selectedFunctionParameters() {
                 if (!this.selected || this.selected.type !== 'Function') return [];
@@ -145,7 +172,11 @@
             async loadFunctions() {
                 try {
                     const response = await fetch(root.dataset.functionsUrl, { credentials: 'same-origin' });
-                    this.functions = await response.json();
+                    const body = await response.json();
+                    const payload = body && body.data ? body.data : body;
+                    this.functions = Array.isArray(payload)
+                        ? payload
+                        : (Array.isArray(payload.functions) ? payload.functions : []);
                 } catch (error) {
                     this.showMessage('error', this.errorMessage(error, 'Function 目录加载失败'));
                 }

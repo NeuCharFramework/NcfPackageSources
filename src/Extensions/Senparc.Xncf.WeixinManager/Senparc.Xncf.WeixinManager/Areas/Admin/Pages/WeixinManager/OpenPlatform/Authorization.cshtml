@@ -25,6 +25,12 @@
                         <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
                     }
                 </el-select>
+                @{
+                    ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
+                    ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                    ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+                }
+                @await Html.PartialAsync("../_WeixinAccountActions")
                 @if (Model.Accounts.Count == 0)
                 {
                     <p class="weixin-manager-muted">@XR["OpenPlatform.ConfigureFirst"]</p>

@@ -21,6 +21,12 @@
                     <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-button type="primary" :loading="loading" :disabled="!accountId"
                        @@click="loadTags">
                 读取客户标签

@@ -22,6 +22,12 @@
                     <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-button type="primary" :loading="loading" @@click="check">
                 {{ ncfST('Payment.CheckMerchant') }}
             </el-button>

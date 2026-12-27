@@ -119,7 +119,6 @@ public sealed class EditorModel(
                 HttpContext.RequestAborted)
             .ConfigureAwait(false);
         return Ok(catalog
-            .Where(item => item.ModuleAvailable)
             .Select(item => new
             {
                 item.ModuleUid,
@@ -128,7 +127,9 @@ public sealed class EditorModel(
                 item.Name,
                 item.Description,
                 item.Parameters,
-                item.PivotPageScope
+                item.PivotPageScope,
+                available = item.ModuleAvailable,
+                catalogError = item.CatalogError
             }));
     }
 

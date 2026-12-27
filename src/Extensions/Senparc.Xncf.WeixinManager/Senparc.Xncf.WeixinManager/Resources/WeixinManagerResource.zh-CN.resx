@@ -639,6 +639,11 @@
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>体验成员解绑请求已提交。</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>体验成员操作失败。</value></data>
   <data name="MiniProgram.Analytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="AccountActions.Label" xml:space="preserve"><value>账号操作</value></data>
+  <data name="AccountActions.Settings" xml:space="preserve"><value>账号设置</value></data>
+  <data name="AccountActions.New" xml:space="preserve"><value>新建账号</value></data>
+  <data name="AccountActions.Refresh" xml:space="preserve"><value>刷新列表</value></data>
+  <data name="AccountActions.Empty" xml:space="preserve"><value>当前没有可用账号，请先新建并保存账号，然后点击刷新列表。</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>海关与分账查询</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>查询灰度计划</value></data>

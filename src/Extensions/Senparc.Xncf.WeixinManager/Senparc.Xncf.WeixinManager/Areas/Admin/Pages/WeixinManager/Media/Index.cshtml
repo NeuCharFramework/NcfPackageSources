@@ -18,6 +18,12 @@
             <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
         </div>
         <div class="filter-container">
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <select v-model.number="accountId" class="el-input__inner filter-item" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {

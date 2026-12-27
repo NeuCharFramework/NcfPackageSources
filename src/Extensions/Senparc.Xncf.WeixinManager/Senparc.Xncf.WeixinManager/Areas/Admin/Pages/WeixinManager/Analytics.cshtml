@@ -22,6 +22,12 @@
                     }
                 </el-select>
             </el-form-item>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-form-item label="起始日期">
                 <el-date-picker v-model="beginDate" type="date" value-format="yyyy-MM-dd"
                                 :picker-options="dateOptions"></el-date-picker>

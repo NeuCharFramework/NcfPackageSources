@@ -639,6 +639,11 @@
   <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>Tester unbinding submitted.</value></data>
   <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>Tester operation failed.</value></data>
   <data name="MiniProgram.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="AccountActions.Label" xml:space="preserve"><value>Account actions</value></data>
+  <data name="AccountActions.Settings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="AccountActions.New" xml:space="preserve"><value>New account</value></data>
+  <data name="AccountActions.Refresh" xml:space="preserve"><value>Refresh list</value></data>
+  <data name="AccountActions.Empty" xml:space="preserve"><value>No usable account is configured. Create and save an account, then refresh this list.</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>Customs and profit-sharing queries</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>Get gray plan</value></data>

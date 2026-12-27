@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Http;
 @inject Senparc.Areas.Admin.Domain.Services.SysMenuService _sysMenuService
 @inject Senparc.Areas.Admin.Domain.Services.NeuCharPivotVirtualPageService _virtualPageService
+@inject Senparc.Ncf.Core.WorkContext.Provider.IAdminWorkContextProvider _adminWorkContextProvider
 @inject IHttpContextAccessor _httpContextAccessor
 @addTagHelper *, Senparc.Areas.Admin
 @{
@@ -132,7 +133,10 @@
                                     }
                                     @if (xncfRegister != null)
                                     {
-                                            var xncfMenuTree = _virtualPageService.BuildModuleMenu(xncfRegister);
+                                            var xncfMenuTree = await _virtualPageService.BuildModuleMenuAsync(
+                                                xncfRegister,
+                                                _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                                                _httpContextAccessor.HttpContext.RequestAborted);
                                             if (xncfMenuTree.Count > 0)
                                         {
                                             //这是一个 XNCF UI 模块菜单，并且包含多个菜单配置

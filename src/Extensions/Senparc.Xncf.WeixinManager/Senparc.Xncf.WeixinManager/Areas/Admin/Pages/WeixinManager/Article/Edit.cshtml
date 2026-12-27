@@ -45,6 +45,12 @@
                                 <option value="@account.Id">@account.Name (@account.AppId)</option>
                             }
                         </select>
+                        @{
+                            ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                            ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                            ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+                        }
+                        @await Html.PartialAsync("../_WeixinAccountActions")
                     </el-form-item>
                     <el-form-item :label="ncfST('Article.Title')" required>
                         <el-input v-model="article.title" maxlength="120" show-word-limit></el-input>

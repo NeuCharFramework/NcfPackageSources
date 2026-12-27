@@ -25,6 +25,12 @@
                     <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
         </div>
         <el-row :gutter="18" class="weixin-payment-operation-row">
             <el-col :span="12">

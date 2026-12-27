@@ -24,6 +24,12 @@
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
                 }
             </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("../_WeixinAccountActions")
             <el-button size="small" class="filter-item" type="primary" icon="el-icon-refresh" :loading="loading" @@click="loadData">
                 {{ ncfST('Operations.Refresh') }}
             </el-button>

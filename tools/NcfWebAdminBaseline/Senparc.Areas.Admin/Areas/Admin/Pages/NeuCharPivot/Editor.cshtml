@@ -193,9 +193,21 @@
                     </template>
                     <template v-if="selected.type === 'Function'">
                         <el-form-item label="Function">
-                            <el-select v-model="functionValue" filterable @@change="changeFunction">
-                                <el-option v-for="fn in functions" :key="fn.moduleUid + '|' + fn.functionKey" :label="fn.name + '（' + fn.moduleUid + '）'" :value="fn.moduleUid + '|' + fn.functionKey"></el-option>
+                            <el-select v-model="functionValue" filterable>
+                                <el-option-group v-for="group in functionGroups"
+                                                 :key="group.moduleUid"
+                                                 :label="group.moduleName + '（' + group.moduleUid + '）'">
+                                    <el-option v-for="fn in group.functions"
+                                               :key="fn.moduleUid + '|' + fn.functionKey"
+                                               :label="(fn.name || fn.functionKey) + (fn.available === false ? '（模块未启用）' : '')"
+                                               :value="fn.moduleUid + '|' + fn.functionKey"
+                                               :disabled="fn.available === false">
+                                    </el-option>
+                                </el-option-group>
                             </el-select>
+                            <small v-if="!functionGroups.length" class="pivot-editor-help">
+                                当前已加载模块没有可用于 NeuCharPivot 的 Function。请确认 Function 已注册并声明 Tenant 作用域。
+                            </small>
                         </el-form-item>
                         <el-form-item label="作用域"><el-checkbox-group v-model="selected.requiredScope"><el-checkbox label="Tenant"></el-checkbox><el-checkbox label="Owner"></el-checkbox><el-checkbox label="Object"></el-checkbox></el-checkbox-group></el-form-item>
                         <el-form-item label="参数绑定（JSON）">

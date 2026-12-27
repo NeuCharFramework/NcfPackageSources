@@ -1,0 +1,27 @@
+@{
+    var settingsUrl = ViewData["WeixinAccountActionsSettingsUrl"]?.ToString() ?? "/Admin/WeixinManager/Settings";
+    var newAccountUrl = ViewData["WeixinAccountActionsNewUrl"]?.ToString() ?? settingsUrl;
+    var hasAccounts = ViewData["WeixinAccountActionsHasAccounts"] as bool? ?? true;
+}
+<div class="weixin-account-actions" role="group" aria-label="@XR["AccountActions.Label"]">
+    <a class="el-button el-button--small el-button--default"
+       href="@settingsUrl" target="_blank" rel="noopener">
+        <i class="el-icon-setting"></i> @XR["AccountActions.Settings"]
+    </a>
+    <a class="el-button el-button--small el-button--primary"
+       href="@newAccountUrl" target="_blank" rel="noopener">
+        <i class="el-icon-plus"></i> @XR["AccountActions.New"]
+    </a>
+    <el-button size="small" icon="el-icon-refresh" @@click="window.location.reload()">
+        @XR["AccountActions.Refresh"]
+    </el-button>
+    @if (!hasAccounts)
+    {
+        <el-alert class="weixin-account-actions-empty" type="warning" :closable="false" show-icon
+                  title="@XR["AccountActions.Empty"]"></el-alert>
+    }
+</div>
+<style>
+    .weixin-account-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 14px; }
+    .weixin-account-actions-empty { flex:1 1 100%; margin-top:2px; }
+</style>
