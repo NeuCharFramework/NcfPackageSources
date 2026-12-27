@@ -366,6 +366,8 @@
                         </button>
                         <div id="ncf-admin-footer-panel" class="admin-footer-float-panel">
                             <div class="admin-footer-tools">
+                                @if (!isEmbedded)
+                                {
                                 <div class="admin-voice-nav" v-if="!voiceNavEmbedded">
                                     <button type="button"
                                             class="admin-voice-nav-button"
@@ -398,6 +400,7 @@
                                                 @@click="chooseVoiceNav(choice)">{{ choice.label }}</button>
                                     </div>
                                 </div>
+                                }
                                 <button type="button" class="admin-footer-action" @@click="openFooterAi" title="AI 快捷对话">
                                     <i class="fa fa-comments-o"></i><span>AI</span>
                                 </button>

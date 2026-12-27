@@ -849,8 +849,11 @@ var chatApp = new Vue({
       if (this.chatCommandMenuOpen) this.positionSlashCommandPopover(this.chatCommandSuggestionsFor);
     };
     window.addEventListener('resize', this.chatCommandResizeHandler);
-    this.workspacePreviewResizeObserver = new ResizeObserver(() => this.updateWorkspacePreviewLayout());
-    this.workspacePreviewResizeObserver.observe(this.$refs.workspaceContainer.$el);
+    const workspaceContainer = this.$refs.workspaceContainer;
+    if (workspaceContainer && workspaceContainer.$el && typeof ResizeObserver === 'function') {
+      this.workspacePreviewResizeObserver = new ResizeObserver(() => this.updateWorkspacePreviewLayout());
+      this.workspacePreviewResizeObserver.observe(workspaceContainer.$el);
+    }
     if (window.INITIAL_DATA) {
       this.currentSessionId = window.INITIAL_DATA.sessionId || 0;
       this.currentUserId = window.INITIAL_DATA.currentUserId || 0;

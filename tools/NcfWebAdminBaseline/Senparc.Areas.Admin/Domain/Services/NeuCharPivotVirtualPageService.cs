@@ -66,7 +66,8 @@ public sealed class NeuCharPivotVirtualPageService
 
         return GetPageRegistrations(register)
             .FirstOrDefault(item =>
-                string.Equals(item.PageKey, localKey, StringComparison.OrdinalIgnoreCase));
+                string.Equals(item.PageKey, localKey, StringComparison.OrdinalIgnoreCase))
+            ?? new PivotPageRegistration(localKey, localKey);
     }
 
     /// <summary>

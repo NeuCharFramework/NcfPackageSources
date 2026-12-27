@@ -28,6 +28,11 @@ test('module detail requests do not send an undefined UID and handle a missing m
     assert.match(pageModel, /return NotFound\(new[\s\S]*Xncf\.ModuleNotAdded/);
     assert.match(script, /const normalizeUid = value =>/);
     assert.match(script, /return normalizeUid\(params\.get\('uid'\) \|\| params\.get\('moduleUid'\)\)/);
+    assert.match(script, /showMessage\(type, message\)/);
+    assert.match(script, /typeof messageApi === 'function'/);
+    assert.match(script, /window\.ELEMENT && window\.ELEMENT\.Message/);
+    assert.doesNotMatch(script, /this\.\$message\.error/);
+    assert.doesNotMatch(script, /this\.\$message\.warning/);
     assert.match(script, /if \(!uid\) \{[\s\S]*?ModuleIdNotProvided/);
     assert.match(script, /encodeURIComponent\(uid\)/);
     assert.match(script, /!res\.data\.success \|\| !res\.data\.data/);

@@ -39,6 +39,16 @@ silently address the same page. Set `appendToAreaMenu` to `false` when a page
 should be available to a module-controlled link but not appear in the area
 menu.
 
+Modules may provide registrations as optional seed pages, but administrators
+do not need to modify module source code for every custom page. The global
+**Admin → NeuCharPivot → Virtual Pages** catalog provides **Create module
+page**. It accepts an already loaded XNCF module, a local page key, title, and
+icon, then creates the first owner-scoped Draft and ChangeSet. The page opens
+in the same visual editor and subsequently appears in that module's
+**Settings/Execute → Virtual Pages** tab. This is the normal path for
+operator-created pages; `PivotPageRegistrations` remains useful for module
+authors who want to ship a standard page seed with their package.
+
 ## AI-friendly blueprint format
 
 The canonical interchange format is JSON, validated by

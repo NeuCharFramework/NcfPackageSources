@@ -239,10 +239,32 @@
             };
             return normalizeUid(params.get('uid') || params.get('moduleUid'));
         },
+        showMessage(type, message) {
+            const text = String(message || '');
+            const messageApi = this.$message;
+            if (typeof messageApi === 'function') {
+                if (typeof messageApi[type] === 'function') {
+                    return messageApi[type](text);
+                }
+                return messageApi({ type, message: text });
+            }
+            if (messageApi && typeof messageApi[type] === 'function') {
+                return messageApi[type](text);
+            }
+            const elementMessage = window.ELEMENT && window.ELEMENT.Message;
+            if (typeof elementMessage === 'function') {
+                if (typeof elementMessage[type] === 'function') {
+                    return elementMessage[type](text);
+                }
+                return elementMessage({ type, message: text });
+            }
+            console.error(`[NCF][XncfModule] ${type}: ${text}`);
+            return null;
+        },
         async getList() {
             const uid = this.getModuleUid();
             if (!uid) {
-                this.$message.error(ncfT('Xncf.ModuleIdNotProvided'));
+                this.showMessage('error', ncfT('Xncf.ModuleIdNotProvided'));
                 return;
             }
 
@@ -253,7 +275,7 @@
                     { customAlert: true });
             } catch (error) {
                 const responseData = error && error.response && error.response.data;
-                this.$message.error(responseData && (responseData.msg
+                this.showMessage('error', responseData && (responseData.msg
                     || responseData.errorMessage
                     || responseData.message)
                     || (error && error.message
@@ -263,7 +285,7 @@
             }
 
             if (!res || !res.data || !res.data.success || !res.data.data) {
-                this.$message.error((res && res.data && (res.data.msg || res.data.errorMessage))
+                this.showMessage('error', (res && res.data && (res.data.msg || res.data.errorMessage))
                     || ncfT('Xncf.ModuleNotAdded'));
                 return;
             }
@@ -283,7 +305,7 @@
                 const response = await service.get(`/Admin/XncfModule/Start?handler=Capabilities&uid=${encodeURIComponent(uid)}`);
                 this.insights.capabilities = this.unwrapResponse(response);
             } catch (error) {
-                this.$message.error(ncfT('Xncf.LoadCapabilitiesFailed'));
+                this.showMessage('error', ncfT('Xncf.LoadCapabilitiesFailed'));
             } finally {
                 this.insights.capabilitiesLoading = false;
             }
@@ -291,7 +313,7 @@
         async loadEntities() {
             const uid = this.getModuleUid();
             if (!this.insights.password) {
-                this.$message.warning(ncfT('Xncf.EnterCurrentAdministratorPassword'));
+                this.showMessage('warning', ncfT('Xncf.EnterCurrentAdministratorPassword'));
                 return;
             }
             this.insights.entitiesLoading = true;
@@ -305,7 +327,7 @@
                 this.insights.password = '';
             } catch (error) {
                 this.insights.entitiesAuthorized = false;
-                this.$message.error(error && error.response && error.response.status === 401
+                this.showMessage('error', error && error.response && error.response.status === 401
                     ? ncfT('Xncf.PasswordVerificationFailed')
                     : ncfT('Xncf.LoadDataTablesFailed'));
             } finally {

@@ -13,14 +13,45 @@
 @section Style {
     <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
     <style>
-        .pivot-page-catalog-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:16px; }
-        .pivot-page-catalog-toolbar .el-input { width:280px; }
+        .pivot-page-catalog-toolbar {
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            align-items:center;
+            width:100%;
+            margin-bottom:16px;
+        }
+        .pivot-page-catalog-toolbar > .el-input {
+            flex:1 1 360px;
+            min-width:220px;
+            width:auto;
+        }
+        .pivot-page-catalog-toolbar > .el-select {
+            flex:0 1 170px;
+            width:170px !important;
+            min-width:140px;
+        }
+        .pivot-page-catalog-toolbar > .el-button {
+            flex:0 0 auto;
+            margin-left:auto;
+            white-space:nowrap;
+        }
         .pivot-page-catalog-card { margin-bottom:12px; }
         .pivot-page-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
         .pivot-page-catalog-title { display:flex; align-items:center; gap:10px; min-width:0; }
         .pivot-page-catalog-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .pivot-page-catalog-meta { color:#909399; font-size:12px; margin-top:8px; }
         .pivot-page-catalog-actions { display:flex; gap:6px; flex-shrink:0; }
+        @@media (max-width: 760px) {
+            .pivot-page-catalog-toolbar > .el-input,
+            .pivot-page-catalog-toolbar > .el-select {
+                flex-basis:100%;
+                width:100% !important;
+            }
+            .pivot-page-catalog-toolbar > .el-button {
+                margin-left:0;
+            }
+        }
     </style>
 }
 
@@ -40,6 +71,7 @@
             <el-option label="有草稿" value="draft"></el-option>
             <el-option label="未创建" value="not-created"></el-option>
         </el-select>
+        <el-button type="primary" icon="el-icon-plus" @@click="openCreate">创建模块页面</el-button>
     </div>
 
     <el-card v-for="page in filteredPages" :key="page.moduleUid + '|' + page.pageKey"
@@ -63,6 +95,33 @@
         </div>
     </el-card>
     <el-empty v-if="!loading && !filteredPages.length" description="当前管理员暂无已注册的 XNCF 虚拟页面"></el-empty>
+
+    <el-dialog title="创建 XNCF 虚拟页面" :visible.sync="createVisible" width="520px">
+        <el-form label-position="top">
+            <el-form-item label="XNCF 模块" required>
+                <el-select v-model="createForm.moduleUid" filterable style="width:100%" placeholder="选择模块">
+                    <el-option v-for="module in modules" :key="module.uid"
+                               :label="module.menuName + '（' + module.uid + '）'"
+                               :value="module.uid"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="页面标识" required>
+                <el-input v-model="createForm.pageKey" maxlength="100"
+                          placeholder="例如：overview 或 operations-dashboard"></el-input>
+            </el-form-item>
+            <el-form-item label="页面名称" required>
+                <el-input v-model="createForm.title" maxlength="200"
+                          placeholder="例如：运营工作台"></el-input>
+            </el-form-item>
+            <el-form-item label="图标">
+                <el-input v-model="createForm.icon" placeholder="fa fa-file-o"></el-input>
+            </el-form-item>
+        </el-form>
+        <span slot="footer">
+            <el-button @@click="createVisible=false">取消</el-button>
+            <el-button type="primary" :loading="creating" @@click="createPage">创建并编辑</el-button>
+        </span>
+    </el-dialog>
 </div>
 
 @section scripts {
@@ -71,9 +130,13 @@
             el: '#pivot-page-catalog',
             data: {
                 pages: [],
+                modules: [],
                 keyword: '',
                 status: '',
-                loading: false
+                loading: false,
+                creating: false,
+                createVisible: false,
+                createForm: { moduleUid: '', pageKey: '', title: '', icon: 'fa fa-file-o' }
             },
             computed: {
                 filteredPages() {
@@ -95,9 +158,47 @@
                 load() {
                     this.loading = true;
                     return service.get('@Url.Page("/NeuCharPivot/Pages", "List")', { customAlert: true })
-                        .then(response => { this.pages = response.data || []; })
+                        .then(response => {
+                            const payload = response.data || {};
+                            const data = payload.data || payload;
+                            this.pages = Array.isArray(data.pages)
+                                ? data.pages
+                                : (Array.isArray(data) ? data : []);
+                            this.modules = Array.isArray(data.modules) ? data.modules : [];
+                        })
                         .catch(error => this.$message.error(error.message || '虚拟页面加载失败'))
                         .finally(() => { this.loading = false; });
+                },
+                openCreate() {
+                    this.createForm = {
+                        moduleUid: this.modules[0] ? this.modules[0].uid : '',
+                        pageKey: '',
+                        title: '',
+                        icon: 'fa fa-file-o'
+                    };
+                    this.createVisible = true;
+                },
+                createPage() {
+                    if (!this.createForm.moduleUid ||
+                        !this.createForm.pageKey.trim() ||
+                        !this.createForm.title.trim()) {
+                        this.$message.warning('请选择模块并填写页面标识和名称。');
+                        return;
+                    }
+                    this.creating = true;
+                    return service.post('@Url.Page("/NeuCharPivot/Pages", "Create")', this.createForm, { customAlert: true })
+                        .then(response => {
+                            const payload = response.data || {};
+                            const result = payload.data || payload;
+                            if (payload.success === false) {
+                                throw new Error(payload.errorMessage || '页面创建失败');
+                            }
+                            this.createVisible = false;
+                            this.$message.success('页面已创建，请继续编辑并保存草稿。');
+                            window.location.href = result.editorUrl;
+                        })
+                        .catch(error => this.$message.error(error.message || '页面创建失败'))
+                        .finally(() => { this.creating = false; });
                 },
                 open(url) { window.location.href = url; }
             }
