@@ -646,6 +646,7 @@
   <data name="AccountActions.New" xml:space="preserve"><value>新建账号</value></data>
   <data name="AccountActions.Refresh" xml:space="preserve"><value>刷新列表</value></data>
   <data name="AccountActions.Empty" xml:space="preserve"><value>当前没有可用账号，请先新建并保存账号，然后点击刷新列表。</value></data>
+  <data name="AccountActions.RefreshFailed" xml:space="preserve"><value>账号列表刷新失败。</value></data>
   <data name="User.AssociationFallback" xml:space="preserve"><value>当前公众号没有关联用户。全局列表中存在其他账号编号的记录。请切换到所有用户核对，或同步当前公众号；不会自动更改历史归属。</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>海关与分账查询</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>

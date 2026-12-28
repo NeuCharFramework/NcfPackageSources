@@ -20,10 +20,8 @@
         <el-form label-width="180px" class="weixin-mini-analytics-form">
             <el-form-item :label="ncfST('MiniProgram.Account')">
                 <el-select v-model="accountId" filterable>
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <el-option :value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
-                    }
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.wxOpenAppId || account.appId) + ')'"></el-option>
                 </el-select>
             </el-form-item>
             @{
@@ -90,6 +88,7 @@
             el: '#weixin-mini-analytics',
             data: {
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 beginDate: '@Model.DefaultBeginDate',
                 endDate: '@Model.DefaultEndDate',
                 activeTab: 'summary',

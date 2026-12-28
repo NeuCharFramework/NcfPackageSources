@@ -38,6 +38,7 @@ using Senparc.Weixin.MP.Containers;
 using Senparc.Weixin.MP.Entities;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 
 namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 {
@@ -61,13 +62,57 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 
         private readonly ServiceBase<Domain.Models.DatabaseModel.MpAccount> _mpAccountService;
         private readonly ServiceBase<Domain.Models.DatabaseModel.WeixinUser> _weixinUserService;
+        private readonly WeixinPlatformAccountService _platformAccountService;
         public IndexModel(Lazy<XncfModuleService> xncfModuleService,
             ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService,
-            ServiceBase<Domain.Models.DatabaseModel.WeixinUser> weixinUserService
+            ServiceBase<Domain.Models.DatabaseModel.WeixinUser> weixinUserService,
+            WeixinPlatformAccountService platformAccountService
             ) : base(xncfModuleService)
         {
             _mpAccountService = mpAccountService;
             _weixinUserService = weixinUserService;
+            _platformAccountService = platformAccountService;
+        }
+
+        /// <summary>
+        /// Returns the enabled account options used by the account selectors on
+        /// WeixinManager administration pages without re-rendering the page.
+        /// </summary>
+        public async Task<IActionResult> OnGetAccountOptionsAjaxAsync()
+        {
+            var officialAccounts = (await _mpAccountService.GetObjectListAsync(
+                    0, 0, z => z.Enabled, z => z.Id, OrderingType.Descending))
+                .Select(z => new { id = z.Id, name = z.Name, appId = z.AppId })
+                .ToList();
+
+            var platformAccounts = await _platformAccountService.GetDtosAsync().ConfigureAwait(false);
+            var enabledPlatformAccounts = platformAccounts.Where(z => z.Enabled).ToList();
+
+            static object ProjectPlatformAccount(
+                Domain.Models.DatabaseModel.Dto.WeixinPlatformAccountDto account,
+                string appId)
+                => new { id = account.Id, name = account.Name, appId };
+
+            return Ok(new
+            {
+                officialAccounts,
+                miniProgramAccounts = enabledPlatformAccounts
+                    .Where(z => !string.IsNullOrWhiteSpace(z.WxOpenAppId))
+                    .Select(z => ProjectPlatformAccount(z, z.WxOpenAppId))
+                    .ToList(),
+                paymentAccounts = enabledPlatformAccounts
+                    .Where(z => !string.IsNullOrWhiteSpace(z.TenPayV3AppId))
+                    .Select(z => ProjectPlatformAccount(z, z.TenPayV3AppId))
+                    .ToList(),
+                workWeixinAccounts = enabledPlatformAccounts
+                    .Where(z => !string.IsNullOrWhiteSpace(z.WeixinCorpId))
+                    .Select(z => ProjectPlatformAccount(z, z.WeixinCorpId))
+                    .ToList(),
+                openPlatformAccounts = enabledPlatformAccounts
+                    .Where(z => !string.IsNullOrWhiteSpace(z.ComponentAppId))
+                    .Select(z => ProjectPlatformAccount(z, z.ComponentAppId))
+                    .ToList()
+            });
         }
 
         /// <summary>

@@ -698,6 +698,7 @@
   <data name="AccountActions.New" xml:space="preserve"><value>New account</value></data>
   <data name="AccountActions.Refresh" xml:space="preserve"><value>Refresh list</value></data>
   <data name="AccountActions.Empty" xml:space="preserve"><value>No usable account is configured. Create and save an account, then refresh this list.</value></data>
+  <data name="AccountActions.RefreshFailed" xml:space="preserve"><value>Не удалось обновить список аккаунтов.</value></data>
   <data name="User.AssociationFallback" xml:space="preserve"><value>No linked followers. Other account IDs exist in All Users. Review them there or sync this account. Historical ownership is not changed.</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>Customs and profit-sharing queries</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>

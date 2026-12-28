@@ -13,6 +13,9 @@ test('account-driven workbenches expose settings, create and refresh actions', f
     assert.match(toolbar, /AccountActions\.New/);
     assert.match(toolbar, /AccountActions\.Refresh/);
     assert.match(toolbar, /AccountActions\.Empty/);
+    assert.match(toolbar, /ncfRefreshWeixinAccounts/);
+    assert.doesNotMatch(toolbar, /location\.reload/);
+    assert.match(toolbar, /AccountOptionsAjax/);
 
     for (const relativePath of [
         'Analytics.cshtml',
@@ -28,5 +31,23 @@ test('account-driven workbenches expose settings, create and refresh actions', f
             /PartialAsync\("~\/Areas\/Admin\/Pages\/WeixinManager\/_WeixinAccountActions\.cshtml"\)/,
             relativePath);
         assert.doesNotMatch(source, /PartialAsync\("\.\.\/_WeixinAccountActions"\)/, relativePath);
+    }
+});
+
+test('account selectors use refreshed Vue collections for non-official platforms', function () {
+    for (const relativePath of [
+        'MiniProgram/Analytics.cshtml',
+        'MiniProgram/Links.cshtml',
+        'MiniProgram/Releases.cshtml',
+        'MiniProgram/Subscriptions.cshtml',
+        'MiniProgram/Testers.cshtml',
+        'OpenPlatform/Authorization.cshtml',
+        'OpenPlatform/CodeTemplates.cshtml',
+        'OpenPlatform/Diagnostics.cshtml',
+        'WorkWeixin/Messaging.cshtml'
+    ]) {
+        const source = fs.readFileSync(path.join(pages, relativePath), 'utf8');
+        assert.match(source, /v-for="account in accounts"/, relativePath);
+        assert.match(source, /accounts:\s*@Html\.Raw/, relativePath);
     }
 });

@@ -16,10 +16,8 @@
         <el-form label-width="180px" class="weixin-work-message-form">
             <el-form-item label="@XR["WorkWeixin.Account"]">
                 <el-select v-model="accountId" filterable :disabled="loading" @@change="switchAccount">
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <el-option :value="@account.Id" label="@account.Name (@account.WeixinCorpId)"></el-option>
-                    }
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.weixinCorpId || account.appId) + ')'"></el-option>
                 </el-select>
             </el-form-item>
             @{
@@ -101,6 +99,7 @@
             el: '#weixin-work-messaging',
             data: {
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 agentId: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts.FirstOrDefault(a => a.Id == Model.AccountId)?.WeixinCorpAgentId ?? "")),
                 content: '',
                 everyone: false,

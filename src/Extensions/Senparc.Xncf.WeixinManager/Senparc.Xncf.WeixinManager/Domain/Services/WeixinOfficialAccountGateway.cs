@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261227
     Change description: Add official-account AnalysisApi analytics calls.
 
+    Modified by: Copilot - 20261228
+    Change description: Preserve the SDK's normalized free-publish task ID.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin.MP.AdvancedAPIs;
@@ -310,7 +313,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var success = payload?.errcode == 0;
             return new WeixinGatewayResult(
                 success,
-                payload == null ? null : payload.publish_id.ToString(),
+                payload?.publish_id,
                 payload?.errcode.ToString(),
                 payload?.errmsg);
         }

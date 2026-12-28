@@ -16,10 +16,8 @@
         <el-form label-width="180px" class="weixin-mini-tester-form">
             <el-form-item label="@XR["MiniProgram.OpenAccount"]">
                 <el-select v-model="accountId" filterable :disabled="loading" @@change="changeComponent">
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <el-option :value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
-                    }
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.wxOpenAppId || account.appId) + ')'"></el-option>
                 </el-select>
             </el-form-item>
             @{
@@ -82,6 +80,7 @@
             el: '#weixin-mini-testers',
             data: {
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 authorizerId: @Model.AuthorizerId,
                 wechatId: '',
                 members: null,

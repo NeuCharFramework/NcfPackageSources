@@ -54,3 +54,12 @@ test('WeixinManager Element UI account options preserve numeric IDs', () => {
         }
     }
 });
+
+test('dashboard exposes the account-options refresh handler', () => {
+    assert.match(pageModel, /OnGetAccountOptionsAjaxAsync/);
+    assert.match(pageModel, /officialAccounts/);
+    assert.match(pageModel, /miniProgramAccounts/);
+    assert.match(pageModel, /paymentAccounts/);
+    assert.match(pageModel, /workWeixinAccounts/);
+    assert.match(pageModel, /openPlatformAccounts/);
+});

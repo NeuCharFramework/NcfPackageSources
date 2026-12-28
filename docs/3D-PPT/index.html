@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCF · 从框架到业务现场</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#07141d;--ink:#f2f7f4;--muted:#acc3ce;--panel:#102632;--line:#ffffff24;--accent:#84f3c6;--glow:#115b59}
+:root.light{color-scheme:light;--bg:#f1f5f4;--ink:#122834;--muted:#445e69;--panel:white;--line:#152e3926;--accent:#006956;--glow:#bbdfda}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC",sans-serif}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 82% 40%,var(--glow),transparent 52%);opacity:.6;pointer-events:none}
+button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;padding:.45em .9em}
+button{cursor:pointer;white-space:nowrap}
+button:hover,button:focus-visible,button[aria-current]{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.35;cursor:default}
+header,footer,.bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+header,footer{padding:1.2rem 5vw;position:relative;font-size:.9rem}
+header{border-bottom:1px solid var(--line)}
+header strong{font:800 1.35rem system-ui;letter-spacing:.14em}
+.spacer{flex:1}
+small,.eyebrow,output{font:600 .82rem/1.5 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent)}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+main{perspective:1450px;overflow:hidden;position:relative;touch-action:pan-y}
+article{position:absolute;inset:0;display:grid;align-items:center;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:5vw;padding:3vh 7vw;overflow:auto;backface-visibility:hidden}
+article[hidden]{display:none}
+h1{font-size:clamp(2.1rem,min(4.8vw,7.8vh),5.8rem);letter-spacing:-.045em;line-height:1.15;margin:.36em 0;text-wrap:balance}
+p{color:var(--muted);font-size:clamp(1rem,1.45vw,1.55rem);margin:.7em 0 1.2em;max-width:36em}
+ol{padding:0;list-style:none;counter-reset:steps}
+li{display:flex;align-items:baseline;padding:.7em 0;border-top:1px solid var(--line);font-size:clamp(.95rem,1.24vw,1.35rem);counter-increment:steps}
+li:before{content:counter(steps,decimal-leading-zero);font:600 .76em monospace;color:var(--accent);margin-right:1.2em}
+.visual{display:grid;place-content:center;justify-items:center;perspective:1050px;gap:2.2rem}
+.stack{width:min(23vw,34vh);aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(57deg) rotateZ(-37deg);transition:transform .7s}
+.stack i{position:absolute;inset:0;transform:translateZ(calc(var(--z)*min(3.7vw,5.5vh)));border:1px solid var(--accent);border-radius:16%;box-shadow:0 8px 0 #265364,0 12px 38px #001b2e44,inset 0 0 0 8px #ffffff08;background:linear-gradient(130deg,#79f5c78c,#326db4ac),repeating-linear-gradient(0deg,transparent 0 22px,#fff2 23px);display:grid;place-content:center;font:800 min(4.6vw,7vh) system-ui;letter-spacing:-.05em;color:white;text-shadow:0 2px 14px #173d4e}
+.stack i:last-child{background:linear-gradient(135deg,#248e87,#14516b)}
+article:nth-child(even) .stack{transform:rotateX(52deg) rotateZ(32deg)}
+.stack:hover{transform:rotateX(43deg) rotateZ(-15deg)!important}
+.visual b{color:var(--muted);font:500 clamp(.85rem,1.2vw,1.25rem) ui-monospace,monospace;overflow-wrap:anywhere;text-align:center}
+footer{border-top:1px solid var(--line)}
+progress{width:100%;position:absolute;top:-2px;left:0;height:3px;accent-color:var(--accent)}
+#chapters{display:flex;gap:.45rem;overflow:auto;max-width:63vw}
+#chapters button{font-size:.9em;border:0;border-bottom:2px solid transparent;border-radius:0;padding:.4em}
+#chapters button[aria-current]{border-color:currentColor}
+dialog{width:min(760px,92vw);max-height:86dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:1.4rem}
+dialog::backdrop{background:#00111cbf;backdrop-filter:blur(7px)}
+input,textarea{width:100%;margin:.4rem 0 1rem}
+textarea{resize:vertical;min-height:7em}
+#list{display:grid;gap:.5rem;max-height:52vh;overflow:auto}
+#list button{text-align:left;white-space:normal}
+#list small{margin-right:1rem}
+label{display:block;color:var(--muted)}
+dialog p{font-size:.9rem}
+@media(max-width:840px),(max-height:540px){
+  article{display:block;padding:3vh 6vw}header,footer{padding:.75rem 4vw;font-size:.8rem}
+  h1{font-size:clamp(1.9rem,7vw,3.6rem)}.visual{margin:1rem 0;gap:1.3rem}
+  .stack{width:100px}.stack i{font-size:1.4rem;transform:translateZ(calc(var(--z)*15px))}
+  #chapters,header small{display:none}button{padding:.4em .65em}
+}
+@media(prefers-reduced-motion:reduce){.stack{transition:none}}
+@page{size:landscape;margin:0}
+@media print{
+  body{background:white;--ink:#102530;--muted:#344a53;--accent:#006956;--line:#9cafb6;color:var(--ink)}
+  #app,main{display:block;height:auto;overflow:visible;perspective:none}
+  header,footer,dialog,body:before,.stack{display:none!important}
+  article,article[hidden]{display:grid;position:relative;break-after:page;height:99vh;grid-template-columns:1fr;align-content:center;overflow:visible}
+  article:last-child{break-after:auto}.visual{justify-content:start}h1{font-size:36pt}
+}
+</style>
+<div id="app">
+  <header><strong>NCF</strong><small>NEUCHAR FRAMEWORK</small><span class="spacer"></span>
+    <button id="menu">目录</button><button id="edit">编辑</button><button id="theme">明暗</button><button id="full">全屏</button><button id="print">打印</button>
+  </header>
+  <main aria-live="polite" aria-label="演示页"></main>
+  <footer><progress value="1" max="1" aria-label="播放进度"></progress><nav id="chapters"></nav><span class="spacer"></span>
+    <output></output><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button>
+  </footer>
+</div>
+<dialog id="directory">
+  <div class="bar"><strong>选择章节或模块</strong><span class="spacer"></span><button data-close>关闭</button></div>
+  <input id="search" type="search" placeholder="搜索模块、场景或关键词" aria-label="搜索演示稿">
+  <div id="list"></div>
+</dialog>
+<dialog id="editor">
+  <form>
+    <div class="bar"><strong>编辑当前页</strong><span class="spacer"></span><button type="button" data-close>取消</button></div>
+    <p>应用后只改变当前演示。选择“保存 HTML”可下载包含修改的独立网页，原文件不变。</p>
+    <label>章节<input name="chapter" required maxlength="24"></label>
+    <label>模块 / 图注<input name="module" required maxlength="70"></label>
+    <label>标题<input name="title" required maxlength="72"></label>
+    <label>导语<input name="lead" required></label>
+    <label>要点（每行一条）<textarea name="points" required></textarea></label>
+    <div class="bar"><button value="apply">应用</button><button value="copy">复制新页</button>
+      <button value="earlier">前移</button><button value="later">后移</button><button value="delete" formnovalidate>删除页</button>
+      <span class="spacer"></span><button value="export">保存 HTML</button></div>
+  </form>
+</dialog>
+<!-- Each row: chapter, module, title, introduction, talking points. -->
+<script id="slides" type="application/json">
+[
+["全景","NeuCharFramework","从模块到业务现场","一套 .NET 框架，如何把管理后台、AI 服务与微信运营组织成可以交付的应用？",["先看应用如何启动，再看各个模块负责什么。","沿着一篇公众号文章，走完编辑、发布、分群与复盘。","方向键翻页 · M 打开目录 · E 编辑并导出。"]],
+["全景","NCF / NcfPackageSources","应用与组件，分开演进","NCF 应用模板承载站点。NcfPackageSources 提供框架基础库、系统模块、业务扩展与集成基线。",["应用开发：按需引用 NuGet 包，选择需要的业务模块。","模块开发：在源码仓库调试注册、领域服务和管理页面。","演示范围是源码能力，不代表每个站点都已安装或授权。"]],
+["全景","XNCF","一个模块如何进入后台","以微信管理为例，菜单只是入口。模块还需要注册服务、定义数据边界，并向宿主说明如何安装和升级。",["注册：模块标识、依赖、启动逻辑和可用功能。","业务：领域服务处理规则，仓储与 DbContext 保存状态。","交互：Area 页面面向运营者，Function 与 API 面向程序。"]],
+["全景","Core / Service / Repository","从一次点击到一条记录","运营者看到的是“保存草稿”。程序需要知道谁在操作、保存哪个账号的哪一版，以及失败时如何恢复。",["页面接收输入，DTO 限制不同层之间交换的数据。","服务检查业务条件，仓储读写实体；远程调用与本地保存分开核对。","日志用于定位技术问题，业务历史用来回答发生过什么。"]],
+["全景","Database / DatabasePlant","六种数据库，共用业务模型","业务模块定义实体，数据库提供程序处理各自的类型、映射和版本演进。",["SQLite、SQL Server、MySQL、PostgreSQL、Oracle、达梦。","模型发生变化时，使用 dotnet ef 对六种上下文分别生成迁移。","检查待迁移变更，并在目标数据库验证升级和回滚方案。"]],
+["全景","Admin / NcfWebAdminBaseline","让不同模块用起来像一个系统","后台以菜单、标签页、表格和编辑对话框串联日常操作。模块仍然各自决定业务规则。",["通过账号与权限确定操作范围，切换对象时清理旧状态。","明暗主题复用后台颜色变量，文案由资源文件维护。","从页面帮助进入功能指南，再回到原工作台继续。"]],
+["系统","Installer","从空站点开始","首次部署时先建立宿主需要的基础环境，再接入业务模块。",["准备数据库和站点配置。","完成安装引导，核对后台登录与初始可用模块。","生产升级前备份，安装和升级不是同一个操作。"]],
+["系统","SystemCore","维持站点基础数据","系统核心负责框架所依赖的基础结构与运行数据。",["识别系统表与业务模块表的边界。","保留核心依赖，避免把系统模块当作普通插件卸载。","恢复演练应同时核对配置与数据。"]],
+["系统","SystemManager","日常管理从哪里开始","站点管理员维护系统配置和管理账号，业务运营者只需进入自己的工作页面。",["按职责建立管理账号。","在系统配置中核对站点运行参数。","结合角色与操作记录排查访问异常。"]],
+["系统","SystemPermission","账号能看什么、能做什么","以内容团队为例，撰稿、审核、财务可以是不同角色。",["先确定工作职责，再分配菜单与操作权限。","用实际角色验证页面与服务访问。","隐藏按钮不能替代服务端校验。"]],
+["系统","Tenant","把组织边界留在系统内","一个宿主面向多个组织时，租户上下文决定当前业务对象属于谁。",["维护租户信息，确认当前组织。","测试列表、详情和后台任务的数据范围。","微信账号、管理员和租户是不同维度。"]],
+["系统","Menu","用业务任务组织入口","菜单可以按工作流分层，而不是直接列出 API 名称。",["顶层：业务领域，例如微信平台中心。","第二层：公众号、小程序、支付、企业微信、开放平台。","第三层：文章管理、体验成员、退款等具体任务。"]],
+["系统","AreasBase","页面如何共用宿主能力","为 Razor Pages 等管理页面提供基础运行支持。",["模块定义自己的 Area 和页面模型。","宿主提供布局、导航和通用交互。","独立打开与嵌入标签页都要检查脚本依赖。"]],
+["系统","XncfModuleManager","管理模块生命周期","把已发现的扩展变成站点中受管理的业务能力。",["识别模块与依赖，确认版本和安装状态。","进入模块详情查看功能与可用入口。","升级后检查数据、菜单和关键用例。"]],
+["系统","NeuChar Pivot / NeuBell / Looping","后台协作的三个入口","这些是宿主后台中的协作体验，不应与单独发布的 XNCF 包混为一谈。",["Pivot：用看板、功能入口和虚拟页组织模块能力。","NeuBell：集中查看提醒，回到相关业务处理。","Looping：在评审页面检查待处理内容。"]],
+["智能","AIKernel","先准备可调用的模型","模型配置和向量配置集中维护，业务页面不需要保存供应商密钥。",["选择模型及其能力，核对服务地址和部署配置。","根据调用场景使用路由与模型服务。","结合 Token 用量记录观察消耗。"]],
+["智能","PromptRange","用相同问题比较不同提示词","在上线客服回复前，准备典型问题并保留每次试验的输入与输出。",["创建提示词与候选版本，用固定样例试跑。","检查结果、评分与人工反馈。","选择适合业务的版本，通过引用复用。"]],
+["智能","FileManager","把文件变成可复用的业务资料","文件管理负责原始文件，而知识库负责如何检索其中的内容。",["上传并管理文件，保留可追溯的文件标识。","其他模块通过服务读取资料，避免要求运营者输入磁盘路径。","删除前核对引用关系和保留期限。"]],
+["智能","KnowledgeBase","让答案有资料依据","以售后手册为例，检索增强生成先找相关材料，再由模型组织答案。",["导入文档并分段，将文本与来源关联。","生成向量，使用配置的向量存储检索相关片段。","核对命中内容与回答；没有证据时不要猜测。"]],
+["智能","NeuCharChat","把模型、资料和工具带入会话","聊天界面承载连续对话、附件和已配置的工具能力。",["选择合适的会话和模型，说明问题与限制。","引用附件，按权限调用已接入的业务功能。","区分生成的建议和已经成功执行的动作。"]],
+["智能","AgentsManager","将重复工作交给有边界的角色","用模板定义智能体可以使用的模型、提示和工具。",["为内容校对、资料核验等任务建立模板。","在群组中安排成员和运行命令，必要时请求人工输入。","查看群组历史，定位哪一步产生了偏差。"]],
+["智能","AIAgentsHub","区分智能体入口与执行服务","源码中保留了智能体枢纽扩展和示例功能，不等于完整的智能体市场。",["核对当前安装版本实际注册的功能。","模板、运行和群组管理以 AgentsManager 为主。","接入新能力前先明确发布者与使用权限。"]],
+["智能","NeuCharWorkflow","把一次对话变成可重复流程","例如资料提取、内容检查、人工确认和生成结果，可以拆成独立节点。",["组织 Function、系统节点和受控 Agent。","定义输入、分支和需要人工确认的位置。","检查执行记录和节点结果，定位失败步骤。"]],
+["智能","Connectors","让外部工具成为可选动作","连接器把外部服务、账号实例与可执行动作分开配置。",["配置实例并验证连接。","在聊天、工作流或智能体模板中选择允许的动作。","变更外部权限后重新检查哪些调用仍可用。"]],
+["智能","MCP","管理工具协议的两端","既可以维护外部 MCP 端点，也可以配置对外发布的服务能力。",["检查端点地址、凭据和连接测试结果。","按能力策略限制可使用的工具。","发布前核对可见范围与调用身份。"]],
+["执行","Workspace / WorkspaceAgent","给任务一个明确的工作目录","Workspace 管理工作区，Agent 在配置的环境中处理文件与运行请求。",["选择工作区和允许的根目录。","查看文件、编辑并核对变更。","本机执行需单独启用；隔离环境与宿主不是一回事。"]],
+["执行","Sandbox","给实验一个可丢弃的环境","当任务需要运行代码时，可根据部署条件选择 Docker 或 Wasm 环境。",["为任务选择合适的运行后端。","限定输入、资源和可见文件，检查执行结果。","保留必要产物，再销毁临时环境。"]],
+["执行","WorkBuddy","跟踪外部编程任务","从 NCF 接入外部智能体时，先确认使用托管服务还是本地运行服务。",["WorkBuddy：通过托管智能体服务管理会话。","CodeBuddy Code：连接本地运行服务并检查任务。","查看执行记录后再决定是否采用生成的修改。"]],
+["执行","DesktopBridge","把桌面设备接到后台","设备配对建立受控连接，状态和活动流帮助确认设备是否可用。",["区分本机与远程连接。","完成设备配对，核对设备状态。","通过 EventBus 活动流排查连接变化。"]],
+["执行","FirmwareUpdate","区分宿主与桌面更新","同一站点可能同时维护 Host 运行包和 NcfDesktop 应用。",["从配置的发布源同步对应产物。","分别维护 host 与 desktop 下载清单。","核对版本和目标设备后再安排升级。"]],
+["工具","XncfBuilder","从模板开始一个业务模块","生成基础结构后，开发者仍需定义真实的业务规则与操作页面。",["确定模块边界、名称和标识。","生成注册、示例功能和项目骨架。","接入宿主，补齐数据、页面、测试与使用说明。"]],
+["工具","Swagger","查清接口契约","接口说明适合开发者联调。运营人员应使用业务页面。",["按分组定位接口与输入模型。","查看必填参数、返回类型和访问条件。","在受控环境联调，避免用生产数据做演示。"]],
+["工具","DatabaseToolkit","数据库操作要有恢复方案","面向了解数据库影响范围的管理员，不是普通业务编辑入口。",["核对连接和目标数据库。","执行变更前备份，先在副本上验证。","变更后复查结构、记录和业务页面。"]],
+["工具","DynamicData","用元数据描述表和列","早期迭代模块，用于探索动态表结构与数据维护。",["定义表元数据和列元数据。","围绕定义维护表数据。","正式采用前单独评估版本、迁移和权限。"]],
+["工具","SenMapic","将网页采集拆成任务","采集前确认来源允许访问与使用，按任务跟踪采集条目。",["确定允许的来源与采集范围。","建立任务，查看任务项的处理情况。","检查失败项和内容质量后再用于后续业务。"]],
+["工具","Dapr","为分布式部署提供接入能力","当应用拆分为多个服务，Dapr 提供可选的基础设施集成。",["按部署方案准备运行时和组件。","由业务模块选择需要的服务能力。","单独检查依赖健康，不能把注册成功当作远程服务可用。"]],
+["工具","Application","通过 Function 启动指定应用","工具作用在实际运行环境中，需要限制可调用人员和目标程序。",["在允许的宿主上指定应用路径。","验证参数后执行 LaunchApp。","查看 FunctionResult 中的操作状态与日志。"]],
+["工具","Terminal","为受信任的维护人员保留终端","终端命令会影响实际运行环境，日常运营不需要此权限。",["确认目标、身份与操作目的。","优先使用专用管理页面和只读检查。","需要运行命令时遵守站点审批和审计要求。"]],
+["工具","Unpublished / Contracts","识别源码中的配套项目","并非每个目录都对应一个可以安装的菜单。",["EmailExtension、SmsExtension：未发布的邮件与短信扩展。","OfficeExtension、ReloadPage：未发布的办公与页面重载扩展。","Abstractions、Interface 是模块契约；示例模板与运行辅助目录不按已发布业务模块计算。"]],
+["微信","WeixinManager","五个平台，五种工作对象","同一个运营后台里，公众号管理关注者，小程序管理应用，企业微信管理组织，微信支付管理交易，开放平台管理授权。",["选择平台和账号，再进入对应的业务工作台。","没有账号时打开设置或新建，保存后刷新列表。","从当前账号进入审计，按操作和结果复查。"]],
+["微信","Official Account / Content","一篇文章如何走到读者面前","编辑保存的是本地内容。同步微信草稿、提交发布和发布成功是不同阶段。",["在所见即所得编辑器粘贴图片，核对封面与素材。","保存版本并同步草稿，检查内容后提交发布。","在发布记录核对微信状态，再处理文章评论。"]],
+["微信","Official Account / Audience","同一个人，为什么有多个标识？","OpenID 属于特定应用。只有具备有效 UnionId 和正确的开放平台关系时，才有跨应用识别依据。",["按公众号和标签筛选，打开用户详情。","回看收件箱、客服消息和模板任务，区分内部备注与微信备注。","统一档案仅归集公众号身份，不自动转移历史记录。"]],
+["微信","Official Account / Engagement","一次活动如何闭环","让菜单、自动回复、客服和群发围绕同一个运营目标工作。",["菜单引导用户进入活动，消息处理器按条件执行动作。","面向全体、标签或指定 OpenID 规划群发，核对素材与范围。","检查任务结果、用户反馈和数据快照，再调整下一次触达。"]],
+["微信","WxOpen / Mini Program","直连运营与代发布分开","查看访问数据与代第三方发布版本需要不同授权。",["直连：按类目安装订阅模板，填写业务字段，确认接收人后发送。","代运营：选择开放平台组件和授权应用，管理体验成员和版本。","核对审核状态再发布，结合访问与留存数据复盘。"]],
+["微信","Work / WeCom","通知不是默认发给所有人","先确认企业应用、可见范围和接收对象，再发送通知。",["从成员与客户列表核对身份，维护客户标签和客服会话。","在素材库选本机文件上传，检查返回的素材编号和库存。","成员、部门、标签按需填写；全员单独勾选，检查无效对象。"]],
+["微信","TenPay / WeChat Pay","退款受理不等于到账","财务人员先查单，核对商户、订单状态与原金额，再决定下一步。",["未付款订单可准备关单；支付成功可带入退款表单。","输入唯一商户退款单号，核对整数分金额，再二次确认。","从本地记录复查退款状态。快照不能相加，财务核对以账单为准。"]],
+["微信","Open / Third-party Platform","让授权应用持续可管理","组件回调、授权应用和小程序代码模板分别承担不同职责。",["先验证回调，确认已收到组件票据。","生成授权链接，导入或同步应用并检查授权状态。","选择模板用于代发布；授权变动以微信事件和查询结果为准。"]],
+["微信","WeixinClaw","把个人 Bot 与公众号分开","个人 Bot 有自己的连接、会话和媒体记录，不是公众号客服接口的替代品。",["核对账号连接和消息上下文。","选中入站记录后回复，检查文本或媒体结果。","播放不兼容时查看原始文件与服务日志。"]],
+["落地","Deployment / Acceptance","从一个真实任务开始验收","选择最小的一条业务流程，再逐步引入更多模块。",["管理员：确认安装、账号、权限、语言和明暗界面。","运营者：完成一次编辑、提交、查询与失败恢复。","开发者：核对数据隔离、外部回执、审计和升级方案。"]],
+["落地","doc.ncf.pub · NeuCharFramework","把演示变成自己的操作手册","从这里返回具体模块，按团队的角色、流程与部署环境继续调整。",["M 打开目录，搜索模块英文名或业务关键词。","E 编辑当前页，可复制、调整顺序并保存独立 HTML。","源码入口：src/Basic、src/Extensions、tools/NcfWebAdminBaseline。"]]
+]
+</script>
+<script>
+const $ = selector => document.querySelector(selector);
+const slides = JSON.parse($('#slides').textContent);
+let index = 0;
+const main = $('main');
+function node(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text != null) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+function build() {
+  main.replaceChildren();
+  $('#chapters').replaceChildren();
+  const seen = new Set();
+  slides.forEach(([chapter, module, title, lead, points], n) => {
+    const article = node('article');
+    article.hidden = true;
+    const content = node('section');
+    const list = node('ol');
+    points.forEach(point => list.append(node('li', point)));
+    content.append(node('small', `${chapter}   /   ${String(n+1).padStart(2,'0')}`), node('h1',title), node('p',lead), list);
+    const art = node('div',null,'visual');
+    const stack = node('div',null,'stack');
+    stack.setAttribute('aria-hidden','true');
+    for (let z=-2; z<=1; z++) {
+      const plate = node('i',z===1 ? (n===0 ? 'NCF' : String(n+1).padStart(2,'0')) : '');
+      plate.style.setProperty('--z',z);
+      stack.append(plate);
+    }
+    art.append(stack,node('b',module));
+    article.append(content,art);
+    main.append(article);
+    if (!seen.has(chapter)) {
+      seen.add(chapter);
+      const button = node('button',chapter);
+      button.onclick = () => go(n);
+      $('#chapters').append(button);
+    }
+  });
+}
+function go(n, animate=true) {
+  if (!Number.isInteger(n)) n=0;
+  n = Math.min(slides.length-1, Math.max(0,n));
+  const dir = Math.sign(n-index);
+  const old = main.children[index];
+  if (old) old.hidden = true;
+  index=n;
+  const page=main.children[n];
+  page.hidden=false;
+  page.scrollTop=0;
+  if (dir && animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    page.animate([{opacity:0,transform:`translate3d(${dir*18}%,0,-340px) rotateY(${dir*43}deg)`},
+      {opacity:1,transform:'translate3d(0,0,0) rotateY(0)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});
+  }
+  $('#prev').disabled=n===0;
+  $('#next').disabled=n===slides.length-1;
+  $('progress').max=slides.length;
+  $('progress').value=n+1;
+  $('output').textContent=`${n+1} / ${slides.length}`;
+  for (const button of $('#chapters').children) button.toggleAttribute('aria-current',button.textContent===slides[n][0]);
+  if (location.hash!==`#${n+1}`) location.replace(`#${n+1}`);
+}
+function directory(){
+  const term=$('#search').value.toLowerCase().trim();
+  $('#list').replaceChildren();
+  slides.forEach((row,n)=>{
+    if (!row.flat().join(' ').toLowerCase().includes(term)) return;
+    const button=node('button');
+    button.append(node('small',`${n+1} / ${row[0]}`),`${row[2]} · ${row[1]}`);
+    button.onclick=()=>{ $('#directory').close(); go(n); };
+    $('#list').append(button);
+  });
+  if (!$('#list').children.length) $('#list').textContent='未找到页面，请换个关键词。';
+}
+$('#menu').onclick=()=>{ $('#search').value=''; directory(); $('#directory').showModal(); $('#search').focus(); };
+$('#search').oninput=directory;
+const form=$('form');
+$('#edit').onclick=()=>{
+  [...form.querySelectorAll('input,textarea')].forEach((field,i)=>{
+    const value=slides[index][i];
+    field.value=Array.isArray(value)?value.join('\n'):value;
+  });
+  $('#editor').showModal();
+};
+form.onsubmit=event=>{
+  event.preventDefault();
+  const action=event.submitter?.value;
+  const fields=[...form.querySelectorAll('input,textarea')];
+  if (action==='delete') {
+    if (slides.length===1 || !confirm('删除当前页？')) return;
+    slides.splice(index,1);
+  } else {
+    const empty=fields.find(field=>!field.value.trim());
+    if (empty) { empty.focus(); return; }
+    const row=fields.map(field=>field.value.trim());
+    row[4]=row[4].split('\n').filter(line=>line.trim());
+    if (action==='copy') slides.splice(++index,0,row);
+    else slides[index]=row;
+    const shift=action==='earlier'?-1:action==='later'?1:0;
+    if (shift && slides[index+shift]) {
+      slides.splice(index,1);
+      index+=shift;
+      slides.splice(index,0,row);
+    }
+  }
+  $('#editor').close();
+  build(); go(index,false);
+  if (action==='export') {
+    const copy=document.documentElement.cloneNode(true);
+    for (const selector of ['main','#chapters','#list']) copy.querySelector(selector).replaceChildren();
+    copy.querySelector('#slides').textContent=JSON.stringify(slides,null,2).replaceAll('<','\\u003c');
+    const url=URL.createObjectURL(new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'}));
+    const a=node('a'); a.href=url; a.download='NCF-3D.html'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }
+};
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+$('#theme').onclick=()=>document.documentElement.classList.toggle('light');
+$('#print').onclick=()=>window.print();
+$('#full').onclick=async()=>{
+  try { if(document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch { alert('此浏览器不支持当前全屏请求，请使用浏览器的全屏菜单。'); }
+};
+$('#prev').onclick=()=>go(index-1);
+$('#next').onclick=()=>go(index+1);
+addEventListener('keydown',event=>{
+  if ($('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key=event.key.toLowerCase();
+  if (key===' ' && event.target.closest('button')) return;
+  const actions={arrowright:'next',pagedown:'next',' ':'next',arrowleft:'prev',pageup:'prev',m:'menu',e:'edit',f:'full'};
+  if(key==='home') go(0);
+  else if(key==='end') go(slides.length-1);
+  else if(actions[key]) $('#'+actions[key]).click();
+  else return;
+  event.preventDefault();
+});
+let start;
+main.ontouchstart=event=>{start=event.touches[0];};
+main.ontouchend=event=>{
+  if (!start) return;
+  const end=event.changedTouches[0], dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(end.clientY-start.clientY)*2) go(index-Math.sign(dx));
+  start=null;
+};
+addEventListener('hashchange',()=>{const n=Number(location.hash.slice(1))-1;if(n!==index) go(n);});
+build(); go(Number(location.hash.slice(1))-1,false);
+</script>
+</html>

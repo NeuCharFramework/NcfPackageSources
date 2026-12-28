@@ -20,10 +20,8 @@
         <el-form label-width="180px" class="weixin-open-platform-form">
             <el-form-item label="@XR["PlatformHub.Section.OpenComponent"]">
                 <el-select v-model="accountId" filterable :disabled="loading || importing || refreshing" @@change="changeAccount">
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <el-option :value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
-                    }
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.componentAppId || account.appId) + ')'"></el-option>
                 </el-select>
                 @{
                     ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
@@ -145,6 +143,7 @@
             el: '#weixin-open-platform-authorization',
             data: {
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 redirectUrl: window.location.origin + '/api/Senparc.Xncf.WeixinManager/open-platform/@Model.AccountId/callback',
                 authorizationUrl: '',
                 loading: false,

@@ -20,10 +20,8 @@
         <el-form label-width="180px" class="weixin-mini-link-form">
             <el-form-item label="Mini Program account">
                 <el-select v-model="accountId" filterable>
-                    @foreach (var account in Model.Accounts)
-                    {
-                        <el-option :value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
-                    }
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.wxOpenAppId || account.appId) + ')'"></el-option>
                 </el-select>
             </el-form-item>
             @{
@@ -101,6 +99,7 @@
             el: '#weixin-mini-links',
             data: {
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 linkType: 'UrlLink',
                 path: '',
                 query: '',
