@@ -39,19 +39,19 @@ namespace Senparc.Areas.Admin.Tests
                 Password = "abcd",
             };
 
-            if (base._serviceProvider.GetService<IPostQuantumKeyProvider>() == null)
-            {
-                await Assert.ThrowsExceptionAsync<InvalidOperationException>(
-                    () => adminUserInfoService.CreateAdminUserInfoAsync(adminUserInfoDto));
-                return;
-            }
-
             var obj = await adminUserInfoService.CreateAdminUserInfoAsync(adminUserInfoDto);
 
             Assert.IsNotNull(obj);
             Assert.AreEqual(adminUserInfoDto.UserName, obj.UserName);
 
-            Assert.IsTrue(NcfPostQuantumPasswordHasher.IsCurrentFormat(obj.Password));
+            if (base._serviceProvider.GetService<IPostQuantumKeyProvider>() == null)
+            {
+                Assert.IsTrue(NcfPasswordHasher.IsCurrentFormat(obj.Password));
+            }
+            else
+            {
+                Assert.IsTrue(NcfPostQuantumPasswordHasher.IsCurrentFormat(obj.Password));
+            }
 
             Assert.IsTrue(obj.Id > 0);
             Console.WriteLine("OBJ ID:" + obj.Id);

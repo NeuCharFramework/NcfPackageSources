@@ -71,5 +71,31 @@ namespace Senparc.Areas.Admin.Domain.Models.Tests
             Assert.IsTrue(adminUserInfo.CheckPassword(password));
             Assert.IsFalse(adminUserInfo.UpgradePasswordHash(password));
         }
+
+        [TestMethod]
+        public void UpdateObject_WithoutPostQuantumProtector_AllowsLegacyAccountPasswordChange()
+        {
+            var adminUserInfo = new AdminUserInfo(new CreateOrUpdate_AdminUserInfoDto
+            {
+                UserName = "legacy-admin",
+                Password = "old-password"
+            });
+            var legacyHash = adminUserInfo.GetSHA512Password(
+                "old-password",
+                adminUserInfo.PasswordSalt,
+                false);
+            typeof(AdminUserInfo).GetProperty(nameof(AdminUserInfo.Password))!
+                .SetValue(adminUserInfo, legacyHash);
+
+            adminUserInfo.UpdateObject(new CreateOrUpdate_AdminUserInfoDto
+            {
+                UserName = "legacy-admin",
+                Password = "new-password"
+            });
+
+            Assert.IsTrue(NcfPasswordHasher.IsCurrentFormat(adminUserInfo.Password));
+            Assert.IsTrue(adminUserInfo.CheckPassword("new-password"));
+            Assert.IsFalse(adminUserInfo.CheckPassword("old-password"));
+        }
     }
 }

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.9</Version>
+		<Version>1.2.1-preview.10</Version>
 		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -254,6 +254,7 @@
             7. enhance platform management with multi-level workflows and customer service features.
             8. update CSS variables for admin layout and components.
             9. Refined affected module integration behavior while preserving the existing public contract.
+        [2026-12-28] Allow administrator password updates when post-quantum runtime is unavailable
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

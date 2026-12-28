@@ -65,6 +65,19 @@ test('embedded page content is revealed only after its Vue root mounts', functio
     assert.doesNotMatch(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
 });
 
+test('only the active Admin tab iframe remains mounted', function () {
+    const layout = fs.readFileSync(
+        path.join(adminRoot, 'Areas/Admin/Pages/Shared/_Layout_Vue.cshtml'),
+        'utf8');
+    const tabs = fs.readFileSync(
+        path.join(adminRoot, 'wwwroot/js/Admin/Shared/AdminTabs.js'),
+        'utf8');
+
+    assert.match(layout, /<iframe v-for="tab in Store\.getters\.adminIframeTabs"[\s\S]*?v-if="tab\.loaded"/);
+    assert.match(tabs, /next = unloadInactiveFrames\(resolved\.state\);/);
+    assert.match(tabs, /found\.loaded = !!tab\.loaded;/);
+});
+
 test('standalone help does not repeat Vue layout styles', function () {
     const partial = fs.readFileSync(
         path.join(adminRoot, 'Areas/Admin/Pages/Shared/_DocHelpStandalone.cshtml'),

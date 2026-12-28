@@ -408,3 +408,22 @@ test('超出上限时关闭最早且不是当前、也不是首页的标签', fu
     assert.equal(state.activeId, '/admin/page/item?id=' + (tabs.MAX_ADMIN_TABS + 1));
     assert.equal(state.tabs.some(function (tab) { return tab.id === '/admin/page/item?id=0'; }), false);
 });
+
+test('only the active tab keeps a live iframe; inactive tabs reload when reactivated', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', 'First', 1, 20, shellHref).state;
+    const first = state.tabs.find(function (tab) { return tab.id === state.activeId; });
+    assert.equal(first.loaded, true);
+
+    state = tabs.openTab(state, '/Admin/Second/Index', 'Second', 2, 30, shellHref).state;
+    state = tabs.unloadInactiveFrames(state);
+    const active = state.tabs.find(function (tab) { return tab.id === state.activeId; });
+    const inactive = state.tabs.find(function (tab) { return tab.id === first.id; });
+    assert.equal(active.loaded, true);
+    assert.equal(inactive.loaded, false);
+
+    state = tabs.activateTab(state, inactive.id);
+    state = tabs.unloadInactiveFrames(state);
+    assert.equal(state.tabs.find(function (tab) { return tab.id === inactive.id; }).loaded, true);
+    assert.equal(state.tabs.find(function (tab) { return tab.id === active.id; }).loaded, false);
+});
