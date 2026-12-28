@@ -278,6 +278,16 @@ namespace Senparc.Xncf.SystemManager.Domain.Migrations.Oracle
                     b.Property<int>("OwnerId")
                         .HasColumnType("NUMBER(10)");
 
+                    b.Property<DateTime?>("OwnerNotificationAt")
+                        .HasColumnType("TIMESTAMP(7)");
+
+                    b.Property<bool>("OwnerNotificationConsumed")
+                        .HasColumnType("NUMBER(1)");
+
+                    b.Property<string>("OwnerNotificationKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)");
+
                     b.Property<string>("ParentChangeSetId")
                         .HasMaxLength(64)
                         .HasColumnType("NVARCHAR2(64)");

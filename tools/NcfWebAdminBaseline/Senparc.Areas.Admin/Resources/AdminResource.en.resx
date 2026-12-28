@@ -1693,6 +1693,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>The page was not found or is not owned by the current administrator.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>The page tenant or owner does not match the current context.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>The page draft was created and has not been published.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>This version has already been submitted for approval. Open ChangeSet Review; do not submit it again.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Submitted for approval. Approve this version in ChangeSet Review, then return here to publish it.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>This version is already approved. Click “Publish approved version” instead of submitting it again.</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>This version is already published. Save a new draft before making another change.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>This version was rejected and cannot be resubmitted. Edit the page, save a new draft, and submit that draft.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>This version was cancelled or expired. Edit the page, save a new draft, and submit that draft.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>The current ChangeSet state is “{0}”, so it cannot be submitted. Only Draft or Planned ChangeSets can be submitted; save a new draft or follow the state-specific guidance.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>My pages</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Create a safe page draft, preview it, then submit it for approval.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Page key</value></data>
@@ -1720,6 +1727,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Risk</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Could not load pending approvals. Refresh and try again.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Approval failed</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Rejection failed</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>No pending changes</value></data>
   <data name="Reviewer.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Reviewer.Reject" xml:space="preserve"><value>Reject</value></data>

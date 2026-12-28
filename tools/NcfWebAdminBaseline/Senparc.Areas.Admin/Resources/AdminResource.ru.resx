@@ -1681,6 +1681,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>Страница не найдена или не принадлежит текущему администратору.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Тенант или владелец страницы не соответствует текущему контексту.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Черновик страницы создан и ещё не опубликован.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Эта версия уже отправлена на утверждение. Откройте проверку ChangeSet и не отправляйте её повторно.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Отправлено на утверждение. Одобрите версию в проверке ChangeSet, затем вернитесь сюда для публикации.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Эта версия уже одобрена. Нажмите «Опубликовать одобренную версию».</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Эта версия уже опубликована. Для изменений сохраните новый черновик.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Эта версия отклонена. Измените страницу, сохраните новый черновик и отправьте его.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Эта версия отменена или истекла. Измените страницу, сохраните новый черновик и отправьте его.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>Текущее состояние ChangeSet — «{0}», поэтому отправка невозможна. Отправлять можно только Draft или Planned; сохраните новый черновик или следуйте подсказке.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Мои страницы</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Создайте безопасный черновик, просмотрите его и отправьте на утверждение.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Ключ страницы</value></data>
@@ -1708,6 +1715,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Риск</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Одобрить</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Одобрено</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Не удалось загрузить ожидающие одобрения. Обновите список и повторите попытку.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Не удалось одобрить</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Не удалось отклонить</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>Нет ожидающих изменений</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Выберите разрешённую Function</value></data>

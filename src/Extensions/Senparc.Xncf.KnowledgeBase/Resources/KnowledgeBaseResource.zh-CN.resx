@@ -261,6 +261,9 @@
   <data name="Frontend.KnowledgeBase.Records" xml:space="preserve">
     <value>记录</value>
   </data>
+  <data name="Frontend.KnowledgeBase.TotalRecords" xml:space="preserve">
+    <value>共 {0} 条</value>
+  </data>
   <data name="Frontend.KnowledgeBase.PleaseFillIn" xml:space="preserve">
     <value>请填写</value>
   </data>

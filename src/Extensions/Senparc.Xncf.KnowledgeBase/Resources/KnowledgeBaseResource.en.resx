@@ -261,6 +261,9 @@
   <data name="Frontend.KnowledgeBase.Records" xml:space="preserve">
     <value>records</value>
   </data>
+  <data name="Frontend.KnowledgeBase.TotalRecords" xml:space="preserve">
+    <value>Total: {0}</value>
+  </data>
   <data name="Frontend.KnowledgeBase.PleaseFillIn" xml:space="preserve">
     <value>Please fill in</value>
   </data>

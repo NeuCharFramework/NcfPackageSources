@@ -273,6 +273,16 @@ namespace Senparc.Xncf.SystemManager.Domain.Migrations.Dm
                     b.Property<int>("OwnerId")
                         .HasColumnType("INT");
 
+                    b.Property<DateTime?>("OwnerNotificationAt")
+                        .HasColumnType("TIMESTAMP");
+
+                    b.Property<bool>("OwnerNotificationConsumed")
+                        .HasColumnType("BIT");
+
+                    b.Property<string>("OwnerNotificationKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)");
+
                     b.Property<string>("ParentChangeSetId")
                         .HasMaxLength(64)
                         .HasColumnType("NVARCHAR2(64)");

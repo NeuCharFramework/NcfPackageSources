@@ -1681,6 +1681,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>La page est introuvable ou n'appartient pas à l'administrateur actuel.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Le locataire ou le propriétaire de la page ne correspond pas au contexte actuel.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Le brouillon de page a été créé et n'est pas publié.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Cette version a déjà été envoyée pour approbation. Ouvrez la révision du ChangeSet et ne la renvoyez pas.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Envoyé pour approbation. Approuvez cette version dans la révision du ChangeSet, puis revenez ici pour la publier.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Cette version est déjà approuvée. Cliquez sur « Publier la version approuvée ».</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Cette version est déjà publiée. Enregistrez un nouveau brouillon avant de la modifier.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Cette version a été refusée. Modifiez la page, enregistrez un nouveau brouillon et envoyez-le.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Cette version a été annulée ou a expiré. Modifiez la page, enregistrez un nouveau brouillon et envoyez-le.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>L'état actuel du ChangeSet est « {0} » et ne peut pas être envoyé. Seuls Draft ou Planned peuvent être envoyés ; enregistrez un nouveau brouillon ou suivez les indications.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Mes pages</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Créez un brouillon sécurisé, prévisualisez-le, puis envoyez-le pour approbation.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Clé de page</value></data>
@@ -1708,6 +1715,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Risque</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Approuver</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Approuvé</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Impossible de charger les approbations en attente. Actualisez et réessayez.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Échec de l’approbation</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Échec du rejet</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>Aucun changement en attente</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Sélectionnez une Function autorisée</value></data>

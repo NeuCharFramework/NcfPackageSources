@@ -352,8 +352,12 @@
                         body: JSON.stringify({ pageKey: this.definition.pageKey, definitionJson: this.serialized() })
                     });
                     const body = await response.json();
-                    if (!response.ok || !body.success) throw new Error(body.errorMessage || '保存失败');
-                    this.revision = body.data.revision;
+                    const payload = body && body.data ? body.data : body;
+                    if (!response.ok || body.success === false) {
+                        throw new Error(body.errorMessage || body.msg || '保存失败');
+                    }
+                    this.revision = Number(payload.revision || 0);
+                    if (!this.revision) throw new Error('保存成功但服务器未返回 revision，请刷新页面后重试。');
                     this.showMessage('success', '草稿已保存，请提交 ChangeSet 审批。');
                 } catch (error) { this.showMessage('error', this.errorMessage(error, '保存失败')); }
                 finally { this.saving = false; }
@@ -367,8 +371,11 @@
                         headers: { 'RequestVerificationToken': token }
                     });
                     const body = await response.json();
-                    if (!response.ok || !body.success) throw new Error(body.errorMessage || label + '失败');
-                    this.showMessage('success', label + '成功');
+                    const payload = body && body.data ? body.data : body;
+                    if (!response.ok || body.success === false) {
+                        throw new Error(body.errorMessage || body.msg || label + '失败');
+                    }
+                    this.showMessage('success', payload.message || body.message || label + '成功');
                 } catch (error) { this.showMessage('error', this.errorMessage(error, label + '失败')); }
                 finally { this[state] = false; }
             },

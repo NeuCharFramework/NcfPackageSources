@@ -107,17 +107,33 @@
                 async load() {
                     this.loading = true;
                     try {
-                        const response = await fetch('?handler=Pending', { credentials: 'same-origin' });
-                        const body = await response.json();
-                        if (!body.success) throw new Error(body.errorMessage || 'load failed');
+                        const response = await fetch('?handler=Pending', {
+                            credentials: 'same-origin',
+                            cache: 'no-store'
+                        });
+                        const body = await this.readResponse(response, '@Model.Text("Reviewer.LoadFailed")');
                         this.items = body.data || [];
                     } catch (error) {
-                        this.$message.error(error.message || 'load failed');
+                        this.$message.error(error.message || '@Model.Text("Reviewer.LoadFailed")');
                     } finally {
                         this.loading = false;
                     }
                 },
+                async readResponse(response, fallback) {
+                    let body;
+                    try {
+                        body = await response.json();
+                    } catch {
+                        throw new Error(fallback);
+                    }
+                    if (!response.ok || !body.success) {
+                        const details = body.errorMessage || body.ErrorMessage || body.msg || body.Msg;
+                        throw new Error(details ? `${fallback}：${details}` : fallback);
+                    }
+                    return body;
+                },
                 async approve(item) {
+                    if (this.acting) return;
                     this.acting = item.changeSetId;
                     try {
                         const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
@@ -130,17 +146,18 @@
                             },
                             body: JSON.stringify({ changeSetId: item.changeSetId })
                         });
-                        const body = await response.json();
-                        if (!body.success) throw new Error(body.errorMessage || 'approval failed');
+                        await this.readResponse(response, '@Model.Text("Reviewer.ApprovalFailed")');
+                        this.items = this.items.filter(candidate => candidate.changeSetId !== item.changeSetId);
                         this.$message.success('@Model.Text("Reviewer.Approved")');
                         await this.load();
                     } catch (error) {
-                        this.$message.error(error.message || 'approval failed');
+                        this.$message.error(error.message || '@Model.Text("Reviewer.ApprovalFailed")');
                     } finally {
                         this.acting = '';
                     }
                 },
                 async reject(item) {
+                    if (this.acting) return;
                     try {
                         const result = await this.$prompt(
                             '@Model.Text("Reviewer.ReasonPrompt")',
@@ -160,12 +177,12 @@
                                 reviewComment: result.value
                             })
                         });
-                        const body = await response.json();
-                        if (!body.success) throw new Error(body.errorMessage || 'rejection failed');
+                        await this.readResponse(response, '@Model.Text("Reviewer.RejectionFailed")');
+                        this.items = this.items.filter(candidate => candidate.changeSetId !== item.changeSetId);
                         this.$message.success('@Model.Text("Reviewer.Rejected")');
                         await this.load();
                     } catch (error) {
-                        if (error !== 'cancel') this.$message.error(error.message || 'rejection failed');
+                        if (error !== 'cancel') this.$message.error(error.message || '@Model.Text("Reviewer.RejectionFailed")');
                     } finally {
                         this.acting = '';
                     }

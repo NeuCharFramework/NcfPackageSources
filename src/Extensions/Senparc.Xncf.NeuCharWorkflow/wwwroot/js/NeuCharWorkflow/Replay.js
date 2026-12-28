@@ -85,6 +85,7 @@ new Vue({
                 this.graph = NeuCharWorkflowUi.parseJson(this.replay.definition && this.replay.definition.graphJson, { nodes: [], edges: [] }) || { nodes: [], edges: [] };
                 this.graph.nodes = Array.isArray(this.graph.nodes) ? this.graph.nodes : [];
                 this.graph.edges = Array.isArray(this.graph.edges) ? this.graph.edges : [];
+                this.ensureGraphLayout();
                 this.scheduleInitialCenter();
             } catch (error) {
                 this.loadError = this.errorMessage(error, ncfWorkflowText('Frontend.NeuCharWorkflow.CannotReadTheTaskReplayRunningTasksMustFinishFirstOlderTasks'));
@@ -97,6 +98,61 @@ new Vue({
                 left: `${this.canvasInset + Math.max(24, Number(node.x || 0))}px`,
                 top: `${this.canvasInset + Math.max(24, Number(node.y || 0))}px`
             };
+        },
+        ensureGraphLayout() {
+            const nodes = this.graph.nodes;
+            if (nodes.length < 2) return;
+
+            const positions = nodes.map(node => ({
+                x: Number.isFinite(Number(node.x)) ? Number(node.x) : 0,
+                y: Number.isFinite(Number(node.y)) ? Number(node.y) : 0
+            }));
+            const hasOverlap = positions.some((position, index) =>
+                positions.slice(index + 1).some(other =>
+                    Math.abs(position.x - other.x) < 220 && Math.abs(position.y - other.y) < 100));
+            if (!hasOverlap) return;
+
+            const nodeIds = new Set(nodes.map(node => String(node.id)));
+            const outgoing = new Map(nodes.map(node => [String(node.id), []]));
+            this.graph.edges.forEach(edge => {
+                const source = String(edge.source);
+                const target = String(edge.target);
+                if (source !== target && nodeIds.has(source) && nodeIds.has(target)) {
+                    outgoing.get(source).push(target);
+                }
+            });
+
+            const trigger = nodes.find(node => String(node.type || '').endsWith('trigger')) || nodes[0];
+            const levels = new Map([[String(trigger.id), 0]]);
+            const queue = [String(trigger.id)];
+            while (queue.length) {
+                const source = queue.shift();
+                outgoing.get(source).forEach(target => {
+                    if (levels.has(target)) return;
+                    levels.set(target, levels.get(source) + 1);
+                    queue.push(target);
+                });
+            }
+
+            let disconnectedLevel = Math.max(...levels.values()) + 1;
+            nodes.forEach(node => {
+                const id = String(node.id);
+                if (!levels.has(id)) levels.set(id, disconnectedLevel++);
+            });
+
+            const layers = new Map();
+            nodes.forEach((node, index) => {
+                const level = levels.get(String(node.id));
+                if (!layers.has(level)) layers.set(level, []);
+                layers.get(level).push({ node, index });
+            });
+            const horizontal = this.isHorizontalLayout();
+            layers.forEach((layer, level) => {
+                layer.forEach(({ node }, index) => {
+                    node.x = 40 + (horizontal ? level * 300 : index * 260);
+                    node.y = 40 + (horizontal ? index * 110 : level * 150);
+                });
+            });
         },
         isHorizontalLayout() {
             return !!(this.graph && this.graph.layout && this.graph.layout.direction === 'horizontal');

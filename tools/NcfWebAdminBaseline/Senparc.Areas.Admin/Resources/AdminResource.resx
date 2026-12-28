@@ -1736,6 +1736,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>页面不存在或不属于当前管理员。</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>页面 tenant 或 owner 与当前上下文不一致。</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>页面草稿已创建，尚未发布。</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>此版本已经提交审批，无需重复提交。请进入 ChangeSet 审批页面处理。</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>已提交审批。请进入 ChangeSet 审批页面批准此版本，批准后再返回此处发布。</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>当前版本已经审批通过，请点击“发布已审批版本”，不要再次提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>当前版本已经发布，无需再次提交审批。如需修改，请先保存新的草稿版本。</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>当前版本已被拒绝，不能再次提交。请修改页面并重新保存草稿，再提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>当前版本已取消或过期，不能继续提交。请修改页面并重新保存草稿，再提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>当前 ChangeSet 状态为“{0}”，不能提交审批。只有 Draft（草稿）或 Planned（已计划）状态可以提交；请先保存新的草稿，或按照当前状态提示操作。</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>我的页面</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>创建安全页面草稿，预览后提交审批。</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>页面标识</value></data>
@@ -1763,6 +1770,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>风险</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>批准</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>已批准</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>无法加载待审批列表，请刷新重试。</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>审批失败</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>驳回失败</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>暂无待审批变更</value></data>
   <data name="Reviewer.Status" xml:space="preserve"><value>状态</value></data>
   <data name="Reviewer.Reject" xml:space="preserve"><value>驳回</value></data>

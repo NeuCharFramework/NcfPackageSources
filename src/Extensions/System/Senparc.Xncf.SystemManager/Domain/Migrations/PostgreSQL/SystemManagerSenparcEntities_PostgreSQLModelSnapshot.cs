@@ -278,6 +278,16 @@ namespace Senparc.Xncf.SystemManager.Domain.Migrations.PostgreSQL
                     b.Property<int>("OwnerId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("OwnerNotificationAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("OwnerNotificationConsumed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OwnerNotificationKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("ParentChangeSetId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");

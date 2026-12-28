@@ -13,6 +13,8 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using Senparc.Areas.Admin;
 using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 using Senparc.Areas.Admin.Domain.Services;
 using Senparc.Areas.Admin.OHS.Local.AppService;
@@ -44,7 +46,8 @@ public sealed class EditorModel(
     IAdminWorkContextProvider adminWorkContextProvider,
     RequestTenantInfo tenantInfo,
     LoopingChangeSetService changeSetService,
-    LoopingChangeSetEvidenceService evidenceService) : BaseAdminPageModel(serviceProvider)
+    LoopingChangeSetEvidenceService evidenceService,
+    IStringLocalizer<AdminResource> localizer) : BaseAdminPageModel(serviceProvider)
 {
     private readonly NeuCharPivotVirtualPageService _virtualPageService = virtualPageService;
     private readonly NeuCharPivotPageService _pageService = pageService;
@@ -54,6 +57,7 @@ public sealed class EditorModel(
     private readonly RequestTenantInfo _tenantInfo = tenantInfo;
     private readonly LoopingChangeSetService _changeSetService = changeSetService;
     private readonly LoopingChangeSetEvidenceService _evidenceService = evidenceService;
+    private readonly IStringLocalizer<AdminResource> _localizer = localizer;
 
     public string ModuleUid { get; private set; }
     public string PageKey { get; private set; }
@@ -195,7 +199,12 @@ public sealed class EditorModel(
                 qualifiedPageKey,
                 adminUserId)
             .ConfigureAwait(false);
-        var currentRevision = page?.CurrentRevision ?? 0;
+        // ChangeSet concurrency is based on the currently published revision,
+        // while CurrentRevision may already include unpublished drafts created
+        // by the global page catalog.
+        var currentRevision = await GetPublishedRevisionNumberAsync(page)
+            .ConfigureAwait(false);
+        var nextRevision = (page?.CurrentRevision ?? 0) + 1;
         var changeSet = await _changeSetService.CreateDraftAsync(
                 ChangeSetDescriptor.CreateDraft(
                     tenantId,
@@ -208,10 +217,10 @@ public sealed class EditorModel(
                     filesOrObjects: new[]
                     {
                         $"{moduleUid}:{registration.PageKey}",
-                        $"revision:{currentRevision + 1}"
+                        $"revision:{nextRevision}"
                     },
                     baseRevision: currentRevision.ToString(),
-                    proposedRevision: (currentRevision + 1).ToString(),
+                    proposedRevision: nextRevision.ToString(),
                     validationPlan: "PivotPageDefinitionValidator and Function capability resolver"))
             .ConfigureAwait(false);
 
@@ -269,6 +278,26 @@ public sealed class EditorModel(
         {
             return NotFound(new { success = false, errorMessage = "草稿不存在。" });
         }
+        if (changeSet.Status == ChangeSetStatus.AwaitingApproval)
+        {
+            return Ok(new
+            {
+                success = true,
+                status = changeSet.Status.ToString(),
+                changeSetId,
+                message = _localizer["Admin.PivotPage.SubmitAlreadyAwaitingApproval"].Value
+            });
+        }
+        if (changeSet.Status != ChangeSetStatus.Draft &&
+            changeSet.Status != ChangeSetStatus.Planned)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                status = changeSet.Status.ToString(),
+                errorMessage = GetSubmitStateMessage(changeSet.Status)
+            });
+        }
         if (changeSet.Status == ChangeSetStatus.Draft)
         {
             await _changeSetService.TransitionAsync(changeSet, ChangeSetStatus.Planned)
@@ -279,11 +308,6 @@ public sealed class EditorModel(
             await _changeSetService.TransitionAsync(changeSet, ChangeSetStatus.AwaitingApproval)
                 .ConfigureAwait(false);
         }
-        else if (changeSet.Status != ChangeSetStatus.AwaitingApproval)
-        {
-            return BadRequest(new { success = false, errorMessage = "当前 ChangeSet 状态不能提交审批。" });
-        }
-
         await _evidenceService.AddAsync(
                 changeSet.ChangeSetId,
                 "submission",
@@ -294,7 +318,13 @@ public sealed class EditorModel(
                 testName: "PivotVirtualPageSubmittedForReview",
                 workspaceRevision: pageRevision.Revision.ToString())
             .ConfigureAwait(false);
-        return Ok(new { success = true, status = changeSet.Status.ToString(), changeSetId });
+        return Ok(new
+        {
+            success = true,
+            status = changeSet.Status.ToString(),
+            changeSetId,
+            message = _localizer["Admin.PivotPage.SubmittedForReviewGuidance"].Value
+        });
     }
 
     public async Task<IActionResult> OnPostPublishAsync(
@@ -371,6 +401,39 @@ public sealed class EditorModel(
 
     private int GetAdminUserId() =>
         _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0;
+
+    private async Task<int> GetPublishedRevisionNumberAsync(
+        NeuCharPivotPage page)
+    {
+        if (page?.PublishedRevisionId is not int publishedRevisionId)
+        {
+            return 0;
+        }
+
+        var published = await _pageService.GetOwnedRevisionByIdAsync(
+                page.Id,
+                publishedRevisionId,
+                GetAdminUserId(),
+                HttpContext.RequestAborted)
+            .ConfigureAwait(false);
+        return published?.Revision ?? 0;
+    }
+
+    private string GetSubmitStateMessage(ChangeSetStatus status) =>
+        status switch
+        {
+            ChangeSetStatus.Approved =>
+                _localizer["Admin.PivotPage.SubmitApprovedGuidance"].Value,
+            ChangeSetStatus.Promoted =>
+                _localizer["Admin.PivotPage.SubmitPromotedGuidance"].Value,
+            ChangeSetStatus.Rejected =>
+                _localizer["Admin.PivotPage.SubmitRejectedGuidance"].Value,
+            ChangeSetStatus.Cancelled or ChangeSetStatus.Expired =>
+                _localizer["Admin.PivotPage.SubmitResetGuidance"].Value,
+            _ => string.Format(
+                _localizer["Admin.PivotPage.SubmitStateInvalidDetailed"].Value,
+                status)
+        };
 
     public sealed class VirtualPageSaveRequest
     {

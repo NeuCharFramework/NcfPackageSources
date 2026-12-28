@@ -35,6 +35,8 @@ namespace Senparc.Xncf.SystemManager.Domain.Services;
 /// </summary>
 public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
 {
+    private const string OwnerOutcomeNeuBellProviderId =
+        "system-manager-changeset-outcomes";
     private readonly LoopingChangeSetEvidenceService _evidence;
     private readonly IReadOnlyList<IChangeSetTargetHandler> _targetHandlers;
     private readonly IReadOnlyList<IChangeSetTargetPromoter> _promoters;
@@ -69,6 +71,40 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
     public Task<LoopingChangeSet> GetOwnedAsync(Guid changeSetId, int ownerId) =>
         GetObjectAsync(item => item.ChangeSetId == changeSetId.ToString("D")
             && item.OwnerId == ownerId);
+
+    /// <summary>Lists unconsumed approval outcomes for one ChangeSet owner.</summary>
+    public async Task<IReadOnlyList<LoopingChangeSet>> GetOwnerNotificationListAsync(
+        int ownerId)
+    {
+        var items = await GetFullListAsync(
+                item => item.OwnerId == ownerId &&
+                        item.OwnerNotificationAt.HasValue &&
+                        !item.OwnerNotificationConsumed &&
+                        (item.Status == ChangeSetStatus.Approved ||
+                         item.Status == ChangeSetStatus.Rejected),
+                item => item.OwnerNotificationAt,
+                Senparc.Ncf.Core.Enums.OrderingType.Descending)
+            .ConfigureAwait(false);
+        return items?.ToList() ?? new List<LoopingChangeSet>();
+    }
+
+    /// <summary>Consumes one owner outcome notification after authorization.</summary>
+    public async Task<bool> ConsumeOwnerNotificationAsync(
+        Guid changeSetId,
+        int ownerId)
+    {
+        var changeSet = await GetOwnedAsync(changeSetId, ownerId)
+            .ConfigureAwait(false);
+        if (changeSet?.OwnerNotificationAt == null ||
+            changeSet.OwnerNotificationConsumed)
+        {
+            return false;
+        }
+
+        changeSet.ConsumeOwnerNotification();
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        return true;
+    }
 
     /// <summary>
     /// Loads a ChangeSet in the current tenant for approval. Approval itself
@@ -141,6 +177,12 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         changeSet.Approve(approverId);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
         await PublishChangeAsync().ConfigureAwait(false);
+        if (_neuBellPublisher != null)
+        {
+            await _neuBellPublisher.NotifyChangedAsync(
+                    OwnerOutcomeNeuBellProviderId)
+                .ConfigureAwait(false);
+        }
     }
 
     /// <summary>Rejects an awaiting ChangeSet and persists the decision.</summary>
@@ -150,6 +192,12 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         changeSet.Reject(approverId, reason);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
         await PublishChangeAsync().ConfigureAwait(false);
+        if (_neuBellPublisher != null)
+        {
+            await _neuBellPublisher.NotifyChangedAsync(
+                    OwnerOutcomeNeuBellProviderId)
+                .ConfigureAwait(false);
+        }
     }
 
     /// <summary>Rolls back a promoted ChangeSet and records its rollback reference.</summary>

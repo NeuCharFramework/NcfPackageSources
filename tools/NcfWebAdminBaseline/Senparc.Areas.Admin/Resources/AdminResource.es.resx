@@ -1681,6 +1681,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>No se encontró la página o no pertenece al administrador actual.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>El tenant o propietario de la página no coincide con el contexto actual.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Se creó el borrador de la página y aún no se ha publicado.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Esta versión ya se envió para aprobación. Abra la revisión de ChangeSet; no la envíe de nuevo.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Enviado para aprobación. Apruebe esta versión en la revisión de ChangeSet y vuelva aquí para publicarla.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Esta versión ya está aprobada. Haga clic en “Publicar versión aprobada”.</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Esta versión ya está publicada. Guarde un nuevo borrador para realizar cambios.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Esta versión fue rechazada. Edite la página, guarde un nuevo borrador y envíelo de nuevo.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Esta versión fue cancelada o caducó. Edite la página, guarde un nuevo borrador y envíelo.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>El estado actual del ChangeSet es “{0}” y no se puede enviar. Solo Draft o Planned pueden enviarse; guarde un nuevo borrador o siga las indicaciones.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Mis páginas</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Crea un borrador seguro, previsualízalo y envíalo para aprobación.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Clave de página</value></data>
@@ -1708,6 +1715,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Riesgo</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Aprobar</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Aprobado</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>No se pudieron cargar las aprobaciones pendientes. Actualice e inténtelo de nuevo.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Error al aprobar</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Error al rechazar</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>No hay cambios pendientes</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Selecciona una Function autorizada</value></data>

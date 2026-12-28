@@ -165,14 +165,7 @@
             </div>
 
             <div class="kb-pagination">
-                <el-pagination :total="paginationQuery.total"
-                               :current-page.sync="listQuery.pageIndex"
-                               :page-size.sync="listQuery.pageSize"
-                               :page-sizes="[10, 20, 50, 100]"
-                               layout="total, sizes, prev, pager, next, jumper"
-                               @@size-change="getList"
-                               @@current-change="getList">
-                </el-pagination>
+                <span>{{ ncfST('Frontend.KnowledgeBase.TotalRecords', paginationQuery.total) }}</span>
             </div>
         </div>
 

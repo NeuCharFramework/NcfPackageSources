@@ -1084,7 +1084,7 @@
             found.sourceTabModuleName = tab.sourceTabModuleName || '';
             found.isShell = !!tab.isShell;
             found.pinned = !!tab.pinned;
-            found.loaded = !!tab.loaded;
+            found.loaded = !!found.loaded || !!tab.loaded;
             found.openedAt = tab.openedAt || found.openedAt || 0;
             ordered.push(found);
         });
@@ -1226,17 +1226,9 @@
         }
     }
 
-    function unloadInactiveFrames(state) {
-        var current = cloneState(state);
-        current.tabs.forEach(function (tab) {
-            tab.loaded = !tab.isShell && tab.id === current.activeId;
-        });
-        return current;
-    }
-
     function publish(next, reason) {
         var resolved = resolveModuleNames(next, root.location && root.location.href);
-        next = unloadInactiveFrames(resolved.state);
+        next = resolved.state;
         commitTabs(next);
         writeStorage(next);
         syncDocumentTitle(next);
@@ -1892,7 +1884,6 @@
         STORAGE_KEY: STORAGE_KEY,
         parseAdminUrl: parseAdminUrl,
         createInitialState: createInitialState,
-        unloadInactiveFrames: unloadInactiveFrames,
         openTab: openTab,
         activateTab: activateTab,
         closeTab: closeTab,
