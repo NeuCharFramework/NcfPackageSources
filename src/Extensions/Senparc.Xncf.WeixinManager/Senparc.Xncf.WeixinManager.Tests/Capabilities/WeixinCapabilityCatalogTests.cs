@@ -19,6 +19,20 @@ public class WeixinCapabilityCatalogTests
     }
 
     [TestMethod]
+    public void HubPreservesAccountScopeWithoutPassingDirectIdsToDelegatedApps()
+    {
+        string Link(string platform, string section) => WeixinPlatformHubCatalog.BuildSectionUrl(
+            WeixinPlatformHubCatalog.Require(platform),
+            WeixinPlatformHubCatalog.GetSections(platform).Single(x => x.Key == section), "a&b", 7);
+
+        Assert.AreEqual("/Admin/WeixinManager/WeixinUser?uid=a%26b&mpId=7", Link("OfficialAccount", "audience"));
+        Assert.AreEqual("/Admin/WeixinManager/MiniProgram/Releases?uid=a%26b", Link("MiniProgram", "versions"));
+        Assert.AreEqual("/Admin/WeixinManager/WorkWeixin/Diagnostics?uid=a%26b&accountId=7", Link("WorkWeixin", "enterprise"));
+        Assert.AreEqual("/Admin/WeixinManager/OpenPlatform/Diagnostics?uid=a%26b&accountId=7", Link("OpenPlatform", "component"));
+        Assert.AreEqual("/Admin/WeixinManager/Payment/ApiV3?uid=a%26b&accountId=7", Link("Payment", "apiv3"));
+    }
+
+    [TestMethod]
     public void PlatformHubProvidesMultiLevelOperatorSectionsForEveryPlatform()
     {
         foreach (var platform in WeixinPlatformHubCatalog.All)

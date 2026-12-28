@@ -10,6 +10,9 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Senparc.Ncf.Core.Enums;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Ncf.Service;
 using Senparc.Weixin;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
@@ -25,6 +28,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
     {
         private readonly WeixinPlatformAccountService _accounts;
         private readonly WeixinTenPayV3Service _payments;
+        private readonly ServiceBase<WeixinPaymentRecord> _records;
 
         public WeixinPlatformAccountDto[] Accounts { get; private set; }
             = Array.Empty<WeixinPlatformAccountDto>();
@@ -34,11 +38,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
         public ApiV3Model(
             Lazy<XncfModuleService> xncfModuleService,
             WeixinPlatformAccountService accounts,
-            WeixinTenPayV3Service payments)
+            WeixinTenPayV3Service payments,
+            ServiceBase<WeixinPaymentRecord> records)
             : base(xncfModuleService)
         {
             _accounts = accounts;
             _payments = payments;
+            _records = records;
         }
 
         public async Task OnGetAsync(int accountId = 0)
@@ -50,6 +56,51 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                 ? accountId
                 : Accounts.FirstOrDefault()?.Id ?? 0;
         }
+
+        public async Task<IActionResult> OnGetHistoryAjaxAsync(int accountId, string number, int page = 1)
+        {
+            if (!ModelState.IsValid || page < 1 || page > 100000 || number?.Length > 64)
+                return BadRequest();
+            var account = await _accounts.GetObjectAsync(x => x.Id == accountId && x.Enabled &&
+                x.PlatformType == PlatformType.TenPayV3);
+            if (account == null || string.IsNullOrWhiteSpace(account.TenPayV3MchId))
+                return Ok(new { }, false, WeixinManagerResource.Get("Payment.NoMerchantAccounts", "Configure a merchant first."));
+
+            number = number?.Trim();
+            var sub = string.IsNullOrWhiteSpace(account.TenPayV3SubMchId) ? null : account.TenPayV3SubMchId;
+            var records = await _records.GetObjectListAsync(page, 10,
+                x => x.AccountId == accountId && x.MerchantId == account.TenPayV3MchId && x.SubMerchantId == sub &&
+                    (string.IsNullOrEmpty(number) || x.OutTradeNo == number || x.TransactionId == number ||
+                        x.OutRefundNo == number || x.RefundId == number),
+                x => x.Id, OrderingType.Descending);
+            return Ok(new { records.TotalCount, items = records.Select(x => new
+            {
+                x.AddTime, x.Operation, x.TransactionId, x.OutTradeNo, x.OutRefundNo, x.RefundId,
+                x.State, x.TotalFee, x.RefundFee, x.Currency
+            }) });
+        }
+
+        private async Task<IActionResult> SaveResultAsync(object result, WeixinPaymentRecord record)
+        {
+            try
+            {
+                await _records.SaveObjectAsync(record);
+                return Ok(result);
+            }
+            catch (Exception ex) when (ex is DbUpdateException || ex is InvalidOperationException ||
+                ex is System.Data.Common.DbException || ex is TimeoutException)
+            {
+                Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
+                return Ok(result, false, WeixinManagerResource.Get("Payment.HistoryFailed",
+                    "WeChat accepted the operation but local history was not saved. Query the original number; do not submit again."));
+            }
+        }
+
+        private Task<IActionResult> SaveRefundAsync(WeixinTenPayV3RefundResult result, string operation, string outRefundNo)
+            => SaveResultAsync(result, new WeixinPaymentRecord(result.AccountId, result.MerchantId,
+                result.SubMerchantId, operation, result.TransactionId, result.OutTradeNo,
+                string.IsNullOrWhiteSpace(result.OutRefundNo) ? outRefundNo.Trim() : result.OutRefundNo,
+                result.RefundId, result.Status, result.TotalFee, result.RefundFee, result.Currency));
 
         public async Task<IActionResult> OnPostQueryOrderAjaxAsync(
             [FromBody] OrderQueryRequest request)
@@ -67,7 +118,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                     request.OutTradeNo,
                     User?.Identity?.Name).ConfigureAwait(false);
                 return result.Success
-                    ? Ok(result)
+                    ? await SaveResultAsync(result, new WeixinPaymentRecord(result.AccountId, result.MerchantId,
+                        result.SubMerchantId, "QueryOrder", result.TransactionId ?? request.TransactionId,
+                        result.OutTradeNo ?? request.OutTradeNo, null, null, result.TradeState, result.TotalFee, null, result.Currency))
                     : Ok(result, false, result.ErrorMessage);
             }
             catch (Exception)
@@ -92,7 +145,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                     request.OutTradeNo,
                     User?.Identity?.Name).ConfigureAwait(false);
                 return result.Success
-                    ? Ok(result)
+                    ? await SaveResultAsync(result, new WeixinPaymentRecord(result.AccountId, result.MerchantId,
+                        result.SubMerchantId, "CloseOrder", null, request.OutTradeNo.Trim(), null, null,
+                        "CLOSED", null, null, null))
                     : Ok(result, false, result.ErrorMessage);
             }
             catch (Exception)
@@ -117,7 +172,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                     request.OutRefundNo,
                     User?.Identity?.Name).ConfigureAwait(false);
                 return result.Success
-                    ? Ok(result)
+                    ? await SaveRefundAsync(result, "QueryRefund", request.OutRefundNo)
                     : Ok(result, false, result.ErrorMessage);
             }
             catch (Exception)
@@ -147,7 +202,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                     request.Reason,
                     User?.Identity?.Name).ConfigureAwait(false);
                 return result.Success
-                    ? Ok(result)
+                    ? await SaveRefundAsync(result, "RequestRefund", request.OutRefundNo)
                     : Ok(result, false, result.ErrorMessage);
             }
             catch (Exception)

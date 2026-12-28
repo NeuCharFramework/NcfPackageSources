@@ -22,8 +22,13 @@ using System.Text;
 
 namespace Senparc.Xncf.WeixinManager.Tests
 {
-    [TestClass]
-    public class BaseTest
+    public abstract class BaseTest
+    {
+        private static readonly Lazy<WeixinApiTestHost> Host = new(() => new WeixinApiTestHost());
+        protected IServiceProvider ServiceProvider { get; } = Host.Value.ServiceProvider;
+    }
+
+    internal class WeixinApiTestHost
     {
         public IServiceCollection ServiceCollection { get; }
         public IServiceProvider ServiceProvider { get; set; }
@@ -34,12 +39,20 @@ namespace Senparc.Xncf.WeixinManager.Tests
 
         protected Mock<IWebHostEnvironment/*IHostingEnvironment*/> _env;
 
-        public BaseTest()
+        public WeixinApiTestHost()
         {
             _env = new Mock<IWebHostEnvironment/*IHostingEnvironment*/>();
-            _env.Setup(z => z.ContentRootPath).Returns(() => Path.GetFullPath("..\\..\\..\\"));
+            _env.Setup(z => z.ContentRootPath).Returns(AppContext.BaseDirectory);
 
-            Init();
+            var previous = Senparc.NeuChar.Register.IgnoreNeuCharApiBind;
+            try
+            {
+                Init();
+            }
+            finally
+            {
+                Senparc.NeuChar.Register.IgnoreNeuCharApiBind = previous;
+            }
 
             //SiteConfig.WebRootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot");
             //ServiceCollection = new ServiceCollection();
@@ -52,11 +65,11 @@ namespace Senparc.Xncf.WeixinManager.Tests
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             RegisterServiceCollection();
             RegisterServiceStart();
-            Console.WriteLine("Íê³É TaseTest ³õÊ¼»¯");
+            Console.WriteLine("å®Œæˆ TaseTest åˆå§‹åŒ–");
         }
 
         /// <summary>
-        /// ×¢²á IServiceCollection ºÍ MemoryCache
+        /// æ³¨å†Œ IServiceCollection å’Œ MemoryCache
         /// </summary>
         public void RegisterServiceCollection()
         {
@@ -82,9 +95,11 @@ namespace Senparc.Xncf.WeixinManager.Tests
 
             var builder = serviceCollection.AddRazorPages();
 
-            //builder.AddNcfAreas(_env.Object);
+            // The application disables SDK binding by default. Only this test host exercises discovery.
+            Senparc.NeuChar.Register.IgnoreNeuCharApiBind = false;
+            new Senparc.Xncf.WeixinManager.Register().AuthorizeConfig(builder, _env.Object);
 
-            //×Ô¶¯ÒÀÀµ×¢ÈëÉ¨Ãè
+            //è‡ªåŠ¨ä¾èµ–æ³¨å…¥æ‰«æ
             serviceCollection.ScanAssamblesForAutoDI();
             AssembleScanHelper.RunScan(null);
 
@@ -96,11 +111,11 @@ namespace Senparc.Xncf.WeixinManager.Tests
         }
 
         /// <summary>
-        /// ×¢²á RegisterService.Start()
+        /// æ³¨å†Œ RegisterService.Start()
         /// </summary>
         public void RegisterServiceStart(bool autoScanExtensionCacheStrategies = false)
         {
-            //×¢²á
+            //æ³¨å†Œ
             registerService = Senparc.CO2NET.AspNet.RegisterServices.RegisterService.Start(_env.Object, _senparcSetting)
                 .UseSenparcGlobal(autoScanExtensionCacheStrategies);
 
@@ -110,7 +125,7 @@ namespace Senparc.Xncf.WeixinManager.Tests
             var app = new ApplicationBuilder(ServiceProvider);
 
 
-            app.UseNcfDatabase<SqliteMemoryDatabaseConfiguration>();//Ê¹ÓÃ SQLServerÊı¾İ¿â
+            app.UseNcfDatabase<SqliteMemoryDatabaseConfiguration>();//ä½¿ç”¨ SQLServeræ•°æ®åº“
 
 
             app.UseRouting();
@@ -126,7 +141,7 @@ namespace Senparc.Xncf.WeixinManager.Tests
             //});
 
             Console.WriteLine("Senparc.Ncf.XncfBase.Register.UseXncfModules");
-            //XncfModules£¨±ØĞë£©
+            //XncfModulesï¼ˆå¿…é¡»ï¼‰
             Senparc.Ncf.XncfBase.Register.UseXncfModules(app, registerService);
         }
     }

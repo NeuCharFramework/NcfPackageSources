@@ -193,6 +193,7 @@
                 editingId: 0,
             },
             mounted() {
+                if (new URLSearchParams(window.location.search).get('new') === 'true') this.add();
             },
             created() {
                 this.fetchData();

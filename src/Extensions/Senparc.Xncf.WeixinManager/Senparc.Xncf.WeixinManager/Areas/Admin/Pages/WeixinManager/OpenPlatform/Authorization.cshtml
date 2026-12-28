@@ -19,10 +19,10 @@
         <p class="weixin-manager-muted">@XR["OpenPlatform.VerifyTicketHint"]</p>
         <el-form label-width="180px" class="weixin-open-platform-form">
             <el-form-item label="@XR["PlatformHub.Section.OpenComponent"]">
-                <el-select v-model="accountId" filterable @@change="changeAccount">
+                <el-select v-model="accountId" filterable :disabled="loading || importing || refreshing" @@change="changeAccount">
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
                     }
                 </el-select>
                 @{
@@ -149,6 +149,7 @@
                 authorizationUrl: '',
                 loading: false,
                 authorizationCode: '',
+                listRequest: 0,
                 importing: false,
                 refreshing: false,
                 infoVisible: false,
@@ -174,13 +175,19 @@
                         + this.accountId + '/callback';
                 },
                 changeAccount() {
+                    this.authorizationUrl = '';
+                    this.authorizationCode = '';
+                    this.authorizers = [];
+                    this.totalCount = 0;
+                    this.pageCount = 0;
                     this.setCallbackUrl();
                     this.pageIndex = 1;
                     this.infoVisible = false;
                     this.detailAuthorizer = null;
-                    this.loadAuthorizers(1);
+                    return this.loadAuthorizers(1);
                 },
                 loadAuthorizers(pageIndex) {
+                    const request = ++this.listRequest;
                     if (!this.accountId) {
                         this.authorizers = [];
                         this.totalCount = 0;
@@ -192,6 +199,7 @@
                         + '&pageIndex=' + requestedPage
                         + '&pageSize=' + Number(this.pageSize), { customAlert: true })
                         .then(response => {
+                            if (request !== this.listRequest) return;
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('OpenPlatform.AuthorizerListFailed'));
                             const data = body.data || {};
@@ -200,8 +208,10 @@
                             this.pageCount = data.pageCount || 0;
                             this.totalCount = data.totalCount || 0;
                         })
-                        .catch(error => this.$message.error(
-                            error.message || ncfST('OpenPlatform.AuthorizerListFailed')));
+                        .catch(error => {
+                            if (request === this.listRequest)
+                                this.$message.error(error.message || ncfST('OpenPlatform.AuthorizerListFailed'));
+                        });
                 },
                 changePageSize(pageSize) {
                     this.pageSize = Number(pageSize) || @Model.PageSize;
@@ -238,9 +248,9 @@
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || 'Unable to import the authorized app.');
-                            this.authorizers.push(body.data);
                             this.authorizationCode = '';
                             this.$message.success(ncfST('OpenPlatform.AuthorizerImported'));
+                            return this.loadAuthorizers(1);
                         })
                         .catch(error => this.$message.error(error.message || ncfST('OpenPlatform.AuthorizerImportFailed')))
                         .finally(() => { this.importing = false; });

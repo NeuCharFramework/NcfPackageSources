@@ -18,9 +18,7 @@ namespace Senparc.Xncf.WeixinManager.Services.WebApiAndSwagger.Tests
         [TestMethod()]
         public void FindWeixinApiResultTest()
         {
-            Init();
-
-            var finWeixinApiService = base.ServiceProvider.GetService<FindApiService>();
+            var finWeixinApiService = base.ServiceProvider.GetRequiredService<FindApiService>();
 
             {
                 Console.WriteLine("FindWeixinApiResultTest Test 1");
@@ -29,8 +27,8 @@ namespace Senparc.Xncf.WeixinManager.Services.WebApiAndSwagger.Tests
                 PlatformType? platformType = null;
                 bool? isAsync = null;
 
-                var result = finWeixinApiService.FindWeixinApiResult(platformType.ToString(), isAsync, kw);
-                Assert.AreEqual(platformType.ToString(), result.Category);
+                var result = finWeixinApiService.FindWeixinApiResult(platformType?.ToString(), isAsync, kw);
+                Assert.IsNull(result.Category);
                 Assert.AreEqual(isAsync, result.IsAsync);
                 Assert.AreEqual(kw, result.Keyword);
                 Assert.IsTrue(result.ApiItemList.Count() > 0);
@@ -47,7 +45,7 @@ namespace Senparc.Xncf.WeixinManager.Services.WebApiAndSwagger.Tests
                 PlatformType? platformType = null;
                 bool? isAsync = false;//searchsynchronous methods
 
-                var result = finWeixinApiService.FindWeixinApiResult(platformType.ToString(), isAsync, kw);
+                var result = finWeixinApiService.FindWeixinApiResult(platformType?.ToString(), isAsync, kw);
 
                 Console.WriteLine("结果数：" + result.ApiItemList.Count());
                 Console.WriteLine(result.ToJson(true));
@@ -65,6 +63,7 @@ namespace Senparc.Xncf.WeixinManager.Services.WebApiAndSwagger.Tests
                 bool? isAsync = true;//searchasynchronous methods
 
                 var result = finWeixinApiService.FindWeixinApiResult(platformType.ToString(), isAsync, kw);
+                Assert.IsTrue(result.ApiItemList.Any());
 
                 Console.WriteLine("结果数：" + result.ApiItemList.Count());
                 Console.WriteLine(result.ToJson(true));

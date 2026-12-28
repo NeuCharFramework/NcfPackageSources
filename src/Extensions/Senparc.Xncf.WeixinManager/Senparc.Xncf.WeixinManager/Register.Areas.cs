@@ -137,15 +137,6 @@ namespace Senparc.Xncf.WeixinManager
             var children = WeixinPlatformHubCatalog.GetSections(definition.Key)
                 .Select(section => BuildPlatformSectionMenu(definition, section))
                 .ToList();
-            if (definition.Kind == WeixinPlatformKind.OfficialAccount)
-            {
-                children.Add(MenuItem(
-                    "weixin-platform-official-account-comments",
-                    GetAreaUrl("/Admin/WeixinManager/Comments"),
-                    "公众号评论管理",
-                    "fa fa-commenting"));
-            }
-
             return new AreaPageMenuItem(
                 "weixin-platform-" + definition.Key,
                 WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
@@ -162,66 +153,9 @@ namespace Senparc.Xncf.WeixinManager
             WeixinPlatformHubDefinition definition,
             WeixinPlatformSectionDefinition section)
         {
-            var actualPath = definition.Kind == WeixinPlatformKind.OfficialAccount
-                ? section.Key switch
-                {
-                    "accounts" => "/Admin/WeixinManager/MpAccount",
-                    "content" => "/Admin/WeixinManager/Article",
-                    "audience" => "/Admin/WeixinManager/WeixinUser",
-                    "engagement" => "/Admin/WeixinManager/Operations",
-                    "analytics" => "/Admin/WeixinManager/Analytics",
-                    _ => null
-                }
-                : null;
-            if (definition.Kind == WeixinPlatformKind.MiniProgram)
-            {
-                actualPath = section.Key switch
-                {
-                    "versions" => "/Admin/WeixinManager/MiniProgram/Releases",
-                    "operations" => "/Admin/WeixinManager/MiniProgram/Subscriptions",
-                    _ => "/Admin/WeixinManager/MiniProgram/Diagnostics"
-                };
-            }
-            if (definition.Kind == WeixinPlatformKind.Payment &&
-                string.Equals(section.Key, "merchant", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/Payment/MerchantDiagnostics";
-            }
-            if (definition.Kind == WeixinPlatformKind.Payment &&
-                string.Equals(section.Key, "orders", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/Payment/Orders";
-            }
-            if (definition.Kind == WeixinPlatformKind.Payment &&
-                string.Equals(section.Key, "funds", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/Payment/Bills";
-            }
-            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
-                string.Equals(section.Key, "authorization", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/OpenPlatform/Authorization";
-            }
-            if (definition.Kind == WeixinPlatformKind.OpenPlatform &&
-                string.Equals(section.Key, "apps", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/OpenPlatform/CodeTemplates";
-            }
-            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
-                string.Equals(section.Key, "contacts", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/WorkWeixin/Inventory";
-            }
-            if (definition.Kind == WeixinPlatformKind.WorkWeixin &&
-                string.Equals(section.Key, "messaging", StringComparison.OrdinalIgnoreCase))
-            {
-                actualPath = "/Admin/WeixinManager/WorkWeixin/Messaging";
-            }
-            var url = actualPath == null
-                ? WeixinPlatformHubCatalog.BuildSectionUrl(definition, section, Uid)
-                : GetAreaUrl(actualPath);
+            var url = GetAreaUrl("/Admin/WeixinManager/" + section.Page);
             return MenuItem(
-                $"weixin-platform-{definition.Key}-{section.Key}",
+                section.Page == "Comments" ? "weixin-platform-official-account-comments" : $"weixin-platform-{definition.Key}-{section.Key}",
                 url,
                 WeixinManagerResource.Get(section.TitleResourceKey, section.Key),
                 "fa fa-angle-right");

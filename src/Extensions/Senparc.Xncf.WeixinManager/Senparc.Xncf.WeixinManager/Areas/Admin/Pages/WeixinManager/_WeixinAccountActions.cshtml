@@ -1,6 +1,11 @@
 @{
     var settingsUrl = ViewData["WeixinAccountActionsSettingsUrl"]?.ToString() ?? "/Admin/WeixinManager/Settings";
     var newAccountUrl = ViewData["WeixinAccountActionsNewUrl"]?.ToString() ?? settingsUrl;
+    settingsUrl = settingsUrl.Replace("&new=true", "");
+    if (newAccountUrl == settingsUrl && settingsUrl.Contains("/MpAccount?"))
+    {
+        newAccountUrl += "&new=true";
+    }
     var hasAccounts = ViewData["WeixinAccountActionsHasAccounts"] as bool? ?? true;
 }
 <div class="weixin-account-actions" role="group" aria-label="@XR["AccountActions.Label"]">
@@ -12,7 +17,7 @@
        href="@newAccountUrl" target="_blank" rel="noopener">
         <i class="el-icon-plus"></i> @XR["AccountActions.New"]
     </a>
-    <el-button size="small" icon="el-icon-refresh" @@click="window.location.reload()">
+    <el-button size="small" icon="el-icon-refresh" @@click="$event.currentTarget.ownerDocument.location.reload()">
         @XR["AccountActions.Refresh"]
     </el-button>
     @if (!hasAccounts)

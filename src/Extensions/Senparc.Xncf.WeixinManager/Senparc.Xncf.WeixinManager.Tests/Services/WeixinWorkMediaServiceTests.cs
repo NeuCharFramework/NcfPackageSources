@@ -16,6 +16,17 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
     public class WeixinWorkMediaServiceTests
     {
         [TestMethod]
+        public void BrowserUploadRejectsMismatchesAndEmptyOrOversizedFiles()
+        {
+            Assert.IsTrue(WeixinWorkMediaService.AcceptsUpload("image", "封面.JPG", 1024));
+            Assert.IsTrue(WeixinWorkMediaService.AcceptsUpload("file", "report.pdf", 20 * 1024 * 1024));
+            Assert.IsFalse(WeixinWorkMediaService.AcceptsUpload("file", "report.pdf", 20 * 1024 * 1024 + 1));
+            Assert.IsFalse(WeixinWorkMediaService.AcceptsUpload("voice", "empty.amr", 0));
+            Assert.IsFalse(WeixinWorkMediaService.AcceptsUpload("video", "clip.mp4.exe", 50));
+            Assert.IsFalse(WeixinWorkMediaService.AcceptsUpload("image", "report.pdf", 50));
+        }
+
+        [TestMethod]
         public async Task ListUsesWorkMediaApiAgentAndAuditsMappedItems()
         {
             var api = new FakeMediaApi

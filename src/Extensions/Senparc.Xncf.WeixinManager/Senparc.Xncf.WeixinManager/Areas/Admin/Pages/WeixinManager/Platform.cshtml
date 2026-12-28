@@ -51,24 +51,43 @@
                 <h3>@XR["PlatformHub.BusinessScope"]</h3>
                 <p>@Model.Selected.Scope</p>
                 <div class="weixin-platform-actions">
+                    @if (Model.Accounts.Count > 0)
+                    {
+                        <el-select v-model="accountId" filterable :disabled="checking" @@change="switchAccount">
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <el-option :value="@account.Id" label="@account.Name"></el-option>
+                            }
+                        </el-select>
+                    }
+                    else
+                    {
+                        <el-alert type="warning" show-icon :closable="false" title="@XR["AccountActions.Empty"]"></el-alert>
+                    }
                     <a class="el-button el-button--primary"
-                       href="@Model.Selected.SettingsUrl">
+                       href="@Model.Selected.SettingsUrl" target="_blank" rel="noopener">
                         <i class="el-icon-setting"></i> @XR["PlatformHub.Configure"]
                     </a>
                     @if (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.OfficialAccount)
                     {
-                        <a class="el-button el-button--success" href="/Admin/WeixinManager/Operations?uid=@Model.Uid">
+                        <a class="el-button el-button--success" href="/Admin/WeixinManager/Operations?uid=@Model.Uid&accountId=@Model.Selected.AccountId">
                             <i class="el-icon-s-data"></i> @XR["PlatformHub.OpenOperations"]
                         </a>
                     }
                     @if (Model.Selected.AccountId > 0 &&
-                        (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.OfficialAccount ||
-                         Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.MiniProgram ||
+                        (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.MiniProgram ||
                          Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.WorkWeixin))
                     {
                         <el-button type="info" :loading="checking" @@click="checkConnection">
                             <i class="el-icon-connection"></i> @XR["PlatformHub.CheckConnection"]
                         </el-button>
+                    }
+                    <el-button icon="el-icon-refresh" @@click="refresh">@XR["AccountActions.Refresh"]</el-button>
+                    @if (Model.Selected.AccountId > 0)
+                    {
+                        var platformType = Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformHubCatalog.Require(Model.Selected.Key).SdkPlatformType;
+                        <a class="el-button" href="@Url.Page("Audit", new { uid = Model.Uid, platformType, accountId = Model.Selected.AccountId })">@XR["Audit.Title"]</a>
+                        <a class="el-button el-button--text" href="@Url.Page("Audit", new { uid = Model.Uid, platformType, accountId = Model.Selected.AccountId, success = false })">@XR["Audit.Title"] · @XR["Audit.Fail"]</a>
                     }
                 </div>
                 <el-table v-if="connectionResults.length" :data="connectionResults" border size="mini" class="weixin-platform-connection-table">
@@ -199,10 +218,17 @@
         new Vue({
             el: '#weixin-platform-hub',
             data: {
+                accountId: @(Model.Selected?.AccountId ?? 0),
                 checking: false,
                 connectionResults: []
             },
             methods: {
+                refresh() { window.location.reload(); },
+                switchAccount(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    window.location.assign(url);
+                },
                 checkConnection() {
                     if (this.checking) return;
                     this.checking = true;
@@ -213,7 +239,9 @@
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('PlatformHub.ConnectionCheckFailed'));
                             this.connectionResults = (body.data || {}).results || [];
-                            this.$message.success(ncfST('PlatformHub.ConnectionChecked'));
+                            if (this.connectionResults.length && this.connectionResults.every(row => row.success))
+                                this.$message.success(ncfST('PlatformHub.ConnectionChecked'));
+                            else this.$message.error(ncfST('PlatformHub.ConnectionCheckFailed'));
                         })
                         .catch(error => { this.$message.error(error.message || ncfST('PlatformHub.ConnectionCheckFailed')); })
                         .finally(() => { this.checking = false; });

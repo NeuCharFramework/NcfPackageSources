@@ -19,6 +19,7 @@ function harness(responder = async () => ({ data: { data: { list: [] } } })) {
     const messages = [];
     const notifications = [];
     const context = vm.createContext({
+        ncfST: key => key,
         Vue: function (value) { options = value; },
         service: {
             get(url) { requests.push({ url }); return responder(url); },
@@ -120,7 +121,8 @@ test('SILK and video use playback URLs while original downloads remain available
     const h = harness();
     const media = { playbackUrl: '/media?playback=true' };
     h.model.mediaPlaybackFailed(media);
-    assert.match(h.model.mediaPlaybackErrors[media.playbackUrl], /下载原始文件/);
+    assert.equal(h.model.mediaPlaybackErrors[media.playbackUrl],
+        'Frontend.WeixinManager.MediaCannotBePlayedDownloadTheOriginalFileCheckTheServiceLogs');
     h.model.mediaPlaybackReady(media);
     assert.equal(h.model.mediaPlaybackErrors[media.playbackUrl], undefined);
 });

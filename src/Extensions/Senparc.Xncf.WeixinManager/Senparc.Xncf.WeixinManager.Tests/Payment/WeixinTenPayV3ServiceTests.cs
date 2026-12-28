@@ -52,8 +52,11 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
             Assert.AreEqual("REFUND_FEE_EXCEEDS_TOTAL", tooLarge.ErrorCode);
         }
 
-        [TestMethod]
-        public async Task QueryUsesModernRequestAndRecordsAudit()
+        [DataTestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("  ")]
+        public async Task QueryUsesModernRequestAndRecordsAudit(string emptyTransactionId)
         {
             var sdk = new FakeTenPayV3Sdk
             {
@@ -63,7 +66,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
             var service = CreateService(sdk, audit);
 
             var result = await service.QueryOrderAsync(
-                42, null, "merchant-order", "operator");
+                42, emptyTransactionId, "merchant-order", "operator");
 
             Assert.IsTrue(result.Success);
             Assert.AreEqual("wx-transaction", result.TransactionId);

@@ -9,11 +9,11 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-paper-plane"></i> @XR["MiniProgram.SubscriptionTitle"]</span>
-            <a class="el-button el-button--text" href="@Url.Page("Testers", new { uid = Model.Uid, accountId = Model.AccountId })">
+            <a class="el-button el-button--text" href="@Url.Page("Testers", new { uid = Model.Uid })">
                 @XR["MiniProgram.TesterTitle"]
             </a>
             <a class="el-button el-button--text" href="@Url.Page("Links", new { uid = Model.Uid, accountId = Model.AccountId })">
-                URL links
+                @XR["Hub.Links"]
             </a>
             <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
         </div>
@@ -21,10 +21,10 @@
                   title="@XR["MiniProgram.SubscriptionSafety"]"></el-alert>
         <el-form label-width="180px" class="weixin-mini-subscription-form">
             <el-form-item label="@XR["MiniProgram.Account"]">
-                <el-select v-model="accountId" filterable>
+                <el-select v-model="accountId" filterable :disabled="loading || sending" @@change="switchAccount">
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
                     }
                 </el-select>
             </el-form-item>
@@ -34,47 +34,46 @@
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
-            <el-form-item label="@XR["MiniProgram.SubscriptionOffset"]">
-                <el-input-number v-model="offset" :min="0"></el-input-number>
-                <el-input-number v-model="count" :min="1" :max="20"></el-input-number>
-                <el-button :loading="loading" @@click="loadTemplates">
-                    @XR["MiniProgram.LoadSubscriptionTemplates"]
-                </el-button>
+            <el-form-item label="@XR["MiniProgram.InstalledTemplates"]">
+                <el-button :disabled="!accountId || sending" :loading="loading" @@click="loadTemplates()">@XR["Common.Refresh"]</el-button>
+                <el-button :disabled="!accountId || sending || loading" @@click="loadLibrary(1)">@XR["MiniProgram.SubscriptionLibrary"]</el-button>
             </el-form-item>
         </el-form>
-
-        <el-row :gutter="16" v-if="catalog">
-            <el-col :xs="24" :lg="12">
-                <el-card shadow="never">
-                    <div slot="header">@XR["MiniProgram.SubscriptionLibrary"]</div>
-                    <pre>{{ pretty(catalog.library) }}</pre>
-                </el-card>
-            </el-col>
-            <el-col :xs="24" :lg="12">
-                <el-card shadow="never">
-                    <div slot="header">@XR["MiniProgram.InstalledTemplates"]</div>
-                    <pre>{{ pretty(catalog.templates) }}</pre>
-                </el-card>
-            </el-col>
-        </el-row>
+        <el-dialog :visible.sync="libraryVisible" width="min(780px,94vw)" :title="ncfST('MiniProgram.SubscriptionLibrary')" :close-on-click-modal="false">
+            <div v-loading="loading">
+                <el-select v-model="tid" filterable @@change="loadKeywords" :placeholder="ncfST('Article.Title')">
+                    <el-option v-for="item in library" :key="item.tid" :value="item.tid" :label="item.title"></el-option>
+                </el-select>
+                <el-pagination layout="total,prev,pager,next" :total="total" :current-page="libraryPage" :page-size="20" @@current-change="loadLibrary"></el-pagination>
+                <p v-if="tid">@XR["MiniProgram.ChooseKeywords"]</p>
+                <el-checkbox-group v-model="selected" :max="5">
+                    <div v-for="item in keywords" :key="item.kid">
+                        <el-checkbox :label="item.kid">{{ item.name }} · {{ item.example }} {{ item.rule }}</el-checkbox>
+                    </div>
+                </el-checkbox-group>
+                <el-button type="primary" :disabled="!selected.length || loading" @@click="install">@XR["MiniProgram.Install"]</el-button>
+            </div>
+        </el-dialog>
 
         <el-divider></el-divider>
-        <el-form label-width="180px" class="weixin-mini-subscription-form">
+        <el-form label-width="180px" :disabled="loading || sending" class="weixin-mini-subscription-form">
+            <el-form-item label="@XR["MiniProgram.InstalledTemplates"]">
+                <el-select v-model="templateId" filterable @@change="chooseTemplate" :no-data-text="ncfST('MiniProgram.NoTemplates')">
+                    <el-option v-for="item in templates" :key="item.priTmplId" :value="item.priTmplId" :label="item.title + ' · ' + item.priTmplId"></el-option>
+                </el-select>
+                <el-alert v-if="templateId && !fields.length" type="warning" :closable="false" :title="ncfST('MiniProgram.FieldsMissing')"></el-alert>
+            </el-form-item>
             <el-form-item label="@XR["MiniProgram.SubscriptionOpenId"]">
                 <el-input v-model.trim="openId" maxlength="128"></el-input>
-            </el-form-item>
-            <el-form-item label="@XR["MiniProgram.SubscriptionTemplateId"]">
-                <el-input v-model.trim="templateId" maxlength="128"></el-input>
             </el-form-item>
             <el-form-item label="@XR["MiniProgram.SubscriptionPage"]">
                 <el-input v-model.trim="page" maxlength="512" placeholder="pages/index/index"></el-input>
             </el-form-item>
-            <el-form-item label="@XR["MiniProgram.SubscriptionData"]">
-                <el-input v-model="dataJson" type="textarea" :rows="7"
-                          placeholder="{ &quot;thing1&quot;: { &quot;value&quot;: &quot;内容&quot; } }"></el-input>
+            <el-form-item v-for="field in fields" :key="field.key" :label="field.label" required>
+                <el-input v-model.trim="field.value" :placeholder="field.example"></el-input>
             </el-form-item>
             <el-form-item>
-                <el-button type="primary" :loading="sending" @@click="send">
+                <el-button type="primary" :loading="sending" :disabled="!canSend" @@click="send">
                     @XR["MiniProgram.SendSubscription"]
                 </el-button>
             </el-form-item>
@@ -107,55 +106,115 @@
             el: '#weixin-mini-subscriptions',
             data: {
                 accountId: @Model.AccountId,
-                offset: 0,
-                count: 20,
-                catalog: null,
+                templates: [], library: [], keywords: [], selected: [], fields: [],
+                total: 0, libraryPage: 1, libraryVisible: false, tid: '',
                 openId: '',
                 templateId: '',
                 page: '',
-                dataJson: '',
                 result: '',
                 loading: false,
                 sending: false
             },
+            mounted() { if (this.accountId) this.loadTemplates(); },
+            computed: {
+                canSend() {
+                    return !!this.accountId && !!this.openId && !!this.templateId && this.fields.length > 0
+                        && this.fields.every(field => !!field.value) && !this.loading && !this.sending;
+                }
+            },
             methods: {
-                loadTemplates() {
-                    if (this.loading || !this.accountId) return;
+                switchAccount(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    window.location.assign(url);
+                },
+                async request(handler, args) {
+                    const { data: body } = await service.post('@Url.Page("Subscriptions")?uid=@Model.Uid&handler=' + handler,
+                        { accountId: Number(this.accountId), ...args }, { customAlert: true });
+                    if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.SubscriptionFailed'));
+                    return body.data;
+                },
+                async run(action) {
+                    if (this.loading || this.sending || !this.accountId) return;
                     this.loading = true;
-                    return service.post('@Url.Page("Subscriptions")?handler=TemplatesAjax&uid=@Model.Uid', {
-                        accountId: Number(this.accountId),
-                        offset: Number(this.offset),
-                        count: Number(this.count)
-                    }, { customAlert: true })
-                        .then(response => {
-                            const body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.SubscriptionFailed'));
-                            this.catalog = body.data;
-                            this.$message.success(ncfST('MiniProgram.SubscriptionTemplatesLoaded'));
-                        })
-                        .catch(error => this.$message.error(error.message || ncfST('MiniProgram.SubscriptionFailed')))
-                        .finally(() => { this.loading = false; });
+                    try { await action(); }
+                    catch (error) {
+                        if (error !== 'cancel' && error !== 'close') this.$message.error(error.message || ncfST('MiniProgram.SubscriptionFailed'));
+                    } finally { this.loading = false; }
                 },
-                send() {
-                    if (this.sending || !this.accountId) return;
+                loadLibrary(page) {
+                    return this.run(async () => {
+                        const data = await this.request('TemplatesAjax', { library: true, offset: (page - 1) * 20, count: 20 });
+                        this.library = data.items;
+                        this.total = data.total;
+                        this.libraryPage = page;
+                        this.tid = '';
+                        this.selected = [];
+                        this.keywords = [];
+                        this.libraryVisible = true;
+                    });
+                },
+                loadKeywords() {
+                    this.selected = [];
+                    this.keywords = [];
+                    return this.run(async () => {
+                        const data = await this.request('KeywordsAjax', { tid: Number(this.tid) });
+                        this.keywords = data.items || [];
+                    });
+                },
+                install() {
+                    return this.run(async () => {
+                        const template = this.library.find(item => item.tid === this.tid);
+                        const names = this.selected.map(id => this.keywords.find(item => item.kid === id).name);
+                        await this.$confirm(template.title + ' · ' + names.join(' / '), ncfST('MiniProgram.Install'));
+                        const data = await this.request('InstallAjax', { tid: Number(this.tid), keywords: this.selected });
+                        this.libraryVisible = false;
+                        this.$message.success(ncfST('Frontend.WeixinManager.Success'));
+                        await this.refreshInstalled(data.id);
+                    });
+                },
+                loadTemplates() {
+                    return this.run(() => this.refreshInstalled(this.templateId));
+                },
+                async refreshInstalled(id) {
+                    const data = await this.request('TemplatesAjax', { library: false });
+                    this.templates = data.items;
+                    this.chooseTemplate(this.templates.some(item => item.priTmplId === id) ? id : '');
+                    if (!this.templates.length) this.$message.info(ncfST('MiniProgram.NoTemplates'));
+                },
+                chooseTemplate(id) {
+                    this.templateId = id;
+                    this.fields = [];
+                    this.result = '';
+                    const template = this.templates.find(item => item.priTmplId === id);
+                    if (!template) return;
+                    const examples = (template.example || '').split(/\r?\n/);
+                    (template.content || '').split(/\r?\n/).forEach((line, index) => {
+                        for (const match of line.matchAll(/\{\{\s*([a-zA-Z_]+\d+)\.DATA\s*\}\}/g)) {
+                            const key = match[1];
+                            if (this.fields.some(field => field.key === key)) continue;
+                            const label = line.slice(0, match.index).replace(/[:：]\s*$/, '').trim() || key;
+                            this.fields.push({ key, label, value: '', example: examples[index] || key });
+                        }
+                    });
+                },
+                async send() {
+                    if (!this.canSend) return;
                     this.sending = true;
-                    return service.post('@Url.Page("Subscriptions")?handler=SendAjax&uid=@Model.Uid', {
-                        accountId: Number(this.accountId),
-                        openId: this.openId,
-                        templateId: this.templateId,
-                        page: this.page,
-                        data: this.dataJson
-                    }, { customAlert: true })
-                        .then(response => {
-                            const body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.SubscriptionFailed'));
-                            this.result = JSON.stringify(body.data, null, 2);
-                            this.$message.success(ncfST('MiniProgram.SubscriptionSent'));
-                        })
-                        .catch(error => this.$message.error(error.message || ncfST('MiniProgram.SubscriptionFailed')))
-                        .finally(() => { this.sending = false; });
-                },
-                pretty(value) { return JSON.stringify(value || {}, null, 2); }
+                    this.result = '';
+                    try {
+                        const template = this.templates.find(item => item.priTmplId === this.templateId);
+                        const summary = [template.title, this.openId, this.page, ...this.fields.map(field => field.label + ': ' + field.value)].filter(Boolean).join(' · ');
+                        await this.$confirm(summary, ncfST('MiniProgram.SendSubscription'), { type: 'warning' });
+                        const values = Object.fromEntries(this.fields.map(field => [field.key, { value: field.value }]));
+                        await this.request('SendAjax', { openId: this.openId, templateId: this.templateId, page: this.page, data: JSON.stringify(values) });
+                        this.result = ncfST('MiniProgram.SubscriptionSent') + ' · ' + template.title;
+                        this.openId = '';
+                        this.fields.forEach(field => { field.value = ''; });
+                    } catch (error) {
+                        if (error !== 'cancel' && error !== 'close') this.$message.error(error.message || ncfST('MiniProgram.SubscriptionFailed'));
+                    } finally { this.sending = false; }
+                }
             }
         });
     </script>

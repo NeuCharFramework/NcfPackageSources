@@ -35,13 +35,18 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             _audit = audit;
         }
 
+        private enum TesterAction { List, Bind, Unbind }
+
+        public Task<JObject> ListAsync(int accountId, int authorizerId, string operatorName)
+            => ExecuteAsync(accountId, authorizerId, null, null, TesterAction.List, operatorName);
+
         public Task<JObject> BindAsync(
             int accountId,
             int authorizerId,
             string verifyTicket,
             string wechatId,
             string operatorName)
-            => ExecuteAsync(accountId, authorizerId, verifyTicket, wechatId, true, operatorName);
+            => ExecuteAsync(accountId, authorizerId, verifyTicket, wechatId, TesterAction.Bind, operatorName);
 
         public Task<JObject> UnbindAsync(
             int accountId,
@@ -49,17 +54,18 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string verifyTicket,
             string wechatId,
             string operatorName)
-            => ExecuteAsync(accountId, authorizerId, verifyTicket, wechatId, false, operatorName);
+            => ExecuteAsync(accountId, authorizerId, verifyTicket, wechatId, TesterAction.Unbind, operatorName);
 
         private async Task<JObject> ExecuteAsync(
             int accountId,
             int authorizerId,
             string verifyTicket,
             string wechatId,
-            bool bind,
+            TesterAction action,
             string operatorName)
         {
-            if (string.IsNullOrWhiteSpace(wechatId))
+            var auditAction = "mini-program.tester-" + action.ToString().ToLowerInvariant();
+            if (action != TesterAction.List && string.IsNullOrWhiteSpace(wechatId))
             {
                 throw new InvalidOperationException("A WeChat tester ID is required.");
             }
@@ -83,14 +89,15 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             {
                 throw new InvalidOperationException("The selected authorized Mini Program was not found.");
             }
+            verifyTicket = _accounts.GetComponentVerifyTicket(account) ?? verifyTicket;
             if (string.IsNullOrWhiteSpace(verifyTicket))
             {
-                throw new InvalidOperationException("A fresh component VerifyTicket is required.");
+                throw new InvalidOperationException(WeixinManagerResource.Get("OpenPlatform.VerifyTicketRequired", "A verified component VerifyTicket has not been received yet."));
             }
 
             try
             {
-                var componentToken = ComponentApi.GetComponentAccessToken(
+                var componentToken = await ComponentApi.GetComponentAccessTokenAsync(
                     account.ComponentAppId,
                     secret,
                     verifyTicket.Trim());
@@ -104,7 +111,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 {
                     throw new InvalidOperationException("The authorizer refresh token could not be read.");
                 }
-                var refreshed = ToPayload(ComponentApi.ApiAuthorizerToken(
+                var refreshed = ToPayload(await ComponentApi.ApiAuthorizerTokenAsync(
                     componentAccessToken,
                     account.ComponentAppId,
                     authorizer.AuthorizerAppId,
@@ -127,20 +134,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     authorizer.ServiceTypeInfo,
                     authorizer.FuncInfoJson).ConfigureAwait(false);
 
-                var result = bind
-                    ? TesterApi.BindTester(accessToken, wechatId.Trim())
-                    : TesterApi.UnBindTester(accessToken, wechatId.Trim());
-                var payload = ToPayload(result);
-                EnsureSuccess(payload, bind
-                    ? "The Mini Program tester binding failed."
-                    : "The Mini Program tester unbinding failed.");
+                var payload = action switch
+                {
+                    TesterAction.List => ToPayload(await TesterApi.MemberAuthAsync(accessToken)),
+                    TesterAction.Bind => ToPayload(await TesterApi.BindTesterSync(accessToken, wechatId.Trim())),
+                    TesterAction.Unbind => ToPayload(await TesterApi.UnBindTesterSync(accessToken, wechatId.Trim())),
+                    _ => throw new ArgumentOutOfRangeException(nameof(action))
+                };
+                EnsureSuccess(payload, WeixinManagerResource.Get("MiniProgram.TesterFailed", "Tester operation failed."));
                 await _audit.RecordAsync(
                     account.Id,
                     PlatformType.Open,
                     operatorName,
-                    bind ? "mini-program.tester-bind" : "mini-program.tester-unbind",
+                    auditAction,
                     true,
-                    $"authorizer:{authorizer.AuthorizerAppId};wechatid:{wechatId.Trim()}").ConfigureAwait(false);
+                    $"authorizer:{authorizer.AuthorizerAppId}").ConfigureAwait(false);
                 return payload;
             }
             catch (Exception ex)
@@ -149,9 +157,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     account.Id,
                     PlatformType.Open,
                     operatorName,
-                    bind ? "mini-program.tester-bind" : "mini-program.tester-unbind",
+                    auditAction,
                     false,
-                    ex.Message).ConfigureAwait(false);
+                    $"authorizer:{authorizer.AuthorizerAppId}", ex.GetType().Name).ConfigureAwait(false);
                 throw;
             }
         }

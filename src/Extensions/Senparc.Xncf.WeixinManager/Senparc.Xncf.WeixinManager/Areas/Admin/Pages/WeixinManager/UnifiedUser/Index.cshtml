@@ -26,7 +26,7 @@
         <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
         <el-alert v-if="searched && !groups.length" type="info" show-icon :closable="false"
                   title="@XR["UnifiedUser.Empty"]"></el-alert>
-        <el-card v-for="group in groups" :key="group.unionId || group.profiles[0].openId"
+        <el-card v-for="group in groups" :key="group.unionId || group.profiles[0].userId"
                  shadow="hover" class="weixin-unified-user-group">
             <div slot="header" class="weixin-unified-user-group-header">
                 <strong>{{ group.unionId || ncfST('UnifiedUser.NotLinked') }}</strong>
@@ -39,6 +39,13 @@
             </div>
             <el-table :data="group.profiles" border size="small">
                 <el-table-column prop="accountName" :label="ncfST('UnifiedUser.Account')" min-width="160"></el-table-column>
+                <el-table-column :label="ncfST('OpenPlatform.Operations')" width="160">
+                    <template slot-scope="scope">
+                        <a :href="`/Admin/WeixinManager/WeixinUser?uid=@Model.Uid&mpId=${scope.row.mpAccountId}&userId=${scope.row.userId}`">
+                            @XR["User.Profile"]
+                        </a>
+                    </template>
+                </el-table-column>
                 <el-table-column prop="openId" :label="ncfST('UnifiedUser.OpenId')" min-width="220"></el-table-column>
                 <el-table-column prop="nickName" :label="ncfST('UnifiedUser.Nickname')" min-width="140"></el-table-column>
                 <el-table-column :label="ncfST('UnifiedUser.FollowStatus')" width="120">
@@ -76,13 +83,16 @@
         new Vue({
             el: '#weixin-unified-user',
             data: { keyword: '', groups: [], loading: false, searched: false, error: '' },
+            mounted() {
+                this.search(Number(new URLSearchParams(window.location.search).get('userId')));
+            },
             methods: {
-                search() {
+                search(userId) {
                     if (this.loading) return;
                     this.loading = true;
                     this.error = '';
                     return service.get('@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&keyword='
-                        + encodeURIComponent(this.keyword || ''), { customAlert: false })
+                        + encodeURIComponent(this.keyword || '') + (Number.isInteger(userId) && userId > 0 ? '&userId=' + userId : ''), { customAlert: false })
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('UnifiedUser.LoadFailed'));

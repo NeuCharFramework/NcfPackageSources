@@ -353,6 +353,47 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
         }
 
+        public async Task<WeixinWorkRecipient[]> GetRecipientsAsync(int accountId, string kind, long departmentId, string operatorName)
+        {
+            if (kind == "members")
+            {
+                var list = await GetMemberListAsync(accountId, departmentId, false, operatorName);
+                return list.Members.Select(x => new WeixinWorkRecipient(x.UserId, x.Name)).ToArray();
+            }
+            if (kind != "departments" && kind != "tags")
+                throw new ArgumentException(nameof(kind));
+
+            var action = "work.recipients." + kind;
+            WeixinPlatformAccount account = null;
+            try
+            {
+                account = await GetWorkAccountAsync(accountId);
+                EnsureEnabledWorkAccount(account);
+                var token = await GetAccessTokenAsync(account);
+                WeixinWorkRecipient[] items;
+                if (kind == "departments")
+                {
+                    var result = await MailListApi.GetDepartmentListAsync(token);
+                    EnsureSuccess(result, kind);
+                    items = result.department?.Select(x => new WeixinWorkRecipient(x.id.ToString(), x.name)).ToArray();
+                }
+                else
+                {
+                    var result = await MailListApi.GetTagListAsync(token);
+                    EnsureSuccess(result, kind);
+                    items = result.taglist?.Select(x => new WeixinWorkRecipient(x.tagid.ToString(), x.tagname)).ToArray();
+                }
+                items ??= Array.Empty<WeixinWorkRecipient>();
+                await RecordAuditAsync(account, operatorName, action, true, $"count={items.Length}", null);
+                return items;
+            }
+            catch (Exception ex)
+            {
+                await RecordFailureAsync(account, accountId, operatorName, action, ex);
+                throw;
+            }
+        }
+
         private async Task<WeixinPlatformAccount> GetWorkAccountAsync(int accountId)
         {
             var account = await _accounts.GetObjectAsync(
@@ -576,6 +617,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string AgentId,
         string Name,
         string LogoUrl);
+
+    public sealed record WeixinWorkRecipient(string Id, string Name);
 
     public sealed record WeixinWorkMemberList(
         int AccountId,

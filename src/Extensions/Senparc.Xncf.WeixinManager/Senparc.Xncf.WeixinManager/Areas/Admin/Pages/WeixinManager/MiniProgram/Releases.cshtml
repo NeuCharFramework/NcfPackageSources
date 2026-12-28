@@ -15,33 +15,39 @@
                   title="@XR["MiniProgram.ReleaseSafety"]"></el-alert>
         <el-form label-width="180px" class="weixin-mini-release-form">
             <el-form-item label="@XR["MiniProgram.OpenAccount"]">
-                <el-select v-model="accountId" filterable @@change="authorizerId = 0">
+                <el-select v-model="accountId" filterable :disabled="loading" @@change="changeComponent">
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
                     }
                 </el-select>
             </el-form-item>
             @{
-                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=MiniProgram";
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-form-item label="@XR["MiniProgram.AuthorizedApp"]">
-                <el-select v-model="authorizerId" filterable>
+                <el-select v-model="authorizerId" filterable :disabled="loading" @@change="resetApplication">
                     @foreach (var authorizer in Model.Authorizers)
                     {
-                        <el-option value="@authorizer.Id" label="@($"{authorizer.NickName} ({authorizer.AuthorizerAppId})")"></el-option>
+                        <el-option :value="@authorizer.Id" label="@($"{authorizer.NickName} ({authorizer.AuthorizerAppId})")"></el-option>
                     }
                 </el-select>
             </el-form-item>
-            <el-form-item label="@XR["OpenPlatform.ComponentVerifyTicket"]">
-                <el-input v-model="componentVerifyTicket" type="password" show-password></el-input>
+            <el-form-item>
+                <a :href="'/Admin/WeixinManager/OpenPlatform/Authorization?uid=@Model.Uid&accountId=' + accountId"
+                   target="_blank" rel="noopener">@XR["OpenPlatform.AuthorizationTitle"]</a>
+                <p>@XR["OpenPlatform.VerifyTicketHint"]</p>
             </el-form-item>
             <el-form-item label="@XR["MiniProgram.TemplateId"]">
-                <el-input-number v-model="templateId" :min="1"></el-input-number>
-                <el-button size="small" @@click="loadTemplates" :loading="loading">
+                <el-select v-model="templateId" filterable :disabled="loading || !templates.length" @@change="selectTemplate"
+                           :placeholder="ncfST('MiniProgram.LoadTemplates')">
+                    <el-option v-for="item in templates" :key="item.template_id" :value="item.template_id"
+                               :label="`#${item.template_id} · ${item.user_version} · ${item.user_desc || ''}`"></el-option>
+                </el-select>
+                <el-button size="small" @@click="loadTemplates" :disabled="!accountId" :loading="loading">
                     @XR["MiniProgram.LoadTemplates"]
                 </el-button>
             </el-form-item>
@@ -51,49 +57,59 @@
             <el-form-item label="@XR["MiniProgram.Description"]">
                 <el-input v-model="userDescription" type="textarea" maxlength="500"></el-input>
             </el-form-item>
+            <details><summary>@XR["MiniProgram.ExtJson"]</summary>
             <el-form-item label="@XR["MiniProgram.ExtJson"]">
                 <el-input v-model="extJson" type="textarea" :rows="4"
                           placeholder="{ &quot;extEnable&quot;: true }"></el-input>
-            </el-form-item>
+            </el-form-item></details>
             <el-form-item>
-                <el-button type="primary" :loading="loading" @@click="commit">
+                <el-button type="primary" :loading="loading" :disabled="!authorizerId || !templateId || !userVersion" @@click="commit">
                     @XR["MiniProgram.CommitVersion"]
                 </el-button>
-                <el-button type="warning" :loading="loading" @@click="submitAudit">
+            </el-form-item>
+            <el-divider>@XR["MiniProgram.SubmitAudit"]</el-divider>
+            <el-form-item>
+                <el-button :disabled="!authorizerId" :loading="loading" @@click="loadReviewOptions">@XR["MiniProgram.ReviewOptions"]</el-button>
+                <p>@XR["MiniProgram.ReviewFields"]</p>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.PageAddress"]">
+                <el-select v-model="pageAddress" filterable :disabled="!pages.length">
+                    <el-option v-for="path in pages" :key="path" :value="path" :label="path"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="@XR["Article.Title"]">
+                <el-input v-model.trim="pageTitle" maxlength="32" show-word-limit></el-input>
+            </el-form-item>
+            <el-form-item label="@XR["MiniProgram.Category"]">
+                <el-select v-model="categoryIndex" filterable :disabled="!categories.length">
+                    <el-option v-for="(item,i) in categories" :key="i" :value="i" :label="categoryName(item)"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="warning" :loading="loading" :disabled="!pageTitle || !pageAddress || !categories[categoryIndex]" @@click="submitAudit">
                     @XR["MiniProgram.SubmitAudit"]
                 </el-button>
-                <el-button :loading="loading" @@click="auditStatus">
+                <el-button :loading="loading" :disabled="!authorizerId" @@click="auditStatus">
                     @XR["MiniProgram.AuditStatus"]
                 </el-button>
-                <el-button type="success" :loading="loading" @@click="release">
+                <el-button type="success" :loading="loading" :disabled="!approved" @@click="release">
                     @XR["MiniProgram.Release"]
                 </el-button>
             </el-form-item>
             <el-form-item label="@XR["MiniProgram.GrayPercentage"]">
                 <el-input-number v-model="grayPercentage" :min="1" :max="100"></el-input-number>
-                <el-button :loading="loading" @@click="grayPlan">
+                <el-button :loading="loading" :disabled="!authorizerId" @@click="grayPlan">
                     @XR["MiniProgram.GrayPlan"]
                 </el-button>
-                <el-button type="warning" :loading="loading" @@click="startGray">
+                <el-button type="warning" :loading="loading" :disabled="!approved" @@click="startGray">
                     @XR["MiniProgram.StartGray"]
                 </el-button>
-                <el-button type="danger" :loading="loading" @@click="revertGray">
+                <el-button type="danger" :loading="loading" :disabled="!authorizerId" @@click="revertGray">
                     @XR["MiniProgram.RevertGray"]
                 </el-button>
             </el-form-item>
-            <el-form-item label="@XR["MiniProgram.PageAddress"]">
-                <el-input v-model.trim="pageAddress" placeholder="pages/index/index"></el-input>
-            </el-form-item>
-            <el-form-item label="@XR["MiniProgram.Category"]">
-                <el-input v-model.trim="firstClass" placeholder="一级类目"></el-input>
-                <el-input v-model.trim="secondClass" placeholder="二级类目"></el-input>
-                <el-input v-model.trim="thirdClass" placeholder="三级类目（可选）"></el-input>
-            </el-form-item>
         </el-form>
-        <el-card v-if="result" shadow="never" class="weixin-mini-release-result">
-            <div slot="header">@XR["MiniProgram.Result"]</div>
-            <pre>{{ result }}</pre>
-        </el-card>
+        <el-alert v-if="result" :type="resultType" :title="result" show-icon :closable="false"></el-alert>
     </el-card>
 </div>
 
@@ -116,36 +132,102 @@
             data: {
                 accountId: @Model.AccountId,
                 authorizerId: @Model.AuthorizerId,
-                componentVerifyTicket: '',
-                templateId: 0,
+                templates: [],
+                templateId: null,
                 userVersion: '',
                 userDescription: '',
                 extJson: '',
-                pageAddress: 'pages/index/index',
-                firstClass: '',
-                secondClass: '',
-                thirdClass: '',
+                pages: [],
+                categories: [],
+                categoryIndex: null,
+                pageTitle: '',
+                pageAddress: '',
+                approved: false,
+                auditId: '',
+                resultType: 'info',
                 grayPercentage: 5,
                 result: '',
                 loading: false
             },
             methods: {
+                resetApplication() {
+                    this.templateId = null;
+                    this.userVersion = this.userDescription = this.extJson = this.result = '';
+                    this.approved = false;
+                    this.auditId = '';
+                    this.grayPercentage = 5;
+                    this.resetReview();
+                },
+                resetReview() {
+                    this.pages = [];
+                    this.categories = [];
+                    this.categoryIndex = null;
+                    this.pageTitle = this.pageAddress = '';
+                },
+                categoryName(item) {
+                    return [item.first_class, item.second_class, item.third_class].filter(Boolean).join(' / ');
+                },
+                selectTemplate(id) {
+                    const item = this.templates.find(row => row.template_id === id);
+                    this.userVersion = item.user_version || '';
+                    this.userDescription = item.user_desc || '';
+                    this.extJson = '';
+                },
+                loadReviewOptions() {
+                    this.resetReview();
+                    return this.post('ReviewOptionsAjax', this.context(), ncfST('MiniProgram.ReviewFields'));
+                },
+                changeComponent(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    url.searchParams.delete('authorizerId');
+                    window.location.assign(url);
+                },
                 post(handler, payload, successMessage) {
                     if (this.loading) return;
                     this.loading = true;
+                    this.result = '';
+                    if (['AuditStatusAjax', 'SubmitAuditAjax', 'CommitAjax', 'ReleaseAjax', 'GrayStartAjax'].includes(handler)) {
+                        this.approved = false;
+                        this.auditId = '';
+                    }
                     return service.post('@Url.Page("Releases")?handler=' + handler + '&uid=@Model.Uid', payload, { customAlert: true })
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.OperationFailed'));
-                            this.result = JSON.stringify(body.data, null, 2);
-                            if (successMessage) this.$message.success(successMessage);
+                            const data = body.data || {};
+                            this.resultType = 'info';
+                            this.result = successMessage;
+                            if (handler === 'TemplatesAjax') {
+                                this.templates = data.template_list || [];
+                                if (!this.templates.some(item => item.template_id === this.templateId)) this.templateId = null;
+                                if (!this.templates.length) this.result = ncfST('Operations.Empty');
+                            } else if (handler === 'ReviewOptionsAjax') {
+                                this.pages = data.pages || [];
+                                this.categories = data.categories || [];
+                                if (!this.pages.length || !this.categories.length) this.result = ncfST('Operations.Empty');
+                            } else if (handler === 'CommitAjax') {
+                                this.resetReview();
+                            } else if (handler === 'AuditStatusAjax') {
+                                const states = ['Approved', 'Rejected', 'Pending', 'Withdrawn', 'Delayed'];
+                                this.approved = data.status === 0 && !!data.auditid;
+                                this.auditId = this.approved ? String(data.auditid) : '';
+                                this.resultType = this.approved ? 'success' : data.status === 1 ? 'error' : 'warning';
+                                this.result = [data.auditid, states[data.status] ? ncfST('MiniProgram.' + states[data.status]) : ncfST('MiniProgram.OperationFailed'), data.reason].filter(Boolean).join(' · ');
+                            } else if (handler === 'SubmitAuditAjax' && data.auditid) {
+                                this.result += ' · ' + data.auditid;
+                            } else if (handler === 'GrayPlanAjax') {
+                                const plan = data.gray_release_plan;
+                                this.result = plan ? ncfST('MiniProgram.GrayPercentage') + ': ' + plan.gray_percentage + '% · '
+                                    + ncfST('MiniProgram.GrayState' + plan.status) : ncfST('Operations.Empty');
+                            }
+                            if (this.resultType !== 'error') this.$message.info(this.result);
                         })
                         .catch(error => this.$message.error(error.message || ncfST('MiniProgram.OperationFailed')))
                         .finally(() => { this.loading = false; });
                 },
                 context() {
-                    return { accountId: Number(this.accountId), authorizerId: Number(this.authorizerId),
-                        componentVerifyTicket: this.componentVerifyTicket };
+                    return { accountId: Number(this.accountId), authorizerId: Number(this.authorizerId) };
                 },
                 loadTemplates() {
                     return this.post('TemplatesAjax', this.context(), ncfST('MiniProgram.TemplatesLoaded'));
@@ -157,28 +239,42 @@
                     }), ncfST('MiniProgram.CommitSucceeded'));
                 },
                 submitAudit() {
-                    return this.post('SubmitAuditAjax', Object.assign(this.context(), {
-                        pageAddress: this.pageAddress, firstClass: this.firstClass,
-                        secondClass: this.secondClass, thirdClass: this.thirdClass
-                    }), ncfST('MiniProgram.AuditSubmitted'));
+                    const category = this.categories[this.categoryIndex];
+                    const payload = { ...this.context(), pageAddress: this.pageAddress, title: this.pageTitle,
+                        firstClass: category.first_class, secondClass: category.second_class, thirdClass: category.third_class,
+                        firstId: category.first_id, secondId: category.second_id, thirdId: category.third_id || 0 };
+                    return this.$confirm([this.pageTitle, this.pageAddress, this.categoryName(category)].join(' · '),
+                        ncfST('MiniProgram.SubmitAudit'), { type: 'warning' })
+                        .then(() => this.post('SubmitAuditAjax', payload, ncfST('MiniProgram.AuditSubmitted')),
+                            () => undefined);
                 },
                 auditStatus() {
                     return this.post('AuditStatusAjax', this.context(), ncfST('MiniProgram.StatusLoaded'));
                 },
                 release() {
-                    this.$confirm(ncfST('MiniProgram.ReleaseConfirm'), ncfST('MiniProgram.Release'), { type: 'warning' })
-                        .then(() => this.post('ReleaseAjax', this.context(), ncfST('MiniProgram.ReleaseSucceeded')))
-                        .catch(() => {});
+                    return this.confirmRelease(false);
                 },
                 grayPlan() {
                     return this.post('GrayPlanAjax', this.context(), ncfST('MiniProgram.GrayPlanLoaded'));
                 },
                 startGray() {
-                    this.$confirm(ncfST('MiniProgram.StartGrayConfirm'), ncfST('MiniProgram.StartGray'), { type: 'warning' })
-                        .then(() => this.post('GrayStartAjax', Object.assign(this.context(), {
-                            grayPercentage: Number(this.grayPercentage)
-                        }), ncfST('MiniProgram.GrayStarted')))
-                        .catch(() => {});
+                    return this.confirmRelease(true);
+                },
+                async confirmRelease(gray) {
+                    if (!this.approved || !this.auditId || this.loading) return;
+                    const payload = Object.assign(this.context(), { auditId: this.auditId });
+                    if (gray) payload.grayPercentage = Number(this.grayPercentage);
+                    const title = ncfST(gray ? 'MiniProgram.StartGray' : 'MiniProgram.Release');
+                    try {
+                        await this.$confirm(ncfST(gray ? 'MiniProgram.StartGrayConfirm' : 'MiniProgram.ReleaseConfirm')
+                            + ' · ' + payload.auditId + (gray ? ' · ' + payload.grayPercentage + '%' : ''), title, { type: 'warning' });
+                    } catch (error) {
+                        if (error !== 'cancel' && error !== 'close') throw error;
+                        return;
+                    }
+                    if (!this.approved || this.auditId !== payload.auditId || this.authorizerId !== payload.authorizerId) return;
+                    return this.post(gray ? 'GrayStartAjax' : 'ReleaseAjax', payload,
+                        ncfST(gray ? 'MiniProgram.GrayStarted' : 'MiniProgram.ReleaseSucceeded'));
                 },
                 revertGray() {
                     this.$confirm(ncfST('MiniProgram.RevertGrayConfirm'), ncfST('MiniProgram.RevertGray'), { type: 'warning' })

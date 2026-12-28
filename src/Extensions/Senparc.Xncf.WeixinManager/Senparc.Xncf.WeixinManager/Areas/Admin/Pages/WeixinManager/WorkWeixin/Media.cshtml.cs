@@ -10,6 +10,8 @@
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using System.IO;
 using Senparc.Ncf.Service;
 using Senparc.Weixin;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
@@ -86,25 +88,31 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
         }
 
         public async Task<IActionResult> OnPostUploadAjaxAsync(
-            [FromBody] UploadRequest request)
+            [FromForm] int accountId, [FromForm] string mediaType, [FromForm] IFormFile file)
         {
-            if (request == null)
+            if (accountId <= 0 || file == null || !WeixinWorkMediaService.AcceptsUpload(mediaType, file.FileName, file.Length))
             {
-                return Ok(new { }, false, "上传参数不完整。");
+                return Ok(new { }, false, WeixinManagerResource.Get("Work.FileHint", "Check file format and size."));
             }
 
+            var directory = Directory.CreateTempSubdirectory("ncf-work-");
+            var path = Path.Combine(directory.FullName, "upload" + Path.GetExtension(file.FileName).ToLowerInvariant());
             try
             {
-                var result = await _media.UploadAsync(
-                    request.AccountId,
-                    request.MediaType,
-                    request.MediaPath,
-                    User?.Identity?.Name).ConfigureAwait(false);
-                return Ok(result);
+                await using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
+                    await file.CopyToAsync(stream, HttpContext.RequestAborted);
+                var result = await _media.UploadAsync(accountId, mediaType, path, User?.Identity?.Name);
+                return result.Success ? Ok(result) : Ok(new { }, false, result.ErrorMessage);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                return Ok(new { }, false, ex.Message);
+                Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
+                return Ok(new { }, false, WeixinManagerResource.Get("Media.UploadFailed", "Upload failed."));
+            }
+            finally
+            {
+                System.IO.File.Delete(path);
+                directory.Delete();
             }
         }
 
@@ -129,13 +137,6 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
             {
                 return Ok(new { }, false, ex.Message);
             }
-        }
-
-        public sealed class UploadRequest
-        {
-            public int AccountId { get; set; }
-            public string MediaType { get; set; }
-            public string MediaPath { get; set; }
         }
 
         public sealed class DeleteRequest

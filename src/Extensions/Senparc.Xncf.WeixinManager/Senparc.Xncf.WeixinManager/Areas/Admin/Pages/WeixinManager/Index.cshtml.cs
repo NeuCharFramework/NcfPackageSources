@@ -103,7 +103,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         }
 
         /// <summary>
-        /// Returns the current public-account dashboard data, including access-token bags
+        /// Returns the current public-account dashboard data, including connection counts
         /// and total/today user counts, for asynchronous refresh.
         /// </summary>
         /// <returns>An <see cref="OkObjectResult"/> containing the dashboard snapshot.</returns>
@@ -111,9 +111,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         {
             var allMpAccounts = await _mpAccountService.GetObjectListAsync(0, 0, z => true, z => z.Id, OrderingType.Descending);
 
-            var mpAccountDtos = allMpAccounts.Select(z => _mpAccountService.Mapper.Map<MpAccountDto>(z)).ToList();
+            var mpAccountDtos = allMpAccounts.Select(z => new { z.Id, z.Name, z.AppId, z.AdminRemark }).ToList();
 
-            var accessTokenBags = new List<AccessTokenBag>();
             var registeredMpAccountCount = 0;
             foreach (var mpAccount in allMpAccounts)
             {
@@ -126,7 +125,6 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                     {
                         registeredMpAccountCount++;
                     }
-                    accessTokenBags.Add(bag);
                 }
             }
 
@@ -135,7 +133,6 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             return Ok(new 
             {
                 mpAccountDtos,
-                accessTokenBags,
                 registeredMpAccountCount,
                 weixinUserCount,
                 todayWeixinUserCount

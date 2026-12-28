@@ -62,6 +62,21 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
                 : Authorizers.FirstOrDefault()?.Id ?? 0;
         }
 
+        public async Task<IActionResult> OnPostListAjaxAsync([FromBody] TesterRequest request)
+        {
+            if (request == null) return BadRequest();
+            try
+            {
+                var result = await _testers.ListAsync(request.AccountId, request.AuthorizerId, User?.Identity?.Name);
+                return Ok(new { members = result["members"]?.Select(member => new { userstr = (string)member["userstr"] }).ToArray() });
+            }
+            catch (Exception ex)
+            {
+                Senparc.CO2NET.Trace.SenparcTrace.BaseExceptionLog(ex);
+                return Ok(new { }, false, WeixinManagerResource.Get("MiniProgram.TesterFailed", "Tester operation failed."));
+            }
+        }
+
         public async Task<IActionResult> OnPostBindAjaxAsync([FromBody] TesterRequest request)
             => await ExecuteAsync(request, true).ConfigureAwait(false);
 

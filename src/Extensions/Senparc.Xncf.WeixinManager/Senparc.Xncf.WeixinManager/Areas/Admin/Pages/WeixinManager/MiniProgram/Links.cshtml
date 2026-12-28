@@ -22,7 +22,7 @@
                 <el-select v-model="accountId" filterable>
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.WxOpenAppId)"></el-option>
                     }
                 </el-select>
             </el-form-item>

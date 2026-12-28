@@ -50,6 +50,23 @@ function harness(responder = async () => ({ data: { success: true, data: {} } })
     return { model, requests, messages };
 }
 
+test('changing components discards pending authorization and ignores late pages', async () => {
+    const pending = [];
+    const h = harness(() => new Promise(resolve => pending.push(resolve)));
+    h.model.authorizationCode = 'old-code';
+    h.model.authorizationUrl = 'old-link';
+    const oldPage = h.model.loadAuthorizers(1);
+    h.model.accountId = 2;
+    const newPage = h.model.changeAccount();
+    assert.equal(h.model.authorizationCode, '');
+    assert.equal(h.model.authorizationUrl, '');
+    pending[1]({ data: { success: true, data: { items: [{ id: 22 }] } } });
+    await newPage;
+    pending[0]({ data: { success: true, data: { items: [{ id: 11 }] } } });
+    await oldPage;
+    assert.equal(h.model.authorizers[0].id, 22);
+});
+
 test('authorized-app page exposes bounded pagination and real per-app operations', () => {
     assert.match(page, /handler=AuthorizersAjax/);
     assert.match(page, /handler=AuthorizerInfoAjax/);

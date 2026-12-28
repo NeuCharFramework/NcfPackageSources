@@ -23,6 +23,7 @@ using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
 using Senparc.Weixin.MP.AdvancedAPIs.FreePublish;
 using Senparc.Weixin.MP.AdvancedAPIs.UserTag;
+using Senparc.Weixin.MP.AdvancedAPIs.User;
 using Senparc.Weixin.MP.CommonAPIs;
 using Senparc.Weixin.MP.Containers;
 using Senparc.Weixin.MP;
@@ -314,19 +315,59 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 payload?.errmsg);
         }
 
+        public async IAsyncEnumerable<string[]> GetFollowerBatchesAsync(MpAccount account)
+        {
+            var credentials = await EnsureRegisteredAsync(account);
+            var cursors = new HashSet<string>();
+            string cursor = null;
+            do
+            {
+                var page = await UserApi.GetAsync(credentials.AppId, cursor);
+                if (page == null || page.errcode != 0 || page.count != (page.data?.openid?.Count ?? 0))
+                    throw new InvalidOperationException(page?.errmsg ?? WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+                if (page.count == 0) yield break;
+                foreach (var batch in page.data.openid.Distinct().Chunk(WeixinUserTagRules.MaxOpenIdsPerRequest))
+                    yield return batch;
+                cursor = page.next_openid;
+            } while (!string.IsNullOrEmpty(cursor) && cursors.Add(cursor));
+            if (!string.IsNullOrEmpty(cursor))
+                throw new InvalidOperationException(WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+        }
+
+        public async Task<IReadOnlyList<UserInfoJson>> GetFollowerProfilesAsync(MpAccount account, string[] ids)
+        {
+            var credentials = await EnsureRegisteredAsync(account);
+            var response = await UserApi.BatchGetUserInfoAsync(credentials.AppId,
+                ids.Select(id => new BatchGetUserInfoData { openid = id, lang = "zh_CN" }).ToList());
+            if (response == null || response.errcode != 0 || response.user_info_list == null
+                || response.user_info_list.Count != ids.Length
+                || response.user_info_list.Any(user => user == null || user.errcode != 0)
+                || !ids.ToHashSet().SetEquals(response.user_info_list.Select(user => user.openid)))
+                throw new InvalidOperationException(WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+            return response.user_info_list;
+        }
+
         public async Task<IReadOnlyList<WeixinRemoteTag>> GetUserTagsAsync(
             Domain.Models.DatabaseModel.MpAccount account)
         {
             var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
             var result = await UserTagApi.GetAsync(credentials.AppId).ConfigureAwait(false);
-            if (result == null || result.errcode != 0)
+            if (result == null || result.errcode != 0 || result.tags == null)
             {
                 throw new InvalidOperationException(result?.errmsg ?? "微信标签列表读取失败。");
             }
 
-            return (result.tags ?? new List<TagJson_Tag>())
+            return result.tags
                 .Select(z => new WeixinRemoteTag(z.id, z.name, z.count))
                 .ToList();
+        }
+
+        public async Task<WeixinGatewayResult> UpdateFollowerRemarkAsync(MpAccount account, string openId, string remark)
+        {
+            var credentials = await EnsureRegisteredAsync(account);
+            var response = await UserApi.UpdateRemarkAsync(credentials.AppId, openId, remark);
+            return new WeixinGatewayResult(response?.errcode == 0, null,
+                response?.errcode.ToString(), response?.errmsg);
         }
 
         public async Task<WeixinGatewayResult> CreateUserTagAsync(MpAccount account, string name)

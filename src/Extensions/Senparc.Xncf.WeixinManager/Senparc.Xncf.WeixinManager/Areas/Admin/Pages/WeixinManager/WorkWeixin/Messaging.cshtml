@@ -15,10 +15,10 @@
                   title="@XR["WorkWeixin.MessagingSafety"]"></el-alert>
         <el-form label-width="180px" class="weixin-work-message-form">
             <el-form-item label="@XR["WorkWeixin.Account"]">
-                <el-select v-model="accountId" filterable>
+                <el-select v-model="accountId" filterable :disabled="loading" @@change="switchAccount">
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.WeixinCorpId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.WeixinCorpId)"></el-option>
                     }
                 </el-select>
             </el-form-item>
@@ -32,37 +32,54 @@
                 <el-input v-model.trim="agentId"></el-input>
             </el-form-item>
             <el-form-item label="@XR["WorkWeixin.Content"]">
-                <el-input v-model="content" type="textarea" :rows="6" maxlength="2048" show-word-limit></el-input>
+                <el-input v-model="content" type="textarea" :rows="6" maxlength="2048"></el-input>
+                <span>{{ byteCount }} / 2048 B</span>
             </el-form-item>
-            <el-form-item label="@XR["WorkWeixin.ToUser"]">
-                <el-input v-model.trim="toUser" placeholder="userid1|userid2"></el-input>
+            <el-form-item>
+                <el-checkbox v-model="everyone">@XR["Work.All"]</el-checkbox>
+                <a target="_blank" rel="noopener" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">@XR["Work.Inventory"]</a>
             </el-form-item>
-            <el-form-item label="@XR["WorkWeixin.ToParty"]">
-                <el-input v-model.trim="toParty" placeholder="department id"></el-input>
+            <template v-if="!everyone">
+            <el-form-item label="@XR["Work.Browse"]">
+                <el-select v-model="departmentId" filterable :placeholder="ncfST('Work.Browse')" :disabled="loading"
+                           @@visible-change="visible => visible && !departments.length && loadRecipients('departments')"
+                           @@change="loadRecipients('members')">
+                    <el-option v-for="item in departments" :key="item.id" :value="item.id" :label="recipientLabel(item)"></el-option>
+                </el-select>
+                <el-button type="text" :disabled="loading || !accountId" @@click="loadRecipients('departments')">@XR["Common.Refresh"]</el-button>
             </el-form-item>
-            <el-form-item label="@XR["WorkWeixin.ToTag"]">
-                <el-input v-model.trim="toTag" placeholder="tag id"></el-input>
+            <el-form-item v-for="field in fields" :key="field.kind" :label="ncfST(field.label)">
+                <el-select v-model="selected[field.kind]" multiple filterable allow-create :disabled="loading"
+                           :placeholder="ncfST('Work.Choose')"
+                           @@visible-change="visible => visible && !options(field.kind).length && loadRecipients(field.kind)">
+                    <el-option v-for="item in options(field.kind)" :key="item.id" :value="item.id" :label="recipientLabel(item)"></el-option>
+                </el-select>
+                <el-button type="text" :disabled="loading || !accountId || (field.kind === 'members' && !departmentId)"
+                           @@click="loadRecipients(field.kind)">@XR["Common.Refresh"]</el-button>
             </el-form-item>
+            </template>
             <el-form-item label="@XR["WorkWeixin.DuplicateCheck"]">
                 <el-switch v-model="duplicateCheck"></el-switch>
                 <el-input-number v-model="duplicateCheckInterval" :min="1" :max="14400"></el-input-number>
             </el-form-item>
             <el-form-item>
-                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                <el-button type="primary" :loading="loading" :disabled="!canSend"
                            @@click="send">
                     <i class="el-icon-s-promotion"></i> @XR["WorkWeixin.Send"]
                 </el-button>
                 <a class="el-button" href="@Url.Page("CustomerService", new { uid = Model.Uid, accountId = Model.AccountId })">
-                    企业微信客服
+                    @XR["CustomerService.Title"]
                 </a>
                 <a class="el-button" href="@Url.Page("Media", new { uid = Model.Uid, accountId = Model.AccountId })">
-                    企业微信素材
+                    @XR["Work.Media"]
                 </a>
             </el-form-item>
         </el-form>
         <el-card v-if="result" shadow="never" class="weixin-work-message-result">
             <div slot="header">@XR["WorkWeixin.Result"]</div>
-            <pre>{{ result }}</pre>
+            <el-alert :type="result.invalid ? 'warning' : 'success'" :closable="false" show-icon
+                      :title="result.invalid ? ncfST('Work.Invalid') : ncfST('WorkWeixin.SendSucceeded')"
+                      :description="result.invalid || result.id"></el-alert>
         </el-card>
     </el-card>
 </div>
@@ -84,39 +101,94 @@
             el: '#weixin-work-messaging',
             data: {
                 accountId: @Model.AccountId,
-                agentId: '',
+                agentId: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts.FirstOrDefault(a => a.Id == Model.AccountId)?.WeixinCorpAgentId ?? "")),
                 content: '',
-                toUser: '@@all',
-                toParty: '',
-                toTag: '',
+                everyone: false,
+                fields: [
+                    { kind: 'members', label: 'WorkWeixin.ToUser' },
+                    { kind: 'departments', label: 'WorkWeixin.ToParty' },
+                    { kind: 'tags', label: 'WorkWeixin.ToTag' }
+                ],
+                departmentId: '',
+                members: [],
+                departments: [],
+                tags: [],
+                selected: { members: [], departments: [], tags: [] },
                 safe: false,
                 duplicateCheck: true,
                 duplicateCheckInterval: 1800,
                 result: '',
                 loading: false
             },
+            computed: {
+                byteCount() { return new TextEncoder().encode(this.content.trim()).length; },
+                canSend() {
+                    return this.accountId && this.agentId && this.byteCount > 0 && this.byteCount <= 2048
+                        && (this.everyone || (this.fields.some(field => this.selected[field.kind].length)
+                            && this.fields.every(field => this.selected[field.kind].every(id =>
+                                field.kind === 'members' ? !/@@all|[|\s]/i.test(id) && !!id : /^[1-9]\d*$/.test(id)))));
+                }
+            },
             methods: {
-                send() {
-                    if (this.loading) return;
+                options(kind) { return this[kind]; },
+                recipientLabel(item) { return item.name ? item.name + ' (' + item.id + ')' : item.id; },
+                async loadRecipients(kind) {
+                    if (this.loading || !this.accountId || (kind === 'members' && !this.departmentId)) return;
                     this.loading = true;
-                    return service.post('@Url.Page("Messaging")?handler=SendAjax&uid=@Model.Uid', {
+                    if (kind === 'members') this.members = this.members.filter(item => this.selected.members.includes(item.id));
+                    try {
+                        const { data } = await service.get('@Url.Page("Messaging")?handler=RecipientsAjax&uid=@Model.Uid&accountId='
+                            + this.accountId + '&kind=' + kind + '&departmentId=' + (this.departmentId || 0), { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('User.LoadFailed'));
+                        const items = data.data;
+                        this[kind] = kind === 'members'
+                            ? [...new Map([...this.members, ...items].map(item => [item.id, item])).values()] : items;
+                        if (!items.length) this.$message.info(ncfST('Operations.Empty'));
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('User.LoadFailed'));
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                switchAccount(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    window.location.assign(url);
+                },
+                send() {
+                    if (this.loading || !this.canSend) return;
+                    const audience = this.everyone ? ncfST('Work.All') : this.fields.filter(field => this.selected[field.kind].length)
+                        .map(field => ncfST(field.label) + ': ' + this.selected[field.kind].map(id => {
+                            const item = this.options(field.kind).find(row => row.id === id);
+                            return item ? this.recipientLabel(item) : id;
+                        }).join(', ')).join(' · ');
+                    this.result = null;
+                    this.loading = true;
+                    const payload = {
                         accountId: Number(this.accountId),
                         agentId: this.agentId,
                         content: this.content,
-                        toUser: this.toUser,
-                        toParty: this.toParty,
-                        toTag: this.toTag,
+                        everyone: this.everyone,
+                        toUser: this.everyone ? '' : this.selected.members.join('|'),
+                        toParty: this.everyone ? '' : this.selected.departments.join('|'),
+                        toTag: this.everyone ? '' : this.selected.tags.join('|'),
                         safe: this.safe,
                         duplicateCheck: this.duplicateCheck,
                         duplicateCheckInterval: Number(this.duplicateCheckInterval)
-                    }, { customAlert: true })
+                    };
+                    return this.$confirm(audience + ' · ' + this.content, ncfST('WorkWeixin.Send') + ' · ' + this.agentId, { type: 'warning' })
+                        .then(() => service.post('@Url.Page("Messaging")?handler=SendAjax&uid=@Model.Uid', payload, { customAlert: true }))
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('WorkWeixin.SendFailed'));
-                            this.result = JSON.stringify(body.data, null, 2);
-                            this.$message.success(ncfST('WorkWeixin.SendSucceeded'));
+                            this.result = body.data;
+                            this.everyone = false;
+                            if (!this.result.invalid) this.$message.success(ncfST('WorkWeixin.SendSucceeded'));
                         })
-                        .catch(error => this.$message.error(error.message || ncfST('WorkWeixin.SendFailed')))
+                        .catch(error => {
+                            if (error !== 'cancel' && error !== 'close')
+                                this.$message.error(error.message || ncfST('WorkWeixin.SendFailed'));
+                        })
                         .finally(() => { this.loading = false; });
                 }
             }

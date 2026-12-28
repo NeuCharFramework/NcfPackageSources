@@ -65,6 +65,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinClawBindingProfile> WeixinClawBindingProfiles { get; set; }
         public DbSet<WeixinPlatformAccount> WeixinPlatformAccounts { get; set; }
         public DbSet<WeixinAuditLog> WeixinAuditLogs { get; set; }
+        public DbSet<WeixinPaymentRecord> WeixinPaymentRecords { get; set; }
         public DbSet<WeixinMediaAsset> WeixinMediaAssets { get; set; }
         public DbSet<WeixinArticle> WeixinArticles { get; set; }
         public DbSet<WeixinArticleVersion> WeixinArticleVersions { get; set; }

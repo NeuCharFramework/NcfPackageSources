@@ -483,7 +483,6 @@
                     uid: '',
                     count: {
                         mpAccountDtos: [],
-                        accessTokenBags: [],
                         registeredMpAccountCount: 0,
                         weixinUserCount: 0,
                         todayWeixinUserCount: 0
@@ -530,7 +529,6 @@
                         const data = body.data || {};
                         this.count = {
                             mpAccountDtos: data.mpAccountDtos || [],
-                            accessTokenBags: data.accessTokenBags || [],
                             registeredMpAccountCount: data.registeredMpAccountCount || 0,
                             weixinUserCount: data.weixinUserCount || 0,
                             todayWeixinUserCount: data.todayWeixinUserCount || 0

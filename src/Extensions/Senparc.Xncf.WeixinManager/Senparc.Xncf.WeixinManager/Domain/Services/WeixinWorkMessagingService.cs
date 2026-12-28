@@ -59,10 +59,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 throw new InvalidOperationException(
                     "Configure CorpId, CorpSecret and an application AgentId first.");
             }
-            if (string.IsNullOrWhiteSpace(content) || content.Trim().Length > 2048)
+            if (string.IsNullOrWhiteSpace(content) || System.Text.Encoding.UTF8.GetByteCount(content.Trim()) > 2048)
             {
                 throw new InvalidOperationException(
-                    "Text content is required and cannot exceed 2048 characters.");
+                    "Text content is required and cannot exceed 2048 UTF-8 bytes.");
             }
             if (string.IsNullOrWhiteSpace(toUser)
                 && string.IsNullOrWhiteSpace(toParty)
@@ -88,7 +88,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     throw new InvalidOperationException("WeCom access token was not returned.");
                 }
 
-                var response = MassApi.SendText(
+                var response = await MassApi.SendTextAsync(
                     token.access_token,
                     agentId.Trim(),
                     content.Trim(),

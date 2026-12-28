@@ -516,13 +516,13 @@
   <data name="PlatformHub.OfficialAccountSummary" xml:space="preserve"><value>内容运营、用户标签、菜单、素材、互动、群发和数据分析。</value></data>
   <data name="PlatformHub.OfficialAccountScope" xml:space="preserve"><value>公众号运营人员可以在统一后台完成文章制作、素材复用、草稿发布、用户分群、自动回复和运营分析。</value></data>
   <data name="PlatformHub.MiniProgramSummary" xml:space="preserve"><value>小程序账号、版本、体验成员、代码上传、审核和发布。</value></data>
-  <data name="PlatformHub.MiniProgramScope" xml:space="preserve"><value>后续围绕小程序版本管理、发布审核、订阅消息和数据看板建设。</value></data>
+  <data name="PlatformHub.MiniProgramScope" xml:space="preserve"><value>直连账号可分析访问、创建推广链接、发送订阅消息。版本发布和体验成员使用开放平台授权。</value></data>
   <data name="PlatformHub.PaymentSummary" xml:space="preserve"><value>商户、证书、订单、退款、账单、分账和支付通知。</value></data>
-  <data name="PlatformHub.PaymentScope" xml:space="preserve"><value>后续独立建设支付业务域，严格隔离商户密钥、证书和财务操作权限。</value></data>
+  <data name="PlatformHub.PaymentScope" xml:space="preserve"><value>先检查商户配置，再选择 API v3 或旧版订单流程。根据商户退款单号跟踪进度，按日下载账单。</value></data>
   <data name="PlatformHub.WorkWeixinSummary" xml:space="preserve"><value>企业、应用、通讯录、客户联系、素材和消息运营。</value></data>
-  <data name="PlatformHub.WorkWeixinScope" xml:space="preserve"><value>后续围绕企业组织、应用消息、客户联系和服务商授权建设企业微信管理中心。</value></data>
+  <data name="PlatformHub.WorkWeixinScope" xml:space="preserve"><value>确认应用和通讯录权限，管理客户标签、客服会话与素材，核对接收范围后发送通知。</value></data>
   <data name="PlatformHub.OpenPlatformSummary" xml:space="preserve"><value>第三方平台、组件凭据、授权应用、授权回调和代运营。</value></data>
-  <data name="PlatformHub.OpenPlatformScope" xml:space="preserve"><value>后续独立建设开放平台授权与应用托管边界，不与公众号业务页面混用。</value></data>
+  <data name="PlatformHub.OpenPlatformScope" xml:space="preserve"><value>验证组件回调，获取授权，维护应用授权状态和代码模板。</value></data>
   <data name="PlatformHub.Overview" xml:space="preserve"><value>平台总览</value></data>
   <data name="PlatformHub.FunctionAreas" xml:space="preserve"><value>功能分区</value></data>
   <data name="PlatformHub.OperatorWorkflowHint" xml:space="preserve"><value>按运营人员的工作流进入具体业务页面</value></data>
@@ -540,21 +540,21 @@
   <data name="PlatformHub.Section.MiniAccounts" xml:space="preserve"><value>小程序账号</value></data>
   <data name="PlatformHub.Section.MiniAccountsSummary" xml:space="preserve"><value>小程序 AppId、凭据和基础接入配置。</value></data>
   <data name="PlatformHub.Section.MiniVersions" xml:space="preserve"><value>版本与发布</value></data>
-  <data name="PlatformHub.Section.MiniVersionsSummary" xml:space="preserve"><value>代码版本、体验成员、审核和线上发布。</value></data>
+  <data name="PlatformHub.Section.MiniVersionsSummary" xml:space="preserve"><value>通过开放平台授权的小程序提交版本、审核和发布。</value></data>
   <data name="PlatformHub.Section.MiniOperations" xml:space="preserve"><value>运营与增长</value></data>
-  <data name="PlatformHub.Section.MiniOperationsSummary" xml:space="preserve"><value>订阅消息、客服、内容和数据分析。</value></data>
+  <data name="PlatformHub.Section.MiniOperationsSummary" xml:space="preserve"><value>维护订阅模板，并向已授权的用户发送消息。</value></data>
   <data name="PlatformHub.Section.PaymentMerchant" xml:space="preserve"><value>商户与安全</value></data>
   <data name="PlatformHub.Section.PaymentMerchantSummary" xml:space="preserve"><value>商户号、证书、APIv3 密钥和操作权限。</value></data>
   <data name="PlatformHub.Section.PaymentOrders" xml:space="preserve"><value>订单与退款</value></data>
-  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>订单查询、关单、退款申请和退款查询；对账能力后续接入。</value></data>
+  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>按订单号查询交易，核实状态后关单或处理退款。</value></data>
   <data name="PlatformHub.Section.PaymentFunds" xml:space="preserve"><value>账单与资金</value></data>
-  <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>账单下载、分账、资金流水和支付通知。</value></data>
+  <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>按日期下载交易账单和资金流水账单。</value></data>
   <data name="PlatformHub.Section.WorkEnterprise" xml:space="preserve"><value>企业与应用</value></data>
   <data name="PlatformHub.Section.WorkEnterpriseSummary" xml:space="preserve"><value>企业身份、应用凭据和回调配置。</value></data>
   <data name="PlatformHub.Section.WorkContacts" xml:space="preserve"><value>通讯录与客户</value></data>
   <data name="PlatformHub.Section.WorkContactsSummary" xml:space="preserve"><value>成员、部门、客户联系和标签运营。</value></data>
   <data name="PlatformHub.Section.WorkMessaging" xml:space="preserve"><value>消息与会话</value></data>
-  <data name="PlatformHub.Section.WorkMessagingSummary" xml:space="preserve"><value>应用消息、客服会话、素材和数据分析。</value></data>
+  <data name="PlatformHub.Section.WorkMessagingSummary" xml:space="preserve"><value>选择企业应用和接收范围，编写并发送通知。</value></data>
   <data name="PlatformHub.Section.OpenComponent" xml:space="preserve"><value>平台与组件</value></data>
   <data name="PlatformHub.Section.OpenComponentSummary" xml:space="preserve"><value>组件凭据、票据和第三方平台安全配置。</value></data>
   <data name="PlatformHub.Section.OpenApps" xml:space="preserve"><value>授权应用</value></data>
@@ -647,7 +647,7 @@
   <data name="AccountActions.New" xml:space="preserve"><value>新建账号</value></data>
   <data name="AccountActions.Refresh" xml:space="preserve"><value>刷新列表</value></data>
   <data name="AccountActions.Empty" xml:space="preserve"><value>当前没有可用账号，请先新建并保存账号，然后点击刷新列表。</value></data>
-  <data name="User.AssociationFallback" xml:space="preserve"><value>检测到历史用户记录与当前公众号账号的关联字段不一致。当前只有一个账号，已暂时展示全部用户；建议重新同步用户资料完成关联修复。</value></data>
+  <data name="User.AssociationFallback" xml:space="preserve"><value>当前公众号没有关联用户。全局列表中存在其他账号编号的记录。请切换到所有用户核对，或同步当前公众号；不会自动更改历史归属。</value></data>
   <data name="Payment.AdvancedQueries" xml:space="preserve"><value>海关与分账查询</value></data>
   <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>
   <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>查询灰度计划</value></data>
@@ -1043,4 +1043,95 @@
   <data name="Payment.BillInputInvalid" xml:space="preserve"><value>请检查账单日期、账单类型和商户配置。</value></data>
   <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>获取微信账号</value></data>
   <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>列出已注册的公众号、小程序及其他微信账号（名称和 AppId）</value></data>
+  <data name="User.SyncSummary" xml:space="preserve"><value>已保存：新增 {0} 人，更新 {1} 人。</value></data>
+  <data name="Hub.Comments" xml:space="preserve"><value>文章评论</value></data>
+  <data name="Hub.CommentsHint" xml:space="preserve"><value>选择已发布文章，查看评论、回复和精选状态。</value></data>
+  <data name="Hub.Identity" xml:space="preserve"><value>统一用户档案</value></data>
+  <data name="Hub.IdentityHint" xml:space="preserve"><value>按照 UnionId 查看跨公众号的关联身份。</value></data>
+  <data name="Hub.Semantic" xml:space="preserve"><value>语义识别</value></data>
+  <data name="Hub.SemanticHint" xml:space="preserve"><value>用典型用户问题检查意图识别结果。</value></data>
+  <data name="Hub.Links" xml:space="preserve"><value>小程序推广链接</value></data>
+  <data name="Hub.LinksHint" xml:space="preserve"><value>按落地页和渠道创建链接、短链或 Scheme。</value></data>
+  <data name="Hub.Tags" xml:space="preserve"><value>客户标签</value></data>
+  <data name="Hub.TagsHint" xml:space="preserve"><value>维护企业客户的标签组与标签。</value></data>
+  <data name="Hub.V3" xml:space="preserve"><value>微信支付 API v3</value></data>
+  <data name="Hub.V3Hint" xml:space="preserve"><value>查询商户订单，根据交易状态发起关单或退款，并跟踪退款单。</value></data>
+  <data name="Hub.Templates" xml:space="preserve"><value>小程序代码模板</value></data>
+  <data name="Hub.TemplatesHint" xml:space="preserve"><value>从草稿选取代码模板，维护可供代发布的版本。</value></data>
+  <data name="Work.Media" xml:space="preserve"><value>企业微信永久素材</value></data>
+  <data name="Work.MediaHint" xml:space="preserve"><value>按类型查看库存，上传文件或清理不再使用的素材。</value></data>
+  <data name="Work.FileHint" xml:space="preserve"><value>请选择与素材类型匹配的非空文件，上限 20 MB。微信还会校验格式和大小。</value></data>
+  <data name="Work.Voice" xml:space="preserve"><value>语音</value></data>
+  <data name="Work.Video" xml:space="preserve"><value>视频</value></data>
+  <data name="Work.Inventory" xml:space="preserve"><value>成员与客户</value></data>
+  <data name="Work.Load" xml:space="preserve"><value>刷新库存</value></data>
+  <data name="Work.Result" xml:space="preserve"><value>最近操作</value></data>
+  <data name="Area.WeixinManager.DraftHint" xml:space="preserve"><value>核对微信草稿，继续编辑和发布。</value></data>
+  <data name="Media.TitleHint" xml:space="preserve"><value>上传图片，在文章中复用素材。</value></data>
+  <data name="Area.WeixinManager.MenuHint" xml:space="preserve"><value>调整菜单层级与点击动作，检查后发布。</value></data>
+  <data name="Area.WeixinManager.OAuthHint" xml:space="preserve"><value>检查网页授权配置和记录。</value></data>
+  <data name="CustomerService.TitleHint" xml:space="preserve"><value>管理客服账号并处理用户会话。</value></data>
+  <data name="MessageHandler.TitleHint" xml:space="preserve"><value>配置收到消息时触发的处理动作。</value></data>
+  <data name="Article.PublishRecordsHint" xml:space="preserve"><value>按文章查看发布提交和微信处理状态。</value></data>
+  <data name="MiniProgram.TesterTitleHint" xml:space="preserve"><value>选择开放平台的授权应用，添加或移除体验成员。</value></data>
+  <data name="MiniProgram.AnalyticsHint" xml:space="preserve"><value>按日期查看访问趋势和留存情况。</value></data>
+  <data name="Payment.AdvancedQueriesHint" xml:space="preserve"><value>查询海关申报和分账记录。</value></data>
+  <data name="Payment.PrepareRefund" xml:space="preserve"><value>带入退款表单</value></data>
+  <data name="Payment.PrepareClose" xml:space="preserve"><value>带入关单表单</value></data>
+  <data name="Payment.Accepted" xml:space="preserve"><value>退款已受理，请按商户退款单号查询最终状态。</value></data>
+  <data name="Payment.V3RefundHint" xml:space="preserve"><value>按商户退款单号查询进度。申请退款时请填写整数金额（分）。</value></data>
+  <data name="Work.All" xml:space="preserve"><value>发送给应用可见范围内的全部成员</value></data>
+  <data name="Work.Invalid" xml:space="preserve"><value>部分接收对象无效，请核对以下编号，不要重复群发。</value></data>
+  <data name="MiniProgram.ReviewOptions" xml:space="preserve"><value>读取页面和类目</value></data>
+  <data name="MiniProgram.ReviewFields" xml:space="preserve"><value>提交版本后，读取页面和类目，选择送审页面并填写标题。正式或灰度发布前，先查询并确认审核通过。</value></data>
+  <data name="MiniProgram.Approved" xml:space="preserve"><value>审核通过</value></data>
+  <data name="MiniProgram.Rejected" xml:space="preserve"><value>审核未通过</value></data>
+  <data name="MiniProgram.Pending" xml:space="preserve"><value>审核中</value></data>
+  <data name="MiniProgram.Withdrawn" xml:space="preserve"><value>已撤回</value></data>
+  <data name="MiniProgram.Delayed" xml:space="preserve"><value>审核延后</value></data>
+  <data name="MiniProgram.GrayState0" xml:space="preserve"><value>未开始</value></data>
+  <data name="MiniProgram.GrayState1" xml:space="preserve"><value>执行中</value></data>
+  <data name="MiniProgram.GrayState2" xml:space="preserve"><value>已暂停</value></data>
+  <data name="MiniProgram.GrayState3" xml:space="preserve"><value>已完成</value></data>
+  <data name="MiniProgram.GrayState4" xml:space="preserve"><value>已删除</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Payment.RefundQueryResult" xml:space="preserve"><value>退款查询结果</value></data>
+  <data name="UnifiedUser.Title" xml:space="preserve"><value>统一用户档案</value></data>
+  <data name="UnifiedUser.Account" xml:space="preserve"><value>公众号</value></data>
+  <data name="UnifiedUser.BackToUsers" xml:space="preserve"><value>返回用户列表</value></data>
+  <data name="UnifiedUser.Empty" xml:space="preserve"><value>未找到用户，请核对搜索条件或先同步用户。</value></data>
+  <data name="UnifiedUser.FollowStatus" xml:space="preserve"><value>关注状态</value></data>
+  <data name="UnifiedUser.Hint" xml:space="preserve"><value>按 UnionId 查看跨公众号身份。未获取 UnionId 的记录保持独立。默认展示最近 200 条有 UnionId 的记录，可按关键词缩小范围。</value></data>
+  <data name="UnifiedUser.LoadFailed" xml:space="preserve"><value>用户档案加载失败</value></data>
+  <data name="UnifiedUser.Nickname" xml:space="preserve"><value>昵称</value></data>
+  <data name="UnifiedUser.NotLinked" xml:space="preserve"><value>未关联</value></data>
+  <data name="UnifiedUser.OpenId" xml:space="preserve"><value>OpenID</value></data>
+  <data name="UnifiedUser.OpenIdOnly" xml:space="preserve"><value>仅本公众号</value></data>
+  <data name="UnifiedUser.Region" xml:space="preserve"><value>地区</value></data>
+  <data name="UnifiedUser.Remark" xml:space="preserve"><value>微信备注名</value></data>
+  <data name="UnifiedUser.Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="UnifiedUser.SearchPlaceholder" xml:space="preserve"><value>昵称、微信备注名、OpenID 或 UnionId</value></data>
+  <data name="UnifiedUser.Subscribed" xml:space="preserve"><value>已关注</value></data>
+  <data name="UnifiedUser.Tags" xml:space="preserve"><value>标签</value></data>
+  <data name="UnifiedUser.UnionIdMatched" xml:space="preserve"><value>按 UnionId 归集</value></data>
+  <data name="UnifiedUser.Unsubscribed" xml:space="preserve"><value>未关注</value></data>
+  <data name="User.Profile" xml:space="preserve"><value>用户详情</value></data>
+  <data name="User.InternalNote" xml:space="preserve"><value>内部备注（仅本系统可见）</value></data>
+  <data name="User.SaveWechat" xml:space="preserve"><value>同步备注到微信</value></data>
+  <data name="User.RemarkInvalid" xml:space="preserve"><value>微信备注名最多 29 个字符，内部备注最多 300 个字符。</value></data>
+  <data name="User.RemarkResync" xml:space="preserve"><value>微信已接受修改，本地保存或审计未完成。请同步用户并核对备注。</value></data>
+  <data name="User.Event" xml:space="preserve"><value>类型或模板</value></data>
+  <data name="User.EventContent" xml:space="preserve"><value>内容或消息编号</value></data>
+  <data name="MiniProgram.RecheckAudit" xml:space="preserve"><value>未确认当前版本审核通过，请重新查询审核状态并核对审核编号。</value></data>
+  <data name="Work.Browse" xml:space="preserve"><value>按部门查找成员（不发送给整个部门）</value></data>
+  <data name="Work.Choose" xml:space="preserve"><value>搜索并多选，或输入单个 ID 后按回车</value></data>
+  <data name="Payment.History" xml:space="preserve"><value>本地订单与退款记录（历史快照，不可累计）</value></data>
+  <data name="Payment.HistorySearch" xml:space="preserve"><value>完整订单号或退款单号</value></data>
+  <data name="Payment.HistoryFailed" xml:space="preserve"><value>微信已受理，本地记录保存失败。请用原单号查询，不要重复提交。</value></data>
+  <data name="MiniProgram.NoCategory" xml:space="preserve"><value>请先在微信公众平台配置小程序服务类目。</value></data>
+  <data name="MiniProgram.ChooseKeywords" xml:space="preserve"><value>按展示顺序选择 1 至 5 个不同字段。</value></data>
+  <data name="MiniProgram.Install" xml:space="preserve"><value>安装订阅模板</value></data>
+  <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>暂无已安装模板，请先从模板库中选择。</value></data>
+  <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>无法识别模板字段，请刷新并核对微信平台中的模板。</value></data>
 </root>

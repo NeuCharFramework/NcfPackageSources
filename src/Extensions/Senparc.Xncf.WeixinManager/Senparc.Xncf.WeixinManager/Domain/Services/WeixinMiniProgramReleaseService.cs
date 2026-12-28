@@ -45,8 +45,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var account = await GetOpenAccountAsync(accountId).ConfigureAwait(false);
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var payload = ToPayload(CodeTemplateApi.GetTemplateList(componentAccessToken));
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var payload = ToPayload(await CodeTemplateApi.GetTemplateListAsync(componentAccessToken));
                 EnsureSuccess(payload, "The Mini Program template list request failed.");
                 await _audit.RecordAsync(
                     account.Id,
@@ -112,13 +112,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var authorizerToken = RefreshAuthorizerToken(
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var authorizerToken = await RefreshAuthorizerTokenAsync(
                     account,
                     componentAccessToken,
                     authorizer);
                 await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
-                var payload = ToPayload(CodeApi.Commit(
+                var payload = ToPayload(await CodeApi.CommitAsync(
                     authorizerToken.AccessToken,
                     templateId,
                     extJson ?? string.Empty,
@@ -148,6 +148,17 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
         }
 
+        public Task<JObject> GetReviewOptionsAsync(int accountId, int authorizerId, string operatorName)
+            => ExecuteAuthorizedAsync(accountId, authorizerId, null, operatorName, "mini-program.review-options",
+                async token =>
+                {
+                    var pages = await CodeApi.GetPageAsync(token);
+                    EnsureSuccess(ToPayload(pages), "Unable to load review pages.");
+                    var categories = await CodeApi.GetCategoryAsync(token);
+                    EnsureSuccess(ToPayload(categories), "Unable to load review categories.");
+                    return new { pages = pages.page_list, categories = categories.category_list };
+                });
+
         public async Task<JObject> SubmitAuditAsync(
             int accountId,
             int authorizerId,
@@ -156,19 +167,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string firstClass,
             string secondClass,
             string thirdClass,
-            string operatorName)
+            string operatorName, int firstId, int secondId, int thirdId, string title)
         {
             var account = await GetOpenAccountAsync(accountId).ConfigureAwait(false);
             var authorizer = await GetAuthorizerAsync(accountId, authorizerId).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(pageAddress))
+            if (string.IsNullOrWhiteSpace(pageAddress) || string.IsNullOrWhiteSpace(title) || title.Trim().Length > 32
+                || firstId <= 0 || secondId <= 0 || thirdId < 0
+                || string.IsNullOrWhiteSpace(firstClass) || string.IsNullOrWhiteSpace(secondClass))
             {
-                throw new InvalidOperationException("A Mini Program page address is required for review.");
+                throw new InvalidOperationException(WeixinManagerResource.Get("MiniProgram.ReviewFields", "Choose a page and category and enter a title."));
             }
 
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var authorizerToken = RefreshAuthorizerToken(
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var authorizerToken = await RefreshAuthorizerTokenAsync(
                     account,
                     componentAccessToken,
                     authorizer);
@@ -176,11 +189,15 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 var page = new SubmitAuditPageInfo
                 {
                     address = pageAddress.Trim(),
+                    title = title.Trim(),
+                    first_id = firstId,
+                    second_id = secondId,
+                    third_id = thirdId,
                     first_class = firstClass?.Trim(),
                     second_class = secondClass?.Trim(),
                     third_class = thirdClass?.Trim()
                 };
-                var payload = ToPayload(CodeApi.SubmitAudit(
+                var payload = ToPayload(await CodeApi.SubmitAuditAsync(
                     authorizerToken.AccessToken,
                     new List<SubmitAuditPageInfo> { page }));
                 EnsureSuccess(payload, "The Mini Program review submission failed.");
@@ -217,13 +234,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var authorizer = await GetAuthorizerAsync(accountId, authorizerId).ConfigureAwait(false);
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var authorizerToken = RefreshAuthorizerToken(
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var authorizerToken = await RefreshAuthorizerTokenAsync(
                     account,
                     componentAccessToken,
                     authorizer);
                 await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
-                var payload = ToPayload(CodeApi.GetLatestAuditStatus(authorizerToken.AccessToken));
+                var payload = ToPayload(await CodeApi.GetLatestAuditStatusAsync(authorizerToken.AccessToken));
                 EnsureSuccess(payload, "The Mini Program review status request failed.");
                 await _audit.RecordAsync(
                     account.Id,
@@ -251,19 +268,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             int accountId,
             int authorizerId,
             string componentVerifyTicket,
-            string operatorName)
+            string operatorName,
+            string auditId)
         {
             var account = await GetOpenAccountAsync(accountId).ConfigureAwait(false);
             var authorizer = await GetAuthorizerAsync(accountId, authorizerId).ConfigureAwait(false);
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var authorizerToken = RefreshAuthorizerToken(
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var authorizerToken = await RefreshAuthorizerTokenAsync(
                     account,
                     componentAccessToken,
                     authorizer);
                 await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
-                var payload = ToPayload(CodeApi.Release(authorizerToken.AccessToken));
+                await VerifyApprovalAsync(authorizerToken.AccessToken, auditId);
+                var payload = ToPayload(await CodeApi.ReleaseAsync(authorizerToken.AccessToken));
                 EnsureSuccess(payload, "The Mini Program release failed.");
                 await _audit.RecordAsync(
                     account.Id,
@@ -292,34 +311,54 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             int authorizerId,
             string componentVerifyTicket,
             string operatorName)
-            => ExecuteGrayReleaseAsync(
+            => ExecuteAuthorizedAsync(
                 accountId,
                 authorizerId,
                 componentVerifyTicket,
                 operatorName,
                 "mini-program.gray-plan",
-                token => CodeApi.GetGrayReleasePlan(token));
+                async token => await CodeApi.GetGrayReleasePlanAsync(token));
 
         public Task<JObject> StartGrayReleaseAsync(
             int accountId,
             int authorizerId,
             string componentVerifyTicket,
             int grayPercentage,
-            string operatorName)
+            string operatorName,
+            string auditId)
         {
             if (grayPercentage is < 1 or > 100)
             {
                 throw new InvalidOperationException("Gray release percentage must be between 1 and 100.");
             }
 
-            return ExecuteGrayReleaseAsync(
+            return ExecuteAuthorizedAsync(
                 accountId,
                 authorizerId,
                 componentVerifyTicket,
                 operatorName,
                 "mini-program.gray-start",
-                token => CodeApi.GrayRelease(token, grayPercentage),
+                async token =>
+                {
+                    await VerifyApprovalAsync(token, auditId);
+                    return await CodeApi.GrayReleaseAsync(token, grayPercentage);
+                },
                 $"percentage:{grayPercentage}");
+        }
+
+        private static async Task VerifyApprovalAsync(string token, string auditId)
+        {
+            var review = ToPayload(await CodeApi.GetLatestAuditStatusAsync(token));
+            EnsureSuccess(review, "The Mini Program review status request failed.");
+            RequireApproval(review, auditId);
+        }
+
+        internal static void RequireApproval(JObject review, string auditId)
+        {
+            if (string.IsNullOrWhiteSpace(auditId) || review.Value<int?>("status") != 0 ||
+                !string.Equals(review.Value<string>("auditid"), auditId, StringComparison.Ordinal))
+                throw new InvalidOperationException(WeixinManagerResource.Get("MiniProgram.RecheckAudit",
+                    "Check the latest review status and confirm the approved review ID before releasing."));
         }
 
         public Task<JObject> RevertGrayReleaseAsync(
@@ -327,39 +366,39 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             int authorizerId,
             string componentVerifyTicket,
             string operatorName)
-            => ExecuteGrayReleaseAsync(
+            => ExecuteAuthorizedAsync(
                 accountId,
                 authorizerId,
                 componentVerifyTicket,
                 operatorName,
                 "mini-program.gray-revert",
-                token => CodeApi.RevertGrayRelease(token));
+                async token => await CodeApi.RevertGrayReleaseAsync(token));
 
-        private async Task<JObject> ExecuteGrayReleaseAsync(
+        private async Task<JObject> ExecuteAuthorizedAsync(
             int accountId,
             int authorizerId,
             string componentVerifyTicket,
             string operatorName,
             string action,
-            Func<string, object> request,
+            Func<string, Task<object>> request,
             string detail = null)
         {
             var account = await GetOpenAccountAsync(accountId).ConfigureAwait(false);
             var authorizer = await GetAuthorizerAsync(accountId, authorizerId).ConfigureAwait(false);
             try
             {
-                var componentAccessToken = GetComponentAccessToken(account, componentVerifyTicket);
-                var authorizerToken = RefreshAuthorizerToken(account, componentAccessToken, authorizer);
+                var componentAccessToken = await GetComponentAccessTokenAsync(account, componentVerifyTicket);
+                var authorizerToken = await RefreshAuthorizerTokenAsync(account, componentAccessToken, authorizer);
                 await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
-                var payload = ToPayload(request(authorizerToken.AccessToken));
-                EnsureSuccess(payload, "The Mini Program gray release operation failed.");
+                var payload = ToPayload(await request(authorizerToken.AccessToken));
+                EnsureSuccess(payload, "The Mini Program operation failed.");
                 await _audit.RecordAsync(
                     account.Id,
                     PlatformType.Open,
                     operatorName,
                     action,
                     true,
-                    $"authorizer:{authorizer.AuthorizerAppId};{detail ?? "gray-release"}").ConfigureAwait(false);
+                    $"authorizer:{authorizer.AuthorizerAppId};{detail ?? action}").ConfigureAwait(false);
                 return payload;
             }
             catch (Exception ex)
@@ -400,15 +439,16 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                      && z.Enabled).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("The selected authorized Mini Program was not found.");
 
-        private string GetComponentAccessToken(
+        private async Task<string> GetComponentAccessTokenAsync(
             WeixinPlatformAccount account,
             string componentVerifyTicket)
         {
+            componentVerifyTicket = _accounts.GetComponentVerifyTicket(account) ?? componentVerifyTicket;
             if (string.IsNullOrWhiteSpace(componentVerifyTicket))
             {
-                throw new InvalidOperationException("A fresh component VerifyTicket is required.");
+                throw new InvalidOperationException(WeixinManagerResource.Get("OpenPlatform.VerifyTicketRequired", "A verified component VerifyTicket has not been received yet."));
             }
-            var result = ComponentApi.GetComponentAccessToken(
+            var result = await ComponentApi.GetComponentAccessTokenAsync(
                 account.ComponentAppId,
                 _accounts.Unprotect(account.ComponentSecretProtected),
                 componentVerifyTicket.Trim());
@@ -418,7 +458,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 ?? throw new InvalidOperationException("The component access token was empty.");
         }
 
-        private AuthorizerToken RefreshAuthorizerToken(
+        private async Task<AuthorizerToken> RefreshAuthorizerTokenAsync(
             WeixinPlatformAccount account,
             string componentAccessToken,
             WeixinOpenPlatformAuthorizer authorizer)
@@ -428,7 +468,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             {
                 throw new InvalidOperationException("The authorizer refresh token could not be read.");
             }
-            var result = ComponentApi.ApiAuthorizerToken(
+            var result = await ComponentApi.ApiAuthorizerTokenAsync(
                 componentAccessToken,
                 account.ComponentAppId,
                 authorizer.AuthorizerAppId,

@@ -14,6 +14,13 @@
     <div class="x_content">
         <p class="text-muted">@XR["Audit.Hint"]</p>
         <div class="form-inline" style="margin-bottom: 12px;">
+            <select v-model="platformType" class="form-control" :disabled="loading" @@change="accountId = ''; search()">
+                <option value="">@XR["Capability.AllPlatforms"]</option>
+                @foreach (var platform in Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformHubCatalog.All)
+                {
+                    <option value="@platform.SdkPlatformType">@XR[$"Platform.{platform.Kind}"]</option>
+                }
+            </select>
             <input v-model="accountId" type="number" min="1" class="form-control" placeholder="@XR["Audit.AccountId"]" />
             <input v-model="action" class="form-control" placeholder="@XR["Audit.Action"]" />
             <select v-model="success" class="form-control">
@@ -35,7 +42,7 @@
                         <td>{{item.platformType}}</td>
                         <td>{{item.operatorName}}</td>
                         <td>{{item.action}}</td>
-                        <td>{{item.success ? '@XR["Audit.Success"]' : '@XR["Audit.Fail"]'}}</td>
+                        <td>{{ncfST(item.success ? 'Audit.Success' : 'Audit.Fail')}}</td>
                         <td>{{item.errorCode}}</td>
                     </tr>
                 </tbody>
@@ -52,11 +59,13 @@
 </div>
 
 @section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
     <script>
         new Vue({
             el: '#weixin-audit-app',
             data: {
-                items: @Html.Raw(Model.Items == null ? "[]" : System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items.Select(Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AuditModel.ToRow))),
+                platformType: '@Model.PlatformType',
                 accountId: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AccountId?.ToString() ?? "")),
                 action: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Action ?? "")),
                 success: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Success.HasValue ? Model.Success.Value.ToString().ToLowerInvariant() : "")),
@@ -72,18 +81,19 @@
                     self.loading = true;
                     var query = '?handler=Ajax&uid=@Model.Uid&pageIndex=' + page
                         + '&accountId=' + encodeURIComponent(self.accountId || '')
+                        + '&platformType=' + encodeURIComponent(self.platformType)
                         + '&action=' + encodeURIComponent(self.action || '')
                         + '&success=' + encodeURIComponent(self.success || '');
                     return service.get('@Url.Page("Audit")' + query, { customAlert: true })
                         .then(function (response) {
                             var body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || '加载审计日志失败。');
+                            if (!body.success) throw new Error(body.msg || ncfST('Frontend.WeixinManager.Failed'));
                             self.items = body.data.items || [];
                             self.pageIndex = body.data.pageIndex || 1;
                             self.pageCount = body.data.pageCount || 1;
                             self.totalCount = body.data.totalCount || 0;
                         })
-                        .catch(function (error) { self.$message.error(error.message || '加载审计日志失败。'); })
+                        .catch(function (error) { self.$message.error(error.message || ncfST('Frontend.WeixinManager.Failed')); })
                         .finally(function () { self.loading = false; });
                 },
                 formatTime: function (value) {

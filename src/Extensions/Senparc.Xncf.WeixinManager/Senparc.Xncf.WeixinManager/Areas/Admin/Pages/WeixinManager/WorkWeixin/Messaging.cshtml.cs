@@ -49,6 +49,19 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
                 : Accounts.FirstOrDefault()?.Id ?? 0;
         }
 
+        public async Task<IActionResult> OnGetRecipientsAjaxAsync(
+            [FromServices] WeixinWorkDiagnosticsService directory, int accountId, string kind, long departmentId = 0)
+        {
+            try
+            {
+                return Ok(await directory.GetRecipientsAsync(accountId, kind, departmentId, User?.Identity?.Name));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
         public async Task<IActionResult> OnPostSendAjaxAsync(
             [FromBody] SendRequest request)
         {
@@ -59,18 +72,25 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
 
             try
             {
+                if (request.ToUser?.Contains("@all", StringComparison.OrdinalIgnoreCase) == true)
+                    return Ok(new { }, false, WeixinManagerResource.Get("Work.All", "Select all members explicitly."));
                 var result = await _messaging.SendTextAsync(
                     request.AccountId,
                     request.AgentId,
                     request.Content,
-                    request.ToUser,
-                    request.ToParty,
-                    request.ToTag,
+                    request.Everyone ? "@all" : request.ToUser,
+                    request.Everyone ? null : request.ToParty,
+                    request.Everyone ? null : request.ToTag,
                     request.Safe,
                     request.DuplicateCheck,
                     request.DuplicateCheckInterval,
                     User?.Identity?.Name).ConfigureAwait(false);
-                return Ok(result);
+                return Ok(new
+                {
+                    id = (string)result["msgid"],
+                    invalid = string.Join(" · ", new[] { "invaliduser", "invalidparty", "invalidtag", "unlicenseduser" }
+                        .Select(key => (string)result[key]).Where(value => !string.IsNullOrWhiteSpace(value)))
+                });
             }
             catch (Exception ex)
             {
@@ -84,6 +104,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
             public string AgentId { get; set; }
             public string Content { get; set; }
             public string ToUser { get; set; }
+            public bool Everyone { get; set; }
             public string ToParty { get; set; }
             public string ToTag { get; set; }
             public bool Safe { get; set; }

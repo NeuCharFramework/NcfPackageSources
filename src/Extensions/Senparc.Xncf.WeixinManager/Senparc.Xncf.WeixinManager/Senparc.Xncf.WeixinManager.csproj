@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.1.0-preview.9</Version>
+    <Version>1.1.1-preview.9</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -185,6 +185,7 @@
         [2026-12-27] v1.1.0-preview.9 Add modern WeChat Pay API v3 merchant operations.
         1. Add account-scoped API v3 order, close, refund query, and refund request workflows using protected merchant credentials.
         2. Keep legacy XML payment workflows separate and audit all modern provider operations.
+        [2026-12-28] Improve platform navigation, follower profiles, Mini Program subscription templates, approval checks and WeCom recipients. Add merchant-scoped payment history (AddPaymentRecordHistory migration).
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

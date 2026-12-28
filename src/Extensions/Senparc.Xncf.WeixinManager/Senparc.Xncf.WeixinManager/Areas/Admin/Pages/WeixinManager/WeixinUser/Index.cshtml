@@ -1,8 +1,7 @@
 ﻿@page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager.WeixinUser_IndexModel
 @{
-    //var namePrefix = Model.MpAccountDto != null ? $"{Model.MpAccountDto.Name}'s" : "All";
-    //ViewData["Title"] = $"{namePrefix} users";
+    ViewData["Title"] = XR["Area.WeixinManager.Users"];
     Layout = "_Layout_Vue";
 }
 @section breadcrumbs {
@@ -16,18 +15,33 @@
     <div class="admin-role">
         <div class="filter-container">
             <ncf-doc-help topic="weixin.users"></ncf-doc-help>
+            <el-select v-model="selectedMpAccountId" filterable :disabled="fetchLoading || isLoading || addLoading || deleting"
+                       @@change="switchAccount" size="small">
+                <el-option :value="0" label="@XR["User.AllUsers"]"></el-option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <el-option :value="@account.Id" label="@account.Name"></el-option>
+                }
+            </el-select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-alert v-if="syncSummary" :type="syncError ? 'error' : 'success'" :title="syncSummary" show-icon
+                      :closable="false"></el-alert>
             <el-input v-model="filters.keyword" size="small" class="filter-item" clearable
-                      :placeholder="ncfST('User.FilterKeyword')" @@keyup.enter.native="fetchData"></el-input>
-            <select v-model="filters.subscribe" class="el-input__inner filter-item" @@change="fetchData">
+                      :placeholder="ncfST('User.FilterKeyword')" @@keyup.enter.native="search" @@clear="search"></el-input>
+            <select v-model="filters.subscribe" class="el-input__inner filter-item" @@change="search">
                 <option value="">{{ ncfST('User.AllFollowStatus') }}</option>
                 <option value="1">{{ ncfST('Frontend.WeixinManager.Following') }}</option>
                 <option value="0">{{ ncfST('Frontend.WeixinManager.NotFollowing') }}</option>
             </select>
-            <select v-model="filters.tagId" class="el-input__inner filter-item" @@change="fetchData">
+            <select v-model="filters.tagId" class="el-input__inner filter-item" @@change="search">
                 <option value="">{{ ncfST('User.AllTags') }}</option>
                 <option v-for="tag in userTags" :value="tag.id">{{ tag.name }} ({{ tag.count }})</option>
             </select>
-            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="fetchLoading" @@click="fetchData">{{ ncfST('User.Search') }}</el-button>
+            <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="fetchLoading" @@click="search">{{ ncfST('User.Search') }}</el-button>
             <template v-if="mpAccountDto">
                 <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" :loading="addLoading" @@click="addUser('add')">{{ ncfST('Frontend.WeixinManager.AddNewFollowers') }}</el-button>
                 <el-button size="small" class="filter-item" type="primary" @@click="asyncUser" :loading="isLoading"><i class="fa fa-exchange"></i> {{ ncfST('Frontend.WeixinManager.SyncAllFollowers') }}</el-button>
@@ -59,10 +73,10 @@
                     {{ scope.row.id}}
                 </template>
             </el-table-column>
-            <el-table-column align="center"
+            <el-table-column align="center" min-width="145"
                              :label="ncfST('Frontend.WeixinManager.Nickname')">
                 <template slot-scope="scope">
-                    {{ scope.row.nickName}}
+                    <el-button type="text" @@click="openProfile(scope.row)">{{ scope.row.remark || scope.row.nickName || scope.row.openId }}</el-button>
                 </template>
             </el-table-column>
             <el-table-column align="center"
@@ -75,30 +89,6 @@
             </el-table-column>
 
             <el-table-column align="center"
-                             :label="ncfST('Frontend.WeixinManager.Gender')">
-                <template slot-scope="scope">
-                    <span v-if="scope.row.sex == 1">{{ ncfST('Frontend.WeixinManager.Male') }}</span>
-                    <span v-if="scope.row.sex == 2">{{ ncfST('Frontend.WeixinManager.Female') }}</span>
-                    <span v-if="scope.row.sex != 2 && scope.row.sex != 1">{{ ncfST('Frontend.WeixinManager.Unknown') }}</span>
-                </template>
-            </el-table-column>
-
-            <el-table-column align="center"
-                             :label="ncfST('Frontend.WeixinManager.Region')">
-                <template slot-scope="scope">
-                    {{scope.row.country}}&nbsp;
-                    {{scope.row.province}}&nbsp;
-                    {{scope.row.city}}
-                </template>
-            </el-table-column>
-
-            <el-table-column align="center"
-                             :label="ncfST('Frontend.WeixinManager.Group')">
-                <template slot-scope="scope">
-                    {{ scope.row.groupid}}
-                </template>
-            </el-table-column>
-            <el-table-column align="center"
                              :label="ncfST('Frontend.WeixinManager.FollowedAt')">
                 <template slot-scope="scope">
                     {{ formaTableTime(scope.row.subscribe_Time)}}
@@ -110,12 +100,6 @@
                 <template slot-scope="scope">
                     <span v-if="scope.row.subscribe == 1">{{ ncfST('Frontend.WeixinManager.Following') }}</span>
                     <span v-if="scope.row.subscribe != 1">{{ ncfST('Frontend.WeixinManager.NotFollowing') }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column align="center"
-                             :label="ncfST('Frontend.WeixinManager.FollowSource')">
-                <template slot-scope="scope">
-                    {{scope.row.subscribe_Scene}}
                 </template>
             </el-table-column>
             <el-table-column align="center"
@@ -139,26 +123,16 @@
                     {{scope.row.adminRemark}}
                 </template>
             </el-table-column>
-            <el-table-column align="center"
-                             :label="ncfST('Frontend.WeixinManager.Description')">
+            <el-table-column align="center" min-width="145" :label="ncfST('UnifiedUser.Account')">
                 <template slot-scope="scope">
-                    {{scope.row.adminRemark}}
+                    {{scope.row.accountName}} #{{scope.row.mpAccountId}}
                 </template>
             </el-table-column>
-            <el-table-column align="center"
-                             width="145"
-                             :label="ncfST('Frontend.WeixinManager.AddedTime')">
+            <el-table-column :label="ncfST('OpenPlatform.Operations')" align="center" width="125" fixed="right">
                 <template slot-scope="scope">
-                    {{formaTableTime(scope.row.addTime)}}
+                    <el-button type="text" @@click="openProfile(scope.row)">{{ ncfST('User.Profile') }}</el-button>
                 </template>
             </el-table-column>
-            @*<el-table-column label="Actions" align="center" width="100"fixed="right">
-                <template slot-scope="scope">
-                    <el-popconfirm placement="top" title="Confirm deleting this user?" @@on-confirm="deleteCheck(scope.$index, scope.row)">
-                        <el-button size="mini" type="danger" slot="reference">Delete</el-button>
-                    </el-popconfirm>
-                </template>
-            </el-table-column>*@
         </el-table>
         <el-alert v-if="associationFallback" type="warning" show-icon :closable="false"
                   :title="ncfST('User.AssociationFallback')"></el-alert>
@@ -167,6 +141,49 @@
                     :limit.sync="searchData.pageSize"
                     @@pagination="fetchData"></pagination>
     </div>
+<el-dialog :title="ncfST('User.Profile')" :visible.sync="profileVisible" width="min(860px, 94vw)"
+           :close-on-click-modal="false" @@close="profileRequest++">
+    <div v-loading="profileLoading">
+        <template v-if="profile">
+            <h3>{{ profile.nickName }} · {{ profile.accountName }} #{{ profile.mpAccountId }}</h3>
+            <p>{{ ncfST(profile.subscribe === 1 ? 'UnifiedUser.Subscribed' : 'UnifiedUser.Unsubscribed') }} ·
+                {{ ncfST('Frontend.WeixinManager.FollowSource') }}: {{ profile.subscribe_Scene || '—' }} ·
+                {{ ncfST('Frontend.WeixinManager.AddedTime') }}: {{ formaTableTime(profile.addTime) }}</p>
+            <p>{{ ncfST('UnifiedUser.Region') }}: {{ [profile.country, profile.province, profile.city].filter(Boolean).join(' / ') || '—' }} ·
+                {{ ncfST('Frontend.WeixinManager.Group') }}: {{ profile.groupid }} ·
+                {{ ncfST(profile.sex === 1 ? 'Frontend.WeixinManager.Male' : profile.sex === 2 ? 'Frontend.WeixinManager.Female' : 'Frontend.WeixinManager.Unknown') }}</p>
+            <p style="overflow-wrap:anywhere">OpenID: {{ profile.openId }} · UnionId: {{ profile.unionId || ncfST('UnifiedUser.NotLinked') }}</p>
+            <p><a :href="`/Admin/WeixinManager/UnifiedUser?uid=@Model.Uid&userId=${profile.id}`" target="_blank" rel="noopener">{{ ncfST('UnifiedUser.Title') }}</a></p>
+            <el-form label-position="top">
+                <el-form-item :label="ncfST('User.InternalNote')">
+                    <el-input maxlength="300" show-word-limit v-model="profile.adminRemark" :disabled="profileSaving">
+                        <el-button slot="append" :loading="profileSaving" @@click="saveRemark(false)">{{ ncfST('Operations.Save') }}</el-button>
+                    </el-input>
+                </el-form-item>
+                <el-form-item :label="ncfST('UnifiedUser.Remark')">
+                    <el-input maxlength="29" show-word-limit v-model="profile.remark" :disabled="profileSaving || profile.subscribe !== 1">
+                        <el-button slot="append" :disabled="profile.subscribe !== 1" :loading="profileSaving" @@click="saveRemark(true)">{{ ncfST('User.SaveWechat') }}</el-button>
+                    </el-input>
+                </el-form-item>
+            </el-form>
+            <el-tabs v-model="channel" @@tab-click="loadHistory(1)">
+                <el-tab-pane name="inbox" :label="ncfST('Operations.Messages')"></el-tab-pane>
+                <el-tab-pane name="support" :label="ncfST('CustomerService.Title')"></el-tab-pane>
+                <el-tab-pane name="templates" :label="ncfST('Operations.Templates')"></el-tab-pane>
+            </el-tabs>
+            <el-table :data="historyItems" size="small" stripe :empty-text="ncfST('Operations.Empty')">
+                <el-table-column :label="ncfST('Audit.Time')" width="170">
+                    <template slot-scope="scope">{{ formaTableTime(scope.row.time) }}</template>
+                </el-table-column>
+                <el-table-column prop="type" :label="ncfST('User.Event')" min-width="110"></el-table-column>
+                <el-table-column prop="content" :label="ncfST('User.EventContent')" min-width="180"></el-table-column>
+                <el-table-column prop="status" :label="ncfST('Audit.Result')" width="110"></el-table-column>
+            </el-table>
+            <el-pagination layout="total,prev,pager,next" :total="historyCount" :current-page="historyPage"
+                           :page-size="10" @@current-change="loadHistory"></el-pagination>
+        </template>
+    </div>
+</el-dialog>
 <el-dialog :title="ncfST('User.ManageTags')" :visible.sync="tagManagerVisible" width="640px">
     <div class="weixin-user-tag-toolbar">
         <el-button size="small" type="primary" icon="el-icon-plus" @@click="newTag">
@@ -239,6 +256,20 @@
                 },
                 tableData: [],
                 associationFallback: false,
+                deleting: false,
+                syncSummary: '',
+                syncError: false,
+                requestNumber: 0,
+                profileVisible: false,
+                profile: null,
+                profileTarget: null,
+                profileRequest: 0,
+                profileSaving: false,
+                profileLoading: false,
+                channel: 'inbox',
+                historyItems: [],
+                historyPage: 1,
+                historyCount: 0,
                 mpAccountDto: null,
                 userTags: [],
                 uid: '',
@@ -257,8 +288,11 @@
                 fetchLoading: false
             },
             mounted() {
+                const userId = Number(new URLSearchParams(window.location.search).get('userId'));
+                if (userId > 0 && this.selectedMpAccountId) this.openProfile({ id: userId, mpAccountId: this.selectedMpAccountId });
             },
             created() {
+                this.selectedMpAccountId = this.getMpAccountId();
                 this.fetchData();
                 this.uid = resizeUrl().uid;
             },
@@ -267,9 +301,21 @@
                     var parsed = resizeUrl();
                     return Number(this.selectedMpAccountId || parsed.mpid || parsed.mpId || 0);
                 },
+                switchAccount() {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('mpId');
+                    url.searchParams.delete('userId');
+                    url.searchParams.set('mpid', this.selectedMpAccountId);
+                    window.location.assign(url);
+                },
+                search() {
+                    this.searchData.pageIndex = 1;
+                    return this.fetchData();
+                },
                 fetchData: function () {
+                    const requestNumber = ++this.requestNumber;
                     this.fetchLoading = true;
-                    var mpId = this.getMpAccountId() || null;
+                    var mpId = this.getMpAccountId();
                     const query = `@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
                         + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
                         + `&subscribe=${encodeURIComponent(this.filters.subscribe || '')}`
@@ -277,6 +323,7 @@
                     return service.get(query, { customAlert: true }).then(res => {
                         var body = res.data || {};
                         if (!body.success) throw new Error(body.msg || ncfST('User.LoadFailed'));
+                        if (requestNumber !== this.requestNumber) return;
                         var responseData = body.data;
                         responseData.weixinUserDtos.list.map(ele => {
                             ele.selected = false;
@@ -295,29 +342,80 @@
                     }).catch(error => {
                         this.$message.error(error.message || ncfST('User.LoadFailed'));
                     }).finally(() => {
-                        this.fetchLoading = false;
+                        if (requestNumber === this.requestNumber) this.fetchLoading = false;
                     });
                 },
-                deleteCheck: function (index, row) {
-                    //
+                openProfile(row) {
+                    this.profileTarget = { id: row.id, mpAccountId: row.mpAccountId };
+                    this.profileVisible = true;
+                    this.profile = null;
+                    this.channel = 'inbox';
+                    return this.loadHistory(1);
+                },
+                loadHistory(page) {
+                    const request = ++this.profileRequest;
+                    const target = this.profileTarget;
+                    this.profileLoading = true;
+                    this.historyItems = [];
+                    this.historyCount = 0;
+                    this.historyPage = page;
+                    return service.get(`@Url.Page("Index")?handler=ProfileAjax&uid=@Model.Uid&mpId=${target.mpAccountId}&userId=${target.id}&channel=${this.channel}&page=${page}`, { customAlert: true })
+                        .then(({ data }) => {
+                            if (request !== this.profileRequest) return;
+                            if (!data.success) throw new Error(data.msg || ncfST('User.LoadFailed'));
+                            if (!this.profile) this.profile = data.data.profile;
+                            this.historyItems = data.data.items;
+                            this.historyCount = data.data.totalCount;
+                        }).catch(error => {
+                            if (request !== this.profileRequest) return;
+                            if (!this.profile) this.profileVisible = false;
+                            this.$message.error(error.message || ncfST('User.LoadFailed'));
+                        }).finally(() => { if (request === this.profileRequest) this.profileLoading = false; });
+                },
+                async saveRemark(remote) {
+                    if (this.profileSaving) return;
+                    const profile = this.profile;
+                    const key = remote ? 'remark' : 'adminRemark';
+                    const form = new FormData();
+                    form.append('mpId', profile.mpAccountId);
+                    form.append('userId', profile.id);
+                    form.append('remote', remote);
+                    form.append('remark', profile[key] || '');
+                    this.profileSaving = true;
+                    try {
+                        if (remote) await this.$confirm(ncfST('User.SaveWechat') + ' · ' + profile.nickName, ncfST('UnifiedUser.Remark'), { type: 'warning' });
+                        const { data } = await service.post('@Url.Page("Index")?handler=RemarkAjax&uid=@Model.Uid', form, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Frontend.WeixinManager.Failed'));
+                        profile[key] = data.data[key];
+                        this.$message.success(ncfST('Frontend.WeixinManager.Success'));
+                        await this.fetchData();
+                    } catch (error) {
+                        if (error !== 'cancel' && error !== 'close') this.$message.error(error.message || ncfST('Frontend.WeixinManager.Failed'));
+                    } finally {
+                        this.profileSaving = false;
+                    }
                 },
                 addUser: function (synctype) {
-                      if (synctype === 'all') {
+                    if (this.addLoading || this.isLoading) return;
+                    this.syncSummary = '';
+                    if (synctype === 'all') {
                         this.isLoading = true;
                     } else {
                         this.addLoading = true;
                     }
                     var mpId = this.getMpAccountId();
-                    return service.get(`@Url.Page("Index")?handler=SyncUser&uid=@Model.Uid&mpId=${mpId}&synctype=${synctype}`, { customAlert: true }).then(res => {
+                    return service.post(`@Url.Page("Index")?handler=SyncUser&uid=@Model.Uid&mpId=${mpId}&synctype=${synctype}`, null, { customAlert: true }).then(res => {
                         var body = res.data || {};
-                        if (!body.success) throw new Error(body.msg || ncfST('User.SyncFailed'));
-                        this.isLoading = false;
-                        this.addLoading = false;
-                        return this.fetchData();
+                        this.syncError = !body.success;
+                        const stats = body.data || {};
+                        this.syncSummary = (this.syncError ? (body.msg || ncfST('User.SyncFailed')) + ' · ' : '')
+                            + ncfST('User.SyncSummary', stats.added || 0, stats.updated || 0);
+                        return this.search();
                     }).catch(e => {
-                        this.isLoading = false;
-                        this.addLoading = false;
-                        this.$message.error(e.message || ncfST('User.SyncFailed'));
+                        this.syncError = true;
+                        this.syncSummary = e.message || ncfST('User.SyncFailed');
+                    }).finally(() => {
+                        this.isLoading = this.addLoading = false;
                     });
                 },
                 asyncUser: function () {
@@ -353,6 +451,14 @@
                     this.tagForm = { tagId: tag.tagId, name: tag.name };
                     this.tagEditorVisible = true;
                 },
+                postTag(handler, values) {
+                    const form = new FormData();
+                    form.append('mpId', this.getMpAccountId());
+                    for (const [name, value] of Object.entries(values)) {
+                        for (const item of [].concat(value)) form.append(name, item);
+                    }
+                    return service.post('@Url.Page("Index")?handler=' + handler + '&uid=@Model.Uid', form, { customAlert: true });
+                },
                 saveTag: function () {
                     var self = this;
                     var name = (self.tagForm.name || '').trim();
@@ -360,18 +466,18 @@
                         self.$message.warning(ncfST('User.TagNameRequired'));
                         return;
                     }
-                    var mpId = this.getMpAccountId();
                     self.tagSaving = true;
                     var handler = self.tagForm.tagId ? 'UpdateTagAjax' : 'CreateTagAjax';
-                    var request = { mpId: mpId, name: name };
+                    var request = { name: name };
                     if (self.tagForm.tagId) request.tagId = self.tagForm.tagId;
-                    return service.post('@Url.Page("Index")?handler=' + handler + '&uid=@Model.Uid', request, { customAlert: true })
+                    return self.postTag(handler, request)
                         .then(function (res) {
                             var body = res.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('User.TagSaveFailed'));
                             self.userTags = body.data.userTags || [];
                             self.tagEditorVisible = false;
                             self.$message.success(ncfST('User.TagSaved'));
+                            return self.fetchData();
                         })
                         .catch(function (error) {
                             self.$message.error(error.message || ncfST('User.TagSaveFailed'));
@@ -383,10 +489,7 @@
                     return self.$confirm(ncfST('User.DeleteTagConfirm'), ncfST('User.ManageTags'), { type: 'warning' })
                         .then(function () {
                             self.tagSaving = true;
-                            return service.post('@Url.Page("Index")?handler=DeleteTagAjax&uid=@Model.Uid', {
-                                mpId: this.getMpAccountId(),
-                                tagId: tag.tagId
-                            }, { customAlert: true });
+                            return self.postTag('DeleteTagAjax', { tagId: tag.tagId });
                         })
                         .then(function (res) {
                             var body = res.data || {};
@@ -394,9 +497,9 @@
                             self.userTags = body.data.userTags || [];
                             if (String(self.filters.tagId) === String(tag.id)) {
                                 self.filters.tagId = '';
-                                self.fetchData();
                             }
                             self.$message.success(ncfST('User.TagDeleted'));
+                            return self.search();
                         })
                         .catch(function (error) {
                             if (error !== 'cancel') self.$message.error(error.message || ncfST('User.TagDeleteFailed'));
@@ -414,14 +517,12 @@
                         self.$message.warning(ncfST('User.SelectTag'));
                         return;
                     }
-                    var mpId = this.getMpAccountId();
                     self.tagSaving = true;
-                    return service.post('@Url.Page("Index")?handler=BatchTagAjax&uid=@Model.Uid', {
-                        mpId: mpId,
+                    return self.postTag('BatchTagAjax', {
                         tagId: self.batchTagId,
                         userIds: self.multipleSelection.map(function (item) { return item.id; }),
                         remove: self.batchRemoving
-                    }, { customAlert: true })
+                    })
                         .then(function (res) {
                             var body = res.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('User.TagOperationFailed'));
@@ -439,7 +540,7 @@
                     if (this.deleting) return;
                     var delIds = this.multipleSelection;
                     if (delIds.length === 0) {
-                        this.$message.warning(ncfST('Frontend.WeixinManager.SelectAtLeastOneOfficialAccount'));
+                        this.$message.warning(ncfST('User.NoSelectedUser'));
                         return;
                     }
 
@@ -451,7 +552,7 @@
                     this.deleting = true;
                     app.$confirm(ncfST('Frontend.WeixinManager.DeleteAllSelectedItems'), { type: 'warning' }).then(res => {
                         this.deleting = true;
-                        return service.post('@Url.Page("Index")?handler=Delete&uid=@Model.Uid', ids, { customAlert: true });
+                        return service.post('@Url.Page("Index")?handler=Delete&uid=@Model.Uid&mpId=' + this.selectedMpAccountId, ids, { customAlert: true });
                     }).then(res => {
                         var body = res.data || {};
                         if (!body.success) throw new Error(body.msg || ncfST('Frontend.WeixinManager.Failed'));
@@ -459,7 +560,7 @@
                         return this.fetchData();
                     }).catch(e => {
                         if (e !== 'cancel') this.$message.error(e.message || ncfST('Frontend.WeixinManager.Failed'));
-                    }).finally(() => { this.deleting = false; }).finally(() => {
+                    }).finally(() => {
                         this.deleting = false;
                     })
                 },

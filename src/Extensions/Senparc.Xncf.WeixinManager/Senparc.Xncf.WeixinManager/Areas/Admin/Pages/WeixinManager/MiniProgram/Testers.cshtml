@@ -15,45 +15,52 @@
                   title="@XR["MiniProgram.TesterSafety"]"></el-alert>
         <el-form label-width="180px" class="weixin-mini-tester-form">
             <el-form-item label="@XR["MiniProgram.OpenAccount"]">
-                <el-select v-model="accountId" filterable>
+                <el-select v-model="accountId" filterable :disabled="loading" @@change="changeComponent">
                     @foreach (var account in Model.Accounts)
                     {
-                        <el-option value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
+                        <el-option :value="@account.Id" label="@account.Name (@account.ComponentAppId)"></el-option>
                     }
                 </el-select>
             </el-form-item>
             @{
-                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=MiniProgram";
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
                 ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
             <el-form-item label="@XR["MiniProgram.AuthorizedApp"]">
-                <el-select v-model="authorizerId" filterable>
+                <el-select v-model="authorizerId" filterable :disabled="loading" @@change="changeApp">
                     @foreach (var authorizer in Model.Authorizers)
                     {
-                        <el-option value="@authorizer.Id" label="@($"{authorizer.NickName} ({authorizer.AuthorizerAppId})")"></el-option>
+                        <el-option :value="@authorizer.Id" label="@($"{authorizer.NickName} ({authorizer.AuthorizerAppId})")"></el-option>
                     }
                 </el-select>
             </el-form-item>
-            <el-form-item label="@XR["OpenPlatform.ComponentVerifyTicket"]">
-                <el-input v-model="verifyTicket" type="password" show-password></el-input>
+            <el-form-item>
+                <a :href="'/Admin/WeixinManager/OpenPlatform/Authorization?uid=@Model.Uid&accountId=' + accountId"
+                   target="_blank" rel="noopener">@XR["OpenPlatform.AuthorizationTitle"]</a>
+                <p>@XR["OpenPlatform.VerifyTicketHint"]</p>
             </el-form-item>
             <el-form-item label="@XR["MiniProgram.TesterWechatId"]">
-                <el-input v-model.trim="wechatId"></el-input>
+                <el-input v-model.trim="wechatId" :disabled="loading"></el-input>
             </el-form-item>
             <el-form-item>
-                <el-button type="primary" :loading="loading" @@click="bind">
+                <el-button type="primary" :loading="loading" :disabled="!authorizerId || !wechatId" @@click="bind">
                     @XR["MiniProgram.BindTester"]
                 </el-button>
-                <el-button type="danger" :loading="loading" @@click="unbind">
+                <el-button type="danger" :loading="loading" :disabled="!authorizerId || !wechatId" @@click="unbind">
                     @XR["MiniProgram.UnbindTester"]
                 </el-button>
             </el-form-item>
         </el-form>
+        <el-button :disabled="!authorizerId" :loading="loading" icon="el-icon-refresh" @@click="loadMembers">@XR["AccountActions.Refresh"]</el-button>
+        <el-table v-if="members" :data="members" :empty-text="ncfST('Operations.Empty')" stripe>
+            <el-table-column type="index" width="70"></el-table-column>
+            <el-table-column prop="userstr" label="@XR["MiniProgram.TesterTitle"] · userstr"></el-table-column>
+        </el-table>
         <el-card v-if="result" shadow="never" class="weixin-mini-tester-result">
             <div slot="header">@XR["MiniProgram.Result"]</div>
-            <pre>{{ result }}</pre>
+            <el-alert type="success" show-icon :title="result" :closable="false"></el-alert>
         </el-card>
     </el-card>
 </div>
@@ -76,32 +83,57 @@
             data: {
                 accountId: @Model.AccountId,
                 authorizerId: @Model.AuthorizerId,
-                verifyTicket: '',
                 wechatId: '',
+                members: null,
                 result: '',
                 loading: false
             },
             methods: {
+                changeApp() {
+                    this.result = this.wechatId = '';
+                    this.members = null;
+                    return this.loadMembers();
+                },
+                loadMembers() {
+                    if (!this.authorizerId) return;
+                    this.members = null;
+                    return this.execute('ListAjax');
+                },
+                changeComponent(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    url.searchParams.delete('authorizerId');
+                    window.location.assign(url);
+                },
                 execute(handler) {
                     if (this.loading) return;
                     this.loading = true;
                     return service.post('@Url.Page("Testers")?handler=' + handler + '&uid=@Model.Uid', {
                         accountId: Number(this.accountId),
                         authorizerId: Number(this.authorizerId),
-                        verifyTicket: this.verifyTicket,
-                        wechatId: this.wechatId
+                        wechatId: handler === 'ListAjax' ? '' : this.wechatId
                     }, { customAlert: true })
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.TesterFailed'));
-                            this.result = JSON.stringify(body.data, null, 2);
+                            if (handler === 'ListAjax') {
+                                this.members = body.data.members || [];
+                                return;
+                            }
+                            this.result = this.wechatId + ' · ' + ncfST(handler === 'BindAjax' ? 'MiniProgram.TesterBound' : 'MiniProgram.TesterUnbound');
+                            this.wechatId = '';
                             this.$message.success(ncfST(handler === 'BindAjax' ? 'MiniProgram.TesterBound' : 'MiniProgram.TesterUnbound'));
+                            this.loading = false;
+                            return this.loadMembers();
                         })
                         .catch(error => this.$message.error(error.message || ncfST('MiniProgram.TesterFailed')))
                         .finally(() => { this.loading = false; });
                 },
                 bind() { return this.execute('BindAjax'); },
-                unbind() { return this.execute('UnbindAjax'); }
+                unbind() {
+                    return this.$confirm(this.wechatId, ncfST('MiniProgram.UnbindTester'), { type: 'warning' })
+                        .then(() => this.execute('UnbindAjax'), () => undefined);
+                }
             }
         });
     </script>

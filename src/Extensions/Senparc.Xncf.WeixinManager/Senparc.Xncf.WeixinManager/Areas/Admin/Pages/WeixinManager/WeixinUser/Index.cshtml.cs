@@ -25,14 +25,13 @@
 ----------------------------------------------------------------*/
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using Senparc.CO2NET.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Service;
@@ -46,8 +45,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 {
     public class WeixinUser_IndexModel : BaseAdminWeixinManagerModel
     {
-        public MpAccountDto MpAccountDto { get; set; }
-        public PagedList<WeixinUserDto> WeixinUserDtos { get; set; }
+        public IReadOnlyList<Domain.Models.DatabaseModel.MpAccount> Accounts { get; private set; }
         public int SelectedMpAccountId { get; private set; }
 
         private readonly ServiceBase<Domain.Models.DatabaseModel.MpAccount> _mpAccountService;
@@ -55,20 +53,19 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         private readonly ServiceBase<UserTag> _userTagService;
         private readonly ServiceBase<UserTag_WeixinUser> _userTagUserService;
         private readonly WeixinOfficialAccountGateway _gateway;
-        private readonly IServiceProvider _serviceProvider;
-        private int pageCount = 20;
+        private readonly WeixinAuditLogService _audit;
 
         /// <summary>
         /// Initializes the Weixin-user administration page with account, user, and
         /// tag services used by its page and AJAX handlers.
         /// </summary>
-        /// <param name="serviceProvider">The request service provider.</param>
+        /// <param name="audit">Follower synchronization history.</param>
         /// <param name="xncfModuleService">The lazy XNCF module service required by the base page.</param>
         /// <param name="mpAccountService">The public-account persistence service.</param>
         /// <param name="weixinUserService">The Weixin-user persistence service.</param>
         /// <param name="userTagService">The user-tag persistence service.</param>
         public WeixinUser_IndexModel(
-            IServiceProvider serviceProvider,
+            WeixinAuditLogService audit,
             Lazy<XncfModuleService> xncfModuleService,
             ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService, ServiceBase<Domain.Models.DatabaseModel.WeixinUser> weixinUserService,
             ServiceBase<UserTag> userTagService,
@@ -77,7 +74,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             )
             : base(xncfModuleService)
         {
-            _serviceProvider = serviceProvider;
+            _audit = audit;
             _mpAccountService = mpAccountService;
             _weixinUserService = weixinUserService;
             _userTagService = userTagService;
@@ -96,24 +93,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         public async Task<IActionResult> OnGetAsync(int mpId = 0, int pageIndex = 1, int pageSize = 20)
         {
             SelectedMpAccountId = mpId;
-            //if (mpId > 0)
-            //{
-            //    var mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == mpId);
-            //    if (mpAccount == null)
-            //    {
-
-            //    }
-            //    MpAccountDto = _mpAccountService.Mapper.Map<MpAccountDto>(mpAccount);
-            //}
-
-            //var seh = new Ncf.Utility.SenparcExpressionHelper<Models.WeixinUser>();
-            //seh.ValueCompare.AndAlso(MpAccountDto != null, z => z.MpAccountId == MpAccountDto.Id);
-            //var where = seh.BuildWhereExpression();
-            //var result = await _weixinUserService.GetObjectListAsync(pageIndex, pageSize, where,
-            //    z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
-
-            //ViewData["Test"] = result.FirstOrDefault();
-            //WeixinUserDtos = new PagedList<WeixinUserDto>(result.Select(z => _mpAccountService.Mapper.Map<WeixinUserDto>(z)).ToList(), result.PageIndex, result.PageCount, result.TotalCount);
+            Accounts = await _mpAccountService.GetFullListAsync(z => z.Enabled);
             return Page();
         }
 
@@ -151,31 +131,20 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                     z => z.UserTags_WeixinUsers.Any(tag => tag.UserTagId == tagId.Value));
                 var where = seh.BuildWhereExpression();
                 var result = await _weixinUserService.GetObjectListAsync(pageIndex, pageSize, where,
-                    z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
+                    z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.MpAccount).Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
+                var accountNames = result.ToDictionary(z => z.Id, z => z.MpAccount?.Name);
 
-                if (mpId > 0
-                    && result.TotalCount == 0
-                    && string.IsNullOrWhiteSpace(keyword)
-                    && !subscribe.HasValue
-                    && !tagId.HasValue
-                    && await _mpAccountService.GetCountAsync(z => z.Enabled).ConfigureAwait(false) == 1
-                    && await _weixinUserService.GetCountAsync(z => true).ConfigureAwait(false) > 0)
+                if (mpId > 0 && result.TotalCount == 0 && string.IsNullOrWhiteSpace(keyword)
+                    && !subscribe.HasValue && !tagId.HasValue)
                 {
-                    usedSingleAccountFallback = true;
-                    result = await _weixinUserService.GetObjectListAsync(
-                        pageIndex,
-                        pageSize,
-                        z => true,
-                        z => z.Id,
-                        Ncf.Core.Enums.OrderingType.Descending,
-                        z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
+                    usedSingleAccountFallback = await _mpAccountService.GetCountAsync(z => true) == 1
+                        && await _weixinUserService.GetCountAsync(z => z.MpAccountId != mpId) > 0;
                 }
 
-                //ViewData["Test"] = result.FirstOrDefault();
                 var weixinUserDtos = new PagedList<WeixinUserDto>(result.Select(z => _weixinUserService.Mapper.Map<WeixinUserDto>(z)).ToList(), result.PageIndex, result.PageCount, result.TotalCount);
                 return Ok(new
                 {
-                    mpAccountDto,
+                    mpAccountDto = mpAccountDto == null ? null : new { mpAccountDto.Id, mpAccountDto.Name },
                     usedSingleAccountFallback,
                     userTags = mpAccountDto == null
                         ? new List<object>()
@@ -198,6 +167,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                             z.Language,
                             z.LastUpdateTime,
                             z.MpAccountId,
+                            accountName = accountNames[z.Id],
                             z.NickName,
                             z.OpenId,
                             z.Province,
@@ -222,6 +192,86 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 
         }
 
+        public async Task<IActionResult> OnGetProfileAjaxAsync(int mpId, int userId, string channel, int page = 1)
+        {
+            var user = await _weixinUserService.GetObjectAsync(z => z.MpAccountId == mpId && z.Id == userId, "MpAccount");
+            if (user == null || string.IsNullOrWhiteSpace(user.OpenId) || page < 1 || page > 100000)
+                return Ok(new { }, false, WeixinManagerResource.Get("User.LoadFailed", "User not found."));
+
+            var profile = new { user.Id, user.MpAccountId, user.NickName, user.OpenId, user.UnionId,
+                accountName = user.MpAccount?.Name, user.Country, user.Province, user.City, user.Sex, user.Groupid,
+                user.Subscribe, user.Remark, user.AdminRemark, user.AddTime, user.Subscribe_Scene };
+            const int size = 10;
+            var services = HttpContext.RequestServices;
+            switch (channel)
+            {
+                case "inbox":
+                    var inbox = await services.GetRequiredService<ServiceBase<WeixinMessageRecord>>()
+                        .GetObjectListAsync(page, size, z => z.MpAccountId == mpId && z.OpenId == user.OpenId,
+                            z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
+                    return Ok(new { profile, inbox.TotalCount, items = inbox.Select(z => new
+                        { time = z.ReceivedAt, type = z.EventType ?? z.MessageType, z.Content, status = z.ProcessingStatus }) });
+                case "support":
+                    var messages = await services.GetRequiredService<ServiceBase<WeixinCustomerServiceMessage>>()
+                        .GetObjectListAsync(page, size, z => z.MpAccountId == mpId && z.OpenId == user.OpenId,
+                            z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
+                    return Ok(new { profile, messages.TotalCount, items = messages.Select(z => new
+                        { time = z.MessageAt, type = z.Direction, z.Content, z.Status }) });
+                case "templates":
+                    var templates = await services.GetRequiredService<ServiceBase<WeixinTemplateMessageTask>>()
+                        .GetObjectListAsync(page, size, z => z.MpAccountId == mpId && z.OpenId == user.OpenId,
+                            z => z.Id, Ncf.Core.Enums.OrderingType.Descending);
+                    return Ok(new { profile, templates.TotalCount, items = templates.Select(z => new
+                        { time = z.SentAt ?? z.AddTime, type = z.TemplateId, content = z.RemoteMessageId, z.Status }) });
+                default:
+                    return BadRequest();
+            }
+        }
+
+        public async Task<IActionResult> OnPostRemarkAjaxAsync(int mpId, int userId, string remark, bool remote)
+        {
+            remark = remark?.Trim() ?? string.Empty;
+            if (!ModelState.IsValid || remark.Length > (remote ? 29 : 300))
+                return Ok(new { }, false, WeixinManagerResource.Get("User.RemarkInvalid", "Check remark length."));
+            var account = await _mpAccountService.GetObjectAsync(z => z.Id == mpId && z.Enabled);
+            var user = await _weixinUserService.GetObjectAsync(z => z.Id == userId && z.MpAccountId == mpId);
+            if (account == null || user == null || (remote && user.Subscribe != 1))
+                return Ok(new { }, false, WeixinManagerResource.Get("User.LoadFailed", "User not found."));
+            var sent = false;
+            var action = remote ? "followers.remark" : "followers.note";
+            try
+            {
+                if (remote)
+                {
+                    var result = await _gateway.UpdateFollowerRemarkAsync(account, user.OpenId, remark);
+                    if (!result.Success)
+                    {
+                        await _audit.RecordAsync(mpId, Senparc.Weixin.PlatformType.MP, User.Identity?.Name,
+                            action, false, $"user:{userId}", result.ErrorCode);
+                        return Ok(new { }, false, result.ErrorMessage ?? WeixinManagerResource.Get("User.LoadFailed", "Update failed."));
+                    }
+                    sent = true;
+                    user.SetFollowerRemark(remark);
+                }
+                else
+                {
+                    user.AdminRemark = remark;
+                    user.UpdateTime();
+                }
+                await _weixinUserService.RepositoryBase.SavePropertiesAsync(user,
+                    remote ? nameof(user.Remark) : nameof(user.AdminRemark), nameof(user.LastUpdateTime));
+                await _audit.RecordAsync(mpId, Senparc.Weixin.PlatformType.MP, User.Identity?.Name, action, true, $"user:{userId}");
+                return Ok(new { user.Remark, user.AdminRemark });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                SenparcTrace.BaseExceptionLog(ex);
+                return Ok(new { }, false, sent
+                    ? WeixinManagerResource.Get("User.RemarkResync", "WeChat accepted the remark. Sync to verify local state.")
+                    : WeixinManagerResource.Get("Frontend.WeixinManager.Failed", "Operation failed."));
+            }
+        }
+
         public enum SyncType
         {
             /// <summary>
@@ -241,244 +291,106 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         /// </summary>
         /// <param name="mpId">The configured public-account identifier.</param>
         /// <param name="syncType">The tag synchronization mode.</param>
-        /// <returns>A redirect or error result for the synchronization operation.</returns>
-        /// <exception cref="InvalidOperationException">Propagated when the remote Weixin API rejects synchronization.</exception>
-        public async Task<IActionResult> OnGetSyncUserAsync(int mpId, SyncType syncType)
+        public async Task<IActionResult> OnPostSyncUserAsync(int mpId, SyncType syncType)
         {
-            var mpAccount = await _mpAccountService.GetObjectAsync(z => z.Id == mpId);
-            if (mpAccount == null)
-            {
-                return RenderError(WeixinManagerResource.Format("Account.ConfigurationNotFound", "Official account configuration was not found: {0}", mpId));
-            }
-
-            SenparcTrace.SendCustomLog("开始公众号用户同步", mpAccount.Name);
-            //List<WeixinUserDto> weixinUserDtos = new List<WeixinUserDto>();
-            string lastOpenId = null;
-            List<string> openIds = new List<string>()
-            {
-                //"olPjZjsbk4WzEbbGDkWWHuwhpg1M"//testID
-                //"oxRg0uLsnpHjb8o93uVnwMK_WAVw"
-            };
-            while (true)
-            {
-                var result = await Senparc.Weixin.MP.AdvancedAPIs.UserApi.GetAsync(mpAccount.AppId, lastOpenId);
-                if (result.data != null)
-                {
-                    SenparcTrace.SendCustomLog("获取到OpenId", $"{result.data.openid.Count} 个");
-                    openIds.AddRange(result.data.openid);
-                }
-
-                if (result.next_openid.IsNullOrEmpty())
-                {
-                    break;
-                }
-                lastOpenId = result.next_openid;
-            }
-
-            //synchronizeTag
-            var weixinTagDto = new UserTag_CreateOrUpdateDto();
-            var allDbUserTags = await _userTagService.GetFullListAsync(z => z.MpAccountId == mpId);
-            SenparcTrace.SendCustomLog("当前已经存储UserTags", $"{allDbUserTags.Count} 个\r\n{string.Join(",", allDbUserTags.Select(z => z.Name).ToArray())}");
-
-            var tagInfo = await Senparc.Weixin.MP.AdvancedAPIs.UserTagApi.GetAsync(mpAccount.AppId);
-            SenparcTrace.SendCustomLog("微信公众号存储UerTag", $"{tagInfo.tags.Count} 个\r\n{string.Join(",", tagInfo.tags.Select(z => z.name).ToArray())}");
-
-
-            foreach (var tag in tagInfo.tags)
-            {
-                var dbUserTag = allDbUserTags.FirstOrDefault(z => z.TagId == tag.id);
-
-                UserTag_CreateOrUpdateDto tagDto;
-                tagDto = dbUserTag == null
-
-                ? new UserTag_CreateOrUpdateDto()
-                {
-                    Count = tag.count,
-                    TagId = tag.id,
-                    Name = tag.name,
-                    MpAccountId = mpId
-                }
-                : _userTagService.Mapper.Map<UserTag_CreateOrUpdateDto>(dbUserTag)//fromdatabaseget
-                    ;
-
-                tagDto.MpAccountId = mpId;
-                tagDto.TagId = tag.id;
-
-                var changed = false;
-
-                if (dbUserTag == null)
-                {
-                    SenparcTrace.SendCustomLog("新增UserTag", $"TagId({tagDto.TagId}):{tagDto.Name}");
-                    dbUserTag = _userTagService.Mapper.Map<UserTag>(tagDto);
-                    //await _userTagService.SaveObjectAsync(dbUserTag);
-                    allDbUserTags.Add(dbUserTag);
-                    changed = true;
-                }
-                else
-                {
-                    SenparcTrace.SendCustomLog("更新UserTag", $"{tagDto.TagId}:{tagDto.Name}");
-                    changed = dbUserTag.Update(tagDto);
-                }
-
-                if (changed)
-                {
-                    await _userTagService.SaveObjectAsync(dbUserTag);
-                }
-            }
-
-
-            var tobeRemoveTags = allDbUserTags.Where(z => !tagInfo.tags.Exists(t => t.name == z.Name));
-            if (tobeRemoveTags.Count() > 0)
-            {
-                await _userTagService.DeleteAllAsync(tobeRemoveTags);
-            }
-
-            var allUsers = await _weixinUserService.GetFullListAsync(z => z.MpAccountId == mpId,
-                                     z => z.Include(p => p.UserTags_WeixinUsers), null);
-
-            ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser> allToSaveWeixinUsers = new ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser>();
-            ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser> newWeixinUsers = new ConcurrentBag<Domain.Models.DatabaseModel.WeixinUser>();
-
-            ConcurrentDictionary<int, Task> tasks = new ConcurrentDictionary<int, Task>();
-            var maxThreadsCount = 300;
-            SenparcTrace.SendCustomLog("开始同步用户信息", $"共 {openIds.Count} 个");
-            for (int i = 0; i < openIds.Count; i++)
-            {
-                var index = i;
-                var openId = openIds[index];
-                Task task = Task.Run(async () =>
-                {
-                    var weixinUser = allUsers.FirstOrDefault(z => z.OpenId == openId);
-                    if (weixinUser == null || syncType == SyncType.all)
-                    {
-                        //needupdate，getuserinformation
-                        var user = await Senparc.Weixin.MP.AdvancedAPIs.UserApi.InfoAsync(mpAccount.AppId, openId);
-                        var weixinUserDto = _weixinUserService.Mapper.Map<WeixinUser_UpdateFromApiDto>(user);
-                        weixinUserDto.MpAccountId = mpId;
-                        if (weixinUser != null)
-                        {
-
-                            var newApiWeixinUserJson = weixinUserDto.ToJson(false, new Newtonsoft.Json.JsonSerializerSettings() { ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore });
-                            var oldDbWeixinUserDto = _weixinUserService.Mapper.Map<WeixinUser_UpdateFromApiDto>(weixinUser);
-                            oldDbWeixinUserDto.Tagid_List = weixinUser.UserTags_WeixinUsers.Select(z => z.UserTag.TagId).ToArray();
-                            var oldDbWeixinUserJson = oldDbWeixinUserDto.ToJson(false, new Newtonsoft.Json.JsonSerializerSettings() { ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore });
-                            if (newApiWeixinUserJson != oldDbWeixinUserJson)
-                            {
-                                SenparcTrace.SendCustomLog("WeixinUserJson 变更", $"旧：{oldDbWeixinUserJson}\r\n新：{newApiWeixinUserJson}");
-                                _weixinUserService.Mapper.Map(weixinUserDto, weixinUser);
-
-
-                                weixinUser.UpdateTime();
-                                allToSaveWeixinUsers.Add(weixinUser);//update
-                            }
-
-
-                            foreach (var weixinTagId in user.tagid_list)
-                            {
-                                var userTag = allDbUserTags.FirstOrDefault(z => z.TagId == weixinTagId);
-                                if (userTag == null)
-                                {
-                                    SenparcTrace.SendCustomLog("匹配到未同步的 TagId", "TagId：" + weixinTagId);
-                                }
-
-
-                                var userTags_WeixinUsers = weixinUser.UserTags_WeixinUsers
-                                                    .FirstOrDefault(z => /*z.WeixinUserId == weixinUser.Id &&*/ z.UserTagId == userTag.Id);
-                                if (userTags_WeixinUsers == null)
-                                {
-                                    SenparcTrace.SendCustomLog("发现新Tag关系", $"WeixinUser：{weixinUser.NickName} -> TagName：{userTag.Name}");
-
-                                    var userTag_Weixinuser = new UserTag_WeixinUser(userTag.Id, weixinUser.Id);
-                                    userTag_Weixinuser.UpdateTime();
-                                    weixinUser.UserTags_WeixinUsers.Add(userTag_Weixinuser);
-                                }
-                            }
-
-
-                            var tobeRemoveTagList = weixinUser.UserTags_WeixinUsers.Where(z =>
-                                {
-                                    var dbUserTag = allDbUserTags.FirstOrDefault(t => t.Id == z.UserTagId);
-                                    return !user.tagid_list.Contains(dbUserTag.TagId);
-                                });
-
-                            foreach (var userTags_WeixinUsers in tobeRemoveTagList)
-                            {
-                                SenparcTrace.SendCustomLog("删除Tag关系", $"WeixinUser：{weixinUser.NickName} -> UserTag.Id：{userTags_WeixinUsers.UserTagId}");
-                                weixinUser.UserTags_WeixinUsers.Remove(userTags_WeixinUsers);
-                            }
-                        }
-                        else
-                        {
-                            weixinUser = _weixinUserService.Mapper.Map<Domain.Models.DatabaseModel.WeixinUser>(weixinUserDto);//add
-                            weixinUser.UpdateTime();
-                            newWeixinUsers.Add(weixinUser);
-                            allToSaveWeixinUsers.Add(weixinUser);
-                        }
-
-                        //TODO:updategroupinformation
-
-
-                    }
-                });
-
-                tasks[index] = task;
-
-                if (index % maxThreadsCount == 0 || index == openIds.Count - 1)
-                {
-
-                    Task.WaitAll(tasks.Values.ToArray());
-
-                    foreach (var item in tasks.Values.Where(z => z.Exception != null))
-                    {
-                        SenparcTrace.BaseExceptionLog(item.Exception);
-                    }
-
-                    tasks.Clear();
-                }
-            }
-
-            SenparcTrace.SendCustomLog("保存用户信息", $"{allToSaveWeixinUsers.Count} 个");
+            var added = 0;
+            var updated = 0;
             try
             {
-                var saveWeixinusers = allToSaveWeixinUsers.OrderBy(z => z.Subscribe_Time);
-                await _weixinUserService.SaveObjectListAsync(saveWeixinusers);
+                var account = await RequireAccountAsync(mpId);
+                if (!account.Enabled || !ModelState.IsValid || !Enum.IsDefined(syncType))
+                    return Ok(new { }, false, WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+
+                var remoteTags = await _gateway.GetUserTagsAsync(account);
+                var localTags = (await _userTagService.GetFullListAsync(z => z.MpAccountId == mpId))
+                    .ToDictionary(tag => tag.TagId);
+                foreach (var remote in remoteTags)
+                {
+                    var dto = new UserTag_CreateOrUpdateDto
+                    {
+                        MpAccountId = mpId, TagId = remote.Id, Name = remote.Name, Count = remote.Count
+                    };
+                    if (!localTags.TryGetValue(remote.Id, out var tag))
+                    {
+                        tag = _userTagService.Mapper.Map<UserTag>(dto);
+                        localTags.Add(remote.Id, tag);
+                    }
+                    else if (!tag.Update(dto)) continue;
+                    await _userTagService.SaveObjectAsync(tag);
+                }
+                var obsolete = localTags.Keys.Except(remoteTags.Select(tag => tag.Id)).ToArray();
+                foreach (var id in obsolete)
+                {
+                    var tag = localTags[id];
+                    var links = await _userTagUserService.GetFullListAsync(link => link.UserTagId == tag.Id);
+                    if (links.Count > 0) await _userTagUserService.DeleteAllAsync(links);
+                    await _userTagService.DeleteObjectAsync(tag);
+                    localTags.Remove(id);
+                }
+
+                await foreach (var ids in _gateway.GetFollowerBatchesAsync(account))
+                {
+                    HttpContext.RequestAborted.ThrowIfCancellationRequested();
+                    var existing = (await _weixinUserService.GetFullListAsync(
+                        z => z.MpAccountId == mpId && ids.Contains(z.OpenId),
+                        z => z.Include(user => user.UserTags_WeixinUsers), null)).ToDictionary(user => user.OpenId);
+                    var requested = syncType == SyncType.all ? ids : ids.Except(existing.Keys).ToArray();
+                    if (requested.Length == 0) continue;
+                    var profiles = await _gateway.GetFollowerProfilesAsync(account, requested);
+                    var changes = new List<Domain.Models.DatabaseModel.WeixinUser>();
+                    foreach (var profile in profiles)
+                    {
+                        existing.TryGetValue(profile.openid, out var user);
+                        var dto = _weixinUserService.Mapper.Map<WeixinUser_UpdateFromApiDto>(profile);
+                        dto.MpAccountId = mpId;
+                        if (string.IsNullOrWhiteSpace(dto.NickName))
+                            dto.NickName = user?.NickName ?? profile.openid;
+                        if (string.IsNullOrWhiteSpace(dto.UnionId)) dto.UnionId = user?.UnionId;
+                        user = _weixinUserService.Mapper.Map(dto, user);
+                        user.UpdateTime();
+                        if (profile.tagid_list != null)
+                        {
+                            var tagIds = profile.tagid_list.Select(id => localTags[id].Id).ToHashSet();
+                            foreach (var link in user.UserTags_WeixinUsers.Where(x => !tagIds.Contains(x.UserTagId)).ToList())
+                                user.UserTags_WeixinUsers.Remove(link);
+                            foreach (var id in tagIds.Except(user.UserTags_WeixinUsers.Select(x => x.UserTagId)).ToList())
+                            {
+                                var link = new UserTag_WeixinUser(id, user.Id);
+                                link.UpdateTime();
+                                user.UserTags_WeixinUsers.Add(link);
+                            }
+                        }
+                        changes.Add(user);
+                    }
+                    await _weixinUserService.SaveObjectListAsync(changes);
+                    added += requested.Count(id => !existing.ContainsKey(id));
+                    updated += requested.Count(existing.ContainsKey);
+                }
+                await _audit.RecordAsync(mpId, Senparc.Weixin.PlatformType.MP, User.Identity?.Name,
+                    $"followers.sync.{syncType}", true, $"added:{added};updated:{updated}");
+                return Ok(new { added, updated });
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 SenparcTrace.BaseExceptionLog(ex);
-                SenparcTrace.BaseExceptionLog(ex.InnerException);
+                // Never flush a failed batch again while recording the error.
+                await using var scope = HttpContext.RequestServices.CreateAsyncScope();
+                var failureAudit = scope.ServiceProvider.GetRequiredService<WeixinAuditLogService>();
+                await failureAudit.RecordAsync(mpId, Senparc.Weixin.PlatformType.MP, User.Identity?.Name,
+                    $"followers.sync.{syncType}", false, $"added:{added};updated:{updated}", "FOLLOWER_SYNC_FAILED");
+                return Ok(new { added, updated }, false, WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
             }
-
-            //base.SetMessager(Ncf.Core.Enums.MessageType.success, "updatesuccess！");
-            //return RedirectToPage("./Index", new { uid = Uid, mpId = mpId });
-            return Ok(new { uid = Uid, mpId });
         }
 
-        /// <summary>
-        /// Deletes each existing Weixin-user record identified by the request body.
-        /// Missing identifiers are ignored; the last deleted account identifier is
-        /// returned for the page's follow-up refresh.
-        /// </summary>
-        /// <param name="ids">The user identifiers selected for deletion.</param>
-        /// <returns>An HTTP 200 result containing the last associated account identifier.</returns>
-        /// <exception cref="NullReferenceException">
-        /// May be raised when the request body is unavailable and <paramref name="ids"/>
-        /// is <see langword="null"/>.
-        /// </exception>
-        public async Task<IActionResult> OnPostDeleteAsync([FromBody] int[] ids)
+        public async Task<IActionResult> OnPostDeleteAsync(int mpId, [FromBody] int[] ids)
         {
-            var mpId = 0;
-            foreach (var id in ids)
-            {
-                var weixinUser = await _weixinUserService.GetObjectAsync(z => z.Id == id);
-                if (weixinUser != null)
-                {
-                    mpId = weixinUser.MpAccountId;
-                    await _weixinUserService.DeleteObjectAsync(weixinUser);
-                }
-            }
-            //return RedirectToPage("./Index", new { Uid, mpId });
-            return Ok(new { Uid, mpId });
+            if (mpId <= 0 || ids == null || ids.Length == 0)
+                return Ok(new { }, false, WeixinManagerResource.Get("User.NoSelectedUser", "Select users."));
+            var users = await _weixinUserService.GetFullListAsync(z => z.MpAccountId == mpId && ids.Contains(z.Id));
+            if (users.Count != ids.Distinct().Count())
+                return Ok(new { }, false, WeixinManagerResource.Get("User.LoadFailed", "User selection changed."));
+            await _weixinUserService.DeleteAllAsync(users);
+            return Ok(new { mpId });
         }
 
         public async Task<IActionResult> OnPostCreateTagAjaxAsync(int mpId, string name)
@@ -583,9 +495,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 }
 
                 var users = await _weixinUserService.GetFullListAsync(
-                    z => z.MpAccountId == mpId && selectedIds.Contains(z.Id),
+                    z => z.MpAccountId == mpId && z.Subscribe == 1 && selectedIds.Contains(z.Id),
                     z => z.Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag),
                     null).ConfigureAwait(false);
+                if (users.Count != selectedIds.Count)
+                    return Ok(new { }, false, WeixinManagerResource.Get("User.NoSelectedUser", "Select followed users."));
                 var tag = await RequireLocalTagAsync(mpId, tagId).ConfigureAwait(false);
                 var openIds = WeixinUserTagRules.NormalizeOpenIds(users.Select(z => z.OpenId));
                 var result = await _gateway.BatchTagUsersAsync(

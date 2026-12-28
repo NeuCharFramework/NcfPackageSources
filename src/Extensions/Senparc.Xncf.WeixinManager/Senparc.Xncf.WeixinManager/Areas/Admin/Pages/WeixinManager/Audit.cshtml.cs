@@ -40,6 +40,13 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
 
         public PagedList<WeixinAuditLog> Items { get; private set; }
 
+        public static object ToRow(WeixinAuditLog item) => new
+        {
+            id = item.Id, addTime = item.AddTime, accountId = item.AccountId,
+            platformType = item.PlatformType.ToString(), operatorName = item.OperatorName,
+            action = item.Action, success = item.Success, errorCode = item.ErrorCode
+        };
+
         public AuditModel(Lazy<XncfModuleService> xncfModuleService, WeixinAuditLogService service)
             : base(xncfModuleService)
         {
@@ -62,7 +69,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 .ConfigureAwait(false);
             return Ok(new
             {
-                items = items.ToList(),
+                items = items.Select(ToRow).ToList(),
                 pageIndex = items.PageIndex,
                 pageCount = items.PageCount,
                 totalCount = items.TotalCount

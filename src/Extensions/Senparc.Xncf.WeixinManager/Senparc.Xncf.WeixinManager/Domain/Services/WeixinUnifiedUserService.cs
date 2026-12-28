@@ -35,14 +35,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         public async Task<IReadOnlyList<WeixinUnifiedUserGroup>> SearchAsync(
             string keyword,
-            int maximum = 200)
+            int maximum = 200, int? userId = null)
         {
             keyword = keyword?.Trim();
-            var users = await GetFullListAsync(
-                z => string.IsNullOrWhiteSpace(keyword)
+            var source = userId.HasValue ? await GetObjectAsync(z => z.Id == userId.Value) : null;
+            if (userId.HasValue && source == null)
+                throw new InvalidOperationException(WeixinManagerResource.Get("User.LoadFailed", "User not found."));
+            var unionId = source?.UnionId?.Trim();
+            var users = await GetObjectListAsync(1, Math.Clamp(maximum, 1, 500),
+                z => userId.HasValue
+                    ? (string.IsNullOrWhiteSpace(unionId) ? z.Id == userId : z.UnionId == unionId)
+                    : string.IsNullOrWhiteSpace(keyword)
                     ? !string.IsNullOrWhiteSpace(z.UnionId)
                     : z.UnionId.Contains(keyword)
                       || z.OpenId.Contains(keyword)
+                      || z.Remark.Contains(keyword)
                       || z.NickName.Contains(keyword),
                 z => z.Id,
                 OrderingType.Descending,
@@ -50,7 +57,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 "UserTags_WeixinUsers.UserTag").ConfigureAwait(false);
 
             return users
-                .Take(Math.Max(1, Math.Min(maximum, 500)))
+                .Where(z => !userId.HasValue || z.Id == userId ||
+                    (!string.IsNullOrWhiteSpace(unionId) && string.Equals(z.UnionId, unionId, StringComparison.Ordinal)))
                 .GroupBy(z => string.IsNullOrWhiteSpace(z.UnionId)
                     ? $"open-id:{z.MpAccountId}:{z.OpenId}"
                     : z.UnionId.Trim(), StringComparer.Ordinal)
@@ -64,6 +72,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         private static WeixinUnifiedUserProfile ToProfile(WeixinUser user)
             => new(
+                user.Id,
                 user.MpAccountId,
                 user.MpAccount?.Name,
                 user.OpenId,
@@ -87,6 +96,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         IReadOnlyList<WeixinUnifiedUserProfile> Profiles);
 
     public sealed record WeixinUnifiedUserProfile(
+        int UserId,
         int MpAccountId,
         string AccountName,
         string OpenId,

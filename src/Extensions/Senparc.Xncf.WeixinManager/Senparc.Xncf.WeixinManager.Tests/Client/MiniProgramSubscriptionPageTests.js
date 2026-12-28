@@ -12,12 +12,14 @@ const pageModel = fs.readFileSync(path.join(pageRoot, 'Subscriptions.cshtml.cs')
 const service = fs.readFileSync(path.join(pageRoot, '../../../../../Domain/Services/WeixinMiniProgramService.cs'), 'utf8');
 
 test('Mini Program subscription page calls the real template and send handlers', () => {
-    assert.match(page, /handler=TemplatesAjax/);
-    assert.match(page, /handler=SendAjax/);
+    assert.match(page, /request\('TemplatesAjax'/);
+    assert.match(page, /request\('SendAjax'/);
     assert.match(page, /if \(!body\.success\) throw new Error/);
     assert.match(pageModel, /GetSubscriptionTemplatesAsync/);
     assert.match(pageModel, /SendSubscriptionMessageAsync/);
-    assert.match(service, /TemplateApi\.LibraryListAsync/);
-    assert.match(service, /TemplateApi\.ListAsync/);
+    assert.match(service, /NewTmplApi\.GetPubTemplateTitlesAsync/);
+    assert.match(service, /NewTmplApi\.GetTemplateListAsync/);
+    assert.match(service, /NewTmplApi\.GetPubTemplateKeyWordsByIdAsync/);
+    assert.match(service, /NewTmplApi\.AddTemplateAsync/);
     assert.match(service, /MessageApi\.SendSubscribeAsync/);
 });

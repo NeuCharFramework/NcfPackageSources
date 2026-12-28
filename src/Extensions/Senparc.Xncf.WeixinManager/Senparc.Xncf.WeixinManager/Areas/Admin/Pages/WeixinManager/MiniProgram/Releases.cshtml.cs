@@ -99,6 +99,18 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
             }
         }
 
+        public async Task<IActionResult> OnPostReviewOptionsAjaxAsync([FromBody] ReleaseContextRequest request)
+        {
+            try
+            {
+                return Ok(await _releases.GetReviewOptionsAsync(request.AccountId, request.AuthorizerId, User?.Identity?.Name));
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
         public async Task<IActionResult> OnPostSubmitAuditAjaxAsync(
             [FromBody] SubmitAuditRequest request)
         {
@@ -112,7 +124,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
                     request.FirstClass,
                     request.SecondClass,
                     request.ThirdClass,
-                    User?.Identity?.Name).ConfigureAwait(false));
+                    User?.Identity?.Name, request.FirstId, request.SecondId, request.ThirdId, request.Title).ConfigureAwait(false));
             }
             catch (Exception ex)
             {
@@ -146,7 +158,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
                     request.AccountId,
                     request.AuthorizerId,
                     request.ComponentVerifyTicket,
-                    User?.Identity?.Name).ConfigureAwait(false));
+                    User?.Identity?.Name,
+                    request.AuditId).ConfigureAwait(false));
             }
             catch (Exception ex)
             {
@@ -181,7 +194,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
                     request.AuthorizerId,
                     request.ComponentVerifyTicket,
                     request.GrayPercentage,
-                    User?.Identity?.Name).ConfigureAwait(false));
+                    User?.Identity?.Name,
+                    request.AuditId).ConfigureAwait(false));
             }
             catch (Exception ex)
             {
@@ -211,6 +225,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
             public int AccountId { get; set; }
             public int AuthorizerId { get; set; }
             public string ComponentVerifyTicket { get; set; }
+            public string AuditId { get; set; }
         }
 
         public sealed class CommitRequest : ReleaseContextRequest
@@ -224,6 +239,10 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
         public sealed class SubmitAuditRequest : ReleaseContextRequest
         {
             public string PageAddress { get; set; }
+            public string Title { get; set; }
+            public int FirstId { get; set; }
+            public int SecondId { get; set; }
+            public int ThirdId { get; set; }
             public string FirstClass { get; set; }
             public string SecondClass { get; set; }
             public string ThirdClass { get; set; }

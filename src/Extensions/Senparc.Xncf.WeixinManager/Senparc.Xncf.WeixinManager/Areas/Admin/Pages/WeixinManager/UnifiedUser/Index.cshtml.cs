@@ -32,11 +32,11 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.UnifiedUser
             _users = users;
         }
 
-        public async Task<IActionResult> OnGetAjaxAsync(string keyword = null)
+        public async Task<IActionResult> OnGetAjaxAsync(string keyword = null, int? userId = null)
         {
             try
             {
-                var groups = await _users.SearchAsync(keyword).ConfigureAwait(false);
+                var groups = await _users.SearchAsync(keyword, userId: userId).ConfigureAwait(false);
                 return Ok(new
                 {
                     groups,

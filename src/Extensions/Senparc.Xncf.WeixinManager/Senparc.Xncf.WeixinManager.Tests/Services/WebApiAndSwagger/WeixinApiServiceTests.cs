@@ -41,7 +41,7 @@ namespace Senparc.Xncf.WeixinManager.Services.Tests
 
             if (apiGroup == null)
             {
-                throw new Exception("找不到 Platform");
+                throw new Exception("找不到 Platform: " + string.Join(", ", weixinApis.Select(group => group.Key)));
             }
 
             var apiCount = webApiEngine.BuildWebApi(apiGroup).Result;

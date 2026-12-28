@@ -89,9 +89,15 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         /// </summary>
         public string UnionId { get; private set; }
         /// <summary>
-        /// Gets the administrator remark.
+        /// Gets the remark synchronized with the official account.
         /// </summary>
         public string Remark { get; private set; }
+
+        public void SetFollowerRemark(string remark)
+        {
+            Remark = remark;
+            UpdateTime();
+        }
         /// <summary>
         /// Gets the Weixin group identifier.
         /// </summary>

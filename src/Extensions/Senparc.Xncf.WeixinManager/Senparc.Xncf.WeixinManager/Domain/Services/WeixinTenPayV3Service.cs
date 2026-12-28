@@ -74,7 +74,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             try
             {
                 var configuration = await GetConfigurationAsync(accountId).ConfigureAwait(false);
-                var orderNo = (transactionId ?? outTradeNo).Trim();
+                var orderNo = (string.IsNullOrWhiteSpace(transactionId) ? outTradeNo : transactionId).Trim();
                 var response = string.IsNullOrWhiteSpace(transactionId)
                     ? await _sdk.QueryByOutTradeNoAsync(
                         configuration, CreateQueryRequest(configuration, orderNo))
@@ -509,7 +509,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 response?.trade_state_desc,
                 response?.trade_type,
                 response?.amount?.total ?? 0,
-                response?.amount?.currency);
+                response?.amount?.currency) { SubMerchantId = configuration.SubMerchantId };
         }
 
         private static WeixinTenPayV3CloseResult MapCloseResult(
@@ -524,7 +524,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 configuration.MerchantId,
                 success,
                 GetErrorCode(response),
-                GetErrorMessage(response, "WeChat Pay did not return a successful API v3 close-order result."));
+                GetErrorMessage(response, "WeChat Pay did not return a successful API v3 close-order result."))
+                { SubMerchantId = configuration.SubMerchantId };
         }
 
         private static WeixinTenPayV3RefundResult MapRefundResult(
@@ -547,7 +548,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 response?.status,
                 response?.amount?.total ?? 0,
                 response?.amount?.refund ?? 0,
-                response?.amount?.currency);
+                response?.amount?.currency) { SubMerchantId = configuration.SubMerchantId };
         }
 
         private static bool IsSuccessful(ReturnJsonBase response)
@@ -764,6 +765,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         int TotalFee,
         string Currency)
     {
+        internal string SubMerchantId { get; init; }
         public static WeixinTenPayV3OrderResult Failure(
             int accountId, string errorCode, string errorMessage)
             => new(accountId, null, null, false, errorCode, errorMessage,
@@ -778,6 +780,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string ErrorCode,
         string ErrorMessage)
     {
+        internal string SubMerchantId { get; init; }
         public static WeixinTenPayV3CloseResult Failure(
             int accountId, string errorCode, string errorMessage)
             => new(accountId, null, null, false, errorCode, errorMessage);
@@ -799,6 +802,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         int RefundFee,
         string Currency)
     {
+        internal string SubMerchantId { get; init; }
         public static WeixinTenPayV3RefundResult Failure(
             int accountId, string errorCode, string errorMessage)
             => new(accountId, null, null, false, errorCode, errorMessage,

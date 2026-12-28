@@ -20,7 +20,7 @@ using Senparc.Weixin;
 using Senparc.Weixin.Entities.TemplateMessage;
 using Senparc.Weixin.WxOpen.AdvancedAPIs;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.Operation;
-using Senparc.Weixin.WxOpen.AdvancedAPIs.Template;
+using Senparc.Weixin.Open.WxaAPIs.NewTmpl;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.UrlScheme;
 using Senparc.Weixin.WxOpen.AdvancedAPIs.WxApp;
 using Senparc.Weixin.WxOpen.Containers;
@@ -121,7 +121,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         /// already installed for the selected account.
         /// </summary>
         public async Task<JObject> GetSubscriptionTemplatesAsync(
-            int accountId, int offset, int count, string operatorName)
+            int accountId, int offset, int count, string operatorName, bool library = false)
         {
             ValidatePage(offset, count);
             var account = await GetMiniProgramAccountAsync(accountId).ConfigureAwait(false);
@@ -130,12 +130,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             try
             {
                 var accessToken = await GetAccessTokenAsync(account).ConfigureAwait(false);
-                var library = ToPayload(await TemplateApi.LibraryListAsync(
-                    accessToken, offset, count, DefaultTimeoutMilliseconds).ConfigureAwait(false));
-                EnsureStrictSuccess(library, "The Mini Program template library request failed.");
-
-                var templates = ToPayload(await TemplateApi.ListAsync(
-                    accessToken, offset, count, DefaultTimeoutMilliseconds).ConfigureAwait(false));
+                JObject templates;
+                if (library)
+                {
+                    var categories = await NewTmplApi.GetCategoryAsync(accessToken, DefaultTimeoutMilliseconds);
+                    EnsureStrictSuccess(ToPayload(categories), "Unable to load Mini Program categories.");
+                    if (categories.data == null || categories.data.Count == 0)
+                        throw new InvalidOperationException(WeixinManagerResource.Get("MiniProgram.NoCategory", "Configure the Mini Program service category first."));
+                    templates = ToPayload(await NewTmplApi.GetPubTemplateTitlesAsync(accessToken,
+                        string.Join(",", categories.data.Select(x => x.id)), offset, count, DefaultTimeoutMilliseconds));
+                }
+                else
+                {
+                    templates = ToPayload(await NewTmplApi.GetTemplateListAsync(accessToken, DefaultTimeoutMilliseconds));
+                }
                 EnsureStrictSuccess(templates, "The Mini Program template list request failed.");
 
                 await _audit.RecordAsync(
@@ -148,8 +156,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
                 return new JObject
                 {
-                    ["library"] = library,
-                    ["templates"] = templates
+                    ["items"] = templates["data"] ?? new JArray(),
+                    ["total"] = templates.Value<int?>("count") ?? (templates["data"] as JArray)?.Count ?? 0
                 };
             }
             catch (Exception ex)
@@ -164,6 +172,40 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         /// installed Senparc.Weixin.WxOpen SDK. The template must already exist
         /// in the account's template list and the SDK response must be successful.
         /// </summary>
+        public async Task<JObject> GetSubscriptionKeywordsAsync(int accountId, int tid)
+        {
+            if (tid <= 0) throw new ArgumentOutOfRangeException(nameof(tid));
+            var account = await GetMiniProgramAccountAsync(accountId);
+            var token = await GetAccessTokenAsync(account);
+            var result = ToPayload(await NewTmplApi.GetPubTemplateKeyWordsByIdAsync(token, tid.ToString(), DefaultTimeoutMilliseconds));
+            EnsureStrictSuccess(result, "Unable to load subscription keywords.");
+            return result;
+        }
+
+        public async Task<string> InstallSubscriptionAsync(int accountId, int tid, int[] keywords, string operatorName)
+        {
+            if (tid <= 0 || keywords == null || keywords.Length is < 1 or > 5 ||
+                keywords.Any(x => x <= 0) || keywords.Distinct().Count() != keywords.Length)
+                throw new ArgumentException(WeixinManagerResource.Get("MiniProgram.ChooseKeywords", "Select one to five distinct fields."));
+            var account = await GetMiniProgramAccountAsync(accountId);
+            const string action = "mini-program.subscription-install";
+            try
+            {
+                var token = await GetAccessTokenAsync(account);
+                var result = await NewTmplApi.AddTemplateAsync(token, tid.ToString(), keywords, "", DefaultTimeoutMilliseconds);
+                EnsureStrictSuccess(ToPayload(result), "Unable to install the subscription template.");
+                if (string.IsNullOrWhiteSpace(result.priTmplId))
+                    throw new InvalidOperationException(WeixinManagerResource.Get("MiniProgram.SubscriptionFailed", "Template ID missing."));
+                await _audit.RecordAsync(accountId, PlatformType.WxOpen, operatorName, action, true, $"tid:{tid}");
+                return result.priTmplId;
+            }
+            catch (Exception ex)
+            {
+                await RecordFailureAsync(account, operatorName, action, ex);
+                throw;
+            }
+        }
+
         public async Task<JObject> SendSubscriptionMessageAsync(
             int accountId,
             string openId,
@@ -532,7 +574,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         private const int DefaultTimeoutMilliseconds = 15_000;
         private const int MaximumTemplatePageSize = 20;
-        private const int MaximumTemplateSearchOffset = 1_000;
         private const int MaximumDataLength = 32 * 1024;
         private const int MaximumDataFieldCount = 20;
         private const int MaximumLinkPartLength = 1_024;
@@ -615,34 +656,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 exception.GetBaseException().GetType().Name).ConfigureAwait(false);
         }
 
-        private static bool HasTemplate(JObject payload, string templateId)
-        {
-            var list = payload["list"] as JArray;
-            return list?.OfType<JObject>().Any(z =>
-                string.Equals(z.Value<string>("template_id"), templateId, StringComparison.Ordinal)) == true;
-        }
-
         private static async Task EnsureTemplateInstalledAsync(
             string accessToken,
             string templateId)
         {
-            for (var offset = 0; offset <= MaximumTemplateSearchOffset; offset += MaximumTemplatePageSize)
-            {
-                var installedTemplates = ToPayload(await TemplateApi.ListAsync(
-                    accessToken, offset, MaximumTemplatePageSize, DefaultTimeoutMilliseconds)
-                    .ConfigureAwait(false));
-                EnsureStrictSuccess(installedTemplates, "The Mini Program template list request failed.");
-                if (HasTemplate(installedTemplates, templateId))
-                {
-                    return;
-                }
-
-                var list = installedTemplates["list"] as JArray;
-                if (list == null || list.Count < MaximumTemplatePageSize)
-                {
-                    break;
-                }
-            }
+            var installed = await NewTmplApi.GetTemplateListAsync(accessToken, DefaultTimeoutMilliseconds);
+            EnsureStrictSuccess(ToPayload(installed), "The Mini Program template list request failed.");
+            if (installed.data?.Any(x => string.Equals(x.priTmplId, templateId, StringComparison.Ordinal)) == true)
+                return;
 
             throw new InvalidOperationException(
                 "The selected template is not installed in this Mini Program account.");

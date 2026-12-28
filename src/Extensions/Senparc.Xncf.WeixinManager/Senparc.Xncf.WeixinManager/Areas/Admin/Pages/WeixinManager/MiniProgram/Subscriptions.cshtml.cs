@@ -63,10 +63,38 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
                     request.AccountId,
                     request.Offset,
                     request.Count,
-                    User?.Identity?.Name).ConfigureAwait(false);
+                    User?.Identity?.Name, request.Library).ConfigureAwait(false);
                 return Ok(result);
             }
             catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostKeywordsAjaxAsync([FromBody] TemplateRequest request)
+        {
+            if (request == null || !ModelState.IsValid) return BadRequest();
+            try
+            {
+                var result = await _miniPrograms.GetSubscriptionKeywordsAsync(request.AccountId, request.Tid);
+                return Ok(new { items = result["data"] });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostInstallAjaxAsync([FromBody] TemplateRequest request)
+        {
+            if (request == null || !ModelState.IsValid) return BadRequest();
+            try
+            {
+                var id = await _miniPrograms.InstallSubscriptionAsync(request.AccountId, request.Tid, request.Keywords, User?.Identity?.Name);
+                return Ok(new { id });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 return Ok(new { }, false, ex.Message);
             }
@@ -102,6 +130,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram
             public int AccountId { get; set; }
             public int Offset { get; set; }
             public int Count { get; set; } = 20;
+            public bool Library { get; set; }
+            public int Tid { get; set; }
+            public int[] Keywords { get; set; }
         }
 
         public sealed class SendRequest

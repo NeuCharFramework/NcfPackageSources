@@ -237,10 +237,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string ErrorMessage);
 
     /// <summary>
-    /// Lists, uploads, and safely deletes Work permanent media. The installed
-    /// Work SDK accepts a server-local file path for permanent uploads, so the
-    /// page deliberately does not copy an incoming browser file to a temporary
-    /// location or expose an access token.
+    /// Lists, uploads, and deletes permanent media using SDK-compatible temporary files.
     /// </summary>
     public sealed class WeixinWorkMediaService
     {
@@ -494,6 +491,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             return (int)offset;
+        }
+
+        public static bool AcceptsUpload(string type, string fileName, long length)
+        {
+            if (length <= 0 || length > 20 * 1024 * 1024 || string.IsNullOrWhiteSpace(fileName)) return false;
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            return type switch
+            {
+                "image" => extension is ".jpg" or ".jpeg" or ".png" or ".gif" or ".bmp",
+                "voice" => extension is ".amr" or ".mp3",
+                "video" => extension == ".mp4",
+                "file" => extension is ".pdf" or ".txt" or ".csv" or ".doc" or ".docx" or ".xls" or ".xlsx" or ".ppt" or ".pptx" or ".zip",
+                _ => false
+            };
         }
 
         public static string ValidateUploadPath(string mediaPath)

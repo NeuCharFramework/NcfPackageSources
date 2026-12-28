@@ -29,3 +29,28 @@ test('dashboard uses the connected-account count and stable token status codes',
     assert.match(pageModel, /status = "not_registered"/);
     assert.match(pageModel, /status = "missing_app_id"/);
 });
+
+test('WeixinManager Element UI account options preserve numeric IDs', () => {
+    const files = [];
+    const visit = directory => {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const fullPath = path.join(directory, entry.name);
+            if (entry.isDirectory()) {
+                visit(fullPath);
+            } else if (entry.name.endsWith('.cshtml')) {
+                files.push(fullPath);
+            }
+        }
+    };
+    visit(pagesRoot);
+
+    for (const file of files) {
+        const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+        for (const line of lines.filter(item => item.includes('<el-option') && item.includes('@account.Id'))) {
+            assert.match(line, /:value="@account\.Id"/, file);
+        }
+        for (const line of lines.filter(item => item.includes('<el-option') && item.includes('@authorizer.Id'))) {
+            assert.match(line, /:value="@authorizer\.Id"/, file);
+        }
+    }
+});
