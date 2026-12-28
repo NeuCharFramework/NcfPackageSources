@@ -87,10 +87,6 @@ namespace Senparc.Areas.Admin.Domain
         private readonly Lazy<AdminAuthConfigService> _adminAuthConfigService;
         private readonly PostQuantumSecretProtector _postQuantumPasswordProtector;
 
-        private PostQuantumSecretProtector RequirePostQuantumPasswordProtector()
-            => _postQuantumPasswordProtector
-               ?? throw new InvalidOperationException("The post-quantum password protector is unavailable.");
-
         public AdminUserInfoService(IAdminUserInfoRepository repository,
             Lazy<IHttpContextAccessor> httpContextAccessor,
             Lazy<AdminAuthConfigService> adminAuthConfigService,
@@ -417,7 +413,7 @@ namespace Senparc.Areas.Admin.Domain
         /// <returns>The newly persisted administrator.</returns>
         public async Task<AdminUserInfo> CreateAdminUserInfoAsync(CreateOrUpdate_AdminUserInfoDto objDto)
         {
-            var obj = new AdminUserInfo(objDto, RequirePostQuantumPasswordProtector());
+            var obj = new AdminUserInfo(objDto, _postQuantumPasswordProtector);
             await SaveObjectAsync(obj);
             return obj;
         }
@@ -520,7 +516,7 @@ namespace Senparc.Areas.Admin.Domain
 
             var adminUserInfo = new AdminUserInfo(
                 adminUserInfoDto,
-                RequirePostQuantumPasswordProtector());
+                _postQuantumPasswordProtector);
             SaveObject(adminUserInfo);
 
             return (adminUserInfo, adminUserInfoDto.Password);

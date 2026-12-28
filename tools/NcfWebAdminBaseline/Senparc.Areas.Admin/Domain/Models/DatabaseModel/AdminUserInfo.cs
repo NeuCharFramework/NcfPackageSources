@@ -278,12 +278,9 @@ namespace Senparc.Areas.Admin.Domain.Models
             UserName = objDto.UserName;
             if (!objDto.Password.IsNullOrEmpty())
             {
-                if (postQuantumProtector == null)
-                {
-                    throw new InvalidOperationException("The post-quantum password protector is unavailable.");
-                }
-
-                Password = NcfPostQuantumPasswordHasher.HashPassword(objDto.Password, postQuantumProtector);
+                Password = postQuantumProtector == null
+                    ? NcfPasswordHasher.HashPassword(objDto.Password)
+                    : NcfPostQuantumPasswordHasher.HashPassword(objDto.Password, postQuantumProtector);
                 PasswordSalt = GeneratePasswordSalt();
             }
 
