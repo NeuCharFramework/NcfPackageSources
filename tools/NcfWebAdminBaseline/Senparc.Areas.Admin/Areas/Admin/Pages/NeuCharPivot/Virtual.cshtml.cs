@@ -32,12 +32,14 @@ public sealed class VirtualModel(
     IServiceProvider serviceProvider,
     NeuCharPivotVirtualPageService virtualPageService,
     NeuCharPivotPageService pageService,
+    NeuCharPivotPageAccessService pageAccessService,
     NeuCharPivotVirtualPageRuntimeService runtimeService,
     RequestTenantInfo tenantInfo,
     IAdminWorkContextProvider adminWorkContextProvider) : BaseAdminPageModel(serviceProvider)
 {
     private readonly NeuCharPivotVirtualPageService _virtualPageService = virtualPageService;
     private readonly NeuCharPivotPageService _pageService = pageService;
+    private readonly NeuCharPivotPageAccessService _pageAccessService = pageAccessService;
     private readonly NeuCharPivotVirtualPageRuntimeService _runtimeService = runtimeService;
     private readonly RequestTenantInfo _tenantInfo = tenantInfo;
     private readonly IAdminWorkContextProvider _adminWorkContextProvider = adminWorkContextProvider;
@@ -67,11 +69,21 @@ public sealed class VirtualModel(
         HasPublishedRevision = published.Page != null && published.Revision != null;
         if (published.Revision != null)
         {
-            Title = PivotPageDefinitionJsonCodec.Parse(
-                    published.Revision.DefinitionJson,
-                    _tenantInfo?.Id ?? 0,
-                    published.Page.AdminUserId)
-                .Definition?.Title ?? Title;
+            var parsed = PivotPageDefinitionJsonCodec.Parse(
+                published.Revision.DefinitionJson,
+                _tenantInfo?.Id ?? 0,
+                published.Page.AdminUserId);
+            var access = await _pageAccessService.EvaluateAsync(
+                    parsed.Definition,
+                    _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                    HttpContext.RequestAborted)
+                .ConfigureAwait(false);
+            if (!parsed.IsValid || !access.Allowed)
+            {
+                return Forbid();
+            }
+
+            Title = parsed.Definition?.Title ?? Title;
         }
 
         return Page();
@@ -119,6 +131,15 @@ public sealed class VirtualModel(
                 success = false,
                 errorMessage = "The published virtual page definition is invalid."
             });
+        }
+        var access = await _pageAccessService.EvaluateAsync(
+                parsed.Definition,
+                _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                HttpContext.RequestAborted)
+            .ConfigureAwait(false);
+        if (!access.Allowed)
+        {
+            return Forbid();
         }
 
         return Ok(new

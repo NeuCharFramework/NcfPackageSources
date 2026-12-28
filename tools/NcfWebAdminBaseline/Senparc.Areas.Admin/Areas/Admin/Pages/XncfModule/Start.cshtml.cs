@@ -845,6 +845,11 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                     uid,
                     HttpContext.RequestAborted)
                 .ConfigureAwait(false);
+            var moduleMenu = await _neuCharPivotVirtualPageService.BuildModuleMenuAsync(
+                    xncfRegister,
+                    _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                    HttpContext.RequestAborted)
+                .ConfigureAwait(false);
             return Ok(new
             {
                 mustUpdate,
@@ -857,7 +862,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                     xncfRegister.Icon,
                     xncfRegister.Version,
                     xncfRegister.Uid,
-                    areaPageMenuItems = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuTree?.ToList() ?? new List<Ncf.Core.Areas.AreaPageMenuItem>(),
+                    areaPageMenuItems = moduleMenu,
                     virtualPages,
                     Interfaces = xncfRegister.GetType().GetInterfaces().Select(z => z.Name),
                     FunctionCount = functionParameterInfoCollection.Count,

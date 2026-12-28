@@ -977,6 +977,7 @@
     <value>暂无可排序的菜单或页面</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook 设置</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>个人站内信</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>帮助</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>功能文档</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>在新窗口打开</value></data>

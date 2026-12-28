@@ -53,6 +53,7 @@ using Microsoft.Extensions.Localization;
 using Senparc.Areas.Admin;
 using Senparc.Areas.Admin.Domain;
 using AdminMenuLocalizationService = Senparc.Areas.Admin.Domain.Services.AdminMenuLocalizationService;
+using NeuCharPivotVirtualPageService = Senparc.Areas.Admin.Domain.Services.NeuCharPivotVirtualPageService;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Ncf.Service;
@@ -72,12 +73,14 @@ namespace Senparc.Areas.Admin.Pages
         XncfModuleServiceExtension xncfModuleServiceEx,
         IAdminWorkContextProvider adminWorkContextProvider,
         AdminMenuLocalizationService menuLocalization,
+        NeuCharPivotVirtualPageService virtualPageService,
         IStringLocalizer<AdminResource> localizer)
         : BaseAdminPageModel(serviceProvider)
     {
         private readonly IServiceProvider _serviceProvider = serviceProvider;
         private readonly IAdminWorkContextProvider _adminWorkContextProvider = adminWorkContextProvider;
         private readonly AdminMenuLocalizationService _menuLocalization = menuLocalization;
+        private readonly NeuCharPivotVirtualPageService _virtualPageService = virtualPageService;
         private readonly IStringLocalizer<AdminResource> _localizer = localizer;
 
 
@@ -203,7 +206,23 @@ namespace Senparc.Areas.Admin.Pages
                 }
 
                 return data;
-            });
+            }).ToList();
+
+            var adminUserId = _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0;
+            foreach (var data in xncfModuleDtos)
+            {
+                var register = XncfRegisterManager.RegisterList
+                    .FirstOrDefault(item => item.Uid == data.Uid);
+                if (register != null)
+                {
+                    data.Menus = (await _virtualPageService.BuildModuleMenuAsync(
+                            register,
+                            adminUserId,
+                            HttpContext.RequestAborted)
+                        .ConfigureAwait(false))
+                        .ToList();
+                }
+            }
 
             return new JsonResult(new
             {

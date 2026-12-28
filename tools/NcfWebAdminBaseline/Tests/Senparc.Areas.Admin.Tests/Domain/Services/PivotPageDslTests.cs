@@ -257,6 +257,38 @@ public class PivotPageDslTests
     }
 
     [TestMethod]
+    public void JsonCodec_ParsesPageAccessPolicy()
+    {
+        var json = """
+        {
+          "pageKey": "module:restricted",
+          "title": "Restricted",
+          "access": {
+            "roleCodes": ["operator"],
+            "permissionCodes": ["orders.read"],
+            "userIds": [42, 43]
+          },
+          "nodes": [
+            { "id": "title", "type": "Text", "text": "Restricted" }
+          ]
+        }
+        """;
+
+        var parsed = PivotPageDefinitionJsonCodec.Parse(json, tenantId: 11, ownerId: 42);
+
+        Assert.IsTrue(parsed.IsValid);
+        CollectionAssert.AreEquivalent(
+            new[] { "operator" },
+            parsed.Definition!.AccessPolicy.RoleCodes.ToArray());
+        CollectionAssert.AreEquivalent(
+            new[] { "orders.read" },
+            parsed.Definition.AccessPolicy.PermissionCodes.ToArray());
+        CollectionAssert.AreEquivalent(
+            new[] { 42, 43 },
+            parsed.Definition.AccessPolicy.UserIds.ToArray());
+    }
+
+    [TestMethod]
     public void PublishedRuntimeValidationAllowsFunctionMetadataButStaticValidationDoesNot()
     {
         var definition = PivotPageDefinition.Create(

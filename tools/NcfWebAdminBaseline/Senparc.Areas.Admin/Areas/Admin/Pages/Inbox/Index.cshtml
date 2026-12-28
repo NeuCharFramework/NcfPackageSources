@@ -1,0 +1,165 @@
+@page
+@model Senparc.Areas.Admin.Areas.Admin.Pages.Inbox.IndexModel
+@{
+    ViewData["Title"] = "个人站内信";
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>个人站内信</el-breadcrumb-item>
+}
+
+<div id="admin-inbox-page" class="neuchar-page admin-inbox-page">
+    @Html.AntiForgeryToken()
+    <header class="neuchar-page-header">
+        <div>
+            <h2><i class="fa fa-envelope-o"></i> 个人站内信</h2>
+            <p>NeuBell 提供即时入口，站内信保留完整历史；消息只对当前管理员账号可见。</p>
+        </div>
+        <div class="admin-inbox-actions">
+            <el-checkbox v-model="unreadOnly" @@change="load">只看未读</el-checkbox>
+            <el-button icon="el-icon-refresh" @@click="load" :loading="loading">刷新</el-button>
+            <el-button type="primary" plain icon="el-icon-check" :disabled="!unreadCount"
+                       @@click="readAll">全部标为已读</el-button>
+        </div>
+    </header>
+
+    <el-alert v-if="!loading && !items.length" title="暂无站内信" type="info"
+              :closable="false" show-icon></el-alert>
+    <el-table v-else :data="items" border stripe v-loading="loading">
+        <el-table-column label="状态" width="80" align="center">
+            <template slot-scope="scope">
+                <el-badge is-dot :hidden="scope.row.isRead">
+                    <i :class="scope.row.isRead ? 'fa fa-envelope-open-o' : 'fa fa-envelope'"
+                       :style="{color: scope.row.isRead ? '#909399' : '#409eff'}"></i>
+                </el-badge>
+            </template>
+        </el-table-column>
+        <el-table-column label="主题" min-width="220">
+            <template slot-scope="scope">
+                <strong>{{scope.row.subject}}</strong>
+                <div class="admin-inbox-meta">{{scope.row.category}} · {{formatTime(scope.row.addTime)}}</div>
+            </template>
+        </el-table-column>
+        <el-table-column label="内容" prop="body" min-width="360" show-overflow-tooltip></el-table-column>
+        <el-table-column label="操作" width="150" fixed="right" class-name="ncf-table-actions-column">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" plain @@click="open(scope.row)">查看</el-button>
+                <el-button v-if="!scope.row.isRead" size="mini" type="text"
+                           @@click="read(scope.row)">标为已读</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+
+    <el-dialog :title="selected ? selected.subject : '站内信'" :visible.sync="dialogVisible"
+               width="620px">
+        <div v-if="selected" class="admin-inbox-detail">
+            <div class="admin-inbox-detail-meta">{{selected.category}} · {{formatTime(selected.addTime)}}</div>
+            <p>{{selected.body}}</p>
+        </div>
+        <span slot="footer">
+            <el-button @@click="dialogVisible = false">关闭</el-button>
+            <el-button v-if="selected && selected.detailUrl" type="primary"
+                       @@click="follow">前往处理</el-button>
+        </span>
+    </el-dialog>
+</div>
+
+@section Style {
+    <style>
+        .admin-inbox-actions { display: flex; align-items: center; gap: 12px; }
+        .admin-inbox-meta, .admin-inbox-detail-meta { color: #909399; font-size: 12px; margin-top: 4px; }
+        .admin-inbox-detail { line-height: 1.8; white-space: pre-wrap; }
+    </style>
+}
+
+@section scripts {
+    <script>
+        (function () {
+            const root = document.getElementById('admin-inbox-page');
+            if (!root || typeof Vue === 'undefined') return;
+            new Vue({
+                el: root,
+                data: { items: [], unreadCount: 0, unreadOnly: false, loading: false, selected: null, dialogVisible: false },
+                created() { this.load(); },
+                methods: {
+                    showMessage(type, message) {
+                        const text = String(message || '');
+                        const api = this.$message;
+                        if (typeof api === 'function') {
+                            if (typeof api[type] === 'function') return api[type](text);
+                            return api({ type: type, message: text });
+                        }
+                        if (api && typeof api[type] === 'function') return api[type](text);
+                        console.error('[NCF][Inbox] ' + type + ': ' + text);
+                    },
+                    async load() {
+                        this.loading = true;
+                        try {
+                            const response = await fetch('@Url.Page("/Inbox/Index")?handler=List&unreadOnly='
+                                + this.unreadOnly, { credentials: 'same-origin' });
+                            const body = await this.readJson(response);
+                            if (!response.ok || body.success === false) {
+                                throw new Error(body.errorMessage || body.message || '站内信加载失败');
+                            }
+                            this.items = body.items || [];
+                            this.unreadCount = Number(body.unreadCount) || 0;
+                        } catch (error) {
+                            this.showMessage('error', error.message || '站内信加载失败');
+                        } finally { this.loading = false; }
+                    },
+                    async read(item) {
+                        try {
+                            await this.post('Read', { id: item.id });
+                            item.isRead = true;
+                            this.unreadCount = Math.max(0, this.unreadCount - 1);
+                        } catch (error) {
+                            this.showMessage('error', error.message || '标记已读失败');
+                        }
+                    },
+                    async readAll() {
+                        try {
+                            await this.post('ReadAll', {});
+                            this.items.forEach(item => { item.isRead = true; });
+                            this.unreadCount = 0;
+                        } catch (error) {
+                            this.showMessage('error', error.message || '标记已读失败');
+                        }
+                    },
+                    open(item) {
+                        this.selected = item;
+                        this.dialogVisible = true;
+                        if (!item.isRead) this.read(item);
+                    },
+                    follow() {
+                        if (this.selected && this.selected.detailUrl) window.location.href = this.selected.detailUrl;
+                    },
+                    async post(handler, payload) {
+                        const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                        const response = await fetch('@Url.Page("/Inbox/Index")?handler=' + handler, {
+                            method: 'POST', credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                            body: JSON.stringify(payload)
+                        });
+                        const body = await this.readJson(response);
+                        if (!response.ok || body.success === false) throw new Error(body.errorMessage || '操作失败');
+                        return body;
+                    },
+                    async readJson(response) {
+                        const text = await response.text();
+                        try {
+                            return JSON.parse(text);
+                        } catch (_) {
+                            throw new Error(response.redirected
+                                ? '登录状态已失效，请重新登录后重试。'
+                                : '服务器返回了非 JSON 响应，请检查站内信页面请求。');
+                        }
+                    },
+                    formatTime(value) {
+                        return value ? new Date(value).toLocaleString() : '';
+                    }
+                }
+            });
+        })();
+    </script>
+}

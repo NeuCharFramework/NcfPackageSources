@@ -61,6 +61,49 @@ public enum PivotPageScope
     Object = 4
 }
 
+/// <summary>
+/// Describes who may open a published virtual page. Empty lists mean that the
+/// page uses the enclosing authenticated-admin policy without extra filtering.
+/// </summary>
+public sealed record PivotPageAccessPolicy
+{
+    public IReadOnlyList<string> RoleCodes { get; init; } =
+        Array.Empty<string>();
+
+    public IReadOnlyList<string> PermissionCodes { get; init; } =
+        Array.Empty<string>();
+
+    public IReadOnlyList<int> UserIds { get; init; } =
+        Array.Empty<int>();
+
+    public bool IsUnrestricted =>
+        RoleCodes.Count == 0
+        && PermissionCodes.Count == 0
+        && UserIds.Count == 0;
+
+    public static PivotPageAccessPolicy Create(
+        IEnumerable<string>? roleCodes,
+        IEnumerable<string>? permissionCodes,
+        IEnumerable<int>? userIds) =>
+        new()
+        {
+            RoleCodes = NormalizeCodes(roleCodes),
+            PermissionCodes = NormalizeCodes(permissionCodes),
+            UserIds = (userIds ?? Array.Empty<int>())
+                .Where(value => value > 0)
+                .Distinct()
+                .ToArray()
+        };
+
+    private static IReadOnlyList<string> NormalizeCodes(
+        IEnumerable<string>? values) =>
+        (values ?? Array.Empty<string>())
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+}
+
 /// <summary>Describes one safe value binding passed to a page Function.</summary>
 public sealed record PivotPageValueBinding
 {
@@ -200,6 +243,7 @@ public sealed record PivotPageDefinition
     public string Title { get; }
     public int TenantId { get; }
     public int OwnerId { get; }
+    public PivotPageAccessPolicy AccessPolicy { get; }
     public IReadOnlyList<string> Parameters { get; }
     public IReadOnlyList<PivotPageNode> Nodes { get; }
 
@@ -208,6 +252,7 @@ public sealed record PivotPageDefinition
         string title,
         int tenantId,
         int ownerId,
+        PivotPageAccessPolicy? accessPolicy,
         IEnumerable<string>? parameters,
         IEnumerable<PivotPageNode>? nodes)
     {
@@ -216,6 +261,7 @@ public sealed record PivotPageDefinition
         Title = NormalizeRequired(title, nameof(title));
         TenantId = tenantId;
         OwnerId = ownerId;
+        AccessPolicy = accessPolicy ?? new PivotPageAccessPolicy();
         Parameters = NormalizeList(parameters);
         Nodes = (nodes ?? Array.Empty<PivotPageNode>()).ToArray();
     }
@@ -227,8 +273,9 @@ public sealed record PivotPageDefinition
         int tenantId,
         int ownerId,
         IEnumerable<string>? parameters,
-        IEnumerable<PivotPageNode>? nodes) =>
-        new(pageKey, title, tenantId, ownerId, parameters, nodes);
+        IEnumerable<PivotPageNode>? nodes,
+        PivotPageAccessPolicy? accessPolicy = null) =>
+        new(pageKey, title, tenantId, ownerId, accessPolicy, parameters, nodes);
 
     private static IReadOnlyList<string> NormalizeList(IEnumerable<string>? values) =>
         (values ?? Array.Empty<string>())
@@ -258,6 +305,7 @@ public static class PivotPageDefinitionValidator
     public const int MaxNodes = 100;
     public const int MaxDepth = 8;
     public const int MaxParameters = 32;
+    public const int MaxAccessSubjects = 128;
 
     /// <summary>
     /// Validates tenant/owner binding, node shape, Function allow-list, and parameter sources.
@@ -291,6 +339,31 @@ public static class PivotPageDefinitionValidator
         if (definition.Parameters.Count > MaxParameters)
         {
             errors.Add(Error("page.parameters.limit", "$.parameters", "The page declares too many parameters."));
+        }
+        if (definition.AccessPolicy.RoleCodes.Count
+                + definition.AccessPolicy.PermissionCodes.Count
+                + definition.AccessPolicy.UserIds.Count
+            > MaxAccessSubjects)
+        {
+            errors.Add(Error(
+                "page.access.limit",
+                "$.access",
+                "The page access policy contains too many subjects."));
+        }
+        ValidateAccessCodes(
+            definition.AccessPolicy.RoleCodes,
+            "$.access.roleCodes",
+            errors);
+        ValidateAccessCodes(
+            definition.AccessPolicy.PermissionCodes,
+            "$.access.permissionCodes",
+            errors);
+        if (definition.AccessPolicy.UserIds.Any(value => value <= 0))
+        {
+            errors.Add(Error(
+                "page.access.user.invalid",
+                "$.access.userIds",
+                "Page access user identifiers must be positive."));
         }
 
         var parameters = definition.Parameters.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -566,6 +639,23 @@ public static class PivotPageDefinitionValidator
 
     private static PivotPageValidationError Error(string code, string path, string message) =>
         new(code, path, message);
+
+    private static void ValidateAccessCodes(
+        IEnumerable<string> values,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        foreach (var value in values ?? Array.Empty<string>())
+        {
+            if (string.IsNullOrWhiteSpace(value) || value.Length > 200)
+            {
+                errors.Add(Error(
+                    "page.access.code.invalid",
+                    path,
+                    "Page access role and permission codes must be bounded values."));
+            }
+        }
+    }
 }
 
 /// <summary>Contains the result of parsing an untrusted page JSON document.</summary>
@@ -609,6 +699,7 @@ public static class PivotPageDefinitionJsonCodec
             var root = document.RootElement;
             var pageKey = ReadString(root, "pageKey");
             var title = ReadString(root, "title");
+            var accessPolicy = ReadAccessPolicy(root, "$.access", errors);
             var parameters = ReadStringArray(root, "parameters", "$.parameters", errors);
             var nodes = ReadNodes(root, "nodes", "$.nodes", errors);
 
@@ -635,7 +726,8 @@ public static class PivotPageDefinitionJsonCodec
                     tenantId,
                     ownerId,
                     parameters,
-                    nodes),
+                    nodes,
+                    accessPolicy),
                 errors);
         }
         catch (JsonException)
@@ -992,6 +1084,66 @@ public static class PivotPageDefinitionJsonCodec
             values.Add(item.GetString()!.Trim());
         }
         return values;
+    }
+
+    private static PivotPageAccessPolicy ReadAccessPolicy(
+        JsonElement parent,
+        string path,
+        ICollection<PivotPageValidationError> errors)
+    {
+        if (!TryGetProperty(parent, "access", out var value))
+        {
+            return new PivotPageAccessPolicy();
+        }
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add(Error(
+                "page.access.object.required",
+                path,
+                "Page access policy must be an object."));
+            return new PivotPageAccessPolicy();
+        }
+
+        var roleCodes = ReadStringArray(
+            value,
+            "roleCodes",
+            $"{path}.roleCodes",
+            errors);
+        var permissionCodes = ReadStringArray(
+            value,
+            "permissionCodes",
+            $"{path}.permissionCodes",
+            errors);
+        var userIds = new List<int>();
+        if (TryGetProperty(value, "userIds", out var users))
+        {
+            if (users.ValueKind != JsonValueKind.Array)
+            {
+                errors.Add(Error(
+                    "page.access.users.array.required",
+                    $"{path}.userIds",
+                    "Page access user identifiers must be an array."));
+            }
+            else
+            {
+                foreach (var user in users.EnumerateArray())
+                {
+                    if (user.ValueKind != JsonValueKind.Number
+                        || !user.TryGetInt32(out var userId)
+                        || userId <= 0)
+                    {
+                        errors.Add(Error(
+                            "page.access.user.invalid",
+                            $"{path}.userIds",
+                            "Page access user identifiers must be positive integers."));
+                        continue;
+                    }
+                    userIds.Add(userId);
+                }
+            }
+        }
+
+        return PivotPageAccessPolicy.Create(roleCodes, permissionCodes, userIds);
     }
 
     private static string? ReadString(JsonElement parent, string propertyName) =>

@@ -11,7 +11,13 @@
             submitting: false,
             publishing: false,
             revision: 0,
-            definition: { pageKey: root.dataset.pageKey || '', title: root.dataset.title || '', parameters: [], nodes: [] },
+            definition: {
+                pageKey: root.dataset.pageKey || '',
+                title: root.dataset.title || '',
+                access: { roleCodes: [], permissionCodes: [], userIds: [] },
+                parameters: [],
+                nodes: []
+            },
             moduleUid: root.dataset.moduleUid || '',
             functions: [],
             selectedId: '',
@@ -82,6 +88,27 @@
             functionValue: {
                 get() { return this.selected ? (this.selected.moduleUid || '') + '|' + (this.selected.functionKey || '') : ''; },
                 set(value) { this.changeFunction(value); }
+            },
+            accessRoleCodesText: {
+                get() { return (this.definition.access?.roleCodes || []).join(', '); },
+                set(value) { this.setAccessCodes('roleCodes', value); }
+            },
+            accessPermissionCodesText: {
+                get() { return (this.definition.access?.permissionCodes || []).join(', '); },
+                set(value) { this.setAccessCodes('permissionCodes', value); }
+            },
+            accessUserIdsText: {
+                get() { return (this.definition.access?.userIds || []).join(', '); },
+                set(value) {
+                    if (!this.definition.access) {
+                        this.$set(this.definition, 'access', { roleCodes: [], permissionCodes: [], userIds: [] });
+                    }
+                    const ids = String(value || '')
+                        .split(',')
+                        .map(item => Number(String(item).trim()))
+                        .filter(item => Number.isInteger(item) && item > 0);
+                    this.$set(this.definition.access, 'userIds', Array.from(new Set(ids)));
+                }
             },
             selectedFunctionParameters() {
                 if (!this.selected || this.selected.type !== 'Function') return [];
@@ -308,6 +335,16 @@
             setSelectedId(value) {
                 if (this.selected) this.$set(this.selected, 'id', value);
             },
+            setAccessCodes(name, value) {
+                if (!this.definition.access) {
+                    this.$set(this.definition, 'access', { roleCodes: [], permissionCodes: [], userIds: [] });
+                }
+                const values = String(value || '')
+                    .split(',')
+                    .map(item => item.trim())
+                    .filter(Boolean);
+                this.$set(this.definition.access, name, Array.from(new Set(values)));
+            },
             findNode(nodes, id) {
                 for (const node of (nodes || [])) {
                     if (node.id === id) return node;
@@ -324,6 +361,16 @@
             },
             normalizeDefinition() {
                 this.definition.nodes = this.definition.nodes || [];
+                if (!this.definition.access) {
+                    this.$set(this.definition, 'access', {
+                        roleCodes: [],
+                        permissionCodes: [],
+                        userIds: []
+                    });
+                }
+                this.definition.access.roleCodes = this.definition.access.roleCodes || [];
+                this.definition.access.permissionCodes = this.definition.access.permissionCodes || [];
+                this.definition.access.userIds = this.definition.access.userIds || [];
                 this.collectNodes(this.definition.nodes, node => {
                     if (!node.properties) this.$set(node, 'properties', {});
                     if (!node.columns) this.$set(node, 'columns', []);

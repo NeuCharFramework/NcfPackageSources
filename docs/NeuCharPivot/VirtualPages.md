@@ -69,6 +69,9 @@ Recommended AI generation rules:
 - connect `Button` through `properties.functionNodeId`;
 - declare every `PageParameter` in the root `parameters` array;
 - never invent tenant, owner, permission, or Function capability values;
+- use the optional root `access` object to restrict page visibility with
+  `roleCodes`, `permissionCodes`, or `userIds`; any matching subject grants
+  access, while empty lists allow every authenticated administrator;
 - keep text in `Text`/`Alert` properties, never raw HTML or scripts;
 - return only the blueprint JSON, without Markdown fences, when calling an
   automated import endpoint.
@@ -148,3 +151,46 @@ Module Functions should be exposed through the normal FunctionRender/
 Abstractions contracts. Cross-module calls are represented by the target
 module UID and Function key in the page definition; the same server-side
 authorization path is used regardless of which module owns the Function.
+
+## Administrator acceptance script
+
+1. Sign in as an administrator with permission to create and approve ChangeSets.
+2. Open the global NeuCharPivot page catalog and choose **Create page**.
+3. Select the target XNCF module, enter a title and local page key, then create
+   the page. The qualified key should be `<moduleUid>:<pageKey>`.
+4. In the visual editor, drag a `Grid`, `Text`, `Function`, `Table`, `Input`,
+   and `Button` onto the canvas. Put the `Table` inside the `Grid`, bind it to
+   the `Function`, and set the `Button` to call a Function node.
+5. Use the page access section to leave the page open to all administrators,
+   or enter role codes, permission codes, and/or administrator IDs. Access
+   lists use OR semantics; the server remains authoritative.
+6. Save the draft. Confirm that the returned revision is non-zero, then submit
+   it for approval. Use a different administrator for an R2 or higher change.
+7. Approve it from the ChangeSet review page. The submitting administrator
+   should receive both a NeuBell item and a durable personal inbox message.
+8. Click the NeuBell item or open the personal inbox and choose **Go to
+   handling**. The page editor should open with the correct module and page key.
+9. Publish the approved revision. Return to the owning XNCF module and open
+   the page from its virtual-page menu entry.
+10. Verify that the page renders in the selected theme, the table receives
+    real Function output, inputs are accepted, and the button executes only
+    when both page access and Function policy allow it.
+
+## Operator access script
+
+1. Sign in as an operator account with a role or permission included in the
+   page access policy.
+2. Open the owning XNCF module and select the virtual page from its menu.
+3. Confirm that the page definition loads and that the operator can use its
+   inputs and permitted buttons.
+4. Sign in as a second operator that does not match the policy. The page
+   route and the published page API must both refuse access; posting a Function
+   request directly must also be denied.
+5. Add a new role or permission to the policy, publish a new revision, and
+   repeat step 1 to confirm access changes only after publication.
+
+NeuBell is the real-time, compact entry point for actionable unread items.
+Personal inbox messages are the durable record and can be revisited, filtered,
+marked read, or followed to the owning page. A module should publish durable
+messages through `IUserMessagePublisher`; it should not depend directly on
+the Admin UI or on NeuBell internals.

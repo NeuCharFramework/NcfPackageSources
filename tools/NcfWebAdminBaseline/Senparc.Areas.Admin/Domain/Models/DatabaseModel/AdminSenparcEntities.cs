@@ -136,6 +136,11 @@ namespace Senparc.Areas.Admin.Domain.Models
         public DbSet<NeuBellWebHookLog> NeuBellWebHookLogs { get; set; }
 
         /// <summary>
+        /// Gets durable personal inbox messages for administrators.
+        /// </summary>
+        public DbSet<AdminInboxMessage> AdminInboxMessages { get; set; }
+
+        /// <summary>
         /// Gets or sets the weixin claw admin bindings.
         /// </summary>
         public DbSet<WeixinClawAdminBinding> WeixinClawAdminBindings { get; set; }

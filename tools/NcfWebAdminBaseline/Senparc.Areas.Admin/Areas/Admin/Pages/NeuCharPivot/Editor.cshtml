@@ -147,6 +147,24 @@
 
         <aside class="pivot-editor-inspector">
             <h3>属性</h3>
+            <section class="pivot-editor-page-access">
+                <h4><i class="fa fa-shield"></i> 页面访问</h4>
+                <p class="pivot-editor-help">留空表示所有已登录后台管理员可见；任一用户、角色或权限码命中即可访问。服务端会在打开页面和调用 Function 前再次校验。</p>
+                <el-form label-position="top" size="small">
+                    <el-form-item label="允许角色码">
+                        <el-input v-model="accessRoleCodesText" type="textarea" :rows="2"
+                                  placeholder="多个值用逗号分隔，例如 operator, customer-service"></el-input>
+                    </el-form-item>
+                    <el-form-item label="允许权限码">
+                        <el-input v-model="accessPermissionCodesText" type="textarea" :rows="2"
+                                  placeholder="多个值用逗号分隔，例如 weixin.customer.read"></el-input>
+                    </el-form-item>
+                    <el-form-item label="允许管理员 ID">
+                        <el-input v-model="accessUserIdsText" type="text"
+                                  placeholder="多个数字用逗号分隔，例如 2, 8"></el-input>
+                    </el-form-item>
+                </el-form>
+            </section>
             <div v-if="selected">
                 <el-form label-position="top" size="small">
                     <el-form-item label="组件 ID"><el-input :value="selected.id" maxlength="80" @@input="setSelectedId"></el-input></el-form-item>

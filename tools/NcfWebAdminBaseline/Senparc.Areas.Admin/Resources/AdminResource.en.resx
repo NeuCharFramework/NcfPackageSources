@@ -933,6 +933,7 @@
     <value>No sortable menus or pages</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook Settings</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Personal inbox</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Help</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Feature documentation</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Open in new window</value></data>

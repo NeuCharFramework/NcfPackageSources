@@ -37,17 +37,20 @@ public sealed class NeuCharPivotVirtualPageRuntimeService
 {
     private readonly NeuCharPivotPageService _pageService;
     private readonly NeuCharPivotVirtualPageService _virtualPageService;
+    private readonly NeuCharPivotPageAccessService _pageAccessService;
     private readonly NeuCharPivotGlobalFunctionService _globalFunctionService;
     private readonly RequestTenantInfo _tenantInfo;
 
     public NeuCharPivotVirtualPageRuntimeService(
         NeuCharPivotPageService pageService,
         NeuCharPivotVirtualPageService virtualPageService,
+        NeuCharPivotPageAccessService pageAccessService,
         NeuCharPivotGlobalFunctionService globalFunctionService,
         RequestTenantInfo tenantInfo)
     {
         _pageService = pageService;
         _virtualPageService = virtualPageService;
+        _pageAccessService = pageAccessService;
         _globalFunctionService = globalFunctionService;
         _tenantInfo = tenantInfo;
     }
@@ -87,6 +90,15 @@ public sealed class NeuCharPivotVirtualPageRuntimeService
         if (!validation.IsValid)
         {
             return Denied("page-invalid", "The virtual page definition is invalid.");
+        }
+        var pageAccess = await _pageAccessService.EvaluateAsync(
+                parsed.Definition,
+                adminUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (!pageAccess.Allowed)
+        {
+            return Denied(pageAccess.Code, pageAccess.Reason);
         }
 
         var node = FindFunctionNode(parsed.Definition!.Nodes, nodeId);

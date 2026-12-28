@@ -293,6 +293,10 @@ namespace Senparc.Areas.Admin
 
             services.AddScoped<IAdminUserInfoRepository, AdminUserInfoRepository>();
             services.AddScoped<IAdminAuthConfigRepository, AdminAuthConfigRepository>();
+            services.AddScoped<IAdminInboxMessageRepository, AdminInboxMessageRepository>();
+            services.AddScoped<AdminInboxMessageService>();
+            services.AddScoped<Senparc.Ncf.Shared.Abstractions.UserMessages.IUserMessagePublisher>(
+                serviceProvider => serviceProvider.GetRequiredService<AdminInboxMessageService>());
             services.AddScoped<InstallerService>();
             services.AddScoped<Senparc.Ncf.Shared.Abstractions.Installation.IInstallerAdminBootstrapService,
                 InstallerAdminBootstrapService>();
@@ -330,6 +334,7 @@ namespace Senparc.Areas.Admin
             services.AddScoped<NeuCharPivotBoardService>();
             services.AddScoped<NeuCharPivotPageRevisionService>();
             services.AddScoped<NeuCharPivotPageService>();
+            services.AddScoped<NeuCharPivotPageAccessService>();
             services.AddScoped<NeuCharPivotVirtualPageService>();
             services.AddScoped<NeuCharPivotVirtualPageRuntimeService>();
             services.AddScoped<NeuCharPivotPublishedPageAppService>();
@@ -377,6 +382,9 @@ namespace Senparc.Areas.Admin
             services.AddSingleton<ChangeSetOutcomeNeuBellProvider>();
             services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
                 serviceProvider => serviceProvider.GetRequiredService<ChangeSetOutcomeNeuBellProvider>());
+            services.AddSingleton<AdminInboxNeuBellProvider>();
+            services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<AdminInboxNeuBellProvider>());
             services.AddScoped<INeuBellModuleAvailabilityService, NeuBellModuleAvailabilityService>();
             services.AddScoped<NeuBellProviderCatalog>();
             services.AddScoped<NeuBellSnapshotService>();

@@ -209,6 +209,79 @@ assert.ok(registeredVueComponents['workflow-rich-text-input'],
     'Workflow text fields should share a registered rich-text formula input component.');
 assert.match(registeredVueComponents['workflow-rich-text-input'].template, /workflow-rich-text-badge/,
     'The shared text input should visibly identify formula support.');
+
+const unchangedCanvasSize = { width: 1200, height: 760 };
+let canvasViewportRefreshCount = 0;
+const stableCanvasContext = {
+    form: { graph: { nodes: [{ x: 40, y: 40 }, { x: 880, y: 550 }] } },
+    canvasSize: unchangedCanvasSize,
+    refreshCanvasViewport() { canvasViewportRefreshCount += 1; }
+};
+vueOptions.methods.updateCanvasSize.call(stableCanvasContext);
+assert.strictEqual(stableCanvasContext.canvasSize, unchangedCanvasSize,
+    'Pointer movement inside the existing canvas bounds must not replace the reactive canvas size.');
+assert.strictEqual(canvasViewportRefreshCount, 0,
+    'Pointer movement inside the existing canvas bounds must not schedule an unnecessary viewport measurement.');
+stableCanvasContext.form.graph.nodes[1].x = 1000;
+vueOptions.methods.updateCanvasSize.call(stableCanvasContext);
+assert.deepStrictEqual(stableCanvasContext.canvasSize, { width: 1320, height: 760 },
+    'The canvas should still grow when a node moves beyond its current bounds.');
+assert.strictEqual(canvasViewportRefreshCount, 1,
+    'Growing the canvas should refresh its measured viewport exactly once.');
+
+const geometryGraph = {
+    nodes: [
+        { id: 'source', type: 'manual-trigger', x: 30, y: 40 },
+        { id: 'target', type: 'loop-end', x: 300, y: 400 }
+    ]
+};
+const geometryContext = {
+    form: { graph: geometryGraph },
+    graphNodeById: vueOptions.computed.graphNodeById.call({ form: { graph: geometryGraph } }),
+    isHorizontalLayout() { return false; }
+};
+assert.deepStrictEqual(
+    vueOptions.methods.edgeStart.call(geometryContext, { source: 'source' }),
+    { x: 140, y: 132 },
+    'Canvas edge geometry should resolve node endpoints through the shared node index.');
+assert.deepStrictEqual(
+    vueOptions.methods.edgeEnd.call(geometryContext, { target: 'target', targetHandle: 'continue' }),
+    { x: 371, y: 400 },
+    'Loop-end edge geometry should preserve its input-port offset when using the node index.');
+
+const originalRequestAnimationFrame = sandbox.window.requestAnimationFrame;
+const originalCancelAnimationFrame = sandbox.window.cancelAnimationFrame;
+const scheduledPointerFrames = [];
+let cancelledPointerFrame = null;
+sandbox.window.requestAnimationFrame = callback => {
+    scheduledPointerFrames.push(callback);
+    return scheduledPointerFrames.length;
+};
+sandbox.window.cancelAnimationFrame = frame => { cancelledPointerFrame = frame; };
+const processedPointerMoves = [];
+const pointerMoveContext = {
+    canvasPan: { active: false },
+    selectionBox: { active: false },
+    dragState: {},
+    connectionDraft: { sourceId: '' },
+    _pendingPointerMove: null,
+    _pointerMoveFrame: null,
+    _pointerMoveFrameIsAnimation: false,
+    flushPointerMove() { vueOptions.methods.flushPointerMove.call(this); },
+    processPointerMove(event) { processedPointerMoves.push(event); }
+};
+vueOptions.methods.onPointerMove.call(pointerMoveContext, { clientX: 1 });
+vueOptions.methods.onPointerMove.call(pointerMoveContext, { clientX: 2 });
+assert.strictEqual(scheduledPointerFrames.length, 1,
+    'Multiple pointer events in one display frame should schedule only one canvas update.');
+scheduledPointerFrames[0]();
+assert.deepStrictEqual(processedPointerMoves.map(event => event.clientX), [2],
+    'Canvas rendering should process only the newest pointer position in a display frame.');
+assert.strictEqual(cancelledPointerFrame, 1,
+    'Flushing a scheduled pointer update should cancel its now-redundant frame callback.');
+sandbox.window.requestAnimationFrame = originalRequestAnimationFrame;
+sandbox.window.cancelAnimationFrame = originalCancelAnimationFrame;
+
 assert.match(registeredVueComponents['workflow-rich-text-input'].template, /@mouseup\.stop/,
     'Formula editor controls must keep their pointer completion event away from the canvas handler.');
 assert.match(workflowPageMarkup, /@@mouseup\.native\.stop/,
@@ -1647,11 +1720,23 @@ const connectorNode = {
     }
 };
 const connectorActionParameter = connectorParameterOptions[1];
+const cachedConnectorOptions = vueOptions.computed.selectedNodeParameterOptions.call({
+    selectedNode: connectorNode,
+    selectedFunctionParameters: connectorParameterOptions,
+    connectorActionOptionInstanceId: vueOptions.methods.connectorActionOptionInstanceId,
+    isBinding(value) { return !!value && typeof value === 'object' && !!value.$source; },
+    isTemplateValue(value) { return !!value && typeof value === 'object' && !!value.$template; }
+});
+const cachedConnectorSelectionContext = {
+    ...connectorSelectionContext,
+    selectedNode: connectorNode,
+    selectedNodeParameterOptions: cachedConnectorOptions
+};
 assert.deepStrictEqual(
-    vueOptions.methods.parameterOptions.call(connectorSelectionContext, connectorNode, connectorActionParameter)
+    vueOptions.methods.parameterOptions.call(cachedConnectorSelectionContext, connectorNode, connectorActionParameter)
         .map(option => option.text),
     ['Connector A · shared', 'Connector A · only-a'],
-    'Connector ActionKey options must be filtered to the selected connector instance.');
+    'Connector ActionKey options must be filtered to the selected connector instance and reuse the selected-node cache.');
 const changedConnectorNode = {
     config: {
         moduleUid: connectorFunction.moduleUid,

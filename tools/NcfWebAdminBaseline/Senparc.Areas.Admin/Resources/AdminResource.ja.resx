@@ -921,6 +921,7 @@
     <value>並べ替え可能なメニューやページがありません</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook 設定</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>個人受信トレイ</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>ヘルプ</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>機能ドキュメント</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>新しいウィンドウで開く</value></data>

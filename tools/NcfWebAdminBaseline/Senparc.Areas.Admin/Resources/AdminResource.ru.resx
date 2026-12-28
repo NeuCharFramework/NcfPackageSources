@@ -921,6 +921,7 @@
     <value>Нет меню или страниц для сортировки</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>Настройки WebHook</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Личные сообщения</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Справка</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Документация функции</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Открыть в новом окне</value></data>

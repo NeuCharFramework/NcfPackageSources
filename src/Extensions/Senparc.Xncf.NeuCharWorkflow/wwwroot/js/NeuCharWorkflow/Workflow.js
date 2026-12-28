@@ -357,6 +357,9 @@ new Vue({
             const keyword = this.keyword.trim().toLowerCase();
             return keyword ? this.workflows.filter(item => String(item.name).toLowerCase().includes(keyword)) : this.workflows;
         },
+        graphNodeById() {
+            return new Map((this.form.graph.nodes || []).map(node => [node.id, node]));
+        },
         selectedNode() { return this.form.graph.nodes.find(node => node.id === this.selectedNodeId); },
         selectedNodes() {
             const selectedIds = new Set(this.selectedNodeIds || []);
@@ -368,6 +371,32 @@ new Vue({
             return this.selectedNode && this.selectedNode.type === 'function'
                 ? this.findFunction(this.selectedNode.config)
                 : null;
+        },
+        selectedFunctionParameters() {
+            return this.selectedFunction ? this.functionParameters(this.selectedFunction) : [];
+        },
+        selectedNodeParameterOptions() {
+            const node = this.selectedNode;
+            if (!node?.config?.parameters) return new Map();
+
+            const instanceParameter = this.selectedFunctionParameters.find(item =>
+                String(item?.name || '').toLowerCase() === 'instanceid');
+            if (!instanceParameter) return new Map();
+
+            const instanceValue = node.config.parameters[instanceParameter.name];
+            if (this.isBinding(instanceValue) || this.isTemplateValue(instanceValue)) return new Map();
+            const instanceId = String(instanceValue || '').trim().toLowerCase();
+            if (!instanceId) return new Map();
+
+            const scopedOptions = new Map();
+            this.selectedFunctionParameters.forEach(parameter => {
+                const options = Array.isArray(parameter?.options) ? parameter.options : [];
+                if (!options.some(option => this.connectorActionOptionInstanceId(option))) return;
+                const matchingOptions = options.filter(option =>
+                    this.connectorActionOptionInstanceId(option).toLowerCase() === instanceId);
+                scopedOptions.set(String(parameter?.name || '').toLowerCase(), matchingOptions);
+            });
+            return scopedOptions;
         },
         selectedWorkflowObject() {
             if (!this.selectedNode || !['agent', 'agent-group', 'a2a'].includes(this.selectedNode.type)) return null;
@@ -652,6 +681,9 @@ new Vue({
         inspectorCollapsed() { this.refreshCanvasViewportAfterPaneTransition(); }
     },
     async created() {
+        this._pendingPointerMove = null;
+        this._pointerMoveFrame = null;
+        this._pointerMoveFrameIsAnimation = false;
         this.loadPinnedFunctions();
         await this.loadAll();
         await this.openTaskRoute();
@@ -685,6 +717,7 @@ new Vue({
         window.removeEventListener('beforeunload', this.onBeforeUnload);
         window.removeEventListener('resize', this.updateCanvasViewport);
         window.removeEventListener('scroll', this.updateCanvasViewport, true);
+        this.cancelPendingPointerMove();
         if (typeof document !== 'undefined') document.removeEventListener('click', this.onDocumentClick, true);
         if (this.canvasResizeObserver) this.canvasResizeObserver.disconnect();
         if (this.workflowClockTimer !== null && this.workflowClockTimer !== undefined && typeof window !== 'undefined') {
@@ -2042,6 +2075,43 @@ new Vue({
             event.preventDefault();
         },
         onPointerMove(event) {
+            if (!this.canvasPan.active && !this.selectionBox.active && !this.dragState && !this.connectionDraft.sourceId) return;
+            this._pendingPointerMove = event;
+            if (this._pointerMoveFrame !== null) return;
+
+            if (typeof window.requestAnimationFrame === 'function') {
+                this._pointerMoveFrameIsAnimation = true;
+                this._pointerMoveFrame = window.requestAnimationFrame(() => this.flushPointerMove());
+            } else {
+                this._pointerMoveFrameIsAnimation = false;
+                this._pointerMoveFrame = window.setTimeout(() => this.flushPointerMove(), 16);
+            }
+        },
+        cancelPendingPointerMove() {
+            if (this._pointerMoveFrame !== null) {
+                if (this._pointerMoveFrameIsAnimation && typeof window.cancelAnimationFrame === 'function') {
+                    window.cancelAnimationFrame(this._pointerMoveFrame);
+                } else if (typeof window.clearTimeout === 'function') {
+                    window.clearTimeout(this._pointerMoveFrame);
+                }
+            }
+            this._pointerMoveFrame = null;
+            this._pendingPointerMove = null;
+        },
+        flushPointerMove() {
+            const event = this._pendingPointerMove;
+            if (this._pointerMoveFrame !== null) {
+                if (this._pointerMoveFrameIsAnimation && typeof window.cancelAnimationFrame === 'function') {
+                    window.cancelAnimationFrame(this._pointerMoveFrame);
+                } else if (typeof window.clearTimeout === 'function') {
+                    window.clearTimeout(this._pointerMoveFrame);
+                }
+            }
+            this._pointerMoveFrame = null;
+            this._pendingPointerMove = null;
+            if (event) this.processPointerMove(event);
+        },
+        processPointerMove(event) {
             if (this.canvasPan.active) {
                 const canvas = this.$refs.canvas;
                 if (canvas) {
@@ -2087,6 +2157,7 @@ new Vue({
             }
         },
         onPointerUp(event) {
+            this.flushPointerMove();
             const panMoved = !!(this.canvasPan.active && this.canvasPan.moved);
             const target = event && event.target;
             const pointerOnFormulaControl = !!(target && target.closest && target.closest('.workflow-rich-text-input, .parameter-template-actions'));
@@ -2155,7 +2226,7 @@ new Vue({
             return closestEdge;
         },
         edgeStart(edge) {
-            const source = this.form.graph.nodes.find(node => node.id === edge.source);
+            const source = this.graphNodeById.get(edge.source);
             if (!source) return { x: 0, y: 0 };
             if (this.isHorizontalLayout()) {
                 const offset = source.type === 'condition'
@@ -2169,7 +2240,7 @@ new Vue({
             return { x: Number(source.x) + offset, y: Number(source.y) + 92 };
         },
         edgeEnd(edge) {
-            const target = this.form.graph.nodes.find(node => node.id === edge.target);
+            const target = this.graphNodeById.get(edge.target);
             if (target && target.type === 'loop-end') {
                 if (this.isHorizontalLayout()) {
                     return { x: Number(target.x), y: Number(target.y) + (edge.targetHandle === 'break' ? 68 : 24) };
@@ -2532,8 +2603,13 @@ new Vue({
             this.updateCanvasSize();
         },
         updateCanvasSize() {
-            const maxX = Math.max(1100, ...this.form.graph.nodes.map(node => Number(node.x) + 320));
-            const maxY = Math.max(680, ...this.form.graph.nodes.map(node => Number(node.y) + 210));
+            let maxX = 1100;
+            let maxY = 680;
+            this.form.graph.nodes.forEach(node => {
+                maxX = Math.max(maxX, Number(node.x) + 320);
+                maxY = Math.max(maxY, Number(node.y) + 210);
+            });
+            if (this.canvasSize.width === maxX && this.canvasSize.height === maxY) return;
             this.canvasSize = { width: maxX, height: maxY };
             if (typeof this.refreshCanvasViewport === 'function') this.refreshCanvasViewport();
         },
@@ -2589,12 +2665,12 @@ new Vue({
             };
         },
         minimapEdgeStart(edge) {
-            const node = this.form.graph.nodes.find(item => item.id === edge.source);
+            const node = this.graphNodeById.get(edge.source);
             const metrics = this.minimapMetrics;
             return { x: (Number(node?.x || 0) + 110) * metrics.scale, y: (Number(node?.y || 0) + 92) * metrics.scale };
         },
         minimapEdgeEnd(edge) {
-            const node = this.form.graph.nodes.find(item => item.id === edge.target);
+            const node = this.graphNodeById.get(edge.target);
             const metrics = this.minimapMetrics;
             return { x: (Number(node?.x || 0) + 110) * metrics.scale, y: Number(node?.y || 0) * metrics.scale };
         },
@@ -2761,6 +2837,11 @@ new Vue({
         },
         parameterOptions(node, parameter) {
             const options = Array.isArray(parameter?.options) ? parameter.options : [];
+            if (node === this.selectedNode) {
+                const cachedOptions = this.selectedNodeParameterOptions.get(String(parameter?.name || '').toLowerCase());
+                if (cachedOptions) return cachedOptions;
+            }
+
             const scopedOptions = options.filter(option => this.connectorActionOptionInstanceId(option));
             if (!scopedOptions.length || !node?.config?.parameters) return options;
 

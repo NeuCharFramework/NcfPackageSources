@@ -23,11 +23,13 @@ using Senparc.CO2NET;
 using Senparc.CO2NET.ApiBind;
 using Senparc.CO2NET.WebApi;
 using Senparc.Ncf.AreaBase.Admin.Filters;
+using Senparc.Ncf.Core.Authorization;
 using Senparc.Ncf.Core.Cache;
 using Senparc.Ncf.Core.Config;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Ncf.Database;
 using Senparc.Ncf.Repository;
 using Senparc.Ncf.Service;
@@ -126,6 +128,10 @@ public class NeuCharPivotPublishedPageHttpIntegrationTests
             builder.Services.AddSingleton<NeuCharFunctionProvitAccessService>(
                 functionPolicyService);
             builder.Services.AddSingleton<XncfModuleService>(moduleService);
+            builder.Services.AddSingleton(new NeuCharPivotPageAccessService(
+                new Mock<IAdminWorkContextProvider>().Object,
+                new Mock<ICheckPermission>().Object,
+                new HttpContextAccessor()));
             builder.Services.AddSingleton<NeuCharFunctionService>();
             builder.Services.AddSingleton(sp =>
                 new NeuCharPivotPublishedFunctionUserAuthorizationService(

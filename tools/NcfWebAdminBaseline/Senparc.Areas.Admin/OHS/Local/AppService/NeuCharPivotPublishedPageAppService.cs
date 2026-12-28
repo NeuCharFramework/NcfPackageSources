@@ -45,6 +45,7 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService;
 public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
 {
     private readonly NeuCharPivotPageService _pageService;
+    private readonly NeuCharPivotPageAccessService _pageAccessService;
     private readonly NeuCharPivotPublishedFunctionPolicyService _functionPolicyService;
     private readonly NeuCharPivotPublishedFunctionExecutionService _functionExecutionService;
     private readonly RequestTenantInfo _tenantInfo;
@@ -52,12 +53,14 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
     public NeuCharPivotPublishedPageAppService(
         IServiceProvider serviceProvider,
         NeuCharPivotPageService pageService,
+        NeuCharPivotPageAccessService pageAccessService,
         NeuCharPivotPublishedFunctionPolicyService functionPolicyService,
         NeuCharPivotPublishedFunctionExecutionService functionExecutionService,
         RequestTenantInfo tenantInfo)
         : base(serviceProvider)
     {
         _pageService = pageService;
+        _pageAccessService = pageAccessService;
         _functionPolicyService = functionPolicyService;
         _functionExecutionService = functionExecutionService;
         _tenantInfo = tenantInfo;
@@ -91,6 +94,15 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
             if (!validation.IsValid)
             {
                 throw new NcfExceptionBase("The published Pivot page is invalid for static runtime.");
+            }
+            var pageAccess = await _pageAccessService.EvaluateAuthenticatedAsync(
+                    parsed.Definition!,
+                    GetCurrentAuthenticatedUserId(),
+                    CancellationToken)
+                .ConfigureAwait(false);
+            if (!pageAccess.Allowed)
+            {
+                throw new NcfExceptionBase(pageAccess.Reason);
             }
 
             var visibleNodes = await FilterVisibleNodesAsync(
@@ -127,6 +139,15 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
                     result.Page.AdminUserId);
                 if (!parsed.IsValid)
                     throw new NcfExceptionBase("The published Pivot page is invalid.");
+                var pageAccess = await _pageAccessService.EvaluateAuthenticatedAsync(
+                        parsed.Definition!,
+                        GetCurrentAuthenticatedUserId(),
+                        CancellationToken)
+                    .ConfigureAwait(false);
+                if (!pageAccess.Allowed)
+                {
+                    throw new NcfExceptionBase(pageAccess.Reason);
+                }
 
                 return await _functionPolicyService.EvaluateAsync(
                     parsed.Definition!,

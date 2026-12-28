@@ -371,6 +371,12 @@ public sealed class NeuCharPivotVirtualPageService
         root["tenantId"] = tenantId;
         root["ownerId"] = ownerId;
         root["moduleUid"] = moduleUid;
+        root["access"] ??= new JsonObject
+        {
+            ["roleCodes"] = new JsonArray(),
+            ["permissionCodes"] = new JsonArray(),
+            ["userIds"] = new JsonArray()
+        };
         return root.ToJsonString(new JsonSerializerOptions
         {
             WriteIndented = true

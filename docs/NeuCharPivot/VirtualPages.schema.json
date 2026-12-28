@@ -41,6 +41,9 @@
       "type": "integer",
       "minimum": 0
     },
+    "access": {
+      "$ref": "#/$defs/access"
+    },
     "parameters": {
       "type": "array",
       "maxItems": 32,
@@ -60,6 +63,42 @@
     }
   },
   "$defs": {
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional page-level administrator access policy. Empty lists allow every authenticated administrator.",
+      "properties": {
+        "roleCodes": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "permissionCodes": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "userIds": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
     "node": {
       "type": "object",
       "additionalProperties": false,

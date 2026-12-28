@@ -921,6 +921,7 @@
     <value>No hay menús o páginas para ordenar</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>Configuración de WebHook</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Bandeja de entrada personal</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Ayuda</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Documentación de la función</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Abrir en una ventana nueva</value></data>
