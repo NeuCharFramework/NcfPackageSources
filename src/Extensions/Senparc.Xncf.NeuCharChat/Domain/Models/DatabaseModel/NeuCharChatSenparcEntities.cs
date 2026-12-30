@@ -16,6 +16,18 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Map persisted Chat Connector selections as large text.
+
+    Modified by: Senparc - 20261217
+    Change description: Map persisted Chat FunctionRender selections as large text.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +75,10 @@ public class NeuCharChatSenparcEntities : XncfDatabaseDbContext
 
         SetLargeText<NeuCharChatTrajectory>(modelBuilder, largeTextType,
             nameof(NeuCharChatTrajectory.SessionStateJson), nameof(NeuCharChatTrajectory.LastError));
+        SetLargeText<NeuCharChatSessionModule>(modelBuilder, largeTextType,
+            nameof(NeuCharChatSessionModule.SelectedFunctionKeysJson));
+        SetLargeText<NeuCharChatSession>(modelBuilder, largeTextType,
+            nameof(NeuCharChatSession.ConnectorInstanceIdsJson));
         SetLargeText<NeuCharChatTrajectoryEvent>(modelBuilder, largeTextType,
             nameof(NeuCharChatTrajectoryEvent.Content), nameof(NeuCharChatTrajectoryEvent.PayloadJson));
     }

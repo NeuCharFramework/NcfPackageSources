@@ -1,0 +1,125 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Semantic.IndexModel
+@{
+    ViewData["Title"] = "公众号语义查询";
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>公众号语义查询</el-breadcrumb-item>
+}
+
+<div id="weixin-semantic-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>公众号语义查询</span>
+            <ncf-doc-help topic="weixin.semantic"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="此页面仅调用微信 SemanticApi 的只读查询接口，不会发送或保存内容。"></el-alert>
+        <div class="semantic-toolbar">
+            <select v-model.number="accountId" class="el-input__inner">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-select v-model="category" size="small" filterable placeholder="语义类别">
+                @foreach (var category in Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Semantic.IndexModel.Categories)
+                {
+                    <el-option label="@category" value="@category"></el-option>
+                }
+            </el-select>
+            <el-input v-model="city" size="small" placeholder="城市（可选）"></el-input>
+            <el-input v-model="region" size="small" placeholder="地区（可选）"></el-input>
+        </div>
+        <el-input v-model="query" type="textarea" :rows="4"
+                  placeholder="输入 200 个字符以内的自然语言查询"></el-input>
+        <div class="semantic-location">
+            <el-input v-model.number="latitude" size="small" type="number"
+                      placeholder="纬度（可选）"></el-input>
+            <el-input v-model.number="longitude" size="small" type="number"
+                      placeholder="经度（可选）"></el-input>
+            <el-button type="primary" :loading="loading"
+                       :disabled="!canQuery" @@click="submit">查询</el-button>
+        </div>
+        <el-alert v-if="lastError" type="error" :closable="false"
+                  show-icon :title="lastError"></el-alert>
+        <pre v-if="result" class="semantic-result">{{JSON.stringify(result, null, 2)}}</pre>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .semantic-toolbar, .semantic-location { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+        .semantic-toolbar > .el-input__inner { width:240px; }
+        .semantic-toolbar > .el-select, .semantic-toolbar > .el-input { width:180px; }
+        .semantic-location > .el-input { width:180px; }
+        .semantic-result { margin-top:14px; padding:14px; white-space:pre-wrap; background:#f5f7fa; border-radius:4px; }
+        @@media(max-width:800px) { .semantic-toolbar > .el-input__inner, .semantic-toolbar > .el-select, .semantic-toolbar > .el-input, .semantic-location > .el-input { width:100%; } }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-semantic-app',
+            data: {
+                accountId: @Model.AccountId,
+                category: 'weather',
+                query: '',
+                city: '',
+                region: '',
+                latitude: null,
+                longitude: null,
+                loading: false,
+                result: null,
+                lastError: ''
+            },
+            computed: {
+                canQuery() {
+                    return !!this.accountId && !!this.category
+                        && this.query && this.query.trim().length > 0;
+                }
+            },
+            methods: {
+                submit() {
+                    if (!this.canQuery || this.loading) return;
+                    this.loading = true;
+                    this.lastError = '';
+                    this.result = null;
+                    const payload = {
+                        accountId: Number(this.accountId),
+                        query: this.query,
+                        category: this.category,
+                        city: this.city || null,
+                        region: this.region || null,
+                        latitude: this.latitude === null || this.latitude === ''
+                            ? null : Number(this.latitude),
+                        longitude: this.longitude === null || this.longitude === ''
+                            ? null : Number(this.longitude)
+                    };
+                    service.post('@Url.Page("Index")?handler=QueryAjax&uid=@Model.Uid',
+                        payload, { customAlert: false })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '语义查询失败。');
+                            this.result = body.data || {};
+                        })
+                        .catch(error => { this.lastError = error.message || '语义查询失败。'; })
+                        .finally(() => { this.loading = false; });
+                }
+            }
+        });
+    </script>
+}

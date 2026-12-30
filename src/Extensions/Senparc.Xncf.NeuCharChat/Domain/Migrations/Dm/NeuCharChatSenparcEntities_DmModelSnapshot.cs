@@ -149,6 +149,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Dm
                         .HasMaxLength(300)
                         .HasColumnType("NVARCHAR2(300)");
 
+                    b.Property<string>("ConnectorInstanceIdsJson")
+                        .HasColumnType("NVARCHAR2(32767)");
+
                     b.Property<bool>("Flag")
                         .HasColumnType("BIT");
 
@@ -232,6 +235,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Dm
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("SelectedFunctionKeysJson")
+                        .HasColumnType("NVARCHAR2(32767)");
 
                     b.Property<int>("SessionId")
                         .HasColumnType("INT");

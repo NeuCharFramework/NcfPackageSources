@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +82,9 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<Microsoft365TokenStore>();
         services.AddScoped<Microsoft365ConnectorService>();
         services.AddScoped<IConnectorProvider, Microsoft365Connector>();
+        services.AddScoped<CodeBuddyConnector>();
+        services.AddScoped<IConnectorProvider>(provider =>
+            provider.GetRequiredService<CodeBuddyConnector>());
         services.AddScoped<WorkBuddyConnector>();
         services.AddScoped<IConnectorProvider>(provider =>
             provider.GetRequiredService<WorkBuddyConnector>());

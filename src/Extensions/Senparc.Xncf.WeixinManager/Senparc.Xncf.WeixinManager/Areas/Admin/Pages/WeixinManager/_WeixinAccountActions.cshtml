@@ -1,0 +1,177 @@
+@{
+    var settingsUrl = ViewData["WeixinAccountActionsSettingsUrl"]?.ToString() ?? "/Admin/WeixinManager/Settings";
+    var newAccountUrl = ViewData["WeixinAccountActionsNewUrl"]?.ToString() ?? settingsUrl;
+    settingsUrl = settingsUrl.Replace("&new=true", "");
+    if (newAccountUrl == settingsUrl && settingsUrl.Contains("/MpAccount?"))
+    {
+        newAccountUrl += "&new=true";
+    }
+    var hasAccounts = ViewData["WeixinAccountActionsHasAccounts"] as bool? ?? true;
+    var requestPath = Context.Request.Path.Value ?? string.Empty;
+    var accountKind = requestPath.Contains("/MiniProgram/", StringComparison.OrdinalIgnoreCase)
+        ? "miniProgram"
+        : requestPath.Contains("/Payment/", StringComparison.OrdinalIgnoreCase)
+            ? "payment"
+            : requestPath.Contains("/WorkWeixin/", StringComparison.OrdinalIgnoreCase)
+                ? "workWeixin"
+                : requestPath.Contains("/OpenPlatform/", StringComparison.OrdinalIgnoreCase)
+                    ? "openPlatform"
+                    : "official";
+    var uid = Context.Request.Query["uid"].ToString();
+}
+<div class="weixin-account-actions"
+     role="group"
+     aria-label="@XR["AccountActions.Label"]"
+     data-ncf-weixin-account-actions
+     data-ncf-weixin-account-kind="@accountKind"
+     data-ncf-weixin-account-uid="@uid">
+    <a class="el-button el-button--small el-button--default"
+       href="@settingsUrl" target="_blank" rel="noopener">
+        <i class="el-icon-setting"></i> @XR["AccountActions.Settings"]
+    </a>
+    <a class="el-button el-button--small el-button--primary"
+       href="@newAccountUrl" target="_blank" rel="noopener">
+        <i class="el-icon-plus"></i> @XR["AccountActions.New"]
+    </a>
+    <el-button size="small" icon="el-icon-refresh"
+               @@click="$event.currentTarget.ownerDocument.defaultView.ncfRefreshWeixinAccounts($event)">
+        @XR["AccountActions.Refresh"]
+    </el-button>
+    @if (!hasAccounts)
+    {
+        <el-alert class="weixin-account-actions-empty" type="warning" :closable="false" show-icon
+                  data-ncf-weixin-account-empty
+                  title="@XR["AccountActions.Empty"]"></el-alert>
+    }
+</div>
+<style>
+    .weixin-account-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 14px; }
+    .weixin-account-actions-empty { flex:1 1 100%; margin-top:2px; }
+</style>
+<script>
+    (function (window) {
+        if (window.ncfRefreshWeixinAccounts) {
+            return;
+        }
+
+        var sourceKeys = {
+            official: 'officialAccounts',
+            miniProgram: 'miniProgramAccounts',
+            payment: 'paymentAccounts',
+            workWeixin: 'workWeixinAccounts',
+            openPlatform: 'openPlatformAccounts'
+        };
+        var refreshFailedMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            XR["AccountActions.RefreshFailed"].Value));
+
+        function visitVue(vm, accounts) {
+            if (!vm) {
+                return;
+            }
+
+            var data = vm.$data;
+            if (data) {
+                if (Array.isArray(data.accounts) && typeof vm.$set === 'function') {
+                    vm.$set(data, 'accounts', accounts);
+                }
+                if (Object.prototype.hasOwnProperty.call(data, 'accountsConfigured') &&
+                    typeof vm.$set === 'function') {
+                    vm.$set(data, 'accountsConfigured', accounts.length > 0);
+                }
+            }
+
+            (vm.$children || []).forEach(function (child) {
+                visitVue(child, accounts);
+            });
+        }
+
+        function updateNativeSelectors(kind, accounts) {
+            var selectors = document.querySelectorAll('select[v-model*="accountId"]');
+            Array.prototype.forEach.call(selectors, function (select) {
+                var previousValue = select.value;
+                while (select.options.length) {
+                    select.remove(0);
+                }
+                accounts.forEach(function (account) {
+                    var option = document.createElement('option');
+                    option.value = String(account.id);
+                    option.textContent = account.name + ' (' + account.appId + ')';
+                    select.appendChild(option);
+                });
+
+                var hasPrevious = accounts.some(function (account) {
+                    return String(account.id) === previousValue;
+                });
+                var nextValue = hasPrevious
+                    ? previousValue
+                    : (accounts.length ? String(accounts[0].id) : '');
+                if (select.value !== nextValue) {
+                    select.value = nextValue;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        }
+
+        function messageError(message) {
+            if (typeof window.ncfShowAdminMessage === 'function') {
+                window.ncfShowAdminMessage({ message: message, type: 'error' });
+            } else if (window.ELEMENT && typeof window.ELEMENT.Message === 'function') {
+                window.ELEMENT.Message.error(message);
+            } else if (window.console && typeof window.console.error === 'function') {
+                window.console.error(message);
+            }
+        }
+
+        window.ncfRefreshWeixinAccounts = function (event) {
+            var button = event && event.currentTarget;
+            var actions = button && button.closest
+                ? button.closest('[data-ncf-weixin-account-actions]')
+                : document.querySelector('[data-ncf-weixin-account-actions]');
+            if (!actions || actions.dataset.ncfRefreshing === 'true') {
+                return;
+            }
+
+            var kind = actions.dataset.ncfWeixinAccountKind || 'official';
+            var uid = actions.dataset.ncfWeixinAccountUid || '';
+            var sourceKey = sourceKeys[kind] || sourceKeys.official;
+            actions.dataset.ncfRefreshing = 'true';
+            if (button) {
+                button.classList.add('is-loading');
+            }
+
+            return window.service.get(
+                '/Admin/WeixinManager/Index?handler=AccountOptionsAjax&uid=' + encodeURIComponent(uid),
+                { customAlert: true })
+                .then(function (response) {
+                    var body = response.data || {};
+                    if (body.success === false) {
+                        throw new Error(body.msg || refreshFailedMessage);
+                    }
+                    var accounts = (body.data || body)[sourceKey] || [];
+                    updateNativeSelectors(kind, accounts);
+                    var emptyState = actions.querySelector('[data-ncf-weixin-account-empty]');
+                    if (emptyState) {
+                        emptyState.style.display = accounts.length ? 'none' : '';
+                    }
+                    var appRoot = document.getElementById('app');
+                    if (appRoot && appRoot.__vue__) {
+                        visitVue(appRoot.__vue__, accounts);
+                    }
+                    Array.prototype.forEach.call(document.querySelectorAll('[id]'), function (element) {
+                        if (element.__vue__ && element !== appRoot) {
+                            visitVue(element.__vue__, accounts);
+                        }
+                    });
+                })
+                .catch(function (error) {
+                    messageError(error.message || refreshFailedMessage);
+                })
+                .finally(function () {
+                    actions.dataset.ncfRefreshing = 'false';
+                    if (button) {
+                        button.classList.remove('is-loading');
+                    }
+                });
+        };
+    })(window);
+</script>

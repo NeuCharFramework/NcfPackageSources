@@ -3,6 +3,7 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider ChatFileVersions
 @{
     ViewData["Title"] = AR["Admin.Home.AiTitle"];
+    ViewData["NcfAdminEmbeddedFeatures"] = new[] { "tabs", "prompt" };
     Layout = "_Layout_Vue";
 }
 
@@ -16,9 +17,9 @@
     <el-breadcrumb-item>@AR["NeuCharChat.Conversation"]</el-breadcrumb-item>
 }
 
-<div class="admin-chat-container">
+<div class="admin-chat-container" v-cloak>
     <input ref="workspaceFileInput" type="file" hidden multiple
-        accept=".txt,.md,.csv,.tsv,.json,.docx,.xlsx,.pptx,.pdf,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.glb,.gltf,.obj,.stl,.ply"
+        accept=".txt,.md,.csv,.tsv,.json,.docx,.xlsx,.pptx,.rtf,.pdf,.doc,.xls,.ppt,.png,.jpg,.jpeg,.webp,.glb,.gltf,.obj,.stl,.ply"
         @@change="handleWorkspaceFilesSelected" />
     <el-container
         ref="workspaceContainer"
@@ -911,16 +912,11 @@
                             @@click="chooseWorkspaceFiles"><i class="fa fa-paperclip"></i></el-button>
                         <ncf-doc-help topic="admin.attachments"></ncf-doc-help>
                     </span>
-                        <span class="input-tip">
-                            <i class="fa fa-info-circle"></i> @AR["NeuCharChat.SendHint"]
-                            <span v-if="canUploadWorkspaceFiles">，输入 @@ 引用文件或路径</span>
-                        </span>
-                    <details class="chat-inline-settings">
-                        <summary>
+                    <div class="chat-inline-settings" :aria-label="ncfT('NeuCharChat.Settings.Title')">
+                        <span class="chat-inline-settings-label">
                             <i class="fa fa-sliders"></i>
                             <span>{{ ncfT('NeuCharChat.Settings.Title') }}</span>
-                            <i class="fa fa-angle-down chat-inline-settings-arrow"></i>
-                        </summary>
+                        </span>
                         <div class="chat-inline-settings-panel">
                             <el-select
                                 v-model="currentSessionAiModelId"
@@ -1006,11 +1002,12 @@
                                 </el-dropdown>
                                 <ncf-doc-help topic="admin.memory.modes"></ncf-doc-help>
                             </span>
-                            <button type="button" class="chat-inline-settings-close" :aria-label="ncfT('NeuCharChat.Settings.Close')" :title="ncfT('NeuCharChat.Settings.Close')" @@click.stop="closeInlineChatSettings">
-                                <i class="fa fa-times" aria-hidden="true"></i>
-                            </button>
                         </div>
-                    </details>
+                    </div>
+                    <span class="input-tip">
+                        <i class="fa fa-info-circle"></i> @AR["NeuCharChat.SendHint"]
+                        <span v-if="canUploadWorkspaceFiles">@AR["NeuCharChat.MentionHint"]</span>
+                    </span>
                     <div class="input-send-actions">
                         <el-button
                             v-if="isCurrentSessionRunning"
@@ -1031,7 +1028,7 @@
                         </el-button>
                     </div>
                 </div>
-                <div class="chat-usage-status" :title="'以最近一次模型返回的 Usage 为准'">
+                <div class="chat-usage-status" :title="ncfT('NeuCharChat.Usage.Title')">
                     <i class="fa fa-bar-chart"></i>
                     <span>{{ usageStatusText }}</span>
                 </div>
@@ -1321,6 +1318,16 @@
                                                 <i class="fa fa-random" aria-hidden="true"></i>
                                                 <span class="module-tag-name">{{ workflow.name }}</span>
                                             </el-tag>
+                                            <el-tag
+                                                v-for="connectorId in selectedConnectorInstanceIds"
+                                                :key="`selected-connector-${connectorId}`"
+                                                closable
+                                                @@close="selectedConnectorInstanceIds = selectedConnectorInstanceIds.filter(id => id !== connectorId); persistSelectedConnectorInstanceIds(selectedConnectorInstanceIds)"
+                                                type="warning"
+                                                class="module-tag">
+                                                <i class="fa fa-plug" aria-hidden="true"></i>
+                                                <span class="module-tag-name">{{ (availableConnectors.find(item => item.instanceId === connectorId) || {}).name || connectorId }}</span>
+                                            </el-tag>
                                         </div>
                                         <div v-else class="chat-module-selected-empty">
                                             <i class="fa fa-lightbulb-o"></i>
@@ -1364,10 +1371,10 @@
                     <el-button
                         type="text"
                         size="mini"
-                        title="展开至最大可用宽度"
-                        :disabled="workspacePreviewWidth >= workspacePreviewMaxWidth"
-                        @@click="expandWorkspacePreview">
-                        <i class="el-icon-full-screen"></i>
+                        :title="workspacePreviewExpanded ? '还原资产面板宽度' : '展开至最大可用宽度'"
+                        :aria-label="workspacePreviewExpanded ? '还原资产面板宽度' : '展开至最大可用宽度'"
+                        @@click="toggleWorkspacePreviewWidth">
+                        <i :class="workspacePreviewExpanded ? 'fa fa-compress' : 'el-icon-full-screen'"></i>
                     </el-button>
                     <el-button type="text" size="mini" title="关闭资产面板" @@click="closeWorkspacePreview">
                         <i class="el-icon-close"></i>

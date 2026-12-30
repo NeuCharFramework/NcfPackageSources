@@ -1,0 +1,171 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.DiagnosticsModel
+@{
+    ViewData["Title"] = "Open Platform domain diagnostics";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-open-platform-diagnostics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-globe"></i> Open Platform domain diagnostics</span>
+            <a class="el-button el-button--text" href="@Url.Page("Authorization", new { accountId = Model.AccountId, uid = Model.Uid })">
+                Authorized apps
+            </a>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="Read-only diagnostics. The selected authorized Mini Program domain allow-lists are read from Weixin."></el-alert>
+        <el-form label-width="180px" class="weixin-open-platform-form">
+            <el-form-item label="Open Platform account">
+                <el-select v-model="accountId" filterable @@change="changeAccount">
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.componentAppId || account.appId) + ')'"></el-option>
+                </el-select>
+                @{
+                    ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
+                    ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                    ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+                }
+                @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            </el-form-item>
+            <el-form-item label="Authorized app">
+                <el-select v-model="authorizerId" filterable :disabled="!accountId || !authorizers.length">
+                    <el-option v-for="item in authorizers" :key="item.id" :value="item.id"
+                               :label="(item.nickName || item.authorizerAppId) + ' (' + item.authorizerAppId + ')'"></el-option>
+                </el-select>
+                <p v-if="!authorizers.length" class="weixin-manager-muted">
+                    No enabled authorized app is stored for this Open Platform account.
+                </p>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading"
+                           :disabled="!accountId || !authorizerId"
+                           @@click="loadDiagnostics">
+                    <i class="el-icon-search"></i> Check domains
+                </el-button>
+                <span v-if="result" class="weixin-manager-muted">
+                    Checked {{ result.retrievedAt }}
+                </span>
+            </el-form-item>
+        </el-form>
+
+        <el-alert v-if="result && result.accessTokenRefreshed" type="warning" :closable="false"
+                  title="The stored authorized-app access token was near expiry and was refreshed through the protected credential workflow."></el-alert>
+
+        <el-card v-if="result" shadow="never" class="weixin-open-platform-result">
+            <h3>{{ result.authorizerName || result.authorizerAppId }}</h3>
+            <p class="weixin-manager-muted">
+                AppId: {{ result.authorizerAppId }}
+                <span v-if="result.principalName"> · Principal: {{ result.principalName }}</span>
+                <span v-if="result.accessTokenExpiresAt"> · Token expiry: {{ result.accessTokenExpiresAt }}</span>
+            </p>
+            <el-alert type="success" :closable="false"
+                      title="The following data came from read-only SDK calls; no domain mutation was requested."></el-alert>
+            <el-row :gutter="16" class="weixin-open-platform-domain-grid">
+                <el-col v-for="item in domainGroups" :key="item.name" :xs="24" :sm="12" :md="8">
+                    <el-card shadow="never">
+                        <div class="weixin-open-platform-domain-title">{{ item.name }} ({{ item.values.length }})</div>
+                        <ul v-if="item.values.length">
+                            <li v-for="value in item.values" :key="value">{{ value }}</li>
+                        </ul>
+                        <span v-else class="weixin-manager-muted">None returned</span>
+                    </el-card>
+                </el-col>
+            </el-row>
+            <p class="weixin-manager-muted">API evidence: {{ result.apiEvidence }}</p>
+            <el-card shadow="never" class="weixin-open-platform-icp">
+                <div class="weixin-open-platform-domain-title">ICP filing status (read-only)</div>
+                <p v-if="result.icpBlockers && result.icpBlockers.length" class="weixin-manager-muted">
+                    ICP diagnostics blockers: {{ result.icpBlockers.join(', ') }}
+                </p>
+                <el-descriptions :column="2" border size="small">
+                    <el-descriptions-item label="Status">{{ result.icpStatus || 'Unavailable' }}</el-descriptions-item>
+                    <el-descriptions-item label="Available">{{ result.icpAvailable || 'Unavailable' }}</el-descriptions-item>
+                    <el-descriptions-item label="SMS verification">{{ result.icpSmsVerifyStatus || 'Unavailable' }}</el-descriptions-item>
+                    <el-descriptions-item label="Canceling">{{ result.icpIsCanceling ? 'Yes' : 'No' }}</el-descriptions-item>
+                    <el-descriptions-item label="Audit entries">{{ result.icpAuditCount }}</el-descriptions-item>
+                    <el-descriptions-item label="Online-order apps">{{ result.icpOrderAppletCount }}</el-descriptions-item>
+                </el-descriptions>
+                <p v-if="result.icpOrderAppletNames && result.icpOrderAppletNames.length"
+                   class="weixin-manager-muted">
+                    Online-order app names: {{ result.icpOrderAppletNames.join(', ') }}
+                </p>
+            </el-card>
+        </el-card>
+        <el-empty v-else description="Run a check to retrieve the selected authorized app domains."></el-empty>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-open-platform-form { max-width: 900px; margin-top: 18px; }
+        .weixin-open-platform-form .el-select { width: 100%; max-width: 680px; }
+        .weixin-open-platform-result { margin-top: 18px; background: var(--admin-input-bg); }
+        .weixin-manager-muted { color: var(--admin-muted); font-size: 12px; }
+        .weixin-open-platform-domain-grid { margin-top: 16px; }
+        .weixin-open-platform-domain-grid .el-card { margin-bottom: 16px; min-height: 120px; }
+        .weixin-open-platform-domain-title { font-weight: 600; margin-bottom: 8px; }
+        .weixin-open-platform-domain-grid ul { margin: 0; padding-left: 18px; word-break: break-word; }
+        .weixin-open-platform-icp { margin-top: 16px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-open-platform-diagnostics',
+            data: {
+                accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                authorizerId: @Model.AuthorizerId,
+                authorizers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Authorizers.Select(z => new
+                {
+                    id = z.Id,
+                    authorizerAppId = z.AuthorizerAppId,
+                    nickName = z.NickName
+                }))),
+                loading: false,
+                result: null
+            },
+            computed: {
+                domainGroups() {
+                    if (!this.result) return [];
+                    return [
+                        { name: 'Request', values: this.result.requestDomains || [] },
+                        { name: 'WebSocket', values: this.result.webSocketDomains || [] },
+                        { name: 'Upload', values: this.result.uploadDomains || [] },
+                        { name: 'Download', values: this.result.downloadDomains || [] },
+                        { name: 'UDP', values: this.result.udpDomains || [] },
+                        { name: 'TCP', values: this.result.tcpDomains || [] },
+                        { name: 'WebView', values: this.result.webViewDomains || [] }
+                    ];
+                }
+            },
+            methods: {
+                changeAccount() {
+                    window.location.href = '@Url.Page("Diagnostics")?accountId='
+                        + encodeURIComponent(this.accountId) + '&uid=@Model.Uid';
+                },
+                loadDiagnostics() {
+                    if (this.loading) return;
+                    this.loading = true;
+                    service.get('@Url.Page("Diagnostics")?handler=Ajax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&authorizerId=' + encodeURIComponent(this.authorizerId),
+                        { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Domain diagnostics failed.');
+                            this.result = body.data || null;
+                            this.$message.success('Domain diagnostics completed.');
+                        })
+                        .catch(error => this.$message.error(
+                            error.message || 'Domain diagnostics failed.'))
+                        .finally(() => { this.loading = false; });
+                }
+            }
+        });
+    </script>
+}

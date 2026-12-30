@@ -26,6 +26,15 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
+    Modified by: Senparc - 20261218
+    Change description: Require the request-aware MCP endpoint URL policy.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Align shared AI package integration for compatible module builds.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -109,9 +118,9 @@ namespace Senparc.Xncf.MCP.Domain.Services
         /// Initializes the MCP connection tester with the outbound URL policy.
         /// </summary>
         /// <param name="urlPolicy">The policy used before creating a transport.</param>
-        public McpConnectionTestService(McpEndpointUrlPolicy? urlPolicy = null)
+        public McpConnectionTestService(McpEndpointUrlPolicy urlPolicy)
         {
-            _urlPolicy = urlPolicy ?? new McpEndpointUrlPolicy();
+            _urlPolicy = urlPolicy ?? throw new ArgumentNullException(nameof(urlPolicy));
         }
 
         /// <summary>

@@ -142,6 +142,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Sqlite
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ConnectorInstanceIdsJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("Flag")
                         .HasColumnType("INTEGER");
 
@@ -223,6 +226,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Sqlite
 
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SelectedFunctionKeysJson")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SessionId")

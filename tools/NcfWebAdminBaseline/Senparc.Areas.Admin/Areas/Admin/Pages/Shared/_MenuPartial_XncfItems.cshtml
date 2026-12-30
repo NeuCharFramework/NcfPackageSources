@@ -1,0 +1,45 @@
+@model IEnumerable<Senparc.Ncf.Core.Areas.AreaPageMenuItem>
+@using Senparc.Ncf.Core.Areas;
+@using Microsoft.AspNetCore.Http;
+@inject IHttpContextAccessor _httpContextAccessor
+@{
+    string CurrentXncfSubPage(string currentMenuUrl)
+    {
+        if (string.IsNullOrWhiteSpace(currentMenuUrl))
+        {
+            return "";
+        }
+
+        var pathAndQuery = Microsoft.AspNetCore.Http.Extensions.UriHelper.GetEncodedPathAndQuery(_httpContextAccessor.HttpContext.Request);
+        if (pathAndQuery.Contains(currentMenuUrl, StringComparison.OrdinalIgnoreCase) ||
+            (ViewData["TempMenuUrl"] is string tempMenuUrl && currentMenuUrl.Contains(tempMenuUrl, StringComparison.OrdinalIgnoreCase)))
+        {
+            return "current-page-xncf";
+        }
+        return "";
+    }
+}
+@foreach (var menu in Model ?? Enumerable.Empty<AreaPageMenuItem>())
+{
+    var children = menu.Children ?? new List<AreaPageMenuItem>();
+    var hasChildren = children.Count > 0;
+    <li class="xncf_area_submenu @CurrentXncfSubPage(menu.Url)">
+        <a href="@menu.Url">
+            @if (!string.IsNullOrEmpty(menu.Icon))
+            {
+                <i class="@menu.Icon"></i>
+            }
+            @menu.Name
+            @if (hasChildren)
+            {
+                <span class="fa fa-chevron-down"></span>
+            }
+        </a>
+        @if (hasChildren)
+        {
+            <ul class="nav child_menu">
+                @await Html.PartialAsync("_MenuPartial_XncfItems", children)
+            </ul>
+        }
+    </li>
+}

@@ -14,6 +14,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend MCP connector management and localization coverage.
 
+    Modified by: Senparc - 20261225
+    Change description: Require authentication for the GitHub MCP connector template.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 namespace Senparc.Xncf.Connectors.Domain.Services;
@@ -33,6 +39,7 @@ public static class ConnectorTemplateCatalog
             Endpoint = "https://api.githubcopilot.com/mcp/",
             EndpointType = "http",
             AuthLabel = ConnectorsResource.Get("Template.GitHub.Auth", "GitHub access token"),
+            RequiresAuthentication = true,
             Category = "Developer"
         },
         new()
@@ -86,5 +93,6 @@ public sealed class ConnectorTemplate
     public string Endpoint { get; init; } = string.Empty;
     public required string EndpointType { get; init; }
     public required string AuthLabel { get; init; }
+    public bool RequiresAuthentication { get; init; }
     public required string Category { get; init; }
 }

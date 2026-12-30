@@ -7,6 +7,15 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261218
+    Change description: Store protected Agent proposal payloads.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.AgentsManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -17,7 +26,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Senparc.Xncf.AgentsManager.Models.DatabaseModel;
 
 /// <summary>
-/// Stores non-secret AgentTemplate proposal data until its ChangeSet is promoted.
+/// Stores a protected AgentTemplate proposal until its ChangeSet is promoted.
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(AgentTemplateChangeSetDraft))]
 public sealed class AgentTemplateChangeSetDraft : EntityBase<int>

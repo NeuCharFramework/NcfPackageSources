@@ -1,0 +1,3940 @@
+:root {
+    --admin-bg: #f5f7fa;
+    --admin-surface: #fff;
+    --admin-surface-muted: #f8fafc;
+    --admin-border: #e4e7ed;
+    --admin-border-soft: #ebeef5;
+    --admin-text: #303133;
+    --admin-text-secondary: #606266;
+    --admin-muted: #909399;
+    --admin-link: #409eff;
+    --admin-input-bg: #fff;
+    --admin-code-bg: #1e1e1e;
+    --admin-menu-bg: #304156;
+    --admin-menu-text: #bfcbd9;
+    --admin-menu-active-text: #fff;
+    --admin-shadow: 0 8px 24px rgba(31, 45, 61, .06);
+    --admin-login-bg: #94a1ae;
+}
+
+html[data-admin-theme="dark"] {
+    color-scheme: dark;
+    --admin-bg: #111827;
+    --admin-surface: #1f2937;
+    --admin-surface-muted: #172131;
+    --admin-border: #3b4a60;
+    --admin-border-soft: #334155;
+    --admin-text: #e5e7eb;
+    --admin-text-secondary: #d3dae4;
+    --admin-muted: #a6b1bf;
+    --admin-link: #8ab8ff;
+    --admin-input-bg: #172131;
+    --admin-code-bg: #0b1220;
+    --admin-menu-bg: #111a2b;
+    --admin-menu-text: #cbd5e1;
+    --admin-menu-active-text: #fff;
+    --admin-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+    --admin-login-bg: #0f172a;
+}
+
+html,
+body,
+#app,
+.app-wrapper,
+.admin-shell,
+.admin-workspace {
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+body {
+    color-scheme: light;
+}
+
+html[data-admin-theme="dark"] body {
+    color-scheme: dark;
+}
+
+.header-theme {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    line-height: 1;
+}
+
+.header-theme-label {
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+}
+
+.header-theme-select,
+.header-language-select {
+    height: 28px;
+    padding: 2px 8px;
+    color: var(--admin-text);
+    background: var(--admin-input-bg);
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.header-theme-select:focus,
+.header-language-select:focus {
+    outline: 0;
+    border-color: var(--admin-link);
+    box-shadow: 0 0 0 2px rgba(64, 158, 255, .18);
+}
+
+html[data-admin-theme="dark"] .el-aside-index {
+    background: linear-gradient(180deg, #17243a 0%, #1b2b45 58%, #142136 100%);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, .24);
+}
+
+html[data-admin-theme="dark"] .el-menu-item,
+html[data-admin-theme="dark"] .el-submenu__title {
+    color: var(--admin-menu-text) !important;
+}
+
+html[data-admin-theme="dark"] .el-menu-item:hover,
+html[data-admin-theme="dark"] .el-submenu__title:hover {
+    background: rgba(148, 163, 184, .14) !important;
+}
+
+html[data-admin-theme="dark"] .el-menu-item.is-active {
+    color: var(--admin-menu-active-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:hover,
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:focus {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tabs-arrow:disabled {
+    color: var(--admin-muted) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+    border-bottom-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab.is-active {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-bottom-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-main:hover,
+html[data-admin-theme="dark"] .admin-page-tab-main:focus,
+html[data-admin-theme="dark"] .admin-page-tab-close:hover,
+html[data-admin-theme="dark"] .admin-page-tab-close:focus {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-close:hover,
+html[data-admin-theme="dark"] .admin-page-tab-close:focus {
+    background: rgba(138, 184, 255, .16) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-content,
+html[data-admin-theme="dark"] .admin-page-tab-popover-current {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-heading {
+    border-bottom-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-heading small,
+html[data-admin-theme="dark"] .admin-page-tab-popover-current span,
+html[data-admin-theme="dark"] .admin-page-tab-source small {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-refresh {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-refresh:hover,
+html[data-admin-theme="dark"] .admin-page-tab-refresh:focus {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-source {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-source:hover,
+html[data-admin-theme="dark"] .admin-page-tab-source:focus,
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button:hover,
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button:focus {
+    color: var(--admin-link) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-popover-links button.is-current {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .el-header,
+html[data-admin-theme="dark"] .footer,
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .admin-tab-frame {
+    background: var(--admin-surface);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .ncf-admin-tabbed.ncf-admin-embedded .admin-content {
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-workspace > .el-header.admin-header {
+    box-shadow: inset 0 -1px 0 var(--admin-border), 0 4px 16px rgba(0, 0, 0, .2);
+}
+
+html[data-admin-theme="dark"] .footer {
+    color: var(--admin-text-secondary);
+    background: rgba(31, 41, 55, .96);
+    border-top-color: var(--admin-border);
+    box-shadow: 0 -1px 8px rgba(0, 0, 0, .18);
+}
+
+html[data-admin-theme="dark"] .header-menu i,
+html[data-admin-theme="dark"] .header-account .el-dropdown-link,
+html[data-admin-theme="dark"] .header-language-label,
+html[data-admin-theme="dark"] .header-theme-label,
+html[data-admin-theme="dark"] .el-breadcrumb__inner,
+html[data-admin-theme="dark"] .el-breadcrumb__inner a {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] a {
+    color: var(--admin-link);
+}
+
+html[data-admin-theme="dark"] .admin-content,
+html[data-admin-theme="dark"] .admin-content p,
+html[data-admin-theme="dark"] .admin-content label,
+html[data-admin-theme="dark"] .admin-content h1,
+html[data-admin-theme="dark"] .admin-content h2,
+html[data-admin-theme="dark"] .admin-content h3,
+html[data-admin-theme="dark"] .admin-content h4,
+html[data-admin-theme="dark"] .admin-content h5,
+html[data-admin-theme="dark"] .admin-content h6,
+html[data-admin-theme="dark"] .admin-content .el-form-item__label {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-card,
+html[data-admin-theme="dark"] .box-card,
+html[data-admin-theme="dark"] .x_panel,
+html[data-admin-theme="dark"] .filter-container,
+html[data-admin-theme="dark"] .pagination-container,
+html[data-admin-theme="dark"] .admin-content .el-form,
+html[data-admin-theme="dark"] .admin-content .module-header,
+html[data-admin-theme="dark"] .admin-content .el-collapse,
+html[data-admin-theme="dark"] .admin-content .el-tabs--border-card,
+html[data-admin-theme="dark"] .admin-content .el-tabs--border-card > .el-tabs__content,
+html[data-admin-theme="dark"] .admin-content .workspace-shell .ws-item,
+html[data-admin-theme="dark"] .admin-content .ws-card,
+html[data-admin-theme="dark"] .admin-content .ws-create,
+html[data-admin-theme="dark"] .admin-content .ws-empty,
+html[data-admin-theme="dark"] .admin-content .ws-guide,
+html[data-admin-theme="dark"] .admin-content .ws-note,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-nav,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-header,
+html[data-admin-theme="dark"] .admin-content .aggregate-module-card,
+html[data-admin-theme="dark"] .admin-content .pivot-stat-item,
+html[data-admin-theme="dark"] .admin-content .pivot-filter-bar {
+    color: var(--admin-text);
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .el-card__header,
+html[data-admin-theme="dark"] .el-dialog__header,
+html[data-admin-theme="dark"] .el-dialog__footer,
+html[data-admin-theme="dark"] .el-collapse-item__header,
+html[data-admin-theme="dark"] .admin-content .common-layout .el-tabs--border-card > .el-tabs__header,
+html[data-admin-theme="dark"] .sidebar-header,
+html[data-admin-theme="dark"] .chat-header {
+    color: var(--admin-text);
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .el-input__inner,
+html[data-admin-theme="dark"] .el-textarea__inner,
+html[data-admin-theme="dark"] .el-select .el-input__inner,
+html[data-admin-theme="dark"] .el-input-number .el-input__inner,
+html[data-admin-theme="dark"] input,
+html[data-admin-theme="dark"] textarea,
+html[data-admin-theme="dark"] select {
+    color: var(--admin-text);
+    background: var(--admin-input-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] input::placeholder,
+html[data-admin-theme="dark"] textarea::placeholder,
+html[data-admin-theme="dark"] .el-input__inner::placeholder {
+    color: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table,
+html[data-admin-theme="dark"] .admin-content .el-table__header,
+html[data-admin-theme="dark"] .admin-content .el-table__body,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed-right,
+html[data-admin-theme="dark"] .admin-content .el-table__expanded-cell {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table th.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table__header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content table thead th,
+html[data-admin-theme="dark"] .admin-content .common-layout .el-tabs--border-card > .el-tabs__header {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table tr {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table tr:hover > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content table tbody tr:hover td {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer),
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) th,
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) td {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead,
+html[data-admin-theme="dark"] .admin-content table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .table > tbody > tr:nth-child(even),
+html[data-admin-theme="dark"] .admin-content .table-striped > tbody > tr:nth-child(even) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .el-dialog,
+html[data-admin-theme="dark"] .el-drawer,
+html[data-admin-theme="dark"] .el-popover,
+html[data-admin-theme="dark"] .el-dropdown-menu,
+html[data-admin-theme="dark"] .el-select-dropdown,
+html[data-admin-theme="dark"] .el-picker-panel {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .el-dropdown-menu__item,
+html[data-admin-theme="dark"] .el-select-dropdown__item,
+html[data-admin-theme="dark"] .el-picker-panel__body,
+html[data-admin-theme="dark"] .el-drawer__header,
+html[data-admin-theme="dark"] .el-drawer__body {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-dropdown-menu__item:hover,
+html[data-admin-theme="dark"] .el-select-dropdown__item.hover,
+html[data-admin-theme="dark"] .el-select-dropdown__item:hover {
+    background: #2a3950;
+}
+
+html[data-admin-theme="dark"] .el-pagination button,
+html[data-admin-theme="dark"] .el-pagination .el-pager li {
+    color: var(--admin-text-secondary);
+    background: var(--admin-surface);
+}
+
+html[data-admin-theme="dark"] .el-pagination button:disabled {
+    color: var(--admin-muted);
+    background: var(--admin-surface-muted);
+}
+
+html[data-admin-theme="dark"] .el-pagination .el-pager li.active {
+    color: #fff;
+    background: var(--admin-primary);
+}
+
+html[data-admin-theme="dark"] .el-tabs__item,
+html[data-admin-theme="dark"] .el-collapse-item__header,
+html[data-admin-theme="dark"] .el-collapse-item__content,
+html[data-admin-theme="dark"] .el-radio-button__inner,
+html[data-admin-theme="dark"] .el-checkbox__label {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .el-radio-button__inner,
+html[data-admin-theme="dark"] .el-checkbox__inner {
+    background: var(--admin-input-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-console-output {
+    background: var(--admin-code-bg);
+}
+
+html[data-admin-theme="dark"] .admin-neubell-provider > header,
+html[data-admin-theme="dark"] .admin-neubell-item,
+html[data-admin-theme="dark"] .admin-neubell-description,
+html[data-admin-theme="dark"] .admin-neubell-empty,
+html[data-admin-theme="dark"] .admin-console-toolbar,
+html[data-admin-theme="dark"] .admin-console-empty {
+    color: var(--admin-text-secondary);
+}
+
+html[data-admin-theme="dark"] .admin-neubell-provider,
+html[data-admin-theme="dark"] .admin-neubell-item,
+html[data-admin-theme="dark"] .admin-console-output,
+html[data-admin-theme="dark"] .admin-footer-ai-frame {
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-chat-container {
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+html[data-admin-theme="dark"] .chat-main-container,
+html[data-admin-theme="dark"] .chat-sidebar,
+html[data-admin-theme="dark"] .session-item,
+html[data-admin-theme="dark"] .message-item,
+html[data-admin-theme="dark"] .chat-context-bar,
+html[data-admin-theme="dark"] .input-container,
+html[data-admin-theme="dark"] .trajectory-list,
+html[data-admin-theme="dark"] .trajectory-detail,
+html[data-admin-theme="dark"] .live-run-panel,
+html[data-admin-theme="dark"] .user-stats-body {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .session-item:hover,
+html[data-admin-theme="dark"] .trajectory-list-item:hover,
+html[data-admin-theme="dark"] .trajectory-list-item.active {
+    background: #2a3950;
+}
+
+html[data-admin-theme="dark"] .session-title,
+html[data-admin-theme="dark"] .chat-title,
+html[data-admin-theme="dark"] .sidebar-title,
+html[data-admin-theme="dark"] .message-text,
+html[data-admin-theme="dark"] .trajectory-event-title,
+html[data-admin-theme="dark"] .live-generation-text {
+    color: var(--admin-text);
+}
+
+html[data-admin-theme="dark"] .session-time,
+html[data-admin-theme="dark"] .session-actions,
+html[data-admin-theme="dark"] .message-meta,
+html[data-admin-theme="dark"] .message-time,
+html[data-admin-theme="dark"] .input-tip,
+html[data-admin-theme="dark"] .chat-usage-status,
+html[data-admin-theme="dark"] .empty-sessions,
+html[data-admin-theme="dark"] .empty-messages {
+    color: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] .message-text pre,
+html[data-admin-theme="dark"] .message-text code,
+html[data-admin-theme="dark"] .aggregate-result,
+html[data-admin-theme="dark"] .aggregate-result-html pre {
+    color: var(--admin-text);
+    background: var(--admin-code-bg);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .loginbox,
+html[data-admin-theme="dark"] .login-container .bg-white {
+    color: var(--admin-text);
+    background: var(--admin-surface) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+}
+
+html[data-admin-theme="dark"] .login-container .loginbox-textbox .el-form-item__label,
+html[data-admin-theme="dark"] #ncf-login-lang-label,
+html[data-admin-theme="dark"] .login-ICP {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:before {
+    opacity: .62;
+    filter: brightness(.7) saturate(.85);
+}
+
+body.ncf-admin-login #app,
+body.ncf-admin-login .content {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] [data-admin-login-tools] {
+    color: var(--admin-text-secondary);
+    background: rgba(31, 41, 55, .92) !important;
+}
+
+html[data-admin-theme="dark"] .message-text table,
+html[data-admin-theme="dark"] .message-text table th,
+html[data-admin-theme="dark"] .message-text table td {
+    color: var(--admin-text);
+    background: var(--admin-surface);
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .admin-content .x_panel,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .x_panel {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .admin-content .x_title,
+html[data-admin-theme="dark"] .admin-content .x_title h2,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card-header,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .x_title h2 {
+    color: var(--admin-text) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .x_content,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-card-content {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table th,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table td,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .table-striped tbody tr:nth-child(even) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .form-control,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page select,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page input {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .btn-default,
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page .btn:not(.btn-primary) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .ncf-doc-help-standalone {
+    background: var(--admin-surface) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .ncf-doc-help-button {
+    color: var(--admin-link) !important;
+}
+
+/* Final neutral-surface pass for module CSS and Razor templates that predate
+   the shared theme. Keep semantic accent classes out of this selector. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .card,
+    [class*="card"],
+    .panel,
+    [class*="panel"],
+    [class*="table"],
+    [class*="section"],
+    [class*="toolbar"],
+    [class*="metric"],
+    [class*="block"],
+    [class*="list"],
+    [class*="workspace"],
+    [class*="module"],
+    [class*="workflow"],
+    [class*="chat"],
+    [class*="prompt"],
+    [class*="file"],
+    [class*="knowledge"],
+    [class*="sandbox"],
+    [class*="mcp"],
+    [class*="connector"],
+    [class*="function"],
+    [class*="preview"],
+    [class*="area"],
+    [class*="zone"],
+    [class*="item"],
+    [class*="result"],
+    [class*="content"],
+    .box,
+    .box-card,
+    .x_panel,
+    .x_content
+) {
+    color: var(--admin-text);
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .card-header,
+    [class*="card-header"],
+    [class*="panel-header"],
+    [class*="section-header"],
+    [class*="toolbar-header"],
+    .x_title,
+    .x_title h2
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    [style*="background:#fff" i],
+    [style*="background: #fff" i],
+    [style*="background-color:#fff" i],
+    [style*="background-color: #fff" i],
+    [style*="background:white" i],
+    [style*="background: white" i],
+    [style*="background:#ffffff" i],
+    [style*="background: #ffffff" i],
+    [style*="background-color:#ffffff" i],
+    [style*="background-color: #ffffff" i],
+    [style*="background:#f5f7fa" i],
+    [style*="background: #f5f7fa" i],
+    [style*="background:#f8fafc" i],
+    [style*="background: #f8fafc" i],
+    [style*="background:#fafbfc" i],
+    [style*="background: #fafbfc" i],
+    [style*="background:#fff3cd" i],
+    [style*="background: #fff3cd" i],
+    [style*="background:#f0f9ff" i],
+    [style*="background: #f0f9ff" i]
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    [style*="color:#303133" i],
+    [style*="color: #303133" i],
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i]
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :is(
+    [class*="control-label"],
+    [class*="description"],
+    [class*="meta"],
+    [class*="muted"],
+    [class*="hint"],
+    [class*="detail"],
+    [class*="tip"],
+    [class*="time"],
+    [class*="scope"],
+    [class*="subtext"],
+    .text-muted,
+    .access-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :is(
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i],
+    [style*="color:#5e6d82" i],
+    [style*="color: #5e6d82" i]
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .weixin-manager-page :is(
+    .weixin-manager-card-content,
+    .x_content,
+    .table,
+    .form-control,
+    .form-horizontal .control-label,
+    .btn:not(.btn-primary),
+    .text-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table,
+    table th,
+    table td,
+    .el-table,
+    .el-table__header-wrapper,
+    .el-table__body-wrapper,
+    .el-table__fixed,
+    .el-table__fixed-right
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table thead,
+    table thead th,
+    .el-table__header-wrapper,
+    .el-table__header-wrapper th,
+    .el-table__fixed-header-wrapper,
+    .el-table__fixed-header-wrapper th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-board-block,
+    .pivot-board-card,
+    .pivot-board-section,
+    .board-card,
+    .board-block-item,
+    .board-ai,
+    .board-block-empty,
+    .aggregate-module-nav,
+    .neuchar-function-card,
+    .pivot-stat-item,
+    .pivot-filter-bar,
+    .aggregate-result,
+    .agents-overview-card,
+    .agents-overview-metric,
+    .host-metrics-card,
+    .host-metric-item,
+    .xncf-stat-item,
+    .resource-monitor-toolbar,
+    .resource-monitor-details,
+    .resource-monitor-chart-scroll,
+    .quick-ai-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page-header,
+    .aggregate-module-title,
+    .board-card-head,
+    .agents-overview-header,
+    .host-metrics-header
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page,
+    .board-group,
+    .pivot-aggregate,
+    .pivot-board,
+    .workflow-page,
+    .workflow-shell,
+    .file-manager-page,
+    .knowledge-base-page,
+    .mcp-page,
+    .sandbox-page,
+    .workspace-shell,
+    .agents-manager-page
+) {
+    color: var(--admin-text);
+    background-color: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .workflow-replay-controls,
+    .workflow-replay-layout,
+    .workflow-list,
+    .workflow-card,
+    .workflow-node-picker,
+    .workflow-context-menu,
+    .workflow-canvas-context-menu,
+    .mcp-form-test-block,
+    .mcp-test-result,
+    .sandbox-card,
+    .file-manager-card,
+    .kb-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    input,
+    textarea,
+    select,
+    .el-input__inner,
+    .el-textarea__inner,
+    .el-select .el-input__inner,
+    .el-input-number .el-input__inner
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button:not(.el-button--primary):not(.el-button--success):not(.el-button--warning):not(.el-button--danger),
+    .btn:not(.btn-primary)
+) {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-surface-muted);
+    border-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary,
+    .el-button--success,
+    .el-button--warning,
+    .el-button--danger,
+    .btn-primary
+) {
+    color: #fff !important;
+}
+
+/* Admin home has several intentionally colorful panels. Dark mode changes
+   their neutral surfaces while preserving their semantic accent gradients. */
+html[data-admin-theme="dark"] #home-header,
+html[data-admin-theme="dark"] #home-header .el-container,
+html[data-admin-theme="dark"] #home-header .el-main,
+html[data-admin-theme="dark"] .host-metrics-section,
+html[data-admin-theme="dark"] .agents-overview-section,
+html[data-admin-theme="dark"] .pivot-board-section,
+html[data-admin-theme="dark"] .quick-ai-entrance,
+html[data-admin-theme="dark"] #xncf-modules-area {
+    color: var(--admin-text);
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] #home-header .module-header,
+html[data-admin-theme="dark"] #home-header .box-card,
+html[data-admin-theme="dark"] #xncf-modules-area > .el-row > .el-card,
+html[data-admin-theme="dark"] #xncf-modules-area .xncf-item .box-card,
+html[data-admin-theme="dark"] .host-metrics-card,
+html[data-admin-theme="dark"] .pivot-board-card {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] #home-header .el-card__header,
+html[data-admin-theme="dark"] #xncf-modules-area .el-card__header,
+html[data-admin-theme="dark"] .host-metrics-card > .el-card__header,
+html[data-admin-theme="dark"] .pivot-board-card > .el-card__header {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+    border-bottom-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .xncf-stat-item {
+    color: var(--admin-text) !important;
+    background: linear-gradient(145deg, #25324a 0%, #1f2937 100%) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .xncf-stat-item .count,
+html[data-admin-theme="dark"] .xncf-stat-item .tit {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .component-item,
+html[data-admin-theme="dark"] .component-item .description {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] #xncf-modules-area .version {
+    color: var(--admin-text-secondary) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .host-metrics-header,
+html[data-admin-theme="dark"] .agents-overview-header,
+html[data-admin-theme="dark"] .pivot-board-header {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .host-metrics-title,
+html[data-admin-theme="dark"] .host-metric-label,
+html[data-admin-theme="dark"] .host-metric-value,
+html[data-admin-theme="dark"] .host-metric-reading-value,
+html[data-admin-theme="dark"] .resource-monitor-heading,
+html[data-admin-theme="dark"] .agents-overview-title,
+html[data-admin-theme="dark"] .agents-overview-metric-label,
+html[data-admin-theme="dark"] .agents-overview-metric-value,
+html[data-admin-theme="dark"] .pivot-board-title,
+html[data-admin-theme="dark"] .pivot-board-block h4 {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .host-metric-item,
+html[data-admin-theme="dark"] .agents-overview-metric {
+    color: var(--admin-text) !important;
+    background: #25324a !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-published {
+    background: #3a3023 !important;
+    border-color: #72552b !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-remote {
+    background: #203a3a !important;
+    border-color: #2f6664 !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-metric.is-group {
+    background: #24344e !important;
+    border-color: #3b5f8e !important;
+}
+
+html[data-admin-theme="dark"] .host-metric-detail,
+html[data-admin-theme="dark"] .host-metric-scope,
+html[data-admin-theme="dark"] .host-metrics-meta,
+html[data-admin-theme="dark"] .resource-monitor-meta,
+html[data-admin-theme="dark"] .resource-monitor-details,
+html[data-admin-theme="dark"] .resource-monitor-hint,
+html[data-admin-theme="dark"] .agents-overview-live,
+html[data-admin-theme="dark"] .agents-overview-metric-meta,
+html[data-admin-theme="dark"] .pivot-board-description,
+html[data-admin-theme="dark"] .pivot-board-actions a,
+html[data-admin-theme="dark"] .pivot-block-module {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .host-comparison-bar {
+    background: #334155 !important;
+}
+
+html[data-admin-theme="dark"] .resource-monitor-toolbar,
+html[data-admin-theme="dark"] .resource-monitor-details,
+html[data-admin-theme="dark"] .resource-monitor-chart-scroll {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .pivot-board-block {
+    color: var(--admin-text) !important;
+    background: linear-gradient(145deg, #25324a 0%, #1f2937 100%) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .pivot-board-block-missing {
+    background: linear-gradient(145deg, #3a3023 0%, #30291f 100%) !important;
+    border-color: #8a642d !important;
+}
+
+html[data-admin-theme="dark"] .pivot-missing-popover,
+html[data-admin-theme="dark"] .pivot-missing-popover code {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-card {
+    background: linear-gradient(135deg, #222b46 0%, #1f2937 58%, #1d3838 100%) !important;
+    border-color: #43516d !important;
+}
+
+html[data-admin-theme="dark"] .agents-overview-status-strip {
+    background: #151a2e !important;
+}
+
+html[data-admin-theme="dark"] .quick-ai-card {
+    background: linear-gradient(135deg, #35458a 0%, #4a2d68 100%) !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .quick-ai-card .el-card__body,
+html[data-admin-theme="dark"] .quick-ai-content {
+    color: #fff !important;
+    background: transparent !important;
+}
+
+/* Workspace has its own dense card system; cover every neutral sub-surface,
+   including quota figures, empty states, guides, badges, and upload toasts. */
+html[data-admin-theme="dark"] .workspace-shell {
+    color: var(--admin-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric,
+    .ws-card,
+    .ws-create,
+    .ws-empty,
+    .ws-guide,
+    .ws-note,
+    .ws-upload-toast
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card.is-other {
+    background: #302a22 !important;
+    border-color: #72552b !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric-kicker,
+    .ws-metric-detail,
+    .ws-card-time,
+    .ws-note,
+    .ws-card-figures span,
+    .ws-card-usage span,
+    .ws-empty p,
+    .ws-guide-side p
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell :where(
+    .ws-metric strong,
+    .ws-section-head h2,
+    .ws-card-title h3,
+    .ws-card-figures strong
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card-figures div {
+    background: #28364d !important;
+    border-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-card.is-other .ws-card-figures div {
+    background: #3a3023 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-badge.is-own {
+    color: #b8e8a8 !important;
+    background: #254025 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-badge.is-other {
+    color: #f2c77e !important;
+    background: #4a3620 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-empty i {
+    color: #aebcff !important;
+    background: #2c3560 !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-guide-side {
+    border-left-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .step-list li {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .workspace-shell .ws-upload-toast {
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+@media (max-width: 900px) {
+    .header-theme-label {
+        display: none;
+    }
+}
+
+/* AdminChat dark surface system. Chat.css contains a large, legacy light
+   palette, so these selectors deliberately cover each neutral layer while
+   leaving semantic accent gradients and status colors intact. */
+html[data-admin-theme="dark"] .admin-chat-container {
+    --chat-surface: var(--admin-surface);
+    --chat-surface-muted: var(--admin-surface-muted);
+    --chat-surface-deep: #172131;
+    --chat-border: var(--admin-border-soft);
+    --chat-text: var(--admin-text);
+    --chat-text-secondary: var(--admin-text-secondary);
+    --chat-muted: var(--admin-muted);
+    color: var(--chat-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-main-container,
+    .chat-sidebar,
+    .chat-content,
+    .sidebar-body,
+    .session-list,
+    .messages-stage,
+    .messages-container,
+    .input-container,
+    .chat-workspace-preview,
+    .chat-workspace-preview-body,
+    .chat-workspace-file-preview,
+    .workspace-share-dialog,
+    .chat-memory-dialog,
+    .trajectory-dialog,
+    .user-stats-drawer,
+    .chat-agent-task-preview,
+    .chat-rich-preview,
+    .chat-empty-launcher,
+    .chat-entrance-card
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+/* Consistent dark button contract:
+   default = readable slate surface, primary = blue accent, plain = tinted
+   accent surface; every state keeps a visible text/border contrast. */
+html[data-admin-theme="dark"] {
+    --admin-button-bg: #273650;
+    --admin-button-bg-hover: #334766;
+    --admin-button-bg-active: #202d45;
+    --admin-button-border: #4b6386;
+    --admin-button-text: #e5e7eb;
+    --admin-button-primary: #5f7df0;
+    --admin-button-primary-hover: #7690ff;
+    --admin-button-primary-active: #4866d4;
+    --admin-button-danger: #f07b86;
+    --admin-button-danger-bg: #482d38;
+    --admin-button-success: #72d39a;
+    --admin-button-success-bg: #214535;
+    --admin-button-warning: #f2bd68;
+    --admin-button-warning-bg: #49391f;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button,
+    .btn,
+    button
+) {
+    color: var(--admin-button-text);
+    background-color: var(--admin-button-bg);
+    border-color: var(--admin-button-border);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button:hover:not(:disabled):not(.is-disabled),
+    .el-button:focus-visible:not(:disabled):not(.is-disabled),
+    .btn:hover:not(:disabled),
+    button:hover:not(:disabled),
+    button:focus-visible:not(:disabled)
+) {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+    outline: none;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button:active:not(:disabled):not(.is-disabled),
+    .btn:active:not(:disabled),
+    button:active:not(:disabled)
+) {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-active) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button:disabled,
+    .el-button.is-disabled,
+    .btn:disabled,
+    button:disabled
+) {
+    color: #77869d !important;
+    background-color: #202a3c !important;
+    border-color: #34445f !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+    opacity: .78;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary,
+    .btn-primary
+) {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--admin-button-primary), #7659c9) !important;
+    border-color: var(--admin-button-primary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary:hover:not(:disabled):not(.is-disabled),
+    .el-button--primary:focus-visible:not(:disabled):not(.is-disabled),
+    .btn-primary:hover:not(:disabled)
+) {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--admin-button-primary-hover), #8a6be0) !important;
+    border-color: var(--admin-button-primary-hover) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary:active:not(:disabled):not(.is-disabled),
+    .btn-primary:active:not(:disabled)
+) {
+    background: linear-gradient(135deg, var(--admin-button-primary-active), #6248ad) !important;
+    border-color: var(--admin-button-primary-active) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary.is-plain,
+    .el-button--success.is-plain,
+    .el-button--warning.is-plain,
+    .el-button--danger.is-plain,
+    .btn-outline-primary
+) {
+    color: var(--admin-link) !important;
+    background: rgba(95, 125, 240, .16) !important;
+    border-color: #6685d8 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--primary.is-plain:hover:not(:disabled):not(.is-disabled),
+    .el-button--primary.is-plain:focus-visible:not(:disabled):not(.is-disabled),
+    .btn-outline-primary:hover:not(:disabled)
+) {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .34) !important;
+    border-color: #8aa6f0 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--success,
+    .btn-success
+) {
+    color: #eafff1 !important;
+    background: var(--admin-button-success-bg) !important;
+    border-color: #428b61 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--warning,
+    .btn-warning
+) {
+    color: #fff3d6 !important;
+    background: var(--admin-button-warning-bg) !important;
+    border-color: #92713b !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--danger,
+    .btn-danger
+) {
+    color: #ffe8eb !important;
+    background: var(--admin-button-danger-bg) !important;
+    border-color: #9e4c5a !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--text,
+    .el-button.is-text,
+    .btn-link,
+    button[class*="toggle"],
+    button[class*="action"],
+    button[class*="trigger"]
+) {
+    color: var(--admin-link) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .el-button--text:hover:not(:disabled):not(.is-disabled),
+    .el-button--text:focus-visible:not(:disabled):not(.is-disabled),
+    .el-button.is-text:hover:not(:disabled):not(.is-disabled),
+    .btn-link:hover:not(:disabled),
+    button[class*="toggle"]:hover:not(:disabled),
+    button[class*="action"]:hover:not(:disabled),
+    button[class*="trigger"]:hover:not(:disabled)
+) {
+    color: #c7d5ff !important;
+    background: rgba(138, 184, 255, .14) !important;
+    border-color: rgba(138, 184, 255, .24) !important;
+    box-shadow: none;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .sidebar-toggle,
+    .sidebar-tools-trigger,
+    .user-stats-button,
+    .launcher-toolbar-button,
+    .chat-message-actions button,
+    .chat-message-action-card,
+    .chat-message-attachments button,
+    .chat-workspace-preview-action,
+    .chat-archive-restore,
+    .chat-archive-delete,
+    .chat-history-search-tab,
+    .chat-mode-trigger,
+    .chat-send-button
+) {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .sidebar-toggle:hover,
+    .sidebar-toggle:focus-visible,
+    .sidebar-tools-trigger:hover,
+    .sidebar-tools-trigger:focus-visible,
+    .user-stats-button:hover,
+    .user-stats-button:focus-visible,
+    .launcher-toolbar-button:hover:not(:disabled),
+    .chat-message-actions button:hover,
+    .chat-message-attachments button:hover,
+    .chat-workspace-preview-action:hover,
+    .chat-archive-restore:hover,
+    .chat-archive-restore:focus-visible,
+    .chat-archive-delete:hover,
+    .chat-archive-delete:focus-visible,
+    .chat-history-search-tab:hover,
+    .chat-history-search-tab:focus-visible,
+    .chat-mode-trigger:hover,
+    .chat-mode-trigger:focus
+) {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .sidebar-tools-trigger em,
+    .chat-sidebar-tools-popover .el-badge__content
+) {
+    color: #fff !important;
+    background: var(--admin-button-primary) !important;
+    border-color: #90a8f4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain {
+    color: #c7d5ff !important;
+    background: rgba(95, 125, 240, .24) !important;
+    border-color: #7896e4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain:hover,
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain:focus-visible {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .42) !important;
+    border-color: #a7bbff !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .sidebar-header,
+    .chat-header,
+    .chat-context-bar,
+    .chat-reference-picker,
+    .chat-module-detail-wrapper,
+    .message-manage-toolbar,
+    .message-harness-steps,
+    .harness-step-body,
+    .trajectory-toolbar,
+    .trajectory-replay-banner,
+    .live-run-panel,
+    .live-answer-preview,
+    .live-thinking-preview,
+    .chat-inline-settings,
+    .chat-advanced-settings,
+    .chat-inline-settings-panel,
+    .chat-mode-popover-content,
+    .chat-mention-popover,
+    .chat-command-popover,
+    .chat-workspace-preview-header,
+    .chat-workspace-file-preview-header,
+    .chat-workspace-window-bar,
+    .chat-workspace-text-editor,
+    .workspace-version-compare,
+    .workspace-version-compare-notice,
+    .chat-memory-panel-heading,
+    .chat-memory-preview,
+    .chat-memory-empty,
+    .chat-memory-update-result
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-item,
+    .message-text,
+    .chat-context-popover-item,
+    .trajectory-list-item,
+    .trajectory-event,
+    .live-task-item,
+    .chat-workspace-file-item,
+    .chat-memory-proposal,
+    .chat-memory-entry-editor,
+    .chat-mode-option,
+    .chat-command-option,
+    .chat-mention-option,
+    .chat-message-action-card,
+    .chat-attachment-card,
+    .workspace-share-item
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-item:hover,
+    .trajectory-list-item:hover,
+    .trajectory-list-item.active,
+    .trajectory-event:hover,
+    .chat-context-popover-item:hover,
+    .chat-mode-option:hover,
+    .chat-command-option:hover,
+    .chat-mention-option:hover,
+    .chat-message-action-card:hover,
+    .chat-workspace-file-item:hover,
+    .workspace-share-item:hover
+) {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-title,
+    .chat-title,
+    .sidebar-title,
+    .message-text,
+    .trajectory-event-title,
+    .trajectory-event-content,
+    .live-generation-text,
+    .live-thinking-content,
+    .chat-workspace-preview-title,
+    .chat-workspace-file-name,
+    .chat-memory-heading,
+    .chat-memory-panel-heading,
+    .chat-memory-user-name,
+    .user-stats-user-name,
+    .chat-history-search-title
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .session-time,
+    .session-actions,
+    .empty-sessions,
+    .empty-messages,
+    .message-meta,
+    .message-role,
+    .message-time,
+    .message-manage-count,
+    .input-tip,
+    .chat-usage-status,
+    .trajectory-status,
+    .trajectory-empty,
+    .live-run-status,
+    .live-thinking-label,
+    .live-approval-hint,
+    .user-stats-tip,
+    .chat-workspace-preview-subtitle,
+    .chat-workspace-preview-path,
+    .chat-workspace-file-size,
+    .chat-workspace-empty,
+    .chat-memory-caption,
+    .chat-memory-help,
+    .chat-history-search-hint,
+    .chat-history-search-kind,
+    .chat-history-search-snippet
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-main-container,
+    .chat-sidebar,
+    .chat-header,
+    .sidebar-header,
+    .chat-content,
+    .messages-container,
+    .input-container,
+    .chat-workspace-preview,
+    .chat-memory-dialog,
+    .trajectory-dialog,
+    .user-stats-drawer,
+    .workspace-share-dialog
+) {
+    border-color: var(--chat-border) !important;
+}
+
+/* The message rail is a separate vertical navigation surface and must not
+   inherit the white popover/menu palette from the light Chat stylesheet. */
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-message-rail,
+    .chat-message-rail-track
+) {
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu-dot {
+    background: #64748b !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot.is-active::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot:hover::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-dot:focus-visible::before,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button.is-active .chat-message-rail-menu-dot {
+    background: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button {
+    color: var(--chat-text-secondary) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button:hover,
+html[data-admin-theme="dark"] .admin-chat-container .chat-message-rail-menu button.is-active {
+    color: var(--chat-text) !important;
+    background: #2a3950 !important;
+}
+
+/* Markdown/content surfaces inside messages and workspace previews. */
+html[data-admin-theme="dark"] .admin-chat-container .message-text {
+    background: var(--chat-surface) !important;
+    color: var(--chat-text) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-assistant .message-text {
+    background: linear-gradient(135deg, #25324a 0%, #1f2937 100%) !important;
+    border-left-color: var(--admin-primary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table,
+html[data-admin-theme="dark"] .admin-chat-container .message-text table th,
+html[data-admin-theme="dark"] .admin-chat-container .message-text table td {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table thead {
+    background: var(--chat-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .message-text table tbody tr:hover {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .message-text pre,
+    .message-text code,
+    .chat-workspace-code-block,
+    .chat-workspace-text-editor,
+    .chat-rich-preview-source,
+    .workspace-version-compare-columns pre
+) {
+    color: var(--chat-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .message-text blockquote,
+    .message-text hr,
+    .chat-workspace-change-summary,
+    .chat-workspace-change-heading
+) {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .el-input__inner,
+    .el-textarea__inner,
+    .chat-entrance-input .el-textarea__inner,
+    .chat-history-search-input,
+    .chat-workspace-text-editor textarea
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder,
+    .chat-history-search-input::placeholder
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-entrance-input .el-textarea__inner,
+    .chat-entrance-input .el-textarea__inner:focus
+) {
+    background: #172131 !important;
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-history-search,
+    .chat-history-search-popover,
+    .chat-command-popover,
+    .chat-mention-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .admin-chat-mode-popper
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-entrance-card,
+    .chat-entrance-composer,
+    .chat-launcher-toolbar,
+    .chat-reference-picker,
+    .chat-module-picker,
+    .chat-pending-attachments,
+    .chat-workspace-preview-toolbar,
+    .workspace-version-toolbar
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-window-bar,
+    .chat-workspace-file-preview-header,
+    .chat-agent-task-preview-title,
+    .chat-memory-footer,
+    .chat-memory-editor-actions
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-context-popover-item,
+    .chat-context-popover-kind,
+    .chat-context-popover-name,
+    .chat-module-detail-wrapper,
+    .chat-attachment-card,
+    .chat-message-actions,
+    .chat-message-action-card,
+    .chat-agent-task-preview .el-drawer__body,
+    .chat-workspace-change-summary,
+    .chat-workspace-file-item,
+    .chat-workspace-html-frame,
+    .chat-workspace-image-preview,
+    .chat-workspace-text-preview,
+    .chat-workspace-text-editor,
+    .chat-workspace-window-bar,
+    .chat-workspace-code-block,
+    .chat-workspace-lines,
+    .chat-workspace-json-tree,
+    .chat-memory-heading-icon,
+    .chat-memory-private,
+    .chat-memory-count,
+    .chat-memory-help,
+    .chat-memory-scope,
+    .chat-memory-entry-editor,
+    .chat-memory-token-meter,
+    .chat-archive-panel,
+    .chat-archive-item,
+    .chat-history-search,
+    .chat-history-search-popover,
+    .chat-history-search-hit,
+    .chat-empty-launcher,
+    .chat-entrance-composer,
+    .chat-advanced-settings,
+    .launcher-control,
+    .launcher-workspace-controls,
+    .chat-reference-picker,
+    .chat-module-picker,
+    .module-selector-list-pane,
+    .module-selector-preview-pane,
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-function-item,
+    .module-selector-preview-section,
+    .chat-rich-preview,
+    .chat-rich-preview-toolbar,
+    .chat-rich-preview-frame,
+    .chat-rich-preview-source,
+    .workspace-version-compare-notice,
+    .workspace-version-compare-columns,
+    .prompt-shotting-defaults,
+    .prompt-shotting-output,
+    .prompt-shotting-output-content
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-file-item:hover,
+    .chat-workspace-file-item.is-selected,
+    .chat-archive-item.is-current,
+    .chat-archive-item:hover,
+    .chat-history-search-hit:hover,
+    .chat-mode-option:hover,
+    .chat-mode-option.is-active,
+    .chat-command-option:hover,
+    .chat-command-option.is-active,
+    .chat-mention-option:hover,
+    .chat-mention-option.is-active
+) {
+    background: #2a3950 !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-archive-panel-title,
+    .chat-history-search-title,
+    .chat-history-search-snippet,
+    .chat-history-search-kind,
+    .chat-workspace-preview-subtitle,
+    .chat-workspace-preview-path,
+    .chat-workspace-file-size,
+    .chat-memory-help,
+    .chat-memory-caption,
+    .prompt-shotting-result-meta
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-html-frame,
+    .chat-rich-preview-frame,
+    .chat-agent-task-preview iframe,
+    .chat-workspace-html-frame
+) {
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-workspace-text-preview,
+    .chat-workspace-text-editor,
+    .chat-workspace-code-block,
+    .chat-workspace-lines,
+    .workspace-version-compare-columns pre,
+    .prompt-shotting-code
+) {
+    color: var(--chat-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-table,
+    .chat-memory-dialog .el-table th,
+    .chat-memory-dialog .el-table td,
+    .chat-memory-dialog .el-table__expanded-cell
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-table th,
+    .chat-memory-dialog .el-table__header-wrapper
+) {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-dialog .el-dialog__header,
+    .chat-memory-dialog .el-dialog__body,
+    .chat-memory-dialog .el-dialog__footer,
+    .chat-agent-task-preview .el-drawer__header,
+    .chat-agent-task-preview .el-drawer__body,
+    .user-stats-drawer .el-drawer__header,
+    .user-stats-drawer .el-drawer__body
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+/* Element UI's default loading mask is opaque white. Override it globally
+   so sidebar, main content, dialogs, and Chat loading states share the same
+   dark overlay and accent spinner. */
+html[data-admin-theme="dark"] .el-loading-mask {
+    background-color: rgba(17, 24, 39, .78) !important;
+}
+
+html[data-admin-theme="dark"] .el-loading-spinner .el-loading-text,
+html[data-admin-theme="dark"] .el-loading-spinner i {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .el-loading-spinner .path {
+    stroke: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .el-loading-mask {
+    background-color: rgba(17, 24, 39, .84) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .module-selector-list-pane,
+    .module-selector-preview-pane,
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-function-item,
+    .module-selector-preview-section
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-row:hover,
+    .selector-module-row.is-selected,
+    .selector-module-card:hover,
+    .selector-module-card.is-selected
+) {
+    color: var(--chat-text) !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-row-title,
+    .selector-module-name,
+    .selector-module-function-name,
+    .module-selector-preview-title,
+    .module-selector-preview-section-title
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .selector-module-version,
+    .selector-module-description,
+    .selector-module-function-description,
+    .module-selector-preview-subtitle,
+    .module-selector-function-selection-help,
+    .module-selector-empty,
+    .module-selector-toolbar-right
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container :where(
+    .chat-memory-panel-heading,
+    .chat-memory-system-divider,
+    .chat-memory-token-meter,
+    .trajectory-detail-head,
+    .live-trajectory-event-title
+) {
+    color: var(--chat-text-secondary) !important;
+    border-color: var(--chat-border) !important;
+}
+
+/* NeuCharPivot uses several independent page-specific style sheets. Keep
+   layout wrappers transparent and give only real content surfaces a shared
+   dark palette so Settings/Execute pages do not grow white rectangles. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page,
+    .pivot-page-editor,
+    .pivot-virtual-page,
+    .pivot-aggregate,
+    .pivot-access,
+    .user-pivot-page
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page-header,
+    .pivot-editor-actions,
+    .aggregate-header-actions,
+    .access-header-actions,
+    .board-header-actions,
+    .pivot-virtual-actions,
+    .user-pivot-actions
+) {
+    color: var(--admin-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-list,
+    .aggregate-panel-tabs,
+    .aggregate-section,
+    .aggregate-functions,
+    .pivot-virtual-canvas,
+    .pivot-editor-layout,
+    .board-group,
+    .user-pivot-page-list,
+    .user-pivot-function-list
+) {
+    color: var(--admin-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-empty,
+    .neuchar-function-card,
+    .pivot-stat-item,
+    .pivot-filter-bar,
+    .aggregate-module-nav,
+    .pivot-editor-palette,
+    .pivot-editor-inspector,
+    .pivot-editor-workspace,
+    .pivot-editor-node,
+    .user-pivot-editor,
+    .user-pivot-preview,
+    .user-pivot-history,
+    .access-detail-grid,
+    .board-block-item,
+    .board-block-empty,
+    .board-ai,
+    .pivot-virtual-function,
+    .pivot-virtual-function.is-loaded
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-list .el-collapse,
+    .aggregate-module-list .el-collapse-item__header,
+    .aggregate-module-list .el-collapse-item__wrap,
+    .aggregate-module-list .el-collapse-item__content,
+    .pivot-editor-canvas,
+    .pivot-editor-palette-item,
+    .pivot-editor-node-head,
+    .user-pivot-page-item,
+    .access-detail-grid,
+    .board-block-index,
+    .board-ai-reply pre,
+    .aggregate-result,
+    .aggregate-result-html pre,
+    .pivot-virtual-card .el-card__body
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page-header h2,
+    .neuchar-function-head h4,
+    .aggregate-module-title strong,
+    .aggregate-section > h4,
+    .pivot-editor-palette h3,
+    .pivot-editor-inspector h3,
+    .pivot-editor-node-head strong,
+    .board-group-title,
+    .board-card-title,
+    .user-pivot-header h2,
+    .user-pivot-history-head h3,
+    .access-detail h4,
+    .pivot-virtual-text
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-page-header p,
+    .neuchar-function-head p,
+    .neuchar-parameter label,
+    .neuchar-parameter small,
+    .aggregate-module-title > span:last-child,
+    .aggregate-panel-description,
+    .aggregate-module-nav-title,
+    .aggregate-module-nav-item,
+    .aggregate-module-nav-item small,
+    .aggregate-result-html,
+    .board-description,
+    .board-blocks-label,
+    .board-block-body small,
+    .picker-tip,
+    .pivot-editor-palette p,
+    .pivot-editor-palette-item small,
+    .pivot-editor-node-head,
+    .pivot-editor-node-head span,
+    .pivot-editor-node-preview,
+    .pivot-editor-help,
+    .pivot-editor-no-selection,
+    .user-pivot-header p,
+    .user-pivot-page-item small,
+    .user-pivot-page-meta,
+    .user-pivot-history-empty,
+    .user-pivot-help,
+    .user-pivot-placeholder,
+    .user-pivot-preview-empty,
+    .access-muted,
+    .access-module small,
+    .access-function small,
+    .access-function-desc,
+    .access-remark,
+    .access-time,
+    .access-detail-grid label,
+    .access-detail-grid small,
+    .access-batch-tip,
+    .pivot-virtual-subtitle,
+    .pivot-virtual-empty
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .neuchar-parameter label,
+    .access-batch-tip,
+    .access-detail-grid label
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-list .el-collapse-item__header,
+    .aggregate-module-list .el-collapse-item__wrap,
+    .aggregate-module-list .el-collapse-item__content
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-list .el-collapse-item__header,
+    .aggregate-module-list .el-collapse-item__wrap
+) {
+    background: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-list .el-collapse-item__content,
+    .aggregate-module-list .el-tabs--card > .el-tabs__header,
+    .aggregate-module-list .el-tabs--card > .el-tabs__content
+) {
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-module-nav-item:hover,
+    .aggregate-module-nav-item:focus-visible,
+    .pivot-editor-palette-item:hover,
+    .user-pivot-page-item:hover
+) {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+    outline: none;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-node.selected,
+    .user-pivot-page-item.is-active,
+    .pivot-virtual-function.is-loaded
+) {
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .2);
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-placeholder,
+    .access-mode-hint,
+    .user-pivot-preview-node
+) {
+    color: #c7b8ff !important;
+    background: #292544 !important;
+    border-color: #6652a8 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .board-ai-reply pre,
+    .aggregate-result,
+    .aggregate-result-html pre
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .aggregate-result-html table,
+    .aggregate-result-html thead,
+    .aggregate-result-html tbody,
+    .aggregate-result-html tr,
+    .aggregate-result-html td
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .aggregate-result-html th {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .access-function-method,
+    .board-block-index
+) {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .board-blocks,
+    .pivot-editor-meta,
+    .access-detail-grid,
+    .user-pivot-history-head
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .board-block-drag,
+    .pivot-editor-empty i
+) {
+    color: var(--admin-muted) !important;
+}
+
+/* SenparcTrace detail content is declared by trace.css after the shared
+   sheet, so keep its log payload surface explicitly dark at the theme edge. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .trace-page,
+    .trace-detail,
+    .trace-detail__heading
+) {
+    color: var(--admin-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail :where(
+    h3,
+    h4,
+    .trace-detail__meta,
+    .trace-detail__heading
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail pre {
+    color: var(--admin-text) !important;
+    background: var(--admin-code-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail .el-alert {
+    color: #d8e8ff !important;
+    background: #203a59 !important;
+    border-color: #466d9e !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail .el-alert :where(
+    .el-alert__title,
+    .el-alert__description,
+    .el-alert__icon
+) {
+    color: #d8e8ff !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-preview,
+html[data-admin-theme="dark"] .admin-content .trace-summary__label {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-summary__value {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail .el-button {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .trace-detail .el-button:hover,
+html[data-admin-theme="dark"] .admin-content .trace-detail .el-button:focus-visible {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+}
+
+/* Final button overrides intentionally live at the end of the shared sheet so
+   page-specific light-mode rules cannot reintroduce white controls. */
+html[data-admin-theme="dark"] .admin-content .el-button,
+html[data-admin-theme="dark"] .admin-content .btn,
+html[data-admin-theme="dark"] .admin-content button {
+    color: var(--admin-button-text);
+    background-color: var(--admin-button-bg);
+    border-color: var(--admin-button-border);
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--primary,
+html[data-admin-theme="dark"] .admin-content .btn-primary {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--admin-button-primary), #7659c9) !important;
+    border-color: var(--admin-button-primary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--primary.is-plain,
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain {
+    color: #c7d5ff !important;
+    background: rgba(95, 125, 240, .24) !important;
+    border-color: #7896e4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--success.is-plain,
+html[data-admin-theme="dark"] .admin-content .btn-outline-success {
+    color: var(--admin-button-success) !important;
+    background: rgba(114, 211, 154, .15) !important;
+    border-color: #4d9f70 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--warning.is-plain,
+html[data-admin-theme="dark"] .admin-content .btn-outline-warning {
+    color: var(--admin-button-warning) !important;
+    background: rgba(242, 189, 104, .15) !important;
+    border-color: #a17d3e !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--danger.is-plain,
+html[data-admin-theme="dark"] .admin-content .btn-outline-danger {
+    color: #ffabb4 !important;
+    background: rgba(240, 123, 134, .15) !important;
+    border-color: #a95763 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--info,
+html[data-admin-theme="dark"] .admin-content .btn-info {
+    color: #d8e8ff !important;
+    background: #263b55 !important;
+    border-color: #52729b !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--success,
+html[data-admin-theme="dark"] .admin-content .btn-success {
+    color: #eafff1 !important;
+    background: var(--admin-button-success-bg) !important;
+    border-color: #428b61 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--warning,
+html[data-admin-theme="dark"] .admin-content .btn-warning {
+    color: #fff3d6 !important;
+    background: var(--admin-button-warning-bg) !important;
+    border-color: #92713b !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--danger,
+html[data-admin-theme="dark"] .admin-content .btn-danger {
+    color: #ffe8eb !important;
+    background: var(--admin-button-danger-bg) !important;
+    border-color: #9e4c5a !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--text,
+html[data-admin-theme="dark"] .admin-content .el-button.is-text,
+html[data-admin-theme="dark"] .admin-content .btn-link {
+    color: var(--admin-link) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .btn:hover:not(:disabled),
+html[data-admin-theme="dark"] .admin-content button:hover:not(:disabled),
+html[data-admin-theme="dark"] .admin-content button:focus-visible:not(:disabled) {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+    outline: none;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--primary:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--primary:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .btn-primary:hover:not(:disabled) {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--admin-button-primary-hover), #8a6be0) !important;
+    border-color: var(--admin-button-primary-hover) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--primary.is-plain:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--primary.is-plain:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain:hover,
+html[data-admin-theme="dark"] .admin-content .agents-overview-actions .el-button--primary.is-plain:focus-visible {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .42) !important;
+    border-color: #a7bbff !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--success.is-plain:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--success.is-plain:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--warning.is-plain:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--warning.is-plain:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--danger.is-plain:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--danger.is-plain:focus-visible:not(:disabled):not(.is-disabled) {
+    color: #fff !important;
+    background: rgba(138, 184, 255, .24) !important;
+    border-color: #9fb9e6 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button:active:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .btn:active:not(:disabled),
+html[data-admin-theme="dark"] .admin-content button:active:not(:disabled) {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-active) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22);
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--primary:active:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .btn-primary:active:not(:disabled) {
+    background: linear-gradient(135deg, var(--admin-button-primary-active), #6248ad) !important;
+    border-color: var(--admin-button-primary-active) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button:disabled,
+html[data-admin-theme="dark"] .admin-content .el-button.is-disabled,
+html[data-admin-theme="dark"] .admin-content .btn:disabled,
+html[data-admin-theme="dark"] .admin-content button:disabled {
+    color: #77869d !important;
+    background-color: #202a3c !important;
+    border-color: #34445f !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+    opacity: .78;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-button--text:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button--text:focus-visible:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .el-button.is-text:hover:not(:disabled):not(.is-disabled),
+html[data-admin-theme="dark"] .admin-content .btn-link:hover:not(:disabled) {
+    color: #c7d5ff !important;
+    background: rgba(138, 184, 255, .14) !important;
+    border-color: rgba(138, 184, 255, .24) !important;
+    box-shadow: none;
+}
+
+html[data-admin-theme="dark"] .admin-content .ncf-table-action-danger {
+    color: #ffabb4 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .ncf-table-action-danger:hover,
+html[data-admin-theme="dark"] .admin-content .ncf-table-action-danger:focus-visible {
+    color: #ffe8eb !important;
+    background: var(--admin-button-danger-bg) !important;
+    border-color: #9e4c5a !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .sidebar-actions .el-button--primary,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-header-actions .el-button--primary {
+    color: #c7d5ff !important;
+    background: rgba(95, 125, 240, .24) !important;
+    border-color: #7896e4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .sidebar-actions .el-button--primary:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .sidebar-actions .el-button--primary:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-header-actions .el-button--primary:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-header-actions .el-button--primary:focus-visible {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .42) !important;
+    border-color: #a7bbff !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-toggle,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-tools-trigger,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.user-stats-button,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.launcher-toolbar-button,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-message-actions button,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-message-attachments button,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-rich-preview-toolbar button,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-context-more,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-workspace-preview-action,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-restore,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-delete,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-history-search-tab,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-mode-trigger {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-toggle:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-toggle:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-tools-trigger:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.sidebar-tools-trigger:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.user-stats-button:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.user-stats-button:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container button.launcher-toolbar-button:hover:not(:disabled),
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-message-actions button:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-message-attachments button:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-rich-preview-toolbar button:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-context-more:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-context-more:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-workspace-preview-action:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-restore:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-restore:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-delete:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-archive-delete:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-history-search-tab:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-history-search-tab:focus-visible,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-mode-trigger:hover,
+html[data-admin-theme="dark"] .admin-content .admin-chat-container .chat-mode-trigger:focus-visible {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-voice-nav-button {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-voice-nav-button:hover,
+html[data-admin-theme="dark"] .admin-voice-nav-button:focus-visible {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+    outline: none;
+}
+
+/* Chat poppers and the module selector dialog are appended directly to body
+   by Element UI, so they do not inherit the .admin-chat-container scope. */
+html[data-admin-theme="dark"] {
+    --chat-surface: var(--admin-surface);
+    --chat-surface-muted: var(--admin-surface-muted);
+    --chat-surface-deep: #172131;
+    --chat-border: var(--admin-border-soft);
+    --chat-text: var(--admin-text);
+    --chat-text-secondary: var(--admin-text-secondary);
+    --chat-muted: var(--admin-muted);
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover
+) :where(
+    .chat-module-detail-wrapper,
+    .chat-context-popover-list,
+    .launcher-popover-content,
+    .launcher-reference-popover,
+    .launcher-popover-heading,
+    .launcher-popover-options,
+    .launcher-reference-summary
+) {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-title,
+    .module-selector-preview-body,
+    .module-selector-preview-section,
+    .module-selector-functions-list,
+    .module-selector-menu-tree
+) {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-title,
+    .module-selector-preview-section-title,
+    .module-selector-function-name
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover :where(
+    .module-selector-preview-subtitle,
+    .module-selector-function-description,
+    .module-selector-preview-empty,
+    .selector-module-version
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover .module-selector-preview-section {
+    border-bottom-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-detail-popover .module-selector-function-item,
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item:hover,
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-item:focus-visible {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover :where(
+    .chat-context-popover-kind,
+    .chat-context-popover-name,
+    .chat-context-popover-chevron
+) {
+    color: var(--chat-text-secondary) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-kind {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-context-overflow-popover .chat-context-popover-kind.workflow {
+    color: #9de2b5 !important;
+    background: #214535 !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-heading strong,
+    .launcher-popover-heading span,
+    .launcher-popover-options .el-checkbox,
+    .launcher-workspace-help
+) {
+    color: var(--chat-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-heading span,
+    .launcher-workspace-help
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover :where(
+    .launcher-popover-content .el-input__inner,
+    .launcher-popover-content .el-select .el-input__inner,
+    .launcher-popover-content .el-textarea__inner,
+    .launcher-popover-content .launcher-workspace-select
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-deep) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag.el-tag {
+    color: var(--chat-text-secondary) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag .el-tag__close {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-launcher-popover .launcher-reference-summary .module-tag .el-tag__close:hover {
+    color: #fff !important;
+    background: var(--admin-button-primary) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-selector-dialog .el-dialog__header,
+    .chat-module-selector-dialog .el-dialog__body,
+    .chat-module-selector-dialog .el-dialog__footer,
+    .chat-module-selector-dialog .el-tabs,
+    .chat-module-selector-dialog .el-tabs__content,
+    .chat-module-selector-dialog .module-selector-toolbar,
+    .chat-module-selector-dialog .module-selector-toolbar-left,
+    .chat-module-selector-dialog .module-selector-toolbar-right,
+    .chat-module-selector-dialog .module-selector-layout,
+    .chat-module-selector-dialog .module-selector-list-pane,
+    .chat-module-selector-dialog .module-selector-preview-pane,
+    .chat-module-selector-dialog .module-selector-preview-body
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__header {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__footer {
+    background: var(--chat-surface-deep) !important;
+    border-top: 1px solid var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__title {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__headerbtn {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-dialog__headerbtn:hover {
+    color: #fff !important;
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .module-selector-toolbar-right,
+    .selector-module-version,
+    .selector-module-description,
+    .selector-module-menu-empty,
+    .module-selector-function-selection-help,
+    .module-selector-preview-subtitle,
+    .module-selector-function-description,
+    .module-selector-preview-empty
+) {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-row,
+    .selector-module-card,
+    .module-selector-preview-section,
+    .module-selector-function-item
+) {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface-muted) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-row:hover,
+    .selector-module-row.is-selected,
+    .selector-module-row.is-active,
+    .selector-module-card:hover,
+    .selector-module-card.is-selected,
+    .module-selector-function-item:hover
+) {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-name,
+    .selector-module-card-title,
+    .module-selector-preview-title,
+    .module-selector-preview-section-title,
+    .module-selector-function-name
+) {
+    color: var(--chat-text) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .module-selector-preview-header,
+    .module-selector-preview-section
+) {
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .selector-module-icon,
+    .module-selector-toolbar .el-checkbox__input.is-checked + .el-checkbox__label,
+    .module-selector-toolbar .el-checkbox__input.is-indeterminate + .el-checkbox__label
+) {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree-node__content {
+    color: var(--chat-text-secondary) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tree-node__content:hover {
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-checkbox,
+    .el-checkbox__label,
+    .el-tabs__item,
+    .el-tabs__nav-wrap::after
+) {
+    color: var(--chat-text-secondary) !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-tabs__item.is-active {
+    color: var(--admin-link) !important;
+    border-bottom-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-button,
+    button
+) {
+    color: var(--admin-button-text) !important;
+    background: var(--admin-button-bg) !important;
+    border-color: var(--admin-button-border) !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog :where(
+    .el-button:hover:not(:disabled):not(.is-disabled),
+    .el-button:focus-visible:not(:disabled):not(.is-disabled),
+    button:hover:not(:disabled),
+    button:focus-visible:not(:disabled)
+) {
+    color: #fff !important;
+    background: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary,
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary.is-plain {
+    color: #c7d5ff !important;
+    background: rgba(95, 125, 240, .24) !important;
+    border-color: #7896e4 !important;
+}
+
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary:hover,
+html[data-admin-theme="dark"] .chat-module-selector-dialog .el-button--primary:focus-visible {
+    color: #fff !important;
+    background: rgba(95, 125, 240, .42) !important;
+    border-color: #a7bbff !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) ::-webkit-scrollbar-track {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .chat-module-detail-popover,
+    .chat-context-overflow-popover,
+    .chat-launcher-popover,
+    .chat-module-selector-dialog
+) ::-webkit-scrollbar-thumb {
+    background: #526887 !important;
+    border-color: var(--chat-surface-deep) !important;
+}
+
+/* Final table contract. Some page styles (notably Menu.css) use
+   !important and Element UI renders several table layers side by side.
+   Keep every layer in the same dark surface hierarchy. */
+html[data-admin-theme="dark"] .admin-content .el-table,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__inner-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-right,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-body-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expanded-cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__append-wrapper {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header tr,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__header th.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-header-wrapper th.el-table__cell {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__footer td.el-table__cell {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__row--striped td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.el-table__row--striped td.el-table__cell {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr:hover > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.current-row > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.hover-row > td.el-table__cell,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__body tr.el-table__row--striped:hover > td.el-table__cell {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table::before,
+html[data-admin-theme="dark"] .admin-content .el-table::after,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed::before,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__fixed-right::before {
+    background-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__empty-block,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__empty-text {
+    color: var(--admin-muted) !important;
+    background-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__sort-caret,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expand-icon,
+html[data-admin-theme="dark"] .admin-content .el-table .el-table__expand-icon > i {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__inner {
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__input.is-checked .el-checkbox__inner,
+html[data-admin-theme="dark"] .admin-content .el-table .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: var(--admin-link) !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer),
+    .table,
+    .table-responsive
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) thead th,
+    .table thead,
+    .table thead th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody tr,
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody td,
+    .table tbody,
+    .table tbody tr,
+    .table tbody td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    table:not(.el-table__header):not(.el-table__body):not(.el-table__footer) tbody tr:hover td,
+    .table tbody tr:hover td,
+    .table-hover tbody tr:hover td
+) {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .table-striped tbody tr:nth-of-type(odd) td,
+    .table-striped tbody tr:nth-of-type(odd) th
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+/* Menu.css has a second, independent configuration surface and sticky-row
+   clone. These rules intentionally use explicit selectors plus !important
+   because that page's light-mode rules do the same. */
+html[data-admin-theme="dark"] .admin-content .menu-config-mode,
+html[data-admin-theme="dark"] .admin-content .menu-config-body {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-bg) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-mode-header,
+html[data-admin-theme="dark"] .admin-content .menu-config-list {
+    color: var(--admin-text) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item,
+html[data-admin-theme="dark"] .admin-content .menu-config-item.is-dragging {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item:hover {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-item.is-drag-over {
+    color: #fff !important;
+    background-color: #203a59 !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .2) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .menu-config-mode-title,
+    .menu-config-name,
+    .menu-config-sort,
+    .menu-config-empty
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-drag-handle {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-icon {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-sort-input {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-sort-input:focus {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-deep, #172131) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18);
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button {
+    color: var(--admin-link) !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:hover:not(:disabled),
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:focus-visible:not(:disabled) {
+    color: #fff !important;
+    background-color: rgba(138, 184, 255, .16) !important;
+    border-color: rgba(138, 184, 255, .3) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .menu-config-actions .el-button:disabled {
+    color: #77869d !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .sticky-clone,
+html[data-admin-theme="dark"] .admin-content .sticky-clone tr,
+html[data-admin-theme="dark"] .admin-content .sticky-clone td {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .sticky-clone:hover td {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+/* Element tables inside append-to-body dialogs/popovers are outside
+   .admin-content; keep them on the same palette as in-page tables. */
+html[data-admin-theme="dark"] body .el-table,
+html[data-admin-theme="dark"] body .el-table .el-table__inner-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__header-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__body-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-right,
+html[data-admin-theme="dark"] body .el-table .el-table__expanded-cell,
+html[data-admin-theme="dark"] body .el-table .el-table__empty-block {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__header,
+html[data-admin-theme="dark"] body .el-table .el-table__header tr,
+html[data-admin-theme="dark"] body .el-table .el-table__header th.el-table__cell,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-header-wrapper,
+html[data-admin-theme="dark"] body .el-table .el-table__fixed-header-wrapper th.el-table__cell {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__body,
+html[data-admin-theme="dark"] body .el-table .el-table__body tr,
+html[data-admin-theme="dark"] body .el-table .el-table__body td.el-table__cell {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .el-table .el-table__body tr:hover > td.el-table__cell {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+/* Final global contrast pass. Component styles often set title/input colors
+   directly, so these rules deliberately use the theme scope and !important
+   at the end of the shared sheet. */
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__title,
+    .el-drawer__title,
+    .el-popover__title,
+    .el-message-box__title
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__header,
+    .el-dialog__body,
+    .el-dialog__footer,
+    .el-drawer__header,
+    .el-drawer__body,
+    .el-popover,
+    .el-message-box
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__header,
+    .el-drawer__header,
+    .el-message-box__header
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__footer,
+    .el-message-box__btns
+) {
+    border-top-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__headerbtn,
+    .el-drawer__close-btn,
+    .el-message-box__headerbtn
+) {
+    color: var(--admin-muted) !important;
+    background: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-dialog__headerbtn:hover,
+    .el-dialog__headerbtn:focus,
+    .el-drawer__close-btn:hover,
+    .el-drawer__close-btn:focus,
+    .el-message-box__headerbtn:hover,
+    .el-message-box__headerbtn:focus
+) {
+    color: #fff !important;
+    background: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner,
+    .el-textarea__inner,
+    .el-select .el-input__inner,
+    .el-input-number .el-input__inner,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+    textarea,
+    select,
+    .form-control
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+    caret-color: var(--admin-link);
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner:hover,
+    .el-textarea__inner:hover,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):hover,
+    textarea:hover,
+    select:hover,
+    .form-control:hover
+) {
+    border-color: #6685b3 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input__inner:focus,
+    .el-textarea__inner:focus,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus,
+    textarea:focus,
+    select:focus,
+    .form-control:focus
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-link) !important;
+    box-shadow: 0 0 0 2px rgba(138, 184, 255, .18) !important;
+    outline: none;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input.is-disabled .el-input__inner,
+    .el-textarea.is-disabled .el-textarea__inner,
+    .el-input-number.is-disabled .el-input__inner,
+    input:disabled:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea:disabled,
+    select:disabled,
+    .form-control:disabled
+) {
+    color: #77869d !important;
+    background-color: #202a3c !important;
+    border-color: #34445f !important;
+    cursor: not-allowed;
+    opacity: .82;
+}
+
+html[data-admin-theme="dark"] body :where(
+    input::placeholder,
+    textarea::placeholder,
+    .el-input__inner::placeholder,
+    .el-textarea__inner::placeholder
+) {
+    color: var(--admin-muted) !important;
+    opacity: 1;
+}
+
+/* WeixinManager has a legacy Bootstrap-style skin and one dashboard without
+   the shared .weixin-manager-page class. Normalize both variants together. */
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page,
+    #weixin-dashboard-app
+) {
+    color: var(--admin-text) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card,
+    .weixin-manager-page .x_panel,
+    #weixin-dashboard-app .wxmanager-item,
+    #weixin-dashboard-app .el-container,
+    #weixin-dashboard-app .el-main
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+    box-shadow: var(--admin-shadow);
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card-header,
+    .weixin-manager-page .x_title,
+    .weixin-manager-page .x_title h2,
+    #weixin-dashboard-app .module-header
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .weixin-manager-card-content,
+    .weixin-manager-page .x_content,
+    .weixin-manager-page .form-horizontal,
+    #weixin-dashboard-app .chart-li,
+    #weixin-dashboard-app .quick-list
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    #weixin-dashboard-app .wxmanager-item .count,
+    #weixin-dashboard-app .wxmanager-item .tit,
+    #weixin-dashboard-app .wxmanager-item .des
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-dashboard-app .wxmanager-item .icon {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .table,
+    .weixin-manager-page .table th,
+    .weixin-manager-page .table td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .table th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .table-striped tbody tr:nth-child(even) td {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .form-control,
+    .weixin-manager-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .weixin-manager-page textarea,
+    .weixin-manager-page select
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page .form-control,
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page textarea,
+html[data-admin-theme="dark"] body .admin-content .weixin-manager-page select {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .btn,
+    .weixin-manager-page .btn-default
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .btn:hover {
+    color: #fff !important;
+    background-color: var(--admin-button-bg-hover) !important;
+    border-color: #7896c4 !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .weixin-manager-page .alert-success,
+    .weixin-manager-page .alert-warning,
+    .weixin-manager-page .alert-danger
+) {
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-success {
+    color: #b9f2ce !important;
+    background-color: #214535 !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-warning {
+    color: #ffe0a3 !important;
+    background-color: #49391f !important;
+}
+
+html[data-admin-theme="dark"] body .weixin-manager-page .alert-danger {
+    color: #ffb5bd !important;
+    background-color: #482d38 !important;
+}
+
+/* XNCF module details use a dedicated light-mode stylesheet for all five
+   module tabs. Keep the tab shell, generated Pivot surfaces, and insight
+   panels readable when the shared dark theme is active. */
+html[data-admin-theme="dark"] body .module-start-shell {
+    color: var(--admin-text) !important;
+    background: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header,
+    .module-summary-bar,
+    .module-function-toolbar,
+    .module-insight-card,
+    .pivot-empty,
+    .pivot-stat-item,
+    .pivot-filter-bar,
+    .pivot-section,
+    .pivot-function-card
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header,
+    .module-function-toolbar,
+    .module-insight-card > .el-card__header,
+    .pivot-filter-bar
+) {
+    background: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .start-title,
+    .module-summary-primary,
+    .module-function-toolbar,
+    .module-insight-card,
+    .pivot-empty h3,
+    .pivot-toolbar h3,
+    .pivot-section h4,
+    .pivot-function-title,
+    .module-insight-grid strong,
+    .module-insight-card .el-card__header strong,
+    .no-content
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-header-v,
+    .module-summary-description,
+    .box-card-des,
+    .box-card-tip,
+    .pivot-empty p,
+    .pivot-panel-description,
+    .pivot-toolbar p,
+    .pivot-function-card p,
+    .pivot-stat-item span,
+    .pivot-stat-item small,
+    .pivot-parameter label,
+    .pivot-parameter small,
+    .pivot-function-actions small,
+    .pivot-workflow-link,
+    .module-insight-grid label,
+    .chat-agent-note,
+    .start-des
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-insight-grid > div,
+    .module-column-chip,
+    .chat-agent-note
+) {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .pivot-section h4,
+    .pivot-function-actions,
+    .module-insight-grid > div,
+    .module-column-chip
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs > .el-tabs__header,
+    .pivot-panel-tabs > .el-tabs__header,
+    .module-mode-tabs > .el-tabs__content,
+    .pivot-panel-tabs > .el-tabs__content
+) {
+    background: transparent !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item,
+    .pivot-panel-tabs .el-tabs__item
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item:hover,
+    .pivot-panel-tabs .el-tabs__item:hover
+) {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__item.is-active,
+    .pivot-panel-tabs .el-tabs__item.is-active
+) {
+    color: var(--admin-link) !important;
+    border-bottom-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .module-mode-tabs .el-tabs__nav-wrap::after,
+    .pivot-panel-tabs .el-tabs__nav-wrap::after
+) {
+    background-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .pivot-panel-tabs.el-tabs--card > .el-tabs__header,
+    .pivot-panel-tabs.el-tabs--card > .el-tabs__header .el-tabs__item
+) {
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .pivot-panel-tabs.el-tabs--card > .el-tabs__header .el-tabs__item.is-active {
+    color: var(--admin-link) !important;
+    background: var(--admin-surface) !important;
+    border-bottom-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-collapse-item__header,
+    .el-collapse-item__wrap,
+    .el-collapse-item__content
+) {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-divider,
+    .el-divider__text
+) {
+    color: var(--admin-text-secondary) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-divider__text {
+    background: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-alert--info,
+    .el-alert--warning,
+    .el-alert--error
+) {
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--info {
+    color: #d8e8ff !important;
+    background: #203a59 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--warning {
+    color: #ffe0a3 !important;
+    background: #49391f !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-alert--error {
+    color: #ffb5bd !important;
+    background: #482d38 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell :where(
+    .el-alert__title,
+    .el-alert__description,
+    .el-alert__icon
+) {
+    color: inherit !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag {
+    color: var(--admin-text-secondary) !important;
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--success {
+    color: #b9f2ce !important;
+    background: #214535 !important;
+    border-color: #428b61 !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--warning {
+    color: #ffe0a3 !important;
+    background: #49391f !important;
+    border-color: #92713b !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--danger {
+    color: #ffb5bd !important;
+    background: #482d38 !important;
+    border-color: #9e4c5a !important;
+}
+
+html[data-admin-theme="dark"] body .module-start-shell .el-tag--info {
+    color: #d8e8ff !important;
+    background: #203a59 !important;
+    border-color: #466d9e !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-table,
+    .claw-table tbody,
+    .claw-table tbody tr,
+    .claw-table tbody td,
+    .claw-panel,
+    .claw-sessions,
+    .claw-message.inbound .claw-message-body,
+    .claw-media-card
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-table thead,
+    .claw-table th,
+    .claw-session:hover,
+    .claw-session.active
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app .claw-chat {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app :where(
+    .claw-field label,
+    .claw-session-preview,
+    .claw-session-time,
+    .claw-message-meta,
+    .claw-muted
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body #weixin-claw-app .claw-message.failed .claw-message-body {
+    color: #ffb5bd !important;
+    background-color: #482d38 !important;
+    border-color: #9e4c5a !important;
+}
+
+/* NeuCharPivot Editor.css keeps palette titles and helper text in the light
+   theme's dark gray values. Promote every editor text tier explicitly. */
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-palette-item span,
+    .pivot-editor-node-head strong,
+    .pivot-editor-node-preview,
+    .pivot-editor-meta .el-form-item__label,
+    .pivot-editor-inspector .el-form-item__label
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content :where(
+    .pivot-editor-palette-item small,
+    .pivot-editor-node-head,
+    .pivot-editor-node-head span,
+    .pivot-editor-help,
+    .pivot-editor-no-selection,
+    .pivot-editor-empty
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item i {
+    color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-node-head i,
+html[data-admin-theme="dark"] .admin-content .pivot-editor-empty i {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item:hover {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-palette-item:hover :where(
+    span,
+    small
+) {
+    color: #fff !important;
+}
+
+html[data-admin-theme="dark"] .admin-content .pivot-editor-node-preview :where(
+    .el-alert,
+    .el-card,
+    .el-table,
+    ul
+) {
+    color: var(--admin-text) !important;
+}
+
+/* Slash-command tool popover: Chat.css styles the option internals for
+   light mode, so the row-level surface override is not enough. */
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover {
+    color: var(--chat-text) !important;
+    background: var(--chat-surface) !important;
+    border-color: var(--chat-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option {
+    color: var(--chat-text) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option:hover,
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option.is-active {
+    color: #fff !important;
+    background: #2a3950 !important;
+    border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option.is-active {
+    box-shadow: inset 3px 0 0 var(--admin-link) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option :where(
+    strong,
+    span,
+    small,
+    .chat-command-module
+) {
+    color: var(--chat-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option strong {
+    color: #aebeff !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option small,
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-status,
+html[data-admin-theme="dark"] .chat-command-shortcuts {
+    color: var(--chat-muted) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option kbd {
+    color: #d8e3ff !important;
+    background: #273650 !important;
+    border-color: #5d78a3 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .28) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option mark {
+    color: #ffe7a3 !important;
+    background: #5b4a1a !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-option .chat-command-module {
+    color: #d6e0ff !important;
+    background: color-mix(in srgb, var(--chat-command-accent) 20%, #172131) !important;
+    border-color: color-mix(in srgb, var(--chat-command-accent) 48%, #334155) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover::-webkit-scrollbar-track {
+    background: var(--chat-surface-deep) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .chat-command-popover::-webkit-scrollbar-thumb {
+    background: #526887 !important;
+    border-color: var(--chat-surface-deep) !important;
+}
+
+/* Global contrast contract for legacy XNCF CSS and Razor inline styles.
+   These selectors intentionally sit last: module styles load in different
+   orders, but the dark theme must provide the same readable text tiers
+   everywhere. Semantic success/warning/danger colors remain scoped above. */
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#303133" i],
+    [style*="color: #303133" i],
+    [style*="color:#303640" i],
+    [style*="color: #303640" i],
+    [style*="color:#303b52" i],
+    [style*="color: #303b52" i],
+    [style*="color:#303846" i],
+    [style*="color: #303846" i],
+    [style*="color:#465466" i],
+    [style*="color: #465466" i]
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#606266" i],
+    [style*="color: #606266" i],
+    [style*="color:#657080" i],
+    [style*="color: #657080" i],
+    [style*="color:#667085" i],
+    [style*="color: #667085" i],
+    [style*="color:#687383" i],
+    [style*="color: #687383" i],
+    [style*="color:#697485" i],
+    [style*="color: #697485" i],
+    [style*="color:#6b7280" i],
+    [style*="color: #6b7280" i],
+    [style*="color:#6f7888" i],
+    [style*="color: #6f7888" i],
+    [style*="color:#7b8492" i],
+    [style*="color: #7b8492" i],
+    [style*="color:#7b8497" i],
+    [style*="color: #7b8497" i],
+    [style*="color:#8492a6" i],
+    [style*="color: #8492a6" i],
+    [style*="color:#8993a5" i],
+    [style*="color: #8993a5" i],
+    [style*="color:#8b93a3" i],
+    [style*="color: #8b93a3" i]
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [style*="color:#909399" i],
+    [style*="color: #909399" i],
+    [style*="color:#98a0ad" i],
+    [style*="color: #98a0ad" i],
+    [style*="color:#a0a4aa" i],
+    [style*="color: #a0a4aa" i],
+    [style*="color:#a0a8b5" i],
+    [style*="color: #a0a8b5" i],
+    [style*="color:#aab2bf" i],
+    [style*="color: #aab2bf" i],
+    [style*="color:#bfcbd9" i],
+    [style*="color: #bfcbd9" i],
+    [style*="color:#c0c4cc" i],
+    [style*="color: #c0c4cc" i]
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .text-muted,
+    .muted,
+    [class*="muted"],
+    [class*="description"],
+    [class*="desc"],
+    [class*="hint"],
+    [class*="helper"],
+    [class*="caption"],
+    [class*="meta"],
+    [class*="subtext"],
+    [class*="secondary"],
+    [class*="detail"],
+    [class*="scope"],
+    [class*="time"],
+    .control-label,
+    .form-label,
+    .el-form-item__label,
+    small
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .text-primary,
+    .text-body,
+    .content-title,
+    .page-title,
+    .section-title,
+    .card-title,
+    .panel-title,
+    .modal-title
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-form-item__label,
+    .control-label,
+    .form-label
+) {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    [class*="icon"].is-off,
+    [class*="status"].off,
+    [class*="status"].disabled
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table,
+    .table,
+    .table-responsive
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table thead,
+    table thead th,
+    .table thead,
+    .table thead th
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table tbody,
+    table tbody tr,
+    table tbody td,
+    .table tbody,
+    .table tbody tr,
+    .table tbody td
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    table tbody tr:hover td,
+    .table tbody tr:hover td,
+    .table-hover tbody tr:hover td
+) {
+    color: #fff !important;
+    background-color: #2a3950 !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .table-striped tbody tr:nth-of-type(odd) td,
+    .table-striped tbody tr:nth-of-type(odd) th
+) {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .table-striped tbody tr:nth-of-type(even) td,
+    .table-striped tbody tr:nth-of-type(even) th
+) {
+    background-color: var(--admin-surface) !important;
+}

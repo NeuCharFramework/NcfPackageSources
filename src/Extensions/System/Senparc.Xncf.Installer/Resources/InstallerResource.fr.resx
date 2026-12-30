@@ -114,6 +114,13 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>Attention : Cette page a expiré. Sauvegardez les identifiants. Le mot de passe en clair ne peut pas être récupéré !</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve"><value>Afficher le mot de passe</value></data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve"><value>Masquer le mot de passe</value></data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve"><value>Copier le mot de passe</value></data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve"><value>Mot de passe copié</value></data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve"><value>Échec de la copie. Sélectionnez et copiez le mot de passe manuellement.</value></data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve"><value>La sécurité renforcée est activée</value></data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve"><value>Un chiffrement de haute intensité est activé pour mieux protéger les comptes administrateur et les informations sensibles du système.</value></data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>Cliquez ici pour vous connecter au panneau d'administration</value>
   </data>

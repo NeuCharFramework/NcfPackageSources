@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Cerrar pestaña</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Cerrar todas las demás pestañas</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Fijar</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Desfijar</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Se pueden fijar como máximo 3 pestañas</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Página sin título</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Buscar menú</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Volver al menú principal</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>Abrir submenú</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Escriba un término para filtrar el menú</value>
@@ -329,9 +339,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Eliminado correctamente. Se quitaron {0} mensajes</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Módulos agregados correctamente</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>Mi cuenta</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Oscuro</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Cuenta actual: {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>Desarrollado por</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>Mostrar herramientas del Footer</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>La sesión está a punto de caducar</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>La sesión está a punto de caducar. Puede mantener la sesión iniciada o cerrar sesión ahora.</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>Mantener la sesión</value></data>
@@ -906,6 +921,7 @@
     <value>No hay menús o páginas para ordenar</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>Configuración de WebHook</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Bandeja de entrada personal</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Ayuda</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Documentación de la función</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Abrir en una ventana nueva</value></data>
@@ -1666,6 +1682,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>No se encontró la página o no pertenece al administrador actual.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>El tenant o propietario de la página no coincide con el contexto actual.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Se creó el borrador de la página y aún no se ha publicado.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Esta versión ya se envió para aprobación. Abra la revisión de ChangeSet; no la envíe de nuevo.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Enviado para aprobación. Apruebe esta versión en la revisión de ChangeSet y vuelva aquí para publicarla.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Esta versión ya está aprobada. Haga clic en “Publicar versión aprobada”.</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Esta versión ya está publicada. Guarde un nuevo borrador para realizar cambios.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Esta versión fue rechazada. Edite la página, guarde un nuevo borrador y envíelo de nuevo.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Esta versión fue cancelada o caducó. Edite la página, guarde un nuevo borrador y envíelo.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>El estado actual del ChangeSet es “{0}” y no se puede enviar. Solo Draft o Planned pueden enviarse; guarde un nuevo borrador o siga las indicaciones.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Mis páginas</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Crea un borrador seguro, previsualízalo y envíalo para aprobación.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Clave de página</value></data>
@@ -1693,6 +1716,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Riesgo</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Aprobar</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Aprobado</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>No se pudieron cargar las aprobaciones pendientes. Actualice e inténtelo de nuevo.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Error al aprobar</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Error al rechazar</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>No hay cambios pendientes</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Selecciona una Function autorizada</value></data>
@@ -1716,4 +1742,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>No se devolvió ningún resultado de instalación por lotes.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La solicitud de instalación y habilitación por lotes falló.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>No se pudo transferir el borrador. Inténtelo de nuevo; la ventana original no ha cambiado.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rechazado</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Introduzca un motivo de rechazo</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Se requiere un motivo de rechazo</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Volver a la página original</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Resumen del cambio</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Plan de validación</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Tratamiento de secretos</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Evidencia de validación</value></data>
 </root>

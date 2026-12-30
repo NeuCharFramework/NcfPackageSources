@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -34,13 +37,15 @@ using System.Threading.Tasks;
 namespace Senparc.Areas.Admin.OHS.Local.AppService;
 
 /// <summary>
-/// Serves published static Pivot pages to authenticated tenant users.
-/// Function nodes remain unavailable until a separate user-level capability policy exists.
+/// Serves published Pivot pages to authenticated tenant users. Visual
+/// components are returned as data, while Function nodes are executed only
+/// through the separate policy-gated execution endpoint.
 /// </summary>
 [ApiAuthorize]
 public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
 {
     private readonly NeuCharPivotPageService _pageService;
+    private readonly NeuCharPivotPageAccessService _pageAccessService;
     private readonly NeuCharPivotPublishedFunctionPolicyService _functionPolicyService;
     private readonly NeuCharPivotPublishedFunctionExecutionService _functionExecutionService;
     private readonly RequestTenantInfo _tenantInfo;
@@ -48,19 +53,22 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
     public NeuCharPivotPublishedPageAppService(
         IServiceProvider serviceProvider,
         NeuCharPivotPageService pageService,
+        NeuCharPivotPageAccessService pageAccessService,
         NeuCharPivotPublishedFunctionPolicyService functionPolicyService,
         NeuCharPivotPublishedFunctionExecutionService functionExecutionService,
         RequestTenantInfo tenantInfo)
         : base(serviceProvider)
     {
         _pageService = pageService;
+        _pageAccessService = pageAccessService;
         _functionPolicyService = functionPolicyService;
         _functionExecutionService = functionExecutionService;
         _tenantInfo = tenantInfo;
     }
 
     /// <summary>
-    /// Returns a tenant-scoped published page containing only safe static nodes.
+    /// Returns a tenant-scoped published page containing only validated
+    /// component metadata. Function output is never embedded in this response.
     /// </summary>
     [HttpGet]
     [ApiBind(ApiRequestMethod = CO2NET.WebApi.ApiRequestMethod.Get)]
@@ -80,21 +88,34 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
                 _tenantInfo?.Id ?? 0,
                 result.Page.AdminUserId);
             var validation = parsed.IsValid
-                ? PivotPageDefinitionValidator.ValidatePublishedStatic(
+                ? PivotPageDefinitionValidator.ValidatePublishedRuntime(
                     parsed.Definition, _tenantInfo?.Id ?? 0)
                 : new PivotPageValidationResult(parsed.Errors);
             if (!validation.IsValid)
             {
                 throw new NcfExceptionBase("The published Pivot page is invalid for static runtime.");
             }
+            var pageAccess = await _pageAccessService.EvaluateAuthenticatedAsync(
+                    parsed.Definition!,
+                    GetCurrentAuthenticatedUserId(),
+                    CancellationToken)
+                .ConfigureAwait(false);
+            if (!pageAccess.Allowed)
+            {
+                throw new NcfExceptionBase(pageAccess.Reason);
+            }
 
+            var visibleNodes = await FilterVisibleNodesAsync(
+                    parsed.Definition!,
+                    _tenantInfo?.Id ?? 0)
+                .ConfigureAwait(false);
             return new NeuCharPivotPublishedPageResponse(
                 result.Page.Id,
                 result.Revision.Id,
                 result.Revision.Revision,
                 parsed.Definition!.PageKey,
                 parsed.Definition.Title,
-                parsed.Definition.Nodes.Select(ToNode).ToArray());
+                visibleNodes.Select(ToNode).ToArray());
         });
 
     /// <summary>
@@ -118,6 +139,15 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
                     result.Page.AdminUserId);
                 if (!parsed.IsValid)
                     throw new NcfExceptionBase("The published Pivot page is invalid.");
+                var pageAccess = await _pageAccessService.EvaluateAuthenticatedAsync(
+                        parsed.Definition!,
+                        GetCurrentAuthenticatedUserId(),
+                        CancellationToken)
+                    .ConfigureAwait(false);
+                if (!pageAccess.Allowed)
+                {
+                    throw new NcfExceptionBase(pageAccess.Reason);
+                }
 
                 return await _functionPolicyService.EvaluateAsync(
                     parsed.Definition!,
@@ -156,7 +186,115 @@ public sealed class NeuCharPivotPublishedPageAppService : LocalAppServiceBase
     }
 
     private static NeuCharPivotPublishedNode ToNode(PivotPageNode node) =>
-        new(node.Id, node.Type.ToString(), node.Text, node.Children.Select(ToNode).ToArray());
+        new(
+            node.Id,
+            node.Type.ToString(),
+            node.Text,
+            node.ModuleUid,
+            node.FunctionKey,
+            node.RequiredScope,
+            node.Bindings,
+            node.Properties,
+            node.Columns,
+            node.Children.Select(ToNode).ToArray());
+
+    private async Task<IReadOnlyList<PivotPageNode>> FilterVisibleNodesAsync(
+        PivotPageDefinition definition,
+        int tenantId)
+    {
+        var visibleFunctionIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var functionNode in EnumerateFunctionNodes(definition.Nodes))
+        {
+            var policy = await _functionPolicyService.EvaluateAsync(
+                    definition,
+                    functionNode.Id,
+                    tenantId,
+                    CancellationToken)
+                .ConfigureAwait(false);
+            if (policy.Allowed)
+            {
+                visibleFunctionIds.Add(functionNode.Id);
+            }
+        }
+
+        return FilterNodes(definition.Nodes, visibleFunctionIds);
+    }
+
+    private static IEnumerable<PivotPageNode> EnumerateFunctionNodes(
+        IEnumerable<PivotPageNode> nodes)
+    {
+        foreach (var node in nodes ?? Array.Empty<PivotPageNode>())
+        {
+            if (node.Type == PivotPageNodeType.Function)
+            {
+                yield return node;
+            }
+            foreach (var child in EnumerateFunctionNodes(node.Children))
+            {
+                yield return child;
+            }
+        }
+    }
+
+    private static IReadOnlyList<PivotPageNode> FilterNodes(
+        IEnumerable<PivotPageNode> nodes,
+        IReadOnlySet<string> visibleFunctionIds)
+    {
+        var result = new List<PivotPageNode>();
+        foreach (var node in nodes ?? Array.Empty<PivotPageNode>())
+        {
+            if (node.Type == PivotPageNodeType.Function &&
+                !visibleFunctionIds.Contains(node.Id))
+            {
+                continue;
+            }
+            if (node.Type is PivotPageNodeType.Button
+                or PivotPageNodeType.Table
+                or PivotPageNodeType.List)
+            {
+                var sourceProperty = node.Type == PivotPageNodeType.Button
+                    ? "functionNodeId"
+                    : "sourceNodeId";
+                if (node.Properties.TryGetValue(sourceProperty, out var sourceNodeId) &&
+                    !string.IsNullOrWhiteSpace(sourceNodeId) &&
+                    !visibleFunctionIds.Contains(sourceNodeId))
+                {
+                    continue;
+                }
+            }
+
+            if (node.Children.Count == 0)
+            {
+                result.Add(node);
+                continue;
+            }
+
+            var children = FilterNodes(node.Children, visibleFunctionIds);
+            if (node.Type is PivotPageNodeType.Page
+                or PivotPageNodeType.Stack
+                or PivotPageNodeType.Grid)
+            {
+                result.Add(PivotPageNode.Container(
+                    node.Id,
+                    node.Type,
+                    children));
+            }
+            else if (node.Type == PivotPageNodeType.Card)
+            {
+                result.Add(PivotPageNode.ComponentNode(
+                    node.Id,
+                    node.Type,
+                    node.Properties,
+                    node.Columns,
+                    children));
+            }
+            else
+            {
+                result.Add(node);
+            }
+        }
+        return result;
+    }
 }
 
 public sealed record NeuCharPivotPublishedPageResponse(
@@ -171,4 +309,10 @@ public sealed record NeuCharPivotPublishedNode(
     string Id,
     string Type,
     string? Text,
+    string? ModuleUid,
+    string? FunctionKey,
+    PivotPageScope RequiredScope,
+    IReadOnlyDictionary<string, PivotPageValueBinding> Bindings,
+    IReadOnlyDictionary<string, string> Properties,
+    IReadOnlyList<PivotPageColumn> Columns,
     IReadOnlyList<NeuCharPivotPublishedNode> Children);

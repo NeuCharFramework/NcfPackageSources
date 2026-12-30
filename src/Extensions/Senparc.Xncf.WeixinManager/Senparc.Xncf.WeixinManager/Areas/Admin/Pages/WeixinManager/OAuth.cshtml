@@ -1,0 +1,128 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OAuthModel
+@{
+    ViewData["Title"] = XR["Mp.OAuth.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div id="weixin-oauth-app" v-cloak class="weixin-manager-page">
+<div class="x_panel">
+    <div class="x_title"><h2>网页授权</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <div class="form-group">
+            <label>公众号</label>
+            <select v-model.number="accountId" class="form-control">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+        </div>
+        <div>
+            <div class="form-group">
+                <label>回调地址</label>
+                <input v-model="redirectUrl" class="form-control" placeholder="https://example.com/Admin/WeixinManager/OAuth" />
+            </div>
+            <div class="form-group">
+                <label>授权作用域</label>
+                <select v-model="scope" class="form-control">
+                    <option value="snsapi_base">snsapi_base（仅 openid）</option>
+                    <option value="snsapi_userinfo">snsapi_userinfo（用户信息）</option>
+                </select>
+            </div>
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="buildAuthorizeUrl">
+                <i v-if="loading" class="el-icon-loading"></i>生成授权链接
+            </button>
+        </div>
+        <div v-if="authorizeUrl">
+            <hr />
+            <label>授权链接</label>
+            <div class="input-group">
+                <input class="form-control" :value="authorizeUrl" readonly />
+                <span class="input-group-btn"><a class="btn btn-success" :href="authorizeUrl" target="_blank">打开授权</a></span>
+            </div>
+        </div>
+        <hr />
+        <div>
+            <div class="form-group">
+                <label>回调 code</label>
+                <input v-model="code" class="form-control" />
+            </div>
+            <button type="button" class="btn btn-info" :disabled="loading" @@click="exchangeCode">
+                <i v-if="loading" class="el-icon-loading"></i>换取用户信息
+            </button>
+        </div>
+        <div v-if="oauthUser">
+            <hr />
+            <table class="table table-bordered">
+                <tr><th>OpenId</th><td>{{oauthUser.openid}}</td></tr>
+                <tr><th>昵称</th><td>{{oauthUser.nickname}}</td></tr>
+                <tr><th>头像</th><td>{{oauthUser.headimgurl}}</td></tr>
+                <tr><th>性别</th><td>{{oauthUser.sex}}</td></tr>
+                <tr><th>地区</th><td>{{oauthUser.country}} {{oauthUser.province}} {{oauthUser.city}}</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+
+@section scripts {
+    <script>
+        new Vue({
+            el: '#weixin-oauth-app',
+            data: {
+                accountId: @Model.AccountId,
+                redirectUrl: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RedirectUrl ?? "")),
+                scope: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Scope ?? "snsapi_base")),
+                code: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Code ?? "")),
+                authorizeUrl: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AuthorizeUrl ?? "")),
+                oauthUser: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OAuthUser, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                loading: false,
+                initialError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? ""))
+            },
+            created: function () {
+                if (this.initialError) this.$message.error(this.initialError);
+            },
+            methods: {
+                buildAuthorizeUrl: function () {
+                    var self = this;
+                    self.loading = true;
+                    return service.post('@Url.Page("OAuth")?handler=BuildAjax&uid=@Model.Uid', {
+                        accountId: self.accountId,
+                        redirectUrl: self.redirectUrl,
+                        scope: self.scope
+                    }, { customAlert: true }).then(function (response) {
+                        var body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || '生成授权链接失败。');
+                        self.authorizeUrl = body.data.authorizeUrl;
+                    }).catch(function (error) {
+                        self.$message.error(error.message || '生成授权链接失败。');
+                    }).finally(function () { self.loading = false; });
+                },
+                exchangeCode: function () {
+                    var self = this;
+                    self.loading = true;
+                    return service.post('@Url.Page("OAuth")?handler=ExchangeAjax&uid=@Model.Uid', {
+                        accountId: self.accountId,
+                        scope: self.scope,
+                        code: self.code
+                    }, { customAlert: true }).then(function (response) {
+                        var body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || '换取用户信息失败。');
+                        self.oauthUser = body.data.user;
+                    }).catch(function (error) {
+                        self.$message.error(error.message || '换取用户信息失败。');
+                    }).finally(function () { self.loading = false; });
+                }
+            }
+        });
+    </script>
+}

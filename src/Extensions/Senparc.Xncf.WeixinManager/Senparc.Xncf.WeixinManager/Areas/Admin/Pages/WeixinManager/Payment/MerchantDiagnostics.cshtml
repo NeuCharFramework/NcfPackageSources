@@ -1,0 +1,94 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.MerchantDiagnosticsModel
+@{
+    ViewData["Title"] = XR["Payment.MerchantDiagnostics"];
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-diagnostics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Payment.MerchantDiagnostics"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <a class="el-button el-button--default el-button--small"
+               href="@Url.Page("Orders", new { uid = Model.Uid, accountId = Model.AccountId })">
+                @XR["Payment.OrderManagement"]
+            </a>
+        </div>
+        <p class="weixin-payment-hint">@XR["Payment.MerchantDiagnosticsHint"]</p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" @@click="check">
+                {{ ncfST('Payment.CheckMerchant') }}
+            </el-button>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  :title="ncfST('Payment.NoConfig')"></el-alert>
+        <template v-if="result">
+            <el-descriptions :column="2" border size="small" class="weixin-payment-summary">
+                <el-descriptions-item :label="ncfST('Payment.Account')">{{result.accountName}}</el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.MerchantId')">{{result.merchantId || '-'}}</el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.CertificateExpiresAt')">{{formatTime(result.certificateExpiresAt) || '-'}}</el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Audit.Result')">
+                    <el-tag :type="result.success ? 'success' : 'danger'">
+                        {{result.success ? ncfST('PlatformHub.ConnectionSucceeded') : ncfST('PlatformHub.ConnectionFailed')}}
+                    </el-tag>
+                </el-descriptions-item>
+            </el-descriptions>
+            <el-table :data="result.checks" border class="weixin-payment-checks">
+                <el-table-column prop="name" :label="ncfST('Payment.CheckItem')"></el-table-column>
+                <el-table-column :label="ncfST('Audit.Result')" width="120">
+                    <template slot-scope="scope">
+                        <el-tag size="mini" :type="scope.row.success ? 'success' : 'danger'">
+                            {{scope.row.success ? ncfST('Payment.Passed') : ncfST('Payment.Failed')}}
+                        </el-tag>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="error" :label="ncfST('Operations.Error')"></el-table-column>
+            </el-table>
+        </template>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint { color:var(--admin-muted); }
+        .weixin-payment-summary { margin-top:18px; }
+        .weixin-payment-checks { margin-top:16px; }
+    </style>
+}
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-payment-diagnostics',
+            data: { accountId: @Model.AccountId, accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"), result: null, loading: false },
+            methods: {
+                check() {
+                    if (!this.accountId || this.loading) return;
+                    this.loading = true;
+                    return service.get('@Url.Page("MerchantDiagnostics")?handler=Ajax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Payment.LoadFailed'));
+                            this.result = body.data;
+                            this.$message.success(ncfST('Payment.Checked'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('Payment.LoadFailed')))
+                        .finally(() => { this.loading = false; });
+                },
+                formatTime(value) { return value ? new Date(value).toLocaleString() : ''; }
+            }
+        });
+    </script>
+}

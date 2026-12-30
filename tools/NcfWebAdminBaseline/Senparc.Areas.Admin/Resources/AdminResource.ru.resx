@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Закрыть вкладку</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Закрыть все остальные вкладки</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Закрепить</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Открепить</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Можно закрепить не более 3 вкладок</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Страница без названия</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Поиск меню</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Вернуться в родительское меню</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>Открыть подменю</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Введите ключевое слово для фильтрации меню</value>
@@ -329,9 +339,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Успешно удалено. Удалено сообщений: {0}</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Модули успешно добавлены</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>Моя учетная запись</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>Системная</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Тёмная</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Текущая учетная запись: {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>При поддержке</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>Показать инструменты Footer</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>Срок входа скоро истечет</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>Срок вашей сессии входа скоро истечет. Можно продолжить работу или выйти сейчас.</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>Остаться в системе</value></data>
@@ -906,6 +921,7 @@
     <value>Нет меню или страниц для сортировки</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>Настройки WebHook</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Личные сообщения</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Справка</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Документация функции</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Открыть в новом окне</value></data>
@@ -1666,6 +1682,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>Страница не найдена или не принадлежит текущему администратору.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Тенант или владелец страницы не соответствует текущему контексту.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Черновик страницы создан и ещё не опубликован.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Эта версия уже отправлена на утверждение. Откройте проверку ChangeSet и не отправляйте её повторно.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Отправлено на утверждение. Одобрите версию в проверке ChangeSet, затем вернитесь сюда для публикации.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Эта версия уже одобрена. Нажмите «Опубликовать одобренную версию».</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Эта версия уже опубликована. Для изменений сохраните новый черновик.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Эта версия отклонена. Измените страницу, сохраните новый черновик и отправьте его.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Эта версия отменена или истекла. Измените страницу, сохраните новый черновик и отправьте его.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>Текущее состояние ChangeSet — «{0}», поэтому отправка невозможна. Отправлять можно только Draft или Planned; сохраните новый черновик или следуйте подсказке.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Мои страницы</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Создайте безопасный черновик, просмотрите его и отправьте на утверждение.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Ключ страницы</value></data>
@@ -1693,6 +1716,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Риск</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Одобрить</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Одобрено</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Не удалось загрузить ожидающие одобрения. Обновите список и повторите попытку.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Не удалось одобрить</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Не удалось отклонить</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>Нет ожидающих изменений</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Выберите разрешённую Function</value></data>
@@ -1716,4 +1742,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Результат пакетной установки не получен.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>Запрос пакетной установки и включения завершился ошибкой.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Не удалось перенести черновик. Повторите попытку; исходное окно не изменено.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Статус</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Отклонено</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Введите причину отклонения</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Требуется причина отклонения</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Вернуться на исходную страницу</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Описание изменения</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>План проверки</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Обработка секретов</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Данные проверки</value></data>
 </root>

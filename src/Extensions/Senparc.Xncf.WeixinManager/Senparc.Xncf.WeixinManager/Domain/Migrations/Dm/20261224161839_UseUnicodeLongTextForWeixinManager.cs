@@ -1,0 +1,108 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Dm
+{
+    /// <inheritdoc />
+    public partial class UseUnicodeLongTextForWeixinManager : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AlterColumn<string>(
+                name: "DataJson",
+                table: "WeixinManager_WeixinTemplateMessageTask",
+                type: "NCLOB(32767)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "TEXT");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Content",
+                table: "WeixinManager_WeixinMessageRecord",
+                type: "NCLOB(4000)",
+                maxLength: 4000,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "TEXT",
+                oldMaxLength: 4000,
+                oldNullable: true);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "ReplyContent",
+                table: "WeixinManager_WeixinAutoReplyRule",
+                type: "NCLOB(32767)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "TEXT");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "ContentHtml",
+                table: "WeixinManager_WeixinArticleVersion",
+                type: "NCLOB",
+                maxLength: 2000000,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "TEXT",
+                oldMaxLength: 2000000);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "DataJson",
+                table: "WeixinManager_WeixinAnalyticsSnapshot",
+                type: "NCLOB(32767)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "TEXT");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AlterColumn<string>(
+                name: "DataJson",
+                table: "WeixinManager_WeixinTemplateMessageTask",
+                type: "TEXT",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "NCLOB(32767)");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Content",
+                table: "WeixinManager_WeixinMessageRecord",
+                type: "TEXT",
+                maxLength: 4000,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "NCLOB(4000)",
+                oldMaxLength: 4000,
+                oldNullable: true);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "ReplyContent",
+                table: "WeixinManager_WeixinAutoReplyRule",
+                type: "TEXT",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "NCLOB(32767)");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "ContentHtml",
+                table: "WeixinManager_WeixinArticleVersion",
+                type: "TEXT",
+                maxLength: 2000000,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "NCLOB",
+                oldMaxLength: 2000000);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "DataJson",
+                table: "WeixinManager_WeixinAnalyticsSnapshot",
+                type: "TEXT",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "NCLOB(32767)");
+        }
+    }
+}

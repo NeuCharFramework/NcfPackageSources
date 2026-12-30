@@ -1,0 +1,270 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.CustomerService.IndexModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = XR["CustomerService.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["CustomerService.Title"]</el-breadcrumb-item>
+}
+
+<div id="weixin-customer-service-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["CustomerService.Title"]</span>
+            <ncf-doc-help topic="weixin.customer-service"></ncf-doc-help>
+        </div>
+        <div class="customer-service-toolbar">
+            <select v-model.number="accountId" class="el-input__inner" @@change="loadData">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-select v-model="status" size="small" @@change="loadData" style="width: 130px">
+                <el-option label="@XR["CustomerService.Open"]" value="open"></el-option>
+                <el-option label="@XR["CustomerService.Closed"]" value="closed"></el-option>
+                <el-option label="@XR["CustomerService.All"]" value=""></el-option>
+            </el-select>
+            <el-select v-model.number="assignedAdminUserId" size="small" clearable
+                       placeholder="@XR["CustomerService.Assignee"]" @@change="loadData" style="width: 220px">
+                <el-option :label="ncfST('CustomerService.Unassigned')" :value="0"></el-option>
+                <el-option v-for="user in assignees" :key="user.id" :label="user.displayName" :value="user.id"></el-option>
+            </el-select>
+            <el-button size="small" type="primary" icon="el-icon-refresh" :loading="loading" @@click="loadData">
+                @XR["Common.Refresh"]
+            </el-button>
+        </div>
+
+        <div class="customer-service-layout">
+            <aside class="customer-service-conversations">
+                <div class="customer-service-list-title">
+                    <strong>@XR["CustomerService.Conversations"]</strong>
+                    <el-tag size="mini">{{conversations.length}}</el-tag>
+                </div>
+                <div v-for="conversation in conversations"
+                     :key="conversation.id"
+                     class="customer-service-conversation"
+                     :class="{active: selected && selected.id === conversation.id}"
+                     @@click="selectConversation(conversation)">
+                    <div class="customer-service-conversation-head">
+                        <strong>{{conversation.openId}}</strong>
+                        <el-badge v-if="conversation.unreadCount" :value="conversation.unreadCount"></el-badge>
+                    </div>
+                    <div class="customer-service-conversation-preview">{{conversation.lastMessagePreview || '-'}}</div>
+                    <small>{{conversation.lastMessageAt}} · {{conversation.status}}</small>
+                </div>
+                <el-empty v-if="!conversations.length" :description="ncfST('CustomerService.Empty')"></el-empty>
+            </aside>
+
+            <section class="customer-service-thread" v-loading="threadLoading">
+                <template v-if="selected">
+                    <header class="customer-service-thread-head">
+                        <div>
+                            <strong>{{selected.openId}}</strong>
+                            <small>{{selected.status}} · @XR["CustomerService.Assignee"]：
+                                {{assigneeName(selected.assignedAdminUserId) || ncfST('CustomerService.Unassigned')}}</small>
+                        </div>
+                        <div class="customer-service-thread-actions">
+                            <el-select v-model.number="selected.assignedAdminUserId" size="mini"
+                                       @@change="assignConversation" style="width: 190px">
+                                <el-option :label="ncfST('CustomerService.Unassigned')" :value="0"></el-option>
+                                <el-option v-for="user in assignees" :key="user.id" :label="user.displayName" :value="user.id"></el-option>
+                            </el-select>
+                            <el-button size="mini" :loading="stateChanging" @@click="toggleClosed">
+                                {{selected.status === 'closed' ? ncfST('CustomerService.Reopen') : ncfST('CustomerService.Close')}}
+                            </el-button>
+                        </div>
+                    </header>
+                    <div class="customer-service-messages">
+                        <div v-for="message in messages" :key="message.id"
+                             class="customer-service-message"
+                             :class="message.direction === 'outbound' ? 'outbound' : 'inbound'">
+                            <div class="customer-service-message-meta">
+                                {{message.direction === 'outbound' ? ncfST('CustomerService.Admin') : ncfST('CustomerService.User')}}
+                                · {{message.messageAt}}
+                            </div>
+                            <div class="customer-service-message-body">{{message.content}}</div>
+                            <small v-if="message.status === 'failed'" class="customer-service-message-error">{{message.errorMessage}}</small>
+                        </div>
+                        <el-empty v-if="!messages.length" :description="ncfST('CustomerService.NoMessages')"></el-empty>
+                    </div>
+                    <div class="customer-service-compose">
+                        <el-select v-model="messageType" size="small" style="width:110px">
+                            <el-option label="文本" value="text"></el-option>
+                            <el-option label="图片" value="image"></el-option>
+                            <el-option label="语音" value="voice"></el-option>
+                            <el-option label="视频" value="video"></el-option>
+                            <el-option label="图文" value="mpnews"></el-option>
+                        </el-select>
+                        <el-input v-if="messageType === 'text'" v-model="draft"
+                                  type="textarea"
+                                  :rows="3"
+                                  maxlength="1000"
+                                  show-word-limit
+                                  placeholder="@XR["CustomerService.MessagePlaceholder"]"
+                                  @@keyup.ctrl.enter.native="sendMessage"></el-input>
+                        <el-input v-else v-model="mediaId"
+                                  :placeholder="ncfST('Operations.MediaId')"></el-input>
+                        <el-button type="primary" icon="el-icon-s-promotion" :loading="sending"
+                                   :disabled="messageType === 'text' ? !draft.trim() : !mediaId.trim()" @@click="sendMessage">
+                            @XR["CustomerService.Send"]
+                        </el-button>
+                    </div>
+                </template>
+                <el-empty v-else :description="ncfST('CustomerService.SelectConversation')"></el-empty>
+            </section>
+        </div>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .customer-service-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+        .customer-service-toolbar > .el-input__inner { width:240px; }
+        .customer-service-layout { display:grid; grid-template-columns:320px minmax(0,1fr); min-height:620px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:8px; overflow:hidden; }
+        .customer-service-conversations { border-right:1px solid var(--admin-border-color,#ebeef5); background:var(--admin-surface-subtle,#fafafa); overflow:auto; }
+        .customer-service-list-title { display:flex; justify-content:space-between; padding:14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
+        .customer-service-conversation { padding:12px 14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); cursor:pointer; }
+        .customer-service-conversation:hover,.customer-service-conversation.active { background:var(--admin-surface-active,#ecf5ff); }
+        .customer-service-conversation-head { display:flex; justify-content:space-between; gap:8px; }
+        .customer-service-conversation-preview { margin:6px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#606266; }
+        .customer-service-conversation small { color:#909399; }
+        .customer-service-thread { display:flex; flex-direction:column; min-width:0; }
+        .customer-service-thread-head { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
+        .customer-service-thread-head small { display:block; margin-top:5px; color:#909399; }
+        .customer-service-thread-actions { display:flex; gap:8px; align-items:center; }
+        .customer-service-messages { flex:1; padding:18px; overflow:auto; background:var(--admin-surface-subtle,#fafafa); }
+        .customer-service-message { max-width:76%; margin-bottom:12px; }
+        .customer-service-message.inbound { margin-right:auto; }
+        .customer-service-message.outbound { margin-left:auto; text-align:right; }
+        .customer-service-message-meta { margin-bottom:4px; color:#909399; font-size:12px; }
+        .customer-service-message-body { display:inline-block; padding:10px 12px; border-radius:8px; white-space:pre-wrap; word-break:break-word; text-align:left; background:var(--admin-surface,#fff); border:1px solid var(--admin-border-color,#ebeef5); }
+        .outbound .customer-service-message-body { background:#ecf5ff; border-color:#b3d8ff; }
+        .customer-service-message-error { display:block; color:#f56c6c; }
+        .customer-service-compose { display:flex; gap:10px; align-items:flex-end; padding:14px; border-top:1px solid var(--admin-border-color,#ebeef5); }
+        .customer-service-compose .el-textarea { flex:1; }
+        @@media(max-width:800px) { .customer-service-layout { grid-template-columns:1fr; } .customer-service-conversations { max-height:300px; border-right:0; border-bottom:1px solid var(--admin-border-color,#ebeef5); } .customer-service-thread-head { align-items:flex-start; flex-direction:column; } }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-customer-service-app',
+            data: {
+                accountId: @Model.AccountId,
+                status: 'open',
+                assignedAdminUserId: 0,
+                assignees: @Html.Raw(JsonSerializer.Serialize(Model.Assignees, new JsonSerializerOptions(JsonSerializerDefaults.Web))),
+                conversations: [],
+                messages: [],
+                selected: null,
+                draft: '',
+                messageType: 'text',
+                mediaId: '',
+                loading: false,
+                threadLoading: false,
+                sending: false,
+                stateChanging: false
+            },
+            created() { this.loadData(); },
+            methods: {
+                loadData() {
+                    if (!this.accountId) return;
+                    this.loading = true;
+                    const query = '@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&status=' + encodeURIComponent(this.status || '')
+                        + '&assignedAdminUserId=' + encodeURIComponent(this.assignedAdminUserId || 0)
+                        + (this.selected ? '&conversationId=' + encodeURIComponent(this.selected.id) : '');
+                    return service.get(query, { customAlert: true }).then(response => {
+                        const data = response.data || {};
+                        this.conversations = data.conversations || [];
+                        this.assignees = data.assignees || this.assignees;
+                        if (this.selected) {
+                            const current = this.conversations.find(item => item.id === this.selected.id);
+                            if (current) this.selected = current;
+                        }
+                        if (this.selected) this.loadThread(this.selected);
+                    }).catch(error => this.$message.error(error.message || ncfST('CustomerService.LoadFailed')))
+                    .finally(() => { this.loading = false; });
+                },
+                loadThread(conversation) {
+                    this.threadLoading = true;
+                    return service.get('@Url.Page("Index")?handler=DataAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&status=' + encodeURIComponent(this.status || '')
+                        + '&conversationId=' + encodeURIComponent(conversation.id), { customAlert: true })
+                        .then(response => {
+                            const data = response.data || {};
+                            this.messages = data.messages || [];
+                            return service.post('@Url.Page("Index")?handler=ReadAjax&uid=@Model.Uid',
+                                { conversationId: conversation.id }, { customAlert: true });
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('CustomerService.LoadFailed')))
+                        .finally(() => { this.threadLoading = false; });
+                },
+                selectConversation(conversation) {
+                    this.selected = conversation;
+                    this.messages = [];
+                    this.loadThread(conversation);
+                },
+                assigneeName(id) {
+                    const user = this.assignees.find(item => item.id === id);
+                    return user ? user.displayName : '';
+                },
+                assignConversation() {
+                    if (!this.selected) return;
+                    return service.post('@Url.Page("Index")?handler=AssignAjax&uid=@Model.Uid', {
+                        conversationId: this.selected.id,
+                        assignedAdminUserId: this.selected.assignedAdminUserId || 0
+                    }, { customAlert: true }).then(() => {
+                        this.$message.success(ncfST('CustomerService.Assigned'));
+                        return this.loadData();
+                    }).catch(error => this.$message.error(error.message || ncfST('CustomerService.AssignFailed')));
+                },
+                toggleClosed() {
+                    if (!this.selected || this.stateChanging) return;
+                    this.stateChanging = true;
+                    return service.post('@Url.Page("Index")?handler=CloseAjax&uid=@Model.Uid', {
+                        conversationId: this.selected.id,
+                        closed: this.selected.status !== 'closed'
+                    }, { customAlert: true }).then(() => {
+                        this.$message.success(ncfST('CustomerService.StateSaved'));
+                        return this.loadData();
+                    }).catch(error => this.$message.error(error.message || ncfST('CustomerService.StateFailed')))
+                    .finally(() => { this.stateChanging = false; });
+                },
+                sendMessage() {
+                    if (!this.selected || !this.draft.trim() || this.sending) return;
+                    this.sending = true;
+                    return service.post('@Url.Page("Index")?handler=SendAjax&uid=@Model.Uid', {
+                        conversationId: this.selected.id,
+                        messageType: this.messageType,
+                        content: this.draft.trim(),
+                        mediaId: this.mediaId.trim()
+                    }, { customAlert: true }).then(() => {
+                        this.draft = '';
+                        this.mediaId = '';
+                        this.$message.success(ncfST('CustomerService.Sent'));
+                        return this.loadData();
+                    }).catch(error => this.$message.error(error.message || ncfST('CustomerService.SendFailed')))
+                    .finally(() => { this.sending = false; });
+                }
+            }
+        });
+    </script>
+}

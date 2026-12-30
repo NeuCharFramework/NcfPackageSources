@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.4</Version>
+    <Version>1.1.0-preview.5</Version>
     <AssemblyName>Senparc.Xncf.MCP</AssemblyName>
     <RootNamespace>Senparc.Xncf.MCP</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -123,6 +123,12 @@
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-04] Add ML-KEM-768 endpoint secret protection compatibility
         [2026-12-05] v1.0.2-preview.4 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
+        [2026-12-27] v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+        1. Apply request-aware endpoint validation to discovery, connection tests, and tool invocation.
+        2. Keep private, metadata, credential-bearing, and non-local loopback destinations blocked by default.
+        3. Updated referenced Senparc packages for compatibility with the current module integrations.
+        4. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
+        5. Refined affected module integration behavior while preserving the existing public contract.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
@@ -139,7 +145,7 @@
     <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.0" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.2" />
     <EmbeddedResource Include="wwwroot\**\*" />
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Senparc.Xncf.MCP.Abstractions\Senparc.Xncf.MCP.Abstractions.csproj" />

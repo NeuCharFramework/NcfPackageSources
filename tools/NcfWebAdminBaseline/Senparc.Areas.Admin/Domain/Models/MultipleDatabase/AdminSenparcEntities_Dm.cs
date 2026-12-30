@@ -24,7 +24,6 @@ namespace Senparc.Areas.Admin.Domain.Models
     /// design-time DbContext creation (used only to create Code-First database migrations during development; not executed in production)
     /// <para>1、switch to Debug mode</para>
     /// Represents the Senparc Db Context Factory Dm.
-
     /// <para>4、run：PM> add-migration [updatename] -Context AdminSenparcEntities_Dm -o SystemEntities/Migrations/Migrations.Dm.SystemEntities</para>
     /// </summary> 
     public class SenparcDbContextFactory_Dm : SenparcDesignTimeDbContextFactoryBase<AdminSenparcEntities_Dm, Register>

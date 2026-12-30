@@ -1,0 +1,241 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.MediaModel
+@{
+    ViewData["Title"] = XR["Work.Media"];
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-media" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-picture-o"></i> @XR["Work.Media"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="@XR["Work.MediaHint"]"></el-alert>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading" @@change="switchAccount">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" :disabled="!accountId"
+                       @@click="load">
+                @XR["Work.Load"]
+            </el-button>
+            <a class="el-button" href="@Url.Page("Messaging", new { uid = Model.Uid, accountId = Model.AccountId })">
+                @XR["WorkWeixin.MessagingTitle"]
+            </a>
+            <a class="el-button" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">
+                @XR["Work.Inventory"]
+            </a>
+        </div>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <el-card shadow="never" class="weixin-work-media-card">
+            <div slot="header">@XR["Media.Title"]</div>
+            <div class="filter-container">
+                <el-select v-model="mediaType" :disabled="loading" @@change="resetInventory">
+                    <el-option label="@XR["Frontend.WeixinManager.Image"]" value="image"></el-option>
+                    <el-option label="@XR["Work.Voice"]" value="voice"></el-option>
+                    <el-option label="@XR["Work.Video"]" value="video"></el-option>
+                    <el-option label="@XR["Frontend.WeixinManager.File"]" value="file"></el-option>
+                </el-select>
+                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                           @@click="load">
+                    @XR["User.Search"]
+                </el-button>
+                <span v-if="counts" class="weixin-work-media-counts">
+                    @XR["Frontend.WeixinManager.Image"] {{ counts.imageCount }} / @XR["Work.Voice"] {{ counts.voiceCount }} /
+                    @XR["Work.Video"] {{ counts.videoCount }} / @XR["Frontend.WeixinManager.File"] {{ counts.fileCount }}
+                </span>
+            </div>
+            <el-table v-if="inventory" :data="inventory.items" stripe size="small"
+                      max-height="440">
+                <el-table-column prop="mediaId" label="media_id" min-width="260"></el-table-column>
+                <el-table-column prop="name" label="@XR["Media.Name"]" min-width="220"></el-table-column>
+                <el-table-column label="@XR["Mp.Draft.UpdatedAt"]" width="190">
+                    <template slot-scope="scope">{{ formatTime(scope.row.updateTime) }}</template>
+                </el-table-column>
+                <el-table-column label="@XR["OpenPlatform.Operations"]" width="110">
+                    <template slot-scope="scope">
+                        <el-button type="text" :loading="loading"
+                                   @@click="remove(scope.row)">@XR["Frontend.WeixinManager.Delete"]</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+            <el-empty v-else description="@XR["Media.Empty"]"></el-empty>
+            <el-pagination v-if="inventory && inventory.totalCount"
+                           background layout="prev, pager, next"
+                           :current-page.sync="page"
+                           :page-size="pageSize"
+                           :total="inventory.totalCount"
+                           @@current-change="load">
+            </el-pagination>
+        </el-card>
+
+        <el-card shadow="never" class="weixin-work-media-card">
+            <div slot="header">@XR["Media.Upload"]</div>
+            <el-alert type="warning" :closable="false"
+                      title="@XR["Work.FileHint"]"></el-alert>
+            <el-form label-width="160px" class="weixin-work-media-form">
+                <el-form-item label="@XR["Media.Type"]">
+                    <el-select v-model="uploadType" :disabled="loading" @@change="resetFile">
+                        <el-option label="@XR["Frontend.WeixinManager.Image"]" value="image"></el-option>
+                        <el-option label="@XR["Work.Voice"]" value="voice"></el-option>
+                        <el-option label="@XR["Work.Video"]" value="video"></el-option>
+                        <el-option label="@XR["Frontend.WeixinManager.File"]" value="file"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="@XR["Frontend.WeixinManager.File"]">
+                    <input ref="picker" type="file" :accept="formats[uploadType]" :disabled="loading || !accountId"
+                           @@change="chooseFile" />
+                    <p>{{ formats[uploadType] }}</p>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" :loading="loading"
+                               :disabled="!accountId || !file"
+                               @@click="upload">
+                        @XR["Media.Upload"]
+                    </el-button>
+                </el-form-item>
+            </el-form>
+        </el-card>
+        <el-card v-if="result" shadow="never" class="weixin-work-media-card">
+            <div slot="header">最近@XR["OpenPlatform.Operations"]结果</div>
+            <el-tag type="success">{{ result }}</el-tag>
+        </el-card>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-media-card { margin-top:18px; }
+        .weixin-work-media-card .el-select,
+        .weixin-work-media-card .el-input { width:320px; max-width:100%; }
+        .weixin-work-media-card .el-input-number { margin-right:10px; }
+        .weixin-work-media-counts { margin-left:12px; color:var(--admin-secondary-text); }
+        .weixin-work-media-form { max-width:900px; margin-top:18px; }
+        .weixin-work-media-card pre { white-space:pre-wrap; word-break:break-word; color:var(--admin-text); }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-media',
+            data: {
+                accountId: @Model.AccountId,
+                mediaType: 'image',
+                uploadType: 'image',
+                page: 1,
+                pageSize: 20,
+                file: null,
+                formats: { image: '.jpg,.jpeg,.png,.gif,.bmp', voice: '.amr,.mp3', video: '.mp4',
+                    file: '.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip' },
+                counts: null,
+                inventory: null,
+                result: '',
+                error: '',
+                loading: false
+            },
+            mounted() { this.load(); },
+            methods: {
+                switchAccount(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    window.location.assign(url);
+                },
+                formatTime(seconds) { return seconds ? new Date(seconds * 1000).toLocaleString() : '—'; },
+                resetInventory() {
+                    this.inventory = null;
+                    this.page = 1;
+                    this.load();
+                },
+                resetFile() {
+                    this.file = null;
+                    this.$refs.picker.value = '';
+                },
+                chooseFile(event) {
+                    this.file = event.target.files[0] || null;
+                    if (!this.file) return;
+                    const extension = this.file.name.slice(this.file.name.lastIndexOf('.')).toLowerCase();
+                    if (!this.file.size || this.file.size > 20 * 1024 * 1024 || !this.formats[this.uploadType].split(',').includes(extension)) {
+                        this.resetFile();
+                        this.$message.error(ncfST('Work.FileHint'));
+                    }
+                },
+                request(url, options) {
+                    this.loading = true;
+                    this.error = '';
+                    return (options
+                        ? service.post(url, options, { customAlert: true })
+                        : service.get(url, { customAlert: true }))
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success || !body.data || body.data.success === false)
+                                throw new Error(body.msg || body.data?.errorMessage || ncfST('Frontend.WeixinManager.Failed'));
+                            return body.data;
+                        })
+                        .catch(error => {
+                            this.error = error.message || ncfST('Frontend.WeixinManager.Failed');
+                            this.$message.error(this.error);
+                            throw error;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                load() {
+                    if (!this.accountId || this.loading) return;
+                    const url = '@Url.Page("Media")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&mediaType=' + encodeURIComponent(this.mediaType)
+                        + '&page=' + encodeURIComponent(this.page)
+                        + '&pageSize=' + encodeURIComponent(this.pageSize);
+                    this.request(url).then(data => {
+                        this.inventory = data;
+                        this.counts = data.counts;
+                    }).catch(() => { });
+                },
+                upload() {
+                    if (!this.accountId || !this.file || this.loading) return;
+                    const form = new FormData();
+                    form.append('accountId', this.accountId);
+                    form.append('mediaType', this.uploadType);
+                    form.append('file', this.file);
+                    this.result = '';
+                    return this.request('@Url.Page("Media")?handler=UploadAjax&uid=@Model.Uid', form).then(data => {
+                        this.result = this.file.name + ' · ' + data.mediaId;
+                        this.$message.success(ncfST('Frontend.WeixinManager.Success'));
+                        this.resetFile();
+                        this.mediaType = this.uploadType;
+                        this.resetInventory();
+                    }).catch(() => { });
+                },
+                remove(item) {
+                    if (!item || !item.mediaId || this.loading) return;
+                    this.$confirm(ncfST('Operations.DeleteConfirm') + ' ' + (item.name || item.mediaId), ncfST('Work.Media'), {
+                        type: 'warning'
+                    }).then(() => this.request(
+                        '@Url.Page("Media")?handler=DeleteAjax&uid=@Model.Uid',
+                        { accountId: Number(this.accountId), mediaId: item.mediaId, confirmed: true }
+                    )).then(data => {
+                        this.result = ncfST('Frontend.WeixinManager.SuccessfullyDeletedValueItems', 1) + ' · ' + item.mediaId;
+                        this.$message.success(this.result);
+                        if (this.page > 1 && this.inventory.items.length === 1) this.page--;
+                        this.load();
+                    }).catch(() => { });
+                }
+            }
+        });
+    </script>
+}

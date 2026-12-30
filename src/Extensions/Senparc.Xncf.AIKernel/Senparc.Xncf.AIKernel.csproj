@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <AssemblyName>Senparc.Xncf.AIKernel</AssemblyName>
     <RootNamespace>Senparc.Xncf.AIKernel</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -277,7 +277,13 @@
         2. Keep Worker capability negotiation authoritative before future Preference/RL job submission.
         3. Synchronize Training Studio objective labels and guidance across all supported resource languages.
         [2026-12-12] Explain the existing model output token limit in the AIKernel model editor.
-    </PackageReleaseNotes>
+        [2026-12-27] v1.0.2-preview.3 Dependency update from Senparc.Ncf.AreaBase to 1.0.2-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.AreaBase contract.
+        2. update WeixinMenuVersion to use nvarchar(max) for MenuJson and enhance image upload validation.
+        3. Updated referenced Senparc packages for compatibility with the current module integrations.
+        4. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
+        5. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+</PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
@@ -287,7 +293,7 @@
   <Import Project="$(MSBuildThisFileDirectory)..\..\Senparc.AI.AgentKernel.props" />
   <ItemGroup>
     <PackageReference Include="Senparc.AI.Kernel" Version="$(SenparcAiKernelVersion)" />
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup>
     <!--<PackageReference Include="Senparc.Ncf.XncfBase" Version="0.14.1.6-beta1+d29af850107e637cc591f6da9b086e8fa73ec9ac" />
@@ -320,7 +326,7 @@
     <EmbeddedResource Remove="Domain\Models\DatabaseModel\Mapping\**" />
     <None Remove="Domain\Models\DatabaseModel\Mapping\**" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.2" />
-    <PackageReference Include="Senparc.NeuChar.App" Version="1.6.0" />
+    <PackageReference Include="Senparc.NeuChar.App" Version="1.7.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />

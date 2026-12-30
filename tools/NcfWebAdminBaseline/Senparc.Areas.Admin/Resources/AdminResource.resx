@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>关闭标签</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>除此之外全部关闭</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>固定</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>取消固定</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>最多只能固定 3 个标签</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>未命名页面</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>搜索菜单</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>返回上级菜单</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>进入下级菜单</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>输入关键字筛选左侧菜单</value>
@@ -331,9 +341,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>删除成功，共删除 {0} 条消息</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>添加成功</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>我的账号</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>明亮</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>暗黑</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>当前账号：{0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>技术支持</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>纽铃</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>显示 Footer 工具</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>登录即将过期</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>检测到当前登录会话即将过期，您可以保持登录或立即退出。</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>保持登录</value></data>
@@ -962,6 +977,7 @@
     <value>暂无可排序的菜单或页面</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook 设置</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>个人站内信</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>帮助</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>功能文档</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>在新窗口打开</value></data>
@@ -1721,6 +1737,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>页面不存在或不属于当前管理员。</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>页面 tenant 或 owner 与当前上下文不一致。</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>页面草稿已创建，尚未发布。</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>此版本已经提交审批，无需重复提交。请进入 ChangeSet 审批页面处理。</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>已提交审批。请进入 ChangeSet 审批页面批准此版本，批准后再返回此处发布。</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>当前版本已经审批通过，请点击“发布已审批版本”，不要再次提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>当前版本已经发布，无需再次提交审批。如需修改，请先保存新的草稿版本。</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>当前版本已被拒绝，不能再次提交。请修改页面并重新保存草稿，再提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>当前版本已取消或过期，不能继续提交。请修改页面并重新保存草稿，再提交审批。</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>当前 ChangeSet 状态为“{0}”，不能提交审批。只有 Draft（草稿）或 Planned（已计划）状态可以提交；请先保存新的草稿，或按照当前状态提示操作。</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>我的页面</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>创建安全页面草稿，预览后提交审批。</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>页面标识</value></data>
@@ -1748,7 +1771,20 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>风险</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>批准</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>已批准</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>无法加载待审批列表，请刷新重试。</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>审批失败</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>驳回失败</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>暂无待审批变更</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>驳回</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>已驳回</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>请输入驳回原因</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>必须填写驳回原因</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>返回原页面</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>变更说明</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>校验计划</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>敏感信息处理</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>校验证据</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>选择已授权的 Function</value></data>
   <data name="UserPivot.AddFunction" xml:space="preserve"><value>添加 Function</value></data>

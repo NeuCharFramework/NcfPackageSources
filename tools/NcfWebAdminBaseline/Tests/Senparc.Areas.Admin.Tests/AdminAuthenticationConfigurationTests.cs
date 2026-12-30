@@ -27,7 +27,7 @@ public class AdminAuthenticationConfigurationTests
     }
 
     [TestMethod]
-    public void AuthorizeConfig_AllowsLocalHttpLoginWithoutWeakeningHttpsCookies()
+    public void AuthorizeConfig_AllowsTopLevelOAuthCallbacksAndLocalHttpLogin()
     {
         var services = new ServiceCollection();
         var mvcBuilder = services.AddRazorPages();
@@ -42,7 +42,7 @@ public class AdminAuthenticationConfigurationTests
 
         Assert.IsTrue(options.Cookie.HttpOnly);
         Assert.IsTrue(options.Cookie.IsEssential);
-        Assert.AreEqual(SameSiteMode.Strict, options.Cookie.SameSite);
+        Assert.AreEqual(SameSiteMode.Lax, options.Cookie.SameSite);
         Assert.AreEqual(CookieSecurePolicy.SameAsRequest, options.Cookie.SecurePolicy);
 
         var authOptions = serviceProvider.GetRequiredService<IOptionsMonitor<AuthenticationOptions>>().CurrentValue;

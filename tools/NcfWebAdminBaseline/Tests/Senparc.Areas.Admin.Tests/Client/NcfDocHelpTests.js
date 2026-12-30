@@ -79,7 +79,7 @@ test('global routing accepts Razor Index aliases and ignores unknown pages and m
 test('Chat and Memory help cover both composers and settings without crowding sidebar actions', () => {
     const { api } = setup();
     assert.equal(api.pageTopic('/Admin/NeuCharChat/Chat?embedded=1'), 'admin.chat');
-    const source = fs.readFileSync(path.join(admin, 'Areas/Admin/Pages/Admin/NeuCharChat/Chat.cshtml'), 'utf8');
+    const source = fs.readFileSync(path.resolve(admin, '../../../src/Extensions/Senparc.Xncf.NeuCharChat/Areas/Admin/Pages/NeuCharChat/Chat.cshtml'), 'utf8');
     for (const [topic, count] of Object.entries({
         'admin.chat': 2, 'admin.memory': 1, 'admin.memory.modes': 2,
         'admin.memory.entries': 1, 'admin.memory.loaded': 1,
@@ -281,8 +281,11 @@ test('high-value page sections keep contextual help beside their controls', () =
         ['src/Extensions/Senparc.Xncf.MCP/Areas/Admin/Pages/MCP/Index.cshtml', 'mcp.home'],
         ['src/Extensions/Senparc.Xncf.Sandbox/Areas/Admin/Pages/Sandbox/Index.cshtml', 'sandbox.manage'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Index.cshtml', 'weixin.overview'],
+        ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Platform.cshtml', 'weixin.platforms'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/MpAccount/Index.cshtml', 'weixin.accounts'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/WeixinUser/Index.cshtml', 'weixin.users'],
+        ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/CustomerService/Index.cshtml', 'weixin.customer-service'],
+        ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/MessageHandler/Index.cshtml', 'weixin.message-handler'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/WeixinClaw/Index.cshtml', 'weixin.claw'],
         ['src/Extensions/Senparc.Xncf.Workspace/Areas/Admin/Pages/Workspace/Index.cshtml', 'desktop.pairing']
     ];
@@ -306,6 +309,7 @@ test('substantial help opens its owning guide directly, not the general director
         ['adminchat', ['admin.chat', 'admin.harness', 'admin.attachments']],
         ['adminchat-memory', ['admin.memory', 'admin.memory.modes', 'admin.memory.entries', 'admin.memory.loaded', 'admin.memory.markdown', 'admin.memory.system']],
         ['neubell-webhooks', ['admin.neubell']],
+        ['change-approval', ['admin.change-approval']],
         ['neuchar-pivot', ['pivot.boards', 'pivot.aggregate', 'pivot.access']],
         ['mcp-manager', ['mcp.home', 'mcp.connections']],
         ['connectors', ['connectors.manage', 'connectors.microsoft365']],
@@ -322,7 +326,7 @@ test('substantial help opens its owning guide directly, not the general director
         ['sandbox-environment', ['sandbox.manage', 'sandbox.setup']],
         ['dynamic-data', ['dynamic.home', 'dynamic.tables', 'dynamic.layouts', 'dynamic.pages', 'dynamic.render']],
         ['senmapic', ['crawler.tasks', 'crawler.detail']],
-        ['weixin-manager', ['weixin.overview', 'weixin.accounts', 'weixin.users']],
+        ['weixin-manager', ['weixin.overview', 'weixin.platforms', 'weixin.accounts', 'weixin.settings', 'weixin.menu', 'weixin.users', 'weixin.articles', 'weixin.operations', 'weixin.customer-service', 'weixin.message-handler']],
         ['weixin-bot', ['weixin.claw', 'weixin.integration']]
     ];
     const classified = [];
@@ -369,7 +373,10 @@ test('audited chapters describe the specific controls in both languages', { skip
         ['builder.preview', /预览监控/, /preview monitor/, /源码指纹/, /source fingerprint/],
         ['dynamic.render', /布局渲染/, /layout rendering/, /提交/, /Submit/],
         ['crawler.detail', /任务详情/, /task details/, /domain/, /domain/],
-        ['weixin.overview', /公众号控制中心/, /Official account control center/, /查看用户/, /View users/]
+        ['weixin.overview', /公众号控制中心/, /Official account control center/, /查看用户/, /View users/],
+        ['weixin.platforms', /微信平台中心/, /Weixin platform center/, /五类|平台/, /five|platform/],
+        ['weixin.customer-service', /客服管理/, /Customer service/, /会话/, /conversation/],
+        ['weixin.message-handler', /消息处理器/, /Message handler/, /自动回复|消息/, /automation|message/]
     ];
     for (const [topic, zhTitle, enTitle, zhContent, enContent] of contracts) {
         assert.ok(context.window.NcfDocHelpCatalog.topics[topic], topic);

@@ -1,0 +1,460 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article.EditModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = Model.IsEdit ? XR["Article.EditTitle"] : XR["Article.NewTitle"];
+    Layout = "_Layout_Vue";
+    var articlesJson = JsonSerializer.Serialize(Model.GroupArticles, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Article.ListTitle"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@ViewData["Title"]</el-breadcrumb-item>
+}
+
+<div id="weixin-article-editor" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>{{ isEdit ? ncfST('Article.EditTitle') : ncfST('Article.NewTitle') }}</span>
+            <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+        </div>
+        <div class="weixin-article-series-toolbar">
+            <el-button v-for="(item, index) in articles" :key="index"
+                       size="small" :type="activeArticleIndex === index ? 'primary' : ''"
+                       @@click="selectArticle(index)">
+                {{ index + 1 }}. {{ item.title || ncfST('Article.Untitled') }}
+            </el-button>
+            <el-button-group v-if="articles.length > 1">
+                <el-button size="mini" :disabled="activeArticleIndex === 0" @@click="moveArticle(-1)">↑</el-button>
+                <el-button size="mini" :disabled="activeArticleIndex === articles.length - 1" @@click="moveArticle(1)">↓</el-button>
+            </el-button-group>
+            <el-button size="small" icon="el-icon-plus" :disabled="articles.length >= 8" @@click="addArticle">
+                {{ ncfST('Article.AddArticle') }}
+            </el-button>
+            <span class="weixin-article-series-hint">{{ ncfST('Article.SeriesHint') }}</span>
+        </div>
+        <el-row :gutter="20">
+            <el-col :xs="24" :lg="15">
+                <el-form label-width="110px" class="weixin-article-form">
+                    <el-form-item :label="ncfST('Article.Account')">
+                        <select v-model.number="article.accountId" disabled class="el-input__inner" style="width:100%">
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <option value="@account.Id">@account.Name (@account.AppId)</option>
+                            }
+                        </select>
+                        @{
+                            ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                            ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                            ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+                        }
+                        @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.Title')" required>
+                        <el-input v-model="article.title" maxlength="120" show-word-limit></el-input>
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.Author')">
+                        <el-input v-model="article.author" maxlength="60"></el-input>
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.Digest')">
+                        <el-input v-model="article.digest" type="textarea" :rows="2" maxlength="240" show-word-limit></el-input>
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.SourceUrl')">
+                        <el-input v-model="article.contentSourceUrl"></el-input>
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.CoverMediaId')" required>
+                        <el-input v-model="article.coverMediaId" placeholder="media_id">
+                            <el-button slot="append" icon="el-icon-upload2" :loading="uploadingCover" @@click="$refs.coverInput.click()">
+                                {{ ncfST('Article.UploadCover') }}
+                            </el-button>
+                        </el-input>
+                        <el-button size="mini" icon="el-icon-folder-opened" :loading="materialsLoading" @@click="openMaterialPicker('cover')">
+                            {{ ncfST('Article.SelectMaterial') }}
+                        </el-button>
+                        <input ref="coverInput" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="onCoverSelected" />
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.ChangeNote')">
+                        <el-input v-model="article.changeNote" maxlength="300"></el-input>
+                    </el-form-item>
+                    <el-form-item :label="ncfST('Article.Content')" required>
+                        <div class="weixin-editor-toolbar" @@mousedown.prevent>
+                            <el-button-group>
+                                <el-button size="mini" title="Bold" @@click="command('bold')"><b>B</b></el-button>
+                                <el-button size="mini" title="Italic" @@click="command('italic')"><i>I</i></el-button>
+                                <el-button size="mini" title="Underline" @@click="command('underline')"><u>U</u></el-button>
+                                <el-button size="mini" @@click="command('insertUnorderedList')">•</el-button>
+                                <el-button size="mini" @@click="command('formatBlock', 'blockquote')">&gt;</el-button>
+                            </el-button-group>
+                            <el-button size="mini" icon="el-icon-picture-outline" :loading="uploading" @@click="$refs.imageInput.click()">
+                                {{ ncfST('Article.UploadImage') }}
+                            </el-button>
+                            <el-button size="mini" icon="el-icon-folder-opened" :loading="materialsLoading" @@click="openMaterialPicker('inline')">
+                                {{ ncfST('Article.SelectMaterial') }}
+                            </el-button>
+                            <input ref="imageInput" type="file" accept="image/jpeg,image/png" style="display:none" @@change="onImageSelected" />
+                        </div>
+                        <div ref="editor"
+                             class="weixin-wysiwyg-editor"
+                             contenteditable="true"
+                             spellcheck="true"
+                             aria-label="@XR["Article.Content"]"
+                             @@input="syncContent"
+                             @@compositionstart="compositionStart"
+                             @@compositionend="compositionEnd"
+                             @@paste="handlePaste"
+                             @@drop.prevent="handleDrop"
+                             @@dragover.prevent></div>
+                        <div class="weixin-editor-hint">{{ ncfST('Article.ImagePasteHint') }}</div>
+                    </el-form-item>
+                </el-form>
+            </el-col>
+            <el-col :xs="24" :lg="9">
+                <el-card shadow="never" class="weixin-article-preview">
+                    <div slot="header">{{ ncfST('Article.Content') }}</div>
+                    <div class="weixin-article-preview-cover" v-if="coverPreviewUrl">
+                        <img :src="coverPreviewUrl" alt="" />
+                    </div>
+                    <h2>{{ article.title || ncfST('Article.Title') }}</h2>
+                    <div class="weixin-article-preview-meta">{{ article.author }}</div>
+                    <div class="weixin-article-preview-body" v-html="article.contentHtml"></div>
+                </el-card>
+            </el-col>
+        </el-row>
+        <div class="weixin-article-actions">
+            <el-button :loading="saving" type="primary" @@click="saveLocal">{{ ncfST('Article.Save') }}</el-button>
+            <el-button :loading="savingDraft" type="success" @@click="saveDraft">{{ ncfST('Article.SaveDraft') }}</el-button>
+            <el-button :loading="publishing" type="warning" @@click="publish">{{ ncfST('Article.Publish') }}</el-button>
+            <el-button @@click="back">{{ ncfST('Common.Cancel') }}</el-button>
+        </div>
+    </el-card>
+    <el-dialog :title="ncfST('Article.MaterialPicker')" :visible.sync="materialDialog" width="720px">
+        <div v-loading="materialsLoading" class="weixin-material-picker">
+            <el-empty v-if="!availableMaterials.length && !materialsLoading" :description="ncfST('Article.MaterialEmpty')"></el-empty>
+            <el-row :gutter="12">
+                <el-col v-for="item in availableMaterials" :key="item.id" :xs="24" :sm="12" :md="8">
+                    <el-card shadow="hover" class="weixin-material-card">
+                        <img v-if="item.url" :src="item.url" alt="" />
+                        <div class="weixin-material-card-name">{{ item.name }}</div>
+                        <div class="weixin-material-card-meta">{{ item.type }} · {{ item.mediaId || '' }}</div>
+                        <el-button size="mini" type="primary" @@click="useMaterial(item)">
+                            {{ ncfST('Article.UseMaterial') }}
+                        </el-button>
+                    </el-card>
+                </el-col>
+            </el-row>
+        </div>
+    </el-dialog>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-article-form { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+        .weixin-editor-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+        .weixin-article-series-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+        .weixin-article-series-hint { color:var(--admin-muted); font-size:12px; }
+        .weixin-material-card { margin-bottom:12px; }
+        .weixin-material-card img { display:block; width:100%; height:130px; object-fit:cover; margin-bottom:8px; }
+        .weixin-material-card-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--admin-text); }
+        .weixin-material-card-meta { margin:4px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--admin-muted); font-size:12px; }
+        .weixin-wysiwyg-editor { min-height:520px; padding:18px; border:1px solid var(--admin-border); border-radius:8px; color:var(--admin-text); background:var(--admin-input-bg); line-height:1.8; overflow:auto; }
+        .weixin-wysiwyg-editor:focus { outline:0; border-color:var(--admin-link); box-shadow:0 0 0 3px rgba(64,158,255,.14); }
+        .weixin-wysiwyg-editor img { max-width:100%; height:auto; }
+        .weixin-editor-hint { margin-top:6px; color:var(--admin-muted); font-size:12px; }
+        .weixin-article-preview { position:sticky; top:12px; }
+        .weixin-article-preview h2 { color:var(--admin-text); font-size:22px; line-height:1.4; }
+        .weixin-article-preview-cover { margin:-18px -18px 16px; }
+        .weixin-article-preview-cover img { display:block; width:100%; max-height:260px; object-fit:cover; }
+        .weixin-article-preview-meta { margin-bottom:16px; color:var(--admin-muted); font-size:12px; }
+        .weixin-article-preview-body { color:var(--admin-text); line-height:1.8; overflow-wrap:anywhere; }
+        .weixin-article-preview-body img { max-width:100%; height:auto; }
+        .weixin-article-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+        @@media (max-width: 992px) { .weixin-article-preview { position:static; margin-top:18px; } }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        (function () {
+            const initial = @Html.Raw(articlesJson);
+            new Vue({
+                el: '#weixin-article-editor',
+                data: {
+                    articles: initial && initial.length ? initial : [{ accountId: @Model.Article.AccountId, groupKey: '@(Model.Article.GroupKey ?? "")', sortOrder: 0, title: '', author: '', digest: '', contentHtml: '', contentSourceUrl: '', coverMediaId: '', changeNote: '' }],
+                    activeArticleIndex: 0,
+                    coverPreviewUrls: {},
+                    materialDialog: false,
+                    materialMode: 'inline',
+                    materials: [],
+                    materialsLoading: false,
+                    savedRange: null,
+                    saving: false,
+                    savingDraft: false,
+                    publishing: false,
+                    uploading: false,
+                    uploadingCover: false,
+                    uid: '',
+                    dirty: false,
+                    composing: false
+                },
+                computed: {
+                    article() { return this.articles[this.activeArticleIndex]; },
+                    coverPreviewUrl() { return this.coverPreviewUrls[this.activeArticleIndex] || ''; },
+                    isEdit() { return !!this.article.id; },
+                    availableMaterials() {
+                        return this.materials.filter(item => this.materialMode === 'cover' ? !!item.mediaId : !!item.url);
+                    }
+                },
+                mounted() {
+                    this.uid = resizeUrl().uid;
+                    this.$refs.editor.innerHTML = this.article.contentHtml || '';
+                    window.addEventListener('beforeunload', this.beforeUnload);
+                },
+                beforeDestroy() { window.removeEventListener('beforeunload', this.beforeUnload); },
+                methods: {
+                    selectArticle(index) {
+                        this.activeArticleIndex = index;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = this.article.contentHtml || ''; });
+                    },
+                    addArticle() {
+                        if (this.articles.length >= 8) return;
+                        const groupKey = this.article.groupKey || ('group-' + Date.now());
+                        this.articles.push({
+                            accountId: this.article.accountId,
+                            groupKey: groupKey,
+                            sortOrder: this.articles.length,
+                            title: '',
+                            author: this.article.author || '',
+                            digest: '',
+                            contentHtml: '',
+                            contentSourceUrl: '',
+                            coverMediaId: '',
+                            changeNote: ''
+                        });
+                        this.activeArticleIndex = this.articles.length - 1;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = ''; });
+                    },
+                    moveArticle(direction) {
+                        const nextIndex = this.activeArticleIndex + direction;
+                        if (nextIndex < 0 || nextIndex >= this.articles.length) return;
+                        const items = this.articles.slice();
+                        const current = items[this.activeArticleIndex];
+                        items[this.activeArticleIndex] = items[nextIndex];
+                        items[nextIndex] = current;
+                        items.forEach((item, index) => { item.sortOrder = index; });
+                        this.articles = items;
+                        this.activeArticleIndex = nextIndex;
+                        this.$nextTick(() => { this.$refs.editor.innerHTML = this.article.contentHtml || ''; });
+                    },
+                    beforeUnload(event) {
+                        if (this.dirty) {
+                            event.preventDefault();
+                            event.returnValue = '';
+                        }
+                    },
+                    syncContent(event) {
+                        this.article.contentHtml = this.$refs.editor.innerHTML;
+                        this.dirty = true;
+                    },
+                    compositionStart() {
+                        this.composing = true;
+                    },
+                    compositionEnd() {
+                        this.composing = false;
+                        this.syncContent();
+                    },
+                    saveSelection() {
+                        const selection = window.getSelection();
+                        if (selection && selection.rangeCount > 0) {
+                            this.savedRange = selection.getRangeAt(0).cloneRange();
+                        }
+                    },
+                    openMaterialPicker(mode) {
+                        this.materialMode = mode;
+                        this.saveSelection();
+                        this.materialDialog = true;
+                        this.materialsLoading = true;
+                        return service.get('@Url.Page("Edit")?handler=MaterialsAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.article.accountId))
+                            .then(response => { this.materials = ((response.data || {}).data || {}).items || []; })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.MaterialEmpty')); })
+                            .finally(() => { this.materialsLoading = false; });
+                    },
+                    useMaterial(item) {
+                        if (this.materialMode === 'cover') {
+                            if (!item.mediaId) return;
+                            this.article.coverMediaId = item.mediaId;
+                            if (item.url) this.$set(this.coverPreviewUrls, this.activeArticleIndex, item.url);
+                            this.materialDialog = false;
+                            return;
+                        }
+                        if (!item.url) return;
+                        this.materialDialog = false;
+                        this.$nextTick(() => {
+                            this.$refs.editor.focus();
+                            if (this.savedRange) {
+                                const selection = window.getSelection();
+                                selection.removeAllRanges();
+                                selection.addRange(this.savedRange);
+                            }
+                            document.execCommand('insertHTML', false,
+                                '<p><img src="' + this.escapeAttribute(item.url) + '" alt="' +
+                                this.escapeAttribute(item.name || '') + '" style="max-width:100%;" /></p>');
+                            this.syncContent();
+                        });
+                    },
+                    command(name, value) {
+                        this.$refs.editor.focus();
+                        document.execCommand(name, false, value || null);
+                        this.syncContent();
+                    },
+                    sanitizePastedHtml(html) {
+                        const container = document.createElement('div');
+                        container.innerHTML = html || '';
+                        container.querySelectorAll('script,style,iframe,object,embed,form').forEach(node => node.remove());
+                        container.querySelectorAll('*').forEach(node => {
+                            Array.from(node.attributes).forEach(attr => {
+                                if (/^on/i.test(attr.name) || (attr.name === 'style' && /expression|javascript:/i.test(attr.value))) {
+                                    node.removeAttribute(attr.name);
+                                }
+                            });
+                        });
+                        container.querySelectorAll('img').forEach(img => {
+                            if (!/^https?:\/\//i.test(img.getAttribute('src') || '')) img.remove();
+                            img.style.maxWidth = '100%';
+                        });
+                        return container.innerHTML;
+                    },
+                    handlePaste(event) {
+                        const items = Array.from((event.clipboardData && event.clipboardData.items) || []);
+                        const image = items.find(item => item.kind === 'file' && /^image\//i.test(item.type));
+                        if (image) {
+                            event.preventDefault();
+                            this.uploadFile(image.getAsFile());
+                            return;
+                        }
+                        const html = event.clipboardData && event.clipboardData.getData('text/html');
+                        if (html) {
+                            event.preventDefault();
+                            document.execCommand('insertHTML', false, this.sanitizePastedHtml(html));
+                            this.syncContent();
+                        }
+                    },
+                    handleDrop(event) {
+                        const file = Array.from(event.dataTransfer.files || []).find(item => /^image\//i.test(item.type));
+                        if (file) this.uploadFile(file);
+                    },
+                    onImageSelected(event) {
+                        const file = event.target.files && event.target.files[0];
+                        if (file) this.uploadFile(file);
+                        event.target.value = '';
+                    },
+                    onCoverSelected(event) {
+                        const file = event.target.files && event.target.files[0];
+                        if (!file || this.uploadingCover) {
+                            event.target.value = '';
+                            return;
+                        }
+                        const form = new FormData();
+                        form.append('accountId', this.article.accountId);
+                        form.append('file', file);
+                        this.uploadingCover = true;
+                        this.$set(this.coverPreviewUrls, this.activeArticleIndex, URL.createObjectURL(file));
+                        return service.post('@Url.Page("Edit")?handler=UploadCoverAjax&uid=@Model.Uid', form, { customAlert: true })
+                            .then(response => {
+                                const body = response.data || {};
+                                if (!body.success || !body.data || !body.data.mediaId) throw new Error(body.msg || ncfST('Article.UploadImageFailed'));
+                                this.article.coverMediaId = body.data.mediaId;
+                                this.$message.success(ncfST('Article.CoverUploaded'));
+                            })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.UploadImageFailed')); })
+                            .finally(() => { this.uploadingCover = false; event.target.value = ''; });
+                    },
+                    uploadFile(file) {
+                        if (!file || this.uploading) return;
+                        const form = new FormData();
+                        form.append('accountId', this.article.accountId);
+                        form.append('file', file);
+                        this.uploading = true;
+                        return service.post('@Url.Page("Edit")?handler=UploadImageAjax&uid=@Model.Uid', form, { customAlert: true })
+                            .then(response => {
+                                const body = response.data || {};
+                                if (!body.success || !body.data || !body.data.asset) throw new Error(body.msg || ncfST('Article.UploadImageFailed'));
+                                this.$refs.editor.focus();
+                                document.execCommand('insertHTML', false, '<p><img src="' + this.escapeAttribute(body.data.asset.remoteUrl) + '" alt="' + this.escapeAttribute(body.data.asset.name || '') + '" style="max-width:100%;" /></p>');
+                                this.syncContent();
+                            })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.UploadImageFailed')); })
+                            .finally(() => { this.uploading = false; });
+                    },
+                    escapeAttribute(value) {
+                        return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    },
+                    saveLocal() {
+                        this.syncContent();
+                        this.saving = true;
+                        return service.post('@Url.Page("Edit")?handler=SaveAjax&uid=@Model.Uid', this.article, { customAlert: true })
+                            .then(response => {
+                                const body = response.data || {};
+                                if (!body.success) throw new Error(body.msg || ncfST('Article.Error.Invalid'));
+                                this.article.id = body.data.articleId;
+                                this.dirty = false;
+                                this.$message.success(body.data.message || ncfST('Article.Saved'));
+                            })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.Invalid')); })
+                            .finally(() => { this.saving = false; });
+                    },
+                    saveAllLocal() {
+                        this.syncContent();
+                        let chain = Promise.resolve();
+                        this.articles.forEach(item => {
+                            chain = chain.then(() => service.post('@Url.Page("Edit")?handler=SaveAjax&uid=@Model.Uid', item, { customAlert: true })
+                                .then(response => {
+                                    const body = response.data || {};
+                                    if (!body.success) throw new Error(body.msg || ncfST('Article.Error.Invalid'));
+                                    item.id = body.data.articleId;
+                                }));
+                        });
+                        return chain;
+                    },
+                    saveDraft() {
+                        if (!this.articles.length) return Promise.resolve();
+                        this.savingDraft = true;
+                        return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=SaveDraftAjax&uid=@Model.Uid', {
+                            accountId: this.article.accountId,
+                            articleId: this.articles[0].id
+                        }, { customAlert: true }))
+                            .then(response => {
+                                const body = response.data || {};
+                                if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));
+                                this.dirty = false;
+                                this.$message.success(body.data.message || ncfST('Article.DraftSaved'));
+                            })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.CoverRequired')); })
+                            .finally(() => { this.savingDraft = false; });
+                    },
+                    publish() {
+                        this.publishing = true;
+                        return this.saveAllLocal().then(() => service.post('@Url.Page("Edit")?handler=PublishAjax&uid=@Model.Uid', {
+                            accountId: this.article.accountId,
+                            articleId: this.articles[0].id
+                        }, { customAlert: true }))
+                            .then(response => {
+                                const body = response.data || {};
+                                if (!body.success) throw new Error(body.msg || ncfST('Article.Error.CoverRequired'));
+                                this.dirty = false;
+                                this.$message.success(body.data.message || ncfST('Article.PublishSubmitted'));
+                            })
+                            .catch(error => { this.$message.error(error.message || ncfST('Article.Error.CoverRequired')); })
+                            .finally(() => { this.publishing = false; });
+                    },
+                    back() {
+                        window.location.href = '@Url.Page("Index")?uid=' + encodeURIComponent(this.uid) + '&accountId=' + encodeURIComponent(this.article.accountId);
+                    }
+                }
+            });
+        })();
+    </script>
+}

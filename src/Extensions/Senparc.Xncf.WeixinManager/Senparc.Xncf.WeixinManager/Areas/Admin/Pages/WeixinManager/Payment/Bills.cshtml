@@ -1,0 +1,132 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.BillsModel
+@{
+    ViewData["Title"] = XR["Payment.BillManagement"];
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-bills" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Payment.BillManagement"]</span>
+            <a class="el-button el-button--text" href="@Url.Page("Queries")?uid=@Model.Uid">
+                Read-only queries
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
+                @XR["Payment.OrderManagement"]
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Refunds")?uid=@Model.Uid">
+                @XR["Payment.RefundManagement"]
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Queries")?uid=@Model.Uid">
+                @XR["Payment.AdvancedQueries"]
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-payment-hint">
+            The installed legacy TenPay API supports trade bill downloads only.
+            Fundflow is not exposed here because it must not be routed through the
+            trade-download endpoint.
+        </p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                <option v-if="!accountsConfigured" value="0">@XR["Payment.NoMerchantAccounts"]</option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+        </div>
+        <el-row :gutter="18" class="weixin-payment-operation-row">
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.DownloadBill"]</div>
+                    <p class="weixin-payment-operation-hint">
+                        @XR["Payment.DownloadBillHint"]
+                    </p>
+                    <el-date-picker v-model="billDate" type="date"
+                                    value-format="yyyy-MM-dd"
+                                    :placeholder="ncfST('Payment.BillDate')"
+                                    class="weixin-payment-input">
+                    </el-date-picker>
+                    <select v-model="billKind" class="el-input__inner weixin-payment-input">
+                        <option value="trade">@XR["Payment.TradeBill"]</option>
+                    </select>
+                    <select v-model="billType" class="el-input__inner weixin-payment-input">
+                        <option v-for="item in billTypes" :key="item.value"
+                                :value="item.value">{{item.label}}</option>
+                    </select>
+                    <el-button type="primary" :loading="downloadLoading"
+                               @@click="downloadBill">
+                        {{ ncfST('Payment.DownloadBill') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+            <el-col :span="12">
+                <el-alert type="info" show-icon :closable="false"
+                          :title="ncfST('Payment.BillSafetyHint')">
+                </el-alert>
+                <el-alert v-if="!accountsConfigured" type="warning" show-icon
+                          :closable="false" class="weixin-payment-result"
+                          :title="ncfST('Payment.NoMerchantAccounts')">
+                </el-alert>
+            </el-col>
+        </el-row>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint, .weixin-payment-operation-hint { color:var(--admin-muted); }
+        .weixin-payment-operation-row { margin-top:18px; }
+        .weixin-payment-input { margin-bottom:12px; width:100%; }
+        .weixin-payment-result { margin-top:18px; }
+    </style>
+}
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-payment-bills',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                billDate: '@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")',
+                billKind: 'trade',
+                billType: 'ALL',
+                downloadLoading: false,
+                billTypes: [
+                    { value: 'ALL', label: ncfST('Payment.TradeBillAll') },
+                    { value: 'SUCCESS', label: ncfST('Payment.TradeBillSuccess') },
+                    { value: 'REFUND', label: ncfST('Payment.TradeBillRefund') }
+                ]
+            },
+            methods: {
+                downloadBill() {
+                    if (!this.accountId || this.downloadLoading) return;
+                    if (!this.billDate || !/^\d{4}-\d{2}-\d{2}$/.test(this.billDate)
+                        || !this.billKind || !this.billType) {
+                        this.$message.error(ncfST('Payment.BillInputInvalid'));
+                        return;
+                    }
+                    this.downloadLoading = true;
+                    const query = [
+                        'handler=Download',
+                        'uid=@Model.Uid',
+                        'accountId=' + encodeURIComponent(this.accountId),
+                        'billDate=' + encodeURIComponent(this.billDate),
+                        'billKind=' + encodeURIComponent(this.billKind),
+                        'billType=' + encodeURIComponent(this.billType)
+                    ].join('&');
+                    window.location.href = '@Url.Page("Bills")?' + query;
+                    window.setTimeout(() => { this.downloadLoading = false; }, 1200);
+                }
+            }
+        });
+    </script>
+}

@@ -54,6 +54,20 @@ const adminLayoutPath = path.resolve(__dirname,
     '../../../Senparc.Areas.Admin/Areas/Admin/Pages/Shared/_Layout_Vue.cshtml');
 const workflowPageMarkup = fs.readFileSync(pagePath, 'utf8');
 const adminLayoutMarkup = fs.readFileSync(adminLayoutPath, 'utf8');
+const workflowResourcePath = path.resolve(__dirname,
+    '../../../../../src/Extensions/Senparc.Xncf.NeuCharWorkflow/Resources/NeuCharWorkflowResource.zh-CN.resx');
+const workflowResourceText = fs.readFileSync(workflowResourcePath, 'utf8');
+const workflowTranslations = new Map(Array.from(workflowResourceText.matchAll(
+    /<data name="([^"]+)"[^>]*>\s*<value>([\s\S]*?)<\/value>/g),
+    match => [match[1], match[2]
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")]));
+const translateWorkflowText = (key, ...args) =>
+    String(workflowTranslations.get(key) || key).replace(/\{(\d+)\}/g, (match, index) =>
+        typeof args[index] === 'undefined' ? match : args[index]);
 const nodePickerTemplateOffset = workflowPageMarkup.indexOf('id="workflow-node-picker-template"');
 const workflowRootEndOffset = workflowPageMarkup.lastIndexOf('</div>\n\n@section scripts');
 
@@ -63,11 +77,13 @@ assert.match(workflowPageMarkup, /class="workflow-validation-panel"/,
     'The Workflow page must render a persistent validation error panel.');
 assert.match(workflowPageMarkup, /:data-node-id="node\.id"/,
     'Each Workflow node must expose its id so validation focus can target it.');
-assert.ok(workflowPageMarkup.includes('工作流变量'),
+assert.match(workflowPageMarkup, /src="~\/js\/NeuCharWorkflow\/Workflow\.js"\s+asp-append-version="true"/,
+    'The Workflow editor script must use a versioned URL so browsers do not retain stale performance code.');
+assert.ok(workflowPageMarkup.includes('Frontend.NeuCharWorkflow.WorkflowVariables'),
     'Workflow settings must expose declared workflow variables.');
-assert.ok(workflowPageMarkup.includes('调用工作流') || workflowScript.includes('调用工作流'),
+assert.ok(workflowPageMarkup.includes('Frontend.NeuCharWorkflow.CallWorkflow') || workflowScript.includes('Frontend.NeuCharWorkflow.CallWorkflow'),
     'The picker and node inspector must expose the sub-workflow node.');
-assert.ok(workflowPageMarkup.includes('安全代码'),
+assert.ok(workflowPageMarkup.includes('Frontend.NeuCharWorkflow.SafeCode'),
     'The picker and node inspector must expose the constrained Safe Code node.');
 assert.ok(workflowScript.includes("type: 'human-input'") && workflowPageMarkup.includes("selectedNode.type==='human-input'"),
     'The picker and node inspector must expose the native human-input system node.');
@@ -163,7 +179,7 @@ assert.ok(tokenOffset >= 0 && pageScriptsOffset > tokenOffset,
     'The shared anti-forgery token must be emitted before page scripts can issue an initial POST.');
 assert.ok(workflowScript.includes('AIModelAppService/Xncf.AIKernel_AIModelAppService.GetListAsync') &&
     workflowScript.includes('{ customAlert: true }') &&
-    workflowScript.includes('模型列表暂不可用'),
+    workflowScript.includes('Frontend.NeuCharWorkflow.TheModelListIsTemporarilyUnavailable'),
     'Optional Workflow model loading must bypass the legacy global alert and leave the designer usable on failure.');
 
 let vueOptions = null;
@@ -182,6 +198,8 @@ const sandbox = {
         }
     },
     window: { addEventListener() {}, removeEventListener() {}, setTimeout(callback) { callback(); }, clearTimeout() {} },
+    ncfWorkflowText: translateWorkflowText,
+    ncfST: translateWorkflowText,
     localStorage: { getItem() { return null; }, setItem() {} },
     service: {},
     NeuCharWorkflowUi: {
@@ -198,6 +216,8 @@ const sandbox = {
     Promise,
     console
 };
+sandbox.window.ncfWorkflowText = translateWorkflowText;
+sandbox.window.ncfST = translateWorkflowText;
 
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), sandbox, { filename: scriptPath });
@@ -209,6 +229,165 @@ assert.ok(registeredVueComponents['workflow-rich-text-input'],
     'Workflow text fields should share a registered rich-text formula input component.');
 assert.match(registeredVueComponents['workflow-rich-text-input'].template, /workflow-rich-text-badge/,
     'The shared text input should visibly identify formula support.');
+
+const unchangedCanvasSize = { width: 1200, height: 760 };
+let canvasViewportRefreshCount = 0;
+const stableCanvasContext = {
+    form: { graph: { nodes: [{ x: 40, y: 40 }, { x: 880, y: 550 }] } },
+    canvasSize: unchangedCanvasSize,
+    refreshCanvasViewport() { canvasViewportRefreshCount += 1; }
+};
+vueOptions.methods.updateCanvasSize.call(stableCanvasContext);
+assert.strictEqual(stableCanvasContext.canvasSize, unchangedCanvasSize,
+    'Pointer movement inside the existing canvas bounds must not replace the reactive canvas size.');
+assert.strictEqual(canvasViewportRefreshCount, 0,
+    'Pointer movement inside the existing canvas bounds must not schedule an unnecessary viewport measurement.');
+stableCanvasContext.form.graph.nodes[1].x = 1000;
+vueOptions.methods.updateCanvasSize.call(stableCanvasContext);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(stableCanvasContext.canvasSize)), { width: 1320, height: 760 },
+    'The canvas should still grow when a node moves beyond its current bounds.');
+assert.strictEqual(canvasViewportRefreshCount, 1,
+    'Growing the canvas should refresh its measured viewport exactly once.');
+
+const geometryGraph = {
+    nodes: [
+        { id: 'source', type: 'manual-trigger', x: 30, y: 40 },
+        { id: 'target', type: 'loop-end', x: 300, y: 400 }
+    ]
+};
+const geometryContext = {
+    form: { graph: geometryGraph },
+    graphNodeById: vueOptions.computed.graphNodeById.call({ form: { graph: geometryGraph } }),
+    isHorizontalLayout() { return false; }
+};
+assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(vueOptions.methods.edgeStart.call(geometryContext, { source: 'source' }))),
+    { x: 140, y: 132 },
+    'Canvas edge geometry should resolve node endpoints through the shared node index.');
+assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(vueOptions.methods.edgeEnd.call(geometryContext, { target: 'target', targetHandle: 'continue' }))),
+    { x: 371, y: 400 },
+    'Loop-end edge geometry should preserve its input-port offset when using the node index.');
+
+const originalRequestAnimationFrame = sandbox.window.requestAnimationFrame;
+const originalCancelAnimationFrame = sandbox.window.cancelAnimationFrame;
+const scheduledPointerFrames = [];
+let cancelledPointerFrame = null;
+sandbox.window.requestAnimationFrame = callback => {
+    scheduledPointerFrames.push(callback);
+    return scheduledPointerFrames.length;
+};
+sandbox.window.cancelAnimationFrame = frame => { cancelledPointerFrame = frame; };
+const processedPointerMoves = [];
+const pointerMoveContext = {
+    canvasPan: { active: false },
+    selectionBox: { active: false },
+    _dragState: {},
+    connectionDraft: { sourceId: '' },
+    _pendingPointerMove: null,
+    _pointerMoveFrame: null,
+    _pointerMoveFrameIsAnimation: false,
+    flushPointerMove() { vueOptions.methods.flushPointerMove.call(this); },
+    processPointerMove(event) { processedPointerMoves.push(event); }
+};
+vueOptions.methods.onPointerMove.call(pointerMoveContext, { clientX: 1 });
+vueOptions.methods.onPointerMove.call(pointerMoveContext, { clientX: 2 });
+assert.strictEqual(scheduledPointerFrames.length, 1,
+    'Multiple pointer events in one display frame should schedule only one canvas update.');
+scheduledPointerFrames[0]();
+assert.deepStrictEqual(processedPointerMoves.map(event => event.clientX), [2],
+    'Canvas rendering should process only the newest pointer position in a display frame.');
+assert.strictEqual(cancelledPointerFrame, 1,
+    'Flushing a scheduled pointer update should cancel its now-redundant frame callback.');
+sandbox.window.requestAnimationFrame = originalRequestAnimationFrame;
+sandbox.window.cancelAnimationFrame = originalCancelAnimationFrame;
+
+const draftWireElement = {
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; }
+};
+const connectionDragContext = {
+    canvasPan: { active: false },
+    selectionBox: { active: false },
+    connectionDraft: { sourceId: 'source', sourceHandle: 'default', x: 0, y: 0 },
+    _connectionDraftPosition: { x: 10, y: 20 },
+    _dragState: null,
+    $refs: { draftWire: draftWireElement },
+    canvasPoint(event) { return { x: event.clientX, y: event.clientY }; },
+    edgeStart() { return { x: 100, y: 120 }; },
+    curvePath(start, end) { return `M ${start.x} ${start.y} L ${end.x} ${end.y}`; },
+    draftEdgePath() { return vueOptions.methods.draftEdgePath.call(this); },
+    updateConnectionDraftDom() { return vueOptions.methods.updateConnectionDraftDom.call(this); }
+};
+vueOptions.methods.processPointerMove.call(connectionDragContext, { clientX: 240, clientY: 360 });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(connectionDragContext.connectionDraft)), {
+    sourceId: 'source', sourceHandle: 'default', x: 0, y: 0
+}, 'Dragging an arrow must not mutate Vue-reactive connection coordinates on every pointer frame.');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(connectionDragContext._connectionDraftPosition)), { x: 240, y: 360 },
+    'Arrow dragging should keep its latest endpoint in non-reactive transient state.');
+assert.strictEqual(draftWireElement.attributes.d, 'M 100 120 L 240 360',
+    'Arrow dragging should update only the draft SVG path directly.');
+
+const draggedNode = { id: 'dragged', x: 10, y: 20 };
+const draggedNodeElement = {
+    attributes: { 'data-node-id': 'dragged' },
+    style: {},
+    getAttribute(name) { return this.attributes[name]; }
+};
+const dragStage = {
+    querySelectorAll(selector) {
+        return selector === '.workflow-node[data-node-id]' ? [draggedNodeElement] : [];
+    }
+};
+const dragPositionById = new Map([['dragged', { x: 10, y: 20 }]]);
+const directDomDragContext = {
+    canvasPan: { active: false, moved: false },
+    selectionBox: { active: false },
+    connectionDraft: { sourceId: '' },
+    form: { graph: { edges: [] } },
+    _dragPositionById: dragPositionById,
+    _dragState: {
+        node: draggedNode,
+        nodes: [draggedNode],
+        positions: [{ id: 'dragged', x: 10, y: 20 }],
+        positionById: dragPositionById,
+        affectedEdges: [],
+        nodeElementsById: new Map([['dragged', draggedNodeElement]]),
+        edgeGroupsById: new Map(),
+        deleteButtonsByEdgeId: new Map(),
+        insertButtonsByEdgeId: new Map(),
+        lastEdgeCandidateCheck: Date.now(),
+        startX: 15,
+        startY: 25,
+        offsetX: 5,
+        offsetY: 5,
+        hoverEdgeId: ''
+    },
+    $refs: { stage: dragStage },
+    flushPointerMove() {},
+    updateCanvasSize() {},
+    clearNodeDrag() { return vueOptions.methods.clearNodeDrag.call(this); },
+    setNodeDragEdgeCandidate() {},
+    scheduleAutoSave() {},
+    canvasPoint(event) { return { x: event.clientX, y: event.clientY }; },
+    updateDraggedCanvasDom(state) { return vueOptions.methods.updateDraggedCanvasDom.call(this, state); },
+    findEdgeAtPoint() { return null; }
+};
+vueOptions.methods.processPointerMove.call(directDomDragContext, { clientX: 50, clientY: 70 });
+assert.deepStrictEqual({ x: draggedNode.x, y: draggedNode.y }, { x: 10, y: 20 },
+    'Moving a node should not mutate Vue-reactive coordinates on every pointer frame.');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(dragPositionById.get('dragged'))), { x: 45, y: 65 },
+    'Pointer movement should update the non-reactive pending node position.');
+assert.deepStrictEqual(draggedNodeElement.style, { left: '45px', top: '65px' },
+    'The dragged node should be moved directly in the canvas DOM until pointer release.');
+vueOptions.methods.onPointerUp.call(directDomDragContext, {
+    target: { closest() { return null; } }
+});
+assert.deepStrictEqual({ x: draggedNode.x, y: draggedNode.y }, { x: 45, y: 65 },
+    'Releasing the pointer should commit the pending canvas position to the workflow graph.');
+assert.strictEqual(directDomDragContext._dragState, null,
+    'Releasing the pointer should clear the temporary non-reactive drag state.');
+
 assert.match(registeredVueComponents['workflow-rich-text-input'].template, /@mouseup\.stop/,
     'Formula editor controls must keep their pointer completion event away from the canvas handler.');
 assert.match(workflowPageMarkup, /@@mouseup\.native\.stop/,
@@ -276,15 +455,20 @@ const workflowScheduleContext = {
     isIntervalWorkflow: vueOptions.methods.isIntervalWorkflow,
     workflowNextRunDate: vueOptions.methods.workflowNextRunDate
 };
-assert.strictEqual(vueOptions.methods.workflowTriggerLabel.call({}, scheduledWorkflow), '定时',
+assert.strictEqual(vueOptions.methods.workflowTriggerLabel.call({}, scheduledWorkflow),
+    translateWorkflowText('Frontend.NeuCharWorkflow.ScheduledTrigger'),
     'The workflow list should expose a distinct type label for interval workflows.');
-assert.strictEqual(vueOptions.methods.workflowTriggerLabel.call({}, { triggerType: 'webhook' }), 'Webhook',
+assert.strictEqual(vueOptions.methods.workflowTriggerLabel.call({}, { triggerType: 'webhook' }),
+    translateWorkflowText('Frontend.NeuCharWorkflow.WebhookTrigger'),
     'The workflow list should expose a distinct type label for Webhook workflows.');
-assert.strictEqual(vueOptions.methods.workflowScheduleText.call(workflowScheduleContext, scheduledWorkflow), '15 分钟后运行',
+assert.strictEqual(vueOptions.methods.workflowScheduleText.call(workflowScheduleContext, scheduledWorkflow),
+    translateWorkflowText('Frontend.NeuCharWorkflow.RunsInValueMinutes', 15),
     'An enabled interval workflow should show its next run as a relative time.');
-assert.match(vueOptions.methods.workflowScheduleTitle.call(workflowScheduleContext, scheduledWorkflow), /^下次执行：2026-08-12 /,
+assert.match(vueOptions.methods.workflowScheduleTitle.call(workflowScheduleContext, scheduledWorkflow),
+    new RegExp(`^${translateWorkflowText('Frontend.NeuCharWorkflow.NextRunValue', '2026-08-12').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
     'The relative next-run label should retain the exact planned local time in its tooltip.');
-assert.strictEqual(vueOptions.methods.workflowScheduleText.call(workflowScheduleContext, { triggerType: 'interval', enabled: false }), '定时已暂停',
+assert.strictEqual(vueOptions.methods.workflowScheduleText.call(workflowScheduleContext, { triggerType: 'interval', enabled: false }),
+    translateWorkflowText('Frontend.NeuCharWorkflow.Pause'),
     'Disabled interval workflows should not imply that a future run is scheduled.');
 
 const commonSandbox = {
@@ -314,7 +498,7 @@ const sandboxParameter = commonSandbox.window.NeuCharWorkflowUi.normalizeParamet
     Title: '模板',
     Description: '选择沙箱模板',
     ParameterType: 1,
-    Options: [{ Value: 'python', Text: 'Python Exec', DefaultSelected: true }]
+    Options: [{ Value: 'python', Text: 'Python Exec', DefaultSelected: true, BindData: { InstanceId: 'legacy-instance' } }]
 }])[0];
 assert.strictEqual(
     JSON.stringify({
@@ -329,9 +513,18 @@ assert.strictEqual(
         title: '模板',
         description: '选择沙箱模板',
         parameterType: 1,
-        option: { Value: 'python', Text: 'Python Exec', DefaultSelected: true, value: 'python', text: 'Python Exec', defaultSelected: true }
+        option: {
+            Value: 'python',
+            Text: 'Python Exec',
+            DefaultSelected: true,
+            BindData: { InstanceId: 'legacy-instance' },
+            value: 'python',
+            text: 'Python Exec',
+            defaultSelected: true,
+            bindData: { InstanceId: 'legacy-instance', instanceId: 'legacy-instance' }
+        }
     }),
-    'PascalCase schemas embedded by older Designer responses must retain real field names, descriptions and selection options.');
+    'PascalCase schemas embedded by older Designer responses must retain real field names, descriptions, selection options and connector metadata.');
 const sandboxDefaults = commonSandbox.window.NeuCharWorkflowUi.createParameterValues({
     parameterSchemaJson: JSON.stringify([{ Name: 'TemplateKey', ParameterType: 1, DefaultValue: 'python' }]),
     defaultParametersJson: JSON.stringify({ templateKey: 'csharp' })
@@ -916,6 +1109,9 @@ const edgeHitTarget = { id: 'hit-target', type: 'delay', x: 100, y: 280 };
 const edgeHit = { id: 'edge-hit', source: 'hit-source', target: 'hit-target', sourceHandle: 'default' };
 const edgeHitContext = {
     form: { graph: { nodes: [edgeHitSource, edgeHitTarget], edges: [edgeHit], layout: { direction: 'vertical' } } },
+    graphNodeById: vueOptions.computed.graphNodeById.call({
+        form: { graph: { nodes: [edgeHitSource, edgeHitTarget] } }
+    }),
     isHorizontalLayout: vueOptions.methods.isHorizontalLayout,
     edgeStart: vueOptions.methods.edgeStart,
     edgeEnd: vueOptions.methods.edgeEnd,
@@ -1109,12 +1305,14 @@ const formulaPointerContext = {
     canvasPan: { active: false, moved: false },
     selectionBox: { active: true, startX: 10, startY: 10, endX: 20, endY: 20, additive: false },
     templateEditor: { visible: false },
-    dragState: null,
+    _dragState: null,
     connectionDraft: { sourceId: '' },
     suppressCanvasContextMenuUntil: 0,
     emptySelectionBox: vueOptions.methods.emptySelectionBox,
     clearSelectionBox: vueOptions.methods.clearSelectionBox,
-    completeSelectionBox() { throw new Error('Formula controls must not complete an active canvas selection.'); }
+    completeSelectionBox() { throw new Error('Formula controls must not complete an active canvas selection.'); },
+    flushPointerMove() {},
+    clearNodeDrag() { this._dragState = null; }
 };
 vueOptions.methods.onPointerUp.call(formulaPointerContext, {
     target: { closest(selector) { return selector.includes('.parameter-template-actions') ? {} : null; } }
@@ -1126,9 +1324,11 @@ const formulaOpenContext = {
     editingLocked: false,
     selectionBox: { active: true, startX: 10, startY: 10, endX: 20, endY: 20, additive: false },
     canvasPan: { active: true, moved: true },
-    dragState: { node: selectionNodeA },
+    _dragState: { node: selectionNodeA },
     emptySelectionBox: vueOptions.methods.emptySelectionBox,
     clearSelectionBox: vueOptions.methods.clearSelectionBox,
+    setNodeDragEdgeCandidate() {},
+    clearNodeDrag() { this._dragState = null; },
     clearCanvasPointerInteraction: vueOptions.methods.clearCanvasPointerInteraction,
     isBinding() { return false; },
     templateFor() { return null; },
@@ -1142,7 +1342,7 @@ assert.strictEqual(formulaOpenContext.selectionBox.active, false,
     'Opening the formula editor must discard a stale marquee selection before it can reach the next pointer-up.');
 assert.strictEqual(formulaOpenContext.canvasPan.active, false,
     'Opening the formula editor must end an in-flight canvas pan.');
-assert.strictEqual(formulaOpenContext.dragState, null,
+assert.strictEqual(formulaOpenContext._dragState, null,
     'Opening the formula editor must end an in-flight node drag.');
 
 const groupDragNodeA = { id: 'group-a', x: 100, y: 100 };
@@ -1150,22 +1350,32 @@ const groupDragNodeB = { id: 'group-b', x: 360, y: 140 };
 const groupDragContext = {
     canvasPan: { active: false },
     selectionBox: { active: false },
-    dragState: {
+    _dragState: {
         node: groupDragNodeA,
         nodes: [groupDragNodeA, groupDragNodeB],
         positions: [{ id: 'group-a', x: 100, y: 100 }, { id: 'group-b', x: 360, y: 140 }],
+        positionById: new Map([['group-a', { x: 100, y: 100 }], ['group-b', { x: 360, y: 140 }]]),
+        affectedEdges: [],
+        edgeGroupsById: new Map(),
         startX: 120,
         startY: 120,
         hoverEdgeId: ''
     },
     connectionDraft: { sourceId: '' },
     canvasPoint() { return { x: 180, y: 200 }; },
-    updateCanvasSize() { this.canvasUpdated = true; }
+    updateDraggedCanvasDom(state) { this.canvasUpdated = true; this.lastDragPositions = state.positionById; },
+    findEdgeAtPoint() { return null; },
+    setNodeDragEdgeCandidate() {}
 };
-vueOptions.methods.onPointerMove.call(groupDragContext, {});
-assert.deepStrictEqual([groupDragNodeA.x, groupDragNodeA.y, groupDragNodeB.x, groupDragNodeB.y], [160, 180, 420, 220],
+vueOptions.methods.processPointerMove.call(groupDragContext, {});
+assert.deepStrictEqual([groupDragNodeA.x, groupDragNodeA.y, groupDragNodeB.x, groupDragNodeB.y], [100, 100, 360, 140],
+    'Dragging a selection should keep reactive node coordinates unchanged until the pointer is released.');
+assert.deepStrictEqual(
+    [groupDragContext.lastDragPositions.get('group-a').x, groupDragContext.lastDragPositions.get('group-a').y,
+        groupDragContext.lastDragPositions.get('group-b').x, groupDragContext.lastDragPositions.get('group-b').y],
+    [160, 180, 420, 220],
     'Dragging one member of a multi-selection should move all selected nodes by the same delta.');
-assert.strictEqual(groupDragContext.dragState.hoverEdgeId, '',
+assert.strictEqual(groupDragContext._dragState.hoverEdgeId, '',
     'A multi-node drag must not accidentally enter the single-node edge insertion flow.');
 
 const batchRemoveContext = {
@@ -1203,7 +1413,11 @@ const panContext = {
     cancelConnection: vueOptions.methods.cancelConnection,
     startCanvasPan: vueOptions.methods.startCanvasPan,
     onPointerMove: vueOptions.methods.onPointerMove,
-    onPointerUp: vueOptions.methods.onPointerUp
+    onPointerUp: vueOptions.methods.onPointerUp,
+    flushPointerMove: vueOptions.methods.flushPointerMove,
+    processPointerMove: vueOptions.methods.processPointerMove,
+    clearNodeDrag: vueOptions.methods.clearNodeDrag,
+    setNodeDragEdgeCandidate() {}
 };
 vueOptions.methods.startCanvasPan.call(panContext, {
     button: 2,
@@ -1211,7 +1425,7 @@ vueOptions.methods.startCanvasPan.call(panContext, {
     clientY: 160,
     preventDefault() { panPrevented = true; }
 });
-vueOptions.methods.onPointerMove.call(panContext, { clientX: 210, clientY: 120 });
+vueOptions.methods.processPointerMove.call(panContext, { clientX: 210, clientY: 120 });
 assert.deepStrictEqual([panCanvas.scrollLeft, panCanvas.scrollTop], [130, 120],
     'Right-button dragging should move the canvas scroll position.');
 assert.strictEqual(panPrevented, true, 'Canvas panning should suppress the browser context menu gesture.');
@@ -1604,6 +1818,72 @@ assert.deepStrictEqual(
     'Selection bindings should preserve the source parameter identity for runtime resolution.');
 assert.strictEqual(selectionFields[1].isArray, true,
     'A multi-select Function input should remain an array when bound downstream.');
+const connectorParameterOptions = [{
+    name: 'InstanceId',
+    options: [
+        { value: 'connector-a', text: 'Connector A' },
+        { value: 'connector-b', text: 'Connector B' }
+    ]
+}, {
+    name: 'ActionKey',
+    options: [
+        { value: 'shared', text: 'Connector A · shared', bindData: { instanceId: 'connector-a' } },
+        { value: 'shared', text: 'Connector B · shared', bindData: { instanceId: 'connector-b' } },
+        { value: 'only-a', text: 'Connector A · only-a', bindData: { instanceId: 'connector-a' } }
+    ]
+}];
+const connectorFunction = {
+    moduleUid: 'Senparc.Xncf.Connectors',
+    functionKey: 'InvokeConfiguredConnector',
+    parameterSchemaJson: JSON.stringify(connectorParameterOptions)
+};
+const connectorSelectionContext = {
+    editingLocked: false,
+    findFunction() { return connectorFunction; },
+    functionParameters() { return connectorParameterOptions; },
+    isBinding(value) { return !!value && typeof value === 'object' && !!value.$source; },
+    isTemplateValue(value) { return !!value && typeof value === 'object' && !!value.$template; }
+};
+const connectorNode = {
+    config: {
+        moduleUid: connectorFunction.moduleUid,
+        functionKey: connectorFunction.functionKey,
+        parameters: { InstanceId: 'connector-a', ActionKey: 'shared' }
+    }
+};
+const connectorActionParameter = connectorParameterOptions[1];
+const cachedConnectorOptions = vueOptions.computed.selectedNodeParameterOptions.call({
+    selectedNode: connectorNode,
+    selectedFunctionParameters: connectorParameterOptions,
+    connectorActionOptionInstanceId: vueOptions.methods.connectorActionOptionInstanceId,
+    isBinding(value) { return !!value && typeof value === 'object' && !!value.$source; },
+    isTemplateValue(value) { return !!value && typeof value === 'object' && !!value.$template; }
+});
+const cachedConnectorSelectionContext = {
+    ...connectorSelectionContext,
+    selectedNode: connectorNode,
+    selectedNodeParameterOptions: cachedConnectorOptions
+};
+assert.deepStrictEqual(
+    vueOptions.methods.parameterOptions.call(cachedConnectorSelectionContext, connectorNode, connectorActionParameter)
+        .map(option => option.text),
+    ['Connector A · shared', 'Connector A · only-a'],
+    'Connector ActionKey options must be filtered to the selected connector instance and reuse the selected-node cache.');
+const changedConnectorNode = {
+    config: {
+        moduleUid: connectorFunction.moduleUid,
+        functionKey: connectorFunction.functionKey,
+        parameters: { InstanceId: 'connector-a', ActionKey: 'only-a' }
+    }
+};
+const changeContext = {
+    ...connectorSelectionContext,
+    $set(target, key, value) { target[key] = value; }
+};
+changedConnectorNode.config.parameters.InstanceId = 'connector-b';
+vueOptions.methods.handleFunctionParameterChange.call(changeContext, changedConnectorNode, connectorParameterOptions[0]);
+assert.strictEqual(changedConnectorNode.config.parameters.ActionKey, '',
+    'Changing Connector must clear an ActionKey that belongs to another connector.');
 const templateNormalizationContext = {
     templatePlaceholder: vueOptions.methods.templatePlaceholder,
     templateUsesBindingToken: vueOptions.methods.templateUsesBindingToken

@@ -2,12 +2,16 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Senparc.Areas.Admin.AdminResource> HelpResources
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider HelpFileVersions
 @{
+    var isVueAdminLayout = ViewData["NcfAdminVueLayout"] is true;
     var labels = HelpResources.GetAllStrings(true)
         .Where(item => item.Name.StartsWith("DocHelp.", StringComparison.Ordinal))
         .GroupBy(item => item.Name).ToDictionary(group => group.Key, group => group.First().Value);
 }
-<link href="~/lib/element-ui_2.13.2/element.css" rel="stylesheet" />
-<link href="~/css/Admin/Shared/NcfDocHelp.css" rel="stylesheet" asp-append-version="true" />
+@if (!isVueAdminLayout)
+{
+    <link href="~/lib/element-ui_2.13.2/element.css" rel="stylesheet" />
+    <link href="~/css/Admin/Shared/NcfDocHelp.css" rel="stylesheet" asp-append-version="true" />
+}
 <div data-ncf-doc-help-root
      data-topic="@Model"
      data-culture="@System.Globalization.CultureInfo.CurrentUICulture.Name"

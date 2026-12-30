@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <AssemblyName>Senparc.Xncf.PromptRange.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Xncf.PromptRange.Abstractions</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -44,7 +44,9 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-12-03] v1.0.1-preview.2 Dependency update for referenced Senparc module version alignment.
         1. Bumped package version for downstream compatibility with updated module references.
-    </PackageReleaseNotes>
+        [2026-12-27] v1.0.2-preview.3 Dependency update from Senparc.Ncf.Shared.Abstractions to 1.1.0-preview.4.
+        1. Updated the package version for downstream compatibility with Senparc.Ncf.Shared.Abstractions 1.1.0-preview.4.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

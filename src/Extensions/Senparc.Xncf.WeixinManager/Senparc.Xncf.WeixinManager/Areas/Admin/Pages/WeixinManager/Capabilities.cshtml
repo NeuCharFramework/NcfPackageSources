@@ -1,0 +1,142 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.CapabilitiesModel
+@using Senparc.Xncf.WeixinManager.Domain.Capabilities
+@{
+    ViewData["Title"] = XR["Capability.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.overview")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div id="weixin-capabilities-app" v-cloak class="weixin-manager-page">
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Capability.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Capability.Hint"]</p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>@XR["Capability.Platform"]</th>
+                    <th>@XR["Capability.ApiClasses"]</th>
+                    <th>@XR["Capability.Methods"]</th>
+                    <th>@XR["Capability.Delivered"]</th>
+                    <th>@XR["Capability.Gaps"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="summary in summaries" :key="summary.platform">
+                    <td>{{summary.platform}}</td>
+                    <td>{{summary.apiClasses}}</td>
+                    <td>{{summary.methods}}</td>
+                    <td>{{summary.delivered}}</td>
+                    <td>{{summary.gaps}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="form-inline" style="margin-bottom: 12px;">
+            <select v-model="platform" class="form-control">
+                <option value="">@XR["Capability.AllPlatforms"]</option>
+                @foreach (var p in Enum.GetValues<WeixinPlatformKind>())
+                {
+                    <option value="@p">@XR["Platform." + p]</option>
+                }
+            </select>
+            <select v-model="status" class="form-control">
+                <option value="">@XR["Capability.AllStatuses"]</option>
+                @foreach (var p in Enum.GetValues<WeixinImplementationStatus>())
+                {
+                    <option value="@p">@XR["Status." + p]</option>
+                }
+            </select>
+            <select v-model="risk" class="form-control">
+                <option value="">@XR["Capability.AllRisks"]</option>
+                @foreach (var p in Enum.GetValues<WeixinRiskLevel>())
+                {
+                    <option value="@p">@XR["Risk." + p]</option>
+                }
+            </select>
+            <input v-model="keyword" class="form-control" placeholder="@XR["Capability.Keyword"]" />
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">
+                <i v-if="loading" class="el-icon-loading"></i>@XR["Capability.Search"]
+            </button>
+        </div>
+
+        <template v-if="items.length">
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>@XR["Capability.Platform"]</th>
+                        <th>@XR["Capability.ApiClass"]</th>
+                        <th>@XR["Capability.Methods"]</th>
+                        <th>@XR["Capability.Risk"]</th>
+                        <th>@XR["Capability.Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                        <tr v-for="item in items" :key="item.apiClass + item.platform">
+                            <td>{{item.platform}}</td>
+                            <td>
+                                {{item.apiClass}}
+                                <div v-if="item.note" class="text-danger"><small>{{item.note}}</small></div>
+                            </td>
+                            <td>{{item.methodCount}}</td>
+                            <td>{{item.risk}}</td>
+                            <td>{{item.status}}</td>
+                        </tr>
+                </tbody>
+            </table>
+            <div>
+                    {{pageIndex}} / {{totalPages}} · {{total}}
+                    <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
+                    <button v-if="pageIndex < totalPages" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
+            </div>
+        </template>
+        <p v-else class="text-muted">@XR["Capability.Empty"]</p>
+    </div>
+</div>
+</div>
+
+@section scripts {
+    <script>
+        new Vue({
+            el: '#weixin-capabilities-app',
+            data: {
+                summaries: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Summaries, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                platform: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Platform?.ToString() ?? "")),
+                status: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Status?.ToString() ?? "")),
+                risk: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Risk?.ToString() ?? "")),
+                keyword: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Keyword ?? "")),
+                total: @Model.Total,
+                pageIndex: @Model.PageIndex,
+                totalPages: @Model.TotalPages,
+                loading: false
+            },
+            methods: {
+                search: function () { return this.changePage(1); },
+                changePage: function (page) {
+                    var self = this;
+                    self.loading = true;
+                    var query = '?handler=Ajax&uid=@Model.Uid&pageIndex=' + page
+                        + '&platform=' + encodeURIComponent(self.platform || '')
+                        + '&status=' + encodeURIComponent(self.status || '')
+                        + '&risk=' + encodeURIComponent(self.risk || '')
+                        + '&keyword=' + encodeURIComponent(self.keyword || '');
+                    return service.get('@Url.Page("Capabilities")' + query, { customAlert: true })
+                        .then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '加载能力矩阵失败。');
+                            self.summaries = body.data.summaries || [];
+                            self.items = body.data.items || [];
+                            self.total = body.data.total || 0;
+                            self.pageIndex = body.data.pageIndex || 1;
+                            self.totalPages = body.data.totalPages || 1;
+                        })
+                        .catch(function (error) { self.$message.error(error.message || '加载能力矩阵失败。'); })
+                        .finally(function () { self.loading = false; });
+                }
+            }
+        });
+    </script>
+}

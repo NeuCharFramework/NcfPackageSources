@@ -37,6 +37,9 @@ test('XNCF URLs resolve module UIDs from uid or moduleUid query parameters', fun
     assert.equal(
         tabs.moduleUidFromUrl('/Admin/NeuCharPivot/Access?moduleUid=module-b', shellHref),
         'module-b');
+    assert.equal(
+        tabs.moduleUidFromUrl('/Admin/XncfModule/Start?uid=undefined', shellHref),
+        '');
 });
 
 test('登录、外链和 Razor handler 不进入标签', function () {
@@ -81,7 +84,7 @@ test('关闭当前标签后切到相邻标签，最后一个标签不能关闭',
     assert.equal(only.tabs.length, 1);
 });
 
-test('首页固定在最左边，并且不能关闭', function () {
+test('首页在标签状态中保持第一，并且不能关闭', function () {
     let state = initial();
     state = tabs.openTab(state, '/Admin/Menu/Index', '菜单', 1, 20, shellHref).state;
     state = tabs.openTab(state, '/Admin/Index', '控制台', 2, 30, shellHref).state;
@@ -91,6 +94,58 @@ test('首页固定在最左边，并且不能关闭', function () {
     assert.equal(closed.tabs[0].id, state.shellId);
     assert.equal(closed.tabs.length, state.tabs.length);
     assert.equal(closed.activeId, state.shellId);
+});
+
+test('固定标签最多三个，并且固定标签不会被标签上限淘汰', function () {
+    let state = initial();
+    for (let i = 0; i < 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pinned/Item?id=' + i, '固定' + i, i, i + 1, shellHref).state;
+    }
+
+    for (let i = 0; i < 3; i++) {
+        const result = tabs.toggleTabPinned(state, '/admin/pinned/item?id=' + i);
+        assert.equal(result.limitReached, false);
+        state = result.state;
+    }
+    const rejected = tabs.toggleTabPinned(state, '/admin/pinned/item?id=3');
+    assert.equal(rejected.limitReached, true);
+    assert.equal(rejected.changed, false);
+    assert.equal(state.tabs.filter(function (tab) { return tab.pinned; }).length, 3);
+
+    for (let i = 4; i < tabs.MAX_ADMIN_TABS + 2; i++) {
+        state = tabs.openTab(state, '/Admin/Other/Item?id=' + i, '页面' + i, i, i + 10, shellHref).state;
+    }
+    assert.equal(state.tabs.some(function (tab) { return tab.id === '/admin/pinned/item?id=0'; }), true);
+});
+
+test('关闭除此之外的标签时保留首页和固定标签', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/Pinned/Index', '固定', 1, 20, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/pinned/index').state;
+    state = tabs.openTab(state, '/Admin/Keep/Index', '当前', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Close/Index', '关闭', 3, 40, shellHref).state;
+
+    const closed = tabs.closeOtherTabs(state, '/admin/keep/index');
+    assert.equal(closed.activeId, '/admin/keep/index');
+    assert.equal(closed.tabs.some(function (tab) { return tab.isShell; }), true);
+    assert.equal(closed.tabs.some(function (tab) { return tab.pinned; }), true);
+    assert.equal(closed.tabs.some(function (tab) { return tab.id === '/admin/close/index'; }), false);
+});
+
+test('双击标签切换最大化状态并自动激活目标标签', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+
+    state = tabs.toggleTabMaximized(state, '/admin/first/index');
+    assert.equal(state.maximized, true);
+    assert.equal(state.maximizedTabId, '/admin/first/index');
+    assert.equal(state.activeId, '/admin/first/index');
+    assert.equal(state.tabs.find(function (tab) { return tab.id === state.activeId; }).loaded, true);
+
+    state = tabs.toggleTabMaximized(state, '/admin/first/index');
+    assert.equal(state.maximized, false);
+    assert.equal(state.maximizedTabId, '');
 });
 
 test('菜单名称会回填到相同地址的标签', function () {
@@ -352,4 +407,14 @@ test('超出上限时关闭最早且不是当前、也不是首页的标签', fu
     assert.equal(state.tabs.some(function (tab) { return tab.isShell; }), true);
     assert.equal(state.activeId, '/admin/page/item?id=' + (tabs.MAX_ADMIN_TABS + 1));
     assert.equal(state.tabs.some(function (tab) { return tab.id === '/admin/page/item?id=0'; }), false);
+});
+
+test('switching tabs keeps previously loaded iframe pages mounted', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', 'First', 1, 20, shellHref).state;
+    const firstId = state.activeId;
+    state = tabs.openTab(state, '/Admin/Second/Index', 'Second', 2, 30, shellHref).state;
+
+    assert.equal(state.tabs.find(function (tab) { return tab.id === firstId; }).loaded, true);
+    assert.equal(state.tabs.find(function (tab) { return tab.id === state.activeId; }).loaded, true);
 });

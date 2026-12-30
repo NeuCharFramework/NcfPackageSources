@@ -1,0 +1,429 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.ApiV3Model
+@{
+    ViewData["Title"] = XR["Hub.V3"];
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-api-v3" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Hub.V3"]</span>
+            <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
+                @XR["Payment.OrderManagement"]
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Refunds")?uid=@Model.Uid">
+                @XR["Payment.RefundManagement"]
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-payment-hint">
+            @XR["Hub.V3Hint"]</p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="switchMerchant"
+                    :disabled="queryLoading || closeLoading || refundLoading || refundQueryLoading">
+                <option v-if="!accountsConfigured" value="0">
+                    @XR["Payment.NoMerchantAccounts"]
+                </option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+        </div>
+        <el-card v-if="accountId" shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Payment.History"]</div>
+            <div class="filter-container">
+                <el-input v-model.trim="historyNumber" clearable maxlength="64" class="filter-item"
+                          placeholder="@XR["Payment.HistorySearch"]" @@clear="loadHistory(1)" @@keyup.enter.native="loadHistory(1)"></el-input>
+                <el-button :loading="historyLoading" @@click="loadHistory(1)">@XR["Common.Refresh"]</el-button>
+            </div>
+            <el-table :data="records" v-loading="historyLoading" stripe size="small" :empty-text="ncfST('Operations.Empty')">
+                <el-table-column prop="addTime" :label="ncfST('Audit.Time')" min-width="165"></el-table-column>
+                <el-table-column :label="ncfST('Audit.Action')" min-width="105">
+                    <template slot-scope="s">{{ ncfST('Payment.' + s.row.operation) }}</template>
+                </el-table-column>
+                <el-table-column :label="ncfST('Payment.OutTradeNo') + ' / ' + ncfST('Payment.TransactionId')" min-width="205">
+                    <template slot-scope="s">{{ s.row.outTradeNo || '—' }}<br>{{ s.row.transactionId }}</template>
+                </el-table-column>
+                <el-table-column :label="ncfST('Payment.OutRefundNo') + ' / ' + ncfST('Payment.RefundId')" min-width="185">
+                    <template slot-scope="s">{{ s.row.outRefundNo || '—' }}<br>{{ s.row.refundId }}</template>
+                </el-table-column>
+                <el-table-column :label="ncfST('Payment.TotalFeeFen')" min-width="120">
+                    <template slot-scope="s">{{ s.row.totalFee == null ? '—' : s.row.totalFee }} {{ s.row.currency }}</template>
+                </el-table-column>
+                <el-table-column prop="refundFee" :label="ncfST('Payment.RefundFeeFen')" min-width="120"></el-table-column>
+                <el-table-column prop="state" :label="ncfST('Audit.Result')" min-width="115"></el-table-column>
+                <el-table-column fixed="right" width="115">
+                    <template slot-scope="s">
+                        <el-button type="text" :disabled="queryLoading || closeLoading || refundLoading || refundQueryLoading"
+                                   @@click="recheck(s.row)">{{ ncfST(s.row.outRefundNo ? 'Payment.QueryRefund' : 'Payment.QueryOrder') }}</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+            <el-pagination :current-page="historyPage" :page-size="10" :total="historyTotal"
+                           layout="total,prev,pager,next" @@current-change="loadHistory"></el-pagination>
+        </el-card>
+        <el-row :gutter="18" class="weixin-payment-operation-row">
+            <el-col :xs="24" :sm="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.OutTradeNo"]</div>
+                    <p class="weixin-payment-operation-hint">
+                        @XR["Payment.QueryOrderHint"]</p>
+                    <el-input v-model.trim="transactionId" maxlength="64"
+                              placeholder="@XR["Payment.TransactionId"]"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">@XR["Payment.Or"]</div>
+                    <el-input v-model.trim="queryOutTradeNo" maxlength="64"
+                              placeholder="@XR["Payment.OutTradeNo"]"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="queryLoading"
+                               @@click="queryOrder">
+                        @XR["Payment.QueryOrder"]
+                    </el-button>
+                    <el-divider></el-divider>
+                    <el-input ref="closeOrderInput" v-model.trim="closeOutTradeNo" maxlength="64"
+                              placeholder="@XR["Payment.OutTradeNo"]"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="danger" :loading="closeLoading"
+                               @@click="closeOrder">
+                        @XR["Payment.CloseOrder"]
+                    </el-button>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.RefundManagement"]</div>
+                    <p class="weixin-payment-operation-hint">
+                        @XR["Payment.V3RefundHint"]</p>
+                    <el-input v-model.trim="refundQueryNo" maxlength="64"
+                              placeholder="@XR["Payment.OutRefundNo"]"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="refundQueryLoading"
+                               @@click="queryRefund">
+                        @XR["Payment.QueryRefund"]
+                    </el-button>
+                    <el-divider></el-divider>
+                    <el-input v-model.trim="refundTransactionId" maxlength="64"
+                              placeholder="@XR["Payment.TransactionId"]"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">@XR["Payment.Or"]</div>
+                    <el-input v-model.trim="refundOutTradeNo" maxlength="64"
+                              placeholder="@XR["Payment.OutTradeNo"]"
+                              class="weixin-payment-input"></el-input>
+                    <el-input ref="refundNumber" v-model.trim="refundOutRefundNo" maxlength="64"
+                              placeholder="@XR["Payment.OutRefundNo"]"
+                              class="weixin-payment-input"></el-input>
+                    <el-row :gutter="10">
+                        <el-col :xs="24" :sm="12">
+                            <div>@XR["Payment.TotalFeeFen"]</div>
+                            <el-input-number v-model="totalFee" :min="1" :precision="0"
+                                             controls-position="right"
+                                             placeholder="@XR["Payment.TotalFeeFen"]">
+                            </el-input-number>
+                        </el-col>
+                        <el-col :xs="24" :sm="12">
+                            <div>@XR["Payment.RefundFeeFen"]</div>
+                            <el-input-number v-model="refundFee" :min="1" :precision="0"
+                                             controls-position="right"
+                                             placeholder="@XR["Payment.RefundFeeFen"]">
+                            </el-input-number>
+                        </el-col>
+                    </el-row>
+                    <el-input v-model.trim="reason" maxlength="80"
+                              placeholder="@XR["Payment.RefundDescription"]"
+                              class="weixin-payment-input weixin-payment-reason"></el-input>
+                    <el-button type="warning" :loading="refundLoading"
+                               @@click="requestRefund">
+                        @XR["Payment.RequestRefund"]
+                    </el-button>
+                </el-card>
+            </el-col>
+        </el-row>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon
+                  :closable="false" title="@XR["Payment.NoMerchantAccounts"]">
+        </el-alert>
+        <el-card v-if="orderResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Payment.OrderQueryResult"]</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="@XR["Payment.Account"]">
+                    {{orderResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.MerchantId"]">
+                    {{orderResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.TransactionId"]">
+                    {{orderResult.transactionId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.OutTradeNo"]">
+                    {{orderResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.TradeState"]">
+                    {{orderResult.tradeState || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.TradeStateDescription"]">
+                    {{orderResult.tradeStateDescription || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.TradeType"]">
+                    {{orderResult.tradeType || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.TotalFeeFen"]">
+                    {{orderResult.totalFee || '-'}} {{orderResult.currency || ''}}
+                </el-descriptions-item>
+            </el-descriptions>
+            <el-button v-if="orderResult.tradeState === 'SUCCESS' && orderResult.totalFee > 0"
+                       type="primary" plain @@click="prepareRefund">@XR["Payment.PrepareRefund"]</el-button>
+            <el-button v-if="orderResult.tradeState === 'NOTPAY' && orderResult.outTradeNo"
+                       type="warning" plain @@click="prepareClose">@XR["Payment.PrepareClose"]</el-button>
+        </el-card>
+        <el-alert v-if="closeResult" class="weixin-payment-result"
+                  :type="closeResult.success ? 'success' : 'error'" show-icon
+                  :title="closeResult.success ? ncfST('Payment.CloseSucceeded') : (closeResult.errorMessage || ncfST('Payment.OperationFailed'))">
+        </el-alert>
+        <el-card v-if="refundResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Payment.RefundResult"]</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="@XR["Payment.Account"]">
+                    {{refundResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.MerchantId"]">
+                    {{refundResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.RefundStatus"]">
+                    {{refundResult.status || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.RefundId"]">
+                    {{refundResult.refundId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.OutRefundNo"]">
+                    {{refundResult.outRefundNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.OutTradeNo"]">
+                    {{refundResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item label="@XR["Payment.RefundFeeFen"]">
+                    {{refundResult.refundFee || '-'}} {{refundResult.currency || ''}}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint, .weixin-payment-operation-hint { color:var(--admin-muted); }
+        .weixin-payment-operation-row { margin-top:18px; }
+        .weixin-payment-operation-row .el-card { min-height:220px; }
+        .weixin-payment-input { margin-bottom:12px; }
+        .weixin-payment-or { color:var(--admin-muted); text-align:center; margin:-4px 0 8px; }
+        .weixin-payment-reason { margin-top:18px; }
+        .weixin-payment-result { margin-top:18px; }
+    </style>
+}
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-payment-api-v3',
+            data: {
+                accountId: @Model.AccountId,
+                historyNumber: '',
+                historyLoading: false,
+                historyRequest: 0,
+                historyPage: 1,
+                historyTotal: 0,
+                records: [],
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                transactionId: '',
+                queryOutTradeNo: '',
+                closeOutTradeNo: '',
+                refundQueryNo: '',
+                refundTransactionId: '',
+                refundOutTradeNo: '',
+                refundOutRefundNo: '',
+                totalFee: 0,
+                refundFee: 0,
+                reason: '',
+                orderResult: null,
+                closeResult: null,
+                refundResult: null,
+                queryLoading: false,
+                closeLoading: false,
+                refundQueryLoading: false,
+                refundLoading: false
+            },
+            mounted() { if (this.accountId) this.loadHistory(1); },
+            methods: {
+                async loadHistory(page) {
+                    const request = ++this.historyRequest;
+                    this.historyLoading = true;
+                    try {
+                        const { data } = await service.get('@Url.Page("ApiV3")?handler=HistoryAjax&uid=@Model.Uid&accountId='
+                            + this.accountId + '&page=' + page + '&number=' + encodeURIComponent(this.historyNumber), { customAlert: true });
+                        if (request !== this.historyRequest) return;
+                        if (!data.success) throw new Error(data.msg || ncfST('Payment.OperationFailed'));
+                        this.records = data.data.items;
+                        this.historyTotal = data.data.totalCount;
+                        this.historyPage = page;
+                    } catch (error) {
+                        if (request !== this.historyRequest) return;
+                        this.records = [];
+                        this.historyTotal = 0;
+                        this.$message.error(error.message || ncfST('Payment.OperationFailed'));
+                    } finally {
+                        if (request === this.historyRequest) this.historyLoading = false;
+                    }
+                },
+                recheck(row) {
+                    if (row.outRefundNo) {
+                        this.refundQueryNo = row.outRefundNo;
+                        return this.queryRefund();
+                    }
+                    this.transactionId = row.transactionId || '';
+                    this.queryOutTradeNo = this.transactionId ? '' : row.outTradeNo;
+                    return this.queryOrder();
+                },
+                switchMerchant() {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', this.accountId);
+                    window.location.assign(url);
+                },
+                prepareRefund() {
+                    const order = this.orderResult;
+                    this.refundTransactionId = order.transactionId || '';
+                    this.refundOutTradeNo = order.transactionId ? '' : order.outTradeNo;
+                    this.totalFee = order.totalFee;
+                    this.refundFee = order.totalFee;
+                    this.refundOutRefundNo = this.reason = '';
+                    this.refundResult = null;
+                    this.$refs.refundNumber.focus();
+                },
+                prepareClose() {
+                    this.closeOutTradeNo = this.orderResult.outTradeNo;
+                    this.$refs.closeOrderInput.focus();
+                },
+                queryOrder() {
+                    if (!this.accountId || this.queryLoading) return;
+                    if (!!this.transactionId === !!this.queryOutTradeNo) {
+                        this.$message.error(ncfST('Payment.QueryInputRequired'));
+                        return;
+                    }
+                    this.queryLoading = true;
+                    this.orderResult = null;
+                    return service.post('@Url.Page("ApiV3")?handler=QueryOrderAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        transactionId: this.transactionId,
+                        outTradeNo: this.queryOutTradeNo
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                            this.orderResult = body.data;
+                            this.loadHistory(1);
+                            this.$message.success(ncfST('Payment.QuerySucceeded'));
+                        })
+                        .catch(error => this.$message.error(
+                            error.message || ncfST('Payment.OperationFailed')))
+                        .finally(() => { this.queryLoading = false; });
+                },
+                closeOrder() {
+                    if (!this.accountId || this.closeLoading) return;
+                    if (!this.closeOutTradeNo) {
+                        this.$message.error(ncfST('Payment.CloseInputRequired'));
+                        return;
+                    }
+                    this.$confirm(ncfST('Payment.CloseConfirm') + ' · ' + this.closeOutTradeNo, ncfST('Payment.CloseOrder'), {
+                        type: 'warning'
+                    }).then(() => {
+                        this.closeLoading = true;
+                        return service.post('@Url.Page("ApiV3")?handler=CloseOrderAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            outTradeNo: this.closeOutTradeNo
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                        this.closeResult = body.data;
+                        this.loadHistory(1);
+                        this.orderResult = null;
+                        this.closeOutTradeNo = '';
+                        this.$message.success(ncfST('Payment.CloseSucceeded'));
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(
+                            error.message || ncfST('Payment.OperationFailed'));
+                    }).finally(() => { this.closeLoading = false; });
+                },
+                queryRefund() {
+                    if (!this.accountId || this.refundQueryLoading) return;
+                    if (!this.refundQueryNo) {
+                        this.$message.error(ncfST('Payment.OutRefundNo'));
+                        return;
+                    }
+                    this.refundQueryLoading = true;
+                    this.refundResult = null;
+                    return service.post('@Url.Page("ApiV3")?handler=QueryRefundAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        outRefundNo: this.refundQueryNo
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                            this.refundResult = body.data;
+                            this.loadHistory(1);
+                            this.$message.success(ncfST('Payment.RefundQuerySucceeded'));
+                        })
+                        .catch(error => this.$message.error(
+                            error.message || ncfST('Payment.OperationFailed')))
+                        .finally(() => { this.refundQueryLoading = false; });
+                },
+                requestRefund() {
+                    if (!this.accountId || this.refundLoading) return;
+                    if (!!this.refundTransactionId === !!this.refundOutTradeNo
+                        || !Number.isSafeInteger(this.totalFee) || !Number.isSafeInteger(this.refundFee)
+                        || !this.refundOutRefundNo || this.totalFee <= 0
+                        || this.refundFee <= 0 || this.refundFee > this.totalFee) {
+                        this.$message.error(ncfST('Payment.RefundInputInvalid'));
+                        return;
+                    }
+                    const summary = [this.refundTransactionId || this.refundOutTradeNo, this.refundOutRefundNo,
+                        ncfST('Payment.RefundFeeFen') + ': ' + this.refundFee].join(' · ');
+                    this.$confirm(ncfST('Payment.RefundConfirm') + ' ' + summary, ncfST('Payment.RequestRefund'), {
+                        type: 'warning'
+                    }).then(() => {
+                        this.refundLoading = true;
+                        this.refundResult = null;
+                        return service.post('@Url.Page("ApiV3")?handler=RequestRefundAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            transactionId: this.refundTransactionId,
+                            outTradeNo: this.refundOutTradeNo,
+                            outRefundNo: this.refundOutRefundNo,
+                            totalFee: this.totalFee,
+                            refundFee: this.refundFee,
+                            reason: this.reason
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success && !body.data?.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                        this.refundResult = body.data;
+                        this.refundQueryNo = this.refundOutRefundNo;
+                        this.refundOutRefundNo = '';
+                        this.orderResult = null;
+                        if (!body.success) throw new Error(body.msg || ncfST('Payment.HistoryFailed'));
+                        this.loadHistory(1);
+                        this.$message.success(ncfST('Payment.Accepted'));
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(
+                            error.message || ncfST('Payment.OperationFailed'));
+                    }).finally(() => { this.refundLoading = false; });
+                }
+            }
+        });
+    </script>
+}

@@ -114,6 +114,27 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>Warning: This page has expired. Please save admin credentials. Plaintext password cannot be retrieved!</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve">
+    <value>Show password</value>
+  </data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve">
+    <value>Copy password</value>
+  </data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve">
+    <value>Password copied</value>
+  </data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve">
+    <value>Copy failed. Select and copy the password manually.</value>
+  </data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve">
+    <value>Enhanced security is enabled</value>
+  </data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve">
+    <value>High-strength encryption is enabled to provide stronger protection for administrator accounts and sensitive system information.</value>
+  </data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>Click here to login to admin panel</value>
   </data>

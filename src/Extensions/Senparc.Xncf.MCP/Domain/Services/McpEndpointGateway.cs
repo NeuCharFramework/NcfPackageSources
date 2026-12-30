@@ -14,6 +14,15 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
 
+    Modified by: Senparc - 20261218
+    Change description: Require the request-aware MCP endpoint URL policy.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Align shared AI package integration for compatible module builds.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -43,13 +52,13 @@ public sealed class McpEndpointGateway : IMcpEndpointGateway
         McpConnectionTestService transport,
         McpEndpointSecretProtector secrets,
         ILogger<McpEndpointGateway> logger,
-        McpEndpointUrlPolicy? urlPolicy = null,
+        McpEndpointUrlPolicy urlPolicy,
         McpCapabilityPolicyEvaluator? capabilityPolicy = null)
     {
         _endpoints = endpoints;
         _transport = transport;
         _secrets = secrets;
-        _urlPolicy = urlPolicy ?? new McpEndpointUrlPolicy();
+        _urlPolicy = urlPolicy ?? throw new ArgumentNullException(nameof(urlPolicy));
         _capabilityPolicy = capabilityPolicy ?? new McpCapabilityPolicyEvaluator();
         _logger = logger;
     }

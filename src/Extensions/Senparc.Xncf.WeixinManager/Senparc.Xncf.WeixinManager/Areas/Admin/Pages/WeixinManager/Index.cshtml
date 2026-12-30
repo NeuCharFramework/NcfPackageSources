@@ -2,228 +2,591 @@
 @model Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager.IndexModel
 @{
     ViewData["Title"] = XR["Frontend.WeixinManager.OfficialAccountControlCenter"];
+    ViewData["NcfAdminEmbeddedFeatures"] = new[] { "tabs" };
     Layout = "_Layout_Vue";
 }
-@section HeaderContent{
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
     <style>
-        .wxmanager-item {
-            position: relative;
-            display: block;
-            margin-bottom: 12px;
-            border: 1px solid #E4E4E4;
+        .weixin-dashboard-card {
+            width: 100%;
             overflow: hidden;
-            padding-bottom: 5px;
-            border-radius: 5px;
-            background-clip: padding-box;
-            background: #FFF;
-            transition: all 300ms ease-in-out;
-            padding-left: 10px;
+            border: 1px solid var(--admin-border-soft);
+            border-radius: var(--admin-radius, 12px);
+            background: var(--admin-surface);
+            box-shadow: var(--admin-shadow);
         }
-
-            .wxmanager-item .icon {
-                font-size: 60px;
-                color: #BAB8B8;
-                position: absolute;
-                right: 20px;
-                top: -5px;
-            }
-
-            .wxmanager-item .count {
-                font-size: 38px;
-                font-weight: bold;
-                line-height: 1.65857;
-            }
-
-            .wxmanager-item .tit {
-                color: #BAB8B8;
-                font-size: 24px;
-            }
-
-            .wxmanager-item p {
-                margin-bottom: 5px;
-            }
-
-        .chart-title {
-            font-size: 20px;
+        .weixin-dashboard-card > .el-card__header {
+            padding: 16px 20px;
+            border-bottom-color: var(--admin-border-soft);
+            background: var(--admin-surface-muted);
         }
-
-        .chart-li {
-            padding-top: 20px;
+        .weixin-dashboard-header,
+        .weixin-dashboard-header-actions,
+        .weixin-dashboard-actions,
+        .weixin-dashboard-card-heading,
+        .weixin-dashboard-account-meta,
+        .weixin-dashboard-account-links {
+            display: flex;
+            align-items: center;
         }
-
-            .chart-li li {
-                line-height: 2;
+        .weixin-dashboard-header,
+        .weixin-dashboard-card-heading {
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .weixin-dashboard-header .start-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--admin-text);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .weixin-dashboard-header .start-title > i {
+            color: #07c160;
+        }
+        .weixin-dashboard-header-actions,
+        .weixin-dashboard-actions,
+        .weixin-dashboard-account-links {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .weixin-dashboard-header-actions .el-button,
+        .weixin-dashboard-actions .el-button {
+            margin: 0;
+        }
+        .weixin-dashboard-intro {
+            margin: 0 0 18px;
+            color: var(--admin-muted);
+            line-height: 1.6;
+        }
+        .weixin-dashboard-actions {
+            margin-bottom: 24px;
+        }
+        .weixin-dashboard-stat {
+            min-height: 112px;
+            margin-bottom: 18px;
+            border: 1px solid var(--admin-border-soft);
+            border-radius: var(--admin-radius, 12px);
+            background: var(--admin-surface);
+            box-shadow: var(--admin-shadow);
+        }
+        .weixin-dashboard-stat .el-card__body {
+            height: 100%;
+            box-sizing: border-box;
+            padding: 16px 18px;
+        }
+        .weixin-dashboard-stat-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .weixin-dashboard-stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            color: #409eff;
+            background: #ecf5ff;
+            font-size: 18px;
+        }
+        .weixin-dashboard-stat-icon.is-connected {
+            color: #67c23a;
+            background: #f0f9eb;
+        }
+        .weixin-dashboard-stat-icon.is-users {
+            color: #8e6de8;
+            background: #f4f0ff;
+        }
+        .weixin-dashboard-stat-icon.is-new-users {
+            color: #e6a23c;
+            background: #fdf6ec;
+        }
+        .weixin-dashboard-stat-count {
+            color: var(--admin-text);
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .weixin-dashboard-stat-title {
+            margin-top: 6px;
+            color: var(--admin-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .weixin-dashboard-stat-description {
+            margin-top: 5px;
+            color: var(--admin-muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .weixin-dashboard-section-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 4px 0 12px;
+        }
+        .weixin-dashboard-section-heading h3 {
+            margin: 0;
+            color: var(--admin-text);
+            font-size: 16px;
+        }
+        .weixin-dashboard-section-heading span {
+            color: var(--admin-muted);
+            font-size: 12px;
+        }
+        .weixin-dashboard-empty {
+            margin: 10px 0 20px;
+        }
+        .weixin-dashboard-account {
+            margin-bottom: 12px;
+            border: 1px solid var(--admin-border-soft);
+            border-radius: var(--admin-radius, 12px);
+            background: var(--admin-surface);
+            box-shadow: var(--admin-shadow);
+        }
+        .weixin-dashboard-account .el-collapse-item__header {
+            height: auto;
+            min-height: 52px;
+            padding: 10px 16px;
+            color: var(--admin-text);
+            background: transparent;
+            line-height: 1.4;
+        }
+        .weixin-dashboard-account .el-collapse-item__wrap,
+        .weixin-dashboard-account .el-collapse-item__content {
+            color: var(--admin-text);
+            background: transparent;
+        }
+        .weixin-dashboard-account .el-collapse-item__content {
+            padding: 0 20px 20px;
+        }
+        .weixin-dashboard-account-title {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+        .weixin-dashboard-account-title-name {
+            overflow: hidden;
+            color: var(--admin-text);
+            font-size: 15px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .weixin-dashboard-account-appid {
+            color: var(--admin-muted);
+            font-size: 12px;
+        }
+        .weixin-dashboard-account-body {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 390px);
+            gap: 24px;
+            align-items: start;
+        }
+        .weixin-dashboard-account-meta {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+            color: var(--admin-muted);
+            font-size: 13px;
+        }
+        .weixin-dashboard-account-meta strong {
+            color: var(--admin-text-secondary);
+            font-weight: 500;
+        }
+        .weixin-dashboard-account-meta code {
+            margin-left: 4px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: var(--admin-text-secondary);
+            background: var(--admin-input-bg);
+        }
+        .weixin-dashboard-account-workbench {
+            min-width: 0;
+        }
+        .weixin-dashboard-workbench-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .weixin-dashboard-workbench-group {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--admin-border-soft);
+            border-radius: 10px;
+            background: var(--admin-surface-muted);
+        }
+        .weixin-dashboard-workbench-group h4 {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0 0 9px;
+            color: var(--admin-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .weixin-dashboard-workbench-group h4 i {
+            color: var(--admin-link);
+        }
+        .weixin-dashboard-account-links {
+            align-items: stretch;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .weixin-dashboard-account-links li {
+            min-width: 0;
+            line-height: 1.5;
+        }
+        .weixin-dashboard-account-links a {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            padding: 5px 0;
+            color: var(--admin-text-secondary);
+            text-decoration: none;
+        }
+        .weixin-dashboard-account-links a:hover {
+            color: var(--admin-link);
+        }
+        .weixin-dashboard-account-links .fa {
+            flex: 0 0 16px;
+            color: var(--admin-muted);
+            text-align: center;
+        }
+        .weixin-dashboard-account-links a span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .weixin-dashboard-chart-title {
+            margin: 0 0 8px;
+            color: var(--admin-text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .weixin-dashboard-chart {
+            width: 100%;
+            height: 250px;
+        }
+        .weixin-dashboard-last-updated {
+            color: var(--admin-muted);
+            font-size: 12px;
+        }
+        @@media (max-width: 900px) {
+            .weixin-dashboard-account-body {
+                grid-template-columns: 1fr;
             }
-
-            .chart-li .fa {
-                margin-right: 5px;
+            .weixin-dashboard-workbench-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+            .weixin-dashboard-chart {
+                height: 220px;
+            }
+        }
+        @@media (max-width: 600px) {
+            .weixin-dashboard-card > .el-card__header {
+                padding: 14px 16px;
+            }
+            .weixin-dashboard-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .weixin-dashboard-workbench-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
-
 }
 @section breadcrumbs {
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.OfficialAccountControlCenter"]</el-breadcrumb-item>
 }
-<div>
-    <el-container>
-        <el-header class="module-header">
-            <span class="start-title"> <i class="fa fa-weixin"></i>&nbsp;<span class="module-header-v">{{ ncfST('Frontend.WeixinManager.OfficialAccountControlCenter') }}</span> <ncf-doc-help topic="weixin.overview"></ncf-doc-help></span>
-        </el-header>
-        <el-main>
-            <el-row :gutter="20">
-                <el-col :span="6">
-                    <div class="grid-content wxmanager-item">
-                        <span class="count">{{count.mpAccountDtos.length}}</span>
-                        <div class="icon">
-                            <i class="fa fa-comments"></i>
-                        </div>
-                        <p class="tit">{{ ncfST('Frontend.WeixinManager.OfficialAccountCount') }}</p>
-                        <p class="des">{{ ncfST('Frontend.WeixinManager.OfficialAccountsAlreadyInTheSystem') }}</p>
-                    </div>
-                </el-col>
-                <el-col :span="6">
-                    <div class="grid-content bg-purple wxmanager-item">
-                        <span class="count">{{count.accessTokenBags.length}}</span>
-                        <div class="icon">
-                            <i class="fa fa-tachometer"></i>
-                        </div>
-                        <p class="tit">{{ ncfST('Frontend.WeixinManager.RunningAccountCount') }}</p>
-                        <p class="des">{{ ncfST('Frontend.WeixinManager.NumberOfAccountsThatAreActiveAndConnectedToTheWeChatServer') }}</p>
-                    </div>
-                </el-col>
-                <el-col :span="6">
-                    <div class="grid-content bg-purple wxmanager-item">
-                        <span class="count">{{count.weixinUserCount}}</span>
-                        <div class="icon">
-                            <i class="fa fa-users"></i>
-                        </div>
-                        <p class="tit">{{ ncfST('Frontend.WeixinManager.TotalWeChatUsers') }}</p>
-                        <p class="des">{{ ncfST('Frontend.WeixinManager.NumberOfUsersWhoInteractedOnThisPlatformOrWereFetchedAutomatically') }}</p>
-                    </div>
-                </el-col>
-                <el-col :span="6">
-                    <div class="grid-content bg-purple wxmanager-item">
-                        <span class="count">{{count.todayWeixinUserCount}}</span>
-                        <div class="icon">
-                            <i class="fa fa-users"></i>
-                        </div>
-                        <p class="tit">{{ ncfST('Frontend.WeixinManager.NewUsersToday') }}</p>
-                        <p class="des">{{ ncfST('Frontend.WeixinManager.NumberOfUsersSyncedOrAddedToThePlatformToday') }}</p>
-                    </div>
-                </el-col>
-            </el-row>
-            <el-row>
-                <el-col :span="24" style="margin-bottom: 12px;">
-                    <a class="btn btn-primary" :href="`/Admin/WeixinManager/Settings?uid=${uid}`">
-                        <i class="fa fa-key"></i> {{ ncfST('Frontend.WeixinManager.WeixinSettings') }}
-                    </a>
-                </el-col>
-                <el-collapse v-model="activeNames">
-                    <el-collapse-item v-for="(item,index) in count.mpAccountDtos" :name="index+''">
-                        <template slot="title">
-                            <span class="chart-title">
-                                {{item.name}}
-                            </span>
-                            @*<i class="header-icon el-icon-info"></i>*@
-                        </template>
+<div id="weixin-dashboard-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never" class="weixin-dashboard-card">
+        <div slot="header" class="weixin-dashboard-header">
+            <span class="start-title">
+                <i class="fa fa-weixin"></i>
+                <span>{{ ncfST('Frontend.WeixinManager.OfficialAccountControlCenter') }}</span>
+                <ncf-doc-help topic="weixin.overview"></ncf-doc-help>
+            </span>
+            <div class="weixin-dashboard-header-actions">
+                <span class="weixin-dashboard-last-updated" v-if="lastUpdated">{{ lastUpdated }}</span>
+                <el-button size="small" icon="el-icon-refresh" :loading="refreshing" @@click="refreshDashboard">
+                    {{ ncfST('AccountActions.Refresh') }}
+                </el-button>
+            </div>
+        </div>
+        <p class="weixin-dashboard-intro">
+            {{ ncfST('PlatformHub.Hint') }}
+        </p>
+        <div class="weixin-dashboard-actions" role="group" :aria-label="ncfST('AccountActions.Label')">
+            <a class="el-button el-button--primary el-button--small" :href="`/Admin/WeixinManager/MpAccount?uid=${uid}`">
+                <i class="el-icon-user"></i> {{ ncfST('Area.WeixinManager.OfficialAccounts') }}
+            </a>
+            <a class="el-button el-button--default el-button--small" :href="`/Admin/WeixinManager/Settings?uid=${uid}`">
+                <i class="fa fa-key"></i> {{ ncfST('Frontend.WeixinManager.WeixinSettings') }}
+            </a>
+            <a class="el-button el-button--default el-button--small" :href="`/Admin/WeixinManager/Platform?uid=${uid}`">
+                <i class="fa fa-weixin"></i> {{ ncfST('PlatformHub.Title') }}
+            </a>
+            <a class="el-button el-button--default el-button--small" :href="`/Admin/WeixinManager/TokenHealth?uid=${uid}`">
+                <i class="fa fa-heartbeat"></i> {{ ncfST('Area.TokenHealth') }}
+            </a>
+            <a class="el-button el-button--default el-button--small" :href="`/Admin/WeixinManager/Capabilities?uid=${uid}`">
+                <i class="fa fa-th-list"></i> {{ ncfST('Area.Capabilities') }}
+            </a>
+            <a class="el-button el-button--default el-button--small" :href="`/Admin/WeixinManager/Audit?uid=${uid}`">
+                <i class="fa fa-history"></i> {{ ncfST('Audit.Title') }}
+            </a>
+        </div>
+
+        <el-row :gutter="16" class="weixin-dashboard-stat-grid">
+            <el-col :xs="24" :sm="12" :lg="6">
+                <el-card shadow="hover" class="weixin-dashboard-stat wxmanager-item">
+                    <div class="weixin-dashboard-stat-content">
+                        <i class="fa fa-weixin weixin-dashboard-stat-icon" aria-hidden="true"></i>
                         <div>
-                            <el-row :gutter="10">
-                                <el-col :span="8" :offset="1">
-                                    <div class="chart-li">
-                                        <ul class="quick-list">
-                                            <li><i class="fa fa-line-chart"></i><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}`">{{ ncfST('Frontend.WeixinManager.ViewUsers') }}</a></li>
-                                            <li><i class="fa fa-thumbs-up"></i><a href="#">{{ ncfST('Frontend.WeixinManager.ViewGroups') }}</a></li>
-                                            <li><i class="fa fa-calendar-o"></i><a href="#">{{ ncfST('Frontend.WeixinManager.ViewTags') }}</a></li>
-                                            <li><i class="fa fa-area-chart"></i><a href="#">{{ ncfST('Frontend.WeixinManager.Conversation') }}</a></li>
-                                            <li><i class="fa fa-cog"></i><a :href="`/Admin/WeixinManager/MpAccount?uid=${uid}`">{{ ncfST('Frontend.WeixinManager.Edit') }}</a></li>
-                                        </ul>
-                                    </div>
-                                </el-col>
-                                <el-col :span="10">
-                                    <div class="chart-li">
-                                        <h4>{{ ncfST('Frontend.WeixinManager.AccessTokenCredentialValidity') }}</h4>
-                                        <div :id="'chart_mpaccount_'+item.id" style="width: 400px;height:300px;"></div>
-                                    </div>
-                                </el-col>
-                            </el-row>
+                            <div class="weixin-dashboard-stat-count">{{ count.mpAccountDtos.length }}</div>
+                            <div class="weixin-dashboard-stat-title">{{ ncfST('Frontend.WeixinManager.OfficialAccountCount') }}</div>
+                            <div class="weixin-dashboard-stat-description">{{ ncfST('Frontend.WeixinManager.OfficialAccountsAlreadyInTheSystem') }}</div>
                         </div>
-                    </el-collapse-item>
-                </el-collapse>
-        </el-main>
-    </el-container>
+                    </div>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+                <el-card shadow="hover" class="weixin-dashboard-stat wxmanager-item">
+                    <div class="weixin-dashboard-stat-content">
+                        <i class="fa fa-heartbeat weixin-dashboard-stat-icon is-connected" aria-hidden="true"></i>
+                        <div>
+                            <div class="weixin-dashboard-stat-count">{{ count.registeredMpAccountCount }}</div>
+                            <div class="weixin-dashboard-stat-title">{{ ncfST('Frontend.WeixinManager.RunningAccountCount') }}</div>
+                            <div class="weixin-dashboard-stat-description">{{ ncfST('Frontend.WeixinManager.NumberOfAccountsThatAreActiveAndConnectedToTheWeChatServer') }}</div>
+                        </div>
+                    </div>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+                <el-card shadow="hover" class="weixin-dashboard-stat wxmanager-item">
+                    <div class="weixin-dashboard-stat-content">
+                        <i class="fa fa-users weixin-dashboard-stat-icon is-users" aria-hidden="true"></i>
+                        <div>
+                            <div class="weixin-dashboard-stat-count">{{ count.weixinUserCount }}</div>
+                            <div class="weixin-dashboard-stat-title">{{ ncfST('Frontend.WeixinManager.TotalWeChatUsers') }}</div>
+                            <div class="weixin-dashboard-stat-description">{{ ncfST('Frontend.WeixinManager.NumberOfUsersWhoInteractedOnThisPlatformOrWereFetchedAutomatically') }}</div>
+                        </div>
+                    </div>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :sm="12" :lg="6">
+                <el-card shadow="hover" class="weixin-dashboard-stat wxmanager-item">
+                    <div class="weixin-dashboard-stat-content">
+                        <i class="fa fa-user-plus weixin-dashboard-stat-icon is-new-users" aria-hidden="true"></i>
+                        <div>
+                            <div class="weixin-dashboard-stat-count">{{ count.todayWeixinUserCount }}</div>
+                            <div class="weixin-dashboard-stat-title">{{ ncfST('Frontend.WeixinManager.NewUsersToday') }}</div>
+                            <div class="weixin-dashboard-stat-description">{{ ncfST('Frontend.WeixinManager.NumberOfUsersSyncedOrAddedToThePlatformToday') }}</div>
+                        </div>
+                    </div>
+                </el-card>
+            </el-col>
+        </el-row>
+
+        <el-alert v-if="errorMessage" type="error" show-icon :closable="false" :title="errorMessage"></el-alert>
+        <el-alert v-if="tokenError" type="warning" show-icon :closable="false" :title="tokenError"></el-alert>
+
+        <div class="weixin-dashboard-section-heading">
+            <h3>{{ ncfST('Frontend.WeixinManager.OfficialAccountManagement') }}</h3>
+            <span>{{ count.mpAccountDtos.length }} {{ ncfST('Frontend.WeixinManager.OfficialAccountCount') }}</span>
+        </div>
+        <el-alert v-if="!count.mpAccountDtos.length && !refreshing" class="weixin-dashboard-empty" type="info" show-icon :closable="false"
+                  :title="ncfST('AccountActions.Empty')"></el-alert>
+        <el-collapse v-else v-model="activeNames" class="weixin-dashboard-accounts">
+            <el-collapse-item v-for="(item,index) in count.mpAccountDtos" :key="item.id" :name="String(index)" class="weixin-dashboard-account">
+                <template slot="title">
+                    <span class="weixin-dashboard-account-title">
+                        <span class="weixin-dashboard-account-title-name">{{ item.name }}</span>
+                        <el-tag v-if="tokenStatus(item.id)" size="mini" :type="tokenStatusType(item.id)">
+                            {{ tokenStatusLabel(item.id) }}
+                        </el-tag>
+                        <span class="weixin-dashboard-account-appid" v-if="item.appId">{{ ncfST('Frontend.WeixinManager.AppId') }}: {{ item.appId }}</span>
+                    </span>
+                </template>
+                <div class="weixin-dashboard-account-body">
+                    <div class="weixin-dashboard-account-workbench">
+                        <div class="weixin-dashboard-account-meta">
+                            <span><strong>{{ ncfST('Frontend.WeixinManager.AppId') }}</strong><code>{{ item.appId || '-' }}</code></span>
+                            <span v-if="item.adminRemark"><strong>{{ ncfST('Frontend.WeixinManager.Notes') }}</strong> {{ item.adminRemark }}</span>
+                        </div>
+                        <div class="weixin-dashboard-workbench-grid">
+                            <section class="weixin-dashboard-workbench-group">
+                                <h4><i class="fa fa-pencil-square-o" aria-hidden="true"></i>@XR["Area.WeixinManager.ContentOperations"]</h4>
+                                <ul class="weixin-dashboard-account-links">
+                                    <li><a :href="`/Admin/WeixinManager/Article?uid=${uid}&accountId=${item.id}`"><i class="fa fa-file-text-o" aria-hidden="true"></i><span>@XR["Area.WeixinManager.Articles"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/Draft?uid=${uid}&accountId=${item.id}`"><i class="fa fa-newspaper-o" aria-hidden="true"></i><span>@XR["Area.WeixinManager.Draft"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/Media?uid=${uid}&accountId=${item.id}`"><i class="fa fa-picture-o" aria-hidden="true"></i><span>@XR["Media.Title"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/Menu?uid=${uid}&accountId=${item.id}`"><i class="fa fa-bars" aria-hidden="true"></i><span>@XR["Area.WeixinManager.Menu"]</span></a></li>
+                                </ul>
+                            </section>
+                            <section class="weixin-dashboard-workbench-group">
+                                <h4><i class="fa fa-users" aria-hidden="true"></i>@XR["Area.WeixinManager.UsersAndAuthorization"]</h4>
+                                <ul class="weixin-dashboard-account-links">
+                                    <li><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}`"><i class="fa fa-user" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.ViewUsers"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}`"><i class="fa fa-tags" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.ViewTags"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/OAuth?uid=${uid}&accountId=${item.id}`"><i class="fa fa-sign-in" aria-hidden="true"></i><span>@XR["Area.WeixinManager.OAuth"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/CustomerService?uid=${uid}&accountId=${item.id}`"><i class="fa fa-comments" aria-hidden="true"></i><span>@XR["CustomerService.Title"]</span></a></li>
+                                </ul>
+                            </section>
+                            <section class="weixin-dashboard-workbench-group">
+                                <h4><i class="fa fa-line-chart" aria-hidden="true"></i>@XR["Area.WeixinManager.Operations"]</h4>
+                                <ul class="weixin-dashboard-account-links">
+                                    <li><a :href="`/Admin/WeixinManager/Operations?uid=${uid}&accountId=${item.id}`"><i class="fa fa-tasks" aria-hidden="true"></i><span>@XR["Area.WeixinManager.Operations"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/Analytics?uid=${uid}&accountId=${item.id}`"><i class="fa fa-area-chart" aria-hidden="true"></i><span>@XR["Operations.Analytics"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/Comments?uid=${uid}&accountId=${item.id}`"><i class="fa fa-commenting" aria-hidden="true"></i><span>@XR["Area.WeixinManager.Interaction"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/MessageHandler?uid=${uid}&accountId=${item.id}`"><i class="fa fa-code-fork" aria-hidden="true"></i><span>@XR["MessageHandler.Title"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/TokenHealth?uid=${uid}&accountId=${item.id}`"><i class="fa fa-heartbeat" aria-hidden="true"></i><span>@XR["Area.TokenHealth"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/MpAccount?uid=${uid}`"><i class="fa fa-cog" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.Edit"]</span></a></li>
+                                </ul>
+                            </section>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="weixin-dashboard-chart-title">{{ ncfST('Frontend.WeixinManager.AccessTokenCredentialValidity') }}</h4>
+                        <div :id="'chart_mpaccount_'+item.id" class="weixin-dashboard-chart"></div>
+                    </div>
+                </div>
+            </el-collapse-item>
+        </el-collapse>
+    </el-card>
 </div>
 
 @section scripts{
-    @await Html.PartialAsync("_LocalizationScripts")
-    <script src="~/lib/Chart.js/dist/Chart.min.js"></script>
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
     <script src="~/lib/echarts/dist/echarts.min.js"></script>
-    <script src="~/lib/echarts/map/js/world.js"></script>
     <script>
         var app = new Vue({
-            el: "#app",
+            el: "#weixin-dashboard-app",
             data() {
                 return {
                     uid: '',
                     count: {
                         mpAccountDtos: [],
-                        accessTokenBags: [],
+                        registeredMpAccountCount: 0,
                         weixinUserCount: 0,
                         todayWeixinUserCount: 0
                     },
-                    chartBuilt: false,
                     chartOptions: {},
-                    activeNames: [] // Open panels by default.
+                    tokenStatusMap: {},
+                    activeNames: [],
+                    refreshing: false,
+                    errorMessage: '',
+                    tokenError: '',
+                    lastUpdated: '',
+                    refreshTimer: null
                 };
             },
             mounted() {
-                this.uid = resizeUrl().uid;
-                this.getDetail();
+                this.uid = resizeUrl().uid || '';
+                this.refreshDashboard();
+            },
+            beforeDestroy() {
+                if (this.refreshTimer) {
+                    clearTimeout(this.refreshTimer);
+                }
+                Object.keys(this.chartOptions).forEach(id => {
+                    this.chartOptions[id].chartObj.dispose();
+                });
             },
             methods: {
-                // Load data.
-                async getDetail() {
-                    const res = await service.get('/Admin/WeixinManager/Index?handler=Ajax');
-                    this.count = {
-                        mpAccountDtos: res.data.data.mpAccountDtos,
-                        accessTokenBags: res.data.data.accessTokenBags,
-                        weixinUserCount: res.data.data.weixinUserCount,
-                        todayWeixinUserCount: res.data.data.todayWeixinUserCount
-                    };
-                    for (var i = 0; i < this.count.mpAccountDtos.length; i++) {
-                        this.activeNames.push(i + '');
+                async refreshDashboard() {
+                    if (this.refreshing) return;
+                    this.refreshing = true;
+                    this.errorMessage = '';
+                    this.tokenError = '';
+                    if (this.refreshTimer) {
+                        clearTimeout(this.refreshTimer);
+                        this.refreshTimer = null;
                     }
-                    this.getCharData();
+                    this.disposeCharts();
+                    try {
+                        const res = await service.get(`/Admin/WeixinManager/Index?handler=Ajax&uid=${encodeURIComponent(this.uid)}`);
+                        const body = res.data || {};
+                        if (body.success === false) {
+                            throw new Error(body.msg || ncfST('Token.Error'));
+                        }
+                        const data = body.data || {};
+                        this.count = {
+                            mpAccountDtos: data.mpAccountDtos || [],
+                            registeredMpAccountCount: data.registeredMpAccountCount || 0,
+                            weixinUserCount: data.weixinUserCount || 0,
+                            todayWeixinUserCount: data.todayWeixinUserCount || 0
+                        };
+                        this.activeNames = this.count.mpAccountDtos.map((item, index) => String(index));
+                        this.tokenStatusMap = {};
+                        await this.$nextTick();
+                        await this.getCharData();
+                        this.lastUpdated = new Date().toLocaleTimeString();
+                    } catch (error) {
+                        this.errorMessage = error.message || ncfST('Token.Error');
+                        this.$message.error(this.errorMessage);
+                    } finally {
+                        this.refreshing = false;
+                    }
                 },
-                // Load chart data.
                 async getCharData() {
-                    let ids = [];
-                    this.count.mpAccountDtos.map(res => {
-                        ids.push(res.id);
-                    });
-                    const res = await service.post('/Admin/WeixinManager/Index?handler=AccessTokenStatus', ids);
-                    this.bildMpAccountChart(res.data.data);
-                    this.chartBuilt = true;
-                    setTimeout(function () {
-                        app.getCharData();
-                    }, 5000);
+                    const ids = this.count.mpAccountDtos.map(item => item.id);
+                    if (!ids.length) {
+                        this.scheduleTokenRefresh();
+                        return;
+                    }
+                    try {
+                        const res = await service.post(`/Admin/WeixinManager/Index?handler=AccessTokenStatus&uid=${encodeURIComponent(this.uid)}`, ids, { customAlert: true });
+                        const body = res.data || {};
+                        if (body.success === false) {
+                            throw new Error(body.msg || ncfST('Token.Error'));
+                        }
+                        this.tokenError = '';
+                        this.buildMpAccountChart(body.data || []);
+                    } catch (error) {
+                        this.tokenError = error.message || ncfST('Token.Error');
+                    } finally {
+                        this.scheduleTokenRefresh();
+                    }
                 },
-                // Render charts.
-                bildMpAccountChart(dataArr) {
-                    for (var i = 0; i < dataArr.length; i++) {
-                        var data = dataArr[i];
-                        var status = data.status;
-                        var leftTimePercent = data.leftPercent;
-
-                        if (this.chartBuilt) {
-                            this.chartOptions[data.id + ''].options.series[0].data[0].value = leftTimePercent;
-                            this.chartOptions[data.id + ''].options.series[0].data[0].name = status;
-                        } else {
-                            var id = 'chart_mpaccount_' + data.id;
-                            // Define chart options and data.
-                            this.chartOptions[data.id + ''] = {
-                                chartObj: echarts.init(document.getElementById(id)),
+                scheduleTokenRefresh() {
+                    if (this.refreshTimer) {
+                        clearTimeout(this.refreshTimer);
+                    }
+                    this.refreshTimer = setTimeout(() => this.getCharData(), 5000);
+                },
+                disposeCharts() {
+                    Object.keys(this.chartOptions).forEach(id => {
+                        this.chartOptions[id].chartObj.dispose();
+                    });
+                    this.chartOptions = {};
+                },
+                buildMpAccountChart(dataArr) {
+                    dataArr.forEach(data => {
+                        const key = data.id + '';
+                        this.$set(this.tokenStatusMap, key, data.status);
+                        let chart = this.chartOptions[key];
+                        if (!chart) {
+                            const element = document.getElementById('chart_mpaccount_' + data.id);
+                            if (!element) return;
+                            chart = this.chartOptions[key] = {
+                                chartObj: echarts.init(element),
                                 options: {
                                     tooltip: {
                                         formatter: '{a} <br/>{b} : {c}%'
@@ -238,14 +601,58 @@
                                         {
                                             name: ncfST('Frontend.WeixinManager.AccessTokenCredentialStatus'),
                                             type: 'gauge',
+                                            min: 0,
+                                            max: 100,
                                             detail: { formatter: '{value}%' },
-                                            data: [{ value: leftTimePercent, name: status }]
+                                            data: [{ value: 0, name: '' }],
+                                            axisLine: {
+                                                lineStyle: {
+                                                    width: 18,
+                                                    color: [[0.25, '#f56c6c'], [0.6, '#e6a23c'], [1, '#67c23a']]
+                                                }
+                                            }
                                         }
                                     ]
                                 }
                             };
                         }
-                        this.chartOptions[data.id + ''].chartObj.setOption(this.chartOptions[data.id + ''].options, true);
+                        const percent = Math.max(0, Math.min(100, Number(data.leftPercent) || 0));
+                        chart.options.series[0].data[0].value = percent;
+                        chart.options.series[0].data[0].name = this.statusLabel(data.status);
+                        chart.chartObj.setOption(chart.options, true);
+                    });
+                },
+                tokenStatus(id) {
+                    return this.tokenStatusMap[id + ''];
+                },
+                tokenStatusLabel(id) {
+                    return this.statusLabel(this.tokenStatus(id));
+                },
+                statusLabel(status) {
+                    switch (status) {
+                        case 'valid':
+                            return ncfST('Frontend.WeixinManager.Enabled');
+                        case 'missing':
+                        case 'missing_app_id':
+                        case 'not_registered':
+                            return ncfST('Frontend.WeixinManager.CredentialsMissing');
+                        case 'expired':
+                            return ncfST('Frontend.WeixinManager.NotConnected');
+                        default:
+                            return ncfST('Frontend.WeixinManager.Error');
+                    }
+                },
+                tokenStatusType(id) {
+                    switch (this.tokenStatus(id)) {
+                        case 'valid':
+                            return 'success';
+                        case 'expired':
+                        case 'missing':
+                        case 'missing_app_id':
+                        case 'not_registered':
+                            return 'warning';
+                        default:
+                            return 'danger';
                     }
                 }
             }

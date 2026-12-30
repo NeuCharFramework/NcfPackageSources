@@ -988,6 +988,11 @@ var AgentsAppMethodsTask = {
               type: 'warning',
               duration: 8 * 1000
             })
+            delete this.editorFormInitialSnapshots[this.getEditorVisibleKey(saveType)]
+            this.$nextTick(() => {
+              this.visible[this.getEditorVisibleKey(saveType)] = false
+            })
+            await this.getAgentListData(saveType === 'drawerAgent' ? 'agent' : 'groupAgent')
             return
           }
           let refName = '', formName = ''

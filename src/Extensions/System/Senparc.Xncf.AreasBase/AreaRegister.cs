@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Xncf.AreasBase capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -66,11 +69,17 @@ namespace Senparc.Xncf.AreasBase
                 var areaRegister = register as IAreaRegister;
 
                 Console.WriteLine("[IAreaRegister] " + register.Name);
-                Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
+                // XNCF area assemblies are discovered dynamically and are not
+                // guaranteed to be included by the host entry assembly's
+                // default Razor application parts. Register each area assembly
+                // before applying its route and authorization conventions so
+                // Url.Page can resolve its pages from other assemblies.
+                builder.AddApplicationPart(register.GetType().Assembly);
+                Console.WriteLine("[IAreaRegister] run AuthorizeConfig:" + areaRegister.AreaPageMenuTree.FirstOrDefault()?.Url);
 
                 areaRegister.AuthorizeConfig(builder, env);
 
-                Console.WriteLine("[IAreaRegister] run AuthorizeConfig finished:" + areaRegister.AreaPageMenuItems.FirstOrDefault()?.Url);
+                Console.WriteLine("[IAreaRegister] run AuthorizeConfig finished:" + areaRegister.AreaPageMenuTree.FirstOrDefault()?.Url);
 
                 eachRegsiterAction?.Invoke(areaRegister);
             }

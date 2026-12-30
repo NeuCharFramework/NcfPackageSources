@@ -3,9 +3,26 @@
     Copyright (C) 2026 Senparc
 
     File name: WeixinSenparcEntities.cs
+    File description: Provides weixin senparc entities behavior for the module.
+
+    Created by: Senparc - 20250712
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
+﻿/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WeixinSenparcEntities.cs
     File description: WeixinSenparcEntities related implementation
 
     Created by: Senparc - 20250712
+
+    Modified by: Senparc - 20261225
+    Change description: Expose customer-service entities as DbSet properties for NCF repository entity-set discovery.
 
     Modified by: Senparc - 20260704
     Change description: vNext: add the standardized file header comment
@@ -47,6 +64,22 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public DbSet<WeixinClawMessageRecord> WeixinClawMessageRecords { get; set; }
         public DbSet<WeixinClawBindingProfile> WeixinClawBindingProfiles { get; set; }
         public DbSet<WeixinPlatformAccount> WeixinPlatformAccounts { get; set; }
+        public DbSet<WeixinAuditLog> WeixinAuditLogs { get; set; }
+        public DbSet<WeixinPaymentRecord> WeixinPaymentRecords { get; set; }
+        public DbSet<WeixinMediaAsset> WeixinMediaAssets { get; set; }
+        public DbSet<WeixinArticle> WeixinArticles { get; set; }
+        public DbSet<WeixinArticleVersion> WeixinArticleVersions { get; set; }
+        public DbSet<WeixinArticlePublishRecord> WeixinArticlePublishRecords { get; set; }
+        public DbSet<WeixinMenuVersion> WeixinMenuVersions { get; set; }
+        public DbSet<WeixinAutoReplyRule> WeixinAutoReplyRules { get; set; }
+        public DbSet<WeixinMessageRecord> WeixinMessageRecords { get; set; }
+        public DbSet<WeixinTemplateMessageTask> WeixinTemplateMessageTasks { get; set; }
+        public DbSet<WeixinGroupMessageTask> WeixinGroupMessageTasks { get; set; }
+        public DbSet<WeixinAnalyticsSnapshot> WeixinAnalyticsSnapshots { get; set; }
+        public DbSet<WeixinQrCodeCampaign> WeixinQrCodeCampaigns { get; set; }
+        public DbSet<WeixinCustomerServiceConversation> WeixinCustomerServiceConversations { get; set; }
+        public DbSet<WeixinCustomerServiceMessage> WeixinCustomerServiceMessages { get; set; }
+        public DbSet<WeixinOpenPlatformAuthorizer> WeixinOpenPlatformAuthorizers { get; set; }
 
         public WeixinSenparcEntities(DbContextOptions dbContextOptions) : base(dbContextOptions)
         {

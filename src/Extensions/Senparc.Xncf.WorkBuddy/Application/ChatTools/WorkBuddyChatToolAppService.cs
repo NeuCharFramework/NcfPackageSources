@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WorkBuddyChatToolAppService.cs
+    File description: Senparc.Xncf.WorkBuddy.Application.ChatTools related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Senparc.Ncf.Core.AppServices;
@@ -20,7 +34,7 @@ public sealed class WorkBuddyChatToolAppService(
     [FunctionRender(
         typeof(WorkBuddyResource),
         "AdminChat.Function.StartWorkBuddy",
-        "Start a WorkBuddy task.",
+        "Start a CodeBuddy Code task.",
         typeof(Register))]
     public Task<StringAppResponse> StartWorkBuddy(WorkBuddyChatRunRequest request)
     {
@@ -32,13 +46,7 @@ public sealed class WorkBuddyChatToolAppService(
             }
 
             var ownerId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
-            var options = WorkBuddyConnectionOptions.From(new Dictionary<string, string>
-            {
-                ["baseAddress"] = _configuration["WorkBuddy:BaseAddress"] ?? "http://127.0.0.1:8080",
-                ["apiPrefix"] = _configuration["WorkBuddy:ApiPrefix"] ?? "/api/v1",
-                ["bearerToken"] = _configuration["WorkBuddy:BearerToken"] ?? string.Empty,
-                ["timeoutSeconds"] = _configuration["WorkBuddy:TimeoutSeconds"] ?? "60"
-            });
+            var options = GetOptions();
             var run = await _runs.StartAsync(
                 options,
                 new Senparc.AI.WorkBuddy.WorkBuddyRunRequest
@@ -55,7 +63,7 @@ public sealed class WorkBuddyChatToolAppService(
                 {
                     new
                     {
-                        type = "workbuddy-run",
+                        type = "codebuddy-run",
                         task = new
                         {
                             RunId = run.Id,
@@ -73,7 +81,7 @@ public sealed class WorkBuddyChatToolAppService(
     [FunctionRender(
         typeof(WorkBuddyResource),
         "AdminChat.Function.GetWorkBuddyStatus",
-        "Read a WorkBuddy run status.",
+        "Read a CodeBuddy Code run status.",
         typeof(Register))]
     public Task<StringAppResponse> GetWorkBuddyStatus(WorkBuddyChatStatusRequest request)
     {
@@ -86,14 +94,14 @@ public sealed class WorkBuddyChatToolAppService(
 
             var ownerId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
             var result = await _runs.GetAsync(request.RunId, ownerId).ConfigureAwait(false);
-            return result == null ? "WorkBuddy run was not found." : JsonSerializer.Serialize(result);
+            return result == null ? "CodeBuddy Code run was not found." : JsonSerializer.Serialize(result);
         });
     }
 
     [FunctionRender(
         typeof(WorkBuddyResource),
         "AdminChat.Function.CancelWorkBuddy",
-        "Cancel a WorkBuddy run.",
+        "Cancel a CodeBuddy Code run.",
         typeof(Register))]
     public Task<StringAppResponse> CancelWorkBuddy(WorkBuddyChatStatusRequest request)
     {
@@ -113,22 +121,28 @@ public sealed class WorkBuddyChatToolAppService(
     [FunctionRender(
         typeof(WorkBuddyResource),
         "AdminChat.Function.ListWorkBuddySessions",
-        "List WorkBuddy sessions.",
+        "List CodeBuddy Code sessions.",
         typeof(Register))]
     public Task<StringAppResponse> ListWorkBuddySessions()
     {
         return this.GetStringResponseAsync(async (_, _) =>
         {
-            var options = WorkBuddyConnectionOptions.From(new Dictionary<string, string>
-            {
-                ["baseAddress"] = _configuration["WorkBuddy:BaseAddress"] ?? "http://127.0.0.1:8080",
-                ["apiPrefix"] = _configuration["WorkBuddy:ApiPrefix"] ?? "/api/v1",
-                ["bearerToken"] = _configuration["WorkBuddy:BearerToken"] ?? string.Empty,
-                ["timeoutSeconds"] = _configuration["WorkBuddy:TimeoutSeconds"] ?? "60"
-            });
-            return JsonSerializer.Serialize(await _runs.ListSessionsAsync(options).ConfigureAwait(false));
+            return JsonSerializer.Serialize(await _runs.ListSessionsAsync(GetOptions()).ConfigureAwait(false));
         });
     }
+
+    private WorkBuddyConnectionOptions GetOptions() => WorkBuddyConnectionOptions.From(new Dictionary<string, string>
+    {
+        ["baseAddress"] = GetConfiguration("BaseAddress", "http://127.0.0.1:8080"),
+        ["apiPrefix"] = GetConfiguration("ApiPrefix", "/api/v1"),
+        ["bearerToken"] = GetConfiguration("BearerToken", string.Empty),
+        ["timeoutSeconds"] = GetConfiguration("TimeoutSeconds", "60")
+    });
+
+    private string GetConfiguration(string key, string fallback) =>
+        _configuration[$"CodeBuddy:{key}"]
+        ?? _configuration[$"WorkBuddy:{key}"]
+        ?? fallback;
 }
 
 public sealed class WorkBuddyChatRunRequest

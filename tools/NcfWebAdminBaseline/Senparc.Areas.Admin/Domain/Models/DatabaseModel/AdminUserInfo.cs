@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: AdminUserInfo.cs
+    File description: Provides admin user info behavior for the module.
+
+    Created by: Senparc - 20241028
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
+----------------------------------------------------------------*/
+
 ﻿/*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
@@ -21,6 +35,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
 
 ----------------------------------------------------------------*/
 using Senparc.CO2NET.Extensions;
@@ -82,14 +99,18 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// </summary>
         /// <param name="objDto">The administrator values used to initialize the entity.</param>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="objDto"/> is null.</exception>
-        public AdminUserInfo(CreateOrUpdate_AdminUserInfoDto objDto)
+        public AdminUserInfo(
+            CreateOrUpdate_AdminUserInfoDto objDto,
+            PostQuantumSecretProtector postQuantumProtector = null)
         {
             objDto.UserName ??= GenerateUserName();//recorduser name
             objDto.Password ??= GeneratePassword();
 
             UserName = objDto.UserName;
             PasswordSalt = GeneratePasswordSalt();
-            Password = NcfPasswordHasher.HashPassword(objDto.Password);
+            Password = postQuantumProtector == null
+                ? NcfPasswordHasher.HashPassword(objDto.Password)
+                : NcfPostQuantumPasswordHasher.HashPassword(objDto.Password, postQuantumProtector);
             RealName = objDto.RealName;
             Phone = objDto.Phone;
             Note = objDto.Note;
@@ -109,8 +130,21 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// <param name="password">The candidate password.</param>
         /// <param name="usePasswordSaltToken">Whether the configured global password token participates in hashing.</param>
         /// <returns><see langword="true"/> when the candidate matches the persisted password.</returns>
-        public bool CheckPassword(string password, bool usePasswordSaltToken = true)
+        public bool CheckPassword(
+            string password,
+            bool usePasswordSaltToken = true,
+            PostQuantumSecretProtector postQuantumProtector = null)
         {
+            if (NcfPostQuantumPasswordHasher.IsCurrentFormat(Password))
+            {
+                if (postQuantumProtector == null)
+                {
+                    throw new InvalidOperationException("The post-quantum password protector is unavailable.");
+                }
+
+                return NcfPostQuantumPasswordHasher.Verify(password, Password, postQuantumProtector);
+            }
+
             if (NcfPasswordHasher.IsCurrentFormat(Password))
             {
                 return NcfPasswordHasher.Verify(password, Password);
@@ -123,8 +157,22 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// <summary>
         /// Replaces a verified legacy hash with the current Argon2id format.
         /// </summary>
-        public bool UpgradePasswordHash(string password)
+        public bool UpgradePasswordHash(
+            string password,
+            PostQuantumSecretProtector postQuantumProtector = null)
         {
+            if (postQuantumProtector != null)
+            {
+                if (NcfPostQuantumPasswordHasher.IsCurrentFormat(Password))
+                {
+                    return false;
+                }
+
+                Password = NcfPostQuantumPasswordHasher.HashPassword(password, postQuantumProtector);
+                PasswordSalt = GeneratePasswordSalt();
+                return true;
+            }
+
             if (NcfPasswordHasher.IsCurrentFormat(Password)
                 && !NcfPasswordHasher.NeedsRehash(Password))
             {
@@ -223,12 +271,16 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// password hash using the entity's existing salt before updating the timestamp.
         /// </summary>
         /// <param name="objDto">The validated administrator values to apply.</param>
-        public void UpdateObject(CreateOrUpdate_AdminUserInfoDto objDto)
+        public void UpdateObject(
+            CreateOrUpdate_AdminUserInfoDto objDto,
+            PostQuantumSecretProtector postQuantumProtector = null)
         {
             UserName = objDto.UserName;
             if (!objDto.Password.IsNullOrEmpty())
             {
-                Password = NcfPasswordHasher.HashPassword(objDto.Password);
+                Password = postQuantumProtector == null
+                    ? NcfPasswordHasher.HashPassword(objDto.Password)
+                    : NcfPostQuantumPasswordHasher.HashPassword(objDto.Password, postQuantumProtector);
                 PasswordSalt = GeneratePasswordSalt();
             }
 

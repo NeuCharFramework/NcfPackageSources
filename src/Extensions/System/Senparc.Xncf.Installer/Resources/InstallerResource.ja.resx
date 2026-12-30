@@ -114,6 +114,13 @@
   <data name="Install.Success.PasswordWarning" xml:space="preserve">
     <value>注意：このページは無効になりました。認証情報を保存してください。平文パスワードは取得できません！</value>
   </data>
+  <data name="Install.Success.PasswordShow" xml:space="preserve"><value>パスワードを表示</value></data>
+  <data name="Install.Success.PasswordHide" xml:space="preserve"><value>パスワードを非表示</value></data>
+  <data name="Install.Success.PasswordCopy" xml:space="preserve"><value>パスワードをコピー</value></data>
+  <data name="Install.Success.PasswordCopied" xml:space="preserve"><value>パスワードをコピーしました</value></data>
+  <data name="Install.Success.PasswordCopyFailed" xml:space="preserve"><value>コピーに失敗しました。手動で選択してコピーしてください。</value></data>
+  <data name="Install.Success.SecurityTitle" xml:space="preserve"><value>強化されたセキュリティが有効です</value></data>
+  <data name="Install.Success.SecurityDescription" xml:space="preserve"><value>高強度の暗号化が有効になり、管理者アカウントと機密情報をより強固に保護します。</value></data>
   <data name="Install.Success.LoginLink" xml:space="preserve">
     <value>ここをクリックして管理パネルにログイン</value>
   </data>

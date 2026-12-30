@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Xncf.SystemManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -84,6 +87,16 @@ public sealed class LoopingChangeSet : EntityBase<int>
 
     public DateTime? ExpiresAt { get; private set; }
 
+    /// <summary>Gets whether the owner has consumed the outcome notification.</summary>
+    public bool OwnerNotificationConsumed { get; private set; }
+
+    /// <summary>Gets the outcome notification kind shown to the owner.</summary>
+    [MaxLength(30)]
+    public string? OwnerNotificationKind { get; private set; }
+
+    /// <summary>Gets when the owner outcome notification was created.</summary>
+    public DateTime? OwnerNotificationAt { get; private set; }
+
     /// <summary>Reserved for EF Core materialization.</summary>
     private LoopingChangeSet() { }
 
@@ -113,6 +126,7 @@ public sealed class LoopingChangeSet : EntityBase<int>
         RollbackRef = descriptor.RollbackRef;
         CreatedAt = descriptor.CreatedAt.UtcDateTime;
         ExpiresAt = descriptor.ExpiresAt?.UtcDateTime;
+        OwnerNotificationConsumed = true;
     }
 
     /// <summary>Applies a guarded lifecycle status transition.</summary>
@@ -166,6 +180,31 @@ public sealed class LoopingChangeSet : EntityBase<int>
         ApprovedBy = approverId.ToString();
         ApprovedAt = DateTime.UtcNow;
         SetStatus(ChangeSetStatus.Approved);
+        MarkOwnerNotification("approved");
+    }
+
+    /// <summary>
+    /// Rejects an awaiting ChangeSet and requires a durable reason to be recorded
+    /// by the application service as review evidence.
+    /// </summary>
+    public void Reject(int approverId, string reason)
+    {
+        if (approverId <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(approverId));
+        }
+        if (Status != ChangeSetStatus.AwaitingApproval)
+        {
+            throw new InvalidOperationException(
+                $"ChangeSet cannot be rejected from {Status}.");
+        }
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException("A rejection reason is required.", nameof(reason));
+        }
+
+        SetStatus(ChangeSetStatus.Rejected);
+        MarkOwnerNotification("rejected");
     }
 
     /// <summary>Marks a promoted ChangeSet as rolled back with a durable rollback reference.</summary>
@@ -183,5 +222,26 @@ public sealed class LoopingChangeSet : EntityBase<int>
 
         RollbackRef = rollbackRef.Trim();
         SetStatus(ChangeSetStatus.RolledBack);
+    }
+
+    /// <summary>Creates a one-time owner notification for an approval outcome.</summary>
+    public void MarkOwnerNotification(string kind)
+    {
+        if (string.IsNullOrWhiteSpace(kind))
+        {
+            throw new ArgumentException("A notification kind is required.", nameof(kind));
+        }
+
+        OwnerNotificationKind = kind.Trim();
+        OwnerNotificationAt = DateTime.UtcNow;
+        OwnerNotificationConsumed = false;
+        SetUpdateTime();
+    }
+
+    /// <summary>Marks the owner outcome notification as consumed.</summary>
+    public void ConsumeOwnerNotification()
+    {
+        OwnerNotificationConsumed = true;
+        SetUpdateTime();
     }
 }

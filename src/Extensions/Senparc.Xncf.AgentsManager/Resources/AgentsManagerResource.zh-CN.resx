@@ -572,19 +572,19 @@
     <value>管理模型</value>
   </data>
   <data name="Frontend.AgentsManager.AgentID" xml:space="preserve">
-    <value>Agent ID</value>
+    <value>智能体 ID</value>
   </data>
   <data name="Frontend.AgentsManager.SystemMessage" xml:space="preserve">
-    <value>SystemMessage</value>
+    <value>系统消息</value>
   </data>
   <data name="Frontend.AgentsManager.None" xml:space="preserve">
-    <value>None</value>
+    <value>无</value>
   </data>
   <data name="Frontend.AgentsManager.FunctionCall" xml:space="preserve">
-    <value>Function Calls</value>
+    <value>函数调用</value>
   </data>
   <data name="Frontend.AgentsManager.MCPEndpoint" xml:space="preserve">
-    <value>MCP Endpoints</value>
+    <value>MCP 端点</value>
   </data>
 
   <data name="Frontend.AgentsManager.EndpointURLForExampleHttpLocalhost5000McpSseAlternate" xml:space="preserve">
@@ -592,22 +592,22 @@
   </data>
 
   <data name="Frontend.AgentsManager.TopP" xml:space="preserve">
-    <value>Top_p:</value>
+    <value>Top_p：</value>
   </data>
   <data name="Frontend.AgentsManager.MaxTokenCount" xml:space="preserve">
-    <value>MaxToken:</value>
+    <value>最大 Token：</value>
   </data>
   <data name="Frontend.AgentsManager.PresencePenalty" xml:space="preserve">
-    <value>Presence_penalty:</value>
+    <value>存在惩罚：</value>
   </data>
   <data name="Frontend.AgentsManager.Temperature" xml:space="preserve">
-    <value>Temperature:</value>
+    <value>温度：</value>
   </data>
   <data name="Frontend.AgentsManager.FrequencyPenalty" xml:space="preserve">
-    <value>Frequeny_penalty:</value>
+    <value>频率惩罚：</value>
   </data>
   <data name="Frontend.AgentsManager.StopSequence" xml:space="preserve">
-    <value>StopSequences:</value>
+    <value>停止序列：</value>
   </data>
   <data name="Frontend.AgentsManager.NoAvailableChatAIModelWasFoundTheDatabaseHasValueModels" xml:space="preserve">
     <value>未找到可用的 Chat 类型 AI Model。数据库中共有 {0} 个模型，但没有 Chat 类型的。请先在 AIKernel 模块中配置至少一个 Chat Model。</value>
@@ -1219,4 +1219,5 @@
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskHint" xml:space="preserve"><value>描述要执行的任务</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskPlaceholder" xml:space="preserve"><value>请输入任务说明</value></data>
   <data name="Frontend.AgentsManager.AgentChangeAwaitingApproval" xml:space="preserve"><value>Agent 修改已创建 Proposal，等待审批和发布：</value></data>
+  <data name="Frontend.AgentsManager.PendingApproval" xml:space="preserve"><value>审核中</value></data>
 </root>

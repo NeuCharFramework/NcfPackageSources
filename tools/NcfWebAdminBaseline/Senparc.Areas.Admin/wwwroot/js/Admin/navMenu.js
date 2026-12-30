@@ -6,6 +6,9 @@ Vue.prototype.toggleSideBar = function () {
     window.sessionStorage.setItem('isCollapse', !isCollapse);
 };
 
+Vue.prototype.ncfAdminNavBackLabel = (window.NCF_ADMIN_TABS_TEXT || {}).backMenu || '返回上级菜单';
+Vue.prototype.ncfAdminNavEnterLabel = (window.NCF_ADMIN_TABS_TEXT || {}).enterMenu || '进入下级菜单';
+
 
 Vue.prototype.menuSelect = function (key, keypath) {
     if (document.body.classList.contains('ncf-admin-embedded')) {
@@ -25,6 +28,165 @@ Vue.prototype.menuOpen = function (key, keypath) {
 Vue.prototype.menuClose = function (key) {
     saveOpenedMenus([key], false);
 };
+
+Vue.prototype.leaveNavMenu = function () {
+    var path = Store.state.navMenu.navigationPath.slice();
+    if (!path.length) {
+        return;
+    }
+    path.pop();
+    Store.commit('setNavigationPath', path);
+};
+
+Vue.prototype.goNavMenuLevel = function (level) {
+    var requestedLevel = Number(level);
+    var path = Store.state.navMenu.navigationPath.slice();
+    if (!Number.isInteger(requestedLevel) || requestedLevel < 0 || requestedLevel >= path.length) {
+        return;
+    }
+    Store.commit('setNavigationPath', path.slice(0, requestedLevel + 1));
+};
+
+function currentAdminTab() {
+    var tabs = Store.state.adminTabs && Store.state.adminTabs.tabs || [];
+    return tabs.find(function (tab) {
+        return tab.id === Store.state.adminTabs.activeId;
+    }) || null;
+}
+
+function openNavMenuAncestors(indexes) {
+    if (!indexes || !indexes.length) {
+        return;
+    }
+    var menus = document.querySelectorAll('.el-aside-index .el-menu');
+    for (var i = 0; i < menus.length; i += 1) {
+        var menu = menus[i].__vue__;
+        if (!menu || typeof menu.open !== 'function') {
+            continue;
+        }
+        indexes.forEach(function (index) {
+            menu.open(String(index));
+        });
+        break;
+    }
+}
+
+function findRenderedMenuItem(index) {
+    if (index === undefined || index === null || index === '') {
+        return null;
+    }
+    var key = String(index);
+    var items = document.querySelectorAll('.el-aside-index [data-menu-index]');
+    for (var i = 0; i < items.length; i += 1) {
+        if (items[i].getAttribute('data-menu-index') === key) {
+            return items[i].classList.contains('el-menu-item')
+                ? items[i]
+                : items[i].querySelector('.el-submenu__title');
+        }
+    }
+    return null;
+}
+
+function isRenderedMenuItemVisible(index) {
+    var target = findRenderedMenuItem(index);
+    if (!target || typeof target.getBoundingClientRect !== 'function') {
+        return false;
+    }
+    var rect = target.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+}
+
+function scrollNavMenuItemIntoView(index) {
+    Vue.nextTick(function () {
+        var schedule = window.requestAnimationFrame || function (callback) {
+            return window.setTimeout(callback, 0);
+        };
+        schedule(function () {
+            var target = findRenderedMenuItem(index);
+            var scrollWrap = document.querySelector('.el-aside-index .scrollbar-wrapper');
+            if (!target || !scrollWrap) {
+                return;
+            }
+
+            var targetRect = target.getBoundingClientRect();
+            var wrapperRect = scrollWrap.getBoundingClientRect();
+            var targetTop = scrollWrap.scrollTop
+                + targetRect.top
+                - wrapperRect.top
+                - Math.max(0, (scrollWrap.clientHeight - targetRect.height) / 2);
+            var maxTop = Math.max(0, scrollWrap.scrollHeight - scrollWrap.clientHeight);
+            var nextTop = Math.min(maxTop, Math.max(0, targetTop));
+            if (Math.abs(scrollWrap.scrollTop - nextTop) < 2) {
+                return;
+            }
+            if (typeof scrollWrap.scrollTo === 'function') {
+                scrollWrap.scrollTo({ top: nextTop, behavior: 'smooth' });
+            } else {
+                scrollWrap.scrollTop = nextTop;
+            }
+        });
+    });
+}
+
+window.ncfEnterAdminMenu = function (menuId) {
+    var id = String(menuId === undefined || menuId === null ? '' : menuId);
+    if (!id) {
+        return;
+    }
+    var menuPath = window.NcfAdminNavMenu.findMenuPath(
+        Store.state.navMenu.navMenuList,
+        id,
+        '');
+    if (menuPath.length) {
+        Store.commit(
+            'setNavigationPath',
+            window.NcfAdminNavMenu.navigationPathForMenuPath(menuPath));
+    }
+};
+
+window.ncfSyncAdminMenuSelection = function (menuIndex, menuUrl) {
+    var menuList = Store.state.navMenu.navMenuList;
+    if (!Array.isArray(menuList) || !menuList.length) {
+        return;
+    }
+
+    var tab = currentAdminTab();
+    var targetIndex = menuIndex || (tab && tab.menuIndex);
+    var targetUrl = menuUrl || (tab && (tab.address || tab.url));
+    if (!targetIndex && !targetUrl) {
+        Store.commit('setNavigationPath', []);
+        return;
+    }
+
+    var navigation = window.NcfAdminNavMenu.navigationForTarget(menuList, targetIndex, targetUrl);
+    if (!navigation.menuPath.length) {
+        return;
+    }
+
+    var targetNode = navigation.menuPath[navigation.menuPath.length - 1];
+    var targetIsLeaf = !(targetNode.children && targetNode.children.length);
+    if (targetIsLeaf && isRenderedMenuItemVisible(navigation.targetId)) {
+        // Clicking a visible page must not unexpectedly replace the expanded
+        // XNCF menu with a deeper level. Deep navigation is only for folders.
+        scrollNavMenuItemIntoView(navigation.targetId);
+        return;
+    }
+
+    Store.commit('setNavigationPath', navigation.navigationPath);
+    saveOpenedMenus(navigation.openedMenus, true);
+    openNavMenuAncestors(navigation.openedMenus);
+    scrollNavMenuItemIntoView(navigation.targetId);
+};
+
+window.addEventListener('ncf-admin-tabs-changed', function (event) {
+    var state = event && event.detail;
+    var active = state && state.tabs && state.tabs.find(function (tab) {
+        return tab.id === state.activeId;
+    });
+    if (active) {
+        window.ncfSyncAdminMenuSelection(active.menuIndex, active.address || active.url);
+    }
+});
 
 function saveOpenedMenus(menuIndexes, isOpened) {
     var openedMenus = Store.state.navMenu.openedMenus.slice();
@@ -81,8 +243,56 @@ function restoreNavMenuScroll() {
 }
 
 
+var navMenuRequest = null;
+
+function isEmbeddedAdminDocument() {
+    if (window.top !== window) {
+        return true;
+    }
+
+    var body = document.body;
+    if (body && body.classList.contains('ncf-admin-embedded')) {
+        return true;
+    }
+
+    var params = new URLSearchParams(window.location.search || '');
+    return params.get('embedded') === '1' || params.get('ncfTab') === '1';
+}
+
+function copyParentNavMenu() {
+    if (!isEmbeddedAdminDocument() || window.top === window) {
+        return false;
+    }
+
+    try {
+        var parentStore = window.top.Store;
+        var parentNavMenu = parentStore
+            && parentStore.state
+            && parentStore.state.navMenu
+            && parentStore.state.navMenu.navMenuList;
+        if (!Array.isArray(parentNavMenu) || parentNavMenu.length === 0) {
+            return false;
+        }
+
+        Store.commit('savenavMenuList', parentNavMenu);
+        return true;
+    } catch (error) {
+        console.debug('[NCF][AdminNav] Unable to reuse the parent menu', error && error.message);
+        return false;
+    }
+}
+
 function getNavMenu() {
-    return service.get("/Admin/index?handler=MenuResource").then(res => {
+    if (isEmbeddedAdminDocument()) {
+        copyParentNavMenu();
+        return Promise.resolve();
+    }
+
+    if (navMenuRequest) {
+        return navMenuRequest;
+    }
+
+    navMenuRequest = service.get("/Admin/index?handler=MenuResource").then(res => {
         if (res.data.success) {
             var temp = res.data.data.menuList;
             myfunctionMain(temp);
@@ -104,7 +314,11 @@ function getNavMenu() {
             return;
         }
         throw new Error('Failed to refresh the administrator menu.');
+    }).finally(function () {
+        navMenuRequest = null;
     });
+
+    return navMenuRequest;
 }
 
 window.ncfRefreshAdminMenu = function () {
@@ -265,13 +479,13 @@ function myfunctionMain(list) {
 
         if (!document.body.classList.contains('ncf-admin-embedded') && setNavMenuActive && setNavMenuActive !== "null" && list[i].menuName === setNavMenuActive) {
             window.sessionStorage.setItem('setNavMenuActive', null);
-            if (list[i].children.length > 0) {
+            if ((list[i].children || []).length > 0) {
                 window.sessionStorage.setItem('activeMenu', list[i].children[0].id);
             } else {
                 window.sessionStorage.setItem('activeMenu', list[i].id);
             }
         }
         list[i].index = list[i].id;
-        myfunctionMain(list[i].children);
+        myfunctionMain(list[i].children || []);
     }
 }

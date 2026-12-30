@@ -1,0 +1,244 @@
+@page
+@model Senparc.Areas.Admin.Areas.Admin.Pages.NeuCharPivot.PagesModel
+@{
+    Layout = "_Layout_Vue";
+    ViewData["Title"] = "NeuCharPivot · 虚拟页面";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>NeuCharPivot</el-breadcrumb-item>
+    <el-breadcrumb-item>虚拟页面</el-breadcrumb-item>
+}
+
+@section Style {
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
+    <style>
+        .pivot-page-catalog-toolbar {
+            display:grid;
+            grid-template-columns:minmax(220px, 1fr) minmax(140px, 170px) max-content;
+            gap:10px;
+            align-items:center;
+            width:100%;
+            margin-bottom:16px;
+        }
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-search,
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-status,
+        .pivot-page-catalog-toolbar > .pivot-page-catalog-create {
+            min-width:0;
+            width:100%;
+        }
+        .pivot-page-catalog-toolbar .el-input,
+        .pivot-page-catalog-toolbar .el-select {
+            display:block;
+            width:100% !important;
+            min-width:0;
+        }
+        .pivot-page-catalog-toolbar .el-button {
+            white-space:nowrap;
+        }
+        .pivot-page-catalog-card { margin-bottom:12px; }
+        .pivot-page-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .pivot-page-catalog-title { display:flex; align-items:center; gap:10px; min-width:0; }
+        .pivot-page-catalog-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .pivot-page-catalog-meta { color:#909399; font-size:12px; margin-top:8px; }
+        .pivot-page-catalog-actions { display:flex; gap:6px; flex-shrink:0; }
+        @@media (max-width: 760px) {
+            .pivot-page-catalog-toolbar {
+                grid-template-columns:minmax(0, 1fr);
+            }
+        }
+    </style>
+}
+
+<div id="pivot-page-catalog" class="neuchar-page" v-loading="loading">
+    <header class="neuchar-page-header">
+        <div>
+            <h2>NeuCharPivot 虚拟页面 <ncf-doc-help topic="pivot.virtual-pages"></ncf-doc-help></h2>
+            <p>统一查看和管理所有 XNCF 模块注册的虚拟页面；页面内容使用 NeuCharPivotPage 的 Draft、Revision、ChangeSet 和发布流程。</p>
+        </div>
+        <el-button icon="el-icon-refresh" @@click="load" :loading="loading">刷新</el-button>
+    </header>
+
+    <div class="pivot-page-catalog-toolbar">
+        <div class="pivot-page-catalog-search">
+            <el-input v-model="keyword" clearable prefix-icon="el-icon-search" placeholder="搜索模块、页面名称或 PageKey"></el-input>
+        </div>
+        <div class="pivot-page-catalog-status">
+            <el-select v-model="status" clearable placeholder="状态">
+                <el-option label="已发布" value="published"></el-option>
+                <el-option label="有草稿" value="draft"></el-option>
+                <el-option label="未创建" value="not-created"></el-option>
+            </el-select>
+        </div>
+        <div class="pivot-page-catalog-create">
+            <el-button type="primary" icon="el-icon-plus" @@click="openCreate">创建模块页面</el-button>
+        </div>
+    </div>
+
+    <el-card v-for="page in filteredPages" :key="page.moduleUid + '|' + page.pageKey"
+             class="pivot-page-catalog-card" shadow="hover">
+        <div class="pivot-page-catalog-head">
+            <div class="pivot-page-catalog-title">
+                <i :class="page.icon || 'fa fa-file-o'"></i>
+                <strong>{{page.title}}</strong>
+                <el-tag size="mini" type="info">{{page.moduleName}}</el-tag>
+                <el-tag size="mini" :type="page.isPublished ? 'success' : (page.currentRevision ? 'warning' : 'info')">
+                    {{page.isPublished ? '已发布' : (page.currentRevision ? '有草稿' : '未创建')}}
+                </el-tag>
+            </div>
+            <div class="pivot-page-catalog-actions">
+                <el-button size="mini" icon="el-icon-edit" type="primary" @@click="open(page.editorUrl)">编辑</el-button>
+                <el-button size="mini" icon="el-icon-view" @@click="open(page.runtimeUrl)">运行页</el-button>
+            </div>
+        </div>
+        <div class="pivot-page-catalog-meta">
+            PageKey：{{page.pageKey}} · Revision：{{page.currentRevision || 0}}
+        </div>
+    </el-card>
+    <el-empty v-if="!loading && !filteredPages.length" description="当前管理员暂无已注册的 XNCF 虚拟页面"></el-empty>
+
+    <el-dialog title="创建 XNCF 虚拟页面" :visible.sync="createVisible" width="520px">
+        <el-form label-position="top">
+            <el-form-item label="XNCF 模块" required>
+                <el-select v-model="createForm.moduleUid" filterable style="width:100%" placeholder="选择模块">
+                    <el-option v-for="module in modules" :key="module.uid"
+                               :label="module.menuName + '（' + module.uid + '）'"
+                               :value="module.uid"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="页面标识" required>
+                <el-input v-model="createForm.pageKey" maxlength="100"
+                          placeholder="例如：overview 或 operations-dashboard"></el-input>
+            </el-form-item>
+            <el-form-item label="页面名称" required>
+                <el-input v-model="createForm.title" maxlength="200"
+                          placeholder="例如：运营工作台"></el-input>
+            </el-form-item>
+            <el-form-item label="图标">
+                <el-input v-model="createForm.icon" placeholder="fa fa-file-o"></el-input>
+            </el-form-item>
+        </el-form>
+        <span slot="footer">
+            <el-button @@click="createVisible=false">取消</el-button>
+            <el-button type="primary" :loading="creating" @@click="createPage">创建并编辑</el-button>
+        </span>
+    </el-dialog>
+</div>
+
+@section scripts {
+    <script>
+        new Vue({
+            el: '#pivot-page-catalog',
+            data: {
+                pages: [],
+                modules: [],
+                keyword: '',
+                status: '',
+                loading: false,
+                creating: false,
+                createVisible: false,
+                createForm: { moduleUid: '', pageKey: '', title: '', icon: 'fa fa-file-o' }
+            },
+            computed: {
+                filteredPages() {
+                    const keyword = this.keyword.trim().toLowerCase();
+                    return this.pages.filter(page => {
+                        const matchesKeyword = !keyword ||
+                            [page.moduleName, page.title, page.pageKey]
+                                .some(value => String(value || '').toLowerCase().includes(keyword));
+                        const matchesStatus = !this.status ||
+                            (this.status === 'published' && page.isPublished) ||
+                            (this.status === 'draft' && !page.isPublished && page.currentRevision > 0) ||
+                            (this.status === 'not-created' && !page.currentRevision);
+                        return matchesKeyword && matchesStatus;
+                    });
+                }
+            },
+            created() { this.load(); },
+            methods: {
+                errorMessage(error, fallback) {
+                    const responseData = error &&
+                        error.response &&
+                        error.response.data;
+                    return (responseData && (
+                        responseData.errorMessage ||
+                        responseData.msg ||
+                        responseData.message)) ||
+                        (error && error.message) ||
+                        fallback;
+                },
+                showMessage(type, message) {
+                    const text = String(message || '');
+                    const api = this.$message;
+                    if (typeof api === 'function') {
+                        if (typeof api[type] === 'function') {
+                            return api[type](text);
+                        }
+                        return api({ type: type, message: text });
+                    }
+                    if (api && typeof api[type] === 'function') {
+                        return api[type](text);
+                    }
+                    const elementMessage = window.ELEMENT && window.ELEMENT.Message;
+                    if (typeof elementMessage === 'function') {
+                        if (typeof elementMessage[type] === 'function') {
+                            return elementMessage[type](text);
+                        }
+                        return elementMessage({ type: type, message: text });
+                    }
+                    console.error('[NCF][NeuCharPivotPages] ' + type + ': ' + text);
+                },
+                load() {
+                    this.loading = true;
+                    return service.get('@Url.Page("/NeuCharPivot/Pages", "List")', { customAlert: true })
+                        .then(response => {
+                            const payload = response.data || {};
+                            const data = payload.data || payload;
+                            this.pages = Array.isArray(data.pages)
+                                ? data.pages
+                                : (Array.isArray(data) ? data : []);
+                            this.modules = Array.isArray(data.modules) ? data.modules : [];
+                        })
+                        .catch(error => this.showMessage(
+                            'error',
+                            this.errorMessage(error, '虚拟页面加载失败')))
+                        .finally(() => { this.loading = false; });
+                },
+                openCreate() {
+                    this.createForm = {
+                        moduleUid: this.modules[0] ? this.modules[0].uid : '',
+                        pageKey: '',
+                        title: '',
+                        icon: 'fa fa-file-o'
+                    };
+                    this.createVisible = true;
+                },
+                createPage() {
+                    if (!this.createForm.moduleUid ||
+                        !this.createForm.pageKey.trim() ||
+                        !this.createForm.title.trim()) {
+                        this.showMessage('warning', '请选择模块并填写页面标识和名称。');
+                        return;
+                    }
+                    this.creating = true;
+                    return service.post('@Url.Page("/NeuCharPivot/Pages", "Create")', this.createForm, { customAlert: true })
+                        .then(response => {
+                            const payload = response.data || {};
+                            const result = payload.data || payload;
+                            if (payload.success === false) {
+                                throw new Error(payload.errorMessage || '页面创建失败');
+                            }
+                            this.createVisible = false;
+                            this.showMessage('success', '页面已创建，请继续编辑并保存草稿。');
+                            window.location.href = result.editorUrl;
+                        })
+                        .catch(error => this.showMessage(
+                            'error',
+                            this.errorMessage(error, '页面创建失败')))
+                        .finally(() => { this.creating = false; });
+                },
+                open(url) { window.location.href = url; }
+            }
+        });
+    </script>
+}

@@ -16,3 +16,7 @@ useful to users or belongs to a long-lived module guide, maintain it in
 The source code, tests, migrations, and runtime verification remain the
 authority for implementation status. A documentation page does not prove that
 a feature has been deployed, enabled, authorized, or verified in production.
+
+Current source-specific design baselines:
+
+- [WeixinManager 公众号业务管理系统 SPEC](./WeixinManager/official-account-management-spec.zh-CN.md)

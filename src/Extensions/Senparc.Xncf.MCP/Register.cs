@@ -34,6 +34,15 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Merge branch 'Developer' of https://github.com/NeuCharFramework/NcfPackageSources into Developer
 
+    Modified by: Senparc - 20261218
+    Change description: Register the request-aware MCP endpoint URL policy without configuration overrides.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Restrict loopback MCP endpoints to direct local requests.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Align shared AI package integration for compatible module builds.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -45,7 +54,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Server;
@@ -148,9 +156,8 @@ namespace Senparc.Xncf.MCP
                 services.AddDataProtection();
             services.AddScoped<MCPEndpointAppService>();
             services.AddScoped<MCPEndpointService>();
-            services.Configure<McpEndpointUrlPolicyOptions>(
-                configuration.GetSection("Mcp:Outbound"));
-            services.AddScoped<McpEndpointUrlPolicy>();
+                services.AddScoped<McpEndpointUrlPolicy>(provider =>
+                    new McpEndpointUrlPolicy(provider.GetRequiredService<IHttpContextAccessor>()));
             services.AddScoped<McpCapabilityPolicyEvaluator>();
             services.AddScoped<McpConnectionTestService>();
                 services.AddScoped<McpEndpointSecretProtector>();

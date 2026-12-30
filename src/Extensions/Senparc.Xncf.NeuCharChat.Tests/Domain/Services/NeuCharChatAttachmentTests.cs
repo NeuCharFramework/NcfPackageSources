@@ -250,6 +250,39 @@ public class NeuCharChatAttachmentTests
     }
 
     [TestMethod]
+    public async Task RtfPreview_ExtractsUnicodeAndRendersEscapedReadOnlyHtml()
+    {
+        var rtf = Encoding.ASCII.GetBytes(
+            @"{\rtf1\ansi\uc1\pard Hello \b bold\b0 \u20013?\par <script>\par}");
+        var builder = new WorkspaceRtfPreviewBuilder();
+
+        var preview = await builder.BuildAsync(rtf, "资料.rtf", default);
+        var document = WorkspaceRtfPreviewBuilder.ParseDocument(rtf);
+
+        StringAssert.Contains(preview.Html, "资料.rtf");
+        StringAssert.Contains(preview.Html, "<strong><span style=\"font-size:12pt\">bold</span></strong>");
+        StringAssert.Contains(preview.Html, "&lt;script&gt;");
+        StringAssert.Contains(preview.Html, "RTF 仅渲染文字和常见字符格式");
+        StringAssert.Contains(document.Sections[0].Text, "中");
+        Assert.IsFalse(preview.Html.Contains("<script>", StringComparison.OrdinalIgnoreCase));
+        Assert.AreEqual("application/rtf", WorkspaceTextFiles.ResolveContentType("资料.rtf"));
+        Assert.IsTrue(WorkspaceTextFiles.IsRtf("资料.rtf"));
+    }
+
+    [TestMethod]
+    public async Task RtfUpload_IsAcceptedAndLocallyParsed()
+    {
+        var rtf = Encoding.ASCII.GetBytes(@"{\rtf1\ansi\pard RTF attachment\par}");
+
+        var uploaded = await _attachments.UploadAsync(_session, Form(rtf, "资料.rtf"), null!, default);
+
+        CollectionAssert.AreEqual(rtf, _files[uploaded.RelativePath]);
+        Assert.AreEqual("资料.rtf", uploaded.Name);
+        Assert.AreEqual("rtf", uploaded.PreviewKind);
+        Assert.AreEqual("已本地解析", uploaded.LocalStatus);
+    }
+
+    [TestMethod]
     public async Task Office_PresentationOrderUsesRelationships_NotPartFilenameOrder()
     {
         var slides = Office(

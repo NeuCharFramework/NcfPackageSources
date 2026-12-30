@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
 
-    <Version>1.0.3-preview.5</Version>
+    <Version>1.0.4-preview.6</Version>
     <PackageReleaseNotes>[2026-07-04] v0.0.1 Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
         1. Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
         [2026-07-07] v0.0.2 Dependency updates from upstream modules
@@ -61,6 +61,9 @@
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Dependency update from Senparc.Xncf.XncfBuilder to 1.0.2-preview.3
         [2026-12-16] v1.0.3-preview.5 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
+        [2026-12-27] v1.0.4-preview.6 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.9
+        1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
+        2. Updated referenced Senparc packages for compatibility with the current module integrations.
 </PackageReleaseNotes>
     <Configurations>Debug;Release;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
   </PropertyGroup>
@@ -76,12 +79,13 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Senparc.Xncf.Swagger" Version="0.20.4-preview8" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.2" />
+    <PackageReference Include="Senparc.Xncf.Swagger" Version="1.0.1-preview.2" />
     <!--<ProjectReference Include="..\..\..\..\NcfPackageSources\src\Extensions\Senparc.Xncf.AgentsManager\Senparc.Xncf.AgentsManager.ForNcf.csproj" />-->
 
 
 
-    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="1.0.0-preview.1" />
+    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="1.0.2-preview.3" />
 
     <!-- <ProjectReference Include="..\..\..\..\NcfPackageSources\src\Extensions\Senparc.Xncf.AgentsManager\Senparc.Xncf.AgentsManager.csproj" /> -->
     <!-- <ProjectReference Include="..\..\..\..\NcfPackageSources\src\Basic\Senparc.Ncf.Core\Senparc.Ncf.Core.csproj" /> -->

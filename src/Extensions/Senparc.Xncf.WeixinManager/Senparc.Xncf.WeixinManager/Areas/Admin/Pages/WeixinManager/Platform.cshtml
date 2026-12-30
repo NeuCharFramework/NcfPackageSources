@@ -1,0 +1,252 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.PlatformModel
+@{
+    ViewData["Title"] = XR["PlatformHub.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["PlatformHub.Title"]</el-breadcrumb-item>
+    @if (Model.Selected != null)
+    {
+        <el-breadcrumb-item>@Model.Selected.Name</el-breadcrumb-item>
+    }
+}
+
+<div id="weixin-platform-hub" v-cloak class="weixin-manager-page weixin-platform-hub">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-weixin"></i> @XR["PlatformHub.Title"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-platform-hub-hint">@XR["PlatformHub.Hint"]</p>
+
+        @if (Model.Selected == null)
+        {
+            <div class="weixin-platform-architecture">
+                <div class="weixin-platform-architecture-node is-primary">
+                    <i class="fa fa-weixin"></i>
+                    <strong>@XR["PlatformHub.SharedCore"]</strong>
+                    <span>@XR["PlatformHub.SharedCoreHint"]</span>
+                </div>
+                <div class="weixin-platform-architecture-line"></div>
+                <div class="weixin-platform-architecture-caption">@XR["PlatformHub.BoundedContexts"]</div>
+            </div>
+        }
+        else
+        {
+            <el-alert type="@Model.Selected.StatusType" :closable="false" show-icon
+                      title="@Model.Selected.Status"></el-alert>
+            <div class="weixin-platform-detail">
+                <div class="weixin-platform-detail-title">
+                    <i class="@Model.Selected.Icon"></i>
+                    <div>
+                        <h2>@Model.Selected.Name</h2>
+                        <p>@Model.Selected.Summary</p>
+                    </div>
+                </div>
+                <el-divider></el-divider>
+                <h3>@XR["PlatformHub.BusinessScope"]</h3>
+                <p>@Model.Selected.Scope</p>
+                <div class="weixin-platform-actions">
+                    @if (Model.Accounts.Count > 0)
+                    {
+                        <el-select v-model="accountId" filterable :disabled="checking" @@change="switchAccount">
+                            @foreach (var account in Model.Accounts)
+                            {
+                                <el-option :value="@account.Id" label="@account.Name"></el-option>
+                            }
+                        </el-select>
+                    }
+                    else
+                    {
+                        <el-alert type="warning" show-icon :closable="false" title="@XR["AccountActions.Empty"]"></el-alert>
+                    }
+                    <a class="el-button el-button--primary"
+                       href="@Model.Selected.SettingsUrl" target="_blank" rel="noopener">
+                        <i class="el-icon-setting"></i> @XR["PlatformHub.Configure"]
+                    </a>
+                    @if (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.OfficialAccount)
+                    {
+                        <a class="el-button el-button--success" href="/Admin/WeixinManager/Operations?uid=@Model.Uid&accountId=@Model.Selected.AccountId">
+                            <i class="el-icon-s-data"></i> @XR["PlatformHub.OpenOperations"]
+                        </a>
+                    }
+                    @if (Model.Selected.AccountId > 0 &&
+                        (Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.MiniProgram ||
+                         Model.Selected.Kind == Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformKind.WorkWeixin))
+                    {
+                        <el-button type="info" :loading="checking" @@click="checkConnection">
+                            <i class="el-icon-connection"></i> @XR["PlatformHub.CheckConnection"]
+                        </el-button>
+                    }
+                    <el-button icon="el-icon-refresh" @@click="refresh">@XR["AccountActions.Refresh"]</el-button>
+                    @if (Model.Selected.AccountId > 0)
+                    {
+                        var platformType = Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformHubCatalog.Require(Model.Selected.Key).SdkPlatformType;
+                        <a class="el-button" href="@Url.Page("Audit", new { uid = Model.Uid, platformType, accountId = Model.Selected.AccountId })">@XR["Audit.Title"]</a>
+                        <a class="el-button el-button--text" href="@Url.Page("Audit", new { uid = Model.Uid, platformType, accountId = Model.Selected.AccountId, success = false })">@XR["Audit.Title"] · @XR["Audit.Fail"]</a>
+                    }
+                </div>
+                <el-table v-if="connectionResults.length" :data="connectionResults" border size="mini" class="weixin-platform-connection-table">
+                    <el-table-column prop="platform" :label="ncfST('PlatformHub.Platform')" width="180"></el-table-column>
+                    <el-table-column :label="ncfST('Audit.Result')" width="120">
+                        <template slot-scope="scope">
+                            <el-tag size="mini" :type="scope.row.success ? 'success' : 'danger'">
+                                {{ scope.row.success ? ncfST('PlatformHub.ConnectionSucceeded') : ncfST('PlatformHub.ConnectionFailed') }}
+                            </el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="code" :label="ncfST('PlatformHub.ConnectionCode')"></el-table-column>
+                </el-table>
+                @if (!Model.Selected.IsImplemented)
+                {
+                    <el-alert type="info" :closable="false" show-icon
+                              title="@XR["PlatformHub.InDevelopmentHint"]"></el-alert>
+                }
+            </div>
+            <el-divider></el-divider>
+            <div class="weixin-platform-section-heading">
+                <h3>@XR["PlatformHub.FunctionAreas"]</h3>
+                <span>@XR["PlatformHub.OperatorWorkflowHint"]</span>
+            </div>
+            @if (Model.SelectedSection != null)
+            {
+                <el-alert type="@Model.SelectedSection.StatusType" :closable="false" show-icon
+                          title="@Model.SelectedSection.Status"></el-alert>
+                <div class="weixin-platform-selected-section">
+                    <h3>@Model.SelectedSection.Title</h3>
+                    <p>@Model.SelectedSection.Summary</p>
+                    @if (Model.SelectedSection.StatusType == "warning")
+                    {
+                        <p class="weixin-platform-development-note">@XR["PlatformHub.InDevelopmentHint"]</p>
+                    }
+                </div>
+            }
+            <el-row :gutter="14" class="weixin-platform-section-grid">
+                @foreach (var functionArea in Model.Sections)
+                {
+                    <el-col :xs="24" :sm="12" :lg="8">
+                        <el-card shadow="hover" class="weixin-platform-section-card">
+                            <div class="weixin-platform-section-card-heading">
+                                <h4>@functionArea.Title</h4>
+                                <el-tag size="mini" type="@functionArea.StatusType">@functionArea.Status</el-tag>
+                            </div>
+                            <p>@functionArea.Summary</p>
+                            <a class="el-button el-button--small el-button--primary" href="@functionArea.Url">
+                                @XR["PlatformHub.OpenFunctionArea"]
+                            </a>
+                        </el-card>
+                    </el-col>
+                }
+            </el-row>
+        }
+
+        <el-row :gutter="18" class="weixin-platform-card-grid">
+            @foreach (var card in Model.Cards)
+            {
+                <el-col :xs="24" :sm="12" :lg="8">
+                    <el-card shadow="hover" class="weixin-platform-card">
+                        <div class="weixin-platform-card-icon"><i class="@card.Icon"></i></div>
+                        <div class="weixin-platform-card-heading">
+                            <h3>@card.Name</h3>
+                            <el-tag size="mini" type="@card.StatusType">@card.Status</el-tag>
+                        </div>
+                        <p>@card.Summary</p>
+                        <div class="weixin-platform-card-meta">
+                            <span>@XR["PlatformHub.ConfiguredProfiles"]: @card.ConfiguredCount</span>
+                            <span>@XR["PlatformHub.Enabled"]: @(card.Enabled ? XR["PlatformHub.Yes"] : XR["PlatformHub.No"])</span>
+                        </div>
+                        <div class="weixin-platform-card-actions">
+                            <a class="el-button el-button--primary el-button--small" href="@card.HubUrl">
+                                @XR["PlatformHub.Enter"]
+                            </a>
+                            <a class="el-button el-button--default el-button--small" href="@card.SettingsUrl">
+                                @XR["PlatformHub.Configure"]
+                            </a>
+                        </div>
+                    </el-card>
+                </el-col>
+            }
+        </el-row>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-platform-hub-hint { color:var(--admin-muted); margin:0 0 18px; }
+        .weixin-platform-architecture { display:flex; flex-direction:column; align-items:center; padding:8px 0 18px; }
+        .weixin-platform-architecture-node { display:flex; flex-direction:column; align-items:center; gap:5px; padding:16px 30px; border:1px solid var(--admin-border); border-radius:12px; color:var(--admin-text); background:var(--admin-input-bg); text-align:center; }
+        .weixin-platform-architecture-node i { font-size:26px; color:#07c160; }
+        .weixin-platform-architecture-node span { color:var(--admin-muted); font-size:12px; }
+        .weixin-platform-architecture-line { height:24px; border-left:1px dashed var(--admin-border); }
+        .weixin-platform-architecture-caption { color:var(--admin-muted); font-size:13px; }
+        .weixin-platform-detail { padding:18px 0 4px; }
+        .weixin-platform-detail-title { display:flex; align-items:center; gap:14px; color:var(--admin-text); }
+        .weixin-platform-detail-title > i { font-size:32px; color:#07c160; }
+        .weixin-platform-detail-title h2 { margin:0 0 4px; }
+        .weixin-platform-detail-title p, .weixin-platform-detail p { color:var(--admin-muted); }
+        .weixin-platform-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+        .weixin-platform-card-grid { margin-top:4px; }
+        .weixin-platform-card { min-height:230px; margin-bottom:18px; background:var(--admin-card-bg); }
+        .weixin-platform-card-icon { color:#07c160; font-size:26px; margin-bottom:8px; }
+        .weixin-platform-card-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+        .weixin-platform-card-heading h3 { margin:0; color:var(--admin-text); }
+        .weixin-platform-card p { color:var(--admin-muted); min-height:42px; line-height:1.6; }
+        .weixin-platform-card-meta { display:flex; flex-direction:column; gap:4px; color:var(--admin-muted); font-size:12px; }
+        .weixin-platform-card-actions { display:flex; gap:8px; margin-top:14px; }
+        .weixin-platform-section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+        .weixin-platform-section-heading h3 { color:var(--admin-text); }
+        .weixin-platform-section-heading span { color:var(--admin-muted); font-size:12px; }
+        .weixin-platform-section-grid { margin-top:8px; }
+        .weixin-platform-section-card { min-height:175px; margin-bottom:14px; background:var(--admin-card-bg); }
+        .weixin-platform-section-card-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .weixin-platform-section-card-heading h4 { margin:0; color:var(--admin-text); }
+        .weixin-platform-section-card p, .weixin-platform-selected-section p { color:var(--admin-muted); line-height:1.6; min-height:38px; }
+        .weixin-platform-selected-section { padding:12px 0; }
+        .weixin-platform-development-note { color:var(--admin-warning, #e6a23c) !important; }
+        .weixin-platform-connection-table { margin:8px 0 16px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-platform-hub',
+            data: {
+                accountId: @(Model.Selected?.AccountId ?? 0),
+                checking: false,
+                connectionResults: []
+            },
+            methods: {
+                refresh() { window.location.reload(); },
+                switchAccount(id) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('accountId', id);
+                    window.location.assign(url);
+                },
+                checkConnection() {
+                    if (this.checking) return;
+                    this.checking = true;
+                    return service.post('@Url.Page("Platform")?handler=CheckAjax&uid=@Model.Uid', {
+                        accountId: @((Model.Selected?.AccountId ?? 0))
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('PlatformHub.ConnectionCheckFailed'));
+                            this.connectionResults = (body.data || {}).results || [];
+                            if (this.connectionResults.length && this.connectionResults.every(row => row.success))
+                                this.$message.success(ncfST('PlatformHub.ConnectionChecked'));
+                            else this.$message.error(ncfST('PlatformHub.ConnectionCheckFailed'));
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('PlatformHub.ConnectionCheckFailed')); })
+                        .finally(() => { this.checking = false; });
+                }
+            }
+        });
+    </script>
+}

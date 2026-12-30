@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.1-preview.2</Version>
+    <Version>1.0.2-preview.3</Version>
     <AssemblyName>Senparc.Xncf.AIKernel.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Xncf.AIKernel.Abstractions</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -40,7 +40,9 @@
         [2026-12-06] v1.0.1-preview.2 Add module-neutral Training Studio evidence and feedback contracts.
         1. Support Chat, Prompt and Agents integrations without referencing AIKernel database entities.
         2. Define supervised, preference and rewarded-trajectory data boundaries.
-    </PackageReleaseNotes>
+        [2026-12-27] v1.0.2-preview.3 Dependency update from Senparc.Ncf.Shared.Abstractions to 1.1.0-preview.4.
+        1. Updated the package version for downstream compatibility with Senparc.Ncf.Shared.Abstractions 1.1.0-preview.4.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

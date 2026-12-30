@@ -153,6 +153,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Oracle
                         .HasMaxLength(300)
                         .HasColumnType("NVARCHAR2(300)");
 
+                    b.Property<string>("ConnectorInstanceIdsJson")
+                        .HasColumnType("NCLOB");
+
                     b.Property<bool>("Flag")
                         .HasColumnType("NUMBER(1)");
 
@@ -237,6 +240,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.Oracle
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("NVARCHAR2(300)");
+
+                    b.Property<string>("SelectedFunctionKeysJson")
+                        .HasColumnType("NCLOB");
 
                     b.Property<int>("SessionId")
                         .HasColumnType("NUMBER(10)");

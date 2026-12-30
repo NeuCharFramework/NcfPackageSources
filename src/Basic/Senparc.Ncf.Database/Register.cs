@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Ncf.Database capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -42,7 +45,7 @@ namespace Senparc.Ncf.Database
     /// <see cref="DatabaseConfigurationFactory.Instance"/>. This class does not
     /// register a database provider by itself; the selected configuration is
     /// consumed later when NCF creates or configures an EF Core context.
-    /// </summary>
+    /// </remarks>
     public static class Register
     {
         #region UseNcfDatabase

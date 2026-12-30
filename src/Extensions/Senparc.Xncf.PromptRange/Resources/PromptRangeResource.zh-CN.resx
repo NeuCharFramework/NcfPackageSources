@@ -37,7 +37,7 @@
   <data name="Dashboard.Trend" xml:space="preserve"><value>打靶趋势（近 {0} 天）</value></data>
   <data name="Dashboard.TrendSubtitle" xml:space="preserve"><value>调用次数 / 平均分</value></data>
   <data name="Dashboard.ModelDistribution" xml:space="preserve"><value>模型调用分布</value></data>
-  <data name="Dashboard.TopModels" xml:space="preserve"><value>Top {0}</value></data>
+  <data name="Dashboard.TopModels" xml:space="preserve"><value>热门模型 {0}</value></data>
   <data name="Dashboard.TopPrompts" xml:space="preserve"><value>高频 Prompt 排行</value></data>
   <data name="Dashboard.PromptPage" xml:space="preserve"><value>前往 Prompt 页面</value></data>
   <data name="Dashboard.Range" xml:space="preserve"><value>靶场</value></data>
@@ -70,7 +70,7 @@
   <data name="Dashboard.ActivePrompt" xml:space="preserve"><value>近7天活跃靶道 {0}</value></data>
   <data name="Dashboard.AverageLatency" xml:space="preserve"><value>平均响应耗时</value></data>
   <data name="Dashboard.AllResults" xml:space="preserve"><value>全量打靶结果统计</value></data>
-  <data name="Dashboard.UnknownModel" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Dashboard.UnknownModel" xml:space="preserve"><value>未知模型</value></data>
   <data name="Dashboard.ModelPrefix" xml:space="preserve"><value>Model#{0}</value></data>
   <data name="Dashboard.Refreshed" xml:space="preserve"><value>看板已刷新</value></data>
   <data name="Auth.SessionExpired" xml:space="preserve"><value>登录已过期，请重新登录</value></data>
@@ -408,7 +408,7 @@
   <data name="Frontend.PromptRange.TheAgentIsReasoningAndCallingToolsThisMayTakeSeveralMinutes" xml:space="preserve"><value>Agent 正在推理并调用工具（可能需要数分钟，请勿关闭此窗口）…</value></data>
   <data name="Frontend.PromptRange.CodeCopied" xml:space="preserve"><value>代码复制成功</value></data>
   <data name="Frontend.PromptRange.FailedToCopyCode" xml:space="preserve"><value>代码复制失败</value></data>
-  <data name="Frontend.PromptRange.Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Frontend.PromptRange.Copy" xml:space="preserve"><value>复制</value></data>
   <data name="Frontend.PromptRange.AvailableModel" xml:space="preserve"><value>个可用 Model</value></data>
   <data name="Frontend.PromptRange.OptimizationDidNotCompleteSuccessfully" xml:space="preserve"><value>优化未成功</value></data>
   <data name="Frontend.PromptRange.OptimizationIsInProgressPleaseDoNotClickAgain" xml:space="preserve"><value>优化正在进行中，请勿重复点击</value></data>
@@ -883,59 +883,59 @@
     <value>Source：</value>
   </data>
   <data name="Frontend.PromptRange.Score" xml:space="preserve">
-    <value>Score:</value>
+    <value>评分：</value>
   </data>
   <data name="Frontend.PromptRange.SystemMessagePrompt" xml:space="preserve">
-    <value>System Message (Prompt)</value>
+    <value>系统消息（提示词）</value>
   </data>
   <data name="Frontend.PromptRange.GeneratedImage" xml:space="preserve">
-    <value>Generated Image</value>
+    <value>生成的图像</value>
   </data>
   <data name="Frontend.PromptRange.FunctionCall" xml:space="preserve">
-    <value>Function Calls</value>
+    <value>函数调用</value>
   </data>
 
   <data name="Frontend.PromptRange.APIVersion" xml:space="preserve">
-    <value>API Version</value>
+    <value>API 版本</value>
   </data>
   <data name="Frontend.PromptRange.EnterAPIVersionAlternate" xml:space="preserve">
     <value>请输入API Version</value>
   </data>
   <data name="Frontend.PromptRange.APIKey" xml:space="preserve">
-    <value>API key</value>
+    <value>API 密钥</value>
   </data>
   <data name="Frontend.PromptRange.EnterAPIKeyAlternate" xml:space="preserve">
     <value>请输入API key</value>
   </data>
   <data name="Frontend.PromptRange.Endpoint" xml:space="preserve">
-    <value>End Point</value>
+    <value>终结点</value>
   </data>
   <data name="Frontend.PromptRange.EnterAnEndpoint" xml:space="preserve">
     <value>请输入End Point</value>
   </data>
   <data name="Frontend.PromptRange.OrganizationID" xml:space="preserve">
-    <value>Organization Id</value>
+    <value>组织 ID</value>
   </data>
   <data name="Frontend.PromptRange.Temperature" xml:space="preserve">
-    <value>Temperature</value>
+    <value>温度</value>
   </data>
   <data name="Frontend.PromptRange.MaxTokenCount" xml:space="preserve">
-    <value>Max Tokens</value>
+    <value>最大 Token 数</value>
   </data>
   <data name="Frontend.PromptRange.TopPSamplingValue" xml:space="preserve">
     <value>Top P</value>
   </data>
   <data name="Frontend.PromptRange.PresencePenalty" xml:space="preserve">
-    <value>Presence Penalty</value>
+    <value>存在惩罚</value>
   </data>
   <data name="Frontend.PromptRange.FrequencyPenalty" xml:space="preserve">
-    <value>Frequency Penalty</value>
+    <value>频率惩罚</value>
   </data>
   <data name="Frontend.PromptRange.PromptCatalyzerAgent" xml:space="preserve">
-    <value>PromptCatalyzer Agent</value>
+    <value>提示词催化智能体</value>
   </data>
   <data name="Frontend.PromptRange.AIModel" xml:space="preserve">
-    <value>AI Model</value>
+    <value>AI 模型</value>
   </data>
   <data name="Frontend.PromptRange.NoModelsFoundToDelete" xml:space="preserve">
     <value>未找到任何要删除的模型！</value>
@@ -1354,9 +1354,9 @@ workspace_write 的 relativePath 必须是非空的 Workspace 相对文件路径
   <data name="Frontend.PromptRange.AgentValueCreatedSuccessfully" xml:space="preserve"><value>智能体「{0}」创建成功！</value></data>
   <data name="Frontend.PromptRange.FullscreenRequestFailed" xml:space="preserve"><value>全屏请求失败:</value></data>
 
-  <data name="Frontend.PromptRange.Top20" xml:space="preserve"><value>Top 20%</value></data>
-  <data name="Frontend.PromptRange.Top40" xml:space="preserve"><value>Top 40%</value></data>
-  <data name="Frontend.PromptRange.Bottom20" xml:space="preserve"><value>Bottom 20%</value></data>
+  <data name="Frontend.PromptRange.Top20" xml:space="preserve"><value>前 20%</value></data>
+  <data name="Frontend.PromptRange.Top40" xml:space="preserve"><value>前 40%</value></data>
+  <data name="Frontend.PromptRange.Bottom20" xml:space="preserve"><value>后 20%</value></data>
   <data name="Frontend.PromptRange.SelectedValue" xml:space="preserve"><value>已选择：{0}</value></data>
   <data name="Frontend.PromptRange.TheFileIsEmptyOrExceedsTheOnlinePreviewSizeLimit" xml:space="preserve"><value>文件为空或超过在线预览大小限制。</value></data>
   <data name="Frontend.PromptRange.TheSelectedModelCreatesTheDefaultPromptCatalyzerPromptAnotherModelCanBe" xml:space="preserve"><value>选择的 Model 将用于创建 "PromptCatalyzer" 默认 Prompt，之后可以在优化时选择其他 Model。</value></data>

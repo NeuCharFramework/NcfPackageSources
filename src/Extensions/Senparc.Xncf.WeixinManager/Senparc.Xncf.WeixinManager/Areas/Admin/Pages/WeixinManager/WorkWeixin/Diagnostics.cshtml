@@ -1,0 +1,134 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.DiagnosticsModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "企业微信目录诊断";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-diagnostics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>企业微信目录诊断</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-work-diagnostics-intro">
+            只读读取企业微信部门、成员 ID 和应用列表。成员 ID 接口会按 SDK 游标完整同步，
+            页面不会显示 Corp Secret 或 AccessToken。
+        </p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading || !accounts.length">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" :disabled="!accountId"
+                       @@click="loadDiagnostics">
+                读取并同步诊断
+            </el-button>
+            <a class="el-button" href="@Url.Page("../Settings", new { uid = Model.Uid })">
+                微信统一配置
+            </a>
+            <a class="el-button" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">
+                成员与客户库存
+            </a>
+        </div>
+        <el-alert v-if="!accounts.length" type="warning" show-icon :closable="false"
+                  title="尚未配置企业微信账号，请先保存 CorpId 和企业微信 Secret。"></el-alert>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <template v-if="result">
+            <el-descriptions :column="3" border size="small" class="weixin-work-summary">
+                <el-descriptions-item label="账号">{{ result.accountName }}</el-descriptions-item>
+                <el-descriptions-item label="CorpId">{{ result.corpId }}</el-descriptions-item>
+                <el-descriptions-item label="检查时间">{{ formatTime(result.checkedAt) }}</el-descriptions-item>
+            </el-descriptions>
+
+            <el-row :gutter="16" class="weixin-work-grid">
+                <el-col :xs="24" :lg="8">
+                    <el-card shadow="never">
+                        <div slot="header">部门 ({{ result.departments.length }})</div>
+                        <el-table :data="result.departments" size="small" max-height="520">
+                            <el-table-column prop="id" label="ID" width="90"></el-table-column>
+                            <el-table-column prop="name" label="名称" min-width="140"></el-table-column>
+                            <el-table-column prop="parentId" label="上级 ID" width="90"></el-table-column>
+                            <el-table-column prop="order" label="排序" width="80"></el-table-column>
+                        </el-table>
+                    </el-card>
+                </el-col>
+                <el-col :xs="24" :lg="8">
+                    <el-card shadow="never">
+                        <div slot="header">成员 ID ({{ result.memberIds.length }})</div>
+                        <el-table :data="result.memberIds" size="small" max-height="520">
+                            <el-table-column prop="userId" label="UserId" min-width="180"></el-table-column>
+                            <el-table-column prop="departmentId" label="部门 ID" width="100"></el-table-column>
+                        </el-table>
+                    </el-card>
+                </el-col>
+                <el-col :xs="24" :lg="8">
+                    <el-card shadow="never">
+                        <div slot="header">应用 ({{ result.applications.length }})</div>
+                        <el-table :data="result.applications" size="small" max-height="520">
+                            <el-table-column prop="agentId" label="AgentId" width="100"></el-table-column>
+                            <el-table-column prop="name" label="名称" min-width="140"></el-table-column>
+                        </el-table>
+                    </el-card>
+                </el-col>
+            </el-row>
+        </template>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-diagnostics-intro { color:var(--admin-muted); }
+        .weixin-work-summary { margin-top:18px; }
+        .weixin-work-grid { margin-top:16px; }
+        .weixin-work-grid .el-card { margin-bottom:16px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-diagnostics',
+            data: {
+                accountId: @Model.AccountId,
+                result: null,
+                error: '',
+                loading: false
+            },
+            methods: {
+                loadDiagnostics() {
+                    if (!this.accountId || this.loading) return;
+                    this.loading = true;
+                    this.error = '';
+                    return service.get('@Url.Page("Diagnostics")?handler=Ajax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '企业微信诊断读取失败。');
+                            this.result = body.data;
+                            this.$message.success('企业微信诊断读取完成。');
+                        })
+                        .catch(error => {
+                            this.error = error.message || '企业微信诊断读取失败。';
+                            this.$message.error(this.error);
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                formatTime(value) { return value ? new Date(value).toLocaleString() : ''; }
+            }
+        });
+    </script>
+}

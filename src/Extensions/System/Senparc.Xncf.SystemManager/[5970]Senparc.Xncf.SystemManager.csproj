@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.1.0-preview.4</Version>
     <AssemblyName>Senparc.Xncf.SystemManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.SystemManager</RootNamespace>
     <GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' ">true</GeneratePackageOnBuild>
@@ -106,7 +106,14 @@
         [2026-12-14] Avoid logging system configuration credentials.
         [2026-12-15] v1.0.2-preview.3 Improve system configuration logging.
         1. Improved system configuration diagnostics while preserving existing configuration behavior.
-    </PackageReleaseNotes>
+        [2026-12-27] v1.1.0-preview.4 Promote safe Agent and Workflow ChangeSets after approval.
+        1. Add a bounded approval-and-promotion operation for Agent and Workflow targets.
+        2. Retain approval-only behavior for other ChangeSet types and record lifecycle evidence at each stage.
+        3. Updated referenced Senparc packages for compatibility with the current module integrations.
+        4. enhance admin theme management and UI components.
+        5. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+        6. Refined affected module integration behavior while preserving the existing public contract.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>
@@ -131,8 +138,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
-    <PackageReference Include="Senparc.NeuChar.App" Version="1.6.0" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
+    <PackageReference Include="Senparc.NeuChar.App" Version="1.7.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />

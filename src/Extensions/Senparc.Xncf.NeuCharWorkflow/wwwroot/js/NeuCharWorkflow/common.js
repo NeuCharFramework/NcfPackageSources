@@ -54,13 +54,24 @@
             if (Array.isArray(normalized.options)) {
                 normalized.options = normalized.options.map(option => {
                     const result = option && typeof option === 'object' ? { ...option } : {};
-                    [['value', 'Value'], ['text', 'Text'], ['note', 'Note'], ['defaultSelected', 'DefaultSelected']]
+                    [['value', 'Value'], ['text', 'Text'], ['note', 'Note'], ['defaultSelected', 'DefaultSelected'], ['bindData', 'BindData']]
                         .forEach(([key, legacyKey]) => {
                             if (!Object.prototype.hasOwnProperty.call(result, key) &&
                                 Object.prototype.hasOwnProperty.call(result, legacyKey)) {
                                 result[key] = result[legacyKey];
                             }
                         });
+                    if (result.bindData && typeof result.bindData === 'object') {
+                        const bindData = { ...result.bindData };
+                        [['instanceId', 'InstanceId'], ['connectorKey', 'ConnectorKey']]
+                            .forEach(([key, legacyKey]) => {
+                                if (!Object.prototype.hasOwnProperty.call(bindData, key) &&
+                                    Object.prototype.hasOwnProperty.call(bindData, legacyKey)) {
+                                    bindData[key] = bindData[legacyKey];
+                                }
+                            });
+                        result.bindData = bindData;
+                    }
                     return result;
                 });
             }

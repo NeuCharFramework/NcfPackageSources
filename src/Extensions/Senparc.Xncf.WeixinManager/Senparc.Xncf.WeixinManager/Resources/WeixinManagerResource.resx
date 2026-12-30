@@ -30,6 +30,24 @@
   <data name="Area.WeixinManager.Users" xml:space="preserve">
     <value>用户管理</value>
   </data>
+  <data name="Area.WeixinManager.OAuth" xml:space="preserve">
+    <value>网页授权</value>
+  </data>
+  <data name="Area.WeixinManager.Menu" xml:space="preserve">
+    <value>自定义菜单</value>
+  </data>
+  <data name="Area.WeixinManager.Draft" xml:space="preserve">
+    <value>草稿箱</value>
+  </data>
+  <data name="Mp.OAuth.Title" xml:space="preserve">
+    <value>网页授权</value>
+  </data>
+  <data name="Mp.Menu.Title" xml:space="preserve">
+    <value>自定义菜单</value>
+  </data>
+  <data name="Mp.Draft.Title" xml:space="preserve">
+    <value>草稿箱</value>
+  </data>
   <data name="Account.EditTitle" xml:space="preserve">
     <value>Edit Official Account</value>
   </data>
@@ -125,6 +143,9 @@
   </data>
   <data name="Frontend.WeixinManager.Notes" xml:space="preserve">
     <value>备注</value>
+  </data>
+  <data name="Frontend.WeixinManager.AppId" xml:space="preserve">
+    <value>AppId</value>
   </data>
   <data name="Frontend.WeixinManager.Description" xml:space="preserve">
     <value>说明</value>
@@ -448,4 +469,669 @@
   <data name="Settings.PaymentV3" xml:space="preserve"><value>微信支付 V3</value></data>
   <data name="Settings.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
   <data name="Settings.Agent" xml:space="preserve"><value>扩展及代理</value></data>
+  <data name="Area.Capabilities" xml:space="preserve"><value>能力矩阵</value></data>
+  <data name="Area.TokenHealth" xml:space="preserve"><value>Token 健康</value></data>
+  <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin 能力矩阵</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>已引用的 Senparc.Weixin 包提供的接口类及本模块的覆盖进度。SDK 不支持的能力列为缺口，不会被模拟。</value></data>
+  <data name="Capability.Platform" xml:space="preserve"><value>平台</value></data>
+  <data name="Capability.ApiClasses" xml:space="preserve"><value>接口类</value></data>
+  <data name="Capability.Methods" xml:space="preserve"><value>方法数</value></data>
+  <data name="Capability.Delivered" xml:space="preserve"><value>已完整交付</value></data>
+  <data name="Capability.Gaps" xml:space="preserve"><value>SDK 缺口</value></data>
+  <data name="Capability.ApiClass" xml:space="preserve"><value>接口类</value></data>
+  <data name="Capability.Risk" xml:space="preserve"><value>风险</value></data>
+  <data name="Capability.Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Capability.Keyword" xml:space="preserve"><value>接口类或分类</value></data>
+  <data name="Capability.Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="Capability.AllPlatforms" xml:space="preserve"><value>全部平台</value></data>
+  <data name="Capability.AllStatuses" xml:space="preserve"><value>全部状态</value></data>
+  <data name="Capability.AllRisks" xml:space="preserve"><value>全部风险等级</value></data>
+  <data name="Capability.Empty" xml:space="preserve"><value>没有符合筛选条件的能力。</value></data>
+  <data name="Capability.PageInfo" xml:space="preserve"><value>第 {0} / {1} 页（共 {2} 项）</value></data>
+  <data name="Capability.Prev" xml:space="preserve"><value>上一页</value></data>
+  <data name="Capability.Next" xml:space="preserve"><value>下一页</value></data>
+  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>微信支付 APIv3（订单、退款、账单、分账、优惠券、服务商）由 Senparc.Weixin.TenPayV3 包提供，当前未引用，暂不支持。</value></data>
+  <data name="Platform.OfficialAccount" xml:space="preserve"><value>公众号</value></data>
+  <data name="Platform.MiniProgram" xml:space="preserve"><value>小程序</value></data>
+  <data name="Platform.Payment" xml:space="preserve"><value>微信支付</value></data>
+  <data name="Platform.WorkWeixin" xml:space="preserve"><value>企业微信</value></data>
+  <data name="Platform.OpenPlatform" xml:space="preserve"><value>开放平台</value></data>
+  <data name="PlatformHub.Title" xml:space="preserve"><value>微信平台中心</value></data>
+  <data name="PlatformHub.Hint" xml:space="preserve"><value>以统一的账号、凭据、权限、审计和任务基础，分别管理公众号、小程序、微信支付、企业微信和开放平台。</value></data>
+  <data name="PlatformHub.SharedCore" xml:space="preserve"><value>微信统一基础</value></data>
+  <data name="PlatformHub.SharedCoreHint" xml:space="preserve"><value>账号、凭据保护、Token 健康、权限和审计</value></data>
+  <data name="PlatformHub.BoundedContexts" xml:space="preserve"><value>按业务边界进入各平台管理中心</value></data>
+  <data name="PlatformHub.BusinessScope" xml:space="preserve"><value>业务范围</value></data>
+  <data name="PlatformHub.Configure" xml:space="preserve"><value>配置平台</value></data>
+  <data name="PlatformHub.Enter" xml:space="preserve"><value>进入中心</value></data>
+  <data name="PlatformHub.OpenOperations" xml:space="preserve"><value>打开运营中心</value></data>
+  <data name="PlatformHub.InDevelopmentHint" xml:space="preserve"><value>该平台的业务接口和运营页面正在按 SPEC 分阶段开发，当前先提供配置、边界和能力路线图。</value></data>
+  <data name="PlatformHub.ConfiguredProfiles" xml:space="preserve"><value>配置档案</value></data>
+  <data name="PlatformHub.Enabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="PlatformHub.Yes" xml:space="preserve"><value>是</value></data>
+  <data name="PlatformHub.No" xml:space="preserve"><value>否</value></data>
+  <data name="PlatformHub.Available" xml:space="preserve"><value>已交付</value></data>
+  <data name="PlatformHub.InDevelopment" xml:space="preserve"><value>开发中</value></data>
+  <data name="PlatformHub.OfficialAccountSummary" xml:space="preserve"><value>内容运营、用户标签、菜单、素材、互动、群发和数据分析。</value></data>
+  <data name="PlatformHub.OfficialAccountScope" xml:space="preserve"><value>公众号运营人员可以在统一后台完成文章制作、素材复用、草稿发布、用户分群、自动回复和运营分析。</value></data>
+  <data name="PlatformHub.MiniProgramSummary" xml:space="preserve"><value>小程序账号、版本、体验成员、代码上传、审核和发布。</value></data>
+  <data name="PlatformHub.MiniProgramScope" xml:space="preserve"><value>直连账号可分析访问、创建推广链接、发送订阅消息。版本发布和体验成员使用开放平台授权。</value></data>
+  <data name="PlatformHub.PaymentSummary" xml:space="preserve"><value>商户、证书、订单、退款、账单、分账和支付通知。</value></data>
+  <data name="PlatformHub.PaymentScope" xml:space="preserve"><value>先检查商户配置，再选择 API v3 或旧版订单流程。根据商户退款单号跟踪进度，按日下载账单。</value></data>
+  <data name="PlatformHub.WorkWeixinSummary" xml:space="preserve"><value>企业、应用、通讯录、客户联系、素材和消息运营。</value></data>
+  <data name="PlatformHub.WorkWeixinScope" xml:space="preserve"><value>确认应用和通讯录权限，管理客户标签、客服会话与素材，核对接收范围后发送通知。</value></data>
+  <data name="PlatformHub.OpenPlatformSummary" xml:space="preserve"><value>第三方平台、组件凭据、授权应用、授权回调和代运营。</value></data>
+  <data name="PlatformHub.OpenPlatformScope" xml:space="preserve"><value>验证组件回调，获取授权，维护应用授权状态和代码模板。</value></data>
+  <data name="PlatformHub.Overview" xml:space="preserve"><value>平台总览</value></data>
+  <data name="PlatformHub.FunctionAreas" xml:space="preserve"><value>功能分区</value></data>
+  <data name="PlatformHub.OperatorWorkflowHint" xml:space="preserve"><value>按运营人员的工作流进入具体业务页面</value></data>
+  <data name="PlatformHub.OpenFunctionArea" xml:space="preserve"><value>打开功能</value></data>
+  <data name="PlatformHub.Section.OfficialAccounts" xml:space="preserve"><value>公众号账号</value></data>
+  <data name="PlatformHub.Section.OfficialAccountsSummary" xml:space="preserve"><value>账号接入、凭据状态、启停和连通性检查。</value></data>
+  <data name="PlatformHub.Section.OfficialContent" xml:space="preserve"><value>内容运营</value></data>
+  <data name="PlatformHub.Section.OfficialContentSummary" xml:space="preserve"><value>文章、草稿、素材、发布记录和审核工作流。</value></data>
+  <data name="PlatformHub.Section.OfficialAudience" xml:space="preserve"><value>用户与分群</value></data>
+  <data name="PlatformHub.Section.OfficialAudienceSummary" xml:space="preserve"><value>用户同步、标签、批量运营和授权记录。</value></data>
+  <data name="PlatformHub.Section.OfficialEngagement" xml:space="preserve"><value>互动与客服</value></data>
+  <data name="PlatformHub.Section.OfficialEngagementSummary" xml:space="preserve"><value>自动回复、消息收件箱、客服会话、模板消息和群发任务。</value></data>
+  <data name="PlatformHub.Section.OfficialAnalytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="PlatformHub.Section.OfficialAnalyticsSummary" xml:space="preserve"><value>用户、内容、消息和渠道数据快照。</value></data>
+  <data name="PlatformHub.Section.MiniAccounts" xml:space="preserve"><value>小程序账号</value></data>
+  <data name="PlatformHub.Section.MiniAccountsSummary" xml:space="preserve"><value>小程序 AppId、凭据和基础接入配置。</value></data>
+  <data name="PlatformHub.Section.MiniVersions" xml:space="preserve"><value>版本与发布</value></data>
+  <data name="PlatformHub.Section.MiniVersionsSummary" xml:space="preserve"><value>通过开放平台授权的小程序提交版本、审核和发布。</value></data>
+  <data name="PlatformHub.Section.MiniOperations" xml:space="preserve"><value>运营与增长</value></data>
+  <data name="PlatformHub.Section.MiniOperationsSummary" xml:space="preserve"><value>维护订阅模板，并向已授权的用户发送消息。</value></data>
+  <data name="PlatformHub.Section.PaymentMerchant" xml:space="preserve"><value>商户与安全</value></data>
+  <data name="PlatformHub.Section.PaymentMerchantSummary" xml:space="preserve"><value>商户号、证书、APIv3 密钥和操作权限。</value></data>
+  <data name="PlatformHub.Section.PaymentOrders" xml:space="preserve"><value>订单与退款</value></data>
+  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>按订单号查询交易，核实状态后关单或处理退款。</value></data>
+  <data name="PlatformHub.Section.PaymentFunds" xml:space="preserve"><value>账单与资金</value></data>
+  <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>按日期下载交易账单和资金流水账单。</value></data>
+  <data name="PlatformHub.Section.WorkEnterprise" xml:space="preserve"><value>企业与应用</value></data>
+  <data name="PlatformHub.Section.WorkEnterpriseSummary" xml:space="preserve"><value>企业身份、应用凭据和回调配置。</value></data>
+  <data name="PlatformHub.Section.WorkContacts" xml:space="preserve"><value>通讯录与客户</value></data>
+  <data name="PlatformHub.Section.WorkContactsSummary" xml:space="preserve"><value>成员、部门、客户联系和标签运营。</value></data>
+  <data name="PlatformHub.Section.WorkMessaging" xml:space="preserve"><value>消息与会话</value></data>
+  <data name="PlatformHub.Section.WorkMessagingSummary" xml:space="preserve"><value>选择企业应用和接收范围，编写并发送通知。</value></data>
+  <data name="PlatformHub.Section.OpenComponent" xml:space="preserve"><value>平台与组件</value></data>
+  <data name="PlatformHub.Section.OpenComponentSummary" xml:space="preserve"><value>组件凭据、票据和第三方平台安全配置。</value></data>
+  <data name="PlatformHub.Section.OpenApps" xml:space="preserve"><value>授权应用</value></data>
+  <data name="PlatformHub.Section.OpenAppsSummary" xml:space="preserve"><value>授权公众号/小程序、应用状态和授权范围。</value></data>
+  <data name="PlatformHub.Section.OpenAuthorization" xml:space="preserve"><value>授权与代运营</value></data>
+  <data name="PlatformHub.Section.OpenAuthorizationSummary" xml:space="preserve"><value>回调、授权刷新、租户隔离和操作审计。</value></data>
+  <data name="PlatformHub.CheckConnection" xml:space="preserve"><value>检查连接</value></data>
+  <data name="PlatformHub.ConnectionChecked" xml:space="preserve"><value>连接检查已完成</value></data>
+  <data name="PlatformHub.ConnectionCheckFailed" xml:space="preserve"><value>连接检查失败</value></data>
+  <data name="PlatformHub.Platform" xml:space="preserve"><value>平台</value></data>
+  <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>连接成功</value></data>
+  <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
+  <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>结果代码</value></data>
+  <data name="OpenPlatform.AuthorizationTitle" xml:space="preserve"><value>开放平台授权</value></data>
+  <data name="OpenPlatform.ComponentVerifyTicket" xml:space="preserve"><value>组件 VerifyTicket</value></data>
+  <data name="OpenPlatform.RedirectUrl" xml:space="preserve"><value>授权回调地址</value></data>
+  <data name="OpenPlatform.BuildAuthorizationUrl" xml:space="preserve"><value>生成授权链接</value></data>
+  <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>授权链接</value></data>
+  <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>打开授权页面</value></data>
+  <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>请先配置开放平台账号。</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>最新 VerifyTicket 仅在组件回调验证成功后保存；请先配置微信回调地址。</value></data>
+  <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>必须是绝对 HTTP 或 HTTPS 地址。</value></data>
+  <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>在新窗口打开此链接，开始官方授权流程。</value></data>
+  <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>授权链接已生成。</value></data>
+  <data name="OpenPlatform.Copied" xml:space="preserve"><value>已复制。</value></data>
+  <data name="OpenPlatform.CopyFailed" xml:space="preserve"><value>复制失败。</value></data>
+  <data name="OpenPlatform.NoConfig" xml:space="preserve"><value>未找到开放平台配置。</value></data>
+  <data name="OpenPlatform.Disabled" xml:space="preserve"><value>开放平台配置已停用。</value></data>
+  <data name="OpenPlatform.ConnectionRequired" xml:space="preserve"><value>请先配置组件 AppId 和 Secret。</value></data>
+  <data name="OpenPlatform.VerifyTicketRequired" xml:space="preserve"><value>需要最新的组件 VerifyTicket，该值必须来自微信回调。</value></data>
+  <data name="OpenPlatform.RedirectUrlInvalid" xml:space="preserve"><value>授权回调地址必须是绝对 HTTP 或 HTTPS 地址。</value></data>
+  <data name="OpenPlatform.AuthorizationCode" xml:space="preserve"><value>授权码</value></data>
+  <data name="OpenPlatform.ImportAuthorizer" xml:space="preserve"><value>导入已授权应用</value></data>
+  <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>已授权应用</value></data>
+  <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
+  <data name="OpenPlatform.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="OpenPlatform.Principal" xml:space="preserve"><value>主体</value></data>
+  <data name="OpenPlatform.Operations" xml:space="preserve"><value>操作</value></data>
+  <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>最近同步</value></data>
+  <data name="OpenPlatform.AuthorizerInfo" xml:space="preserve"><value>读取信息</value></data>
+  <data name="OpenPlatform.AuthorizerInfoFailed" xml:space="preserve"><value>读取授权应用信息失败。</value></data>
+  <data name="OpenPlatform.AuthorizerInfoRefreshed" xml:space="preserve"><value>授权应用信息已更新。</value></data>
+  <data name="OpenPlatform.RefreshAuthorizer" xml:space="preserve"><value>刷新令牌</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshed" xml:space="preserve"><value>授权应用令牌已刷新。</value></data>
+  <data name="OpenPlatform.AuthorizerListFailed" xml:space="preserve"><value>读取授权应用列表失败。</value></data>
+  <data name="OpenPlatform.NoAuthorizedApps" xml:space="preserve"><value>暂无已授权应用。</value></data>
+  <data name="OpenPlatform.RevocationHint" xml:space="preserve"><value>解除授权由微信通过 unauthorized 回调通知；当前 SDK 不提供服务商主动撤销接口。</value></data>
+  <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>授权应用已导入。</value></data>
+  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>授权应用导入失败。</value></data>
+  <data name="OpenPlatform.RefreshAuthorizers" xml:space="preserve"><value>刷新授权应用</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshFailed" xml:space="preserve"><value>授权应用刷新失败。</value></data>
+  <data name="OpenPlatform.AuthorizersRefreshed" xml:space="preserve"><value>授权应用已刷新。</value></data>
+  <data name="OpenPlatform.CallbackConnectionRequired" xml:space="preserve"><value>请先配置组件回调 Token 和 EncodingAESKey。</value></data>
+  <data name="OpenPlatform.CallbackSignatureInvalid" xml:space="preserve"><value>组件回调签名或加密数据无效。</value></data>
+  <data name="OpenPlatform.CallbackDataInvalid" xml:space="preserve"><value>组件回调数据不完整。</value></data>
+  <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>小程序版本发布</value></data>
+  <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>提交审核和正式发布会影响真实小程序，请先确认版本、类目和授权应用。</value></data>
+  <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>开放平台账号</value></data>
+  <data name="MiniProgram.AuthorizedApp" xml:space="preserve"><value>已授权小程序</value></data>
+  <data name="MiniProgram.TemplateId" xml:space="preserve"><value>模板 ID</value></data>
+  <data name="MiniProgram.LoadTemplates" xml:space="preserve"><value>读取模板</value></data>
+  <data name="MiniProgram.Version" xml:space="preserve"><value>版本号</value></data>
+  <data name="MiniProgram.Description" xml:space="preserve"><value>版本说明</value></data>
+  <data name="MiniProgram.ExtJson" xml:space="preserve"><value>扩展配置 JSON</value></data>
+  <data name="MiniProgram.CommitVersion" xml:space="preserve"><value>提交版本</value></data>
+  <data name="MiniProgram.SubmitAudit" xml:space="preserve"><value>提交审核</value></data>
+  <data name="MiniProgram.AuditStatus" xml:space="preserve"><value>查询审核状态</value></data>
+  <data name="MiniProgram.Release" xml:space="preserve"><value>正式发布</value></data>
+  <data name="MiniProgram.PageAddress" xml:space="preserve"><value>页面路径</value></data>
+  <data name="MiniProgram.Category" xml:space="preserve"><value>审核类目</value></data>
+  <data name="MiniProgram.Result" xml:space="preserve"><value>接口结果</value></data>
+  <data name="MiniProgram.OperationFailed" xml:space="preserve"><value>小程序操作失败。</value></data>
+  <data name="MiniProgram.TemplatesLoaded" xml:space="preserve"><value>模板列表已读取。</value></data>
+  <data name="MiniProgram.CommitSucceeded" xml:space="preserve"><value>版本已提交。</value></data>
+  <data name="MiniProgram.AuditSubmitted" xml:space="preserve"><value>审核已提交。</value></data>
+  <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>审核状态已读取。</value></data>
+  <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>确定发布当前已审核版本吗？</value></data>
+  <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>正式发布请求已提交。</value></data>
+  <data name="MiniProgram.TesterTitle" xml:space="preserve"><value>小程序体验成员</value></data>
+  <data name="MiniProgram.TesterSafety" xml:space="preserve"><value>绑定或解除体验成员会立即影响真实小程序，请确认微信号和授权应用。</value></data>
+  <data name="MiniProgram.TesterWechatId" xml:space="preserve"><value>体验成员微信号</value></data>
+  <data name="MiniProgram.BindTester" xml:space="preserve"><value>绑定体验成员</value></data>
+  <data name="MiniProgram.UnbindTester" xml:space="preserve"><value>解除绑定</value></data>
+  <data name="MiniProgram.TesterBound" xml:space="preserve"><value>体验成员绑定请求已提交。</value></data>
+  <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>体验成员解绑请求已提交。</value></data>
+  <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>体验成员操作失败。</value></data>
+  <data name="MiniProgram.Analytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="AccountActions.Label" xml:space="preserve"><value>账号操作</value></data>
+  <data name="AccountActions.Settings" xml:space="preserve"><value>账号设置</value></data>
+  <data name="AccountActions.New" xml:space="preserve"><value>新建账号</value></data>
+  <data name="AccountActions.Refresh" xml:space="preserve"><value>刷新列表</value></data>
+  <data name="AccountActions.Empty" xml:space="preserve"><value>当前没有可用账号，请先新建并保存账号，然后点击刷新列表。</value></data>
+  <data name="AccountActions.RefreshFailed" xml:space="preserve"><value>账号列表刷新失败。</value></data>
+  <data name="User.AssociationFallback" xml:space="preserve"><value>当前公众号没有关联用户。全局列表中存在其他账号编号的记录。请切换到所有用户核对，或同步当前公众号；不会自动更改历史归属。</value></data>
+  <data name="Payment.AdvancedQueries" xml:space="preserve"><value>海关与分账查询</value></data>
+  <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>灰度比例</value></data>
+  <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>查询灰度计划</value></data>
+  <data name="MiniProgram.StartGray" xml:space="preserve"><value>开始灰度发布</value></data>
+  <data name="MiniProgram.RevertGray" xml:space="preserve"><value>撤销灰度发布</value></data>
+  <data name="MiniProgram.GrayPlanLoaded" xml:space="preserve"><value>灰度计划已读取。</value></data>
+  <data name="MiniProgram.StartGrayConfirm" xml:space="preserve"><value>确定按当前比例开始灰度发布吗？</value></data>
+  <data name="MiniProgram.GrayStarted" xml:space="preserve"><value>灰度发布请求已提交。</value></data>
+  <data name="MiniProgram.RevertGrayConfirm" xml:space="preserve"><value>确定撤销当前灰度发布吗？</value></data>
+  <data name="MiniProgram.GrayReverted" xml:space="preserve"><value>灰度发布撤销请求已提交。</value></data>
+  <data name="MiniProgram.SubscriptionTitle" xml:space="preserve"><value>小程序订阅消息</value></data>
+  <data name="MiniProgram.SubscriptionSafety" xml:space="preserve"><value>消息会直接发送给真实用户。系统只使用服务器端受保护的 AppSecret 和 access token，并且仅在微信接口返回成功后报告发送成功。</value></data>
+  <data name="MiniProgram.SubscriptionOffset" xml:space="preserve"><value>模板分页（偏移/数量）</value></data>
+  <data name="MiniProgram.LoadSubscriptionTemplates" xml:space="preserve"><value>读取模板库和帐号模板</value></data>
+  <data name="MiniProgram.SubscriptionLibrary" xml:space="preserve"><value>模板库标题</value></data>
+  <data name="MiniProgram.InstalledTemplates" xml:space="preserve"><value>帐号已安装模板</value></data>
+  <data name="MiniProgram.SubscriptionOpenId" xml:space="preserve"><value>用户 OpenId</value></data>
+  <data name="MiniProgram.SubscriptionTemplateId" xml:space="preserve"><value>已安装模板 ID</value></data>
+  <data name="MiniProgram.SubscriptionPage" xml:space="preserve"><value>跳转页面（可选）</value></data>
+  <data name="MiniProgram.SubscriptionData" xml:space="preserve"><value>模板数据 JSON</value></data>
+  <data name="MiniProgram.SendSubscription" xml:space="preserve"><value>发送一条订阅消息</value></data>
+  <data name="MiniProgram.SubscriptionTemplatesLoaded" xml:space="preserve"><value>模板库和帐号模板已读取。</value></data>
+  <data name="MiniProgram.SubscriptionSent" xml:space="preserve"><value>微信已接受订阅消息发送请求。</value></data>
+  <data name="MiniProgram.SubscriptionFailed" xml:space="preserve"><value>订阅消息操作失败。</value></data>
+  <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>企业微信应用消息</value></data>
+  <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>消息发送会直接触达企业微信成员，请确认应用、接收范围和内容后再发送。</value></data>
+  <data name="WorkWeixin.Account" xml:space="preserve"><value>企业微信账号</value></data>
+  <data name="WorkWeixin.AgentId" xml:space="preserve"><value>应用 AgentId</value></data>
+  <data name="WorkWeixin.Content" xml:space="preserve"><value>消息内容</value></data>
+  <data name="WorkWeixin.ToUser" xml:space="preserve"><value>成员 UserId</value></data>
+  <data name="WorkWeixin.ToParty" xml:space="preserve"><value>部门 ID</value></data>
+  <data name="WorkWeixin.ToTag" xml:space="preserve"><value>标签 ID</value></data>
+  <data name="WorkWeixin.DuplicateCheck" xml:space="preserve"><value>开启重复消息检查</value></data>
+  <data name="WorkWeixin.Send" xml:space="preserve"><value>发送应用消息</value></data>
+  <data name="WorkWeixin.Result" xml:space="preserve"><value>发送结果</value></data>
+  <data name="WorkWeixin.SendSucceeded" xml:space="preserve"><value>应用消息已提交。</value></data>
+  <data name="WorkWeixin.SendFailed" xml:space="preserve"><value>应用消息发送失败。</value></data>
+  <data name="MiniProgram.Title" xml:space="preserve"><value>小程序运营</value></data>
+  <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>运行诊断</value></data>
+  <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>通过微信小程序官方 Operation API 查看客户端版本分布和开发域名配置，帮助运营与技术人员定位版本和环境问题。</value></data>
+  <data name="MiniProgram.Check" xml:space="preserve"><value>检查小程序</value></data>
+  <data name="MiniProgram.Account" xml:space="preserve"><value>小程序账号</value></data>
+  <data name="MiniProgram.CheckedAt" xml:space="preserve"><value>检查时间</value></data>
+  <data name="MiniProgram.Status" xml:space="preserve"><value>连接状态</value></data>
+  <data name="MiniProgram.VersionStatus" xml:space="preserve"><value>客户端版本与运行数据</value></data>
+  <data name="MiniProgram.DomainInfo" xml:space="preserve"><value>开发域名与环境信息</value></data>
+  <data name="MiniProgram.Checked" xml:space="preserve"><value>小程序诊断完成</value></data>
+  <data name="MiniProgram.LoadFailed" xml:space="preserve"><value>小程序诊断失败</value></data>
+  <data name="MiniProgram.NoConfig" xml:space="preserve"><value>没有找到小程序配置</value></data>
+  <data name="MiniProgram.Disabled" xml:space="preserve"><value>小程序配置已停用</value></data>
+  <data name="MiniProgram.ConnectionRequired" xml:space="preserve"><value>请先配置小程序 AppId 和 AppSecret</value></data>
+  <data name="Payment.MerchantDiagnostics" xml:space="preserve"><value>商户与证书体检</value></data>
+  <data name="Payment.MerchantDiagnosticsHint" xml:space="preserve"><value>检查商户号、AppId、APIv3 密钥、商户证书和私钥配置。不会回显密钥内容，也不会伪造支付订单结果。</value></data>
+  <data name="Payment.CheckMerchant" xml:space="preserve"><value>检查商户配置</value></data>
+  <data name="Payment.Account" xml:space="preserve"><value>支付配置</value></data>
+  <data name="Payment.MerchantId" xml:space="preserve"><value>商户号</value></data>
+  <data name="Payment.CertificateExpiresAt" xml:space="preserve"><value>证书有效期至</value></data>
+  <data name="Payment.CheckItem" xml:space="preserve"><value>检查项</value></data>
+  <data name="Payment.Passed" xml:space="preserve"><value>通过</value></data>
+  <data name="Payment.Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Payment.Checked" xml:space="preserve"><value>商户配置体检完成</value></data>
+  <data name="Payment.LoadFailed" xml:space="preserve"><value>商户配置体检失败</value></data>
+  <data name="Payment.NoConfig" xml:space="preserve"><value>没有找到微信支付配置</value></data>
+  <data name="Payment.OrderManagement" xml:space="preserve"><value>商户订单管理</value></data>
+  <data name="Payment.OrderManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置查询订单，或关闭未支付订单。不会显示任何密钥或证书内容。</value></data>
+  <data name="Payment.QueryOrder" xml:space="preserve"><value>查询订单</value></data>
+  <data name="Payment.QueryOrderHint" xml:space="preserve"><value>请输入微信订单号或商户订单号（二选一）。</value></data>
+  <data name="Payment.CloseOrder" xml:space="preserve"><value>关闭订单</value></data>
+  <data name="Payment.CloseOrderHint" xml:space="preserve"><value>仅支持使用商户订单号关闭未支付订单；操作结果以微信支付返回为准。</value></data>
+  <data name="Payment.NoMerchantAccounts" xml:space="preserve"><value>没有可用的微信支付商户配置</value></data>
+  <data name="Payment.TransactionId" xml:space="preserve"><value>微信订单号</value></data>
+  <data name="Payment.OutTradeNo" xml:space="preserve"><value>商户订单号</value></data>
+  <data name="Payment.Or" xml:space="preserve"><value>或</value></data>
+  <data name="Payment.OrderQueryResult" xml:space="preserve"><value>订单查询结果</value></data>
+  <data name="Payment.TradeState" xml:space="preserve"><value>交易状态</value></data>
+  <data name="Payment.TradeStateDescription" xml:space="preserve"><value>状态说明</value></data>
+  <data name="Payment.TradeType" xml:space="preserve"><value>交易类型</value></data>
+  <data name="Payment.TotalFee" xml:space="preserve"><value>订单金额</value></data>
+  <data name="Payment.TimeEnd" xml:space="preserve"><value>支付完成时间</value></data>
+  <data name="Payment.QueryInputRequired" xml:space="preserve"><value>请输入微信订单号或商户订单号中的一个</value></data>
+  <data name="Payment.CloseInputRequired" xml:space="preserve"><value>请输入商户订单号</value></data>
+  <data name="Payment.CloseConfirm" xml:space="preserve"><value>确定要请求微信支付关闭此订单吗？</value></data>
+  <data name="Payment.QuerySucceeded" xml:space="preserve"><value>订单查询完成</value></data>
+  <data name="Payment.CloseSucceeded" xml:space="preserve"><value>关闭订单请求已由微信支付确认成功</value></data>
+  <data name="Payment.OperationFailed" xml:space="preserve"><value>微信支付操作未成功</value></data>
+  <data name="Status.Planned" xml:space="preserve"><value>计划中</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>部分交付</value></data>
+  <data name="Status.Implemented" xml:space="preserve"><value>已交付</value></data>
+  <data name="Status.SdkGap" xml:space="preserve"><value>暂不支持</value></data>
+  <data name="Risk.Low" xml:space="preserve"><value>低</value></data>
+  <data name="Risk.Medium" xml:space="preserve"><value>中</value></data>
+  <data name="Risk.High" xml:space="preserve"><value>高</value></data>
+  <data name="Token.Title" xml:space="preserve"><value>Token 健康</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>显示单个账号各 Token/Ticket 的缓存状态。本页仅读取本地缓存，不会显示 Token 内容。</value></data>
+  <data name="Token.NoAccount" xml:space="preserve"><value>尚未配置微信账号。</value></data>
+  <data name="Token.Error" xml:space="preserve"><value>读取 Token 状态失败。</value></data>
+  <data name="Token.Empty" xml:space="preserve"><value>该账号未配置任何平台标识。</value></data>
+  <data name="Token.Kind" xml:space="preserve"><value>Token / Ticket</value></data>
+  <data name="Token.Identifier" xml:space="preserve"><value>标识</value></data>
+  <data name="Token.State" xml:space="preserve"><value>状态</value></data>
+  <data name="Token.ExpireTime" xml:space="preserve"><value>过期时间</value></data>
+  <data name="Token.Remaining" xml:space="preserve"><value>剩余时间</value></data>
+  <data name="TokenState.NotConfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="TokenState.NotCached" xml:space="preserve"><value>未缓存</value></data>
+  <data name="TokenState.Valid" xml:space="preserve"><value>有效</value></data>
+  <data name="TokenState.Expiring" xml:space="preserve"><value>即将过期</value></data>
+  <data name="TokenState.Expired" xml:space="preserve"><value>已过期</value></data>
+  <data name="Account.Enabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="Account.Disabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="Account.Check" xml:space="preserve"><value>检查连通性</value></data>
+  <data name="Account.Disable" xml:space="preserve"><value>停用</value></data>
+  <data name="Account.Enable" xml:space="preserve"><value>启用</value></data>
+  <data name="Account.ConfirmDisable" xml:space="preserve"><value>确定停用该账号？其 Token 检查与接口调用将停止。</value></data>
+  <data name="Account.IsDisabled" xml:space="preserve"><value>该账号已停用，请先启用。</value></data>
+  <data name="Account.CheckNothing" xml:space="preserve"><value>没有平台同时配置了标识和密钥。</value></data>
+  <data name="Account.CheckOk" xml:space="preserve"><value>连接成功</value></data>
+  <data name="Account.CheckFail" xml:space="preserve"><value>失败</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>操作审计</value></data>
+  <data name="Audit.Hint" xml:space="preserve"><value>仅记录账号、操作人、动作、成功状态和安全错误码，不记录密钥或 Token。</value></data>
+  <data name="Audit.AccountId" xml:space="preserve"><value>账号 ID</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>动作</value></data>
+  <data name="Audit.AllResults" xml:space="preserve"><value>全部结果</value></data>
+  <data name="Audit.Success" xml:space="preserve"><value>成功</value></data>
+  <data name="Audit.Fail" xml:space="preserve"><value>失败</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>暂无审计记录。</value></data>
+  <data name="Audit.Time" xml:space="preserve"><value>时间</value></data>
+  <data name="Audit.Platform" xml:space="preserve"><value>平台</value></data>
+  <data name="Audit.Operator" xml:space="preserve"><value>操作人</value></data>
+  <data name="Audit.Result" xml:space="preserve"><value>结果</value></data>
+  <data name="Audit.ErrorCode" xml:space="preserve"><value>错误码</value></data>
+  <data name="Area.WeixinManager.Articles" xml:space="preserve"><value>文章管理</value></data>
+  <data name="Area.WeixinManager.Platforms" xml:space="preserve"><value>微信平台中心</value></data>
+  <data name="Article.ListTitle" xml:space="preserve"><value>文章管理</value></data>
+  <data name="Article.NewTitle" xml:space="preserve"><value>新建文章</value></data>
+  <data name="Article.EditTitle" xml:space="preserve"><value>编辑文章</value></data>
+  <data name="Article.Account" xml:space="preserve"><value>公众号</value></data>
+  <data name="Article.Search" xml:space="preserve"><value>搜索标题</value></data>
+  <data name="Article.New" xml:space="preserve"><value>新建文章</value></data>
+  <data name="Article.Save" xml:space="preserve"><value>保存本地版本</value></data>
+  <data name="Article.SaveDraft" xml:space="preserve"><value>保存到微信草稿箱</value></data>
+  <data name="Article.UploadImage" xml:space="preserve"><value>插入图片</value></data>
+  <data name="Article.ImagePasteHint" xml:space="preserve"><value>可直接粘贴图片；系统会上传到微信正文图片接口后插入正文。</value></data>
+  <data name="Article.Title" xml:space="preserve"><value>标题</value></data>
+  <data name="Article.Author" xml:space="preserve"><value>作者</value></data>
+  <data name="Article.Digest" xml:space="preserve"><value>摘要</value></data>
+  <data name="Article.SourceUrl" xml:space="preserve"><value>原文链接</value></data>
+  <data name="Article.CoverMediaId" xml:space="preserve"><value>封面 media_id</value></data>
+  <data name="Article.ChangeNote" xml:space="preserve"><value>版本说明</value></data>
+  <data name="Article.Content" xml:space="preserve"><value>正文</value></data>
+  <data name="Article.Empty" xml:space="preserve"><value>暂无文章</value></data>
+  <data name="Article.Saved" xml:space="preserve"><value>本地版本已保存</value></data>
+  <data name="Article.DraftSaved" xml:space="preserve"><value>已保存到微信草稿箱</value></data>
+  <data name="Article.UploadImageFailed" xml:space="preserve"><value>图片上传失败</value></data>
+  <data name="Article.ImageLimit" xml:space="preserve"><value>正文图片不能超过 1 MB</value></data>
+  <data name="Article.ImageFormat" xml:space="preserve"><value>正文图片仅支持 JPG 或 PNG</value></data>
+  <data name="Article.Error.Invalid" xml:space="preserve"><value>文章参数不完整</value></data>
+  <data name="Article.Error.Title" xml:space="preserve"><value>文章标题不能为空且不能超过 120 个字符</value></data>
+  <data name="Article.Error.Content" xml:space="preserve"><value>文章正文不能为空</value></data>
+  <data name="Article.Error.NotFound" xml:space="preserve"><value>文章不存在或不属于当前公众号</value></data>
+  <data name="Article.Error.AccountMissing" xml:space="preserve"><value>公众号配置不存在</value></data>
+  <data name="Article.Error.AccountDisabled" xml:space="preserve"><value>公众号已停用</value></data>
+  <data name="Article.Error.ImageUrl" xml:space="preserve"><value>微信未返回正文图片地址</value></data>
+  <data name="Article.Error.CoverRequired" xml:space="preserve"><value>保存到微信草稿箱前必须设置封面 media_id</value></data>
+  <data name="Frontend.WeixinManager.CredentialsConfigured" xml:space="preserve"><value>已配置</value></data>
+  <data name="Frontend.WeixinManager.CredentialsMissing" xml:space="preserve"><value>未配置</value></data>
+  <data name="Frontend.WeixinManager.LeaveBlankToKeepCredentials" xml:space="preserve"><value>编辑时留空表示保留现有凭据，凭据不会回显。</value></data>
+  <data name="User.FilterKeyword" xml:space="preserve"><value>OpenId / 昵称 / 备注</value></data>
+  <data name="User.AllFollowStatus" xml:space="preserve"><value>全部关注状态</value></data>
+  <data name="User.AllTags" xml:space="preserve"><value>全部标签</value></data>
+  <data name="User.Search" xml:space="preserve"><value>查询</value></data>
+  <data name="User.LoadFailed" xml:space="preserve"><value>用户加载失败</value></data>
+  <data name="User.SyncFailed" xml:space="preserve"><value>用户同步失败</value></data>
+  <data name="User.ManageTags" xml:space="preserve"><value>标签管理</value></data>
+  <data name="User.NewTag" xml:space="preserve"><value>新建标签</value></data>
+  <data name="User.EditTag" xml:space="preserve"><value>编辑标签</value></data>
+  <data name="User.TagName" xml:space="preserve"><value>标签名称</value></data>
+  <data name="User.TagCount" xml:space="preserve"><value>用户数</value></data>
+  <data name="User.SaveTag" xml:space="preserve"><value>保存标签</value></data>
+  <data name="User.DeleteTag" xml:space="preserve"><value>删除标签</value></data>
+  <data name="User.AssignTag" xml:space="preserve"><value>批量打标签</value></data>
+  <data name="User.RemoveTag" xml:space="preserve"><value>取消标签</value></data>
+  <data name="User.SelectTag" xml:space="preserve"><value>请选择标签</value></data>
+  <data name="User.SelectedUsers" xml:space="preserve"><value>已选择用户</value></data>
+  <data name="User.NoTags" xml:space="preserve"><value>暂无标签</value></data>
+  <data name="User.TagNameRequired" xml:space="preserve"><value>请输入标签名称</value></data>
+  <data name="User.TagLoadFailed" xml:space="preserve"><value>标签加载失败</value></data>
+  <data name="User.TagSaveFailed" xml:space="preserve"><value>标签保存失败</value></data>
+  <data name="User.TagDeleteFailed" xml:space="preserve"><value>标签删除失败</value></data>
+  <data name="User.TagOperationFailed" xml:space="preserve"><value>用户标签操作失败</value></data>
+  <data name="User.TagSaved" xml:space="preserve"><value>标签已保存</value></data>
+  <data name="User.TagDeleted" xml:space="preserve"><value>标签已删除</value></data>
+  <data name="User.TagAssigned" xml:space="preserve"><value>已为选中用户打标签</value></data>
+  <data name="User.TagRemoved" xml:space="preserve"><value>已取消选中用户的标签</value></data>
+  <data name="User.DeleteTagConfirm" xml:space="preserve"><value>删除标签后，微信端的标签关系也会被移除，确认继续吗？</value></data>
+  <data name="User.TagNameTooLong" xml:space="preserve"><value>标签名称不能超过 30 个字符</value></data>
+  <data name="User.NoSelectedUser" xml:space="preserve"><value>至少选择一位已关注用户</value></data>
+  <data name="User.RemoteCreateFailed" xml:space="preserve"><value>微信标签创建失败</value></data>
+  <data name="User.RemoteUpdateFailed" xml:space="preserve"><value>微信标签更新失败</value></data>
+  <data name="User.LocalTagMissing" xml:space="preserve"><value>本地标签不存在，请先同步标签</value></data>
+  <data name="User.RemoteDeleteFailed" xml:space="preserve"><value>微信标签删除失败</value></data>
+  <data name="User.RemoteOperationFailed" xml:space="preserve"><value>微信用户标签操作失败</value></data>
+  <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>保存本地草稿</value></data>
+  <data name="Mp.Menu.Versions" xml:space="preserve"><value>版本</value></data>
+  <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>载入版本</value></data>
+  <data name="Article.UploadCover" xml:space="preserve"><value>上传封面</value></data>
+  <data name="Article.CoverUploaded" xml:space="preserve"><value>封面已上传</value></data>
+  <data name="Article.CoverLimit" xml:space="preserve"><value>封面图片不能超过 10 MB</value></data>
+  <data name="Article.CoverFormat" xml:space="preserve"><value>封面图片支持 BMP、PNG、JPEG、JPG 和 GIF</value></data>
+  <data name="Article.Untitled" xml:space="preserve"><value>未命名文章</value></data>
+  <data name="Article.AddArticle" xml:space="preserve"><value>添加文章</value></data>
+  <data name="Article.SeriesHint" xml:space="preserve"><value>一次图文草稿最多包含 8 篇文章，可拖动前后顺序后统一保存。</value></data>
+  <data name="Article.PublishRecords" xml:space="preserve"><value>发布记录</value></data>
+  <data name="Article.AllPublishStatuses" xml:space="preserve"><value>全部发布状态</value></data>
+  <data name="Article.PublishOperation" xml:space="preserve"><value>操作</value></data>
+  <data name="Article.ArticleId" xml:space="preserve"><value>文章 ID</value></data>
+  <data name="Article.StatusRunning" xml:space="preserve"><value>处理中</value></data>
+  <data name="Article.StatusSucceeded" xml:space="preserve"><value>已完成</value></data>
+  <data name="Article.StatusSubmitted" xml:space="preserve"><value>已提交</value></data>
+  <data name="Article.StatusFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="Article.PublishRecordsEmpty" xml:space="preserve"><value>暂无发布记录</value></data>
+  <data name="Article.PublishRecordsLoadFailed" xml:space="preserve"><value>发布记录加载失败</value></data>
+  <data name="Article.SelectMaterial" xml:space="preserve"><value>选择已有素材</value></data>
+  <data name="Article.MaterialPicker" xml:space="preserve"><value>素材选择</value></data>
+  <data name="Article.UseMaterial" xml:space="preserve"><value>使用</value></data>
+  <data name="Article.MaterialEmpty" xml:space="preserve"><value>暂无可用素材</value></data>
+  <data name="Article.Publish" xml:space="preserve"><value>提交发布任务</value></data>
+  <data name="Article.PublishSubmitted" xml:space="preserve"><value>发布任务已提交，最终结果以微信发布事件为准</value></data>
+  <data name="Mp.Draft.Refresh" xml:space="preserve"><value>刷新草稿列表</value></data>
+  <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>打开文章编辑器</value></data>
+  <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>新建和编辑图文请使用文章编辑器。支持所见即所得编辑、粘贴图片、封面上传、本地版本和微信草稿同步。</value></data>
+  <data name="Mp.Draft.RemoteMediaId" xml:space="preserve"><value>media_id</value></data>
+  <data name="Mp.Draft.TitleColumn" xml:space="preserve"><value>标题</value></data>
+  <data name="Mp.Draft.UpdatedAt" xml:space="preserve"><value>更新时间</value></data>
+  <data name="Mp.Draft.Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Mp.Draft.Empty" xml:space="preserve"><value>暂无远程草稿</value></data>
+  <data name="Area.WeixinManager.Operations" xml:space="preserve"><value>运营中心</value></data>
+  <data name="Area.WeixinManager.ContentOperations" xml:space="preserve"><value>内容运营</value></data>
+  <data name="Area.WeixinManager.UsersAndAuthorization" xml:space="preserve"><value>用户与授权</value></data>
+  <data name="Area.WeixinManager.DevelopmentTools" xml:space="preserve"><value>开发工具</value></data>
+  <data name="Operations.AutoReply" xml:space="preserve"><value>自动回复</value></data>
+  <data name="Operations.Messages" xml:space="preserve"><value>消息收件箱</value></data>
+  <data name="Operations.Templates" xml:space="preserve"><value>模板消息</value></data>
+  <data name="Operations.GroupMessages" xml:space="preserve"><value>群发任务</value></data>
+  <data name="Operations.Analytics" xml:space="preserve"><value>数据分析</value></data>
+  <data name="Operations.QrCampaigns" xml:space="preserve"><value>渠道二维码</value></data>
+  <data name="Operations.NewRule" xml:space="preserve"><value>新增规则</value></data>
+  <data name="Operations.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Operations.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Operations.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Operations.Trigger" xml:space="preserve"><value>触发方式</value></data>
+  <data name="Operations.Keywords" xml:space="preserve"><value>关键词</value></data>
+  <data name="Operations.Reply" xml:space="preserve"><value>回复内容</value></data>
+  <data name="Operations.OpenId" xml:space="preserve"><value>用户 OpenId</value></data>
+  <data name="Operations.TemplateId" xml:space="preserve"><value>模板 ID</value></data>
+  <data name="Operations.DataJson" xml:space="preserve"><value>模板数据 JSON</value></data>
+  <data name="Operations.Send" xml:space="preserve"><value>发送</value></data>
+  <data name="Operations.TagId" xml:space="preserve"><value>标签 ID</value></data>
+  <data name="Operations.MediaId" xml:space="preserve"><value>图文 media_id</value></data>
+  <data name="Operations.GroupTarget" xml:space="preserve"><value>受众方式</value></data>
+  <data name="Operations.GroupTargetAll" xml:space="preserve"><value>全部用户</value></data>
+  <data name="Operations.GroupTargetTag" xml:space="preserve"><value>按标签</value></data>
+  <data name="Operations.GroupTargetOpenId" xml:space="preserve"><value>按 OpenID</value></data>
+  <data name="Operations.OpenIdListHint" xml:space="preserve"><value>OpenID 列表，支持换行、逗号或分号分隔，2-10000 个</value></data>
+  <data name="Operations.ClientMessageId" xml:space="preserve"><value>clientmsgid（可选）</value></data>
+  <data name="Operations.SendIgnoreReprint" xml:space="preserve"><value>转载文章继续群发</value></data>
+  <data name="Operations.GroupTargetInvalid" xml:space="preserve"><value>请选择有效的群发受众方式</value></data>
+  <data name="Operations.GroupOpenIdCountInvalid" xml:space="preserve"><value>按 OpenID 群发需要 2 到 10000 个不重复的 OpenID</value></data>
+  <data name="Operations.GroupClientMessageIdTooLong" xml:space="preserve"><value>clientmsgid 不能超过 32 个字符</value></data>
+  <data name="Operations.Submit" xml:space="preserve"><value>提交任务</value></data>
+  <data name="Operations.SceneValue" xml:space="preserve"><value>场景值</value></data>
+  <data name="Operations.CreateQr" xml:space="preserve"><value>创建二维码</value></data>
+  <data name="Operations.Refresh" xml:space="preserve"><value>刷新数据</value></data>
+  <data name="Operations.Empty" xml:space="preserve"><value>暂无数据</value></data>
+  <data name="Operations.Type" xml:space="preserve"><value>类型</value></data>
+  <data name="Operations.Event" xml:space="preserve"><value>事件</value></data>
+  <data name="Operations.Error" xml:space="preserve"><value>错误</value></data>
+  <data name="Operations.Date" xml:space="preserve"><value>日期</value></data>
+  <data name="Operations.Metric" xml:space="preserve"><value>指标</value></data>
+  <data name="Operations.Data" xml:space="preserve"><value>数据</value></data>
+  <data name="Operations.Scans" xml:space="preserve"><value>扫码数</value></data>
+  <data name="Operations.Enabled" xml:space="preserve"><value>启用</value></data>
+  <data name="Operations.Priority" xml:space="preserve"><value>优先级</value></data>
+  <data name="Operations.Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Operations.Confirm" xml:space="preserve"><value>确认</value></data>
+  <data name="Operations.AnalyticsHint" xml:space="preserve"><value>数据分析快照由后台任务或接口同步写入，本页展示本地可追溯结果。</value></data>
+  <data name="Operations.Url" xml:space="preserve"><value>链接</value></data>
+  <data name="Operations.KeywordHint" xml:space="preserve"><value>多个关键词用 | 分隔</value></data>
+  <data name="Operations.Disabled" xml:space="preserve"><value>停用</value></data>
+  <data name="Operations.DataKey" xml:space="preserve"><value>字段</value></data>
+  <data name="Operations.DataValue" xml:space="preserve"><value>字段值</value></data>
+  <data name="Operations.AddField" xml:space="preserve"><value>添加字段</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>素材库</value></data>
+  <data name="Media.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Media.Type" xml:space="preserve"><value>素材类型</value></data>
+  <data name="Media.Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Media.RemoteUrl" xml:space="preserve"><value>远程地址</value></data>
+  <data name="Media.Empty" xml:space="preserve"><value>暂无素材</value></data>
+  <data name="Media.Upload" xml:space="preserve"><value>上传素材</value></data>
+  <data name="Media.UploadFailed" xml:space="preserve"><value>素材上传失败</value></data>
+  <data name="Operations.LoadFailed" xml:space="preserve"><value>运营数据加载失败</value></data>
+  <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>规则保存失败</value></data>
+  <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>模板消息发送失败</value></data>
+  <data name="Operations.GroupSubmitFailed" xml:space="preserve"><value>群发任务提交失败</value></data>
+  <data name="Operations.QrCreateFailed" xml:space="preserve"><value>二维码创建失败</value></data>
+  <data name="Operations.AnalyticsRefreshFailed" xml:space="preserve"><value>数据分析刷新失败</value></data>
+  <data name="Operations.DeleteConfirm" xml:space="preserve"><value>确认删除？</value></data>
+  <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>互动中心</value></data>
+  <data name="CustomerService.Title" xml:space="preserve"><value>客服管理</value></data>
+  <data name="CustomerService.Open" xml:space="preserve"><value>进行中</value></data>
+  <data name="CustomerService.Closed" xml:space="preserve"><value>已关闭</value></data>
+  <data name="CustomerService.All" xml:space="preserve"><value>全部</value></data>
+  <data name="CustomerService.Assignee" xml:space="preserve"><value>对接人员</value></data>
+  <data name="CustomerService.Conversations" xml:space="preserve"><value>会话列表</value></data>
+  <data name="CustomerService.Unassigned" xml:space="preserve"><value>未分配</value></data>
+  <data name="CustomerService.Empty" xml:space="preserve"><value>暂无客服会话</value></data>
+  <data name="CustomerService.NoMessages" xml:space="preserve"><value>暂无消息</value></data>
+  <data name="CustomerService.SelectConversation" xml:space="preserve"><value>请选择一个会话</value></data>
+  <data name="CustomerService.MessagePlaceholder" xml:space="preserve"><value>输入客服消息，Ctrl+Enter 发送</value></data>
+  <data name="CustomerService.Send" xml:space="preserve"><value>发送</value></data>
+  <data name="CustomerService.Admin" xml:space="preserve"><value>管理员</value></data>
+  <data name="CustomerService.User" xml:space="preserve"><value>用户</value></data>
+  <data name="CustomerService.Reopen" xml:space="preserve"><value>重新打开</value></data>
+  <data name="CustomerService.Close" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="CustomerService.Assigned" xml:space="preserve"><value>分配成功</value></data>
+  <data name="CustomerService.AssignFailed" xml:space="preserve"><value>分配失败</value></data>
+  <data name="CustomerService.StateSaved" xml:space="preserve"><value>状态已更新</value></data>
+  <data name="CustomerService.StateFailed" xml:space="preserve"><value>状态更新失败</value></data>
+  <data name="CustomerService.Sent" xml:space="preserve"><value>消息已发送</value></data>
+  <data name="CustomerService.SendFailed" xml:space="preserve"><value>消息发送失败</value></data>
+  <data name="CustomerService.LoadFailed" xml:space="preserve"><value>客服数据加载失败</value></data>
+  <data name="MessageHandler.Title" xml:space="preserve"><value>消息处理器</value></data>
+  <data name="MessageHandler.New" xml:space="preserve"><value>新建流程</value></data>
+  <data name="MessageHandler.Edit" xml:space="preserve"><value>编辑流程</value></data>
+  <data name="MessageHandler.Hint" xml:space="preserve"><value>普通公众号消息会先进入流程匹配；流程通过后才会进入 AI 或默认处理。所有动作都会记录处理状态。</value></data>
+  <data name="MessageHandler.Name" xml:space="preserve"><value>流程名称</value></data>
+  <data name="MessageHandler.Trigger" xml:space="preserve"><value>触发条件</value></data>
+  <data name="MessageHandler.Keywords" xml:space="preserve"><value>关键词</value></data>
+  <data name="MessageHandler.KeywordHint" xml:space="preserve"><value>多个关键词使用 | 分隔</value></data>
+  <data name="MessageHandler.Priority" xml:space="preserve"><value>优先级</value></data>
+  <data name="MessageHandler.Actions" xml:space="preserve"><value>动作</value></data>
+  <data name="MessageHandler.Enabled" xml:space="preserve"><value>启用</value></data>
+  <data name="MessageHandler.Disabled" xml:space="preserve"><value>停用</value></data>
+  <data name="MessageHandler.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="MessageHandler.Flow" xml:space="preserve"><value>可视化动作流程</value></data>
+  <data name="MessageHandler.SendText" xml:space="preserve"><value>发送文本</value></data>
+  <data name="MessageHandler.Handoff" xml:space="preserve"><value>转人工</value></data>
+  <data name="MessageHandler.Close" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="MessageHandler.MarkProcessed" xml:space="preserve"><value>标记已处理</value></data>
+  <data name="MessageHandler.SelectAdmin" xml:space="preserve"><value>选择对接人员</value></data>
+  <data name="MessageHandler.Unassigned" xml:space="preserve"><value>不指定人员</value></data>
+  <data name="MessageHandler.Empty" xml:space="preserve"><value>暂无消息处理流程</value></data>
+  <data name="MessageHandler.NoActions" xml:space="preserve"><value>请添加至少一个动作</value></data>
+  <data name="MessageHandler.LoadFailed" xml:space="preserve"><value>消息处理流程加载失败</value></data>
+  <data name="MessageHandler.Saved" xml:space="preserve"><value>消息处理流程已保存</value></data>
+  <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>消息处理流程保存失败</value></data>
+  <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>确认删除此消息处理流程？</value></data>
+  <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>消息处理流程删除失败</value></data>
+
+  <data name="Payment.RefundManagement" xml:space="preserve"><value>退款管理</value></data>
+  <data name="Payment.RefundManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置申请退款或查询退款。退款金额单位为分，结果以微信支付返回为准。</value></data>
+  <data name="Payment.RequestRefund" xml:space="preserve"><value>申请退款</value></data>
+  <data name="Payment.RequestRefundHint" xml:space="preserve"><value>退款申请需要订单标识、商户退款单号、原订单金额和退款金额，并使用商户证书。</value></data>
+  <data name="Payment.QueryRefund" xml:space="preserve"><value>查询退款</value></data>
+  <data name="Payment.QueryRefundHint" xml:space="preserve"><value>请输入微信订单号、商户订单号、商户退款单号或微信退款单号中的一个。</value></data>
+  <data name="Payment.OutRefundNo" xml:space="preserve"><value>商户退款单号</value></data>
+  <data name="Payment.RefundId" xml:space="preserve"><value>微信退款单号</value></data>
+  <data name="Payment.TotalFeeFen" xml:space="preserve"><value>原订单金额（分）</value></data>
+  <data name="Payment.RefundFeeFen" xml:space="preserve"><value>退款金额（分）</value></data>
+  <data name="Payment.RefundDescription" xml:space="preserve"><value>退款说明（可选）</value></data>
+  <data name="Payment.RefundCount" xml:space="preserve"><value>退款次数</value></data>
+  <data name="Payment.RefundStatus" xml:space="preserve"><value>退款状态</value></data>
+  <data name="Payment.RefundSuccessTime" xml:space="preserve"><value>退款完成时间</value></data>
+  <data name="Payment.RefundSucceeded" xml:space="preserve"><value>微信支付已确认退款申请成功</value></data>
+  <data name="Payment.RefundInputInvalid" xml:space="preserve"><value>请检查退款订单标识、退款单号和金额；退款金额不能超过原订单金额。</value></data>
+  <data name="Payment.RefundQueryInputInvalid" xml:space="preserve"><value>请输入且仅输入一个退款查询标识。</value></data>
+  <data name="Payment.RefundConfirm" xml:space="preserve"><value>确定要向微信支付提交退款申请吗？该操作不可撤销。</value></data>
+  <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>退款查询完成</value></data>
+  <data name="Payment.RefundResult" xml:space="preserve"><value>退款结果</value></data>
+  <data name="Payment.BillManagement" xml:space="preserve"><value>账单下载</value></data>
+  <data name="Payment.BillManagementHint" xml:space="preserve"><value>使用已启用的微信支付商户配置下载交易账单或资金流水账单。下载结果以微信支付返回为准，不会伪造成功。</value></data>
+  <data name="Payment.DownloadBill" xml:space="preserve"><value>下载账单</value></data>
+  <data name="Payment.DownloadBillHint" xml:space="preserve"><value>账单日期必须使用 yyyy-MM-dd，且不能是未来日期。下载需要商户密钥和证书配置。</value></data>
+  <data name="Payment.BillDate" xml:space="preserve"><value>账单日期</value></data>
+  <data name="Payment.BillSafetyHint" xml:space="preserve"><value>文件名由服务器生成；只有在微信支付返回有效账单内容后才会下载文件。</value></data>
+  <data name="Payment.TradeBill" xml:space="preserve"><value>交易账单</value></data>
+  <data name="Payment.FundflowBill" xml:space="preserve"><value>资金流水账单</value></data>
+  <data name="Payment.TradeBillAll" xml:space="preserve"><value>全部交易</value></data>
+  <data name="Payment.TradeBillSuccess" xml:space="preserve"><value>成功交易</value></data>
+  <data name="Payment.TradeBillRefund" xml:space="preserve"><value>退款交易</value></data>
+  <data name="Payment.FundflowBasic" xml:space="preserve"><value>基本账户</value></data>
+  <data name="Payment.FundflowOperation" xml:space="preserve"><value>运营账户</value></data>
+  <data name="Payment.FundflowFees" xml:space="preserve"><value>手续费账户</value></data>
+  <data name="Payment.BillInputInvalid" xml:space="preserve"><value>请检查账单日期、账单类型和商户配置。</value></data>
+  <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>获取微信账号</value></data>
+  <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>列出已注册的公众号、小程序及其他微信账号（名称和 AppId）</value></data>
+  <data name="User.SyncSummary" xml:space="preserve"><value>已保存：新增 {0} 人，更新 {1} 人。</value></data>
+  <data name="Hub.Comments" xml:space="preserve"><value>文章评论</value></data>
+  <data name="Hub.CommentsHint" xml:space="preserve"><value>选择已发布文章，查看评论、回复和精选状态。</value></data>
+  <data name="Hub.Identity" xml:space="preserve"><value>统一用户档案</value></data>
+  <data name="Hub.IdentityHint" xml:space="preserve"><value>按照 UnionId 查看跨公众号的关联身份。</value></data>
+  <data name="Hub.Semantic" xml:space="preserve"><value>语义识别</value></data>
+  <data name="Hub.SemanticHint" xml:space="preserve"><value>用典型用户问题检查意图识别结果。</value></data>
+  <data name="Hub.Links" xml:space="preserve"><value>小程序推广链接</value></data>
+  <data name="Hub.LinksHint" xml:space="preserve"><value>按落地页和渠道创建链接、短链或 Scheme。</value></data>
+  <data name="Hub.Tags" xml:space="preserve"><value>客户标签</value></data>
+  <data name="Hub.TagsHint" xml:space="preserve"><value>维护企业客户的标签组与标签。</value></data>
+  <data name="Hub.V3" xml:space="preserve"><value>微信支付 API v3</value></data>
+  <data name="Hub.V3Hint" xml:space="preserve"><value>查询商户订单，根据交易状态发起关单或退款，并跟踪退款单。</value></data>
+  <data name="Hub.Templates" xml:space="preserve"><value>小程序代码模板</value></data>
+  <data name="Hub.TemplatesHint" xml:space="preserve"><value>从草稿选取代码模板，维护可供代发布的版本。</value></data>
+  <data name="Work.Media" xml:space="preserve"><value>企业微信永久素材</value></data>
+  <data name="Work.MediaHint" xml:space="preserve"><value>按类型查看库存，上传文件或清理不再使用的素材。</value></data>
+  <data name="Work.FileHint" xml:space="preserve"><value>请选择与素材类型匹配的非空文件，上限 20 MB。微信还会校验格式和大小。</value></data>
+  <data name="Work.Voice" xml:space="preserve"><value>语音</value></data>
+  <data name="Work.Video" xml:space="preserve"><value>视频</value></data>
+  <data name="Work.Inventory" xml:space="preserve"><value>成员与客户</value></data>
+  <data name="Work.Load" xml:space="preserve"><value>刷新库存</value></data>
+  <data name="Work.Result" xml:space="preserve"><value>最近操作</value></data>
+  <data name="Area.WeixinManager.DraftHint" xml:space="preserve"><value>核对微信草稿，继续编辑和发布。</value></data>
+  <data name="Media.TitleHint" xml:space="preserve"><value>上传图片，在文章中复用素材。</value></data>
+  <data name="Area.WeixinManager.MenuHint" xml:space="preserve"><value>调整菜单层级与点击动作，检查后发布。</value></data>
+  <data name="Area.WeixinManager.OAuthHint" xml:space="preserve"><value>检查网页授权配置和记录。</value></data>
+  <data name="CustomerService.TitleHint" xml:space="preserve"><value>管理客服账号并处理用户会话。</value></data>
+  <data name="MessageHandler.TitleHint" xml:space="preserve"><value>配置收到消息时触发的处理动作。</value></data>
+  <data name="Article.PublishRecordsHint" xml:space="preserve"><value>按文章查看发布提交和微信处理状态。</value></data>
+  <data name="MiniProgram.TesterTitleHint" xml:space="preserve"><value>选择开放平台的授权应用，添加或移除体验成员。</value></data>
+  <data name="MiniProgram.AnalyticsHint" xml:space="preserve"><value>按日期查看访问趋势和留存情况。</value></data>
+  <data name="Payment.AdvancedQueriesHint" xml:space="preserve"><value>查询海关申报和分账记录。</value></data>
+  <data name="Payment.PrepareRefund" xml:space="preserve"><value>带入退款表单</value></data>
+  <data name="Payment.PrepareClose" xml:space="preserve"><value>带入关单表单</value></data>
+  <data name="Payment.Accepted" xml:space="preserve"><value>退款已受理，请按商户退款单号查询最终状态。</value></data>
+  <data name="Payment.V3RefundHint" xml:space="preserve"><value>按商户退款单号查询进度。申请退款时请填写整数金额（分）。</value></data>
+  <data name="Work.All" xml:space="preserve"><value>发送给应用可见范围内的全部成员</value></data>
+  <data name="Work.Invalid" xml:space="preserve"><value>部分接收对象无效，请核对以下编号，不要重复群发。</value></data>
+  <data name="MiniProgram.ReviewOptions" xml:space="preserve"><value>读取页面和类目</value></data>
+  <data name="MiniProgram.ReviewFields" xml:space="preserve"><value>提交版本后，读取页面和类目，选择送审页面并填写标题。正式或灰度发布前，先查询并确认审核通过。</value></data>
+  <data name="MiniProgram.Approved" xml:space="preserve"><value>审核通过</value></data>
+  <data name="MiniProgram.Rejected" xml:space="preserve"><value>审核未通过</value></data>
+  <data name="MiniProgram.Pending" xml:space="preserve"><value>审核中</value></data>
+  <data name="MiniProgram.Withdrawn" xml:space="preserve"><value>已撤回</value></data>
+  <data name="MiniProgram.Delayed" xml:space="preserve"><value>审核延后</value></data>
+  <data name="MiniProgram.GrayState0" xml:space="preserve"><value>未开始</value></data>
+  <data name="MiniProgram.GrayState1" xml:space="preserve"><value>执行中</value></data>
+  <data name="MiniProgram.GrayState2" xml:space="preserve"><value>已暂停</value></data>
+  <data name="MiniProgram.GrayState3" xml:space="preserve"><value>已完成</value></data>
+  <data name="MiniProgram.GrayState4" xml:space="preserve"><value>已删除</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Payment.RefundQueryResult" xml:space="preserve"><value>退款查询结果</value></data>
+  <data name="UnifiedUser.Title" xml:space="preserve"><value>统一用户档案</value></data>
+  <data name="UnifiedUser.Account" xml:space="preserve"><value>公众号</value></data>
+  <data name="UnifiedUser.BackToUsers" xml:space="preserve"><value>返回用户列表</value></data>
+  <data name="UnifiedUser.Empty" xml:space="preserve"><value>未找到用户，请核对搜索条件或先同步用户。</value></data>
+  <data name="UnifiedUser.FollowStatus" xml:space="preserve"><value>关注状态</value></data>
+  <data name="UnifiedUser.Hint" xml:space="preserve"><value>按 UnionId 查看跨公众号身份。未获取 UnionId 的记录保持独立。默认展示最近 200 条有 UnionId 的记录，可按关键词缩小范围。</value></data>
+  <data name="UnifiedUser.LoadFailed" xml:space="preserve"><value>用户档案加载失败</value></data>
+  <data name="UnifiedUser.Nickname" xml:space="preserve"><value>昵称</value></data>
+  <data name="UnifiedUser.NotLinked" xml:space="preserve"><value>未关联</value></data>
+  <data name="UnifiedUser.OpenId" xml:space="preserve"><value>OpenID</value></data>
+  <data name="UnifiedUser.OpenIdOnly" xml:space="preserve"><value>仅本公众号</value></data>
+  <data name="UnifiedUser.Region" xml:space="preserve"><value>地区</value></data>
+  <data name="UnifiedUser.Remark" xml:space="preserve"><value>微信备注名</value></data>
+  <data name="UnifiedUser.Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="UnifiedUser.SearchPlaceholder" xml:space="preserve"><value>昵称、微信备注名、OpenID 或 UnionId</value></data>
+  <data name="UnifiedUser.Subscribed" xml:space="preserve"><value>已关注</value></data>
+  <data name="UnifiedUser.Tags" xml:space="preserve"><value>标签</value></data>
+  <data name="UnifiedUser.UnionIdMatched" xml:space="preserve"><value>按 UnionId 归集</value></data>
+  <data name="UnifiedUser.Unsubscribed" xml:space="preserve"><value>未关注</value></data>
+  <data name="User.Profile" xml:space="preserve"><value>用户详情</value></data>
+  <data name="User.InternalNote" xml:space="preserve"><value>内部备注（仅本系统可见）</value></data>
+  <data name="User.SaveWechat" xml:space="preserve"><value>同步备注到微信</value></data>
+  <data name="User.RemarkInvalid" xml:space="preserve"><value>微信备注名最多 29 个字符，内部备注最多 300 个字符。</value></data>
+  <data name="User.RemarkResync" xml:space="preserve"><value>微信已接受修改，本地保存或审计未完成。请同步用户并核对备注。</value></data>
+  <data name="User.Event" xml:space="preserve"><value>类型或模板</value></data>
+  <data name="User.EventContent" xml:space="preserve"><value>内容或消息编号</value></data>
+  <data name="MiniProgram.RecheckAudit" xml:space="preserve"><value>未确认当前版本审核通过，请重新查询审核状态并核对审核编号。</value></data>
+  <data name="Work.Browse" xml:space="preserve"><value>按部门查找成员（不发送给整个部门）</value></data>
+  <data name="Work.Choose" xml:space="preserve"><value>搜索并多选，或输入单个 ID 后按回车</value></data>
+  <data name="Payment.History" xml:space="preserve"><value>本地订单与退款记录（历史快照，不可累计）</value></data>
+  <data name="Payment.HistorySearch" xml:space="preserve"><value>完整订单号或退款单号</value></data>
+  <data name="Payment.HistoryFailed" xml:space="preserve"><value>微信已受理，本地记录保存失败。请用原单号查询，不要重复提交。</value></data>
+  <data name="MiniProgram.NoCategory" xml:space="preserve"><value>请先在微信公众平台配置小程序服务类目。</value></data>
+  <data name="MiniProgram.ChooseKeywords" xml:space="preserve"><value>按展示顺序选择 1 至 5 个不同字段。</value></data>
+  <data name="MiniProgram.Install" xml:space="preserve"><value>安装订阅模板</value></data>
+  <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>暂无已安装模板，请先从模板库中选择。</value></data>
+  <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>无法识别模板字段，请刷新并核对微信平台中的模板。</value></data>
 </root>

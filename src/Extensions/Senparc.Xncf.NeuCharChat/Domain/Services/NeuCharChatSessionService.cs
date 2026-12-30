@@ -40,6 +40,15 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Update owner-scoped Chat Connector selections.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -255,6 +264,29 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             }
 
             session.UpdateWorkspaceCapabilities(workspaceWriteEnabled, workspaceCliEnabled);
+            await base.SaveObjectAsync(session);
+            return session;
+        }
+
+        /// <summary>
+        /// Updates the Connector instance restriction for an owner-scoped session.
+        /// </summary>
+        /// <param name="sessionId">The session identifier.</param>
+        /// <param name="userId">The owning administrator identifier.</param>
+        /// <param name="instanceIds">Enabled Connector IDs, or null for no restriction.</param>
+        /// <returns>The updated session, or null when inaccessible.</returns>
+        public async Task<NeuCharChatSession> UpdateConnectorInstanceIdsAsync(
+            int sessionId,
+            int userId,
+            IEnumerable<string> instanceIds)
+        {
+            var session = await GetSessionByIdAsync(sessionId, userId);
+            if (session == null)
+            {
+                return null;
+            }
+
+            session.SetConnectorInstanceIds(instanceIds);
             await base.SaveObjectAsync(session);
             return session;
         }

@@ -6,6 +6,11 @@
 
 - Persists `MpAccount`, `WeixinUser`, and `UserTag` data with DTOs and service layers.
 - Supports account discovery, user synchronization, tag management, and WeChat-facing message handling.
+- Provides local official-account article versions, a WYSIWYG editor with paste-image handling,
+  server-side WeChat article-image uploads, local menu versions, and safe credential status views.
+- Provides an official-account Operations center for auto-reply rules, message inbox records,
+  template-message tasks, tag-based group-message tasks, analytics snapshots, QR campaigns,
+  and a persisted media-library view.
 - Provides `WeixinService`, `XncfMpMessageHandler`, and template base types for module integrations.
 - Uses Senparc.Weixin APIs and NCF's multi-database context conventions.
 

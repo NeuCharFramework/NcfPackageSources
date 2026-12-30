@@ -80,12 +80,13 @@ async page => {
         };
     });
     const sidebar = page.locator('.chat-sidebar');
+    const collapseToggle = page.locator('.sidebar-toggle:not(.sidebar-search-trigger)');
     const width = async () => Math.round((await sidebar.boundingBox()).width);
     check(await width() === 250, 'Default sidebar width must be 250px');
-    await page.locator('.sidebar-toggle').click();
+    await collapseToggle.click();
     check(await width() === 48, 'Collapsed sidebar must be a 48px rail');
     check(!await page.locator('.sidebar-body').isVisible(), 'Collapse must hide sidebar content');
-    await page.locator('.sidebar-toggle').click();
+    await collapseToggle.click();
     check(await width() === 250, 'Expand must restore sidebar width');
 
     const resizer = page.locator('.chat-sidebar-resizer');
@@ -100,6 +101,15 @@ async page => {
     check(await width() === 330, 'Keyboard resize must use 20px steps');
 
     const group = page.locator('.session-group').first();
+    const groupTitleAlignment = await group.locator('.session-group-title').evaluate(el => {
+        const elements = [el, ...el.children];
+        const centers = elements.map(element => {
+            const box = element.getBoundingClientRect();
+            return box.top + box.height / 2;
+        });
+        return Math.max(...centers) - Math.min(...centers);
+    });
+    check(groupTitleAlignment <= 0.5, 'Group title content must be vertically centered');
     await group.locator('.session-group-title').click();
     check(await group.locator('.session-group-title').getAttribute('aria-expanded') === 'false', 'Group collapse must expose state');
     check(!await group.locator('.session-item').first().isVisible(), 'Group collapse must hide its sessions');
@@ -156,11 +166,11 @@ async page => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await group.locator('.session-group-title').click();
     check(await group.locator('.sidebar-running-dot').isVisible(), 'Collapsed groups must retain activity indication');
-    await page.locator('.sidebar-toggle').click();
+    await collapseToggle.click();
     check(await page.locator('.sidebar-heading .sidebar-running-dot').isVisible(), 'Collapsed rail must retain activity indication');
     await page.setViewportSize({ width: 600, height: 800 });
     check(await width() === 48, 'Mobile rules must not override collapsed width');
-    await page.locator('.sidebar-toggle').click();
+    await collapseToggle.click();
     check(await width() === 330, 'Expansion must preserve custom width at narrow viewports');
     await page.evaluate(() => { sidebarTestApp.isSending = false; });
     check(await page.locator('.is-running').count() === 0, 'Completed tasks must return to idle styling');

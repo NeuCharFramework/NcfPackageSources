@@ -49,6 +49,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 using Microsoft.EntityFrameworkCore;
 using Senparc.Xncf.NeuCharChat.ACL;
@@ -633,7 +636,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                 });
                             }
                         }
-                        else if (string.Equals(actionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase))
+                        else if (string.Equals(actionType, "codebuddy-run", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(actionType, "workbuddy-run", StringComparison.OrdinalIgnoreCase))
                         {
                             var runId = TryGetString(task, "RunId");
                             if (!string.IsNullOrWhiteSpace(runId))
@@ -643,12 +647,12 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                     : 0;
                                 actions.Add(new NeuCharChatAttachment
                                 {
-                                    Name = "WorkBuddy",
-                                    ActionType = "workbuddy-run",
+                                    Name = "CodeBuddy Code",
+                                    ActionType = "codebuddy-run",
                                     ActionOwnerId = ownerId,
                                     ActionTarget = runId,
                                     PreviewKind = "action",
-                                    Notice = "Open the WorkBuddy run session",
+                                    Notice = "Open the CodeBuddy Code run session",
                                     CreatedAt = DateTimeOffset.UtcNow
                                 });
                             }

@@ -317,6 +317,8 @@
 }
 
 .module-insight-summary .el-tag {
+    display: inline-flex;
+    align-items: center;
     height: auto;
     min-height: 28px;
     line-height: 1.4;

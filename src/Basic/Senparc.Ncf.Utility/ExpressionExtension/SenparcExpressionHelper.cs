@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.2 Extend Senparc.Ncf.Utility capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -31,10 +34,10 @@ namespace Senparc.Ncf.Utility
     /// <summary>
     /// Provides fluent construction of conditional LINQ predicates.
     ///
-    ///   var seh = new SenparcExpressionHelper<T>();
+    ///   var seh = new SenparcExpressionHelper&lt;T&gt;();
     ///   seh.ValueCompare
-    ///       .AndAlso(true, i => !i.IsDeleted && i.MPAccountId == MPAccount.Id)
-    ///       .AndAlso(!string.IsNullOrEmpty(SearchText), i => i.MPKeywordList.Count(c => c.Content.Contains(SearchText)) > 0);
+    ///       .AndAlso(true, i =&gt; !i.IsDeleted &amp;&amp; i.MPAccountId == MPAccount.Id)
+    ///       .AndAlso(!string.IsNullOrEmpty(SearchText), i =&gt; i.MPKeywordList.Count(c =&gt; c.Content.Contains(SearchText)) &gt; 0);
     ///   var where = seh.BuildWhereExpression();
     ///
     /// </summary>

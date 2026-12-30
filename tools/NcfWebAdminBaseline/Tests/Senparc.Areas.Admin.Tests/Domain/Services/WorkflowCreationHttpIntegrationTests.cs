@@ -101,7 +101,7 @@ public class WorkflowCreationHttpIntegrationTests
         WebApiEngine.ApiAssemblyNames[group.Key] = "WorkflowCreationHttp_" + Guid.NewGuid().ToString("N");
         // The reviewer queue is an authenticated ChangeSet endpoint in addition
         // to the draft, transition, evidence, and lookup operations.
-        Assert.AreEqual(6, await engine.BuildWebApi(group));
+        Assert.AreEqual(7, await engine.BuildWebApi(group));
         var apiAssembly = engine.GetApiAssembly(group.Key);
 
         var builder = WebApplication.CreateBuilder();

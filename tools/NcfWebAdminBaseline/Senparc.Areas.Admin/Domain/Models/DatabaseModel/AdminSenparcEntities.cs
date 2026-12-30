@@ -55,6 +55,9 @@
     Modified by: Senparc - 20261215
     Change description: v1.2.0-preview.7 Add explicit development identity binding management.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -89,9 +92,6 @@ namespace Senparc.Areas.Admin.Domain.Models
 
         /// <summary>
         /// Gets or sets the neu char pivot configurations.
-        /// </summary>
-        /// <summary>
-
         /// </summary>
         public DbSet<NeuCharPivotConfiguration> NeuCharPivotConfigurations { get; set; }
 
@@ -134,6 +134,11 @@ namespace Senparc.Areas.Admin.Domain.Models
         /// Gets or sets the neu bell web hook logs.
         /// </summary>
         public DbSet<NeuBellWebHookLog> NeuBellWebHookLogs { get; set; }
+
+        /// <summary>
+        /// Gets durable personal inbox messages for administrators.
+        /// </summary>
+        public DbSet<AdminInboxMessage> AdminInboxMessages { get; set; }
 
         /// <summary>
         /// Gets or sets the weixin claw admin bindings.

@@ -303,7 +303,6 @@ new Vue({
             selectedNodeIds: [],
             selectionBox: { active: false, startX: 0, startY: 0, endX: 0, endY: 0, additive: false },
             connectionDraft: { sourceId: '', sourceHandle: '', x: 0, y: 0 },
-            dragState: null,
             canvasPan: { active: false, moved: false, startX: 0, startY: 0, startScrollLeft: 0, startScrollTop: 0 },
             suppressCanvasContextMenuUntil: 0,
             contextMenu: { visible: false, x: 0, y: 0, node: null },
@@ -357,6 +356,9 @@ new Vue({
             const keyword = this.keyword.trim().toLowerCase();
             return keyword ? this.workflows.filter(item => String(item.name).toLowerCase().includes(keyword)) : this.workflows;
         },
+        graphNodeById() {
+            return new Map((this.form.graph.nodes || []).map(node => [node.id, node]));
+        },
         selectedNode() { return this.form.graph.nodes.find(node => node.id === this.selectedNodeId); },
         selectedNodes() {
             const selectedIds = new Set(this.selectedNodeIds || []);
@@ -368,6 +370,32 @@ new Vue({
             return this.selectedNode && this.selectedNode.type === 'function'
                 ? this.findFunction(this.selectedNode.config)
                 : null;
+        },
+        selectedFunctionParameters() {
+            return this.selectedFunction ? this.functionParameters(this.selectedFunction) : [];
+        },
+        selectedNodeParameterOptions() {
+            const node = this.selectedNode;
+            if (!node?.config?.parameters) return new Map();
+
+            const instanceParameter = this.selectedFunctionParameters.find(item =>
+                String(item?.name || '').toLowerCase() === 'instanceid');
+            if (!instanceParameter) return new Map();
+
+            const instanceValue = node.config.parameters[instanceParameter.name];
+            if (this.isBinding(instanceValue) || this.isTemplateValue(instanceValue)) return new Map();
+            const instanceId = String(instanceValue || '').trim().toLowerCase();
+            if (!instanceId) return new Map();
+
+            const scopedOptions = new Map();
+            this.selectedFunctionParameters.forEach(parameter => {
+                const options = Array.isArray(parameter?.options) ? parameter.options : [];
+                if (!options.some(option => this.connectorActionOptionInstanceId(option))) return;
+                const matchingOptions = options.filter(option =>
+                    this.connectorActionOptionInstanceId(option).toLowerCase() === instanceId);
+                scopedOptions.set(String(parameter?.name || '').toLowerCase(), matchingOptions);
+            });
+            return scopedOptions;
         },
         selectedWorkflowObject() {
             if (!this.selectedNode || !['agent', 'agent-group', 'a2a'].includes(this.selectedNode.type)) return null;
@@ -387,9 +415,7 @@ new Vue({
                 ? 'horizontal'
                 : 'vertical';
         },
-        activeInsertionEdgeId() {
-            return this.dragState?.hoverEdgeId || this.paletteDrag.hoverEdgeId || '';
-        },
+        activeInsertionEdgeId() { return this.paletteDrag.hoverEdgeId || ''; },
         subWorkflowTargets() {
             const currentId = Number(this.form.id || 0);
             return (this.workflows || []).filter(workflow => Number(workflow.id) !== currentId);
@@ -652,6 +678,11 @@ new Vue({
         inspectorCollapsed() { this.refreshCanvasViewportAfterPaneTransition(); }
     },
     async created() {
+        this._dragState = null;
+        this._dragPositionById = null;
+        this._pendingPointerMove = null;
+        this._pointerMoveFrame = null;
+        this._pointerMoveFrameIsAnimation = false;
         this.loadPinnedFunctions();
         await this.loadAll();
         await this.openTaskRoute();
@@ -685,6 +716,7 @@ new Vue({
         window.removeEventListener('beforeunload', this.onBeforeUnload);
         window.removeEventListener('resize', this.updateCanvasViewport);
         window.removeEventListener('scroll', this.updateCanvasViewport, true);
+        this.cancelPendingPointerMove();
         if (typeof document !== 'undefined') document.removeEventListener('click', this.onDocumentClick, true);
         if (this.canvasResizeObserver) this.canvasResizeObserver.disconnect();
         if (this.workflowClockTimer !== null && this.workflowClockTimer !== undefined && typeof window !== 'undefined') {
@@ -1771,6 +1803,7 @@ new Vue({
         beginConnection(event, node, sourceHandle) {
             if (this.editingLocked || node.type === 'end') return;
             const point = this.canvasPoint(event);
+            this._connectionDraftPosition = point;
             this.connectionDraft = {
                 sourceId: node.id,
                 sourceHandle: node.type === 'condition' ? sourceHandle : 'default',
@@ -1785,7 +1818,10 @@ new Vue({
             this.setTarget(source, this.connectionDraft.sourceHandle, node.id, false, targetHandle);
             this.cancelConnection();
         },
-        cancelConnection() { this.connectionDraft = { sourceId: '', sourceHandle: '', x: 0, y: 0 }; },
+        cancelConnection() {
+            this._connectionDraftPosition = null;
+            this.connectionDraft = { sourceId: '', sourceHandle: '', x: 0, y: 0 };
+        },
         removeEdge(edge) {
             if (this.editingLocked) return;
             this.form.graph.edges = this.form.graph.edges.filter(item => item.id !== edge.id);
@@ -1833,7 +1869,7 @@ new Vue({
         },
         clearCanvasPointerInteraction() {
             this.clearSelectionBox();
-            this.dragState = null;
+            this.clearNodeDrag();
             if (this.canvasPan) {
                 this.canvasPan.active = false;
                 this.canvasPan.moved = false;
@@ -1854,7 +1890,7 @@ new Vue({
             if (event.button !== 0 || !this.$refs.canvas) return;
             const point = this.canvasPoint(event);
             this.closeCanvasOverlays();
-            this.dragState = null;
+            this.clearNodeDrag();
             this.selectionBox = {
                 active: true,
                 startX: point.x,
@@ -2006,7 +2042,7 @@ new Vue({
             this.closeCanvasContextMenu();
             this.closeCanvasNodeInsertMenu();
             this.closeEdgeInsertMenu();
-            this.dragState = null;
+            this.clearNodeDrag();
             this.selectionBox = this.emptySelectionBox();
             this.cancelConnection();
             this.canvasPan = {
@@ -2029,19 +2065,71 @@ new Vue({
             const point = this.canvasPoint(event);
             const nodes = this.form.graph.nodes.filter(item => (this.selectedNodeIds || []).includes(item.id));
             const positions = nodes.map(item => ({ id: item.id, x: Number(item.x || 0), y: Number(item.y || 0) }));
-            this.dragState = {
+            const positionById = new Map(positions.map(position => [position.id, { x: position.x, y: position.y }]));
+            const nodeIds = new Set(positionById.keys());
+            const stage = this.$refs.stage;
+            const indexElements = (selector, attribute) => new Map(
+                stage && typeof stage.querySelectorAll === 'function'
+                    ? Array.from(stage.querySelectorAll(selector), element => [element.getAttribute(attribute), element])
+                    : []);
+            this._dragPositionById = positionById;
+            this._dragState = {
                 node,
                 nodes,
                 positions,
+                positionById,
+                affectedEdges: (this.form.graph.edges || []).filter(edge => nodeIds.has(edge.source) || nodeIds.has(edge.target)),
+                nodeElementsById: indexElements('.workflow-node[data-node-id]', 'data-node-id'),
+                edgeGroupsById: indexElements('.workflow-wires g[data-edge-id]', 'data-edge-id'),
+                deleteButtonsByEdgeId: indexElements('.edge-delete[data-edge-id]', 'data-edge-id'),
+                insertButtonsByEdgeId: indexElements('.edge-insert[data-edge-id]', 'data-edge-id'),
                 startX: point.x,
                 startY: point.y,
                 offsetX: point.x - Number(node.x),
                 offsetY: point.y - Number(node.y),
+                lastEdgeCandidateCheck: 0,
                 hoverEdgeId: ''
             };
             event.preventDefault();
         },
         onPointerMove(event) {
+            if (!this.canvasPan.active && !this.selectionBox.active && !this._dragState && !this.connectionDraft.sourceId) return;
+            this._pendingPointerMove = event;
+            if (this._pointerMoveFrame !== null) return;
+
+            if (typeof window.requestAnimationFrame === 'function') {
+                this._pointerMoveFrameIsAnimation = true;
+                this._pointerMoveFrame = window.requestAnimationFrame(() => this.flushPointerMove());
+            } else {
+                this._pointerMoveFrameIsAnimation = false;
+                this._pointerMoveFrame = window.setTimeout(() => this.flushPointerMove(), 16);
+            }
+        },
+        cancelPendingPointerMove() {
+            if (this._pointerMoveFrame !== null) {
+                if (this._pointerMoveFrameIsAnimation && typeof window.cancelAnimationFrame === 'function') {
+                    window.cancelAnimationFrame(this._pointerMoveFrame);
+                } else if (typeof window.clearTimeout === 'function') {
+                    window.clearTimeout(this._pointerMoveFrame);
+                }
+            }
+            this._pointerMoveFrame = null;
+            this._pendingPointerMove = null;
+        },
+        flushPointerMove() {
+            const event = this._pendingPointerMove;
+            if (this._pointerMoveFrame !== null) {
+                if (this._pointerMoveFrameIsAnimation && typeof window.cancelAnimationFrame === 'function') {
+                    window.cancelAnimationFrame(this._pointerMoveFrame);
+                } else if (typeof window.clearTimeout === 'function') {
+                    window.clearTimeout(this._pointerMoveFrame);
+                }
+            }
+            this._pointerMoveFrame = null;
+            this._pendingPointerMove = null;
+            if (event) this.processPointerMove(event);
+        },
+        processPointerMove(event) {
             if (this.canvasPan.active) {
                 const canvas = this.$refs.canvas;
                 if (canvas) {
@@ -2057,36 +2145,92 @@ new Vue({
                 this.selectionBox.endX = point.x;
                 this.selectionBox.endY = point.y;
             }
-            if (this.dragState) {
+            if (this._dragState) {
                 const point = this.canvasPoint(event);
-                if (this.dragState.nodes.length > 1) {
-                    const deltaX = point.x - this.dragState.startX;
-                    const deltaY = point.y - this.dragState.startY;
-                    this.dragState.positions.forEach(position => {
-                        const node = this.dragState.nodes.find(item => item.id === position.id);
-                        if (!node) return;
-                        node.x = Math.max(20, position.x + deltaX);
-                        node.y = Math.max(50, position.y + deltaY);
+                const dragState = this._dragState;
+                if (dragState.nodes.length > 1) {
+                    const deltaX = point.x - dragState.startX;
+                    const deltaY = point.y - dragState.startY;
+                    dragState.positions.forEach(position => {
+                        dragState.positionById.set(position.id, {
+                            x: Math.max(20, position.x + deltaX),
+                            y: Math.max(50, position.y + deltaY)
+                        });
                     });
-                    this.dragState.hoverEdgeId = '';
                 } else {
-                    this.dragState.node.x = Math.max(20, point.x - this.dragState.offsetX);
-                    this.dragState.node.y = Math.max(50, point.y - this.dragState.offsetY);
-                    const candidate = this.findEdgeAtPoint({
-                        x: Number(this.dragState.node.x) + 110,
-                        y: Number(this.dragState.node.y) + 46
-                    }, this.dragState.node.id);
-                    this.dragState.hoverEdgeId = candidate ? candidate.id : '';
+                    dragState.positionById.set(dragState.node.id, {
+                        x: Math.max(20, point.x - dragState.offsetX),
+                        y: Math.max(50, point.y - dragState.offsetY)
+                    });
+                    const now = Date.now();
+                    if (now - dragState.lastEdgeCandidateCheck >= 100) {
+                        const position = dragState.positionById.get(dragState.node.id);
+                        const candidate = this.findEdgeAtPoint({
+                            x: position.x + 110,
+                            y: position.y + 46
+                        }, dragState.node.id);
+                        this.setNodeDragEdgeCandidate(candidate ? candidate.id : '');
+                        dragState.lastEdgeCandidateCheck = now;
+                    }
                 }
-                this.updateCanvasSize();
+                this.updateDraggedCanvasDom(dragState);
             }
             if (this.connectionDraft.sourceId) {
-                const point = this.canvasPoint(event);
-                this.connectionDraft.x = point.x;
-                this.connectionDraft.y = point.y;
+                this._connectionDraftPosition = this.canvasPoint(event);
+                this.updateConnectionDraftDom();
             }
         },
+        updateConnectionDraftDom() {
+            const path = this.$refs && this.$refs.draftWire;
+            if (path && typeof path.setAttribute === 'function') {
+                path.setAttribute('d', this.draftEdgePath());
+            }
+        },
+        clearNodeDrag() {
+            this.setNodeDragEdgeCandidate('');
+            this._dragState = null;
+            this._dragPositionById = null;
+        },
+        setNodeDragEdgeCandidate(edgeId) {
+            const dragState = this._dragState;
+            if (!dragState || dragState.hoverEdgeId === edgeId) return;
+            dragState.edgeGroupsById.forEach((element, id) => {
+                element.classList.toggle('edge-insert-candidate', id === String(edgeId));
+            });
+            dragState.hoverEdgeId = edgeId;
+        },
+        updateDraggedCanvasDom(dragState) {
+            const stage = this.$refs && this.$refs.stage;
+            if (!stage || typeof stage.querySelectorAll !== 'function') return;
+
+            dragState.nodes.forEach(node => {
+                const position = dragState.positionById.get(node.id);
+                if (!position) return;
+                const element = dragState.nodeElementsById.get(String(node.id));
+                if (element) {
+                    element.style.left = `${position.x}px`;
+                    element.style.top = `${position.y}px`;
+                }
+            });
+
+            dragState.affectedEdges.forEach(edge => {
+                const edgeId = String(edge.id);
+                const group = dragState.edgeGroupsById.get(edgeId);
+                const path = group && group.querySelector('path');
+                if (path) path.setAttribute('d', this.edgePath(edge));
+                const label = group && group.querySelector('text');
+                if (label) {
+                    label.setAttribute('x', this.edgeLabelX(edge));
+                    label.setAttribute('y', this.edgeLabelY(edge));
+                }
+                const deleteButton = dragState.deleteButtonsByEdgeId.get(edgeId);
+                const insertButton = dragState.insertButtonsByEdgeId.get(edgeId);
+                if (deleteButton) Object.assign(deleteButton.style, this.edgeDeletePosition(edge));
+                if (insertButton) Object.assign(insertButton.style, this.edgeInsertPosition(edge));
+            });
+        },
         onPointerUp(event) {
+            this.flushPointerMove();
             const panMoved = !!(this.canvasPan.active && this.canvasPan.moved);
             const target = event && event.target;
             const pointerOnFormulaControl = !!(target && target.closest && target.closest('.workflow-rich-text-input, .parameter-template-actions'));
@@ -2097,8 +2241,26 @@ new Vue({
                 if ((this.templateEditor && this.templateEditor.visible) || pointerOnFormulaControl) this.clearSelectionBox();
                 else this.completeSelectionBox();
             }
-            const dragState = this.dragState;
-            this.dragState = null;
+            const dragState = this._dragState;
+            if (dragState) {
+                if (dragState.nodes.length === 1) {
+                    const position = dragState.positionById.get(dragState.node.id);
+                    const candidate = this.findEdgeAtPoint({
+                        x: position.x + 110,
+                        y: position.y + 46
+                    }, dragState.node.id);
+                    dragState.hoverEdgeId = candidate ? candidate.id : '';
+                }
+                dragState.nodes.forEach(node => {
+                    const position = dragState.positionById.get(node.id);
+                    if (position) {
+                        node.x = position.x;
+                        node.y = position.y;
+                    }
+                });
+                this.updateCanvasSize();
+            }
+            this.clearNodeDrag();
             if (dragState?.hoverEdgeId && dragState.nodes.length === 1) {
                 const edge = this.form.graph.edges.find(item => item.id === dragState.hoverEdgeId);
                 if (edge) this.insertExistingNodeIntoEdge(dragState.node, edge);
@@ -2155,29 +2317,31 @@ new Vue({
             return closestEdge;
         },
         edgeStart(edge) {
-            const source = this.form.graph.nodes.find(node => node.id === edge.source);
+            const source = this.graphNodeById.get(edge.source);
             if (!source) return { x: 0, y: 0 };
+            const position = this._dragPositionById?.get(source.id) || source;
             if (this.isHorizontalLayout()) {
                 const offset = source.type === 'condition'
                     ? (edge.sourceHandle === 'false' ? 46 : edge.sourceHandle === 'break' ? 79 : 13)
                     : 46;
-                return { x: Number(source.x) + 220, y: Number(source.y) + offset };
+                return { x: Number(position.x) + 220, y: Number(position.y) + offset };
             }
             const offset = source.type === 'condition'
                 ? (edge.sourceHandle === 'false' ? 110 : edge.sourceHandle === 'break' ? 177 : 43)
                 : 110;
-            return { x: Number(source.x) + offset, y: Number(source.y) + 92 };
+            return { x: Number(position.x) + offset, y: Number(position.y) + 92 };
         },
         edgeEnd(edge) {
-            const target = this.form.graph.nodes.find(node => node.id === edge.target);
+            const target = this.graphNodeById.get(edge.target);
+            const position = target && (this._dragPositionById?.get(target.id) || target);
             if (target && target.type === 'loop-end') {
                 if (this.isHorizontalLayout()) {
-                    return { x: Number(target.x), y: Number(target.y) + (edge.targetHandle === 'break' ? 68 : 24) };
+                    return { x: Number(position.x), y: Number(position.y) + (edge.targetHandle === 'break' ? 68 : 24) };
                 }
-                return { x: Number(target.x) + (edge.targetHandle === 'break' ? 149 : 71), y: Number(target.y) };
+                return { x: Number(position.x) + (edge.targetHandle === 'break' ? 149 : 71), y: Number(position.y) };
             }
-            if (target && this.isHorizontalLayout()) return { x: Number(target.x), y: Number(target.y) + 46 };
-            return target ? { x: Number(target.x) + 110, y: Number(target.y) } : { x: 0, y: 0 };
+            if (target && this.isHorizontalLayout()) return { x: Number(position.x), y: Number(position.y) + 46 };
+            return target ? { x: Number(position.x) + 110, y: Number(position.y) } : { x: 0, y: 0 };
         },
         curvePath(start, end) {
             if (this.isHorizontalLayout()) {
@@ -2190,7 +2354,8 @@ new Vue({
         edgePath(edge) { return this.curvePath(this.edgeStart(edge), this.edgeEnd(edge)); },
         draftEdgePath() {
             if (!this.connectionDraft.sourceId) return '';
-            return this.curvePath(this.edgeStart({ source: this.connectionDraft.sourceId, sourceHandle: this.connectionDraft.sourceHandle }), this.connectionDraft);
+            const end = this._connectionDraftPosition || this.connectionDraft;
+            return this.curvePath(this.edgeStart({ source: this.connectionDraft.sourceId, sourceHandle: this.connectionDraft.sourceHandle }), end);
         },
         edgeActionPosition(edge, offsetX) {
             const start = this.edgeStart(edge); const end = this.edgeEnd(edge);
@@ -2532,8 +2697,13 @@ new Vue({
             this.updateCanvasSize();
         },
         updateCanvasSize() {
-            const maxX = Math.max(1100, ...this.form.graph.nodes.map(node => Number(node.x) + 320));
-            const maxY = Math.max(680, ...this.form.graph.nodes.map(node => Number(node.y) + 210));
+            let maxX = 1100;
+            let maxY = 680;
+            this.form.graph.nodes.forEach(node => {
+                maxX = Math.max(maxX, Number(node.x) + 320);
+                maxY = Math.max(maxY, Number(node.y) + 210);
+            });
+            if (this.canvasSize.width === maxX && this.canvasSize.height === maxY) return;
             this.canvasSize = { width: maxX, height: maxY };
             if (typeof this.refreshCanvasViewport === 'function') this.refreshCanvasViewport();
         },
@@ -2589,12 +2759,12 @@ new Vue({
             };
         },
         minimapEdgeStart(edge) {
-            const node = this.form.graph.nodes.find(item => item.id === edge.source);
+            const node = this.graphNodeById.get(edge.source);
             const metrics = this.minimapMetrics;
             return { x: (Number(node?.x || 0) + 110) * metrics.scale, y: (Number(node?.y || 0) + 92) * metrics.scale };
         },
         minimapEdgeEnd(edge) {
-            const node = this.form.graph.nodes.find(item => item.id === edge.target);
+            const node = this.graphNodeById.get(edge.target);
             const metrics = this.minimapMetrics;
             return { x: (Number(node?.x || 0) + 110) * metrics.scale, y: Number(node?.y || 0) * metrics.scale };
         },
@@ -2753,6 +2923,65 @@ new Vue({
         },
         nodeState(node) { return this.run.nodeStates[node.id] || ''; },
         functionParameters(fn) { return NeuCharWorkflowUi.normalizeParameterSchema(NeuCharWorkflowUi.parseJson(fn.parameterSchemaJson, [])); },
+        connectorActionOptionInstanceId(option) {
+            const bindData = option && option.bindData;
+            return bindData && typeof bindData === 'object'
+                ? String(bindData.instanceId || bindData.InstanceId || '').trim()
+                : '';
+        },
+        parameterOptions(node, parameter) {
+            const options = Array.isArray(parameter?.options) ? parameter.options : [];
+            if (node === this.selectedNode) {
+                const cachedOptions = this.selectedNodeParameterOptions.get(String(parameter?.name || '').toLowerCase());
+                if (cachedOptions) return cachedOptions;
+            }
+
+            const scopedOptions = options.filter(option => this.connectorActionOptionInstanceId(option));
+            if (!scopedOptions.length || !node?.config?.parameters) return options;
+
+            const fn = this.findFunction(node.config);
+            const parameters = fn ? this.functionParameters(fn) : [];
+            const instanceParameter = parameters.find(item =>
+                String(item?.name || '').toLowerCase() === 'instanceid');
+            if (!instanceParameter) return options;
+
+            const instanceValue = node.config.parameters[instanceParameter.name];
+            if (this.isBinding(instanceValue) || this.isTemplateValue(instanceValue)) return options;
+            const instanceId = String(instanceValue || '').trim();
+            if (!instanceId) return options;
+
+            return options.filter(option =>
+                this.connectorActionOptionInstanceId(option).toLowerCase() === instanceId.toLowerCase());
+        },
+        parameterOptionKey(option, index) {
+            const value = String(option?.value || '');
+            const instanceId = this.connectorActionOptionInstanceId(option);
+            return `${instanceId}|${value}|${index}`;
+        },
+        handleFunctionParameterChange(node, parameter) {
+            if (this.editingLocked ||
+                !node?.config?.parameters ||
+                String(parameter?.name || '').toLowerCase() !== 'instanceid') {
+                return;
+            }
+
+            const fn = this.findFunction(node.config);
+            const actionParameter = (fn ? this.functionParameters(fn) : []).find(item =>
+                String(item?.name || '').toLowerCase() === 'actionkey');
+            if (!actionParameter) return;
+
+            const actionValue = node.config.parameters[actionParameter.name];
+            if (this.isBinding(actionValue) || this.isTemplateValue(actionValue) ||
+                !String(actionValue || '').trim()) {
+                return;
+            }
+
+            const actionIsAvailable = this.parameterOptions(node, actionParameter)
+                .some(option => String(option?.value || '').toLowerCase() === String(actionValue).toLowerCase());
+            if (!actionIsAvailable) {
+                this.$set(node.config.parameters, actionParameter.name, '');
+            }
+        },
         parameterDisplayName(parameter, index) {
             const title = String(parameter?.title || '').trim();
             const name = String(parameter?.name || '').trim();

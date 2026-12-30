@@ -67,16 +67,25 @@ li {
     overflow: visible;
     position: relative;
     z-index: 8;
-    color: #5A738E;
-    background: #fff;
-    border-top: 1px solid #e4e7ed;
+    color: var(--admin-text-secondary, #5A738E);
+    background: var(--admin-surface, #fff);
+    border-top: 1px solid var(--admin-border, #e4e7ed);
     box-shadow: 0 -1px 4px rgba(0, 21, 41, 0.04);
     font-size: 12px;
     line-height: 1;
 }
 
+.admin-footer-float-panel {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+}
+
 .footer a:hover {
-    color: #23527c;
+    color: var(--admin-link, #23527c);
 }
 
 .admin-footer-tools,
@@ -91,10 +100,64 @@ li {
 }
 
 .admin-footer-copyright {
+    flex: 0 1 auto;
+    max-width: 72%;
+    margin-left: auto;
     justify-content: flex-end;
-    gap: 4px;
+    gap: 10px;
     overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.admin-footer-preferences {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding-right: 10px;
+    border-right: 1px solid var(--admin-border-soft, #ebeef5);
+}
+
+.admin-footer-preference {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--admin-muted, #909399);
+    white-space: nowrap;
+}
+
+.admin-footer-preference > i {
+    font-size: 12px;
+}
+
+.admin-footer-preference-label {
+    color: inherit;
+    font-size: 11px;
+}
+
+.admin-footer-select {
+    height: 24px;
+    max-width: 96px;
+    padding: 1px 4px;
+    color: var(--admin-text-secondary, #606266);
+    font-size: 11px;
+    background: var(--admin-input-bg, #fff);
+    border: 1px solid var(--admin-border, #dcdfe6);
+    border-radius: 4px;
+}
+
+.admin-footer-select:focus {
+    border-color: var(--admin-link, #409eff);
+    outline: none;
+}
+
+.admin-footer-copyright-text {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: right;
     text-overflow: ellipsis;
 }
 
@@ -105,7 +168,7 @@ li {
     gap: 4px;
     height: 26px;
     padding: 0 7px;
-    color: #5a738e;
+    color: var(--admin-text-secondary, #5a738e);
     background: transparent;
     border: 1px solid transparent;
     border-radius: 4px;
@@ -114,9 +177,9 @@ li {
 
 .admin-footer-action:hover,
 .admin-footer-action:focus {
-    color: #409eff;
-    background: #ecf5ff;
-    border-color: #d9ecff;
+    color: var(--admin-link, #409eff);
+    background: var(--admin-surface-muted, #ecf5ff);
+    border-color: var(--admin-border, #d9ecff);
     outline: none;
 }
 
@@ -141,7 +204,7 @@ li {
     font: inherit;
     background: transparent;
     border: 0;
-    border-left: 1px solid #ebeef5;
+    border-left: 1px solid var(--admin-border-soft, #ebeef5);
     cursor: default;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -496,8 +559,19 @@ li {
 
 .ncf-admin-embedded .el-aside-index,
 .ncf-admin-embedded .admin-workspace > .el-header,
+.ncf-admin-embedded .admin-header,
 .ncf-admin-embedded .admin-workspace > .footer,
 .ncf-admin-embedded .admin-voice-nav {
+    display: none !important;
+}
+
+/* The class is mirrored on html by the early layout bootstrap so the shell
+   chrome is hidden before an embedded page's Vue tree finishes mounting. */
+html.ncf-admin-embedded .el-aside-index,
+html.ncf-admin-embedded .admin-workspace > .el-header,
+html.ncf-admin-embedded .admin-header,
+html.ncf-admin-embedded .admin-workspace > .footer,
+html.ncf-admin-embedded .admin-voice-nav {
     display: none !important;
 }
 
@@ -660,7 +734,7 @@ li {
     overflow: auto;
 }
 
-.ncf-admin-tabbed.ncf-admin-embedded .admin-content > .ifram-wrapper > :first-of-type:not(.el-dialog__wrapper):not(.el-drawer__wrapper) {
+.ncf-admin-tabbed.ncf-admin-embedded .admin-content > .ifram-wrapper > :first-of-type:not(.el-dialog__wrapper):not(.el-drawer__wrapper):not(.ncf-doc-help-button):not(.ncf-doc-help-group):not(.ncf-doc-help-standalone):not([data-ncf-doc-help-root]) {
     box-sizing: border-box;
     min-height: 100%;
 }
@@ -825,6 +899,16 @@ li {
     height: 0;
 }
 
+.admin-page-tabs-pinned {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .admin-page-tabs-arrow {
     display: inline-flex;
     flex: 0 0 auto;
@@ -944,6 +1028,66 @@ li {
     background: rgba(102, 126, 234, .12);
 }
 
+.admin-page-tab-context-menu {
+    position: fixed;
+    z-index: 10000 !important;
+    display: grid;
+    gap: 2px;
+    min-width: 196px;
+    padding: 6px;
+    color: #303133;
+    background: #fff;
+    border: 1px solid #dfe5ef;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(31, 45, 61, .18);
+}
+
+/* The Element UI hover popover is appended to body. Hide it while the
+   context menu is open so the two transient surfaces cannot compete. */
+body.ncf-admin-tab-context-open .admin-page-tab-popover {
+    display: none !important;
+}
+
+.admin-page-tab-context-menu button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 9px;
+    color: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-page-tab-context-menu button:hover,
+.admin-page-tab-context-menu button:focus {
+    color: #409eff;
+    background: #f0f7ff;
+    outline: none;
+}
+
+.admin-page-tab-context-menu button:disabled {
+    color: #c0c4cc;
+    background: transparent;
+    cursor: not-allowed;
+}
+
+.admin-page-tab-context-menu button i {
+    width: 14px;
+    color: #909399;
+    text-align: center;
+}
+
+.admin-page-tab-context-menu button:hover i,
+.admin-page-tab-context-menu button:focus i {
+    color: inherit;
+}
+
 .admin-page-tab-popover {
     padding: 0 !important;
     border: 1px solid #dfe5ef !important;
@@ -964,6 +1108,30 @@ li {
     border-bottom: 1px solid #ebeef5;
 }
 
+.admin-page-tab-refresh {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: -4px 0 0 auto;
+    padding: 0;
+    color: #909399;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.admin-page-tab-refresh:hover,
+.admin-page-tab-refresh:focus {
+    color: #409eff;
+    background: #f0f7ff;
+    border-color: #d9ecff;
+    outline: none;
+}
+
 .admin-page-tab-module-dot {
     flex: 0 0 auto;
     width: 10px;
@@ -976,6 +1144,11 @@ li {
 .admin-page-tab-popover-heading strong,
 .admin-page-tab-popover-heading small {
     display: block;
+}
+
+.admin-page-tab-popover-heading > div {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .admin-page-tab-popover-heading strong {
@@ -1136,13 +1309,178 @@ li {
     background: #fff;
 }
 
+#app.ncf-admin-tab-maximized .el-aside-index {
+    display: none !important;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace {
+    width: 100%;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace > .el-header.admin-header {
+    position: fixed;
+    right: 0;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    width: 100%;
+    height: 40px !important;
+    min-height: 40px;
+    padding: 0 8px;
+    background: var(--admin-surface, #fff);
+    box-shadow: 0 1px 6px rgba(0, 21, 41, .12);
+}
+
+#app.ncf-admin-tab-maximized .admin-header > .header-menu,
+#app.ncf-admin-tab-maximized .admin-header > .header-tools {
+    display: none;
+}
+
+#app.ncf-admin-tab-maximized .admin-page-tabs {
+    width: 100%;
+    height: 40px;
+}
+
+#app.ncf-admin-tab-maximized .admin-content.is-tab-frame {
+    height: 100%;
+    padding-top: 40px;
+    box-sizing: border-box;
+}
+
+#app.ncf-admin-tab-maximized .admin-content.is-tab-frame .admin-tab-frames {
+    height: 100%;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace > .footer {
+    position: fixed;
+    right: 16px;
+    bottom: 14px;
+    z-index: 2100;
+    display: block;
+    width: 38px;
+    height: 38px !important;
+    min-height: 38px;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    pointer-events: auto;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    color: var(--admin-text-secondary, #5a738e);
+    background: var(--admin-surface, rgba(255, 255, 255, .94));
+    border: 1px solid var(--admin-border, #dcdfe6);
+    border-radius: 50%;
+    box-shadow: 0 3px 12px rgba(0, 21, 41, .16);
+    cursor: pointer;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-trigger:hover,
+#app.ncf-admin-tab-maximized .admin-footer-float-trigger:focus {
+    color: var(--admin-link, #409eff);
+    border-color: var(--admin-link, #b3d8ff);
+    outline: none;
+    box-shadow: 0 4px 16px rgba(64, 158, 255, .24);
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel {
+    position: absolute;
+    right: 0;
+    /* Keep the panel touching the trigger so hover can travel into it
+       without crossing a dead gap. */
+    bottom: calc(100% - 2px);
+    display: none;
+    align-items: center;
+    gap: 16px;
+    width: min(860px, calc(100vw - 32px));
+    min-height: 42px;
+    padding: 6px 10px;
+    color: var(--admin-text-secondary, #5a738e);
+    background: var(--admin-surface, rgba(255, 255, 255, .98));
+    border: 1px solid var(--admin-border, #dfe5ef);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(31, 45, 61, .18);
+    box-sizing: border-box;
+}
+
+#app.ncf-admin-tab-maximized .admin-workspace > .footer:hover .admin-footer-float-panel,
+#app.ncf-admin-tab-maximized .admin-workspace > .footer:focus-within .admin-footer-float-panel {
+    display: flex;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-tools {
+    flex: 0 0 auto;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-copyright {
+    max-width: 62%;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-copyright-text {
+    max-width: 100%;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-preference-label {
+    display: none;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-preferences {
+    gap: 6px;
+    padding-right: 8px;
+}
+
+#app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-select {
+    max-width: 78px;
+}
+
+@media (max-width: 700px) {
+    #app.ncf-admin-tab-maximized .admin-workspace > .footer {
+        right: 10px;
+        bottom: 10px;
+    }
+
+    #app.ncf-admin-tab-maximized .admin-footer-float-panel {
+        right: -2px;
+        width: calc(100vw - 20px);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    #app.ncf-admin-tab-maximized .admin-footer-float-panel .admin-footer-copyright {
+        max-width: 100%;
+    }
+}
+
 .ncf-admin-embedded .admin-chat-container {
     height: 100vh;
 }
 
 @media (max-width: 900px) {
     .admin-footer-copyright {
-        max-width: 42%;
+        max-width: 55%;
+        gap: 6px;
+    }
+
+    .admin-footer-preferences {
+        gap: 6px;
+        padding-right: 6px;
+    }
+
+    .admin-footer-preference-label {
+        display: none;
+    }
+
+    .admin-footer-select {
+        max-width: 72px;
     }
 
     .admin-footer-action span:not(.admin-footer-badge) {
@@ -1160,9 +1498,11 @@ li {
 
 /*侧边栏*/
 .el-aside-index {
+    position: relative;
+    z-index: 10;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
     transition: width 0.28s;
     width: 240px;
     background-color: #304156;
@@ -1335,8 +1675,28 @@ li {
 
 /*分页*/
 .pagination-container {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
     background: #fff;
-    padding: 32px 16px;
+    padding: 14px 16px;
+}
+
+.pagination-container > .el-pagination {
+    max-width: 100%;
+}
+
+@media (max-width: 767px) {
+    .pagination-container {
+        justify-content: center;
+        padding: 12px 8px;
+    }
+
+    .pagination-container > .el-pagination {
+        white-space: normal;
+    }
 }
 
     .pagination-container.hidden {
@@ -1387,6 +1747,164 @@ li {
 .admin-nav-search .el-input__icon {
     color: rgba(191, 203, 217, 0.65);
     line-height: 30px;
+}
+
+.admin-nav-level-header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 8px 0;
+    box-sizing: border-box;
+}
+
+.admin-nav-level-back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 8px;
+    color: #bfcbd9;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-nav-level-back:hover,
+.admin-nav-level-back:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+    outline: none;
+}
+
+.admin-nav-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.admin-nav-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 32px;
+    padding: 0 5px;
+    color: rgba(191, 203, 217, 0.72);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-nav-breadcrumb:hover,
+.admin-nav-breadcrumb:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    outline: none;
+}
+
+.admin-nav-breadcrumb.is-current {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    cursor: default;
+}
+
+.admin-nav-breadcrumb i {
+    color: rgba(191, 203, 217, 0.5);
+    font-size: 10px;
+}
+
+/* Keep long paths compact by default, but let the complete path float over
+   the sidebar on hover/focus without changing the menu layout. */
+.admin-nav-level-header:hover,
+.admin-nav-level-header:focus-within {
+    width: max-content;
+    min-width: 100%;
+    max-width: min(720px, calc(100vw - 24px));
+    padding-right: 12px;
+    background: rgba(38, 54, 79, 0.98);
+    border: 1px solid rgba(191, 203, 217, 0.2);
+    border-radius: 10px;
+    box-shadow: 12px 10px 28px rgba(8, 18, 35, 0.32);
+    animation: ncf-nav-breadcrumb-float-in .2s ease-out both;
+}
+
+.admin-nav-level-header:hover .admin-nav-breadcrumbs,
+.admin-nav-level-header:focus-within .admin-nav-breadcrumbs {
+    flex: 0 1 auto;
+    overflow: visible;
+    white-space: nowrap;
+}
+
+.admin-nav-level-header:hover .admin-nav-breadcrumb,
+.admin-nav-level-header:focus-within .admin-nav-breadcrumb {
+    flex: 0 0 auto;
+}
+
+@keyframes ncf-nav-breadcrumb-float-in {
+    from {
+        opacity: .72;
+        transform: translateX(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.admin-nav-level-title {
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(191, 203, 217, 0.72);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-nav-submenu-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-nav-submenu-enter {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0 22px 0 auto;
+    padding: 0;
+    color: rgba(191, 203, 217, 0.78);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.admin-nav-submenu-enter:hover,
+.admin-nav-submenu-enter:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    outline: none;
 }
 
 @keyframes ncf-nav-search-autofill-start {

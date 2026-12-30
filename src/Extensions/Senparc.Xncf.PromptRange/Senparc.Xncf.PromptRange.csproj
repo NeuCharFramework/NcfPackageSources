@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.0.3-preview.4</Version>
     <!--<TargetFramework>net5.0</TargetFramework>-->
     <!--<RazorLangVersion>2.0</RazorLangVersion>-->
     <LangVersion>10.0</LangVersion>
@@ -192,6 +192,11 @@
         3. Generate six-provider PromptRange migrations with dotnet ef.
         [2026-12-05] v1.0.1-preview.2 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AgentsManager to 1.0.2-preview.4
+        [2026-12-27] v1.0.3-preview.4 Dependency update from Senparc.Ncf.XncfBase to 1.0.2-preview.3
+        1. Kept project references compatible with the updated Senparc.Ncf.XncfBase contract.
+        2. update WeixinMenuVersion to use nvarchar(max) for MenuJson and enhance image upload validation.
+        3. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
+        4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Debug-Dapr;Test;TemplateRelease;NcfDebugForPromptRange</Configurations>

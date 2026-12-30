@@ -44,6 +44,7 @@ public class McpEndpointManagementTests
     private EndpointTestContext _context = null!;
     private ServiceProvider _provider = null!;
     private MCPEndpointAppService _appService = null!;
+    private IHttpContextAccessor _httpContextAccessor = null!;
     private int _originalLogCacheMinutes;
 
     [TestInitialize]
@@ -58,12 +59,14 @@ public class McpEndpointManagementTests
         EntitySetKeys.TryLoadSetInfo(typeof(EndpointTestContext));
         await _context.Database.EnsureCreatedAsync();
         var services = new ServiceCollection();
-        services.AddHttpContextAccessor();
+        var localHttpContext = new DefaultHttpContext();
+        localHttpContext.Request.Host = new HostString("localhost");
+        localHttpContext.Connection.RemoteIpAddress = IPAddress.Loopback;
+        var httpContextAccessor = new HttpContextAccessor { HttpContext = localHttpContext };
+        _httpContextAccessor = httpContextAccessor;
         services.AddDataProtection();
-        services.AddSingleton(new McpEndpointUrlPolicy(new McpEndpointUrlPolicyOptions
-        {
-            AllowLoopback = true
-        }));
+        services.AddSingleton<IHttpContextAccessor>(httpContextAccessor);
+        services.AddSingleton(new McpEndpointUrlPolicy(httpContextAccessor));
         services.AddSingleton<McpConnectionTestService>();
         services.AddScoped<McpEndpointSecretProtector>();
         services.AddSingleton(new McpServerInfoCollection());
@@ -294,6 +297,7 @@ public class McpEndpointManagementTests
         await app.StartAsync();
         var address = app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+        _httpContextAccessor.HttpContext = CreateLocalHttpContextAccessor().HttpContext;
         var request = CreateRequest();
         request.Endpoint = address + "/custom/mcp";
         request.EndpointType = "http";
@@ -334,7 +338,7 @@ public class McpEndpointManagementTests
         var address = app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses.Single();
         var tester = new McpConnectionTestService(new McpEndpointUrlPolicy(
-            new McpEndpointUrlPolicyOptions { AllowLoopback = true }));
+            CreateLocalHttpContextAccessor()));
         var started = System.Diagnostics.Stopwatch.StartNew();
         var timeout = await tester.TestAsync("Slow MCP", address + "/slow", timeoutSeconds: 3, endpointType: "http");
         Assert.IsFalse(timeout.Success);
@@ -361,10 +365,18 @@ public class McpEndpointManagementTests
             Assert.Inconclusive("Set MCP_LIVE_TEST_URL to run the live MCP SSE regression.");
         }
         var tester = new McpConnectionTestService(new McpEndpointUrlPolicy(
-            new McpEndpointUrlPolicyOptions { AllowLoopback = true }));
+            CreateLocalHttpContextAccessor()));
         var result = await tester.TestAsync("Live MCP", url, endpointType: "sse");
         Assert.IsTrue(result.Success, result.StatusMessage);
         Assert.IsTrue(result.ToolCount > 0);
+    }
+
+    private static HttpContextAccessor CreateLocalHttpContextAccessor()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Host = new HostString("localhost");
+        context.Connection.RemoteIpAddress = IPAddress.Loopback;
+        return new HttpContextAccessor { HttpContext = context };
     }
 
     [TestMethod]

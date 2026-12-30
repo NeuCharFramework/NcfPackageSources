@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System.Text.Json;
@@ -29,7 +32,7 @@ public sealed class ConnectorSecretProtector
     public const string Prefix = "dp:";
     private const string ProtectionPurpose = "Senparc.Xncf.Connectors.Secrets.v1";
     private readonly IDataProtector _protector;
-    private readonly PostQuantumSecretProtector _postQuantumProtector;
+    private readonly PostQuantumSecretProtector? _postQuantumProtector;
 
     /// <summary>
     /// Initializes a data-protection protector for connector secrets.
@@ -37,7 +40,7 @@ public sealed class ConnectorSecretProtector
     /// <param name="provider">The ASP.NET Core data-protection provider.</param>
     public ConnectorSecretProtector(
         IDataProtectionProvider provider,
-        IPostQuantumKeyProvider postQuantumKeys = null)
+        IPostQuantumKeyProvider? postQuantumKeys = null)
     {
         _protector = provider.CreateProtector(ProtectionPurpose);
         _postQuantumProtector = postQuantumKeys == null

@@ -4,6 +4,7 @@
     Layout = "_Layout_Vue";
     ViewData["Title"] = Model.Text("Reviewer.Title");
 }
+<ncf-doc-help topic="admin.change-approval"></ncf-doc-help>
 
 @section Style {
     <style>
@@ -12,10 +13,15 @@
         .loop-review-head h2 { margin: 0 0 6px; }
         .loop-review-head p { margin: 0; color: #667085; }
         .loop-review-list { display: grid; gap: 12px; }
-        .loop-review-item { border: 1px solid #e4e7ed; border-radius: 8px; padding: 16px; background: #fff; }
+        .loop-review-item { border: 1px solid #e4e7ed; border-radius: 8px; padding: 16px; background: #fff; transition: box-shadow .15s ease; }
+        .loop-review-item.is-focused { border-color: #409eff; box-shadow: 0 0 0 2px rgba(64,158,255,.12); }
         .loop-review-item-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
         .loop-review-meta { display: flex; gap: 12px; flex-wrap: wrap; color: #667085; margin-top: 8px; }
         .loop-review-intent { margin: 12px 0 0; color: #344054; }
+        .loop-review-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0f2f5; }
+        .loop-review-section-title { font-weight: 600; color: #344054; margin-bottom: 6px; }
+        .loop-review-evidence { display: grid; gap: 6px; color: #667085; }
+        .loop-review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .loop-review-empty { padding: 48px 12px; text-align: center; color: #98a2b3; }
     </style>
 }
@@ -27,29 +33,57 @@
             <h2>@Model.Text("Reviewer.Title")</h2>
             <p>@Model.Text("Reviewer.Description")</p>
         </div>
-        <el-button icon="el-icon-refresh" @@click="load" :loading="loading">
+        <div class="loop-review-actions">
+            <el-button v-if="returnUrl" icon="el-icon-back" @@click="goBack">
+                @Model.Text("Reviewer.Return")
+            </el-button>
+            <el-button icon="el-icon-refresh" @@click="load" :loading="loading">
             @Model.Text("Reviewer.Refresh")
-        </el-button>
+            </el-button>
+        </div>
     </header>
 
     <div v-if="items.length" class="loop-review-list">
-        <article v-for="item in items" :key="item.changeSetId" class="loop-review-item">
+        <article v-for="item in items" :key="item.changeSetId"
+                 :class="['loop-review-item', { 'is-focused': item.changeSetId === selectedId }]">
             <div class="loop-review-item-head">
                 <div>
-                    <strong>{{item.targetId}}</strong>
+                    <strong>{{item.targetType}} · {{item.targetId}}</strong>
                     <div class="loop-review-meta">
                         <span>@Model.Text("Reviewer.Owner")：{{item.ownerId}}</span>
                         <span>@Model.Text("Reviewer.Risk")：{{item.riskClass}}</span>
-                        <span>{{item.status}}</span>
+                        <span>@Model.Text("Reviewer.Status")：{{item.status}}</span>
                     </div>
                 </div>
-                <el-button type="primary" size="mini" icon="el-icon-check"
-                           :loading="approving === item.changeSetId"
-                           @@click="approve(item)">
-                    @Model.Text("Reviewer.Approve")
-                </el-button>
+                <div class="loop-review-actions">
+                    <el-button type="danger" plain size="mini" icon="el-icon-close"
+                               :loading="acting === item.changeSetId"
+                               @@click="reject(item)">
+                        @Model.Text("Reviewer.Reject")
+                    </el-button>
+                    <el-button type="primary" size="mini" icon="el-icon-check"
+                               :loading="acting === item.changeSetId"
+                               @@click="approve(item)">
+                        @Model.Text("Reviewer.Approve")
+                    </el-button>
+                </div>
             </div>
             <p class="loop-review-intent">{{item.intent}}</p>
+            <div v-if="item.diffSummary || item.validationPlan || item.secretHandling"
+                 class="loop-review-section">
+                <div class="loop-review-section-title">@Model.Text("Reviewer.ChangeSummary")</div>
+                <div v-if="item.diffSummary">{{item.diffSummary}}</div>
+                <div v-if="item.validationPlan">@Model.Text("Reviewer.ValidationPlan")：{{item.validationPlan}}</div>
+                <div v-if="item.secretHandling">@Model.Text("Reviewer.SecretHandling")：{{item.secretHandling}}</div>
+            </div>
+            <div v-if="item.evidence && item.evidence.length" class="loop-review-section">
+                <div class="loop-review-section-title">@Model.Text("Reviewer.Evidence")</div>
+                <div class="loop-review-evidence">
+                    <div v-for="evidence in item.evidence" :key="evidence.id">
+                        {{evidence.evidenceType}} · {{evidence.status}} · {{evidence.summary}}
+                    </div>
+                </div>
+            </div>
         </article>
     </div>
     <div v-else-if="!loading" class="loop-review-empty">
@@ -59,26 +93,48 @@
 
 @section scripts {
     <script>
-        new Vue({
-            el: '#loop-review-app',
-            data: { items: [], loading: false, approving: '' },
+        var app = new Vue({
+            el: '#app',
+            data: {
+                items: [],
+                loading: false,
+                acting: '',
+                selectedId: new URLSearchParams(location.search).get('changeSetId') || '',
+                returnUrl: new URLSearchParams(location.search).get('returnUrl') || ''
+            },
             created() { this.load(); },
             methods: {
                 async load() {
                     this.loading = true;
                     try {
-                        const response = await fetch('?handler=Pending', { credentials: 'same-origin' });
-                        const body = await response.json();
-                        if (!body.success) throw new Error(body.errorMessage || 'load failed');
+                        const response = await fetch('?handler=Pending', {
+                            credentials: 'same-origin',
+                            cache: 'no-store'
+                        });
+                        const body = await this.readResponse(response, '@Model.Text("Reviewer.LoadFailed")');
                         this.items = body.data || [];
                     } catch (error) {
-                        this.$message.error(error.message || 'load failed');
+                        this.$message.error(error.message || '@Model.Text("Reviewer.LoadFailed")');
                     } finally {
                         this.loading = false;
                     }
                 },
+                async readResponse(response, fallback) {
+                    let body;
+                    try {
+                        body = await response.json();
+                    } catch {
+                        throw new Error(fallback);
+                    }
+                    if (!response.ok || !body.success) {
+                        const details = body.errorMessage || body.ErrorMessage || body.msg || body.Msg;
+                        throw new Error(details ? `${fallback}：${details}` : fallback);
+                    }
+                    return body;
+                },
                 async approve(item) {
-                    this.approving = item.changeSetId;
+                    if (this.acting) return;
+                    this.acting = item.changeSetId;
                     try {
                         const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
                         const response = await fetch('?handler=Approve', {
@@ -90,15 +146,49 @@
                             },
                             body: JSON.stringify({ changeSetId: item.changeSetId })
                         });
-                        const body = await response.json();
-                        if (!body.success) throw new Error(body.errorMessage || 'approval failed');
+                        await this.readResponse(response, '@Model.Text("Reviewer.ApprovalFailed")');
+                        this.items = this.items.filter(candidate => candidate.changeSetId !== item.changeSetId);
                         this.$message.success('@Model.Text("Reviewer.Approved")');
                         await this.load();
                     } catch (error) {
-                        this.$message.error(error.message || 'approval failed');
+                        this.$message.error(error.message || '@Model.Text("Reviewer.ApprovalFailed")');
                     } finally {
-                        this.approving = '';
+                        this.acting = '';
                     }
+                },
+                async reject(item) {
+                    if (this.acting) return;
+                    try {
+                        const result = await this.$prompt(
+                            '@Model.Text("Reviewer.ReasonPrompt")',
+                            '@Model.Text("Reviewer.Reject")',
+                            { inputType: 'textarea', inputValidator: value => !!(value || '').trim() });
+                        this.acting = item.changeSetId;
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                        const response = await fetch('?handler=Reject', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'RequestVerificationToken': token
+                            },
+                            body: JSON.stringify({
+                                changeSetId: item.changeSetId,
+                                reviewComment: result.value
+                            })
+                        });
+                        await this.readResponse(response, '@Model.Text("Reviewer.RejectionFailed")');
+                        this.items = this.items.filter(candidate => candidate.changeSetId !== item.changeSetId);
+                        this.$message.success('@Model.Text("Reviewer.Rejected")');
+                        await this.load();
+                    } catch (error) {
+                        if (error !== 'cancel') this.$message.error(error.message || '@Model.Text("Reviewer.RejectionFailed")');
+                    } finally {
+                        this.acting = '';
+                    }
+                },
+                goBack() {
+                    if (this.returnUrl && this.returnUrl.startsWith('/')) location.href = this.returnUrl;
                 }
             }
         });

@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: WorkBuddyRunService.cs
+    File description: Senparc.Xncf.WorkBuddy.Domain.Services related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Senparc.AI.WorkBuddy;
@@ -172,7 +186,7 @@ public sealed class WorkBuddyRunService
         {
             if (string.IsNullOrWhiteSpace(record.RemoteRunId))
             {
-                record.SetStatus(WorkBuddyRunStatus.Failed, "WorkBuddy returned an empty run ID.");
+                record.SetStatus(WorkBuddyRunStatus.Failed, "CodeBuddy Code returned an empty run ID.");
                 return;
             }
 
@@ -189,7 +203,7 @@ public sealed class WorkBuddyRunService
 
             if (!record.IsTerminal)
             {
-                record.SetStatus(WorkBuddyRunStatus.Completed, record.Output ?? "WorkBuddy stream ended.");
+                record.SetStatus(WorkBuddyRunStatus.Completed, record.Output ?? "CodeBuddy Code stream ended.");
             }
         }
         catch (Exception exception)

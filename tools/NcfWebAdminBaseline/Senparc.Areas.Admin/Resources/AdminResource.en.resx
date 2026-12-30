@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Close tab</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Close all other tabs</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Up to 3 tabs can be pinned</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Untitled page</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Search menu</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Back to parent menu</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>Enter submenu</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Type a keyword to filter the menu</value>
@@ -331,9 +341,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Deleted successfully. {0} messages were removed</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Modules added successfully</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>My account</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>System</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Current account: {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>Powered by</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>Show Footer tools</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>Login is about to expire</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>Your login session is about to expire. You can stay signed in or log out now.</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>Stay signed in</value></data>
@@ -918,6 +933,7 @@
     <value>No sortable menus or pages</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook Settings</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Personal inbox</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Help</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Feature documentation</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Open in new window</value></data>
@@ -1678,6 +1694,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>The page was not found or is not owned by the current administrator.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>The page tenant or owner does not match the current context.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>The page draft was created and has not been published.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>This version has already been submitted for approval. Open ChangeSet Review; do not submit it again.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Submitted for approval. Approve this version in ChangeSet Review, then return here to publish it.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>This version is already approved. Click “Publish approved version” instead of submitting it again.</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>This version is already published. Save a new draft before making another change.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>This version was rejected and cannot be resubmitted. Edit the page, save a new draft, and submit that draft.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>This version was cancelled or expired. Edit the page, save a new draft, and submit that draft.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>The current ChangeSet state is “{0}”, so it cannot be submitted. Only Draft or Planned ChangeSets can be submitted; save a new draft or follow the state-specific guidance.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>My pages</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Create a safe page draft, preview it, then submit it for approval.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Page key</value></data>
@@ -1705,7 +1728,20 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Risk</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Could not load pending approvals. Refresh and try again.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Approval failed</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Rejection failed</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>No pending changes</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Enter a rejection reason</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>A rejection reason is required</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Return to original page</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Change summary</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Validation plan</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Secret handling</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Validation evidence</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Select an authorized Function</value></data>
   <data name="UserPivot.AddFunction" xml:space="preserve"><value>Add Function</value></data>

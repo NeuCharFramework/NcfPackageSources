@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.3 Extend Senparc.Ncf.Core capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -90,7 +93,6 @@ namespace Senparc.Ncf.Core.Cache
         /// <summary>
         /// Sets a backing field and exposes the standard property-change notification.
         /// </summary>
-        /// <typeparam name="T">The cache data type.</typeparam>
         /// <param name="storage">The backing field.</param>
         /// <param name="value">The new value.</param>
         /// <param name="propertyName">The caller property name.</param>

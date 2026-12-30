@@ -19,10 +19,14 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.3 Extend Senparc.Ncf.Core capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -52,5 +56,20 @@ namespace Senparc.Ncf.Core.Areas
         /// Gets the navigation items exposed by the area.
         /// </summary>
         List<AreaPageMenuItem> AreaPageMenuItems { get; }
+
+        /// <summary>
+        /// Gets the hierarchical navigation tree exposed by the area.
+        /// Existing registrations can keep returning <see cref="AreaPageMenuItems"/>;
+        /// newer registrations can override this property and use
+        /// <see cref="AreaPageMenuItem.Children"/> for nested navigation.
+        /// </summary>
+        IReadOnlyList<AreaPageMenuItem> AreaPageMenuTree => AreaPageMenuItems;
+
+        /// <summary>
+        /// Gets optional module-owned NeuCharPivot virtual pages. These
+        /// registrations are merged below the regular area menu at runtime.
+        /// </summary>
+        IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            Array.Empty<PivotPageRegistration>();
     }
 }

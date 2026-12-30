@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -35,7 +38,6 @@ namespace Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 
 /// <summary>
 /// Represents the Weixin Claw Admin Binding.
-
 /// </summary>
 [Table(Register.DATABASE_PREFIX + nameof(WeixinClawAdminBinding))]
 [Serializable]

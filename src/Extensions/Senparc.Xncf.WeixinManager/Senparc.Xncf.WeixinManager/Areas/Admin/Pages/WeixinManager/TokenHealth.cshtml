@@ -1,0 +1,119 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.TokenHealthModel
+@{
+    ViewData["Title"] = XR["Token.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div id="weixin-token-health-app" v-cloak class="weixin-manager-page">
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Token.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Token.Hint"]</p>
+        <p v-if="!current">@XR["Token.NoAccount"] <a href="@Url.Page("Settings", new { uid = Model.Uid })">@XR["Settings.Title"]</a></p>
+        <template v-else>
+            <div style="margin-bottom: 16px;">
+                <button v-for="account in accounts" :key="account.id" type="button"
+                        :class="['btn', account.id === current.id ? 'btn-primary' : 'btn-default']"
+                        :disabled="loading" @@click="selectAccount(account.id)">{{account.name}}</button>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <span :class="['label', current.enabled ? 'label-success' : 'label-default']">
+                    {{current.enabled ? '@XR["Account.Enabled"]' : '@XR["Account.Disabled"]'}}
+                </span>
+                <button v-if="current.enabled" type="button" class="btn btn-info btn-sm" :disabled="loading"
+                        @@click="check"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Check"]</button>
+                <button v-if="current.enabled" type="button" class="btn btn-warning btn-sm" :disabled="loading"
+                        @@click="toggle(false)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Disable"]</button>
+                <button v-else type="button" class="btn btn-success btn-sm" :disabled="loading"
+                        @@click="toggle(true)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Enable"]</button>
+            </div>
+            <div v-if="message" class="alert alert-warning">@XR["Account.IsDisabled"]</div>
+            <div v-for="result in checkResults" :key="result.platform" :class="['alert', result.success ? 'alert-success' : 'alert-danger']">
+                {{result.platform}}: {{result.success ? '@XR["Account.CheckOk"]' : '@XR["Account.CheckFail"]'}}
+                <span v-if="!result.success">({{result.code}})</span>
+            </div>
+            <div v-if="error" class="alert alert-danger">@XR["Token.Error"] ({{error}})</div>
+            <p v-if="!statuses.length && !error" class="text-muted">@XR["Token.Empty"]</p>
+            <table v-if="statuses.length" class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>@XR["Capability.Platform"]</th>
+                        <th>@XR["Token.Kind"]</th>
+                        <th>@XR["Token.Identifier"]</th>
+                        <th>@XR["Token.State"]</th>
+                        <th>@XR["Token.ExpireTime"]</th>
+                        <th>@XR["Token.Remaining"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="status in statuses" :key="status.platform + status.kind">
+                        <td>{{status.platform}}</td>
+                        <td>{{status.kind}}</td>
+                        <td>{{status.maskedIdentifier}}</td>
+                        <td>{{status.state}}</td>
+                        <td>{{status.expireTime}}</td>
+                        <td>{{status.secondsRemaining == null ? '' : status.secondsRemaining + ' s'}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </template>
+    </div>
+</div>
+</div>
+
+@section scripts {
+    <script>
+        new Vue({
+            el: '#weixin-token-health-app',
+            data: {
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                current: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Current, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                statuses: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Statuses, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                checkResults: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CheckResults ?? Array.Empty<Senparc.Xncf.WeixinManager.Domain.Services.WeixinConnectivityResult>(), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                message: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? "")),
+                error: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
+                loading: false
+            },
+            methods: {
+                apply: function (data) {
+                    this.accounts = data.accounts || [];
+                    this.current = data.current || null;
+                    this.statuses = data.statuses || [];
+                    this.checkResults = data.checkResults || [];
+                    this.message = data.message || '';
+                    this.error = data.error || '';
+                },
+                selectAccount: function (id) {
+                    var self = this;
+                    self.loading = true;
+                    return service.get('@Url.Page("TokenHealth")?handler=Ajax&uid=@Model.Uid&id=' + encodeURIComponent(id), { customAlert: true })
+                        .then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '加载 Token 状态失败。');
+                            self.apply(body.data);
+                        })
+                        .catch(function (error) { self.$message.error(error.message || '加载 Token 状态失败。'); })
+                        .finally(function () { self.loading = false; });
+                },
+                check: function () { return this.postAction('CheckAjax', {}); },
+                toggle: function (enabled) { return this.postAction('ToggleAjax', { enabled: enabled }); },
+                postAction: function (handler, extra) {
+                    var self = this;
+                    self.loading = true;
+                    var request = Object.assign({ id: self.current ? self.current.id : 0 }, extra || {});
+                    return service.post('@Url.Page("TokenHealth")?handler=' + handler + '&uid=@Model.Uid', request, { customAlert: true })
+                        .then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Token 操作失败。');
+                            self.apply(body.data);
+                        })
+                        .catch(function (error) { self.$message.error(error.message || 'Token 操作失败。'); })
+                        .finally(function () { self.loading = false; });
+                }
+            }
+        });
+    </script>
+}

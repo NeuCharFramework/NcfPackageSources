@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>タブを閉じる</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>これ以外をすべて閉じる</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>固定</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>固定を解除</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>固定できるタブは最大 3 個です</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>無題のページ</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>メニューを検索</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>上位メニューに戻る</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>サブメニューを開く</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>キーワードでメニューを絞り込み</value>
@@ -329,9 +339,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>削除に成功しました。{0} 件のメッセージを削除しました</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>追加に成功しました</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>マイアカウント</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>システム</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>現在のアカウント：{0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>提供元</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>Footer ツールを表示</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>ログインの有効期限が近づいています</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>ログインセッションの有効期限が近づいています。ログインを継続するか、今すぐログアウトできます。</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>ログインを継続</value></data>
@@ -906,6 +921,7 @@
     <value>並べ替え可能なメニューやページがありません</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>WebHook 設定</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>個人受信トレイ</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>ヘルプ</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>機能ドキュメント</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>新しいウィンドウで開く</value></data>
@@ -1666,6 +1682,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>ページが見つからないか、現在の管理者が所有していません。</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>ページのテナントまたは所有者が現在のコンテキストと一致しません。</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>ページの下書きを作成しました。まだ公開されていません。</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>このバージョンはすでに承認申請済みです。ChangeSet の承認画面を開き、再申請しないでください。</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>承認申請しました。ChangeSet の承認画面で承認し、その後ここに戻って公開してください。</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>このバージョンは承認済みです。「承認済みバージョンを公開」をクリックしてください。</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>このバージョンは公開済みです。変更する場合は新しい下書きを保存してください。</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>このバージョンは拒否されました。ページを編集して新しい下書きを保存し、再申請してください。</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>このバージョンはキャンセルまたは期限切れです。ページを編集して新しい下書きを保存し、申請してください。</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>現在の ChangeSet 状態は「{0}」のため申請できません。Draft または Planned のみ申請できます。新しい下書きを保存するか、状態の案内に従ってください。</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>マイページ</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>安全なページの下書きを作成し、プレビューして承認に送信します。</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>ページキー</value></data>
@@ -1693,6 +1716,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>リスク</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>承認</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>承認済み</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>保留中の承認を読み込めませんでした。更新して再試行してください。</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>承認に失敗しました</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>却下に失敗しました</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>保留中の変更はありません</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>許可された Function を選択</value></data>
@@ -1716,4 +1742,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>一括インストールの結果を取得できませんでした。</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>モジュールの一括インストールと有効化に失敗しました。</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>下書きを転送できませんでした。元のウィンドウはそのままです。再試行してください。</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>ステータス</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>却下</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>却下済み</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>却下理由を入力してください</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>却下理由が必要です</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>元のページに戻る</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>変更概要</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>検証計画</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>シークレットの取り扱い</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>検証証拠</value></data>
 </root>

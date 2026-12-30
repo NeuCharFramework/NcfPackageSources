@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Areas.Admin.ACL;
@@ -147,6 +150,22 @@ public sealed class NeuCharPivotPageService : BaseClientService<NeuCharPivotPage
                      (ownerType == NeuCharPivotPageOwnerType.Admin &&
                       page.OwnerId == null &&
                       page.AdminUserId == ownerId)),
+                page => page.PageKey,
+                OrderingType.Ascending)
+            .ConfigureAwait(false);
+        return pages?.ToList() ?? new List<NeuCharPivotPage>();
+    }
+
+    /// <summary>
+    /// Lists every Admin-owned page in the current tenant. The caller remains
+    /// responsible for deciding which registered module pages to display.
+    /// </summary>
+    public async Task<IReadOnlyList<NeuCharPivotPage>> GetAllOwnedAsync(int ownerId)
+    {
+        var pages = await GetFullListAsync(
+                page => page.OwnerType == NeuCharPivotPageOwnerType.Admin &&
+                        (page.OwnerId == ownerId ||
+                         (page.OwnerId == null && page.AdminUserId == ownerId)),
                 page => page.PageKey,
                 OrderingType.Ascending)
             .ConfigureAwait(false);

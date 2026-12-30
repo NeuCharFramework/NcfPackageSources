@@ -3,6 +3,20 @@
     Copyright (C) 2026 Senparc
 
     File name: Register.Areas.cs
+    File description: Registers the Senparc.Xncf.WeixinManager module services.
+
+    Created by: Senparc - 20250712
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
+﻿/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.Areas.cs
     File description: Register.Areas related implementation
 
     Created by: Senparc - 20250712
@@ -34,6 +48,12 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Add Weixin platform account administration pages
 
+    Modified by: Senparc - 20261225
+    Change description: Register multi-level menus for all Weixin platform workbenches.
+
+    Modified by: Senparc - 20261227
+    Change description: Add official-account comment management navigation.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -45,6 +65,8 @@ using Senparc.CO2NET.ApiBind;
 using Senparc.CO2NET.Utilities;
 using Senparc.CO2NET.WebApi.WebApiEngines;
 using Senparc.Ncf.Core.Areas;
+using Senparc.Ncf.Core.Models.DataBaseModel;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
 
 namespace Senparc.Xncf.WeixinManager
 {
@@ -55,15 +77,97 @@ namespace Senparc.Xncf.WeixinManager
         /// <summary>Gets the WeixinManager administration home URL.</summary>
         public string HomeUrl => "/Admin/WeixinManager/Index";
 
-        /// <summary>Gets the WeixinManager administration menu entries.</summary>
-        public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>() {
-             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"),"fa fa-laptop"),
-             new AreaPageMenuItem(GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API Swagger"),"fa fa-file-code-o"),
-             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"),"fa fa-comments"),
-             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"),"fa fa-cog"),
-             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), "个人微信 Bot","fa fa-wechat"),
-             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"),"fa fa-users"),
+        /// <summary>Gets the legacy flat WeixinManager administration menu entries.</summary>
+        public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>()
+        {
+            new AreaPageMenuItem("weixin-home", GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"), "fa fa-laptop", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-platform-hub", GetAreaUrl("/Admin/WeixinManager/Platform"), WeixinManagerResource.Get("Area.WeixinManager.Platforms", "微信平台中心"), "fa fa-weixin", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-settings", GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"), "fa fa-cog", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-token-health", GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"), "fa fa-heartbeat", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-capabilities", GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"), "fa fa-th-list", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-audit", GetAreaUrl("/Admin/WeixinManager/Audit"), WeixinManagerResource.Get("Audit.Title", "操作审计"), "fa fa-history", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-personal-bot", GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), WeixinManagerResource.Get("Frontend.WeixinManager.PersonalWeChatBotAlternate", "个人微信 Bot"), "fa fa-wechat", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-api-docs", GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API 文档"), "fa fa-file-code-o", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-official-account", GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"), "fa fa-comments", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-user", GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"), "fa fa-users", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-oauth", GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"), "fa fa-sign-in", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-menu", GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"), "fa fa-bars", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-draft", GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"), "fa fa-newspaper-o", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-article", GetAreaUrl("/Admin/WeixinManager/Article"), WeixinManagerResource.Get("Area.WeixinManager.Articles", "文章管理"), "fa fa-file-text-o", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-article-publish-records", GetAreaUrl("/Admin/WeixinManager/Article/PublishRecords"), WeixinManagerResource.Get("Article.PublishRecords", "发布记录"), "fa fa-history", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-media", GetAreaUrl("/Admin/WeixinManager/Media"), WeixinManagerResource.Get("Media.Title", "素材库"), "fa fa-picture-o", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-operations", GetAreaUrl("/Admin/WeixinManager/Operations"), WeixinManagerResource.Get("Area.WeixinManager.Operations", "运营中心"), "fa fa-tasks", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-comments", GetAreaUrl("/Admin/WeixinManager/Comments"), "公众号评论管理", "fa fa-commenting", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-customer-service", GetAreaUrl("/Admin/WeixinManager/CustomerService"), WeixinManagerResource.Get("CustomerService.Title", "客服管理"), "fa fa-comments", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-message-handler", GetAreaUrl("/Admin/WeixinManager/MessageHandler"), WeixinManagerResource.Get("MessageHandler.Title", "消息处理器"), "fa fa-code-fork", null, MenuType.菜单)
         };
+
+        /// <summary>
+        /// Gets the hierarchical WeixinManager administration menu. The flat
+        /// <see cref="AreaPageMenuItems"/> property remains available for legacy consumers.
+        /// </summary>
+        public IReadOnlyList<AreaPageMenuItem> AreaPageMenuTree => new List<AreaPageMenuItem>
+        {
+            MenuItem("weixin-home", GetAreaUrl("/Admin/WeixinManager/Index"), WeixinManagerResource.Get("Area.Home", "首页"), "fa fa-laptop"),
+            MenuItem("weixin-settings", GetAreaUrl("/Admin/WeixinManager/Settings"), WeixinManagerResource.Get("Settings.Title", "微信统一配置"), "fa fa-cog"),
+            new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.Platforms", "微信平台中心"), "fa fa-weixin")
+            {
+                Id = "weixin-platform-hub",
+                Children = new List<AreaPageMenuItem>
+                {
+                    MenuItem("weixin-platform-overview", GetAreaUrl("/Admin/WeixinManager/Platform"), WeixinManagerResource.Get("PlatformHub.Overview", "平台总览"), "fa fa-th-large")
+                }.Concat(WeixinPlatformHubCatalog.All.Select(BuildPlatformMenu)).ToList()
+            },
+            MenuItem("weixin-token-health", GetAreaUrl("/Admin/WeixinManager/TokenHealth"), WeixinManagerResource.Get("Area.TokenHealth", "Token 健康"), "fa fa-heartbeat"),
+            MenuItem("weixin-capabilities", GetAreaUrl("/Admin/WeixinManager/Capabilities"), WeixinManagerResource.Get("Area.Capabilities", "能力矩阵"), "fa fa-th-list"),
+            MenuItem("weixin-audit", GetAreaUrl("/Admin/WeixinManager/Audit"), WeixinManagerResource.Get("Audit.Title", "操作审计"), "fa fa-history"),
+            MenuItem("weixin-personal-bot", GetAreaUrl("/Admin/WeixinManager/WeixinClaw"), WeixinManagerResource.Get("Frontend.WeixinManager.PersonalWeChatBotAlternate", "个人微信 Bot"), "fa fa-wechat"),
+            new AreaPageMenuItem(null, WeixinManagerResource.Get("Area.WeixinManager.DevelopmentTools", "开发工具"), "fa fa-wrench")
+            {
+                Id = "weixin-development-tools",
+                Children = new List<AreaPageMenuItem>
+                {
+                    MenuItem("weixin-api-docs", GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API 文档"), "fa fa-file-code-o")
+                }
+            }
+        };
+
+        private AreaPageMenuItem BuildPlatformMenu(WeixinPlatformHubDefinition definition)
+        {
+            var children = WeixinPlatformHubCatalog.GetSections(definition.Key)
+                .Select(section => BuildPlatformSectionMenu(definition, section))
+                .ToList();
+            return new AreaPageMenuItem(
+                "weixin-platform-" + definition.Key,
+                WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
+                WeixinManagerResource.Get($"Platform.{definition.Kind}", definition.Kind.ToString()),
+                definition.Icon,
+                null,
+                MenuType.菜单)
+            {
+                Children = children
+            };
+        }
+
+        private AreaPageMenuItem BuildPlatformSectionMenu(
+            WeixinPlatformHubDefinition definition,
+            WeixinPlatformSectionDefinition section)
+        {
+            var url = GetAreaUrl("/Admin/WeixinManager/" + section.Page);
+            return MenuItem(
+                section.Page == "Comments" ? "weixin-platform-official-account-comments" : $"weixin-platform-{definition.Key}-{section.Key}",
+                url,
+                WeixinManagerResource.Get(section.TitleResourceKey, section.Key),
+                "fa fa-angle-right");
+        }
+
+        private static AreaPageMenuItem MenuItem(string id, string url, string name, string icon)
+        {
+            return new AreaPageMenuItem(url, name, icon)
+            {
+                Id = id
+            };
+        }
 
         /// <summary>
         /// Configures dynamic API discovery and local-only API exposure for WeixinManager.

@@ -1,0 +1,183 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Platform.cshtml.cs
+    File description: Shared Weixin platform hub and platform roadmap page.
+
+    Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20261225
+    Change description: Add multi-level workflow sections and platform connection checks.
+
+----------------------------------------------------------------*/
+
+using Microsoft.AspNetCore.Mvc;
+using Senparc.Ncf.Service;
+using Senparc.Weixin;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
+using Senparc.Xncf.WeixinManager.Domain.Services;
+using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
+{
+    public class PlatformModel : BaseAdminWeixinManagerModel
+    {
+        private readonly WeixinPlatformAccountService _platformAccounts;
+        private readonly MpAccountService _mpAccounts;
+        private readonly WeixinAccountOperationService _accountOperations;
+
+        public IReadOnlyList<PlatformCard> Cards { get; private set; } = Array.Empty<PlatformCard>();
+        public PlatformCard Selected { get; private set; }
+        public IReadOnlyList<SectionCard> Sections { get; private set; } = Array.Empty<SectionCard>();
+        public SectionCard SelectedSection { get; private set; }
+        public sealed record AccountChoice(int Id, string Name);
+        public IReadOnlyList<AccountChoice> Accounts { get; private set; } = Array.Empty<AccountChoice>();
+        public string PlatformKey { get; private set; }
+
+        public PlatformModel(
+            Lazy<XncfModuleService> xncfModuleService,
+            WeixinPlatformAccountService platformAccounts,
+            MpAccountService mpAccounts,
+            WeixinAccountOperationService accountOperations) : base(xncfModuleService)
+        {
+            _platformAccounts = platformAccounts;
+            _mpAccounts = mpAccounts;
+            _accountOperations = accountOperations;
+        }
+
+        public async Task OnGetAsync(string platform = null, string section = null, int accountId = 0)
+        {
+            var definitions = WeixinPlatformHubCatalog.All;
+            var configured = await _platformAccounts.GetDtosAsync().ConfigureAwait(false);
+            var official = await _mpAccounts.GetFullListAsync(z => true);
+            Cards = definitions.Select(definition =>
+            {
+                var isMp = definition.Kind == WeixinPlatformKind.OfficialAccount;
+                var matching = configured.Where(z => z.PlatformType == definition.SdkPlatformType).ToList();
+                var configuredCount = isMp ? official.Count : matching.Count;
+                var choices = (isMp
+                    ? official.Where(z => z.Enabled).Select(z => new AccountChoice(z.Id, z.Name))
+                    : matching.Where(z => z.Enabled).Select(z => new AccountChoice(z.Id, z.Name)))
+                    .OrderBy(z => z.Id).ToList();
+                var enabled = choices.Count > 0;
+                if (string.Equals(platform, definition.Key, StringComparison.OrdinalIgnoreCase))
+                    Accounts = choices;
+                var selectedId = choices.FirstOrDefault(z => z.Id == accountId)?.Id ?? choices.FirstOrDefault()?.Id ?? 0;
+                return new PlatformCard
+                {
+                    Key = definition.Key,
+                    Kind = definition.Kind,
+                    Name = WeixinManagerResource.Get(
+                        $"Platform.{definition.Kind}", definition.Kind.ToString()),
+                    Icon = definition.Icon,
+                    Summary = WeixinManagerResource.Get(
+                        definition.SummaryResourceKey, "Platform roadmap"),
+                    Scope = WeixinManagerResource.Get(
+                        definition.ScopeResourceKey, "Platform scope"),
+                    Status = definition.IsImplemented
+                        ? WeixinManagerResource.Get("PlatformHub.Available", "Available")
+                        : WeixinManagerResource.Get("PlatformHub.InDevelopment", "In development"),
+                    StatusType = definition.IsImplemented ? "success" : "warning",
+                    ConfiguredCount = configuredCount,
+                    Enabled = enabled,
+                    IsImplemented = definition.IsImplemented,
+                    HubUrl = WeixinPlatformHubCatalog.BuildUrl(definition, Uid),
+                    AccountId = selectedId,
+                    SettingsUrl = isMp
+                        ? $"/Admin/WeixinManager/MpAccount?uid={Uri.EscapeDataString(Uid ?? string.Empty)}"
+                        : $"/Admin/WeixinManager/Settings?uid={Uri.EscapeDataString(Uid ?? string.Empty)}&platform={definition.Key}&id={selectedId}"
+                };
+            }).ToList();
+
+            PlatformKey = platform;
+            Selected = string.IsNullOrWhiteSpace(platform)
+                ? null
+                : Cards.FirstOrDefault(z => string.Equals(z.Key, platform, StringComparison.OrdinalIgnoreCase));
+            if (Selected != null)
+            {
+                var definition = WeixinPlatformHubCatalog.Require(Selected.Key);
+                Sections = WeixinPlatformHubCatalog.GetSections(Selected.Key)
+                    .Select(item => new SectionCard
+                    {
+                        Key = item.Key,
+                        Title = WeixinManagerResource.Get(item.TitleResourceKey, item.Key),
+                        Summary = WeixinManagerResource.Get(item.SummaryResourceKey, "Platform capability"),
+                        Status = item.IsImplemented
+                            ? WeixinManagerResource.Get("PlatformHub.Available", "Available")
+                            : WeixinManagerResource.Get("PlatformHub.InDevelopment", "In development"),
+                        StatusType = item.IsImplemented ? "success" : "warning",
+                        Url = WeixinPlatformHubCatalog.BuildSectionUrl(definition, item, Uid, Selected.AccountId)
+                    }).ToList();
+                SelectedSection = Sections.FirstOrDefault(z =>
+                    string.Equals(z.Key, section, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        public async Task<IActionResult> OnPostCheckAjaxAsync([FromBody] CheckRequest request)
+            {
+                if (request == null || request.AccountId <= 0)
+                {
+                    return Ok(new { }, false, WeixinManagerResource.Get(
+                        "PlatformHub.ConnectionCheckFailed", "A configured platform account is required."));
+                }
+
+                try
+                {
+                    var results = await _accountOperations.CheckAsync(
+                        request.AccountId, User?.Identity?.Name).ConfigureAwait(false);
+                    return Ok(new
+                    {
+                        results = results.Select(z => new
+                        {
+                            platform = z.Platform.ToString(),
+                            success = z.Success,
+                            code = z.Code
+                        }).ToList()
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public sealed class PlatformCard
+        {
+            public string Key { get; init; }
+            public WeixinPlatformKind Kind { get; init; }
+            public string Name { get; init; }
+            public string Icon { get; init; }
+            public string Summary { get; init; }
+            public string Scope { get; init; }
+            public string Status { get; init; }
+            public string StatusType { get; init; }
+            public int ConfiguredCount { get; init; }
+            public bool Enabled { get; init; }
+            public bool IsImplemented { get; init; }
+            public int AccountId { get; init; }
+            public string HubUrl { get; init; }
+            public string SettingsUrl { get; init; }
+        }
+
+        public sealed class CheckRequest
+        {
+            public int AccountId { get; set; }
+        }
+
+        public sealed class SectionCard
+        {
+            public string Key { get; init; }
+            public string Title { get; init; }
+            public string Summary { get; init; }
+            public string Status { get; init; }
+            public string StatusType { get; init; }
+            public string Url { get; init; }
+        }
+    }
+}

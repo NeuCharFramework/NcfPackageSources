@@ -10,6 +10,12 @@
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Add Weixin platform account management with protected credentials and localized administration
 
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+    Modified by: Senparc - 20261227
+    Change description: Persist protected Open Platform VerifyTicket callback state.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -71,6 +77,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         [MaxLength(4000)] public string ComponentSecretProtected { get; private set; }
         [MaxLength(4000)] public string ComponentTokenProtected { get; private set; }
         [MaxLength(4000)] public string ComponentEncodingAESKeyProtected { get; private set; }
+        [MaxLength(4000)] public string ComponentVerifyTicketProtected { get; private set; }
+        public DateTime? ComponentVerifyTicketReceivedAt { get; private set; }
         [MaxLength(4000)] public string AgentUrl { get; private set; }
         [MaxLength(4000)] public string AgentTokenProtected { get; private set; }
         [MaxLength(4000)] public string SenparcWechatAgentKeyProtected { get; private set; }
@@ -129,6 +137,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             AgentUrl = agentUrl?.Trim();
             AgentTokenProtected = agentTokenProtected;
             SenparcWechatAgentKeyProtected = senparcWechatAgentKeyProtected;
+            SetUpdateTime(DateTime.UtcNow);
+        }
+
+        public void SetEnabled(bool enabled) => Enabled = enabled;
+
+        public void SetComponentVerifyTicket(string protectedTicket, DateTime receivedAt)
+        {
+            if (string.IsNullOrWhiteSpace(protectedTicket))
+            {
+                throw new ArgumentException("A protected component VerifyTicket is required.", nameof(protectedTicket));
+            }
+
+            ComponentVerifyTicketProtected = protectedTicket;
+            ComponentVerifyTicketReceivedAt = receivedAt.ToUniversalTime();
             SetUpdateTime(DateTime.UtcNow);
         }
 

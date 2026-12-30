@@ -1,0 +1,456 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MenuModel
+@using Newtonsoft.Json
+@{
+    ViewData["Title"] = XR["Mp.Menu.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.menu")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-menu-editor {
+            width: 100%;
+        }
+
+        .weixin-menu-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .weixin-menu-toolbar select {
+            width: min(420px, 100%);
+        }
+
+        .weixin-menu-editor .el-card {
+            height: 100%;
+        }
+
+        .weixin-menu-list {
+            min-height: 430px;
+        }
+
+        .weixin-menu-root {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .weixin-menu-root > .el-input {
+            flex: 1;
+        }
+
+        .weixin-menu-sub-list {
+            margin: 0 0 12px 24px;
+            padding-left: 12px;
+            border-left: 2px solid #ebeef5;
+        }
+
+        .weixin-menu-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .weixin-menu-sub > .el-input {
+            flex: 1;
+        }
+
+        .weixin-menu-empty {
+            padding: 48px 16px;
+            color: #909399;
+            text-align: center;
+        }
+
+        .weixin-menu-json {
+            margin-top: 16px;
+        }
+
+        .weixin-menu-json textarea {
+            min-height: 150px;
+            font-family: Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+        }
+    </style>
+}
+<div id="weixin-menu-app" v-cloak class="weixin-manager-page weixin-menu-editor">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Mp.Menu.Title"]</span>
+        </div>
+
+        <div class="weixin-menu-toolbar">
+            <select class="el-input__inner" v-model.number="accountId" @@change="loadVersions">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <button type="button" class="el-button el-button--primary el-button--small"
+                    :loading="loading" :disabled="loading" @@click="loadMenu">读取当前菜单</button>
+            <button type="button" class="el-button el-button--danger el-button--small"
+                    :loading="loading" :disabled="saving || loading" @@click="deleteMenu">删除菜单</button>
+            <button type="button" class="el-button el-button--small"
+                    :loading="saving" :disabled="saving || loading" @@click="saveDraft">@XR["Mp.Menu.SaveDraft"]</button>
+            <select class="el-input__inner" v-model.number="selectedVersionId" @@change="loadVersion">
+                <option :value="0">@XR["Mp.Menu.Versions"]</option>
+                <option v-for="version in versions" :value="version.id">
+                    v{{ version.versionNo }} · {{ version.status }}
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <el-row :gutter="20">
+                <el-col :xs="24" :md="12">
+                    <el-card shadow="never" class="weixin-menu-list">
+                        <div slot="header">
+                            <span>菜单结构</span>
+                            <el-button type="text" size="small" style="float:right" @@click="addRoot" :disabled="menu.button.length >= 3">
+                                添加一级菜单
+                            </el-button>
+                        </div>
+                        <div v-if="menu.button.length === 0" class="weixin-menu-empty">暂无菜单，请添加一级菜单</div>
+                        <div v-for="(root, rootIndex) in menu.button" :key="rootIndex">
+                            <div class="weixin-menu-root">
+                                <el-button size="mini" :type="selected === root ? 'primary' : ''" @@click="select(root)">
+                                    {{ rootIndex + 1 }}
+                                </el-button>
+                                <el-input v-model="root.name" size="small" placeholder="一级菜单名称"></el-input>
+                                <el-button type="text" class="text-danger" @@click="removeRoot(rootIndex)">删除</el-button>
+                            </div>
+                            <div class="weixin-menu-sub-list">
+                                <div v-for="(sub, subIndex) in root.sub_button" :key="subIndex" class="weixin-menu-sub">
+                                    <el-button size="mini" :type="selected === sub ? 'primary' : ''" @@click="select(sub)">
+                                        {{ subIndex + 1 }}
+                                    </el-button>
+                                    <el-input v-model="sub.name" size="small" placeholder="二级菜单名称"></el-input>
+                                    <el-button type="text" class="text-danger" @@click="removeSub(root, subIndex)">删除</el-button>
+                                </div>
+                                <el-button v-if="root.sub_button.length < 5" type="text" size="small" @@click="addSub(root)">
+                                    添加二级菜单
+                                </el-button>
+                            </div>
+                        </div>
+                    </el-card>
+                </el-col>
+
+                <el-col :xs="24" :md="12">
+                    <el-card shadow="never" class="weixin-menu-list">
+                        <div slot="header">按钮属性</div>
+                        <div v-if="!selected" class="weixin-menu-empty">请选择一个菜单按钮进行编辑</div>
+                        <el-form v-else label-width="105px" size="small">
+                            <el-form-item label="按钮名称">
+                                <el-input v-model="selected.name"></el-input>
+                            </el-form-item>
+                            <el-form-item label="按钮类型" v-if="!selected.sub_button.length">
+                                <el-select v-model="selected.type" style="width:100%" @@change="normalizeButton">
+                                    <el-option label="点击事件" value="click"></el-option>
+                                    <el-option label="访问网页" value="view"></el-option>
+                                    <el-option label="小程序" value="miniprogram"></el-option>
+                                    <el-option label="素材消息" value="media_id"></el-option>
+                                    <el-option label="图文素材" value="view_limited"></el-option>
+                                    <el-option label="图文 article_id" value="article_id"></el-option>
+                                    <el-option label="扫码推事件" value="scancode_push"></el-option>
+                                    <el-option label="扫码带提示" value="scancode_waitmsg"></el-option>
+                                    <el-option label="系统拍照" value="pic_sysphoto"></el-option>
+                                    <el-option label="拍照或相册" value="pic_photo_or_album"></el-option>
+                                    <el-option label="微信相册" value="pic_weixin"></el-option>
+                                    <el-option label="位置选择" value="location_select"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="Key" v-if="keyButtonTypes.indexOf(selected.type) >= 0 && !selected.sub_button.length">
+                                <el-input v-model="selected.key" placeholder="微信回调使用的 Key"></el-input>
+                            </el-form-item>
+                            <el-form-item label="网页地址" v-if="selected.type === 'view'">
+                                <el-input v-model="selected.url" placeholder="https://"></el-input>
+                            </el-form-item>
+                            <template v-if="selected.type === 'miniprogram'">
+                                <el-form-item label="小程序 AppId">
+                                    <el-input v-model="selected.appid"></el-input>
+                                </el-form-item>
+                                <el-form-item label="页面路径">
+                                    <el-input v-model="selected.pagepath"></el-input>
+                                </el-form-item>
+                                <el-form-item label="备用网页">
+                                    <el-input v-model="selected.url"></el-input>
+                                </el-form-item>
+                            </template>
+                            <el-form-item label="素材 media_id"
+                                          v-if="['media_id', 'view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
+                                <el-input v-model="selected.media_id"></el-input>
+                            </el-form-item>
+                            <el-form-item label="图文 article_id"
+                                          v-if="['article_id', 'article_view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
+                                <el-input v-model="selected.article_id"></el-input>
+                            </el-form-item>
+                            <el-alert v-if="selected.sub_button.length" title="一级菜单包含二级菜单时，不需要设置按钮类型。" type="info" :closable="false"></el-alert>
+                        </el-form>
+                    </el-card>
+                </el-col>
+            </el-row>
+
+            <div class="weixin-menu-toolbar" style="margin-top:16px">
+                <button type="button" class="el-button el-button--primary"
+                        :loading="saving" :disabled="saving || loading" @@click="saveMenu">发布菜单</button>
+            </div>
+            <el-input type="textarea" :rows="8" v-model="menuJson" class="weixin-menu-json"></el-input>
+        </div>
+    </el-card>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            var rawMenu = @Html.Raw(JsonConvert.SerializeObject(Model.MenuJson ?? "{}"));
+
+        function parseMenu(value) {
+            var current = value;
+            for (var depth = 0; depth < 3 && typeof current === 'string'; depth += 1) {
+                try {
+                    current = JSON.parse(current || "{}");
+                } catch (error) {
+                    console.error("微信菜单 JSON 解析失败", error);
+                    return null;
+                }
+            }
+
+            if (!current || typeof current !== 'object' || Array.isArray(current)) {
+                return {};
+            }
+            if (current.menu && typeof current.menu === 'object' && !Array.isArray(current.menu)) {
+                current = current.menu;
+            }
+            return current;
+        }
+
+        function normalizeMenu(value) {
+            var current = parseMenu(value);
+            if (!current) {
+                return {};
+            }
+            var valueFields = ['key', 'url', 'appid', 'pagepath', 'media_id', 'article_id'];
+            current.button = Array.isArray(current.button) ? current.button : [];
+            current.button = current.button.filter(function (button) {
+                return button && typeof button === 'object' && !Array.isArray(button);
+            });
+            current.button.forEach(function (button) {
+                valueFields.forEach(function (field) {
+                    if (!Object.prototype.hasOwnProperty.call(button, field)) {
+                        button[field] = '';
+                    }
+                });
+                button.sub_button = Array.isArray(button.sub_button)
+                    ? button.sub_button.filter(function (subButton) {
+                        return subButton && typeof subButton === 'object' && !Array.isArray(subButton);
+                    })
+                    : [];
+                button.sub_button.forEach(function (subButton) {
+                    valueFields.forEach(function (field) {
+                        if (!Object.prototype.hasOwnProperty.call(subButton, field)) {
+                            subButton[field] = '';
+                        }
+                    });
+                    subButton.sub_button = [];
+                });
+            });
+            return current;
+        }
+
+        var menu = normalizeMenu(rawMenu);
+
+            window.weixinMenuApp = new Vue({
+                el: '#weixin-menu-app',
+                data: {
+                    menu: menu,
+                    selected: menu.button[0] || null,
+                    accountId: @Model.AccountId,
+                    loading: false,
+                    saving: false,
+                    keyButtonTypes: [
+                        'click',
+                        'scancode_push',
+                        'scancode_waitmsg',
+                        'pic_sysphoto',
+                        'pic_photo_or_album',
+                        'pic_weixin',
+                        'location_select'
+                    ],
+                    versions: [],
+                    selectedVersionId: 0,
+                    initialError: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
+                    initialMessage: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
+                },
+                computed: {
+                    menuJson: {
+                        get: function () {
+                            return JSON.stringify({ button: this.menu.button }, null, 2);
+                        },
+                        set: function (value) {
+                            var parsed = parseMenu(value || "{}");
+                            if (parsed) {
+                                var next = normalizeMenu(parsed);
+                                this.menu = next;
+                                this.selected = next.button[0] || null;
+                            }
+                        }
+                    }
+                },
+                methods: {
+                    loadMenu: function () {
+                        var self = this;
+                        self.loading = true;
+                        return service.get('@Url.Page("Menu")?handler=LoadAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), {
+                            customAlert: true
+                        }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) {
+                                throw new Error(body.msg || '读取菜单失败。');
+                            }
+                            self.applyMenu(body.data);
+                        }).catch(function (error) {
+                            self.$message.error(error.message || '读取菜单失败。');
+                        }).finally(function () {
+                            self.loading = false;
+                        });
+                    },
+                    loadVersions: function () {
+                        var self = this;
+                        return service.get('@Url.Page("Menu")?handler=VersionsAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), {
+                            customAlert: true
+                        }).then(function (response) {
+                            var body = response.data || {};
+                            self.versions = body.data && body.data.versions ? body.data.versions : [];
+                        });
+                    },
+                    loadVersion: function () {
+                        var selected = this.versions.find(function (item) { return item.id === this.selectedVersionId; }, this);
+                        if (selected) this.applyMenu(selected.menuJson);
+                    },
+                    saveDraft: function () {
+                        var self = this;
+                        self.syncMenuJson();
+                        self.saving = true;
+                        return service.post('@Url.Page("Menu")?handler=SaveDraftAjax&uid=@Model.Uid', {
+                            accountId: self.accountId,
+                            menuJson: self.menuJson
+                        }, { customAlert: true }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '保存菜单草稿失败。');
+                            self.$message.success('菜单本地草稿已保存。');
+                            return self.loadVersions();
+                        }).catch(function (error) {
+                            self.$message.error(error.message || '保存菜单草稿失败。');
+                        }).finally(function () {
+                            self.saving = false;
+                        });
+                    },
+                    saveMenu: function () {
+                        var self = this;
+                        self.syncMenuJson();
+                        var currentMenuJson = self.menuJson;
+                        self.saving = true;
+                        return service.post('@Url.Page("Menu")?handler=SaveAjax&uid=@Model.Uid', {
+                            accountId: self.accountId,
+                            menuJson: self.menuJson
+                        }, { customAlert: true }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) {
+                                throw new Error(body.msg || '发布菜单失败。');
+                            }
+                            self.applyMenu(body.data && body.data.menuJson
+                                ? body.data.menuJson
+                                : currentMenuJson);
+                            self.$message.success('菜单发布成功。');
+                            self.loadVersions();
+                        }).catch(function (error) {
+                            self.$message.error(error.message || '发布菜单失败。');
+                        }).finally(function () {
+                            self.saving = false;
+                        });
+                    },
+                    deleteMenu: function () {
+                        var self = this;
+                        return self.$confirm('确认删除当前公众号菜单？', '提示', { type: 'warning' }).then(function () {
+                            self.loading = true;
+                            return service.post('@Url.Page("Menu")?handler=DeleteAjax&uid=@Model.Uid', {
+                                accountId: self.accountId
+                            }, { customAlert: true }).then(function (response) {
+                                var body = response.data || {};
+                                if (!body.success) {
+                                    throw new Error(body.msg || '删除菜单失败。');
+                                }
+                                self.applyMenu(body.data);
+                                self.$message.success('菜单删除成功。');
+                            });
+                        }).catch(function (error) {
+                            if (error !== 'cancel') {
+                                self.$message.error(error.message || '删除菜单失败。');
+                            }
+                        }).finally(function () {
+                            self.loading = false;
+                        });
+                    },
+                    applyMenu: function (value) {
+                        var next = normalizeMenu(value || {});
+                        this.menu = next;
+                        this.selected = next.button[0] || null;
+                    },
+                    select: function (button) { this.selected = button; },
+                    addRoot: function () {
+                        if (this.menu.button.length >= 3) return;
+                        var button = { name: '新菜单', type: 'click', key: '', sub_button: [] };
+                        this.menu.button.push(button);
+                        this.selected = button;
+                    },
+                    removeRoot: function (index) {
+                        var removed = this.menu.button.splice(index, 1)[0];
+                        if (this.selected === removed) this.selected = this.menu.button[0] || null;
+                    },
+                    addSub: function (root) {
+                        if (root.sub_button.length >= 5) return;
+                        var button = { name: '子菜单', type: 'click', key: '', sub_button: [] };
+                        root.sub_button.push(button);
+                        this.selected = button;
+                    },
+                    removeSub: function (root, index) {
+                        var removed = root.sub_button.splice(index, 1)[0];
+                        if (this.selected === removed) this.selected = root;
+                    },
+                    normalizeButton: function () {
+                        if (!this.selected) return;
+                        ['key', 'url', 'appid', 'pagepath', 'media_id', 'article_id'].forEach(function (field) {
+                            if (!Object.prototype.hasOwnProperty.call(this.selected, field)) {
+                                this.$set(this.selected, field, '');
+                            }
+                        }, this);
+                    },
+                    syncMenuJson: function () {
+                        this.menu.button.forEach(function (button) {
+                            if (button.sub_button && button.sub_button.length) {
+                                button.type = '';
+                                button.key = '';
+                                button.url = '';
+                            }
+                        });
+                    }
+                },
+                created: function () {
+                    if (this.initialError) this.$message.error(this.initialError);
+                    if (this.initialMessage) this.$message.success(this.initialMessage);
+                    this.loadVersions();
+                }
+            });
+        })();
+    </script>
+}

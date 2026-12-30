@@ -49,4 +49,35 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>公開済みの ChangeSet のみロールバックでき、参照が必要です。</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>ChangeSet の対象リビジョンがないか、古くなっています。</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>対象を公開できませんでした。</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>却下理由が必要です。</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>セキュリティ自己チェックを実行</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>管理者のみが実行できる、パスワードハッシュ、PQC 機能、鍵ディレクトリ、JWT 署名設定のチェック</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>合格</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>パスワードハッシュ</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Argon2id ハッシュを正常に作成および検証できます。</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>Argon2id の自己チェックに失敗しました。新しいパスワードハッシュ形式を確実に作成または検証できません。</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>ポスト量子暗号ランタイム</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>アクティブな暗号プロバイダーで MLKem.IsSupported が false です。新しい値には互換性のある v1 保護が引き続き使用されます。</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>PQC 対応の Windows ランタイム、または OpenSSL 3.5 以降を備えた Linux イメージをデプロイしてください。</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>ML-KEM はサポートされていますが、ポスト量子鍵プロバイダーが登録されていません。</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>IPostQuantumKeyProvider の依存性注入登録を確認してください。</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 とポスト量子鍵プロバイダーが有効です。</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>JWT 署名キー</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey が設定されていません。</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey はまだテンプレートのプレースホルダーです。</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>安全な設定で、32 バイト以上の高エントロピーなランダムキーを指定してください。</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey は 32 バイト未満です。</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>32 バイト以上の高エントロピーなランダムキーにローテーションしてください。</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>JWT 署名キーは現在の最小長を満たしています。</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>暗号化キーのディレクトリ</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} はまだ存在しません。</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>永続的な書き込み権限を確認し、失われた鍵マテリアルをバックアップから復元またはローテーションしてください。</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} は存在します。Windows ACL はホストポリシーで個別に監査してください。</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} は存在し、Unix 権限はグループやその他のユーザーに公開されていません。</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>{0} のグループまたはその他のユーザーへの権限が広すぎます。</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>ディレクトリと秘密鍵ファイルをアプリケーションアカウント専用に制限してください。</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} は存在しますが、権限を読み取れませんでした。</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>運用担当者にディレクトリの ACL または Unix 権限を確認してもらってください。</value></data>
 </root>

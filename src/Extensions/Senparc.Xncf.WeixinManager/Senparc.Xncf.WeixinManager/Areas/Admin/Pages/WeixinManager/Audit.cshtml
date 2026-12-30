@@ -1,0 +1,107 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AuditModel
+@using Senparc.Weixin
+@{
+    ViewData["Title"] = XR["Audit.Title"];
+}
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.overview")
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+}
+<div id="weixin-audit-app" v-cloak class="weixin-manager-page">
+<div class="x_panel">
+    <div class="x_title"><h2>@XR["Audit.Title"]</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p class="text-muted">@XR["Audit.Hint"]</p>
+        <div class="form-inline" style="margin-bottom: 12px;">
+            <select v-model="platformType" class="form-control" :disabled="loading" @@change="accountId = ''; search()">
+                <option value="">@XR["Capability.AllPlatforms"]</option>
+                @foreach (var platform in Senparc.Xncf.WeixinManager.Domain.Capabilities.WeixinPlatformHubCatalog.All)
+                {
+                    <option value="@platform.SdkPlatformType">@XR[$"Platform.{platform.Kind}"]</option>
+                }
+            </select>
+            <input v-model="accountId" type="number" min="1" class="form-control" placeholder="@XR["Audit.AccountId"]" />
+            <input v-model="action" class="form-control" placeholder="@XR["Audit.Action"]" />
+            <select v-model="success" class="form-control">
+                <option value="">@XR["Audit.AllResults"]</option>
+                <option value="true">@XR["Audit.Success"]</option>
+                <option value="false">@XR["Audit.Fail"]</option>
+            </select>
+            <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">
+                <i v-if="loading" class="el-icon-loading"></i>@XR["Capability.Search"]
+            </button>
+        </div>
+        <template v-if="items.length">
+            <table class="table table-striped table-bordered">
+                <thead><tr><th>@XR["Audit.Time"]</th><th>@XR["Audit.AccountId"]</th><th>@XR["Audit.Platform"]</th><th>@XR["Audit.Operator"]</th><th>@XR["Audit.Action"]</th><th>@XR["Audit.Result"]</th><th>@XR["Audit.ErrorCode"]</th></tr></thead>
+                <tbody>
+                    <tr v-for="item in items" :key="item.id">
+                        <td>{{formatTime(item.addTime)}}</td>
+                        <td>{{item.accountId}}</td>
+                        <td>{{item.platformType}}</td>
+                        <td>{{item.operatorName}}</td>
+                        <td>{{item.action}}</td>
+                        <td>{{ncfST(item.success ? 'Audit.Success' : 'Audit.Fail')}}</td>
+                        <td>{{item.errorCode}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div>
+                {{pageIndex}} / {{pageCount}} · {{totalCount}}
+                <button v-if="pageIndex > 1" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex - 1)">@XR["Capability.Prev"]</button>
+                <button v-if="pageIndex < pageCount" type="button" class="btn btn-default btn-sm" :disabled="loading" @@click="changePage(pageIndex + 1)">@XR["Capability.Next"]</button>
+            </div>
+        </template>
+        <p v-else class="text-muted">@XR["Audit.Empty"]</p>
+    </div>
+</div>
+</div>
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-audit-app',
+            data: {
+                items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items.Select(Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AuditModel.ToRow))),
+                platformType: '@Model.PlatformType',
+                accountId: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AccountId?.ToString() ?? "")),
+                action: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Action ?? "")),
+                success: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Success.HasValue ? Model.Success.Value.ToString().ToLowerInvariant() : "")),
+                pageIndex: @(Model.Items?.PageIndex ?? 1),
+                pageCount: @(Model.Items?.PageCount ?? 1),
+                totalCount: @(Model.Items?.TotalCount ?? 0),
+                loading: false
+            },
+            methods: {
+                search: function () { return this.changePage(1); },
+                changePage: function (page) {
+                    var self = this;
+                    self.loading = true;
+                    var query = '?handler=Ajax&uid=@Model.Uid&pageIndex=' + page
+                        + '&accountId=' + encodeURIComponent(self.accountId || '')
+                        + '&platformType=' + encodeURIComponent(self.platformType)
+                        + '&action=' + encodeURIComponent(self.action || '')
+                        + '&success=' + encodeURIComponent(self.success || '');
+                    return service.get('@Url.Page("Audit")' + query, { customAlert: true })
+                        .then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Frontend.WeixinManager.Failed'));
+                            self.items = body.data.items || [];
+                            self.pageIndex = body.data.pageIndex || 1;
+                            self.pageCount = body.data.pageCount || 1;
+                            self.totalCount = body.data.totalCount || 0;
+                        })
+                        .catch(function (error) { self.$message.error(error.message || ncfST('Frontend.WeixinManager.Failed')); })
+                        .finally(function () { self.loading = false; });
+                },
+                formatTime: function (value) {
+                    if (!value) return '';
+                    var date = new Date(value);
+                    return isNaN(date.getTime()) ? value : date.toLocaleString();
+                }
+            }
+        });
+    </script>
+}

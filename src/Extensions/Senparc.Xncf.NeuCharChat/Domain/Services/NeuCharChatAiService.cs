@@ -88,6 +88,21 @@
     Modified by: Senparc - 20261213
     Change description: Separate streamed assistant phases in the saved response.
 
+    Modified by: Senparc - 20261217
+    Change description: Filter imported FunctionRender tools by session selection.
+
+    Modified by: Senparc - 20261218
+    Change description: Restrict Chat Connector tools to selected instances.
+
+    Modified by: Senparc - 20261218
+    Change description: Resolve Connector FunctionRender metadata from the registered Connector module only.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -134,6 +149,7 @@ using Senparc.Xncf.Workspace.Abstractions;
 using Senparc.Xncf.PromptRange.Abstractions.Skills;
 using Senparc.Xncf.PromptRange.Abstractions.SystemMessages;
 using Senparc.Xncf.Connectors.OHS.Local;
+using Senparc.Xncf.Connectors.Abstractions;
 using MafFunctionCallContent = Microsoft.Extensions.AI.FunctionCallContent;
 using MafFunctionResultContent = Microsoft.Extensions.AI.FunctionResultContent;
 using MafTextContent = Microsoft.Extensions.AI.TextContent;
@@ -160,6 +176,38 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
     /// </summary>
     public class NeuCharChatAiService
     {
+        private const string GenerateResponseUsageSource = "NeuCharChat.GenerateResponse";
+        private const string NativeHarnessUsageSource = "NeuCharChat.NativeHarness";
+
+        /// <summary>
+        /// Builds the usage source key used to associate AI invocations with one chat session.
+        /// </summary>
+        /// <param name="source">The fixed NeuCharChat invocation source.</param>
+        /// <param name="sessionId">The owner-authorized conversation identifier.</param>
+        /// <returns>A source key suitable for the AI token monitor.</returns>
+        public static string BuildSessionUsageSource(string source, int sessionId) =>
+            $"{source}:{sessionId}";
+
+        /// <summary>
+        /// Adds one provider usage snapshot to an accumulated conversation total.
+        /// </summary>
+        /// <param name="total">The mutable accumulated total.</param>
+        /// <param name="usage">The next invocation usage snapshot.</param>
+        public static void AddUsage(AITokenUsageSnapshot total, AITokenUsageSnapshot usage)
+        {
+            if (total == null || usage == null)
+            {
+                return;
+            }
+
+            usage.Normalize();
+            total.InputTokens += usage.InputTokens;
+            total.OutputTokens += usage.OutputTokens;
+            total.CachedInputTokens += usage.CachedInputTokens;
+            total.ReasoningTokens += usage.ReasoningTokens;
+            total.TotalTokens += usage.TotalTokens;
+        }
+
         private readonly NeuCharChatMessageService _messageService;
         private readonly NeuCharChatSessionModuleService _sessionModuleService;
         private readonly NeuCharChatSessionWorkflowService _sessionWorkflowService;
@@ -230,6 +278,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             IReadOnlyList<NeuCharChatAttachment> attachments = null)
         {
             var (setting, modelIdentifier) = await ResolveChatSettingAsync(aiModelId);
+            var usageSource = BuildSessionUsageSource(GenerateResponseUsageSource, sessionId);
             var outputTokenLimit = await ResolveOutputTokenLimitAsync(aiModelId,
                 generationOptions?.MaxOutputTokens ?? 2000);
             var chatTools = ChatToolRegistry.Match(userMessage);
@@ -371,7 +420,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                     {
                         var updates = await aiModelService.RunAgentStreamingWithUsageAsync(agent, inputs,
                             null, cancellationToken, ProcessImageUpdate,
-                            source: "NeuCharChat.Vision", modelAlias: modelIdentifier);
+                            source: usageSource, modelAlias: modelIdentifier);
                         return string.Concat(updates.Select(update => update.Text));
                     }
 
@@ -393,7 +442,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                             runner,
                             prompt,
                             modelAlias: modelIdentifier,
-                            source: "NeuCharChat.GenerateResponse");
+                            source: usageSource);
                     return skResult?.OutputString;
                 }
 
@@ -414,7 +463,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                         cancellationToken,
                         aiModelService,
                         modelIdentifier,
-                        onUsage);
+                        onUsage,
+                        usageSource);
             }
 
             string responseText;
@@ -1237,7 +1287,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var phaseEventType = string.Empty;
             var pendingApprovals = new List<NeuCharChatApprovalRequestDto>();
             var trajectoryEvents = new List<NeuCharChatTrajectoryEventDto>();
-            var usage = (UsageDetails)null;
+            var usage = AITokenUsageSnapshot.Empty;
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(timeout);
@@ -1253,12 +1303,13 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                     if (update.Contents?.FirstOrDefault(z => z is UsageContent) is UsageContent usageContent
                         && usageContent.Details != null)
                     {
-                        usage = usageContent.Details;
+                        var snapshot = AIModelService.BuildUsageSnapshot(usageContent.Details);
+                        AddUsage(usage, snapshot);
                         onLiveEvent?.Invoke(new NeuCharChatLiveEvent
                         {
                             TrajectoryId = trajectory.Id,
                             Kind = "usage",
-                            Usage = AIModelService.BuildUsageSnapshot(usageContent.Details),
+                            Usage = snapshot,
                             PendingApprovals = pendingApprovals.ToList()
                         });
                     }
@@ -1551,10 +1602,10 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 _serviceProvider.GetService<AIModelService>()?.RecordUsage(
                     null,
                     modelAlias,
-                    AIModelService.BuildUsageSnapshot(usage),
+                    usage,
                     stopwatch.ElapsedMilliseconds,
                     trajectory.Status == NeuCharChatTrajectoryStatus.Completed,
-                    "NeuCharChat.NativeHarness");
+                    BuildSessionUsageSource(NativeHarnessUsageSource, trajectory.SessionId));
             }
 
             return new NeuCharChatHarnessResult
@@ -1565,7 +1616,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                 TrajectoryId = trajectory.Id,
                 TrajectorySequence = trajectory.LastSequence,
                 TrajectoryEvents = trajectoryEvents,
-                PendingApprovals = pendingApprovals
+                PendingApprovals = pendingApprovals,
+                Usage = usage
             };
         }
 
@@ -1988,6 +2040,20 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var session = sessionService == null
                 ? null
                 : await sessionService.GetSessionByIdAsync(sessionId, userId).ConfigureAwait(false);
+            var selectedConnectorIds = session?.GetConnectorInstanceIds();
+            IReadOnlyList<ConfiguredConnector> selectedConnectors = null;
+            if (functionInvocationEnabled
+                && !chatToolMode
+                && selectedConnectorIds != null)
+            {
+                var connectorGateway = _serviceProvider.GetService<IConnectorGateway>();
+                var enabledConnectors = connectorGateway == null
+                    ? Array.Empty<ConfiguredConnector>()
+                    : await connectorGateway.ListEnabledAsync(CancellationToken.None).ConfigureAwait(false);
+                selectedConnectors = enabledConnectors
+                    .Where(connector => selectedConnectorIds.Contains(connector.InstanceId))
+                    .ToList();
+            }
             if (functionInvocationEnabled
                 && !chatToolMode
                 && session != null
@@ -2058,8 +2124,19 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
 
             var moduleUids = modules.Where(z => !z.XncfModuleUid.IsNullOrEmpty()).Select(z => z.XncfModuleUid).ToList();
             var functionRenderBags = functionInvocationEnabled && !chatToolMode
-                ? moduleUids
-                    .SelectMany(uid => Senparc.Ncf.XncfBase.Register.FunctionRenderCollection.GetByModuleUid(uid))
+                ? modules
+                    .SelectMany(module =>
+                    {
+                        var functionBags = Senparc.Ncf.XncfBase.Register.FunctionRenderCollection
+                            .GetByModuleUid(module.XncfModuleUid);
+                        var selectedFunctionKeys = module.GetSelectedFunctionKeys();
+                        var selectedBags = selectedFunctionKeys == null
+                            ? functionBags
+                            : functionBags.Where(function => selectedFunctionKeys.Contains(function.Key));
+                        return selectedConnectorIds == null
+                            ? selectedBags
+                            : selectedBags.Where(function => !IsConnectorFunction(function));
+                    })
                     // FunctionRender is also used by the normal Admin UI. AI exposure is an
                     // explicit second permission boundary so host-mutating legacy functions are
                     // never imported merely because their module is attached to a chat session.
@@ -2068,6 +2145,22 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                 && z.FunctionRenderAttribute?.AllowAiInvocation != false)
                     .ToList()
                 : new List<FunctionRenderBag>();
+            if (functionInvocationEnabled
+                && !chatToolMode
+                && selectedConnectorIds != null
+                && selectedConnectors?.Count > 0)
+            {
+                var connectorRegister = XncfRegisterManager.RegisterList
+                    .FirstOrDefault(register => register is Senparc.Xncf.Connectors.Register);
+                if (connectorRegister != null)
+                {
+                    functionRenderBags.AddRange(
+                        Senparc.Ncf.XncfBase.Register.FunctionRenderCollection
+                            .GetByRegisterType(connectorRegister.GetType())
+                            .Where(function => IsConnectorFunction(function)
+                                && function.FunctionRenderAttribute?.AllowAiInvocation != false));
+                }
+            }
             if (functionInvocationEnabled && chatToolMode)
             {
                 var selectedFunctions = chatTools
@@ -2135,6 +2228,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                                     pluginType.FullName,
                                     functionBag.MethodInfo.Name);
                                 parameterInfos = Array.Empty<FunctionParameterInfo>();
+                            }
+                            if (IsConnectorFunction(functionBag)
+                                && selectedConnectorIds != null)
+                            {
+                                RestrictConnectorParameterInfo(parameterInfos, selectedConnectors);
                             }
 
                             aiFunctions.Add(NeuCharChatFunctionToolFactory.Create(
@@ -2271,6 +2369,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// <param name="aiModelService">Optional usage-recording model service.</param>
         /// <param name="modelAlias">The model alias for usage attribution.</param>
         /// <param name="onUsage">Optional usage callback.</param>
+        /// <param name="usageSource">The session-scoped usage source.</param>
         /// <returns>The accumulated assistant output text.</returns>
         private async Task<string> ExecuteRunnerStreamingAsync(
             IWantToRun runner,
@@ -2279,7 +2378,8 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             CancellationToken cancellationToken,
             AIModelService aiModelService,
             string modelAlias,
-            Action<AITokenUsageSnapshot> onUsage = null)
+            Action<AITokenUsageSnapshot> onUsage = null,
+            string usageSource = null)
         {
             var session = runner?.Kernel?.AgentSession;
 
@@ -2307,7 +2407,7 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
                         cancellationToken: cancellationToken,
                         onUpdate: ProcessUpdate,
                         modelAlias: modelAlias,
-                        source: "NeuCharChat.GenerateResponse");
+                        source: usageSource);
                 foreach (var update in updates)
                 {
                     if (!string.IsNullOrEmpty(update?.Text))
@@ -2570,6 +2670,68 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
             var prefix = normalized.Length > prefixMaxLength ? normalized.Substring(0, prefixMaxLength) : normalized;
 
             return $"Xncf_{prefix}_{hash}";
+        }
+
+        /// <summary>
+        /// Restricts the Connector FunctionRender selection metadata to the
+        /// Connector instances selected for the current Chat session.
+        /// </summary>
+        /// <param name="parameters">The mutable FunctionRender parameter metadata.</param>
+        /// <param name="selectedConnectors">The validated enabled Connector instances.</param>
+        private static void RestrictConnectorParameterInfo(
+            IReadOnlyList<FunctionParameterInfo> parameters,
+            IReadOnlyList<ConfiguredConnector> selectedConnectors)
+        {
+            if (parameters == null || selectedConnectors == null)
+            {
+                return;
+            }
+
+            var selectedInstanceIds = selectedConnectors
+                .Select(connector => connector.InstanceId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var selectedActionKeys = selectedConnectors
+                .SelectMany(connector => connector.Actions)
+                .Select(action => action.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var parameter in parameters)
+            {
+                if (parameter?.SelectionList?.Items == null)
+                {
+                    continue;
+                }
+
+                if (string.Equals(parameter.Name, nameof(InvokeConnectorRequest.InstanceId), StringComparison.OrdinalIgnoreCase))
+                {
+                    parameter.SelectionList.Items = parameter.SelectionList.Items
+                        .Where(item => item != null && selectedInstanceIds.Contains(item.Value))
+                        .ToList();
+                }
+                else if (string.Equals(parameter.Name, nameof(InvokeConnectorRequest.ActionKey), StringComparison.OrdinalIgnoreCase))
+                {
+                    parameter.SelectionList.Items = parameter.SelectionList.Items
+                        .Where(item => item != null && selectedActionKeys.Contains(item.Value))
+                        .ToList();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Identifies a Connector FunctionRender method from the current Connector
+        /// assembly, excluding stale metadata from another loaded assembly copy.
+        /// </summary>
+        /// <param name="function">The FunctionRender metadata to inspect.</param>
+        /// <returns><see langword="true"/> when the method belongs to the current Connector service.</returns>
+        private static bool IsConnectorFunction(FunctionRenderBag function)
+        {
+            var declaringType = function.MethodInfo?.DeclaringType;
+            return declaringType != null
+                && string.Equals(
+                    declaringType.FullName,
+                    typeof(ConnectorAppService).FullName,
+                    StringComparison.Ordinal)
+                && declaringType.Assembly == typeof(ConnectorAppService).Assembly;
         }
 
         /// <summary>

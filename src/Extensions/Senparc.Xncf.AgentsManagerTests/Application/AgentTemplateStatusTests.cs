@@ -19,6 +19,7 @@ using Senparc.Xncf.AgentsManager.OHS.Local.AppService;
 using Senparc.Xncf.AIKernel.Domain.Services;
 using Senparc.Xncf.AgentsManager.Application.Dtos;
 using Senparc.Xncf.PromptRange.Domain.Services;
+using Senparc.Ncf.Shared.Abstractions.Looping;
 
 namespace Senparc.Xncf.AgentsManagerTests.Application;
 
@@ -168,6 +169,94 @@ public class AgentTemplateStatusTests : AgentsManagerTestBase
         finally
         {
             httpContextAccessor.HttpContext = originalHttpContext;
+        }
+    }
+
+    [TestMethod]
+    public async Task SetItem_ExistingAgentProposal_PromotesEditedFields()
+    {
+        var agentTemplateService = _serviceProvider.GetRequiredService<AgentsTemplateService>();
+        var proposalService = _serviceProvider.GetRequiredService<AgentTemplateProposalService>();
+        var changeSetService = _serviceProvider.GetRequiredService<Senparc.Xncf.SystemManager.Domain.Services.LoopingChangeSetService>();
+        var aiModel = await _serviceProvider.GetRequiredService<AIModelService>()
+            .GetObjectAsync(item => true);
+        Assert.IsNotNull(aiModel);
+
+        var agentTemplate = new AgentTemplate(
+            "编辑前 Agent",
+            ManualPrompt,
+            true,
+            "编辑前",
+            ManualPrompt,
+            HookRobotType.None,
+            "");
+        await agentTemplateService.SaveObjectAsync(agentTemplate);
+
+        var httpContextAccessor = _serviceProvider.GetRequiredService<IHttpContextAccessor>();
+        var originalHttpContext = httpContextAccessor.HttpContext;
+        httpContextAccessor.HttpContext = new DefaultHttpContext
+        {
+            RequestServices = _serviceProvider,
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.NameIdentifier, "42")],
+                "AdminCookie"))
+        };
+
+        try
+        {
+            var appService = new AgentTemplateAppService(
+                _serviceProvider,
+                agentTemplateService,
+                _serviceProvider.GetRequiredService<PromptItemService>(),
+                _serviceProvider.GetRequiredService<PromptRangeService>(),
+                agentTemplateProposalService: proposalService);
+
+            var response = await appService.SetItem(new AgentTemplateDto_UpdateOrCreate
+            {
+                Id = agentTemplate.Id,
+                Name = "编辑后 Agent",
+                SystemMessage = ManualPrompt + "（已更新）",
+                PromptCode = ManualPrompt + "（已更新）",
+                Description = "编辑后",
+                Enable = false,
+                HookRobotType = HookRobotType.None,
+                HookRobotParameter = "编辑后的 Hook 参数",
+                McpEndpoints = "{\"endpoint\":{\"url\":\"https://example.test/mcp\"}}",
+                ModelBinding = AgentModelBindingMode.ManualAiModel,
+                AiModelId = aiModel.Id
+            });
+
+            Assert.IsTrue(response.Success == true, response.ErrorMessage);
+            Assert.AreEqual("AwaitingApproval", response.Data?.PendingChangeStatus);
+
+            var changeSet = (await changeSetService.GetPendingApprovalListAsync())
+                .Single(item => item.TargetType == ChangeSetTargetType.Agent
+                    && item.TargetId == agentTemplate.Id.ToString());
+            await changeSetService.ApproveAsync(changeSet, 42);
+            await changeSetService.TransitionAsync(changeSet, ChangeSetStatus.Applying);
+            await changeSetService.TransitionAsync(changeSet, ChangeSetStatus.Validating);
+            await changeSetService.TransitionAsync(changeSet, ChangeSetStatus.ReadyToPromote);
+            await changeSetService.PromoteAsync(changeSet);
+
+            var promoted = await agentTemplateService.GetObjectAsync(item => item.Id == agentTemplate.Id);
+            Assert.IsNotNull(promoted);
+            Assert.AreEqual("编辑后 Agent", promoted.Name);
+            Assert.AreEqual("编辑后", promoted.Description);
+            Assert.IsFalse(promoted.Enable);
+            Assert.AreEqual(ManualPrompt + "（已更新）", promoted.SystemMessage);
+            Assert.AreEqual("编辑后的 Hook 参数", promoted.HookRobotParameter);
+            Assert.AreEqual(
+                "{\"endpoint\":{\"url\":\"https://example.test/mcp\"}}",
+                promoted.McpEndpoints);
+        }
+        finally
+        {
+            httpContextAccessor.HttpContext = originalHttpContext;
+            var saved = await agentTemplateService.GetObjectAsync(item => item.Id == agentTemplate.Id);
+            if (saved != null)
+            {
+                await agentTemplateService.DeleteObjectAsync(saved);
+            }
         }
     }
 

@@ -1,0 +1,390 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.CustomerTagsModel
+@{
+    ViewData["Title"] = "企业微信客户标签";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-customer-tags" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-tags"></i> 企业微信客户标签</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="本页读取企业微信客户标签目录，并为指定外部联系人添加或移除标签；不会显示 Corp Secret 或 AccessToken，每次操作都会写入审计。"></el-alert>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading || !accounts.length" @@change="resetTags">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" :disabled="!accountId"
+                       @@click="loadTags">
+                读取客户标签
+            </el-button>
+            <a class="el-button" href="@Url.Page("Inventory", new { uid = Model.Uid, accountId = Model.AccountId })">
+                成员与客户库存
+            </a>
+            <a class="el-button" href="@Url.Page("../Settings", new { uid = Model.Uid })">
+                微信统一配置
+            </a>
+        </div>
+        <el-alert v-if="!accounts.length" type="warning" show-icon :closable="false"
+                  title="尚未配置启用的企业微信账号，请先保存 CorpId 和企业微信 Secret。"></el-alert>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <el-card shadow="never" class="weixin-work-customer-tags-editor">
+            <div slot="header">创建标签组或标签</div>
+            <el-form label-width="130px">
+                <el-form-item label="添加到标签组">
+                    <select v-model="createGroupId" class="el-input__inner">
+                        <option value="">新建标签组</option>
+                        <option v-for="group in groups" :key="'create-' + group.groupId"
+                                :value="group.groupId">{{ group.groupName }}</option>
+                    </select>
+                </el-form-item>
+                <el-form-item label="新标签组名称" v-if="!createGroupId">
+                    <el-input v-model.trim="createGroupName"
+                              placeholder="新建标签组时必填，最长 30 个字符"></el-input>
+                </el-form-item>
+                <el-form-item label="标签名称">
+                    <el-input v-model="createTagNames"
+                              placeholder="至少一个；多个标签用逗号分隔"></el-input>
+                </el-form-item>
+                <el-form-item label="排序">
+                    <el-input-number v-model="createGroupOrder" :min="0" :max="4294967295"></el-input-number>
+                    <span class="weixin-work-tag-selection-hint">标签组和标签使用同一排序值</span>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" :loading="loading"
+                               :disabled="!canCreate" @@click="createTags">
+                        创建标签
+                    </el-button>
+                    <span class="weixin-work-tag-selection-hint">
+                        企业微信不支持创建空标签组
+                    </span>
+                </el-form-item>
+            </el-form>
+        </el-card>
+
+        <el-row :gutter="16" class="weixin-work-customer-tags-grid">
+            <el-col :xs="24" :lg="10">
+                <el-card shadow="never">
+                    <div slot="header">客户标签目录 ({{ tagCount }})</div>
+                    <el-collapse v-if="groups.length">
+                        <el-collapse-item v-for="group in groups" :key="group.groupId"
+                                          :title="group.groupName + ' (' + group.tags.length + ')'">
+                            <div class="weixin-work-tag-actions">
+                                <el-button size="mini" @@click="openEdit('group', group)">
+                                    编辑标签组
+                                </el-button>
+                                <el-button size="mini" type="danger"
+                                           @@click="deleteGroup(group)">
+                                    删除标签组
+                                </el-button>
+                            </div>
+                            <div v-for="tag in group.tags" :key="tag.id"
+                                 class="weixin-work-tag-row">
+                                <span>{{ tag.name }}</span>
+                                <code>{{ tag.id }}</code>
+                                <span class="weixin-work-tag-actions">
+                                    <el-button size="mini" @@click="openEdit('tag', tag)">
+                                        编辑
+                                    </el-button>
+                                    <el-button size="mini" type="danger"
+                                               @@click="deleteTag(tag)">
+                                        删除
+                                    </el-button>
+                                </span>
+                            </div>
+                        </el-collapse-item>
+                    </el-collapse>
+                    <el-empty v-else-if="loaded" description="企业微信没有返回客户标签"></el-empty>
+                    <el-empty v-else description="请先读取客户标签目录"></el-empty>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :lg="14">
+                <el-card shadow="never">
+                    <div slot="header">为外部联系人更新标签</div>
+                    <el-form label-width="130px">
+                        <el-form-item label="跟进成员 UserId">
+                            <el-input v-model.trim="ownerUserId"
+                                      placeholder="库存页面中的成员 UserId"></el-input>
+                        </el-form-item>
+                        <el-form-item label="外部联系人 UserId">
+                            <el-input v-model.trim="externalUserId"
+                                      placeholder="库存页面中的 ExternalUserId"></el-input>
+                        </el-form-item>
+                        <el-form-item label="添加标签">
+                            <el-checkbox-group v-model="addTagIds">
+                                <el-checkbox v-for="tag in allTags" :key="'add-' + tag.id"
+                                             :label="tag.id">{{ tag.name }}</el-checkbox>
+                            </el-checkbox-group>
+                        </el-form-item>
+                        <el-form-item label="移除标签">
+                            <el-checkbox-group v-model="removeTagIds">
+                                <el-checkbox v-for="tag in allTags" :key="'remove-' + tag.id"
+                                             :label="tag.id">{{ tag.name }}</el-checkbox>
+                            </el-checkbox-group>
+                        </el-form-item>
+                        <el-form-item>
+                            <el-button type="primary" :loading="loading"
+                                       :disabled="!canSubmit" @@click="markTags">
+                                更新客户标签
+                            </el-button>
+                            <span class="weixin-work-tag-selection-hint">
+                                本次添加 {{ addTagIds.length }} 个，移除 {{ removeTagIds.length }} 个
+                            </span>
+                        </el-form-item>
+                    </el-form>
+                    <el-alert v-if="mutation" type="success" :closable="false"
+                              :title="'标签更新完成：添加 ' + mutation.addedTagIds.length
+                                  + ' 个，移除 ' + mutation.removedTagIds.length + ' 个。'"></el-alert>
+                </el-card>
+            </el-col>
+        </el-row>
+
+        <el-dialog title="编辑客户标签" :visible.sync="editVisible" width="460px">
+            <el-form label-width="100px">
+                <el-form-item label="ID">
+                    <code>{{ editId }}</code>
+                </el-form-item>
+                <el-form-item label="名称">
+                    <el-input v-model.trim="editName"
+                              placeholder="留空表示不修改名称"></el-input>
+                </el-form-item>
+                <el-form-item label="排序">
+                    <el-input-number v-model="editOrder" :min="0" :max="2147483647"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <span slot="footer">
+                <el-button @@click="editVisible = false">取消</el-button>
+                <el-button type="primary" :loading="loading"
+                           @@click="saveEdit">保存</el-button>
+            </span>
+        </el-dialog>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-customer-tags-editor { margin-top:18px; }
+        .weixin-work-customer-tags-grid { margin-top:18px; }
+        .weixin-work-customer-tags-grid .el-card { margin-bottom:16px; }
+        .weixin-work-customer-tags-grid .el-input { width:320px; max-width:100%; }
+        .weixin-work-tag-row { display:flex; align-items:center; gap:12px;
+            padding:8px 0; border-bottom:1px solid var(--admin-border); }
+        .weixin-work-tag-row code { color:var(--admin-muted); }
+        .weixin-work-tag-selection-hint { margin-left:12px; color:var(--admin-muted); }
+        .weixin-work-tag-actions { display:flex; gap:6px; margin:4px 0 8px; }
+        .weixin-work-tag-row .weixin-work-tag-actions { margin:0 0 0 auto; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-customer-tags',
+            data: {
+                accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts)),
+                groups: [],
+                ownerUserId: '',
+                externalUserId: '',
+                addTagIds: [],
+                removeTagIds: [],
+                createGroupId: '',
+                createGroupName: '',
+                createTagNames: '',
+                createGroupOrder: 0,
+                editVisible: false,
+                editKind: '',
+                editId: '',
+                editName: '',
+                editOrder: 0,
+                mutation: null,
+                loaded: false,
+                error: '',
+                loading: false
+            },
+            computed: {
+                allTags() {
+                    return this.groups.reduce((result, group) => result.concat(group.tags || []), []);
+                },
+                tagCount() { return this.allTags.length; },
+                canCreate() {
+                    return !!this.accountId
+                        && !!this.createTagNames.trim()
+                        && (!!this.createGroupId || !!this.createGroupName.trim());
+                },
+                canSubmit() {
+                    return !!this.accountId && !!this.ownerUserId && !!this.externalUserId
+                        && (this.addTagIds.length || this.removeTagIds.length)
+                        && !this.addTagIds.some(id => this.removeTagIds.indexOf(id) >= 0);
+                }
+            },
+            mounted() {
+                if (this.accountId) this.loadTags();
+            },
+            methods: {
+                request(url, options) {
+                    this.loading = true;
+                    this.error = '';
+                    return (options && options.method === 'post'
+                        ? service.post(url, options.body, { customAlert: true })
+                        : service.get(url, { customAlert: true }))
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '企业微信客户标签操作失败。');
+                            return body.data;
+                        })
+                        .catch(error => {
+                            this.error = error.message || '企业微信客户标签操作失败。';
+                            this.$message.error(this.error);
+                            throw error;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                resetTags() {
+                    this.groups = [];
+                    this.loaded = false;
+                    this.addTagIds = [];
+                    this.removeTagIds = [];
+                    this.mutation = null;
+                    this.createGroupId = '';
+                    this.createGroupName = '';
+                    this.createTagNames = '';
+                    this.editVisible = false;
+                    if (this.accountId) this.loadTags();
+                },
+                loadTags(force) {
+                    if (!this.accountId || (this.loading && !force)) return;
+                    return this.request('@Url.Page("CustomerTags")?handler=ListAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId))
+                        .then(data => {
+                            this.groups = data.groups || [];
+                            this.loaded = true;
+                            this.addTagIds = [];
+                            this.removeTagIds = [];
+                            this.$message.success('客户标签目录读取完成。');
+                        }).catch(() => { this.loaded = false; });
+                },
+                createTags() {
+                    if (!this.canCreate || this.loading) return;
+                    const names = this.createTagNames.split(',')
+                        .map(name => name.trim()).filter(name => !!name);
+                    this.request('@Url.Page("CustomerTags")?handler=CreateAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            groupId: this.createGroupId || null,
+                            groupName: this.createGroupName,
+                            tagNames: names,
+                            groupOrder: Number(this.createGroupOrder || 0),
+                            tagOrder: Number(this.createGroupOrder || 0)
+                        }
+                    }).then(() => {
+                        this.createGroupName = '';
+                        this.createTagNames = '';
+                        this.$message.success('客户标签创建完成。');
+                        return this.loadTags(true);
+                    }).catch(() => {});
+                },
+                openEdit(kind, item) {
+                    this.editKind = kind;
+                    this.editId = item.id || item.groupId;
+                    this.editName = item.name || item.groupName;
+                    this.editOrder = Number(item.order || 0);
+                    this.editVisible = true;
+                },
+                saveEdit() {
+                    if (!this.editId || this.loading) return;
+                    this.request('@Url.Page("CustomerTags")?handler=UpdateAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            id: this.editId,
+                            name: this.editName,
+                            order: Number(this.editOrder || 0)
+                        }
+                    }).then(() => {
+                        this.editVisible = false;
+                        this.$message.success('客户标签更新完成。');
+                        return this.loadTags(true);
+                    }).catch(() => {});
+                },
+                deleteGroup(group) {
+                    if (this.loading) return;
+                    this.$confirm(
+                        '删除标签组将同时删除组内全部标签，且可能影响客户标记。确定继续吗？',
+                        '请确认删除标签组', { type: 'warning' })
+                        .then(() => this.request(
+                            '@Url.Page("CustomerTags")?handler=DeleteAjax&uid=@Model.Uid',
+                            {
+                                method: 'post',
+                                body: {
+                                    accountId: Number(this.accountId),
+                                    tagIds: [],
+                                    groupIds: [group.groupId],
+                                    confirmed: true
+                                }
+                            }))
+                        .then(() => {
+                            this.$message.success('客户标签组删除完成。');
+                            return this.loadTags(true);
+                        }).catch(() => {});
+                },
+                deleteTag(tag) {
+                    if (this.loading) return;
+                    this.$confirm(
+                        '删除客户标签可能影响已经标记的外部联系人。确定继续吗？',
+                        '请确认删除客户标签', { type: 'warning' })
+                        .then(() => this.request(
+                            '@Url.Page("CustomerTags")?handler=DeleteAjax&uid=@Model.Uid',
+                            {
+                                method: 'post',
+                                body: {
+                                    accountId: Number(this.accountId),
+                                    tagIds: [tag.id],
+                                    groupIds: [],
+                                    confirmed: true
+                                }
+                            }))
+                        .then(() => {
+                            this.$message.success('客户标签删除完成。');
+                            return this.loadTags(true);
+                        }).catch(() => {});
+                },
+                markTags() {
+                    if (!this.canSubmit || this.loading) return;
+                    this.request('@Url.Page("CustomerTags")?handler=MarkAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            ownerUserId: this.ownerUserId,
+                            externalUserId: this.externalUserId,
+                            addTagIds: this.addTagIds,
+                            removeTagIds: this.removeTagIds
+                        }
+                    }).then(data => {
+                        this.mutation = data;
+                        this.addTagIds = [];
+                        this.removeTagIds = [];
+                        this.$message.success('客户标签更新完成。');
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+}

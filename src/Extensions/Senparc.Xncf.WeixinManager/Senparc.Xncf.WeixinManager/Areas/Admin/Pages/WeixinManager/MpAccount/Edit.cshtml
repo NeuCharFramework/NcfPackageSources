@@ -31,7 +31,7 @@
                     <div class="item form-group">
                         @Html.LabelFor(z => z.MpAccountDto.AppSecret, new { @class = "control-label col-md-3 col-sm-3 col-xs-12" })
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            @Html.EditorFor(z => z.MpAccountDto.AppSecret, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12" } })
+                            @Html.EditorFor(z => z.MpAccountDto.AppSecret, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12", type = "password", autocomplete = "new-password" } })
                             @Html.ValidationMessageFor(z => z.MpAccountDto.AppSecret)
                         </div>
                     </div>
@@ -39,7 +39,7 @@
                     <div class="item form-group">
                         @Html.LabelFor(z => z.MpAccountDto.Token, new { @class = "control-label col-md-3 col-sm-3 col-xs-12" })
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            @Html.EditorFor(z => z.MpAccountDto.Token, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12" } })
+                            @Html.EditorFor(z => z.MpAccountDto.Token, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12", type = "password", autocomplete = "new-password" } })
                             @Html.ValidationMessageFor(z => z.MpAccountDto.Token)
                         </div>
                     </div>
@@ -47,9 +47,13 @@
                     <div class="item form-group">
                         @Html.LabelFor(z => z.MpAccountDto.EncodingAESKey, new { @class = "control-label col-md-3 col-sm-3 col-xs-12" })
                         <div class="col-md-6 col-sm-6 col-xs-12">
-                            @Html.EditorFor(z => z.MpAccountDto.EncodingAESKey, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12" } })
+                            @Html.EditorFor(z => z.MpAccountDto.EncodingAESKey, new { htmlAttributes = new { @class = "form-control col-md-7 col-xs-12", type = "password", autocomplete = "new-password" } })
                             @Html.ValidationMessageFor(z => z.MpAccountDto.EncodingAESKey)
                         </div>
+                        @if (Model.IsEdit)
+                        {
+                            <div class="alert alert-info">@XR["Frontend.WeixinManager.LeaveBlankToKeepCredentials"]</div>
+                        }
                     </div>
 
                     <div class="item form-group">
@@ -76,7 +80,7 @@
                         <div class="col-md-6 col-sm-6 col-xs-12">
                             @if (Model.IsEdit)
                             {
-                                <p><a href="/WeixinMp/@Model.MpAccountDto.Id"><i class="fa fa-external-link"></i> @XR["Account.YourDomain"]/WeixinMp/@Model.MpAccountDto.Id</a></p>
+                                <p><a href="/WeixinMp/@Model.MpAccountDto.Id" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link"></i> @XR["Account.YourDomain"]/WeixinMp/@Model.MpAccountDto.Id</a></p>
                             }
                             <p>@XR["Account.RestartNotice"]</p>
                         </div>

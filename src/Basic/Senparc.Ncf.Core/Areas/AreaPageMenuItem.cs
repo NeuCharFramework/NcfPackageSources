@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.3 Extend Senparc.Ncf.Core capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models.DataBaseModel;
@@ -39,6 +42,12 @@ namespace Senparc.Ncf.Core.Areas
         public string Icon { get; set; }
         public string ParentId { get; set; }
         public MenuType MenuType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the child navigation items. An empty collection preserves
+        /// the existing flat menu shape while allowing recursive area menus.
+        /// </summary>
+        public IList<AreaPageMenuItem> Children { get; set; } = new List<AreaPageMenuItem>();
 
         /// <summary>
         /// Initializes a top-level area menu item.

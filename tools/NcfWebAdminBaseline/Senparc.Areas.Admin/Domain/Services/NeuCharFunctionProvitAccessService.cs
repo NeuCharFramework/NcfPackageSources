@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.12.29 Localized administration, chat, and workflow surfaces
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -127,8 +130,6 @@ public sealed class NeuCharFunctionProvitAccessService : BaseClientService<NeuCh
     }
 
     /// <summary>
-    /// Stores the delete policy.
-
     /// Stores the delete policy.
     /// </summary>
     public async Task<bool> DeletePolicyAsync(

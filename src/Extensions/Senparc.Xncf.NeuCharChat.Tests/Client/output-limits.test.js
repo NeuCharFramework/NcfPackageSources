@@ -121,3 +121,87 @@ test('chat handoff preserves draft, settings, and uploaded attachments', async (
         assert.equal(restored.refs[0].id, 1);
         await assert.rejects(methods.restoreChatHandoff.call({ currentSessionId: 8 }, handoff));
 });
+
+test('chat handoff falls back to local storage and removes stale URL state', async () => {
+        let options;
+        const values = new Map([
+          ['ncf.chat.handoff.test-admin.cross-tab', JSON.stringify({ currentSessionId: 0, inputMessage: 'draft' })]
+        ]);
+        const sessionStorage = {
+          getItem() { return null; },
+          removeItem() {}
+        };
+        const localStorage = {
+          getItem(key) { return values.get(key) || null; },
+          removeItem(key) { values.delete(key); }
+        };
+        const replacedUrls = [];
+        vm.runInNewContext(source, {
+          window: {
+            ChatLauncherMixin: {},
+            NCF_ADMIN_FOOTER_INITIAL_STATE: { account: 'test-admin' },
+            sessionStorage,
+            localStorage,
+            location: { href: 'http://ncf.local/Admin/NeuCharChat/Chat?handoff=cross-tab&mode=1' },
+            history: {
+              state: null,
+              replaceState(state, title, url) { replacedUrls.push(url); }
+            }
+          },
+          Vue: function (value) { options = value; }, console,
+          ncfT: key => key,
+          URL,
+          URLSearchParams
+        });
+        const methods = options.methods;
+        const handoff = methods.readChatHandoff.call({}, 'cross-tab');
+        assert.equal(handoff.inputMessage, 'draft');
+        const restored = {
+          currentSessionId: 0,
+          $nextTick: async () => {},
+          restoreChatHandoff: methods.restoreChatHandoff,
+          removeChatHandoff: methods.removeChatHandoff,
+          clearChatHandoffLocation: methods.clearChatHandoffLocation
+        };
+        await methods.consumeChatHandoff.call(restored, handoff, 'cross-tab');
+        assert.equal(values.has('ncf.chat.handoff.test-admin.cross-tab'), false);
+        assert.equal(replacedUrls[0], '/Admin/NeuCharChat/Chat?mode=1');
+});
+
+test('failed chat handoff is removed so a stale tab does not repeat the error', async () => {
+        let options;
+        const values = new Map([
+          ['ncf.chat.handoff.stale', JSON.stringify({ currentSessionId: 7 })]
+        ]);
+        const replacedUrls = [];
+        vm.runInNewContext(source, {
+          window: {
+            ChatLauncherMixin: {},
+            NCF_ADMIN_FOOTER_INITIAL_STATE: { account: 'test-admin' },
+            sessionStorage: {
+              getItem(key) { return values.get(key) || null; },
+              removeItem(key) { values.delete(key); }
+            },
+            location: { href: 'http://ncf.local/Admin/NeuCharChat/Chat?handoff=stale&mode=1' },
+            history: {
+              state: null,
+              replaceState(state, title, url) { replacedUrls.push(url); }
+            }
+          },
+          Vue: function (value) { options = value; }, console,
+          ncfT: key => key,
+          URL,
+          URLSearchParams
+        });
+        const methods = options.methods;
+        const state = {
+          currentSessionId: 8,
+          $message: { error() {} },
+          restoreChatHandoff: methods.restoreChatHandoff,
+          removeChatHandoff: methods.removeChatHandoff,
+          clearChatHandoffLocation: methods.clearChatHandoffLocation
+        };
+        await methods.consumeChatHandoff.call(state, { currentSessionId: 7 }, 'stale');
+        assert.equal(values.size, 0);
+        assert.equal(replacedUrls[0], '/Admin/NeuCharChat/Chat?mode=1');
+});

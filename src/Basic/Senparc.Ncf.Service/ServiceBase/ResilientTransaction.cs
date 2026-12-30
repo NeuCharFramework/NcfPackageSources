@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.23.13-preview12 Updated service infrastructure and related localization metadata
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Ncf.Service capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +29,7 @@ namespace Senparc.Ncf.Service.ServiceBase
     /// <summary>
     /// Executes Entity Framework Core operations through the provider's execution strategy,
     /// creating and committing a transaction for each retry attempt.
-    /// <seealso cref="https://docs.microsoft.com/ef/core/miscellaneous/connection-resiliency"/>
+    /// <seealso href="https://docs.microsoft.com/ef/core/miscellaneous/connection-resiliency"/>
     /// </summary>
     public class ResilientTransaction
     {

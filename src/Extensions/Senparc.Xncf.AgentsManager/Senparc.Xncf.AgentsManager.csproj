@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.4</Version>
+    <Version>1.1.0-preview.5</Version>
     <AssemblyName>Senparc.Xncf.AgentsManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.AgentsManager</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -246,6 +246,14 @@
         [2026-12-05] v1.0.1-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Refine ChatGroup task documentation and service behavior.
         1. Improved ChatGroup task API documentation and removed obsolete implementation comments.
+        [2026-12-27] v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+        1. Protect editable Agent proposal fields before persistence and restore them during promotion.
+        2. Keep proposal validation, task ownership, and localized administration behavior aligned.
+        3. update WeixinMenuVersion to use nvarchar(max) for MenuJson and enhance image upload validation.
+        4. Updated referenced Senparc packages for compatibility with the current module integrations.
+        5. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
+        6. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+        7. Refined affected module integration behavior while preserving the existing public contract.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
@@ -262,8 +270,8 @@
     <PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.28.0" />
     <PackageReference Include="Microsoft.Agents.AI.A2A" Version="1.28.0-preview.261106.1" />
     <PackageReference Include="Senparc.AI.Agents" Version="$(SenparcAiAgentsVersion)" />
-    <PackageReference Include="Senparc.CO2NET.WebApi" Version="2.1.9-preview" />
-    <PackageReference Include="Senparc.Weixin.Work" Version="3.32.5" />
+    <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
+    <PackageReference Include="Senparc.Weixin.Work" Version="3.33.1" />
   </ItemGroup>
   <!--<ItemGroup>
 		<PackageReference Include="Senparc.Ncf.DatabasePlant" Version="0.15.2-preview1" />

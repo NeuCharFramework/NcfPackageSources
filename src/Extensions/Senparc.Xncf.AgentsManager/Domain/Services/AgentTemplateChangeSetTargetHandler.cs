@@ -7,12 +7,21 @@
 
     Created by: Senparc - 20261201
 
+    Modified by: Senparc - 20261218
+    Change description: Promote protected Agent parameter fields.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Protect Agent proposal parameters and preserve selected task metadata.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.AgentsManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Shared.Abstractions.Looping;
 using Senparc.Xncf.AgentsManager.Models.DatabaseModel;
+using Microsoft.AspNetCore.DataProtection;
 using System;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,13 +32,17 @@ public sealed class AgentTemplateChangeSetTargetHandler
 {
     private readonly AgentsTemplateService _templates;
     private readonly AgentTemplateChangeSetDraftService _drafts;
+    private readonly IDataProtector _protector;
 
     public AgentTemplateChangeSetTargetHandler(
         AgentsTemplateService templates,
-        AgentTemplateChangeSetDraftService drafts)
+        AgentTemplateChangeSetDraftService drafts,
+        IDataProtectionProvider protectionProvider = null)
     {
         _templates = templates;
         _drafts = drafts;
+        _protector = protectionProvider?.CreateProtector(
+            AgentTemplateProposalProtection.Purpose);
     }
 
     public ChangeSetTargetType TargetType => ChangeSetTargetType.Agent;
@@ -88,7 +101,9 @@ public sealed class AgentTemplateChangeSetTargetHandler
             return new(false, "The AgentTemplate target changed after the proposal was created.");
         }
 
-        var payload = JsonSerializer.Deserialize<AgentTemplateProposalPayload>(draft.PayloadJson);
+        var payload = AgentTemplateProposalProtection.Unprotect(
+            draft.PayloadJson,
+            _protector);
         if (payload == null)
         {
             return new(false, "The AgentTemplate proposal payload is invalid.");
@@ -120,7 +135,9 @@ public sealed class AgentTemplateChangeSetTargetHandler
             return new(false, "The AgentTemplate target was not found in the current scope.");
         }
 
-        var payload = JsonSerializer.Deserialize<AgentTemplateProposalPayload>(draft.PreviousPayloadJson);
+        var payload = AgentTemplateProposalProtection.Unprotect(
+            draft.PreviousPayloadJson,
+            _protector);
         if (payload == null)
         {
             return new(false, "The AgentTemplate rollback payload is invalid.");

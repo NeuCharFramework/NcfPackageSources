@@ -1,10 +1,16 @@
 ﻿@model Senparc.Ncf.AreaBase.Admin.IAdminPageModelBase
-@inject Senparc.Areas.Admin.Domain.AdminUserInfoService AdminUserInfoService
 @using Senparc.Ncf.Core.Utility
 @{
     var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
-    var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal);
     var isTabFrame = string.Equals(Context.Request.Query["ncfTab"], "1", StringComparison.Ordinal);
+    var isEmbedded = string.Equals(Context.Request.Query["embedded"], "1", StringComparison.Ordinal)
+        || isTabFrame;
+    var embeddedFeatures = (ViewData["NcfAdminEmbeddedFeatures"] as string[]) ?? Array.Empty<string>();
+    var loadEmbeddedAdminTabs = !isEmbedded || Array.IndexOf(embeddedFeatures, "tabs") >= 0;
+    var loadEmbeddedPromptFeatures = !isEmbedded || Array.IndexOf(embeddedFeatures, "prompt") >= 0;
+    ViewData["NcfAdminVueLayout"] = true;
+    // Session status is refreshed asynchronously after Vue mounts. Keep the layout
+    // render free of a synchronous database read on every administrator page.
     var webLoginExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultAdminWebLoginExpireMinutes;
     var jwtExpireMinutes = Senparc.Areas.Admin.Domain.Models.DatabaseModel.AdminAuthConfig.DefaultBackendJwtExpireMinutes;
     var currentAccountName = !string.IsNullOrWhiteSpace(User?.Identity?.Name)
@@ -14,15 +20,6 @@
             : !string.IsNullOrWhiteSpace(Model?.UserName)
                 ? Model.UserName
                 : "-";
-    try
-    {
-        webLoginExpireMinutes = AdminUserInfoService.GetAdminWebLoginExpireMinutes();
-        jwtExpireMinutes = AdminUserInfoService.GetBackendJwtExpireMinutes();
-    }
-    catch
-    {
-        // 忽略异常并回退默认值，避免布局渲染被配置异常中断。
-    }
 }
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Senparc.Areas.Admin.AdminResource> AR
 
@@ -35,8 +32,12 @@
                 var path = window.location.pathname || '';
                 var params = new URLSearchParams(window.location.search);
                 var adminPage = /^\/Admin(\/|$)/i.test(path) && !/^\/Admin\/Login(\/|$)/i.test(path);
+                var embedded = params.get('embedded') === '1' || params.get('ncfTab') === '1';
+                if (embedded && window.document && window.document.documentElement) {
+                    window.document.documentElement.classList.add('ncf-admin-embedded');
+                }
                 if (window.top !== window.self) {
-                    if (!adminPage || params.get('embedded') === '1' || params.has('handler')) return;
+                    if (!adminPage || params.get('embedded') === '1') return;
                     params.set('embedded', '1');
                     params.set('ncfTab', '1');
                     var embeddedTarget = path + '?' + params.toString() + window.location.hash;
@@ -62,6 +63,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <link rel="shortcut icon" href="~/favicon.ico" type="image/x-icon">
+    <script src="~/js/Admin/Shared/AdminTheme.js" asp-append-version="true"></script>
     <!-- 引入样式 -->
     <link href="~/lib/element-ui_2.13.2/element.css" rel="stylesheet" />
     <link href="~/css/Admin/Shared/layout.css" rel="stylesheet" asp-append-version="true" />
@@ -73,10 +75,13 @@
     <link href="~/lib/font-awesome/css/font-awesome.min.css" rel="stylesheet">
     @RenderSection("HeaderContent", false)
     @RenderSection("Style", false)
+    <link href="~/css/Admin/Shared/AdminTheme.css" rel="stylesheet" asp-append-version="true" />
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
-    <div id="app" v-cloak>
+    @if (loadEmbeddedAdminTabs)
+    {
+    <div id="app" @(!isEmbedded ? "v-cloak" : null) :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
         <div class="app-wrapper">
             <el-container class="admin-shell">
                 @*菜单栏*@
@@ -108,7 +113,30 @@
                                   placeholder="@AR["Admin.Nav.SearchPlaceholder"]">
                         </el-input>
                     </div>
-                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : 'calc(100vh - 122px)'}">
+                    <div v-if="!Store.state.navMenu.isCollapse && Store.state.navMenu.navigationPath.length"
+                         class="admin-nav-level-header">
+                        <button type="button"
+                                class="admin-nav-level-back"
+                                :aria-label="ncfAdminNavBackLabel"
+                                :title="ncfAdminNavBackLabel"
+                                @@click="leaveNavMenu">
+                            <i class="el-icon-arrow-left"></i>
+                            <span>{{ ncfAdminNavBackLabel }}</span>
+                        </button>
+                        <div class="admin-nav-breadcrumbs" aria-label="@AR["Admin.Nav.Back"]">
+                            <button v-for="(node, index) in Store.getters.currentNavMenu.nodes"
+                                    :key="node.id || node.index || index"
+                                    type="button"
+                                    class="admin-nav-breadcrumb"
+                                    :class="{ 'is-current': index === Store.getters.currentNavMenu.nodes.length - 1 }"
+                                    @@click="goNavMenuLevel(index)">
+                                <span>{{ node.menuName }}</span>
+                                <i v-if="index < Store.getters.currentNavMenu.nodes.length - 1"
+                                   class="el-icon-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : (Store.state.navMenu.navigationPath.length ? 'calc(100vh - 166px)' : 'calc(100vh - 122px)')}">
                         <el-menu :key="Store.getters.navMenuRenderKey"
                                  :default-active="Store.state.navMenu.activeMenu"
                                  :default-openeds="Store.getters.effectiveNavMenuOpeneds"
@@ -122,8 +150,11 @@
                                  @@open="menuOpen"
                                  @@close="menuClose"
                                  mode="vertical">
-                            <sidebar-item v-for="(items,index) in Store.getters.filteredNavMenuList" :key="index" :item="items"></sidebar-item>
-                            <div v-if="!Store.getters.filteredNavMenuList.length" class="admin-nav-search-empty">
+                            <sidebar-item v-for="(items,index) in Store.getters.currentNavMenuItems"
+                                          :key="items.id || index"
+                                          :item="items"
+                                          :drilldown="Store.state.navMenu.navigationPath.length > 0"></sidebar-item>
+                            <div v-if="!Store.getters.currentNavMenuItems.length" class="admin-nav-search-empty">
                                 <i class="el-icon-search"></i>
                                 <span>@AR["Admin.Nav.SearchEmpty"]</span>
                             </div>
@@ -144,8 +175,7 @@
                             </el-breadcrumb>
                         </div>
                         <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled">
-                            <button v-if="Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId"
-                                    type="button" class="admin-page-tabs-arrow"
+                            <button type="button" class="admin-page-tabs-arrow"
                                     :title="ncfAdminTabRefreshLabel" :aria-label="ncfAdminTabRefreshLabel"
                                     @@click="ncfRefreshActiveAdminTab">
                                 <i class="el-icon-refresh"></i>
@@ -159,12 +189,16 @@
                                     @@click="ncfScrollAdminTabs(-1)">
                                 <i class="el-icon-arrow-left"></i>
                             </button>
-                            <div class="admin-page-tabs-scroller">
-                                <div v-for="tab in Store.state.adminTabs.tabs"
+                            <div v-for="(tabGroup, groupIndex) in [Store.getters.adminPinnedTabs, Store.getters.adminScrollableTabs]"
+                                 :key="groupIndex"
+                                 :class="groupIndex === 0 ? 'admin-page-tabs-pinned' : 'admin-page-tabs-scroller'">
+                                <div v-for="tab in tabGroup"
                                      :key="tab.id"
                                      class="admin-page-tab"
                                      :class="{ 'is-active': tab.id === Store.state.adminTabs.activeId }"
-                                     :style="{ '--admin-tab-accent': tab.accentColor || '#c0c4cc' }">
+                                     :style="{ '--admin-tab-accent': tab.accentColor || '#c0c4cc' }"
+                                     @@dblclick.stop="ncfToggleAdminTabMaximized(tab.id)"
+                                     @@contextmenu.stop.prevent="ncfOpenAdminTabContextMenu(tab.id, $event)">
                                     <el-popover v-if="!tab.isShell && tab.moduleName"
                                                 placement="bottom-start"
                                                 trigger="hover"
@@ -179,6 +213,13 @@
                                                     <strong>{{ tab.moduleName }}</strong>
                                                     <small v-if="tab.moduleUid">{{ tab.moduleUid }}</small>
                                                 </div>
+                                                <button type="button"
+                                                        class="admin-page-tab-refresh"
+                                                        :title="ncfAdminTabRefreshLabel"
+                                                        :aria-label="ncfAdminTabRefreshLabel"
+                                                        @@click.stop="ncfRefreshAdminTab(tab.id)">
+                                                    <i class="el-icon-refresh"></i>
+                                                </button>
                                             </div>
                                             <button v-if="tab.sourceTabUrl"
                                                     type="button"
@@ -267,17 +308,34 @@
                                 </el-dropdown>
                             </div>
                             <ncf-doc-help class="ncf-doc-help-header" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
-                            <div class="header-language">
-                                <label for="ncf-lang" class="header-language-label">@AR["Admin.Language.SelectLanguage"]</label>
-                                <select id="ncf-lang" class="header-language-select" onchange="ncfSwitchLanguage(this.value)" data-i18n-skip>
-                                    <option value="zh-CN" selected="@(currentCulture == "zh-CN" ? "selected" : null)">简体中文</option>
-                                    <option value="en" selected="@(currentCulture.StartsWith("en") ? "selected" : null)">English</option>
-                                    <option value="ja" selected="@(currentCulture.StartsWith("ja") ? "selected" : null)">日本語</option>
-                                    <option value="fr" selected="@(currentCulture.StartsWith("fr") ? "selected" : null)">Français</option>
-                                    <option value="es" selected="@(currentCulture.StartsWith("es") ? "selected" : null)">Español</option>
-                                    <option value="ru" selected="@(currentCulture.StartsWith("ru") ? "selected" : null)">Русский</option>
-                                </select>
-                            </div>
+                        </div>
+                        <div v-if="Store.state.adminTabs.contextMenu.visible && Store.getters.adminTabContextTab"
+                             class="admin-page-tab-context-menu"
+                             role="menu"
+                             :style="{ left: Store.state.adminTabs.contextMenu.x + 'px', top: Store.state.adminTabs.contextMenu.y + 'px' }"
+                             @@click.stop>
+                            <button type="button"
+                                    role="menuitem"
+                                    :disabled="!ncfCanCloseOtherAdminTabs(Store.state.adminTabs.contextMenu.tabId)"
+                                    @@click="ncfCloseOtherAdminTabs(Store.state.adminTabs.contextMenu.tabId)">
+                                <i class="el-icon-minus"></i>
+                                <span>{{ ncfAdminTabCloseOthersLabel }}</span>
+                            </button>
+                            <button type="button"
+                                    role="menuitem"
+                                    :disabled="Store.getters.adminTabContextTab.isShell"
+                                    @@click="ncfCloseAdminTab(Store.state.adminTabs.contextMenu.tabId)">
+                                <i class="el-icon-close"></i>
+                                <span>{{ ncfAdminTabCloseLabel }}</span>
+                            </button>
+                            <button v-if="!Store.getters.adminTabContextTab.isShell"
+                                    type="button"
+                                    role="menuitem"
+                                    :title="ncfAdminTabMaxPinnedLabel"
+                                    @@click="ncfToggleAdminTabPinned(Store.state.adminTabs.contextMenu.tabId)">
+                                <i :class="Store.getters.adminTabContextTab.pinned ? 'el-icon-unlock' : 'el-icon-lock'"></i>
+                                <span>{{ Store.getters.adminTabContextTab.pinned ? ncfAdminTabUnpinLabel : ncfAdminTabPinLabel }}</span>
+                            </button>
                         </div>
                     </el-header>
                     <el-main class="admin-content" :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }">
@@ -292,69 +350,125 @@
                                     :title="tab.title"
                                     @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
                         </div>
-                        <div class="ifram-wrapper" v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
+                        <div class="ifram-wrapper ncf-admin-page-pending" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
                             @RenderBody()
                         </div>
                     </el-main>
+                    @if (!isEmbedded)
+                    {
                     <el-footer class="footer" height="36px">
-                        <div class="admin-footer-tools">
-                            <div class="admin-voice-nav" v-if="!voiceNavEmbedded">
-                                <button type="button"
-                                        class="admin-voice-nav-button"
-                                        :class="{ 'is-listening': voiceNavListening }"
-                                        :aria-pressed="voiceNavListening ? 'true' : 'false'"
-                                        :title="voiceNavTitle"
-                                        @@click="toggleVoiceNav">
-                                    <i class="fa" :class="voiceNavListening ? 'fa-stop' : 'fa-microphone'"></i>
-                                </button>
-                                <div v-if="voiceNavPanelVisible" class="admin-voice-nav-panel" role="dialog" :aria-label="voiceNavTitle">
+                        <button v-if="Store.state.adminTabs.maximized"
+                                type="button"
+                                class="admin-footer-float-trigger"
+                                aria-haspopup="true"
+                                aria-controls="ncf-admin-footer-panel"
+                                title="@AR["Admin.Footer.Toggle"]"
+                                aria-label="@AR["Admin.Footer.Toggle"]">
+                            <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
+                        </button>
+                        <div id="ncf-admin-footer-panel" class="admin-footer-float-panel">
+                            <div class="admin-footer-tools">
+                                @if (!isEmbedded)
+                                {
+                                <div class="admin-voice-nav" v-if="!voiceNavEmbedded">
                                     <button type="button"
-                                            class="admin-voice-nav-close"
-                                            :title="voiceNavCloseLabel"
-                                            :aria-label="voiceNavCloseLabel"
-                                            @@click.stop="closeVoiceNav">
-                                        <i class="fa fa-times" aria-hidden="true"></i>
+                                            class="admin-voice-nav-button"
+                                            :class="{ 'is-listening': voiceNavListening }"
+                                            :aria-pressed="voiceNavListening ? 'true' : 'false'"
+                                            :title="voiceNavTitle"
+                                            @@click="toggleVoiceNav">
+                                        <i class="fa" :class="voiceNavListening ? 'fa-stop' : 'fa-microphone'"></i>
                                     </button>
-                                    <p class="admin-voice-nav-text">{{ voiceNavMessage }}</p>
-                                    <input class="admin-voice-nav-input"
-                                           ref="voiceNavInput"
-                                           type="text"
-                                           v-model="voiceNavDraft"
-                                           :placeholder="voiceNavPlaceholder"
-                                           @@keydown.enter.prevent="submitVoiceNav"
-                                           @@click.stop>
-                                    <button v-for="choice in voiceNavChoices"
-                                            :key="choice.url"
-                                            type="button"
-                                            class="admin-voice-nav-choice"
-                                            @@click="chooseVoiceNav(choice)">{{ choice.label }}</button>
+                                    <div v-if="voiceNavPanelVisible" class="admin-voice-nav-panel" role="dialog" :aria-label="voiceNavTitle">
+                                        <button type="button"
+                                                class="admin-voice-nav-close"
+                                                :title="voiceNavCloseLabel"
+                                                :aria-label="voiceNavCloseLabel"
+                                                @@click.stop="closeVoiceNav">
+                                            <i class="fa fa-times" aria-hidden="true"></i>
+                                        </button>
+                                        <p class="admin-voice-nav-text">{{ voiceNavMessage }}</p>
+                                        <input class="admin-voice-nav-input"
+                                               ref="voiceNavInput"
+                                               type="text"
+                                               v-model="voiceNavDraft"
+                                               :placeholder="voiceNavPlaceholder"
+                                               @@keydown.enter.prevent="submitVoiceNav"
+                                               @@click.stop>
+                                        <button v-for="choice in voiceNavChoices"
+                                                :key="choice.url"
+                                                type="button"
+                                                class="admin-voice-nav-choice"
+                                                @@click="chooseVoiceNav(choice)">{{ choice.label }}</button>
+                                    </div>
                                 </div>
+                                }
+                                <button type="button" class="admin-footer-action" @@click="openFooterAi" title="AI 快捷对话">
+                                    <i class="fa fa-comments-o"></i><span>AI</span>
+                                </button>
+                                <button type="button" class="admin-footer-action" @@click="consoleDialogVisible = true" title="浏览器 Console">
+                                    <i class="fa fa-terminal"></i><span>Console</span>
+                                    <span class="admin-footer-badge" v-if="consoleEntries.length">{{ consoleEntries.length }}</span>
+                                </button>
+                                <button v-if="footerAvailabilityKnown" type="button" class="admin-footer-action" @@click="neuBellDrawerVisible = true" title="@AR["Admin.Footer.NeuBellLabel"]">
+                                    <i class="fa fa-bell-o"></i><span>@AR["Admin.Footer.NeuBellLabel"]</span>
+                                    <span class="admin-footer-badge" v-if="neuBellTotalCount">{{ neuBellTotalCount }}</span>
+                                </button>
+                                <button type="button" class="admin-footer-time" @@click="handleFooterTimeClick" title="服务器时间" aria-label="服务器时间">
+                                    <i class="fa fa-clock-o"></i> {{ serverTimeText }}
+                                </button>
                             </div>
-                            <button type="button" class="admin-footer-action" @@click="openFooterAi" title="AI 快捷对话">
-                                <i class="fa fa-comments-o"></i><span>AI</span>
-                            </button>
-                            <button type="button" class="admin-footer-action" @@click="consoleDialogVisible = true" title="浏览器 Console">
-                                <i class="fa fa-terminal"></i><span>Console</span>
-                                <span class="admin-footer-badge" v-if="consoleEntries.length">{{ consoleEntries.length }}</span>
-                            </button>
-                            <button v-if="footerAvailabilityKnown" type="button" class="admin-footer-action" @@click="neuBellDrawerVisible = true" title="@AR["Admin.Footer.NeuBellLabel"]">
-                                <i class="fa fa-bell-o"></i><span>@AR["Admin.Footer.NeuBellLabel"]</span>
-                                <span class="admin-footer-badge" v-if="neuBellTotalCount">{{ neuBellTotalCount }}</span>
-                            </button>
-                            <button type="button" class="admin-footer-time" @@click="handleFooterTimeClick" title="服务器时间" aria-label="服务器时间">
-                                <i class="fa fa-clock-o"></i> {{ serverTimeText }}
-                            </button>
-                        </div>
-                        <div class="admin-footer-copyright">
-                            @AR["Admin.Layout.PoweredBy"] <a href="https://www.ncf.pub" target="_blank" rel="noopener noreferrer">NeuCharFramework</a>
-                            <span class="admin-footer-separator">·</span>
-                            @Html.Raw(FooterContentSanitizer.Sanitize(Model?.FullSystemConfig?.FooterContent))
+                            <div class="admin-footer-copyright">
+                                @if (!isEmbedded)
+                                {
+                                    <div class="admin-footer-preferences">
+                                        <div class="admin-footer-preference">
+                                            <i class="fa fa-language" aria-hidden="true"></i>
+                                            <label for="ncf-lang" class="admin-footer-preference-label">@AR["Admin.Language.SelectLanguage"]</label>
+                                            <select id="ncf-lang"
+                                                    class="admin-footer-select"
+                                                    title="@AR["Admin.Language.SelectLanguage"]"
+                                                    onchange="ncfSwitchLanguage(this.value)"
+                                                    data-i18n-skip>
+                                                <option value="zh-CN" selected="@(currentCulture == "zh-CN" ? "selected" : null)">简体中文</option>
+                                                <option value="en" selected="@(currentCulture.StartsWith("en") ? "selected" : null)">English</option>
+                                                <option value="ja" selected="@(currentCulture.StartsWith("ja") ? "selected" : null)">日本語</option>
+                                                <option value="fr" selected="@(currentCulture.StartsWith("fr") ? "selected" : null)">Français</option>
+                                                <option value="es" selected="@(currentCulture.StartsWith("es") ? "selected" : null)">Español</option>
+                                                <option value="ru" selected="@(currentCulture.StartsWith("ru") ? "selected" : null)">Русский</option>
+                                            </select>
+                                        </div>
+                                        <div class="admin-footer-preference">
+                                            <i class="fa fa-adjust" aria-hidden="true"></i>
+                                            <label for="ncf-theme" class="admin-footer-preference-label">@AR["Admin.Theme.SelectTheme"]</label>
+                                            <select id="ncf-theme"
+                                                    class="admin-footer-select"
+                                                    title="@AR["Admin.Theme.SelectTheme"]"
+                                                    data-admin-theme-select
+                                                    onchange="window.NcfAdminTheme.setPreference(this.value)"
+                                                    data-i18n-skip>
+                                                <option value="system">@AR["Admin.Theme.System"]</option>
+                                                <option value="light">@AR["Admin.Theme.Light"]</option>
+                                                <option value="dark">@AR["Admin.Theme.Dark"]</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                }
+                                <span class="admin-footer-copyright-text">
+                                    @AR["Admin.Layout.PoweredBy"] <a href="https://www.ncf.pub" target="_blank" rel="noopener noreferrer">NeuCharFramework</a>
+                                    <span class="admin-footer-separator">·</span>
+                                    @Html.Raw(FooterContentSanitizer.Sanitize(Model?.FullSystemConfig?.FooterContent))
+                                </span>
+                            </div>
                         </div>
                     </el-footer>
+                    }
                 </el-container>
             </el-container>
         </div>
 
+        @if (!isEmbedded)
+        {
         <el-dialog
             title="AI 快捷对话"
             :visible.sync="footerAiDialogVisible"
@@ -400,6 +514,7 @@
             <div class="admin-neubell-panel" v-loading="neuBellLoading">
                 <p class="admin-neubell-description">选择在 Footer 显示的模块提醒。设置保存在当前账号的浏览器中。</p>
                 <a class="admin-neubell-webhook-entry" href="/Admin/NeuBell/Index"><i class="fa fa-plug"></i> @AR["Admin.Footer.NeuBellWebHookSettings"]</a>
+                <a class="admin-neubell-webhook-entry" href="/Admin/Inbox/Index"><i class="fa fa-envelope-o"></i> @AR["Admin.Footer.Inbox"]</a>
                 <div v-if="neuBellProviders.length === 0" class="admin-neubell-empty">当前没有模块提供纽铃信息。</div>
                 <section v-for="provider in neuBellProviders" :key="provider.providerId" class="admin-neubell-provider">
                     <header>
@@ -414,7 +529,7 @@
                         </span>
                     </header>
                     <div v-for="item in provider.items" :key="item.id" class="admin-neubell-item">
-                        <a :href="item.detailUrl" class="admin-neubell-item-link">
+                        <a :href="neuBellDetailUrl(item)" class="admin-neubell-item-link">
                             <span class="admin-neubell-item-content">
                                 <strong>{{ item.title }}</strong>
                                 <small>{{ item.summary }}</small>
@@ -456,20 +571,42 @@
                 {{ neuBellToastExpanded ? '收起' : '还有 ' + neuBellToastOverflowCount + ' 条，点击展开' }}
             </button>
         </section>
+                }
     </div>
+    }
+    else
+    {
+        <div id="app" class="ncf-admin-embedded-content">
+            <div class="admin-content">
+                <div class="ifram-wrapper ncf-admin-page-pending" v-cloak>
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+        <div class="ncf-admin-embedded-breadcrumbs" hidden>
+            @RenderSection("breadcrumbs", false)
+        </div>
+    }
     <div id="ncf-global-function-host"></div>
     @Html.AntiForgeryToken()
     <!--lib-->
     <script src="~/lib/vue/vue.js"></script>
     <script src="~/lib/element-ui_2.13.2/element.js"></script>
     <script src="~/lib/axios/axios.min.js"></script>
-    <script src="~/lib/vuex.js"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/lib/vuex.js"></script>
+    }
     @await Html.PartialAsync("_LocalizationScripts")
     <!--js-->
     <script>
         window.NCF_ADMIN_TABS_TEXT = {
             home: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Home"].Value)),
             close: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Close"].Value)),
+            closeOthers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CloseOthers"].Value)),
+            pin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Pin"].Value)),
+            unpin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Unpin"].Value)),
+            maxPinned: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.MaxPinned"].Value)),
             refresh: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Refresh"].Value)),
             chatHandoffFailed: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Chat.HandoffFailed"].Value)),
             scrollLeft: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.ScrollLeft"].Value)),
@@ -477,19 +614,30 @@
             list: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.List"].Value)),
             untitled: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Untitled"].Value)),
             backToSource: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.BackToSource"].Value)),
-            currentPage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CurrentPage"].Value))
+            currentPage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.CurrentPage"].Value)),
+            backMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Back"].Value)),
+            enterMenu: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Nav.Enter"].Value))
         };
     </script>
-    <script src="~/js/Admin/store.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/AdminTabs.js" asp-append-version="true"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/js/Admin/store.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminTabs.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminNavMenu.js" asp-append-version="true"></script>
+    }
     <script src="~/js/Admin/axios.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/global.js"></script>
+    <script src="~/js/Admin/global.js" asp-append-version="true"></script>
     <!--菜单栏-->
-    <script src="~/js/Admin/navMenu.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/vuePermission.js"></script>
+    @if (loadEmbeddedAdminTabs)
+    {
+        <script src="~/js/Admin/navMenu.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/vuePermission.js"></script>
+    }
     <script src="~/js/Admin/Pages/Components/Components.js"></script>
-    <script src="~/js/Admin/dompurify.min.js"></script>
-    <script src="~/js/Admin/GlobalNeuCharPivot.js" asp-append-version="true"></script>
+    @if (!isEmbedded || Array.IndexOf(embeddedFeatures, "pivot") >= 0)
+    {
+        <script src="~/js/Admin/GlobalNeuCharPivot.js" asp-append-version="true"></script>
+    }
     <script>
         window.NCF_ADMIN_FOOTER_AI_INITIAL_MESSAGE = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             ViewData["AdminFooterAiInitialMessage"]?.ToString() ?? string.Empty));
@@ -501,15 +649,68 @@
                 ViewData["AdminFooterAiInitialMessage"]?.ToString() ?? string.Empty))
         };
     </script>
-    <script src="~/js/Admin/Shared/VoiceNavigation.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/AdminFooter.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/PromptReferences.js" asp-append-version="true"></script>
-    <script src="~/js/Admin/Shared/PromptRangeSelector.js" asp-append-version="true"></script>
+    @if (!isEmbedded)
+    {
+        <script src="~/js/Admin/Shared/VoiceNavigation.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/AdminFooter.js" asp-append-version="true"></script>
+    }
+    @if (loadEmbeddedPromptFeatures)
+    {
+        <script src="~/js/Admin/Shared/PromptReferences.js" asp-append-version="true"></script>
+        <script src="~/js/Admin/Shared/PromptRangeSelector.js" asp-append-version="true"></script>
+    }
     <script src="~/js/Admin/Shared/NcfDocHelpCatalog.js" asp-append-version="true"></script>
     <script src="~/js/Admin/Shared/NcfDocHelp.js" asp-append-version="true"></script>
     <!--页面js-->
     @*<script src="~/js/Admin/Pages/Index/Index.js"></script>*@
     @RenderSection("scripts", false)
+    <script>
+        (function () {
+            if (!document.body.classList.contains('ncf-admin-embedded')) {
+                return;
+            }
+
+            var content = document.querySelector('.ifram-wrapper.ncf-admin-page-pending');
+            if (!content) {
+                return;
+            }
+
+            var startedAt = performance.now();
+            var maxWaitMs = 5000;
+            var hasMountedVue = function () {
+                var layoutRoot = document.getElementById('app');
+                if (layoutRoot && layoutRoot.__vue__) {
+                    return true;
+                }
+
+                return Array.prototype.some.call(
+                    content.querySelectorAll('[id], [v-cloak]'),
+                    function (element) { return !!element.__vue__; });
+            };
+            var hasVueTemplate = function () {
+                return content.querySelector('[v-cloak], [v-if], [v-for], [v-model], [v-bind], [v-on]')
+                    || /\{\{[\s\S]*?\}\}/.test(content.textContent || '');
+            };
+            var reveal = function () {
+                if (hasMountedVue() || !hasVueTemplate()) {
+                    content.removeAttribute('v-cloak');
+                    content.classList.remove('ncf-admin-page-pending');
+                    return;
+                }
+
+                if (performance.now() - startedAt >= maxWaitMs) {
+                    console.error('[NCF][Admin] Vue 页面未在预期时间内完成挂载。');
+                    return;
+                }
+
+                (window.requestAnimationFrame || function (callback) {
+                    window.setTimeout(callback, 0);
+                })(reveal);
+            };
+
+            reveal();
+        })();
+    </script>
     <script>
         window.NCF_SESSION_CONFIG = {
             webLoginExpireMinutes: @webLoginExpireMinutes,

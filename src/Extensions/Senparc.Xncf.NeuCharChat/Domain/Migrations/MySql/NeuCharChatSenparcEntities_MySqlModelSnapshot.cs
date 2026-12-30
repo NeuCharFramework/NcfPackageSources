@@ -153,6 +153,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.MySql
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
 
+                    b.Property<string>("ConnectorInstanceIdsJson")
+                        .HasColumnType("longtext");
+
                     b.Property<bool>("Flag")
                         .HasColumnType("tinyint(1)");
 
@@ -237,6 +240,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.MySql
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
+
+                    b.Property<string>("SelectedFunctionKeysJson")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("SessionId")
                         .HasColumnType("int");

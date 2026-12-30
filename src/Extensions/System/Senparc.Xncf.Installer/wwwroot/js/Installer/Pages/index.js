@@ -130,6 +130,7 @@ var app = new Vue({
                 },
             }).then(res => {
                 document.getElementById('app').innerHTML = res.data;
+                initializeSuccessCredentials();
             }).catch(error => {
                 this.installStarted = false;
                 var detail = error.response && typeof error.response.data === 'string'
@@ -143,4 +144,75 @@ var app = new Vue({
     mounted() {
         this.initOptions();
     }
-})
+});
+
+function installSecretMessage(message, type) {
+    if (typeof app !== 'undefined' && app.$message) {
+        app.$message({
+            message: message,
+            type: type,
+            showClose: true
+        });
+    }
+}
+
+function initializeSuccessCredentials() {
+    document.querySelectorAll('[data-secret]').forEach(function (container) {
+        var secret = container.getAttribute('data-secret') || '';
+        var masked = container.getAttribute('data-masked') || '';
+        var input = container.querySelector('.ncf-install-secret-input');
+        var toggleButton = container.querySelector('[data-secret-action="toggle"]');
+        var copyButton = container.querySelector('[data-secret-action="copy"]');
+        var visible = false;
+        var i18n = window.ncfInstallI18n || {};
+
+        if (!input || !toggleButton || !copyButton) {
+            return;
+        }
+
+        function render() {
+            input.value = visible ? secret : masked;
+            toggleButton.title = visible ? (i18n.passwordHide || '') : (i18n.passwordShow || '');
+            toggleButton.setAttribute('aria-label', toggleButton.title);
+        }
+
+        toggleButton.addEventListener('click', function () {
+            visible = !visible;
+            render();
+        });
+
+        copyButton.addEventListener('click', function () {
+            var fallbackCopy = function () {
+                var helper = document.createElement('textarea');
+                helper.value = secret;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                var copied = document.execCommand('copy');
+                document.body.removeChild(helper);
+                if (!copied) {
+                    throw new Error('The browser rejected the fallback clipboard operation.');
+                }
+            };
+
+            var copyOperation = navigator.clipboard && navigator.clipboard.writeText
+                ? navigator.clipboard.writeText(secret)
+                : Promise.resolve().then(fallbackCopy);
+
+            copyOperation
+                .then(function () {
+                    installSecretMessage(i18n.passwordCopied || 'Copied.', 'success');
+                })
+                .catch(function (error) {
+                    console.error('[NCF Installer] Failed to copy the administrator password.', error);
+                    installSecretMessage(i18n.passwordCopyFailed || 'Copy failed.', 'error');
+                });
+        });
+
+        render();
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initializeSuccessCredentials);

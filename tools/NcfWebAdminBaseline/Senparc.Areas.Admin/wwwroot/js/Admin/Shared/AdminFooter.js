@@ -482,7 +482,27 @@
                     handoffId = (window.crypto && window.crypto.randomUUID)
                         ? window.crypto.randomUUID()
                         : Date.now().toString(36) + Math.random().toString(36).slice(2);
-                    window.sessionStorage.setItem('ncf.chat.handoff.' + handoffId, JSON.stringify(handoff));
+                    const handoffKey = 'ncf.chat.handoff.' + handoffId;
+                    const handoffValue = JSON.stringify(handoff);
+                    let handoffStored = false;
+                    ['sessionStorage', 'localStorage'].forEach(storageName => {
+                        try {
+                            const storage = window[storageName];
+                            if (!storage) return;
+                            const account = String((initialState && initialState.account) || '').trim();
+                            if (storageName === 'localStorage' && (!account || account === '-')) return;
+                            const storageKey = storageName === 'localStorage'
+                                ? 'ncf.chat.handoff.' + encodeURIComponent(account) + '.' + handoffId
+                                : handoffKey;
+                            storage.setItem(storageKey, handoffValue);
+                            handoffStored = true;
+                        } catch (storageError) {
+                            console.debug('[NCF][AdminTabs] 无法写入 Chat 草稿存储', storageName, storageError);
+                        }
+                    });
+                    if (!handoffStored) {
+                        throw new Error(window.NCF_ADMIN_TABS_TEXT.chatHandoffFailed);
+                    }
                     const location = iframe && iframe.contentWindow && iframe.contentWindow.location;
                     if (location && !sessionId) {
                         sessionId = Number(this.embeddedAdminChatValue(location.search, 'sessionId'));
@@ -546,6 +566,18 @@
             },
             neuBellItemKey(providerId, itemId) {
                 return String(providerId || '') + ':' + String(itemId || '');
+            },
+            neuBellDetailUrl(item) {
+                const detailUrl = item && item.detailUrl;
+                if (!detailUrl || !detailUrl.startsWith('/')) {
+                    return detailUrl || '#';
+                }
+                const separator = detailUrl.includes('?') ? '&' : '?';
+                const returnUrl = window.location.pathname
+                    + window.location.search
+                    + window.location.hash;
+                return detailUrl + separator + 'returnUrl='
+                    + encodeURIComponent(returnUrl);
             },
             getNeuBellItemCounts(providers) {
                 const counts = {};
@@ -752,8 +784,9 @@
                     return;
                 }
 
-                this.startNeuBellEventStream();
-                this.scheduleFooterPoll(30000, false);
+                if (!this.startNeuBellEventStream()) {
+                    this.scheduleFooterPoll(30000, false);
+                }
             },
             stopNeuBellRealtime() {
                 if (this.footerPollTimer) {
@@ -773,10 +806,12 @@
                     || this.footerPaused
                     || document.hidden
                     || !this.neuBellAvailable) {
-                    return;
+                    return false;
                 }
+                if (this.footerEventSource) return true;
                 this.footerEventSource = new EventSource('/api/Senparc.Areas.Admin/neubell/events');
                 this.footerEventSource.addEventListener('neubell-changed', () => this.handleNeuBellChanged());
+                return true;
             },
             handleNeuBellChanged() {
                 this.neuBellNotifyOnRefresh = true;

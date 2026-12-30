@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.ChatTool.cs
+    File description: Senparc.Xncf.WorkBuddy related implementation
+
+    Created by: Senparc - 20261209
+
+    Modified by: Senparc - 20261227
+    Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
+
+----------------------------------------------------------------*/
+
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Ncf.XncfBase.ChatTools;
 using Senparc.Xncf.WorkBuddy.Application.ChatTools;
@@ -12,9 +26,9 @@ public partial class Register : IChatTool
         [
             new ChatToolDefinition
             {
-                Command = "/run-workbuddy",
-                Label = "Run WorkBuddy",
-                Hint = "Start a bounded WorkBuddy task and open its live status preview.",
+                Command = "/run-codebuddy",
+                Label = "Run CodeBuddy Code",
+                Hint = "Start a bounded CodeBuddy Code task and open its live status preview.",
                 ModuleName = MenuName,
                 ModuleUid = Uid,
                 Parameters =
@@ -23,7 +37,7 @@ public partial class Register : IChatTool
                     {
                         Name = "prompt",
                         Label = "Prompt",
-                        Hint = "Describe the task for WorkBuddy.",
+                        Hint = "Describe the task for CodeBuddy Code.",
                         IsPositional = true,
                         Required = true,
                         Order = 1
@@ -38,8 +52,8 @@ public partial class Register : IChatTool
                     }
                 ],
                 Instructions = """
-[WorkBuddy Run Command]
-Start exactly one bounded WorkBuddy task.
+[CodeBuddy Code Run Command]
+Start exactly one bounded CodeBuddy Code task.
 1. Pass the user's remaining text as Prompt.
 2. Do not claim completion; the function returns a running action preview.
 3. Do not use PTY, shell, worker, daemon, or permission-bypass operations.
@@ -47,9 +61,9 @@ Start exactly one bounded WorkBuddy task.
             },
             new ChatToolDefinition
             {
-                Command = "/workbuddy-status",
-                Label = "WorkBuddy status",
-                Hint = "Read a WorkBuddy run status by run ID.",
+                Command = "/codebuddy-status",
+                Label = "CodeBuddy Code status",
+                Hint = "Read a CodeBuddy Code run status by run ID.",
                 ModuleName = MenuName,
                 ModuleUid = Uid,
                 Parameters =
@@ -73,9 +87,9 @@ Start exactly one bounded WorkBuddy task.
             },
             new ChatToolDefinition
             {
-                Command = "/workbuddy-cancel",
-                Label = "Cancel WorkBuddy run",
-                Hint = "Cancel a running WorkBuddy task.",
+                Command = "/codebuddy-cancel",
+                Label = "Cancel CodeBuddy Code run",
+                Hint = "Cancel a running CodeBuddy Code task.",
                 ModuleName = MenuName,
                 ModuleUid = Uid,
                 Parameters =
@@ -99,9 +113,9 @@ Start exactly one bounded WorkBuddy task.
             },
             new ChatToolDefinition
             {
-                Command = "/workbuddy-sessions",
-                Label = "List WorkBuddy sessions",
-                Hint = "List sessions from the configured WorkBuddy account.",
+                Command = "/codebuddy-sessions",
+                Label = "List CodeBuddy Code sessions",
+                Hint = "List sessions from the configured CodeBuddy Code account.",
                 ModuleName = MenuName,
                 ModuleUid = Uid,
                 Functions =

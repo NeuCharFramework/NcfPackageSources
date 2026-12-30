@@ -158,6 +158,10 @@
   <data name="Admin.Tabs.Close" xml:space="preserve">
     <value>Fermer l'onglet</value>
   </data>
+  <data name="Admin.Tabs.CloseOthers" xml:space="preserve"><value>Fermer tous les autres onglets</value></data>
+  <data name="Admin.Tabs.Pin" xml:space="preserve"><value>Épingler</value></data>
+  <data name="Admin.Tabs.Unpin" xml:space="preserve"><value>Désépingler</value></data>
+  <data name="Admin.Tabs.MaxPinned" xml:space="preserve"><value>Jusqu'à 3 onglets peuvent être épinglés</value></data>
   <data name="Admin.Tabs.Untitled" xml:space="preserve">
     <value>Page sans titre</value>
   </data>
@@ -171,6 +175,12 @@
   </data>
   <data name="Admin.Nav.Search" xml:space="preserve">
     <value>Rechercher un menu</value>
+  </data>
+  <data name="Admin.Nav.Back" xml:space="preserve">
+    <value>Retour au menu parent</value>
+  </data>
+  <data name="Admin.Nav.Enter" xml:space="preserve">
+    <value>Ouvrir le sous-menu</value>
   </data>
   <data name="Admin.Nav.SearchPlaceholder" xml:space="preserve">
     <value>Saisir un mot-clé pour filtrer le menu</value>
@@ -329,9 +339,14 @@
   <data name="AdminChat.DeleteMessagesSuccess" xml:space="preserve"><value>Suppression réussie. {0} messages ont été supprimés</value></data>
   <data name="AdminChat.AddModulesSuccess" xml:space="preserve"><value>Ajout réussi</value></data>
   <data name="Admin.Layout.Account" xml:space="preserve"><value>Mon compte</value></data>
+  <data name="Admin.Theme.SelectTheme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Admin.Theme.System" xml:space="preserve"><value>Système</value></data>
+  <data name="Admin.Theme.Light" xml:space="preserve"><value>Clair</value></data>
+  <data name="Admin.Theme.Dark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Admin.Layout.CurrentAccount" xml:space="preserve"><value>Compte actuel : {0}</value></data>
   <data name="Admin.Layout.PoweredBy" xml:space="preserve"><value>Propulsé par</value></data>
   <data name="Admin.Footer.NeuBellLabel" xml:space="preserve"><value>NeuBell</value></data>
+  <data name="Admin.Footer.Toggle" xml:space="preserve"><value>Afficher les outils du Footer</value></data>
   <data name="Admin.Session.Title" xml:space="preserve"><value>La session va expirer</value></data>
   <data name="Admin.Session.Message" xml:space="preserve"><value>Votre session de connexion va expirer. Vous pouvez rester connecté ou vous déconnecter maintenant.</value></data>
   <data name="Admin.Session.KeepLogin" xml:space="preserve"><value>Rester connecté</value></data>
@@ -906,6 +921,7 @@
     <value>Aucun menu ou page à trier</value>
   </data>
   <data name="Admin.Footer.NeuBellWebHookSettings" xml:space="preserve"><value>Paramètres WebHook</value></data>
+  <data name="Admin.Footer.Inbox" xml:space="preserve"><value>Boîte de réception personnelle</value></data>
   <data name="DocHelp.Help" xml:space="preserve"><value>Aide</value></data>
   <data name="DocHelp.Title" xml:space="preserve"><value>Documentation de la fonctionnalité</value></data>
   <data name="DocHelp.OpenWindow" xml:space="preserve"><value>Ouvrir dans une nouvelle fenêtre</value></data>
@@ -1666,6 +1682,13 @@
   <data name="Admin.PivotPage.NotFound" xml:space="preserve"><value>La page est introuvable ou n'appartient pas à l'administrateur actuel.</value></data>
   <data name="Admin.PivotPage.ScopeDenied" xml:space="preserve"><value>Le locataire ou le propriétaire de la page ne correspond pas au contexte actuel.</value></data>
   <data name="Admin.PivotPage.DraftCreated" xml:space="preserve"><value>Le brouillon de page a été créé et n'est pas publié.</value></data>
+  <data name="Admin.PivotPage.SubmitAlreadyAwaitingApproval" xml:space="preserve"><value>Cette version a déjà été envoyée pour approbation. Ouvrez la révision du ChangeSet et ne la renvoyez pas.</value></data>
+  <data name="Admin.PivotPage.SubmittedForReviewGuidance" xml:space="preserve"><value>Envoyé pour approbation. Approuvez cette version dans la révision du ChangeSet, puis revenez ici pour la publier.</value></data>
+  <data name="Admin.PivotPage.SubmitApprovedGuidance" xml:space="preserve"><value>Cette version est déjà approuvée. Cliquez sur « Publier la version approuvée ».</value></data>
+  <data name="Admin.PivotPage.SubmitPromotedGuidance" xml:space="preserve"><value>Cette version est déjà publiée. Enregistrez un nouveau brouillon avant de la modifier.</value></data>
+  <data name="Admin.PivotPage.SubmitRejectedGuidance" xml:space="preserve"><value>Cette version a été refusée. Modifiez la page, enregistrez un nouveau brouillon et envoyez-le.</value></data>
+  <data name="Admin.PivotPage.SubmitResetGuidance" xml:space="preserve"><value>Cette version a été annulée ou a expiré. Modifiez la page, enregistrez un nouveau brouillon et envoyez-le.</value></data>
+  <data name="Admin.PivotPage.SubmitStateInvalidDetailed" xml:space="preserve"><value>L'état actuel du ChangeSet est « {0} » et ne peut pas être envoyé. Seuls Draft ou Planned peuvent être envoyés ; enregistrez un nouveau brouillon ou suivez les indications.</value></data>
   <data name="UserPivot.Title" xml:space="preserve"><value>Mes pages</value></data>
   <data name="UserPivot.Description" xml:space="preserve"><value>Créez un brouillon sécurisé, prévisualisez-le, puis envoyez-le pour approbation.</value></data>
   <data name="UserPivot.PageKey" xml:space="preserve"><value>Clé de page</value></data>
@@ -1693,6 +1716,9 @@
   <data name="Reviewer.Risk" xml:space="preserve"><value>Risque</value></data>
   <data name="Reviewer.Approve" xml:space="preserve"><value>Approuver</value></data>
   <data name="Reviewer.Approved" xml:space="preserve"><value>Approuvé</value></data>
+  <data name="Reviewer.LoadFailed" xml:space="preserve"><value>Impossible de charger les approbations en attente. Actualisez et réessayez.</value></data>
+  <data name="Reviewer.ApprovalFailed" xml:space="preserve"><value>Échec de l’approbation</value></data>
+  <data name="Reviewer.RejectionFailed" xml:space="preserve"><value>Échec du rejet</value></data>
   <data name="Reviewer.Empty" xml:space="preserve"><value>Aucun changement en attente</value></data>
   <data name="UserPivot.Function" xml:space="preserve"><value>Function</value></data>
   <data name="UserPivot.FunctionPlaceholder" xml:space="preserve"><value>Sélectionnez une Function autorisée</value></data>
@@ -1716,4 +1742,14 @@
   <data name="Xncf.BatchInstall.NoResult" xml:space="preserve"><value>Aucun résultat d’installation par lots n’a été renvoyé.</value></data>
   <data name="Xncf.BatchInstall.RequestFailed" xml:space="preserve"><value>La demande d’installation et d’activation par lots a échoué.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Impossible de transférer le brouillon. Réessayez ; la fenêtre d’origine reste inchangée.</value></data>
+  <data name="Reviewer.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Reviewer.Reject" xml:space="preserve"><value>Rejeter</value></data>
+  <data name="Reviewer.Rejected" xml:space="preserve"><value>Rejeté</value></data>
+  <data name="Reviewer.ReasonPrompt" xml:space="preserve"><value>Saisissez un motif de rejet</value></data>
+  <data name="Reviewer.ReasonRequired" xml:space="preserve"><value>Un motif de rejet est requis</value></data>
+  <data name="Reviewer.Return" xml:space="preserve"><value>Retourner à la page d’origine</value></data>
+  <data name="Reviewer.ChangeSummary" xml:space="preserve"><value>Résumé de la modification</value></data>
+  <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Plan de validation</value></data>
+  <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Gestion des secrets</value></data>
+  <data name="Reviewer.Evidence" xml:space="preserve"><value>Preuves de validation</value></data>
 </root>

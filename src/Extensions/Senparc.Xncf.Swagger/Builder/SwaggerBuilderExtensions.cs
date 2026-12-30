@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Xncf.Swagger capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;
@@ -42,12 +45,6 @@ namespace Senparc.Xncf.Swagger.Builder
 {
     public static class SwaggerBuilderExtensions
     {
-        /// <summary>
-        /// Adds the configured Swagger JSON endpoints and Swagger UI to the application pipeline.
-        /// The method returns immediately without modifying the pipeline when Swagger is disabled.
-        /// </summary>
-        /// <param name="app">The ASP.NET Core application builder.</param>
-        /// <returns>The same application builder after Swagger middleware has been registered.</returns>
         /// <summary>
         /// Adds the configured Swagger JSON endpoints and Swagger UI to the application pipeline.
         /// </summary>

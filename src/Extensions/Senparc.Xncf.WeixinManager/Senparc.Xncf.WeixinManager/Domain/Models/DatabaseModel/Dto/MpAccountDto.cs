@@ -61,6 +61,20 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
         [MaxLength(100)]
         public string PromptRangeCode { get; set; }
 
+        /// <summary>
+        /// Gets whether an AppSecret is already configured. This is a status flag only;
+        /// secret values are never returned by account queries.
+        /// </summary>
+        public bool HasCredentials { get; set; }
+
+        /// <summary>
+        /// Gets the most recent connectivity-check status without exposing provider payloads.
+        /// </summary>
+        public bool? LastConnectionSuccess { get; set; }
+
+        public DateTime? LastConnectionCheckTime { get; set; }
+
+        public string LastConnectionErrorCode { get; set; }
 
         public IList<WeixinUser> WeixinUsers { get; set; }
     }

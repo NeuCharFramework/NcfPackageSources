@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Microsoft365ConnectorService.cs
-    File description: cross-platform OAuth and Microsoft Graph operations for Microsoft 365 Connector
+    File description: Web OAuth and Microsoft Graph operations for Microsoft 365 Connector
 
     Created by: Senparc - 20261203
 
@@ -12,6 +12,30 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261218
+    Change description: Complete Microsoft 365 callbacks from protected OAuth state without requiring a browser session cookie.
+
+    Modified by: Senparc - 20261218
+    Change description: Trace Microsoft 365 authorization persistence stages without logging tokens or authorization codes.
+
+    Modified by: Senparc - 20261218
+    Change description: Preserve a valid OAuth token when optional Graph profile loading is unavailable.
+
+    Modified by: Senparc - 20261218
+    Change description: Surface safe Microsoft identity token-endpoint error details for OAuth troubleshooting.
+
+    Modified by: Senparc - 20261218
+    Change description: Clear stale connector test status after successful Web OAuth token persistence.
+
+    Modified by: Senparc - 20261218
+    Change description: Add scope-aware Graph actions for mail folders, drafts, updates, and deletes.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
 
 ----------------------------------------------------------------*/
 
@@ -75,6 +99,7 @@ public sealed class Microsoft365ConnectorService
         }
         var config = ConnectorConfigurationCodec.Read(instance.ConfigJson);
         var clientId = Required(config, "clientId", "Application (client) ID");
+        _ = RequiredSecret(config, "clientSecret", "Client secret");
         var tenantId = Required(config, "tenantId", "Tenant ID");
         var verifier = Base64Url(RandomNumberGenerator.GetBytes(64));
         var state = _secrets.Protect(JsonSerializer.Serialize(new OAuthState(
@@ -105,7 +130,6 @@ public sealed class Microsoft365ConnectorService
     public async Task<Microsoft365OAuthCallbackResult> CompleteAuthorizationAsync(
         string stateText,
         string code,
-        int adminUserId,
         CancellationToken cancellationToken)
     {
         OAuthState state;
@@ -119,13 +143,16 @@ public sealed class Microsoft365ConnectorService
             throw new Microsoft365ConnectorException("Microsoft 365 authorization state is invalid or expired.", ex);
         }
 
-        if (state.AdminUserId != adminUserId
-            || state.CreatedAt < DateTimeOffset.UtcNow.AddMinutes(-10)
+        if (state.CreatedAt < DateTimeOffset.UtcNow.AddMinutes(-10)
             || state.CreatedAt > DateTimeOffset.UtcNow.AddMinutes(2))
         {
-            throw new Microsoft365ConnectorException("Microsoft 365 authorization state does not belong to the current session.");
+            throw new Microsoft365ConnectorException("Microsoft 365 authorization state is invalid or expired.");
         }
 
+        var adminUserId = state.AdminUserId;
+        _logger.LogInformation(
+            "Microsoft 365 OAuth callback state validated for connector instance {InstanceId}.",
+            state.InstanceId);
         var instance = await GetInstanceAsync(state.InstanceId, cancellationToken, requireEnabled: false).ConfigureAwait(false);
         var existingToken = await ReadOAuthTokenAsync(instance.PublicId, cancellationToken).ConfigureAwait(false);
         if (existingToken != null && existingToken.AdminUserId != adminUserId)
@@ -134,22 +161,38 @@ public sealed class Microsoft365ConnectorService
                 "This Microsoft 365 connector is owned by another NCF administrator.");
         }
         var config = ConnectorConfigurationCodec.Read(instance.ConfigJson);
+        var clientSecret = RequiredSecret(config, "clientSecret", "Client secret");
         if (!string.Equals(Required(config, "clientId", "Application (client) ID"), state.ClientId, StringComparison.Ordinal))
         {
             throw new Microsoft365ConnectorException("The Microsoft 365 connector configuration changed during sign-in. Please start again.");
         }
 
-        var token = await ExchangeTokenAsync(state, code, null, cancellationToken).ConfigureAwait(false);
-        var account = await GetProfileAsync(token.AccessToken, cancellationToken).ConfigureAwait(false);
-        var userPrincipalName = account.UserPrincipalName
-            ?? throw new Microsoft365ConnectorException(
-                "Microsoft Graph did not return a mailbox identity for the connected account.");
+        _logger.LogInformation(
+            "Microsoft 365 OAuth state validated for connector instance {InstanceId}; exchanging the authorization code.",
+            instance.PublicId);
+        var token = await ExchangeTokenAsync(state, code, null, clientSecret, cancellationToken).ConfigureAwait(false);
+        GraphProfile? account = null;
+        try
+        {
+            account = await GetProfileAsync(token.AccessToken, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is Microsoft365ConnectorException or HttpRequestException or JsonException)
+        {
+            _logger.LogWarning(
+                ex,
+                "Microsoft 365 OAuth token was issued for connector instance {InstanceId}, but the Graph profile could not be loaded.",
+                instance.PublicId);
+        }
+        var displayName = string.IsNullOrWhiteSpace(account?.DisplayName)
+            ? ConnectorsResource.Get("Connector.M365.Name", "Microsoft 365")
+            : account.DisplayName;
+        var userPrincipalName = account?.UserPrincipalName ?? account?.Mail;
         var oauth = new Microsoft365OAuthToken(
             token.AccessToken,
             token.RefreshToken,
             DateTimeOffset.UtcNow.AddSeconds(Math.Max(60, token.ExpiresIn - 60)),
-            account.Id,
-            account.DisplayName,
+            account?.Id ?? string.Empty,
+            displayName,
             userPrincipalName,
             adminUserId,
             state.RedirectUri,
@@ -159,7 +202,15 @@ public sealed class Microsoft365ConnectorService
                 JsonSerializer.Serialize(oauth, JsonOptions),
                 cancellationToken)
             .ConfigureAwait(false);
-        return new Microsoft365OAuthCallbackResult(instance.PublicId, account.DisplayName, userPrincipalName);
+        instance.ClearTestResult();
+        await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation(
+            "Microsoft 365 OAuth token persisted and stale test status cleared for connector instance {InstanceId}.",
+            instance.PublicId);
+        return new Microsoft365OAuthCallbackResult(
+            instance.PublicId,
+            displayName,
+            userPrincipalName ?? displayName);
     }
 
     public async Task DisconnectAsync(string instanceId, int adminUserId, CancellationToken cancellationToken)
@@ -191,13 +242,28 @@ public sealed class Microsoft365ConnectorService
         {
             token = await ReadOAuthTokenAsync(instance.PublicId, cancellationToken).ConfigureAwait(false);
         }
-        catch (Microsoft365ConnectorException)
+        catch (Microsoft365ConnectorException ex)
         {
+            _logger.LogWarning(
+                ex,
+                "Microsoft 365 OAuth token could not be read for connector instance {InstanceId}.",
+                instance.PublicId);
             return ConnectorMicrosoft365Status.NotConnected;
+        }
+        if (token == null)
+        {
+            _logger.LogInformation(
+                "Microsoft 365 OAuth token is not present for connector instance {InstanceId}.",
+                instance.PublicId);
         }
         return token == null
             ? ConnectorMicrosoft365Status.NotConnected
-            : new ConnectorMicrosoft365Status(true, token.DisplayName, token.UserPrincipalName, token.AdminUserId);
+            : new ConnectorMicrosoft365Status(
+                true,
+                token.DisplayName,
+                token.UserPrincipalName,
+                token.AdminUserId,
+                ParseGrantedScopes(token.Scope));
     }
 
     public async Task<ConnectorTestResult> TestAsync(string instanceId, CancellationToken cancellationToken)
@@ -229,6 +295,17 @@ public sealed class Microsoft365ConnectorService
         IReadOnlyDictionary<string, string> arguments,
         CancellationToken cancellationToken)
     {
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        var grantedScopes = ParseGrantedScopes(token.Scope);
+        var missingScopes = RequiredScopes(actionKey)
+            .Where(scope => !HasScope(grantedScopes, scope))
+            .ToArray();
+        if (missingScopes.Length > 0)
+        {
+            throw new Microsoft365ConnectorException(
+                $"Microsoft Graph permission is not granted for this action: {string.Join(", ", missingScopes)}. Reconnect Microsoft 365 after granting it.");
+        }
+
         if (actionKey.Equals(Microsoft365Connector.ReadDailyBriefAction, StringComparison.OrdinalIgnoreCase))
         {
             var mailTask = InvokeMailAsync(instanceId, arguments, cancellationToken);
@@ -252,6 +329,10 @@ public sealed class Microsoft365ConnectorService
             Microsoft365Connector.ReadCalendarAction => await InvokeCalendarAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.ReadPlannerAction => await InvokePlannerAsync(instanceId, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.ReadTodoAction => await InvokeTodoAsync(instanceId, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.ListMailFoldersAction => await InvokeMailFoldersAsync(instanceId, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.CreateMailDraftAction => await CreateMailDraftAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.UpdateMailAction => await UpdateMailAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
+            Microsoft365Connector.DeleteMailAction => await DeleteMailAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             Microsoft365Connector.SendMailAction => await SendMailToSelfAsync(instanceId, arguments, cancellationToken).ConfigureAwait(false),
             _ => throw new Microsoft365ConnectorException("The Microsoft 365 action is not supported.")
         };
@@ -264,12 +345,100 @@ public sealed class Microsoft365ConnectorService
     {
         var (start, end) = ResolveRange(arguments);
         var filter = Uri.EscapeDataString($"receivedDateTime ge {start:O} and receivedDateTime lt {end:O}");
+        var folderId = arguments.TryGetValue("folderId", out var requestedFolderId)
+            ? requestedFolderId?.Trim()
+            : null;
+        var resource = string.IsNullOrWhiteSpace(folderId)
+            ? "me/mailFolders/inbox/messages"
+            : $"me/mailFolders/{Uri.EscapeDataString(folderId)}/messages";
         return await GraphGetPagedJsonAsync(
                 instanceId,
-                $"me/mailFolders/inbox/messages?$filter={filter}&$select=id,subject,from,receivedDateTime,importance,isRead,webLink&$orderby=receivedDateTime desc&$top=50",
+                $"{resource}?$filter={filter}&$select=id,subject,from,receivedDateTime,importance,isRead,webLink&$orderby=receivedDateTime desc&$top=50",
                 maxPages: 10,
                 cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private Task<string> InvokeMailFoldersAsync(
+        string instanceId,
+        CancellationToken cancellationToken) =>
+        GraphGetPagedJsonAsync(
+            instanceId,
+            "me/mailFolders?$select=id,displayName,parentFolderId,childFolderCount,totalItemCount,unreadItemCount,isHidden&includeHiddenFolders=true&$top=100",
+            maxPages: 10,
+            cancellationToken);
+
+    private async Task<string> CreateMailDraftAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var subject = Required(arguments, "subject", "Subject");
+        var body = Required(arguments, "body", "Body");
+        var payload = JsonSerializer.Serialize(new
+        {
+            subject,
+            body = new { contentType = "Text", content = body }
+        }, JsonOptions);
+        return await SendGraphAsync(
+                (await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false)).AccessToken,
+                HttpMethod.Post,
+                "me/messages",
+                payload,
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<string> UpdateMailAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var messageId = Required(arguments, "messageId", "Message ID");
+        var changes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        if (arguments.TryGetValue("subject", out var subject) && !string.IsNullOrWhiteSpace(subject))
+        {
+            changes["subject"] = subject.Trim();
+        }
+        if (arguments.TryGetValue("body", out var body) && !string.IsNullOrWhiteSpace(body))
+        {
+            changes["body"] = new { contentType = "Text", content = body };
+        }
+        if (arguments.TryGetValue("isRead", out var isRead)
+            && bool.TryParse(isRead, out var readState))
+        {
+            changes["isRead"] = readState;
+        }
+        if (changes.Count == 0)
+        {
+            throw new Microsoft365ConnectorException("Provide at least one message field to update.");
+        }
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        await SendGraphAsync(
+                token.AccessToken,
+                HttpMethod.Patch,
+                $"me/messages/{Uri.EscapeDataString(messageId)}",
+                JsonSerializer.Serialize(changes, JsonOptions),
+                cancellationToken)
+            .ConfigureAwait(false);
+        return JsonSerializer.Serialize(new { success = true, messageId }, JsonOptions);
+    }
+
+    private async Task<string> DeleteMailAsync(
+        string instanceId,
+        IReadOnlyDictionary<string, string> arguments,
+        CancellationToken cancellationToken)
+    {
+        var messageId = Required(arguments, "messageId", "Message ID");
+        var token = await GetValidTokenAsync(instanceId, cancellationToken).ConfigureAwait(false);
+        await SendGraphAsync(
+                token.AccessToken,
+                HttpMethod.Delete,
+                $"me/messages/{Uri.EscapeDataString(messageId)}",
+                null,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return JsonSerializer.Serialize(new { success = true, messageId }, JsonOptions);
     }
 
     private async Task<string> InvokeCalendarAsync(
@@ -491,6 +660,7 @@ public sealed class Microsoft365ConnectorService
 
             var tenantId = Required(config, "tenantId", "Tenant ID");
             var clientId = Required(config, "clientId", "Application (client) ID");
+            var clientSecret = RequiredSecret(config, "clientSecret", "Client secret");
             var refreshed = await ExchangeTokenAsync(
                     new OAuthState(
                         instanceId,
@@ -502,6 +672,7 @@ public sealed class Microsoft365ConnectorService
                         DateTimeOffset.UtcNow),
                     null,
                     token.RefreshToken,
+                    clientSecret,
                     cancellationToken)
                 .ConfigureAwait(false);
             var updated = token with
@@ -530,11 +701,13 @@ public sealed class Microsoft365ConnectorService
         OAuthState state,
         string? code,
         string? refreshToken,
+        string clientSecret,
         CancellationToken cancellationToken)
     {
         var body = new Dictionary<string, string>
         {
             ["client_id"] = state.ClientId,
+            ["client_secret"] = clientSecret,
             ["redirect_uri"] = state.RedirectUri
         };
         if (!string.IsNullOrWhiteSpace(code))
@@ -559,9 +732,15 @@ public sealed class Microsoft365ConnectorService
         var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            _logger.LogWarning("Microsoft 365 token exchange failed with HTTP {StatusCode}.", (int)response.StatusCode);
+            var oauthError = ParseOAuthError(text);
+            _logger.LogWarning(
+                "Microsoft 365 token exchange failed with HTTP {StatusCode}; error={ErrorCode}; description={ErrorDescription}.",
+                (int)response.StatusCode,
+                oauthError.Code ?? "unknown",
+                oauthError.Description ?? "none");
             throw new Microsoft365ConnectorException(
-                "Microsoft 365 sign-in or token refresh failed. Reconnect Microsoft 365 and confirm the public-client redirect URI.");
+                DescribeOAuthError(oauthError)
+                    ?? "Microsoft 365 sign-in or token refresh failed. Confirm the Web app registration, client secret, redirect URI, and PKCE settings, then reconnect.");
         }
         var token = JsonSerializer.Deserialize<TokenResponse>(text, JsonOptions)
             ?? throw new Microsoft365ConnectorException("Microsoft 365 returned an invalid token response.");
@@ -623,23 +802,96 @@ public sealed class Microsoft365ConnectorService
         }
     }
 
+    public static bool IsActionAuthorized(
+        string actionKey,
+        IReadOnlyCollection<string> grantedScopes)
+    {
+        var required = RequiredScopes(actionKey);
+        return required.Length == 0
+            || required.All(scope => HasScope(grantedScopes, scope));
+    }
+
+    private static string[] RequiredScopes(string actionKey) =>
+        actionKey.ToLowerInvariant() switch
+        {
+            Microsoft365Connector.ReadDailyBriefAction =>
+                ["Mail.Read", "Calendars.Read", "Tasks.Read"],
+            Microsoft365Connector.ReadMailAction =>
+                ["Mail.Read"],
+            Microsoft365Connector.ReadCalendarAction =>
+                ["Calendars.Read"],
+            Microsoft365Connector.ReadPlannerAction or Microsoft365Connector.ReadTodoAction =>
+                ["Tasks.Read"],
+            Microsoft365Connector.ListMailFoldersAction =>
+                ["MailboxFolder.Read"],
+            Microsoft365Connector.CreateMailDraftAction
+                or Microsoft365Connector.UpdateMailAction
+                or Microsoft365Connector.DeleteMailAction =>
+                ["Mail.ReadWrite"],
+            Microsoft365Connector.SendMailAction =>
+                ["Mail.Send"],
+            _ => []
+        };
+
+    private static IReadOnlyList<string> ParseGrantedScopes(string? scope) =>
+        (scope ?? string.Empty)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(item => item.StartsWith("https://graph.microsoft.com/", StringComparison.OrdinalIgnoreCase)
+                ? item["https://graph.microsoft.com/".Length..]
+                : item)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    private static bool HasScope(IReadOnlyCollection<string> grantedScopes, string requiredScope) =>
+        grantedScopes.Contains(requiredScope, StringComparer.OrdinalIgnoreCase)
+        || requiredScope.Equals("Mail.Read", StringComparison.OrdinalIgnoreCase)
+            && grantedScopes.Contains("Mail.ReadWrite", StringComparer.OrdinalIgnoreCase);
+
     private static string[] BuildScopes(ConnectorInstance instance)
     {
-        var scopes = new List<string>
+        var enabled = ConnectorConfigurationCodec.ReadList(instance.EnabledActionsJson);
+        var scopes = new List<string> { "openid", "profile", "offline_access" };
+        void AddGraph(string scope)
         {
-            "openid",
-            "profile",
-            "offline_access",
-            "https://graph.microsoft.com/User.Read",
-            "https://graph.microsoft.com/Mail.Read",
-            "https://graph.microsoft.com/Calendars.Read",
-            "https://graph.microsoft.com/Tasks.Read"
-        };
-        if (ConnectorConfigurationCodec.ReadList(instance.EnabledActionsJson)
-            .Contains(Microsoft365Connector.SendMailAction, StringComparer.OrdinalIgnoreCase))
-        {
-            scopes.Add("https://graph.microsoft.com/Mail.Send");
+            var value = "https://graph.microsoft.com/" + scope;
+            if (!scopes.Contains(value, StringComparer.OrdinalIgnoreCase))
+            {
+                scopes.Add(value);
+            }
         }
+
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadMailAction))
+        {
+            AddGraph("Mail.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.CreateMailDraftAction
+            or Microsoft365Connector.UpdateMailAction
+            or Microsoft365Connector.DeleteMailAction))
+        {
+            AddGraph("Mail.ReadWrite");
+        }
+        if (enabled.Contains(Microsoft365Connector.ListMailFoldersAction, StringComparer.OrdinalIgnoreCase))
+        {
+            AddGraph("MailboxFolder.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadCalendarAction))
+        {
+            AddGraph("Calendars.Read");
+        }
+        if (enabled.Any(action => action is Microsoft365Connector.ReadDailyBriefAction
+            or Microsoft365Connector.ReadPlannerAction
+            or Microsoft365Connector.ReadTodoAction))
+        {
+            AddGraph("Tasks.Read");
+        }
+        if (enabled.Contains(Microsoft365Connector.SendMailAction, StringComparer.OrdinalIgnoreCase))
+        {
+            AddGraph("Mail.Send");
+        }
+        AddGraph("User.Read");
         return scopes.ToArray();
     }
 
@@ -692,10 +944,106 @@ public sealed class Microsoft365ConnectorService
         }
     }
 
+    private static OAuthError ParseOAuthError(string content)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            var root = document.RootElement;
+            var code = root.TryGetProperty("error", out var error)
+                ? error.GetString()
+                : null;
+            var description = root.TryGetProperty("error_description", out var errorDescription)
+                ? errorDescription.GetString()
+                : null;
+            return new OAuthError(code, NormalizeOAuthErrorDescription(description));
+        }
+        catch (JsonException)
+        {
+            return new OAuthError(null, null);
+        }
+    }
+
+    private static string? NormalizeOAuthErrorDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            return null;
+        }
+
+        var normalized = description.Trim();
+        return normalized.Length <= 500 ? normalized : normalized[..500];
+    }
+
+    private static string? DescribeOAuthError(OAuthError error) =>
+        HasOAuthCode(error, "AADSTS7000218")
+            ? ConnectorsResource.Get(
+                "Connector.M365.Error.PublicClientRequired",
+                "Microsoft Entra requires a client secret for this application. Configure the Web app client secret and reconnect.")
+            : HasOAuthCode(error, "AADSTS7000215")
+                ? ConnectorsResource.Get(
+                    "Connector.M365.Error.ClientSecretInvalid",
+                    "The Microsoft Entra client secret is invalid or expired. Enter the secret value, not its secret ID, and reconnect.")
+            : HasOAuthCode(error, "AADSTS700016")
+                ? ConnectorsResource.Get(
+                    "Connector.M365.Error.ApplicationNotFound",
+                    "Microsoft Entra could not find this application in the selected tenant. Check that the Application (client) ID and Tenant ID belong together.")
+                : error.Code?.ToUpperInvariant() switch
+        {
+            "AADSTS50011" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.RedirectUriMismatch",
+                    "The OAuth redirect URI does not match the Microsoft Entra app registration. Register the clean callback URI shown on the Connector page exactly."),
+            "AADSTS54005" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.CodeAlreadyRedeemed",
+                    "The Microsoft Entra authorization code was already redeemed. Start a new Microsoft 365 connection and do not refresh or reuse the callback page."),
+            "AADSTS70008" or "AADSTS70000" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.CodeExpiredOrPkceMismatch",
+                    "The Microsoft Entra authorization code expired or the PKCE verifier did not match. Start a new Microsoft 365 connection."),
+            "INVALID_CLIENT" =>
+                ConnectorsResource.Get(
+                    "Connector.M365.Error.InvalidClient",
+                    "Microsoft Entra rejected the Web client application. Check the Application (client) ID, Tenant ID, Web redirect URI, and client secret."),
+            _ => error.Description
+        };
+
+    private static bool HasOAuthCode(OAuthError error, string code) =>
+        string.Equals(error.Code, code, StringComparison.OrdinalIgnoreCase)
+        || error.Description?.Contains(code, StringComparison.OrdinalIgnoreCase) == true;
+
     private static string Required(IReadOnlyDictionary<string, string> values, string key, string label) =>
         values.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value)
             ? value.Trim()
             : throw new Microsoft365ConnectorException($"Configure {label} before using Microsoft 365.");
+
+    private string RequiredSecret(
+        IReadOnlyDictionary<string, string> values,
+        string key,
+        string label)
+    {
+        var stored = Required(values, key, label);
+        try
+        {
+            var value = _secrets.Unprotect(stored);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new Microsoft365ConnectorException($"Configure {label} before using Microsoft 365.");
+            }
+            return value.Trim();
+        }
+        catch (Microsoft365ConnectorException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is CryptographicException or InvalidOperationException)
+        {
+            throw new Microsoft365ConnectorException(
+                $"The stored {label} can no longer be decrypted. Edit the connector and enter it again.",
+                ex);
+        }
+    }
 
     private static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -709,13 +1057,16 @@ public sealed class Microsoft365ConnectorService
         string CodeVerifier,
         DateTimeOffset CreatedAt);
 
+    private sealed record OAuthError(string? Code, string? Description);
+
     public sealed record ConnectorMicrosoft365Status(
         bool Connected,
         string? DisplayName,
         string? UserPrincipalName,
-        int? OwnerAdminUserId)
+        int? OwnerAdminUserId,
+        IReadOnlyList<string> GrantedScopes)
     {
-        public static ConnectorMicrosoft365Status NotConnected { get; } = new(false, null, null, null);
+        public static ConnectorMicrosoft365Status NotConnected { get; } = new(false, null, null, null, []);
     }
 
     public sealed record Microsoft365OAuthCallbackResult(

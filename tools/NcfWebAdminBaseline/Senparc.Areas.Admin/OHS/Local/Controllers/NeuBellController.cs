@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -39,6 +42,7 @@ using Microsoft.AspNetCore.Mvc;
 using Senparc.Areas.Admin;
 using Senparc.Areas.Admin.Domain.Services;
 using Senparc.Ncf.Core.Authorization;
+using Senparc.Ncf.Core.MultiTenant;
 using Senparc.Ncf.Shared.Abstractions.NeuBell;
 
 namespace Senparc.Areas.Admin.OHS.Local.Controllers;
@@ -52,6 +56,7 @@ public sealed class NeuBellController : ControllerBase
     private readonly NeuBellSnapshotService _snapshotService;
     private readonly NeuBellProviderCatalog _providerCatalog;
     private readonly NeuBellChangeNotifier _changeNotifier;
+    private readonly RequestTenantInfo _tenantInfo;
 
     /// <summary>
     /// Initializes the authenticated NeuBell state and event-stream controller.
@@ -62,11 +67,13 @@ public sealed class NeuBellController : ControllerBase
     public NeuBellController(
         NeuBellSnapshotService snapshotService,
         NeuBellProviderCatalog providerCatalog,
-        NeuBellChangeNotifier changeNotifier)
+        NeuBellChangeNotifier changeNotifier,
+        RequestTenantInfo tenantInfo)
     {
         _snapshotService = snapshotService;
         _providerCatalog = providerCatalog;
         _changeNotifier = changeNotifier;
+        _tenantInfo = tenantInfo;
     }
 
     /// <summary>
@@ -188,7 +195,11 @@ public sealed class NeuBellController : ControllerBase
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
                      ?? User.Identity?.Name
                      ?? "anonymous-admin";
-        return new NeuBellRequestContext(userId);
+        return new NeuBellRequestContext(
+            userId,
+            _tenantInfo?.MatchSuccess == true && _tenantInfo.Id > 0
+                ? _tenantInfo.Id.ToString()
+                : null);
     }
 
     public sealed class NeuBellConsumeRequest

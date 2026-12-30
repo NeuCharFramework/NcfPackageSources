@@ -32,6 +32,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -223,7 +226,6 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 
     /// <summary>
     /// Stores the get block availability.
-
     /// </summary>
     public async Task<IReadOnlyDictionary<string, bool>> GetBlockAvailabilityAsync(
         IEnumerable<NeuCharPivotBoardBlock> blocks)
@@ -362,11 +364,6 @@ public sealed class NeuCharPivotBoardService : BaseClientService<NeuCharPivotBoa
 
     #region Legacy section
 
-    /// <summary>
-    /// Stores the apply ai change.
-
-    /// Stores the apply ai change.
-    /// </summary>
     /// <summary>
     /// Generates a board change from a natural-language instruction, validates every
     /// selected Function against the catalog, and persists the accepted blocks.

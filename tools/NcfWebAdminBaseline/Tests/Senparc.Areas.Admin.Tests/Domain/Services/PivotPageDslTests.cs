@@ -210,4 +210,118 @@ public class PivotPageDslTests
             parsed.Errors.Select(error => error.Code).ToArray(),
             "binding.source.denied");
     }
+
+    [TestMethod]
+    public void JsonCodec_ParsesVisualComponentsAndTableColumns()
+    {
+        var json = """
+        {
+          "pageKey": "module:dashboard",
+          "title": "Dashboard",
+          "tenantId": 11,
+          "ownerId": 42,
+          "nodes": [
+            {
+              "id": "card",
+              "type": "Card",
+              "properties": { "variant": "elevated" },
+              "children": [
+                { "id": "name", "type": "Input", "properties": { "name": "name", "label": "Name" } }
+              ]
+            },
+            {
+              "id": "table",
+              "type": "Table",
+              "properties": { "sourceNodeId": "load" },
+              "columns": [
+                { "key": "name", "label": "Name", "width": 180, "sortable": true }
+              ]
+            },
+            {
+              "id": "notice",
+              "type": "Alert",
+              "properties": { "message": "Saved", "type": "success" }
+            }
+          ]
+        }
+        """;
+
+        var parsed = PivotPageDefinitionJsonCodec.Parse(json, tenantId: 11, ownerId: 42);
+
+        Assert.IsTrue(parsed.IsValid);
+        Assert.AreEqual(PivotPageNodeType.Card, parsed.Definition!.Nodes[0].Type);
+        Assert.AreEqual(PivotPageNodeType.Input, parsed.Definition.Nodes[0].Children[0].Type);
+        Assert.AreEqual("name", parsed.Definition.Nodes[0].Children[0].Properties["name"]);
+        Assert.AreEqual(180, parsed.Definition.Nodes[1].Columns[0].Width);
+        Assert.IsTrue(parsed.Definition.Nodes[1].Columns[0].Sortable);
+    }
+
+    [TestMethod]
+    public void JsonCodec_ParsesPageAccessPolicy()
+    {
+        var json = """
+        {
+          "pageKey": "module:restricted",
+          "title": "Restricted",
+          "access": {
+            "roleCodes": ["operator"],
+            "permissionCodes": ["orders.read"],
+            "userIds": [42, 43]
+          },
+          "nodes": [
+            { "id": "title", "type": "Text", "text": "Restricted" }
+          ]
+        }
+        """;
+
+        var parsed = PivotPageDefinitionJsonCodec.Parse(json, tenantId: 11, ownerId: 42);
+
+        Assert.IsTrue(parsed.IsValid);
+        CollectionAssert.AreEquivalent(
+            new[] { "operator" },
+            parsed.Definition!.AccessPolicy.RoleCodes.ToArray());
+        CollectionAssert.AreEquivalent(
+            new[] { "orders.read" },
+            parsed.Definition.AccessPolicy.PermissionCodes.ToArray());
+        CollectionAssert.AreEquivalent(
+            new[] { 42, 43 },
+            parsed.Definition.AccessPolicy.UserIds.ToArray());
+    }
+
+    [TestMethod]
+    public void PublishedRuntimeValidationAllowsFunctionMetadataButStaticValidationDoesNot()
+    {
+        var definition = PivotPageDefinition.Create(
+            "module:dashboard",
+            "Dashboard",
+            tenantId: 11,
+            ownerId: 42,
+            parameters: Array.Empty<string>(),
+            nodes: new[]
+            {
+                PivotPageNode.FunctionNode(
+                    "load",
+                    "module.dashboard",
+                    "dashboard.list",
+                    PivotPageScope.Tenant)
+            });
+
+        Assert.IsFalse(PivotPageDefinitionValidator.ValidatePublishedStatic(definition, 11).IsValid);
+        Assert.IsTrue(PivotPageDefinitionValidator.ValidatePublishedRuntime(definition, 11).IsValid);
+    }
+
+    [TestMethod]
+    public void PageRegistration_QualifiesModuleOwnedKey()
+    {
+        var registration = new PivotPageRegistration(
+            "overview",
+            "Overview",
+            parentMenuId: "module-settings");
+
+        Assert.AreEqual(
+            "Senparc.Xncf.Dashboard:overview",
+            registration.GetQualifiedPageKey("Senparc.Xncf.Dashboard"));
+        Assert.AreEqual("module-settings", registration.ParentMenuId);
+        Assert.IsTrue(registration.AppendToAreaMenu);
+    }
 }

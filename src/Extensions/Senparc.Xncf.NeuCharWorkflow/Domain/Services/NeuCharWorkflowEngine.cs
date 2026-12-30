@@ -58,6 +58,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.NeuCharWorkflow capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -737,7 +740,6 @@ public sealed class NeuCharWorkflowEngine
 
     /// <summary>
     /// Validates nested workflow references, ownership, enablement, and cycle prevention.
-    /// </summary>
     /// </summary>
     /// <param name="graph">The graph containing sub-workflow nodes.</param>
     /// <param name="workflowId">The current workflow identifier, used to reject self-reference.</param>

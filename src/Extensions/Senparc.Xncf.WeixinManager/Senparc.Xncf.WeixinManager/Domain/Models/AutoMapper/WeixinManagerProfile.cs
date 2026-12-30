@@ -40,7 +40,14 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.AutoMapper
         {
             //MpAccount
             CreateMap<MpAccountDto, MpAccount>();
-            CreateMap<MpAccount, MpAccountDto>();
+            CreateMap<MpAccount, MpAccountDto>()
+                .ForMember(z => z.AppSecret, opt => opt.Ignore())
+                .ForMember(z => z.Token, opt => opt.Ignore())
+                .ForMember(z => z.EncodingAESKey, opt => opt.Ignore())
+                .ForMember(z => z.HasCredentials, opt => opt.MapFrom(src => src.HasCredentials))
+                .ForMember(z => z.LastConnectionSuccess, opt => opt.MapFrom(src => src.LastConnectionSuccess))
+                .ForMember(z => z.LastConnectionCheckTime, opt => opt.MapFrom(src => src.LastConnectionCheckTime))
+                .ForMember(z => z.LastConnectionErrorCode, opt => opt.MapFrom(src => src.LastConnectionErrorCode));
             //WeixinUser
             CreateMap<Weixin.MP.AdvancedAPIs.User.UserInfoJson, WeixinUser_UpdateFromApiDto>();
             CreateMap<WeixinUser_UpdateFromApiDto, WeixinUser>();

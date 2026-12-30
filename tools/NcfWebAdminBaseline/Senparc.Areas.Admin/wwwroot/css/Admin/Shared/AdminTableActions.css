@@ -6,6 +6,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 4px;
     min-width: 0;
     overflow: visible;
@@ -14,12 +15,20 @@
 
 .ncf-table-actions-column .el-button,
 .ncf-table-actions-column form {
+    flex: 0 1 auto;
+    max-width: 100%;
     margin-left: 0;
+}
+
+.ncf-table-actions-column .el-button {
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 .ncf-table-actions-column form {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
 }
 
 .ncf-table-action-more {

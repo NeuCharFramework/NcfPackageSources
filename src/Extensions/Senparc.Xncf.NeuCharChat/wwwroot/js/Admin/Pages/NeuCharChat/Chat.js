@@ -2,6 +2,57 @@
   return typeof ncfT === 'function' ? ncfT(key) : fallback;
 }
 
+const CHAT_HANDOFF_STORAGE_PREFIX = 'ncf.chat.handoff.';
+
+function chatHandoffStorageEntries(handoffId) {
+  if (typeof window === 'undefined') return [];
+  const entries = [];
+  const sessionKey = CHAT_HANDOFF_STORAGE_PREFIX + handoffId;
+  try {
+    if (window.sessionStorage) entries.push({ storage: window.sessionStorage, key: sessionKey });
+  } catch (error) {
+    console.debug('Unable to access Chat handoff sessionStorage:', error);
+  }
+  try {
+    const account = String((window.NCF_ADMIN_FOOTER_INITIAL_STATE || {}).account || '').trim();
+    if (window.localStorage && account && account !== '-') {
+      entries.push({
+        storage: window.localStorage,
+        key: CHAT_HANDOFF_STORAGE_PREFIX + encodeURIComponent(account) + '.' + handoffId
+      });
+    }
+  } catch (error) {
+    console.debug('Unable to access Chat handoff localStorage:', error);
+  }
+  return entries;
+}
+
+function readChatHandoff(handoffId) {
+  let parseError = null;
+  for (const entry of chatHandoffStorageEntries(handoffId)) {
+    try {
+      const saved = entry.storage.getItem(entry.key);
+      if (!saved) continue;
+      const state = JSON.parse(saved);
+      if (state && typeof state === 'object' && !Array.isArray(state)) return state;
+    } catch (error) {
+      parseError = error;
+    }
+  }
+  if (parseError) throw parseError;
+  throw new Error(adminChatText('NeuCharChat.HandoffFailed', '无法恢复对话草稿，请返回原窗口检查。'));
+}
+
+function removeChatHandoff(handoffId) {
+  chatHandoffStorageEntries(handoffId).forEach(entry => {
+    try {
+      entry.storage.removeItem(entry.key);
+    } catch (error) {
+      console.debug('Unable to remove Chat handoff:', error);
+    }
+  });
+}
+
 function adminChatModuleCommands() {
   return ((window.INITIAL_DATA && window.INITIAL_DATA.chatTools) || [])
     .map(item => {
@@ -333,6 +384,7 @@ var chatApp = new Vue({
       currentSessionTitle: '',
       currentSessionModules: [],
       currentSessionWorkflows: [],
+      currentSessionConnectorInstanceIds: null,
       currentSessionWorkspaceId: '',
       currentSessionWorkspaceName: '',
       currentSessionWorkspaceWriteEnabled: false,
@@ -513,6 +565,8 @@ var chatApp = new Vue({
       agentTaskPreviewAction: null,
       workspacePreviewWidth: 420,
       workspacePreviewMaxWidth: 420,
+      workspacePreviewBeforeExpand: 420,
+      workspacePreviewExpanded: false,
       workspacePreviewOverlay: false,
       workspacePreviewSource: false,
       workspacePreviewEditing: false,
@@ -643,7 +697,7 @@ var chatApp = new Vue({
     workspacePreviewIsDocument() {
       return !!this.workspacePreviewData
         && (['text/html', 'text/markdown'].includes(this.workspacePreviewData.contentType)
-          || this.workspacePreviewData.previewKind === 'office');
+          || ['office', 'rtf'].includes(this.workspacePreviewData.previewKind));
     },
     workspacePreviewIs3D() {
       return !!this.workspacePreviewData
@@ -691,7 +745,7 @@ var chatApp = new Vue({
     workspacePreviewCanShowSource() {
       return !!this.workspacePreviewData && this.workspacePreviewData.isText
         && !this.workspacePreviewEditing
-        && this.workspacePreviewData.previewKind !== 'office'
+      && !['office', 'rtf'].includes(this.workspacePreviewData.previewKind)
         && (this.workspacePreviewIsDocument || this.workspacePreviewIsCode || this.workspacePreviewData.contentType === 'image/svg+xml');
     },
     workspacePreviewCanEdit() {
@@ -708,6 +762,7 @@ var chatApp = new Vue({
       const type = this.workspacePreviewData && this.workspacePreviewData.contentType;
       if (type === 'text/markdown') return 'Workspace Markdown 预览';
       if (type === 'text/html') return 'Workspace HTML 预览';
+      if (this.workspacePreviewData && this.workspacePreviewData.previewKind === 'rtf') return 'Workspace RTF 预览';
       if (this.workspacePreviewIsCode) return 'Workspace 代码预览';
       return 'Workspace 预览';
     },
@@ -732,10 +787,11 @@ var chatApp = new Vue({
     },
     usageStatusText() {
       if (!this.latestUsage || !this.hasUsage(this.latestUsage)) {
-        return 'Token：—';
+        return `${adminChatText('NeuCharChat.Usage.Current', '当前会话累计 Token')}：—`;
       }
 
-      return `Token：输入 ${this.formatTokenCount(this.latestUsage.inputTokens)} · 输出 ${this.formatTokenCount(this.latestUsage.outputTokens)} · 总计 ${this.formatTokenCount(this.latestUsage.totalTokens)}`;
+      const label = adminChatText('NeuCharChat.Usage.Current', '当前会话累计 Token');
+      return `${label}：输入 ${this.formatTokenCount(this.latestUsage.inputTokens)} · 输出 ${this.formatTokenCount(this.latestUsage.outputTokens)} · 总计 ${this.formatTokenCount(this.latestUsage.totalTokens)}`;
     },
     replayEvent() {
       return this.replayIndex >= 0 ? this.selectedTrajectoryEvents[this.replayIndex] || null : null;
@@ -785,12 +841,19 @@ var chatApp = new Vue({
     }
   },
   mounted() {
+    const chatRoot = this.$el && this.$el.querySelector
+      ? this.$el.querySelector('.admin-chat-container[v-cloak]')
+      : null;
+    if (chatRoot) chatRoot.removeAttribute('v-cloak');
     this.chatCommandResizeHandler = () => {
       if (this.chatCommandMenuOpen) this.positionSlashCommandPopover(this.chatCommandSuggestionsFor);
     };
     window.addEventListener('resize', this.chatCommandResizeHandler);
-    this.workspacePreviewResizeObserver = new ResizeObserver(() => this.updateWorkspacePreviewLayout());
-    this.workspacePreviewResizeObserver.observe(this.$refs.workspaceContainer.$el);
+    const workspaceContainer = this.$refs.workspaceContainer;
+    if (workspaceContainer && workspaceContainer.$el && typeof ResizeObserver === 'function') {
+      this.workspacePreviewResizeObserver = new ResizeObserver(() => this.updateWorkspacePreviewLayout());
+      this.workspacePreviewResizeObserver.observe(workspaceContainer.$el);
+    }
     if (window.INITIAL_DATA) {
       this.currentSessionId = window.INITIAL_DATA.sessionId || 0;
       this.currentUserId = window.INITIAL_DATA.currentUserId || 0;
@@ -847,13 +910,12 @@ var chatApp = new Vue({
     let chatHandoff = null;
     if (handoffId) {
       try {
-        const key = 'ncf.chat.handoff.' + handoffId;
-        const saved = sessionStorage.getItem(key);
-        if (!saved) throw new Error(ncfT('NeuCharChat.HandoffFailed'));
-        chatHandoff = JSON.parse(saved);
+        chatHandoff = this.readChatHandoff(handoffId);
       } catch (error) {
         console.error('Unable to restore Chat draft:', error);
         this.$message.error(error.message);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       }
     }
     this.loadSidebarPreferences();
@@ -861,7 +923,6 @@ var chatApp = new Vue({
     this.loadAiModelOptions();
     this.loadSessionList();
     this.loadArchivedSessionList();
-    this.bindChatSettingsDismiss();
     this.bindPromptShottingSelectionDismiss();
     
       if (this.currentSessionId > 0) {
@@ -902,7 +963,6 @@ var chatApp = new Vue({
     this.stopWorkspacePreviewResize();
     this.stopSidebarResize();
     this.clearPendingAttachments();
-    this.unbindChatSettingsDismiss();
     this.unbindPromptShottingSelectionDismiss();
   },
   methods: {
@@ -924,6 +984,27 @@ var chatApp = new Vue({
       state.promptReferences = this.capturePromptReferences(
         this.currentSessionId ? 'promptMessageInput' : 'promptLauncherInput');
       return state;
+    },
+
+    readChatHandoff(handoffId) {
+      return readChatHandoff(handoffId);
+    },
+
+    removeChatHandoff(handoffId) {
+      removeChatHandoff(handoffId);
+    },
+
+    clearChatHandoffLocation() {
+      if (typeof window === 'undefined' || !window.location || !window.history
+        || typeof window.history.replaceState !== 'function') return;
+      try {
+        const url = new URL(window.location.href);
+        if (!url.searchParams.has('handoff')) return;
+        url.searchParams.delete('handoff');
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      } catch (error) {
+        console.error('Unable to clear Chat handoff URL:', error);
+      }
     },
 
     async restoreChatHandoff(state) {
@@ -951,13 +1032,13 @@ var chatApp = new Vue({
     async consumeChatHandoff(state, handoffId) {
       try {
         await this.restoreChatHandoff(state);
-        sessionStorage.removeItem('ncf.chat.handoff.' + handoffId);
-        const url = new URL(window.location.href);
-        url.searchParams.delete('handoff');
-        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       } catch (error) {
         console.error('Unable to restore Chat draft:', error);
         this.$message.error(error.message);
+        this.removeChatHandoff(handoffId);
+        this.clearChatHandoffLocation();
       }
     },
     typeInitialMessage(message) {
@@ -1170,45 +1251,6 @@ var chatApp = new Vue({
       if (typeof ELEMENT !== 'undefined' && ELEMENT && typeof ELEMENT.Message === 'function') {
         ELEMENT.Message({ type, message });
       }
-    },
-    bindChatSettingsDismiss() {
-      if (this.chatSettingsPointerHandler) return;
-      this.chatSettingsPointerHandler = (event) => {
-        const openPanel = document.querySelector('details.chat-inline-settings[open]');
-        if (!openPanel) return;
-        const target = event.target;
-
-        if (target && target.closest && target.closest('details.chat-inline-settings, .el-popper, .el-select-dropdown, .el-dropdown-menu, .el-dialog__wrapper, .el-message-box__wrapper, .ncf-doc-help-dialog')) {
-          return;
-        }
-        openPanel.open = false;
-        console.debug('[NCF][NeuCharChat] 点击页面其他区域，关闭对话设置');
-      };
-      this.chatSettingsBlurHandler = () => {
-        const openPanel = document.querySelector('details.chat-inline-settings[open]');
-        if (!openPanel) return;
-        openPanel.open = false;
-        console.debug('[NCF][NeuCharChat] 焦点离开对话页面，关闭对话设置');
-      };
-      document.addEventListener('pointerdown', this.chatSettingsPointerHandler);
-      window.addEventListener('blur', this.chatSettingsBlurHandler);
-    },
-    unbindChatSettingsDismiss() {
-      if (this.chatSettingsPointerHandler) {
-        document.removeEventListener('pointerdown', this.chatSettingsPointerHandler);
-        this.chatSettingsPointerHandler = null;
-      }
-      if (this.chatSettingsBlurHandler) {
-        window.removeEventListener('blur', this.chatSettingsBlurHandler);
-        this.chatSettingsBlurHandler = null;
-      }
-    },
-    closeInlineChatSettings(event) {
-      const host = event && event.currentTarget && event.currentTarget.closest
-        ? event.currentTarget.closest('details.chat-inline-settings')
-        : document.querySelector('details.chat-inline-settings[open]');
-      if (host) host.open = false;
-      console.debug('[NCF][NeuCharChat] 关闭对话设置');
     },
     sidebarStorageKey() {
       return `ncf.admin.chat.sidebar.${this.currentUserId}`;
@@ -2021,12 +2063,29 @@ var chatApp = new Vue({
       this.workspacePreviewMaxWidth = this.workspacePreviewOverlay
         ? container.clientWidth
         : availableWidth - chatMinWidth;
-      this.workspacePreviewWidth = Math.min(this.workspacePreviewWidth, this.workspacePreviewMaxWidth);
+      this.workspacePreviewWidth = this.workspacePreviewExpanded
+        ? this.workspacePreviewMaxWidth
+        : Math.min(this.workspacePreviewWidth, this.workspacePreviewMaxWidth);
     },
 
     expandWorkspacePreview() {
       this.updateWorkspacePreviewLayout();
+      if (!this.workspacePreviewExpanded) {
+        this.workspacePreviewBeforeExpand = this.workspacePreviewWidth;
+      }
+      this.workspacePreviewExpanded = true;
       this.workspacePreviewWidth = this.workspacePreviewMaxWidth;
+    },
+
+    toggleWorkspacePreviewWidth() {
+      if (this.workspacePreviewExpanded) {
+        this.workspacePreviewExpanded = false;
+        this.workspacePreviewWidth = Math.min(
+          this.workspacePreviewMaxWidth,
+          Math.max(320, this.workspacePreviewBeforeExpand));
+        return;
+      }
+      this.expandWorkspacePreview();
     },
 
     async loadWorkspaceEntries(relativePath) {
@@ -2103,7 +2162,7 @@ var chatApp = new Vue({
         this.workspacePreviewSrcdoc = await this.buildWorkspace3DPreview(data);
         return;
       }
-      if (data.previewKind === 'office') {
+      if (['office', 'rtf'].includes(data.previewKind)) {
         this.workspacePreviewSrcdoc = await this.buildWorkspaceHtmlPreview(data.content || '', data.path, true, 'office');
         return;
       }
@@ -2422,8 +2481,14 @@ var chatApp = new Vue({
 
     isWorkspacePreviewableAttachment(attachment) {
       if (!attachment) return false;
-      return attachment.previewKind === '3d'
-        || String(attachment.contentType || '').toLowerCase().startsWith('image/');
+      if (attachment.previewKind === '3d' || attachment.previewKind === 'rtf') return true;
+      const extension = this.workspaceEntryName(attachment.relativePath || attachment.name || '')
+        .toLowerCase().split('.').pop();
+      return String(attachment.contentType || '').toLowerCase().startsWith('image/')
+        || ['txt', 'text', 'md', 'markdown', 'csv', 'tsv', 'json', 'jsonl', 'ndjson',
+          'html', 'htm', 'svg', 'xml', 'css', 'js', 'ts', 'py', 'cs', 'java',
+          'go', 'rs', 'php', 'rb', 'sh', 'sql', 'yaml', 'yml', 'toml',
+          'docx', 'xlsx', 'pptx', 'pdf'].includes(extension);
     },
 
     messageWorkspaceArtifacts(message) {
@@ -2498,7 +2563,8 @@ var chatApp = new Vue({
 
     agentTaskUrl(attachment, embedded) {
       if (!this.isMessageAsyncAction(attachment)) return '';
-      if (attachment.actionType === 'workbuddy-run') {
+      if (attachment.actionType === 'codebuddy-run'
+        || attachment.actionType === 'workbuddy-run') {
         const query = new URLSearchParams();
         if (attachment.actionTarget) query.set('runId', attachment.actionTarget);
         if (embedded) {
@@ -2534,12 +2600,15 @@ var chatApp = new Vue({
       return !!attachment
         && (attachment.actionType === 'agents-task'
           || attachment.actionType === 'workflow-run'
+          || attachment.actionType === 'codebuddy-run'
           || attachment.actionType === 'workbuddy-run')
         && !!(attachment.actionTarget || attachment.actionTargetId);
     },
 
     messageActionTypeLabel(attachment) {
-      if (attachment && attachment.actionType === 'workbuddy-run') return 'WorkBuddy Run';
+      if (attachment
+        && (attachment.actionType === 'codebuddy-run'
+          || attachment.actionType === 'workbuddy-run')) return 'CodeBuddy Code Run';
       return ncfT(attachment && attachment.actionType === 'workflow-run'
         ? 'NeuCharChat.Action.WorkflowRun'
         : 'NeuCharChat.Action.AgentTask');
@@ -2816,12 +2885,27 @@ var chatApp = new Vue({
         url: main.url,
         dependencies,
         origin: window.location.origin,
+        upAxis: 'y',
         loading: ncfT('NeuCharChat.Workspace3D.Loading'),
-        loadError: ncfT('NeuCharChat.Workspace3D.LoadError')
+        loadError: ncfT('NeuCharChat.Workspace3D.LoadError'),
+        controls: {
+          settings: ncfT('NeuCharChat.Workspace3D.Settings'),
+          sourceUpAxis: ncfT('NeuCharChat.Workspace3D.SourceUpAxis'),
+          axisYUp: ncfT('NeuCharChat.Workspace3D.AxisYUp'),
+          axisZUp: ncfT('NeuCharChat.Workspace3D.AxisZUp'),
+          axisXUp: ncfT('NeuCharChat.Workspace3D.AxisXUp'),
+          showAxes: ncfT('NeuCharChat.Workspace3D.ShowAxes'),
+          showGrid: ncfT('NeuCharChat.Workspace3D.ShowGrid'),
+          showMesh: ncfT('NeuCharChat.Workspace3D.ShowMesh'),
+          showWireframe: ncfT('NeuCharChat.Workspace3D.ShowWireframe'),
+          smoothShading: ncfT('NeuCharChat.Workspace3D.SmoothShading'),
+          autoRotate: ncfT('NeuCharChat.Workspace3D.AutoRotate'),
+          resetView: ncfT('NeuCharChat.Workspace3D.ResetView')
+        }
       }));
       return `<!doctype html><html data-manifest="${manifest}"><head>`
         + `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${window.location.origin} 'self'; connect-src ${window.location.origin} 'self'; img-src ${window.location.origin} 'self' data: blob:; style-src 'unsafe-inline';">`
-        + `<style>html,body,#viewport{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f7fa}#status{position:absolute;left:12px;bottom:10px;right:12px;color:#64748b;font:12px/1.4 system-ui}#status.error{color:#b91c1c;background:#fff;padding:8px;border-radius:6px}</style></head><body>`
+        + `<style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#f5f7fa}#viewport{position:absolute;inset:0}#scene-controls{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid rgba(148,163,184,.55);border-radius:8px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(15,23,42,.12);color:#334155;font:12px/1.35 system-ui,sans-serif;backdrop-filter:blur(4px)}#scene-controls strong{margin-right:2px;color:#0f172a}#scene-controls label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#scene-controls select,#scene-controls button{border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#334155;font:inherit;padding:2px 6px}#scene-controls button{cursor:pointer}#scene-controls button:hover{background:#f1f5f9}#status{position:absolute;z-index:3;left:12px;bottom:10px;right:12px;color:#64748b;font:12px/1.4 system-ui}#status.error{color:#b91c1c;background:#fff;padding:8px;border-radius:6px}</style></head><body>`
         + `<div id="viewport"></div><div id="status"></div>`
         + `<script src="/js/PromptRange/lib/three.min.js"></script>`
         + `<script src="/js/PromptRange/lib/OrbitControls.js"></script>`
@@ -2927,6 +3011,7 @@ var chatApp = new Vue({
         py: code, pyw: code, cs: code, java: code, go: code, rs: code, php: code, rb: code,
         sh: code, sql: code, vue: code, xml: code,
         json: text, jsonl: text, ndjson: text, yml: text, yaml: text, md: text, txt: text, log: text, csv: text,
+        rtf: text, docx: text, xlsx: text, pptx: text, pdf: text,
         png: image, jpg: image, jpeg: image, gif: image, svg: image, webp: image
       }[extension] || 'fa fa-file-o';
     },
@@ -2947,6 +3032,7 @@ var chatApp = new Vue({
       event.preventDefault();
       this.stopWorkspacePreviewResize();
       this.updateWorkspacePreviewLayout();
+      this.workspacePreviewExpanded = false;
       const startX = event.clientX;
       const startWidth = event.currentTarget.parentElement.getBoundingClientRect().width;
       this.workspaceResizeHandler = (moveEvent) => {
@@ -3287,6 +3373,12 @@ var chatApp = new Vue({
         }
         const data = response.data.data;
         const harness = data.harness || {};
+        const usageSessionId = data.sessionId || sessionId;
+        const harnessUsage = this.mergeUsage(
+          this.sessionUsage[usageSessionId],
+          harness.usage);
+        this.$set(this.sessionUsage, usageSessionId, harnessUsage);
+        if (usageSessionId === this.currentSessionId) this.latestUsage = harnessUsage;
         if (action === 'fork' && data.sessionId) {
           this.setSessionAiModelId(data.sessionId, aiModelId);
         }
@@ -3350,6 +3442,11 @@ var chatApp = new Vue({
         }
         const data = response.data.data;
         const harness = data.harness || {};
+        const harnessUsage = this.mergeUsage(
+          this.sessionUsage[sessionId],
+          harness.usage);
+        this.$set(this.sessionUsage, sessionId, harnessUsage);
+        if (sessionId === this.currentSessionId) this.latestUsage = harnessUsage;
         this.reportMemoryUpdate(data.memoryUpdateStatus, data.memoryUsage, data.sessionId || sessionId, data.memoryUpdateResult);
         if (this.currentSessionId !== sessionId) return;
         await this.loadMemoryMode();
@@ -4232,12 +4329,18 @@ var chatApp = new Vue({
             ? this.runningMessages : runningMessages || session.messages || [];
           this.currentSessionModules = session.modules || [];
           this.currentSessionWorkflows = session.workflows || [];
+          this.currentSessionConnectorInstanceIds = Array.isArray(session.connectorInstanceIds)
+            ? session.connectorInstanceIds : null;
           this.currentSessionWorkspaceId = session.workspaceId || '';
           this.currentSessionWorkspaceName = session.workspaceName || '';
           this.currentSessionWorkspaceWriteEnabled = !!session.workspaceWriteEnabled;
           this.currentSessionWorkspaceCliEnabled = !!session.workspaceCliEnabled;
           this.currentSessionWorkspaceRuntimeExecutionEnabled = !!session.workspaceRuntimeExecutionEnabled;
           this.workspaceRuntimeExecutionEnabled = this.currentSessionWorkspaceRuntimeExecutionEnabled;
+          const serverUsage = response.data.data.tokenUsage || null;
+          const mergedUsage = this.mergeUsage(this.sessionUsage[sessionId], serverUsage);
+          this.$set(this.sessionUsage, sessionId, mergedUsage);
+          if (sessionId === this.currentSessionId) this.latestUsage = mergedUsage;
           if (session.hasUnread && sessionId === this.currentSessionId) {
             this.unreadSessionIds = this.unreadSessionIds.filter(item => item !== sessionId);
             this.persistSessionUnread(sessionId, false);
@@ -4459,6 +4562,55 @@ var chatApp = new Vue({
         .some((key) => Number(usage[key]) > 0);
     },
 
+    normalizeUsage(usage) {
+      if (!usage) return null;
+      const inputTokens = Math.max(0, Number(usage.inputTokens) || 0);
+      const outputTokens = Math.max(0, Number(usage.outputTokens) || 0);
+      const cachedInputTokens = Math.max(0, Number(usage.cachedInputTokens) || 0);
+      const reasoningTokens = Math.max(0, Number(usage.reasoningTokens) || 0);
+      const reportedTotal = Math.max(0, Number(usage.totalTokens) || 0);
+      return {
+        inputTokens,
+        outputTokens,
+        totalTokens: Math.max(reportedTotal, inputTokens + outputTokens),
+        cachedInputTokens,
+        reasoningTokens
+      };
+    },
+
+    addUsage(total, usage) {
+      const current = this.normalizeUsage(total) || {
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+        cachedInputTokens: 0,
+        reasoningTokens: 0
+      };
+      const next = this.normalizeUsage(usage);
+      if (!next) return current;
+      return {
+        inputTokens: current.inputTokens + next.inputTokens,
+        outputTokens: current.outputTokens + next.outputTokens,
+        totalTokens: current.totalTokens + next.totalTokens,
+        cachedInputTokens: current.cachedInputTokens + next.cachedInputTokens,
+        reasoningTokens: current.reasoningTokens + next.reasoningTokens
+      };
+    },
+
+    mergeUsage(current, serverUsage) {
+      const local = this.normalizeUsage(current);
+      const server = this.normalizeUsage(serverUsage);
+      if (!local) return server;
+      if (!server) return local;
+      return {
+        inputTokens: Math.max(local.inputTokens, server.inputTokens),
+        outputTokens: Math.max(local.outputTokens, server.outputTokens),
+        totalTokens: Math.max(local.totalTokens, server.totalTokens),
+        cachedInputTokens: Math.max(local.cachedInputTokens, server.cachedInputTokens),
+        reasoningTokens: Math.max(local.reasoningTokens, server.reasoningTokens)
+      };
+    },
+
     formatTokenCount(value) {
       const number = Number(value);
       return Number.isFinite(number) && number >= 0 ? number.toLocaleString() : '0';
@@ -4523,8 +4675,9 @@ var chatApp = new Vue({
       }
 
       if (eventName === 'usage') {
-        this.$set(this.sessionUsage, sessionId, payload || null);
-        if (sessionId === this.currentSessionId) this.latestUsage = payload || null;
+        const usage = this.addUsage(this.sessionUsage[sessionId], payload);
+        this.$set(this.sessionUsage, sessionId, usage);
+        if (sessionId === this.currentSessionId) this.latestUsage = usage;
         return;
       }
 
@@ -4674,12 +4827,15 @@ var chatApp = new Vue({
 
     async consumeNeuCharChatStream(requestData, tempMessageId, signal, streamUrl) {
       const attached = !!streamUrl;
+      const requestVerificationToken = document.querySelector(
+        'input[name="__RequestVerificationToken"]')?.value || '';
       const response = await fetch(streamUrl || '/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/send', {
         method: attached ? 'GET' : 'POST',
         credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
+          'RequestVerificationToken': requestVerificationToken,
           'X-Ncf-Chat-Run-Id': requestData.clientRunId || ''
         },
         body: attached ? undefined : JSON.stringify(requestData),
@@ -4792,10 +4948,15 @@ var chatApp = new Vue({
       this.isStopping = true;
       if (typeof fetch === 'function') {
         try {
+          const requestVerificationToken = document.querySelector(
+            'input[name="__RequestVerificationToken"]')?.value || '';
           await fetch(`/api/Senparc.Xncf.NeuCharChat/NeuCharChatStream/cancel?sessionId=${sessionId}`, {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'RequestVerificationToken': requestVerificationToken
+            }
           });
           console.debug('NeuCharChat 已请求停止后台任务:', sessionId);
         } catch (error) {
@@ -5155,6 +5316,7 @@ var chatApp = new Vue({
       }
       this.currentSessionModules = [];
       this.currentSessionWorkflows = [];
+      this.currentSessionConnectorInstanceIds = null;
       this.currentSessionWorkspaceId = '';
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;
@@ -5189,6 +5351,15 @@ var chatApp = new Vue({
         .map(module => module && (module.xncfModuleUid || module.uid))
         .filter(uid => typeof uid === 'string' && uid.length > 0);
       this.selectedModuleUids = moduleUids.slice();
+      this.selectedFunctionKeysByModule = {};
+      sessionModules.forEach(module => {
+        const uid = module && (module.xncfModuleUid || module.uid);
+        if (uid && Array.isArray(module.selectedFunctionKeys)) {
+          this.$set(this.selectedFunctionKeysByModule, uid, Array.from(new Set(
+            module.selectedFunctionKeys.filter(key => typeof key === 'string' && key.length > 0))));
+        }
+      });
+      this.persistSelectedFunctionKeysByModule();
       this.selectedModules = moduleUids.map(uid => {
         const available = (this.availableModules || []).find(item => item.uid === uid);
         if (available) return available;
@@ -5207,6 +5378,10 @@ var chatApp = new Vue({
 
       const sessionWorkflows = Array.isArray(this.currentSessionWorkflows)
         ? this.currentSessionWorkflows : [];
+      this.selectedConnectorInstanceIds = Array.isArray(this.currentSessionConnectorInstanceIds)
+        ? this.currentSessionConnectorInstanceIds.slice()
+        : [];
+      this.persistSelectedConnectorInstanceIds(this.selectedConnectorInstanceIds);
       const workflowIds = sessionWorkflows
         .map(workflow => Number.parseInt(workflow && (workflow.workflowId || workflow.id), 10))
         .filter(id => Number.isInteger(id) && id > 0);
@@ -5262,6 +5437,7 @@ var chatApp = new Vue({
       this.currentSessionTitle = '';
       this.currentSessionModules = [];
       this.currentSessionWorkflows = [];
+      this.currentSessionConnectorInstanceIds = null;
       this.currentSessionWorkspaceId = '';
       this.currentSessionWorkspaceName = '';
       this.currentSessionWorkspaceWriteEnabled = false;

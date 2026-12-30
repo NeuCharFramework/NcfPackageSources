@@ -80,6 +80,7 @@
                             :class="{'sidebar-agentitem_active':scrollbarAgentIndex === item.id}" :title="item.name"
                             @@click="handleAgentView(item,index)">
                             {{ item.name }}
+                            <el-tag v-if="item.pendingChangeSetId" type="warning" size="mini">{{ncfST('Frontend.AgentsManager.PendingApproval')}}</el-tag>
                         </div>
                     </template>
                     <div v-else class="df-wn flex-ac flex-jc emptyData"
@@ -107,6 +108,9 @@
                                     <div class="agentCard-statebox" :class="[getStatusColor(aitem,'1')]">
                                         {{ getStatusText(aitem,'1') }}
                                     </div>
+                                    <el-tag v-if="aitem.pendingChangeSetId" type="warning" size="mini" class="agentCard-pendingBadge">
+                                        {{ncfST('Frontend.AgentsManager.PendingApproval')}}
+                                    </el-tag>
                                     <el-tag v-if="aitem.hasPublishedA2A" :type="aitem.publishedA2AEnabled ? 'warning' : 'info'"
                                         size="mini" class="agentCard-a2aBadge">A2A</el-tag>
                                 </div>

@@ -19,8 +19,14 @@ function read(relativePath) {
 }
 
 function languageOptionLabels(source) {
-    return [...source.matchAll(/<option value="[^"]+"[^>]*>([^<]+)<\/option>/g)]
+    const languageSelect = source.match(/<select id="ncf-(?:lang|login-lang|site-lang)"[\s\S]*?<\/select>/);
+    return [...(languageSelect ? languageSelect[0] : '').matchAll(/<option value="[^"]+"[^>]*>([^<]+)<\/option>/g)]
         .map(match => match[1]);
+}
+
+function languageSelectSource(source) {
+    const languageSelect = source.match(/<select id="ncf-(?:lang|login-lang|site-lang)"[\s\S]*?<\/select>/);
+    return languageSelect ? languageSelect[0] : '';
 }
 
 test('language selector labels remain fixed across admin and shared layouts', () => {
@@ -33,7 +39,7 @@ test('language selector labels remain fixed across admin and shared layouts', ()
     for (const file of files) {
         const source = read(file);
         assert.deepEqual(languageOptionLabels(source), expectedLabels, file);
-        assert.doesNotMatch(source, /<option value="[^"]+"[^>]*>@(?:AR|SR)\[/, file);
+        assert.doesNotMatch(languageSelectSource(source), /<option value="[^"]+"[^>]*>@(?:AR|SR)\[/, file);
         assert.match(source, /<select[^>]*data-i18n-skip[^>]*>[\s\S]*<option value="zh-CN"/, file);
     }
 });

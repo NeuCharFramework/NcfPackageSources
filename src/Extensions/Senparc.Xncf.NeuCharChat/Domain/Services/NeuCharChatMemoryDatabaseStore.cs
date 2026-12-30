@@ -25,6 +25,15 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Migrate legacy AdminChat Memory payloads to the NeuCharChat protection purpose.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -44,6 +53,7 @@ public sealed class NeuCharChatMemoryDatabaseStore : INeuCharChatMemoryStore
 {
     private const string CurrentProtectionPurpose = "NCF.NeuCharChat.Memory.Database.v1";
     private const string LegacyProtectionPurpose = "NCF.NeuChar.Memory.Database.v1";
+    private const string AdminChatProtectionPurpose = "NCF.AdminChat.Memory.Database.v1";
 
     private readonly DbContext _db;
     private readonly NeuCharChatMemoryStore _legacy;
@@ -106,8 +116,19 @@ public sealed class NeuCharChatMemoryDatabaseStore : INeuCharChatMemoryStore
             }
             catch (CryptographicException)
             {
-                payload = Protector(tenantId, userId, LegacyProtectionPurpose).Unprotect(row.Payload);
-                usedLegacyPurpose = true;
+                try
+                {
+                    payload = Protector(tenantId, userId, LegacyProtectionPurpose).Unprotect(row.Payload);
+                    usedLegacyPurpose = true;
+                }
+                catch (CryptographicException)
+                {
+                    // NeuCharChat migration copies the old AdminChat payload
+                    // unchanged; re-protect it under the new module purpose.
+                    payload = Protector(tenantId, userId, AdminChatProtectionPurpose)
+                        .Unprotect(row.Payload);
+                    usedLegacyPurpose = true;
+                }
             }
 
             var decodedProfile = JsonSerializer.Deserialize<NeuCharChatMemoryProfile>(payload)

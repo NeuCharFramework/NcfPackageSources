@@ -260,6 +260,44 @@
                         </el-tabs>
                     </div>
                 </el-tab-pane>
+                <el-tab-pane label="虚拟页面" name="virtual-pages">
+                    <div class="module-function-toolbar">
+                        <span>当前 XNCF 模块的 NeuCharPivot 页面</span>
+                        <el-button size="mini" icon="el-icon-s-grid"
+                                   @@click="window.location.href='/Admin/NeuCharPivot/Pages'">
+                            查看全部模块页面
+                        </el-button>
+                    </div>
+                    <el-alert v-if="!data.virtualPages || !data.virtualPages.length"
+                              type="info"
+                              show-icon
+                              :closable="false"
+                              title="当前模块暂无虚拟页面">
+                        <p>可以从全局 NeuCharPivot 虚拟页面目录创建页面，并选择当前模块作为归属。</p>
+                    </el-alert>
+                    <el-card v-for="page in data.virtualPages"
+                             :key="page.pageKey"
+                             class="box-card"
+                             shadow="never">
+                        <div slot="header" class="clearfix">
+                            <span><i :class="page.icon || 'fa fa-file-o'"></i> {{page.title}}</span>
+                            <span style="float:right">
+                                <el-button size="mini" type="primary"
+                                           @@click="openUrl(page.editorUrl, data.xncfModule.state)">
+                                    编辑页面
+                                </el-button>
+                                <el-button size="mini"
+                                           @@click="openUrl(page.runtimeUrl, data.xncfModule.state)">
+                                    打开运行页
+                                </el-button>
+                            </span>
+                        </div>
+                        <p class="box-card-des">PageKey：{{page.pageKey}} · Revision：{{page.currentRevision || 0}}</p>
+                        <el-tag size="mini" :type="page.isPublished ? 'success' : (page.currentRevision ? 'warning' : 'info')">
+                            {{page.isPublished ? '已发布' : (page.currentRevision ? '有草稿' : '未创建')}}
+                        </el-tag>
+                    </el-card>
+                </el-tab-pane>
                 <el-tab-pane label="@AR["Xncf.Capabilities"]" name="capabilities">
                     <el-card class="module-insight-card" v-loading="insights.capabilitiesLoading">
                         <div slot="header"><strong><i class="fa fa-sitemap"></i> @AR["Xncf.ModuleCapabilities"]</strong><el-button size="mini" icon="el-icon-refresh" class="module-insight-refresh" @@click="loadCapabilities">@AR["Xncf.Refresh"]</el-button></div>
@@ -323,7 +361,7 @@
 
     <el-drawer title="ChatAgent · 当前 XNCF 模块" :visible.sync="chat.visible" direction="rtl" size="420px" custom-class="chat-agent-drawer">
         <div class="chat-agent-body">
-            <p>当前引用：<strong>{{data.xncfRegister.menuName}}</strong></p>
+            <p>当前引用：<strong v-if="data.xncfRegister">{{data.xncfRegister.menuName}}</strong></p>
             <el-input type="textarea" :rows="6" v-model="chat.message" placeholder="例如：把高频操作放在第一组，并只暴露必要参数"></el-input>
             <el-select v-model="pivot.aiModelId" placeholder="选择 AI 算力"><el-option v-for="model in pivot.aiModels" :key="model.id" :label="model.name" :value="model.id"></el-option></el-select>
             <el-button type="primary" :loading="pivot.loading" @@click="refinePivotFromChat">发送并更新 Pivot</el-button>

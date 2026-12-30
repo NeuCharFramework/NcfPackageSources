@@ -25,6 +25,18 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261218
+    Change description: Filter enabled Microsoft 365 actions by the scopes granted to the current OAuth token.
+
+    Modified by: Senparc - 20261218
+    Change description: Normalize unique Connector action display-name aliases to canonical keys.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +46,7 @@ using Senparc.Xncf.Connectors;
 using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.Connectors.Domain.Models.DatabaseModel;
 using Senparc.Xncf.MCP.Abstractions;
+using Senparc.Xncf.WorkBuddy.Domain.Services;
 
 namespace Senparc.Xncf.Connectors.Domain.Services;
 
@@ -71,9 +84,10 @@ public sealed class ConnectorGateway : IConnectorGateway
         _logger = logger;
         _microsoft365 = microsoft365;
         _mcpGateway = serviceProvider.GetService<IMcpEndpointGateway>();
-        _providers = providers
+        var providerMap = providers
             .GroupBy(item => item.Describe().Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Last(), StringComparer.OrdinalIgnoreCase);
+        _providers = providerMap;
     }
 
     /// <inheritdoc />
@@ -87,6 +101,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             catalogItems.AddRange(endpoints.Select(ToMcpDescriptor));
         }
         IReadOnlyList<ConnectorDescriptor> catalog = catalogItems
+            .GroupBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
             .OrderBy(item => item.Name, StringComparer.CurrentCulture)
             .ToArray();
         _logger.LogInformation("[Connector] catalog count={Count}", catalog.Count);
@@ -177,7 +193,7 @@ public sealed class ConnectorGateway : IConnectorGateway
             return (false, ConnectorsResource.Get("Error.InstanceNotFound", "The connector to update was not found."), null);
         }
 
-        if (existing != null && !string.Equals(existing.ConnectorKey, descriptor.Key, StringComparison.OrdinalIgnoreCase))
+        if (existing != null && !IsSameProviderKey(existing.ConnectorKey, descriptor.Key, existing.ConfigJson))
         {
             return (false, ConnectorsResource.Get("Error.TypeChangeForbidden", "A saved connector cannot be changed to another type. Create a new connector instead."), null);
         }
@@ -325,7 +341,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             return mcpResult;
         }
 
-        if (!_providers.TryGetValue(entity.ConnectorKey, out var provider))
+        var provider = ResolveProvider(entity);
+        if (provider == null)
         {
             return new ConnectorTestResult(false, ConnectorsResource.Get("Error.TypeNotInstalled", "The connector type is not installed."));
         }
@@ -371,7 +388,8 @@ public sealed class ConnectorGateway : IConnectorGateway
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.Disabled", "The connector does not exist or is disabled."));
         }
 
-        var providerAvailable = _providers.TryGetValue(entity.ConnectorKey, out var provider);
+        var provider = ResolveProvider(entity);
+        var providerAvailable = provider != null;
         var descriptor = providerAvailable
             ? provider!.Describe()
             : await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
@@ -380,11 +398,23 @@ public sealed class ConnectorGateway : IConnectorGateway
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.TypeNotInstalled", "The connector type is not installed."));
         }
 
-        var action = descriptor.Actions.FirstOrDefault(item =>
-            string.Equals(item.Key, actionKey, StringComparison.OrdinalIgnoreCase));
+        var action = ResolveAction(descriptor.Actions, actionKey);
         if (action == null)
         {
+            _logger.LogWarning(
+                "[Connector] action not found instance={InstanceId} requested={RequestedAction} available={AvailableActions}",
+                instanceId,
+                actionKey,
+                string.Join(",", descriptor.Actions.Select(item => $"{item.Key}|{item.Name}")));
             return ConnectorInvocationResult.Fail(ConnectorsResource.Get("Error.ActionNotFound", "This connector does not have the requested action."));
+        }
+        if (!string.Equals(action.Key, actionKey, StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning(
+                "[Connector] normalized action alias instance={InstanceId} requested={RequestedAction} canonical={CanonicalAction}",
+                instanceId,
+                actionKey,
+                action.Key);
         }
 
         var enabledActions = ConnectorConfigurationCodec.ReadList(entity.EnabledActionsJson);
@@ -489,7 +519,8 @@ public sealed class ConnectorGateway : IConnectorGateway
     private Dictionary<string, string> Unprotect(ConnectorInstance entity)
     {
         var values = ConnectorConfigurationCodec.Read(entity.ConfigJson);
-        if (!_providers.TryGetValue(entity.ConnectorKey, out var provider))
+        var provider = ResolveProvider(entity);
+        if (provider == null)
         {
             return values;
         }
@@ -514,7 +545,9 @@ public sealed class ConnectorGateway : IConnectorGateway
         ConnectorInstance entity,
         CancellationToken cancellationToken)
     {
-        var descriptor = await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
+        var provider = ResolveProvider(entity);
+        var descriptor = provider?.Describe()
+            ?? await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
         if (descriptor == null)
         {
             return null;
@@ -525,6 +558,18 @@ public sealed class ConnectorGateway : IConnectorGateway
             .Where(action => enabled.Count == 0
                 || enabled.Any(item => string.Equals(item, action.Key, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
+        if (string.Equals(entity.ConnectorKey, Microsoft365Connector.ProviderKey, StringComparison.OrdinalIgnoreCase))
+        {
+            var status = await _microsoft365.GetStatusAsync(entity.PublicId, cancellationToken).ConfigureAwait(false);
+            if (status.Connected && status.GrantedScopes.Count > 0)
+            {
+                actions = actions
+                    .Where(action => Microsoft365ConnectorService.IsActionAuthorized(
+                        action.Key,
+                        status.GrantedScopes))
+                    .ToArray();
+            }
+        }
         return new ConfiguredConnector
         {
             InstanceId = entity.PublicId,
@@ -545,7 +590,9 @@ public sealed class ConnectorGateway : IConnectorGateway
         ConnectorInstance entity,
         CancellationToken cancellationToken)
     {
-        var descriptor = await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
+        var provider = ResolveProvider(entity);
+        var descriptor = provider?.Describe()
+            ?? await FindDescriptorAsync(entity.ConnectorKey, cancellationToken).ConfigureAwait(false);
         var values = ConnectorConfigurationCodec.Read(entity.ConfigJson);
         var publicValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var secretFields = new List<string>();
@@ -578,7 +625,7 @@ public sealed class ConnectorGateway : IConnectorGateway
         {
             InstanceId = entity.PublicId,
             Name = entity.Name,
-            ConnectorKey = entity.ConnectorKey,
+            ConnectorKey = descriptor?.Key ?? entity.ConnectorKey,
             ConnectorName = descriptor?.Name ?? entity.ConnectorKey,
             Description = entity.Description ?? string.Empty,
             Enabled = entity.Enabled,
@@ -589,6 +636,7 @@ public sealed class ConnectorGateway : IConnectorGateway
             Microsoft365AccountName = microsoft365Status.DisplayName,
             Microsoft365Account = microsoft365Status.UserPrincipalName,
             Microsoft365OwnerAdminUserId = microsoft365Status.OwnerAdminUserId,
+            Microsoft365GrantedScopes = microsoft365Status.GrantedScopes.ToList(),
             LastTestSucceeded = entity.LastTestSucceeded,
             LastTestMessage = entity.LastTestMessage ?? string.Empty,
             LastTestedAt = entity.LastTestedAt
@@ -618,6 +666,50 @@ public sealed class ConnectorGateway : IConnectorGateway
         }).ToArray()
     };
 
+    /// <summary>
+    /// Resolves an action by its canonical key, then by a unique normalized display
+    /// name. Models sometimes return the human-facing MCP tool name instead of the
+    /// provider key; the provider still receives only the canonical key.
+    /// </summary>
+    /// <param name="actions">The actions declared by the connector.</param>
+    /// <param name="requestedKey">The key or display name returned by the model.</param>
+    /// <returns>The resolved action, or null when no unique match exists.</returns>
+    private static ConnectorActionDescriptor? ResolveAction(
+        IReadOnlyList<ConnectorActionDescriptor> actions,
+        string? requestedKey)
+    {
+        if (actions == null || string.IsNullOrWhiteSpace(requestedKey))
+        {
+            return null;
+        }
+
+        var exact = actions.FirstOrDefault(item =>
+            string.Equals(item.Key, requestedKey, StringComparison.OrdinalIgnoreCase));
+        if (exact != null)
+        {
+            return exact;
+        }
+
+        var normalized = NormalizeActionIdentifier(requestedKey);
+        var aliases = actions
+            .Where(item =>
+                string.Equals(NormalizeActionIdentifier(item.Key), normalized, StringComparison.Ordinal)
+                || string.Equals(NormalizeActionIdentifier(item.Name), normalized, StringComparison.Ordinal))
+            .ToList();
+        return aliases.Count == 1 ? aliases[0] : null;
+    }
+
+    /// <summary>
+    /// Normalizes action identifiers for safe display-name alias comparison.
+    /// </summary>
+    /// <param name="value">The candidate action identifier.</param>
+    /// <returns>A lowercase alphanumeric comparison token.</returns>
+    private static string NormalizeActionIdentifier(string? value) =>
+        new string((value ?? string.Empty)
+            .Where(char.IsLetterOrDigit)
+            .Select(char.ToLowerInvariant)
+            .ToArray());
+
     private static bool TryParseMcpEndpointId(string connectorKey, out int endpointId)
     {
         endpointId = 0;
@@ -626,6 +718,26 @@ public sealed class ConnectorGateway : IConnectorGateway
             && int.TryParse(connectorKey[McpKeyPrefix.Length..], out endpointId)
             && endpointId > 0;
     }
+
+    private IConnectorProvider? ResolveProvider(ConnectorInstance entity)
+    {
+        var connectorKey = entity.ConnectorKey;
+        if (string.Equals(connectorKey, WorkBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && CodeBuddyConnector.IsLegacyConfiguration(
+                ConnectorConfigurationCodec.Read(entity.ConfigJson)))
+        {
+            connectorKey = CodeBuddyConnector.ProviderKey;
+        }
+
+        return _providers.TryGetValue(connectorKey, out var provider) ? provider : null;
+    }
+
+    private static bool IsSameProviderKey(string left, string right, string? configJson) =>
+        string.Equals(left, right, StringComparison.OrdinalIgnoreCase)
+        || (string.Equals(left, WorkBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(right, CodeBuddyConnector.ProviderKey, StringComparison.OrdinalIgnoreCase)
+            && CodeBuddyConnector.IsLegacyConfiguration(
+                ConnectorConfigurationCodec.Read(configJson)));
 }
 
 public sealed class ConnectorSaveInput
@@ -672,6 +784,8 @@ public sealed class ConnectorInstanceView
     public string? Microsoft365Account { get; set; }
 
     public int? Microsoft365OwnerAdminUserId { get; set; }
+
+    public List<string> Microsoft365GrantedScopes { get; set; } = [];
 
     public bool? LastTestSucceeded { get; set; }
 

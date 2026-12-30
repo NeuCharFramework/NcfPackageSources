@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Ncf.Database capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -60,7 +63,7 @@ namespace Senparc.Ncf.Database
     /// <summary>
     /// Maintains the mapping between database providers, XNCF database registrations,
     /// and provider-specific runtime DbContext implementations.
-    /// <para>Value for Dictionary<Type/* IXncfDatabase Register type*/, Type/* database XncfDatabaseDbContext type */></para>
+    /// <para>Value for a dictionary from IXncfDatabase Register types to database XncfDatabaseDbContext types.</para>
     /// </summary>
     public class MultipleDatabasePool
         : Dictionary<MultipleDatabaseType, Dictionary<Type/* IXncfDatabase Register type*/, Type/* database XncfDatabaseDbContext type */>>

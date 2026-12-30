@@ -145,3 +145,4 @@ __pycache__/
 *.py[cod]
 *$py.class
 tools/NcfSimulatedSite/
+tools/NcfWebAdminBaseline/Senparc.Web/App_Data/Connectors/*

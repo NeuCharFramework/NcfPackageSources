@@ -1,10 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <Sdk Name="Aspire.AppHost.Sdk" Version="13.4.6" />
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.3-preview.5</Version>
+    <Version>1.0.4-preview.6</Version>
     <PackageReleaseNotes>[2026-07-01] v0.0.1 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
         [2026-07-02] v0.0.1 Updated module behavior and related support.
         1. Updated module behavior and related support.
@@ -77,6 +77,9 @@
         [2026-12-05] v1.0.2-preview.3 Dependency update from Senparc.Xncf.AIKernel to 1.0.0-preview.2
         [2026-12-15] v1.0.2-preview.4 Dependency update from Senparc.Xncf.AgentsManager to 1.0.2-preview.4
         [2026-12-16] v1.0.3-preview.5 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
+        [2026-12-27] v1.0.4-preview.6 Dependency update from Senparc.Web to 1.1.0-preview.6
+        1. Kept project references compatible with the updated Senparc.Web contract.
+        2. Updated referenced Senparc packages for compatibility with the current module integrations.
 </PackageReleaseNotes>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -86,8 +89,8 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.4.6" />
-    <PackageReference Include="Senparc.Ncf.Core" Version="0.23.14.7-preview" />
-    <!--<PackageReference Include="Senparc.Ncf.Core" Version="0.23.3.4-preview1" />-->
+    <PackageReference Include="Senparc.Ncf.Core" Version="1.0.0-preview.2" />
+    <!--<PackageReference Include="Senparc.Ncf.Core" Version="1.0.0-preview.2" />-->
 	  <!--<ProjectReference Include="..\..\..\src\Basic\Senparc.Ncf.Core\Senparc.Ncf.Core.csproj" />-->
   </ItemGroup>
 

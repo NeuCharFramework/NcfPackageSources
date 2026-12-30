@@ -69,6 +69,56 @@ public class LoopingChangeSetEntityTests
     }
 
     [TestMethod]
+    public void Entity_CreatesAndConsumesOwnerApprovalNotification()
+    {
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: 11,
+            ownerId: 42,
+            actorId: "actor-1",
+            targetType: ChangeSetTargetType.PivotPage,
+            targetId: "module:overview",
+            intent: "Create page",
+            riskClass: CapabilityRiskClass.R2);
+
+        var entity = new LoopingChangeSet(descriptor);
+        entity.SetStatus(ChangeSetStatus.Planned);
+        entity.SetStatus(ChangeSetStatus.AwaitingApproval);
+        entity.Approve(43);
+
+        Assert.AreEqual(ChangeSetStatus.Approved, entity.Status);
+        Assert.IsFalse(entity.OwnerNotificationConsumed);
+        Assert.AreEqual("approved", entity.OwnerNotificationKind);
+        Assert.IsNotNull(entity.OwnerNotificationAt);
+
+        entity.ConsumeOwnerNotification();
+
+        Assert.IsTrue(entity.OwnerNotificationConsumed);
+    }
+
+    [TestMethod]
+    public void Entity_CreatesOwnerNotificationForRejection()
+    {
+        var descriptor = ChangeSetDescriptor.CreateDraft(
+            tenantId: 11,
+            ownerId: 42,
+            actorId: "actor-1",
+            targetType: ChangeSetTargetType.Workflow,
+            targetId: "workflow-7",
+            intent: "Change workflow",
+            riskClass: CapabilityRiskClass.R2);
+
+        var entity = new LoopingChangeSet(descriptor);
+        entity.SetStatus(ChangeSetStatus.Planned);
+        entity.SetStatus(ChangeSetStatus.AwaitingApproval);
+        entity.Reject(43, "Needs a smaller scope.");
+
+        Assert.AreEqual(ChangeSetStatus.Rejected, entity.Status);
+        Assert.IsFalse(entity.OwnerNotificationConsumed);
+        Assert.AreEqual("rejected", entity.OwnerNotificationKind);
+        Assert.IsNotNull(entity.OwnerNotificationAt);
+    }
+
+    [TestMethod]
     public void Evidence_StoresOnlyBoundedAuditMetadata()
     {
         var evidence = new LoopingChangeSetEvidence(

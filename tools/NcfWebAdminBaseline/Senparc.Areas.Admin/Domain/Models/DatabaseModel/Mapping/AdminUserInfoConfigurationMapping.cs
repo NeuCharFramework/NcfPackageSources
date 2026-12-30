@@ -13,6 +13,12 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261222
+    Change description: Expand Admin password storage for post-quantum password envelopes.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +42,7 @@ namespace Senparc.Areas.Admin.Models
 
             //builder.Property(e => e.LastLoginTime).HasColumnType("datetime");
 
-            builder.Property(e => e.Password).HasMaxLength(250);
+            builder.Property(e => e.Password).HasMaxLength(4096);
 
             builder.Property(e => e.PasswordSalt)
                 .HasMaxLength(100)

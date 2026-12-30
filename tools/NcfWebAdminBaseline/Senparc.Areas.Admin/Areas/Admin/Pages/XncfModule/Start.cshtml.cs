@@ -25,6 +25,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -73,6 +76,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
         NeuCharPivotService neuCharPivotService,
         NeuCharPivotFunctionService neuCharPivotFunctionService,
         NeuCharPivotLoopTaskService neuCharPivotLoopTaskService,
+        NeuCharPivotVirtualPageService neuCharPivotVirtualPageService,
         NeuCharExecutionLogService neuCharExecutionLogService,
         NeuCharParameterProtector neuCharParameterProtector,
         IEventBusRequestClient eventBusRequestClient,
@@ -91,6 +95,7 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
         private readonly NeuCharPivotService _neuCharPivotService = neuCharPivotService;
         private readonly NeuCharPivotFunctionService _neuCharPivotFunctionService = neuCharPivotFunctionService;
         private readonly NeuCharPivotLoopTaskService _neuCharPivotLoopTaskService = neuCharPivotLoopTaskService;
+        private readonly NeuCharPivotVirtualPageService _neuCharPivotVirtualPageService = neuCharPivotVirtualPageService;
         private readonly NeuCharExecutionLogService _neuCharExecutionLogService = neuCharExecutionLogService;
         private readonly NeuCharParameterProtector _neuCharParameterProtector = neuCharParameterProtector;
         private readonly IEventBusRequestClient _eventBusRequestClient = eventBusRequestClient;
@@ -743,14 +748,22 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
             bool mustUpdate = false;
             if (uid.IsNullOrEmpty())
             {
-                throw new Exception(_localizer["Xncf.ModuleIdNotProvided"]);
+                return BadRequest(new
+                {
+                    success = false,
+                    msg = _localizer["Xncf.ModuleIdNotProvided"].Value
+                });
             }
 
             Ncf.Core.Models.DataBaseModel.XncfModule xncfModule = await _xncfModuleService.GetObjectAsync(z => z.Uid == uid).ConfigureAwait(false);
 
             if (xncfModule == null)
             {
-                throw new Exception(_localizer["Xncf.ModuleNotAdded"]);
+                return NotFound(new
+                {
+                    success = false,
+                    msg = _localizer["Xncf.ModuleNotAdded"].Value
+                });
             }
             IEnumerable<string> xncfModuleUpdateLog = new List<string>();
             if (!xncfModule.UpdateLog.IsNullOrEmpty())
@@ -788,6 +801,8 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                         Interfaces = Array.Empty<string>(),
                         FunctionCount = 0,
                         registeredThreadInfo = Array.Empty<object>()
+                        ,
+                        virtualPages = Array.Empty<object>()
                     }
                 });
             }
@@ -825,6 +840,16 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
             }
 
             IEnumerable<KeyValuePair<ThreadInfo, Thread>> registeredThreadInfo = xncfRegister.RegisteredThreadInfo;
+            var virtualPages = await _neuCharPivotVirtualPageService.GetCatalogAsync(
+                    _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                    uid,
+                    HttpContext.RequestAborted)
+                .ConfigureAwait(false);
+            var moduleMenu = await _neuCharPivotVirtualPageService.BuildModuleMenuAsync(
+                    xncfRegister,
+                    _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0,
+                    HttpContext.RequestAborted)
+                .ConfigureAwait(false);
             return Ok(new
             {
                 mustUpdate,
@@ -837,7 +862,8 @@ namespace Senparc.Areas.Admin.Areas.Admin.Pages
                     xncfRegister.Icon,
                     xncfRegister.Version,
                     xncfRegister.Uid,
-                    areaPageMenuItems = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuItems ?? new List<Ncf.Core.Areas.AreaPageMenuItem>(),
+                    areaPageMenuItems = moduleMenu,
+                    virtualPages,
                     Interfaces = xncfRegister.GetType().GetInterfaces().Select(z => z.Name),
                     FunctionCount = functionParameterInfoCollection.Count,
                     registeredThreadInfo = xncfRegister.RegisteredThreadInfo.Select(z => new

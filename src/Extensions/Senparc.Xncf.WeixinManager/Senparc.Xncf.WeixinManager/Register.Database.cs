@@ -3,6 +3,20 @@
     Copyright (C) 2026 Senparc
 
     File name: Register.Database.cs
+    File description: Registers the Senparc.Xncf.WeixinManager module services.
+
+    Created by: Senparc - 20250712
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
+﻿/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.Database.cs
     File description: Register.Database related implementation
 
     Created by: Senparc - 20250712
@@ -54,10 +68,26 @@ namespace Senparc.Xncf.WeixinManager
             modelBuilder.ApplyConfiguration(new UserTag_WeixinUserConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinUserConfigurationMapping());
             modelBuilder.ApplyConfiguration(new UserTagConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new MpAccountConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawMessageReceiptConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawMessageRecordConfigurationMapping());
             modelBuilder.ApplyConfiguration(new WeixinClawBindingProfileConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAuditLogConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMediaAssetConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticleConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticleVersionConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinArticlePublishRecordConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMenuVersionConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAutoReplyRuleConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinMessageRecordConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinTemplateMessageTaskConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinGroupMessageTaskConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinAnalyticsSnapshotConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinQrCodeCampaignConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinCustomerServiceConversationConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinCustomerServiceMessageConfigurationMapping());
+            modelBuilder.ApplyConfiguration(new WeixinOpenPlatformAuthorizerConfigurationMapping());
         }
 
         /// <summary>

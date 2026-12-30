@@ -49,4 +49,35 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Seul un ChangeSet promu peut être annulé et une référence d’annulation est requise.</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>La révision cible du ChangeSet est absente ou obsolète.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>La cible n'a pas pu être publiée.</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>Un motif de rejet est requis.</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>Exécuter l’autocontrôle de sécurité</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>Contrôles réservés aux administrateurs du hachage des mots de passe, des capacités PQC, des répertoires de clés et de la configuration de signature JWT</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>Réussi</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>Hachage des mots de passe</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Les hachages Argon2id peuvent être créés et vérifiés correctement.</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>L’autocontrôle Argon2id a échoué ; le système ne peut pas créer ou vérifier de manière fiable le nouveau format de hachage des mots de passe.</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>Environnement cryptographique post-quantique</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>MLKem.IsSupported est false pour le fournisseur cryptographique actif ; les nouvelles valeurs continueront d’utiliser la protection v1 compatible.</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>Déployez un environnement Windows compatible PQC ou une image Linux avec OpenSSL 3.5 ou version ultérieure.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>ML-KEM est pris en charge, mais aucun fournisseur de clés post-quantiques n’est enregistré.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>Vérifiez l’enregistrement par injection de dépendances de IPostQuantumKeyProvider.</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 et le fournisseur de clés post-quantiques sont activés.</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>Clé de signature JWT</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey n’est pas configurée.</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey est encore une valeur d’espace réservé de modèle.</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>Fournissez par une configuration sécurisée une clé aléatoire à haute entropie d’au moins 32 octets.</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey fait moins de 32 octets.</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>Remplacez-la par une clé aléatoire à haute entropie d’au moins 32 octets.</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>La clé de signature JWT respecte la longueur minimale actuelle.</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>Répertoire des clés cryptographiques</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} n’existe pas encore.</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>Confirmez l’accès persistant en écriture et restaurez ou renouvelez le matériel de clé manquant.</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} existe ; auditez séparément les ACL Windows selon la stratégie de l’hôte.</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} existe et ses permissions Unix ne sont pas ouvertes au groupe ni aux autres utilisateurs.</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>{0} accorde des permissions trop larges au groupe ou aux autres utilisateurs.</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>Limitez le répertoire et les fichiers de clés privées au compte de l’application.</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} existe, mais ses permissions n’ont pas pu être lues.</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>Demandez aux opérations de vérifier l’ACL du répertoire ou les permissions Unix.</value></data>
 </root>

@@ -261,6 +261,9 @@
   <data name="Frontend.KnowledgeBase.Records" xml:space="preserve">
     <value>件</value>
   </data>
+  <data name="Frontend.KnowledgeBase.TotalRecords" xml:space="preserve">
+    <value>合計 {0} 件</value>
+  </data>
   <data name="Frontend.KnowledgeBase.PleaseFillIn" xml:space="preserve">
     <value>記入してください</value>
   </data>

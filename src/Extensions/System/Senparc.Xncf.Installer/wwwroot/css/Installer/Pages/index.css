@@ -260,6 +260,74 @@ html {
     margin-top: 18px;
 }
 
+#install_success_info .ncf-install-password-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ncf-install-password-label {
+    flex: 0 0 auto;
+}
+
+.ncf-install-secret-control {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    background: #ffffff;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ncf-install-secret-input {
+    width: 180px;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #14532d;
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.ncf-install-secret-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid #bbf7d0;
+    background: transparent;
+    color: #166534;
+    cursor: pointer;
+}
+
+.ncf-install-secret-button:hover,
+.ncf-install-secret-button:focus-visible {
+    background: #dcfce7;
+    outline: 0;
+}
+
+.ncf-install-security-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 14px 0 4px;
+    padding: 12px 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    line-height: 1.5;
+}
+
+.ncf-install-security-notice strong {
+    color: #1e40af;
+}
+
 #install_success_info a {
     color: var(--ncf-install-accent);
     font-weight: 600;
@@ -297,5 +365,19 @@ a.option_block.disabled {
     .ncf-install-brand {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    #install_success_info .ncf-install-password-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ncf-install-secret-control {
+        width: 100%;
+    }
+
+    .ncf-install-secret-input {
+        flex: 1;
+        width: auto;
     }
 }

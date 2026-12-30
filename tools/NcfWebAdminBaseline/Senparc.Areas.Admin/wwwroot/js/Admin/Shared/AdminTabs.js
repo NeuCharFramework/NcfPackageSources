@@ -7,6 +7,7 @@
     'use strict';
 
     var MAX_ADMIN_TABS = 16;
+    var MAX_PINNED_TABS = 3;
     var STORAGE_KEY = 'ncf.admin.pageTabs';
     var STRIPPED_PARAMS = { embedded: true, ncfShell: true, ncfOpen: true, ncfTab: true };
     var moduleNameCache = Object.create(null);
@@ -115,7 +116,8 @@
         }
         try {
             var url = new URL(String(rawUrl), baseHref || 'http://localhost/Admin/Index');
-            return String(url.searchParams.get('uid') || '').trim();
+            var uid = String(url.searchParams.get('uid') || '').trim();
+            return /^(undefined|null)$/i.test(uid) ? '' : uid;
         } catch (error) {
             return '';
         }
@@ -127,7 +129,8 @@
         }
         try {
             var url = new URL(String(rawUrl), baseHref || 'http://localhost/Admin/Index');
-            return String(url.searchParams.get('moduleUid') || url.searchParams.get('uid') || '').trim();
+            var moduleUid = String(url.searchParams.get('moduleUid') || url.searchParams.get('uid') || '').trim();
+            return /^(undefined|null)$/i.test(moduleUid) ? '' : moduleUid;
         } catch (error) {
             return '';
         }
@@ -283,6 +286,8 @@
             enabled: !!state.enabled,
             shellId: state.shellId,
             activeId: state.activeId,
+            maximized: !!state.maximized,
+            maximizedTabId: state.maximizedTabId || '',
             tabs: (state.tabs || []).map(function (tab) {
                 return {
                     id: tab.id,
@@ -302,11 +307,26 @@
                     sourceTabMenuIndex: tab.sourceTabMenuIndex || null,
                     sourceTabModuleName: tab.sourceTabModuleName || '',
                     isShell: !!tab.isShell,
+                    pinned: !!tab.pinned,
                     loaded: !!tab.loaded,
                     openedAt: tab.openedAt || 0
                 };
             })
         };
+    }
+
+    function normalizePinnedTabs(tabs) {
+        var pinnedCount = 0;
+        (tabs || []).forEach(function (tab) {
+            if (tab.isShell || !tab.pinned) {
+                return;
+            }
+            pinnedCount += 1;
+            if (pinnedCount > MAX_PINNED_TABS) {
+                tab.pinned = false;
+            }
+        });
+        return tabs;
     }
 
     function trimTabs(tabs, activeId, shellId) {
@@ -315,7 +335,7 @@
             var index = -1;
             var oldest = Infinity;
             copy.forEach(function (tab, tabIndex) {
-                if (tab.id === activeId || tab.id === shellId || tab.isShell) {
+                if (tab.id === activeId || tab.id === shellId || tab.isShell || tab.pinned) {
                     return;
                 }
                 var openedAt = tab.openedAt || 0;
@@ -353,6 +373,7 @@
             sourceTabMenuIndex: options.sourceTabMenuIndex || null,
             sourceTabModuleName: options.sourceTabModuleName || '',
             isShell: isShell,
+            pinned: !isShell && !!options.pinned,
             loaded: !isShell && !!options.loaded,
             openedAt: options.openedAt || 0
         };
@@ -410,6 +431,7 @@
                 sourceTabTitle: item.sourceTabTitle,
                 sourceTabMenuIndex: item.sourceTabMenuIndex,
                 sourceTabModuleName: item.sourceTabModuleName,
+                pinned: item.pinned,
                 untitled: untitled,
                 homeTitle: homeTitle,
                 openedAt: item.openedAt || 0,
@@ -442,7 +464,7 @@
                 tab.title = homeTitle;
             }
         });
-        tabs = pinHomeTab(tabs);
+        tabs = pinHomeTab(normalizePinnedTabs(tabs));
 
         var activeId = shell.id;
         var opened = settings.openUrl ? parseAdminUrl(settings.openUrl, settings.shellHref) : null;
@@ -490,7 +512,9 @@
             enabled: true,
             shellId: shell.id,
             activeId: activeId,
-            tabs: pinHomeTab(trimTabs(tabs, activeId, shell.id))
+            maximized: false,
+            maximizedTabId: '',
+            tabs: pinHomeTab(normalizePinnedTabs(trimTabs(tabs, activeId, shell.id)))
         };
     }
 
@@ -562,7 +586,8 @@
         });
         current.tabs.push(created);
         current.activeId = created.id;
-        current.tabs = pinHomeTab(trimTabs(current.tabs, current.activeId, current.shellId));
+        current.tabs = pinHomeTab(normalizePinnedTabs(
+            trimTabs(current.tabs, current.activeId, current.shellId)));
         var active = null;
         current.tabs.forEach(function (tab) {
             if (tab.id === current.activeId) {
@@ -605,7 +630,12 @@
             return current;
         }
         var closingActive = current.activeId === id;
+        var closingMaximized = current.maximizedTabId === id;
         current.tabs.splice(index, 1);
+        if (closingMaximized) {
+            current.maximized = false;
+            current.maximizedTabId = '';
+        }
         if (closingActive) {
             var neighbor = current.tabs[index] || current.tabs[index - 1] || current.tabs[0];
             current.activeId = neighbor.id;
@@ -615,6 +645,82 @@
                 }
             });
         }
+        return current;
+    }
+
+    function closeOtherTabs(state, id) {
+        var current = cloneState(state);
+        var target = null;
+        current.tabs.forEach(function (tab) {
+            if (tab.id === id) {
+                target = tab;
+            }
+        });
+        if (!target) {
+            return current;
+        }
+
+        current.tabs = current.tabs.filter(function (tab) {
+            return tab.isShell || tab.pinned || tab.id === target.id;
+        });
+        current.activeId = target.id;
+        current.tabs.forEach(function (tab) {
+            if (tab.id === current.activeId && !tab.isShell) {
+                tab.loaded = true;
+            }
+        });
+        if (current.maximizedTabId && !current.tabs.some(function (tab) {
+            return tab.id === current.maximizedTabId;
+        })) {
+            current.maximized = false;
+            current.maximizedTabId = '';
+        }
+        return current;
+    }
+
+    function toggleTabPinned(state, id) {
+        var current = cloneState(state);
+        var target = null;
+        current.tabs.forEach(function (tab) {
+            if (tab.id === id) {
+                target = tab;
+            }
+        });
+        if (!target || target.isShell) {
+            return { state: current, changed: false, pinned: false, limitReached: false, tab: target };
+        }
+        if (!target.pinned) {
+            var pinnedCount = current.tabs.filter(function (tab) {
+                return !tab.isShell && tab.pinned;
+            }).length;
+            if (pinnedCount >= MAX_PINNED_TABS) {
+                return { state: current, changed: false, pinned: false, limitReached: true, tab: target };
+            }
+        }
+        target.pinned = !target.pinned;
+        return {
+            state: current,
+            changed: true,
+            pinned: target.pinned,
+            limitReached: false,
+            tab: target
+        };
+    }
+
+    function toggleTabMaximized(state, id) {
+        var current = cloneState(state);
+        var target = current.tabs.find(function (tab) { return tab.id === id; });
+        if (!target || target.isShell) {
+            return current;
+        }
+        if (current.maximized && current.maximizedTabId === id) {
+            current.maximized = false;
+            current.maximizedTabId = '';
+            return current;
+        }
+        current = activateTab(current, id);
+        current.maximized = true;
+        current.maximizedTabId = id;
         return current;
     }
 
@@ -908,6 +1014,7 @@
                         sourceTabTitle: tab.sourceTabTitle || '',
                         sourceTabMenuIndex: tab.sourceTabMenuIndex || null,
                         sourceTabModuleName: tab.sourceTabModuleName || '',
+                        pinned: !!tab.pinned,
                         openedAt: tab.openedAt
                     };
                 })
@@ -925,6 +1032,8 @@
         current.enabled = !!next.enabled;
         current.shellId = next.shellId || '';
         current.activeId = next.activeId || '';
+        current.maximized = !!next.maximized;
+        current.maximizedTabId = next.maximizedTabId || '';
         var ordered = [];
         (next.tabs || []).forEach(function (tab) {
             var found = null;
@@ -952,6 +1061,7 @@
                     sourceTabMenuIndex: tab.sourceTabMenuIndex || null,
                     sourceTabModuleName: tab.sourceTabModuleName || '',
                     isShell: !!tab.isShell,
+                    pinned: !!tab.pinned,
                     loaded: !!tab.loaded,
                     openedAt: tab.openedAt || 0
                 });
@@ -973,6 +1083,7 @@
             found.sourceTabMenuIndex = tab.sourceTabMenuIndex || null;
             found.sourceTabModuleName = tab.sourceTabModuleName || '';
             found.isShell = !!tab.isShell;
+            found.pinned = !!tab.pinned;
             found.loaded = !!found.loaded || !!tab.loaded;
             found.openedAt = tab.openedAt || found.openedAt || 0;
             ordered.push(found);
@@ -1069,7 +1180,7 @@
             bindTabScroller();
             var scroller = root.document.querySelector('.admin-page-tabs-scroller');
             var active = root.document.querySelector('.admin-page-tab.is-active');
-            if (scroller && active) {
+            if (scroller && active && active.closest('.admin-page-tabs-scroller')) {
                 var left = active.offsetLeft;
                 var right = left + active.offsetWidth;
                 if (left < scroller.scrollLeft) {
@@ -1132,6 +1243,9 @@
         }
         scrollActiveTabIntoView();
         syncShellLocation(next);
+        if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+            root.dispatchEvent(new root.CustomEvent('ncf-admin-tabs-changed', { detail: next }));
+        }
         console.debug('[NCF][AdminTabs]', reason, active && active.url, 'tabs', (next.tabs || []).length);
         return active;
     }
@@ -1455,18 +1569,34 @@
             publish(activateTab(snapshot(), id), 'activate');
         };
 
-        root.ncfRefreshActiveAdminTab = function () {
-            var activeId = String(snapshot().activeId || '');
+        root.ncfRefreshAdminTab = function (id) {
+            var tabId = String(id || '');
+            if (!tabId) {
+                return false;
+            }
+            var current = snapshot();
+            if (tabId === current.shellId) {
+                if (!root.location || typeof root.location.reload !== 'function') {
+                    console.error('[NCF][AdminTabs] Admin shell is unavailable:', tabId);
+                    return false;
+                }
+                root.location.reload();
+                return true;
+            }
             var frames = root.document.querySelectorAll('.admin-tab-frame');
             var frame = Array.from(frames).find(function (item) {
-                return item.getAttribute('data-tab-id') === activeId;
+                return item.getAttribute('data-tab-id') === tabId;
             });
             if (!frame || !frame.contentWindow) {
-                console.error('[NCF][AdminTabs] Active iframe is unavailable:', activeId);
+                console.error('[NCF][AdminTabs] Iframe is unavailable:', tabId);
                 return false;
             }
             frame.contentWindow.location.reload();
             return true;
+        };
+
+        root.ncfRefreshActiveAdminTab = function () {
+            return root.ncfRefreshAdminTab(snapshot().activeId);
         };
 
         root.ncfReturnAdminTabToSource = function (id) {
@@ -1483,18 +1613,122 @@
 
         root.ncfScrollAdminTabs = scrollAdminTabs;
 
+        function setContextMenuLayer(visible) {
+            if (root.document && root.document.body && root.document.body.classList) {
+                root.document.body.classList.toggle('ncf-admin-tab-context-open', !!visible);
+            }
+        }
+
+        root.ncfCloseAdminTabContextMenu = function () {
+            var contextMenu = root.Store.state.adminTabs.contextMenu;
+            contextMenu.visible = false;
+            contextMenu.tabId = '';
+            setContextMenuLayer(false);
+        };
+
+        root.ncfOpenAdminTabContextMenu = function (id, event) {
+            var target = snapshot().tabs.find(function (tab) { return tab.id === id; });
+            if (!target || !event) {
+                return;
+            }
+            var contextMenu = root.Store.state.adminTabs.contextMenu;
+            var viewportWidth = root.innerWidth || (root.document.documentElement &&
+                root.document.documentElement.clientWidth) || 1024;
+            var viewportHeight = root.innerHeight || (root.document.documentElement &&
+                root.document.documentElement.clientHeight) || 768;
+            contextMenu.x = Math.max(8, Math.min(event.clientX || 0, viewportWidth - 220));
+            contextMenu.y = Math.max(8, Math.min(event.clientY || 0, viewportHeight - 150));
+            contextMenu.tabId = id;
+            contextMenu.visible = true;
+            setContextMenuLayer(true);
+        };
+
         root.ncfCloseAdminTab = function (id) {
             var next = closeTab(snapshot(), id);
             if (next.activeId === snapshot().activeId && next.tabs.length === snapshot().tabs.length) {
                 return;
             }
+            root.ncfCloseAdminTabContextMenu();
             publish(next, 'close');
+        };
+
+        root.ncfCanCloseOtherAdminTabs = function (id) {
+            var current = snapshot();
+            return current.tabs.some(function (tab) {
+                return !tab.isShell && !tab.pinned && tab.id !== id;
+            });
+        };
+
+        root.ncfCloseOtherAdminTabs = function (id) {
+            var current = snapshot();
+            var next = closeOtherTabs(current, id);
+            if (next.tabs.length === current.tabs.length && next.activeId === current.activeId) {
+                root.ncfCloseAdminTabContextMenu();
+                return;
+            }
+            root.ncfCloseAdminTabContextMenu();
+            publish(next, 'close-others');
+        };
+
+        root.ncfToggleAdminTabPinned = function (id) {
+            var result = toggleTabPinned(snapshot(), id);
+            root.ncfCloseAdminTabContextMenu();
+            if (result.limitReached) {
+                var message = textOf('maxPinned', '最多只能固定 3 个标签');
+                if (typeof root.ncfShowAdminMessage === 'function') {
+                    root.ncfShowAdminMessage({ type: 'warning', message: message });
+                } else {
+                    console.warn('[NCF][AdminTabs] ' + message);
+                }
+                return false;
+            }
+            if (!result.changed) {
+                return false;
+            }
+            publish(result.state, result.pinned ? 'pin' : 'unpin');
+            return true;
+        };
+
+        root.ncfToggleAdminTabMaximized = function (id) {
+            var current = snapshot();
+            var next = toggleTabMaximized(current, id);
+            if (next.maximized === current.maximized &&
+                next.maximizedTabId === current.maximizedTabId &&
+                next.activeId === current.activeId) {
+                return false;
+            }
+            root.ncfCloseAdminTabContextMenu();
+            publish(next, next.maximized ? 'maximize' : 'restore');
+            return true;
         };
 
         root.ncfSyncAdminTabsWithMenu = function (menuList) {
             var applied = applyMenuTitles(snapshot(), menuList, root.location.href);
             publish(applied.state, 'menu');
         };
+
+        root.ncfCloseAdminTabContextMenu();
+        root.document.addEventListener('click', function (event) {
+            var target = event.target;
+            if (target && target.closest && target.closest('.admin-page-tab-context-menu')) {
+                return;
+            }
+            root.ncfCloseAdminTabContextMenu();
+        });
+        root.document.addEventListener('contextmenu', function (event) {
+            var target = event.target;
+            if (target && target.closest &&
+                (target.closest('.admin-page-tab') || target.closest('.admin-page-tab-context-menu'))) {
+                return;
+            }
+            root.ncfCloseAdminTabContextMenu();
+        });
+        root.document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                root.ncfCloseAdminTabContextMenu();
+            }
+        });
+        root.addEventListener('resize', root.ncfCloseAdminTabContextMenu);
 
         root.ncfAdminTabFrameLoad = function (tab, event) {
             var frame = event && event.target;
@@ -1573,6 +1807,30 @@
                 root.ncfCloseAdminTab(id);
             }
         };
+        root.Vue.prototype.ncfOpenAdminTabContextMenu = function (id, event) {
+            if (typeof root.ncfOpenAdminTabContextMenu === 'function') {
+                root.ncfOpenAdminTabContextMenu(id, event);
+            }
+        };
+        root.Vue.prototype.ncfCloseOtherAdminTabs = function (id) {
+            if (typeof root.ncfCloseOtherAdminTabs === 'function') {
+                root.ncfCloseOtherAdminTabs(id);
+            }
+        };
+        root.Vue.prototype.ncfToggleAdminTabPinned = function (id) {
+            if (typeof root.ncfToggleAdminTabPinned === 'function') {
+                root.ncfToggleAdminTabPinned(id);
+            }
+        };
+        root.Vue.prototype.ncfToggleAdminTabMaximized = function (id) {
+            if (typeof root.ncfToggleAdminTabMaximized === 'function') {
+                root.ncfToggleAdminTabMaximized(id);
+            }
+        };
+        root.Vue.prototype.ncfCanCloseOtherAdminTabs = function (id) {
+            return typeof root.ncfCanCloseOtherAdminTabs === 'function'
+                && root.ncfCanCloseOtherAdminTabs(id);
+        };
         root.Vue.prototype.ncfAdminTabFrameLoad = function (tab, event) {
             if (typeof root.ncfAdminTabFrameLoad === 'function') {
                 root.ncfAdminTabFrameLoad(tab, event);
@@ -1596,6 +1854,10 @@
         root.Vue.prototype.ncfAdminTabCurrentPageLabel = textOf('currentPage', '当前页面');
         root.Vue.prototype.ncfAdminTabScrollLeftLabel = textOf('scrollLeft', '向左查看标签');
         root.Vue.prototype.ncfAdminTabScrollRightLabel = textOf('scrollRight', '向右查看标签');
+        root.Vue.prototype.ncfAdminTabCloseOthersLabel = textOf('closeOthers', '除此之外全部关闭');
+        root.Vue.prototype.ncfAdminTabPinLabel = textOf('pin', '固定');
+        root.Vue.prototype.ncfAdminTabUnpinLabel = textOf('unpin', '取消固定');
+        root.Vue.prototype.ncfAdminTabMaxPinnedLabel = textOf('maxPinned', '最多只能固定 3 个标签');
         if (root.Vue.mixin) {
             root.Vue.mixin({
                 mounted: function () {
@@ -1618,12 +1880,16 @@
 
     var api = {
         MAX_ADMIN_TABS: MAX_ADMIN_TABS,
+        MAX_PINNED_TABS: MAX_PINNED_TABS,
         STORAGE_KEY: STORAGE_KEY,
         parseAdminUrl: parseAdminUrl,
         createInitialState: createInitialState,
         openTab: openTab,
         activateTab: activateTab,
         closeTab: closeTab,
+        closeOtherTabs: closeOtherTabs,
+        toggleTabPinned: toggleTabPinned,
+        toggleTabMaximized: toggleTabMaximized,
         applyMenuTitles: applyMenuTitles,
         updateTabPageTitle: updateTabPageTitle,
         returnToSource: returnToSource,

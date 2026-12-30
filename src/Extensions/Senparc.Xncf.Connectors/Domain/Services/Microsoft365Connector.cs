@@ -3,7 +3,7 @@
     Copyright (C) 2026 Senparc
 
     File name: Microsoft365Connector.cs
-    File description: Microsoft 365 OAuth connector for per-user Microsoft Graph access
+    File description: Microsoft 365 Web OAuth connector for per-user Microsoft Graph access
 
     Created by: Senparc - 20261203
 
@@ -12,6 +12,15 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.5 Improve connector action selection and OAuth result handling.
+
+    Modified by: Senparc - 20261218
+    Change description: Add mail-folder and Mail.ReadWrite actions with delegated-scope metadata.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
 
 ----------------------------------------------------------------*/
 
@@ -28,6 +37,10 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
     public const string ReadCalendarAction = "read-calendar";
     public const string ReadPlannerAction = "read-planner-tasks";
     public const string ReadTodoAction = "read-todo-tasks";
+    public const string ListMailFoldersAction = "list-mail-folders";
+    public const string CreateMailDraftAction = "create-mail-draft";
+    public const string UpdateMailAction = "update-mail";
+    public const string DeleteMailAction = "delete-mail";
     public const string SendMailAction = "send-mail-to-self";
 
     public ConnectorDescriptor Describe() => new()
@@ -46,9 +59,20 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
                 Label = ConnectorsResource.Get("Connector.M365.ClientId", "Application (client) ID"),
                 Description = ConnectorsResource.Get(
                     "Connector.M365.ClientId.Description",
-                    "The Entra application configured as a public client for Authorization Code with PKCE. Do not enter a client secret."),
+                    "The Entra application (client) ID for the Entra Web platform. Do not enter the Object ID or secret ID."),
                 Required = true,
                 Placeholder = "00000000-0000-0000-0000-000000000000"
+            },
+            new()
+            {
+                Key = "clientSecret",
+                Label = ConnectorsResource.Get("Connector.M365.ClientSecret", "Client secret"),
+                Description = ConnectorsResource.Get(
+                    "Connector.M365.ClientSecret.Description",
+                    "Create this secret under Certificates & secrets in the Entra app registration. It is encrypted and stored only on this server."),
+                Kind = ConnectorFieldKind.Secret,
+                Required = true,
+                Placeholder = "Paste the client secret value, not its secret ID"
             },
             new()
             {
@@ -70,7 +94,8 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
             Action(ReadMailAction, "Connector.M365.Action.Mail",
                 "Read the signed-in user's recent Outlook mail metadata.",
                 Parameter("startTime", "Start time", false),
-                Parameter("endTime", "End time", false)),
+                Parameter("endTime", "End time", false),
+                Parameter("folderId", "Mail folder ID", false)),
             Action(ReadCalendarAction, "Connector.M365.Action.Calendar",
                 "Read the signed-in user's Outlook calendar events.",
                 Parameter("startTime", "Start time", false),
@@ -79,6 +104,21 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
                 "Read Planner tasks assigned to the signed-in user."),
             Action(ReadTodoAction, "Connector.M365.Action.Todo",
                 "Read the signed-in user's Microsoft To Do task lists and tasks."),
+            Action(ListMailFoldersAction, "Connector.M365.Action.MailFolders",
+                "List the signed-in user's Outlook mail folders."),
+            Action(CreateMailDraftAction, "Connector.M365.Action.CreateMailDraft",
+                "Create an Outlook mail draft.",
+                Parameter("subject", "Subject", true),
+                Parameter("body", "Body", true)),
+            Action(UpdateMailAction, "Connector.M365.Action.UpdateMail",
+                "Update an Outlook message.",
+                Parameter("messageId", "Message ID", true),
+                Parameter("subject", "Subject", false),
+                Parameter("body", "Body", false),
+                Parameter("isRead", "Read state", false)),
+            Action(DeleteMailAction, "Connector.M365.Action.DeleteMail",
+                "Delete an Outlook message.",
+                Parameter("messageId", "Message ID", true)),
             Action(SendMailAction, "Connector.M365.Action.SendMail",
                 "Send a summary to the signed-in user's own mailbox. This action requires separate Mail.Send authorization.",
                 Parameter("subject", "Subject", true),
@@ -117,7 +157,7 @@ public sealed class Microsoft365Connector(Microsoft365ConnectorService service) 
 
     public static bool IsSafeReadAction(string actionKey) =>
         actionKey is ReadDailyBriefAction or ReadMailAction or ReadCalendarAction
-            or ReadPlannerAction or ReadTodoAction;
+            or ReadPlannerAction or ReadTodoAction or ListMailFoldersAction;
 
     private static ConnectorActionDescriptor Action(
         string key,

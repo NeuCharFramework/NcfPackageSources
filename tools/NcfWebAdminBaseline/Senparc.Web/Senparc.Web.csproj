@@ -1,9 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
-		<Version>1.0.5-preview.5</Version>
-		<PackageReleaseNotes>[2026-07-01] v0.21.5 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
+		<Version>1.1.0-preview.7</Version>
+		<PackageReleaseNotes>		    [2026-07-01] v0.21.5 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
 		    [2026-07-02] v0.21.5 Updated module behavior and related support.
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -134,6 +134,16 @@
 		    [2026-12-15] v1.0.4-preview.4 Align the web host with installer and identity management changes.
 		    1. Updated host startup integration for the enhanced installer and development identity management flow.
 		    [2026-12-16] v1.0.5-preview.5 Dependency update from Senparc.Xncf.WeixinManager to 1.1.0-preview.5
+		    [2026-12-18] v1.1.0-preview.6 Improve maintenance actions and host integration for module management.
+		    1. Add localized maintenance-page actions and clearer database-upgrade feedback.
+		    2. Keep baseline startup and configuration behavior aligned with the updated administration modules.
+        [2026-12-24] Update Senparc packages and fix Weixin custom menu publishing payloads.
+		    [2026-12-27] v1.1.0-preview.7 Extend Senparc.Web capabilities and integration behavior.
+		    1. add Weixin analytics, auto-reply, group message, message record, QR code campaign, and template message task models and mappings.
+		    2. Updated referenced Senparc packages for compatibility with the current module integrations.
+		    3. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
+		    4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+		    5. Refined affected module integration behavior while preserving the existing public contract.
 </PackageReleaseNotes>
 		<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 		<TypeScriptToolsVersion>4.1</TypeScriptToolsVersion>
@@ -158,8 +168,8 @@
 		<!--<PackageReference Include="Dapr.AspNetCore" Version="1.12.0" />
 		<PackageReference Include="Dapr.Client" Version="1.12.0" />-->
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.10" />
-		<PackageReference Include="Senparc.CO2NET.AspNet" Version="2.1.4" />
-		<PackageReference Include="Senparc.CO2NET" Version="4.2.0" />
+		<PackageReference Include="Senparc.CO2NET.AspNet" Version="3.0.0" />
+		<PackageReference Include="Senparc.CO2NET" Version="5.0.1" />
 		<!--<PackageReference Include="Senparc.Ncf.Database.Sqlite" Version="0.18.7.4-preview1" />
 		<PackageReference Include="Senparc.Ncf.Database.SqlServer" Version="0.18.6-preview1" />-->
 		<!--<PackageReference Include="Senparc.Xncf.AreasBase" Version="0.9.9.2-preview1" />

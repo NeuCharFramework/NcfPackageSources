@@ -30,6 +30,24 @@
   <data name="Area.WeixinManager.Users" xml:space="preserve">
     <value>User management</value>
   </data>
+  <data name="Area.WeixinManager.OAuth" xml:space="preserve">
+    <value>Web OAuth</value>
+  </data>
+  <data name="Area.WeixinManager.Menu" xml:space="preserve">
+    <value>Custom Menu</value>
+  </data>
+  <data name="Area.WeixinManager.Draft" xml:space="preserve">
+    <value>Draft Box</value>
+  </data>
+  <data name="Mp.OAuth.Title" xml:space="preserve">
+    <value>Web OAuth</value>
+  </data>
+  <data name="Mp.Menu.Title" xml:space="preserve">
+    <value>Custom Menu</value>
+  </data>
+  <data name="Mp.Draft.Title" xml:space="preserve">
+    <value>Draft Box</value>
+  </data>
   <data name="Account.EditTitle" xml:space="preserve">
     <value>Edit Official Account</value>
   </data>
@@ -125,6 +143,9 @@
   </data>
   <data name="Frontend.WeixinManager.Notes" xml:space="preserve">
     <value>Notes</value>
+  </data>
+  <data name="Frontend.WeixinManager.AppId" xml:space="preserve">
+    <value>App ID</value>
   </data>
   <data name="Frontend.WeixinManager.Description" xml:space="preserve">
     <value>Description</value>
@@ -449,4 +470,669 @@
   <data name="Settings.PaymentV3" xml:space="preserve"><value>WeChat Pay V3</value></data>
   <data name="Settings.OpenPlatform" xml:space="preserve"><value>Open Platform</value></data>
   <data name="Settings.Agent" xml:space="preserve"><value>Extensions and Proxy</value></data>
+  <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
+  <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
+  <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
+  <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
+  <data name="Capability.Delivered" xml:space="preserve"><value>Fully delivered</value></data>
+  <data name="Capability.Gaps" xml:space="preserve"><value>SDK gaps</value></data>
+  <data name="Capability.ApiClass" xml:space="preserve"><value>API class</value></data>
+  <data name="Capability.Risk" xml:space="preserve"><value>Risk</value></data>
+  <data name="Capability.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Capability.Keyword" xml:space="preserve"><value>API class or category</value></data>
+  <data name="Capability.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Capability.AllPlatforms" xml:space="preserve"><value>All platforms</value></data>
+  <data name="Capability.AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="Capability.AllRisks" xml:space="preserve"><value>All risk levels</value></data>
+  <data name="Capability.Empty" xml:space="preserve"><value>No capability matches the filters.</value></data>
+  <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
+  <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
+  <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
+  <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
+  <data name="Platform.MiniProgram" xml:space="preserve"><value>Mini Program</value></data>
+  <data name="Platform.Payment" xml:space="preserve"><value>WeChat Pay</value></data>
+  <data name="Platform.WorkWeixin" xml:space="preserve"><value>WeCom (Work Weixin)</value></data>
+  <data name="Platform.OpenPlatform" xml:space="preserve"><value>Open Platform</value></data>
+  <data name="PlatformHub.Title" xml:space="preserve"><value>Weixin platform center</value></data>
+  <data name="PlatformHub.Hint" xml:space="preserve"><value>Manage Official Accounts, Mini Programs, WeChat Pay, WeCom and Open Platform from a shared account, credential, permission, audit and task foundation.</value></data>
+  <data name="PlatformHub.SharedCore" xml:space="preserve"><value>Shared Weixin foundation</value></data>
+  <data name="PlatformHub.SharedCoreHint" xml:space="preserve"><value>Accounts, protected credentials, token health, permissions and audit</value></data>
+  <data name="PlatformHub.BoundedContexts" xml:space="preserve"><value>Enter each platform center by business boundary</value></data>
+  <data name="PlatformHub.BusinessScope" xml:space="preserve"><value>Business scope</value></data>
+  <data name="PlatformHub.Configure" xml:space="preserve"><value>Configure platform</value></data>
+  <data name="PlatformHub.Enter" xml:space="preserve"><value>Enter center</value></data>
+  <data name="PlatformHub.OpenOperations" xml:space="preserve"><value>Open operations center</value></data>
+  <data name="PlatformHub.InDevelopmentHint" xml:space="preserve"><value>This platform is being delivered in phases according to the SPEC. Configuration, boundaries and the capability roadmap are available now.</value></data>
+  <data name="PlatformHub.ConfiguredProfiles" xml:space="preserve"><value>Configured profiles</value></data>
+  <data name="PlatformHub.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="PlatformHub.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="PlatformHub.No" xml:space="preserve"><value>No</value></data>
+  <data name="PlatformHub.Available" xml:space="preserve"><value>Delivered</value></data>
+  <data name="PlatformHub.InDevelopment" xml:space="preserve"><value>In development</value></data>
+  <data name="PlatformHub.OfficialAccountSummary" xml:space="preserve"><value>Content, user tags, menus, media, engagement, mass messaging and analytics.</value></data>
+  <data name="PlatformHub.OfficialAccountScope" xml:space="preserve"><value>Operators can create articles, reuse media, publish drafts, segment users, configure auto-replies and review analytics.</value></data>
+  <data name="PlatformHub.MiniProgramSummary" xml:space="preserve"><value>Mini Program accounts, versions, testers, code upload, review and release.</value></data>
+  <data name="PlatformHub.MiniProgramScope" xml:space="preserve"><value>Use a direct account for analytics, links and subscriptions. Releases and testers require Open Platform authorization.</value></data>
+  <data name="PlatformHub.PaymentSummary" xml:space="preserve"><value>Merchants, certificates, orders, refunds, bills, profit sharing and payment notifications.</value></data>
+  <data name="PlatformHub.PaymentScope" xml:space="preserve"><value>Check the merchant, choose v3 or legacy orders, track refunds by merchant refund number and download daily bills.</value></data>
+  <data name="PlatformHub.WorkWeixinSummary" xml:space="preserve"><value>Organizations, apps, contacts, customer connections, media and messaging.</value></data>
+  <data name="PlatformHub.WorkWeixinScope" xml:space="preserve"><value>Check app permissions, manage contacts, tags, conversations and media, then verify recipients before sending.</value></data>
+  <data name="PlatformHub.OpenPlatformSummary" xml:space="preserve"><value>Third-party platforms, component credentials, authorized apps, callbacks and delegated operations.</value></data>
+  <data name="PlatformHub.OpenPlatformScope" xml:space="preserve"><value>Verify the component callback, authorize apps and maintain grants and code templates.</value></data>
+  <data name="PlatformHub.Overview" xml:space="preserve"><value>Platform overview</value></data>
+  <data name="PlatformHub.FunctionAreas" xml:space="preserve"><value>Functional areas</value></data>
+  <data name="PlatformHub.OperatorWorkflowHint" xml:space="preserve"><value>Enter business pages according to the operator workflow</value></data>
+  <data name="PlatformHub.OpenFunctionArea" xml:space="preserve"><value>Open area</value></data>
+  <data name="PlatformHub.Section.OfficialAccounts" xml:space="preserve"><value>Official Account</value></data>
+  <data name="PlatformHub.Section.OfficialAccountsSummary" xml:space="preserve"><value>Account connection, credentials, enablement and connectivity.</value></data>
+  <data name="PlatformHub.Section.OfficialContent" xml:space="preserve"><value>Content operations</value></data>
+  <data name="PlatformHub.Section.OfficialContentSummary" xml:space="preserve"><value>Articles, drafts, media, publish records and review workflow.</value></data>
+  <data name="PlatformHub.Section.OfficialAudience" xml:space="preserve"><value>Audience and segments</value></data>
+  <data name="PlatformHub.Section.OfficialAudienceSummary" xml:space="preserve"><value>User synchronization, tags, batch operations and authorization records.</value></data>
+  <data name="PlatformHub.Section.OfficialEngagement" xml:space="preserve"><value>Engagement and service</value></data>
+  <data name="PlatformHub.Section.OfficialEngagementSummary" xml:space="preserve"><value>Auto-replies, inbox, customer service, templates and mass messaging.</value></data>
+  <data name="PlatformHub.Section.OfficialAnalytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="PlatformHub.Section.OfficialAnalyticsSummary" xml:space="preserve"><value>User, content, message and channel snapshots.</value></data>
+  <data name="PlatformHub.Section.MiniAccounts" xml:space="preserve"><value>Mini Program accounts</value></data>
+  <data name="PlatformHub.Section.MiniAccountsSummary" xml:space="preserve"><value>AppId, credentials and basic integration settings.</value></data>
+  <data name="PlatformHub.Section.MiniVersions" xml:space="preserve"><value>Versions and release</value></data>
+  <data name="PlatformHub.Section.MiniVersionsSummary" xml:space="preserve"><value>Submit, review and publish a Mini Program via Open Platform authorization.</value></data>
+  <data name="PlatformHub.Section.MiniOperations" xml:space="preserve"><value>Operations and growth</value></data>
+  <data name="PlatformHub.Section.MiniOperationsSummary" xml:space="preserve"><value>Manage subscription templates and notify consenting users.</value></data>
+  <data name="PlatformHub.Section.PaymentMerchant" xml:space="preserve"><value>Merchant and security</value></data>
+  <data name="PlatformHub.Section.PaymentMerchantSummary" xml:space="preserve"><value>Merchant ID, certificates, APIv3 keys and permissions.</value></data>
+  <data name="PlatformHub.Section.PaymentOrders" xml:space="preserve"><value>Orders and refunds</value></data>
+  <data name="PlatformHub.Section.PaymentOrdersSummary" xml:space="preserve"><value>Look up a transaction and check its state before closing or refunding.</value></data>
+  <data name="PlatformHub.Section.PaymentFunds" xml:space="preserve"><value>Bills and funds</value></data>
+  <data name="PlatformHub.Section.PaymentFundsSummary" xml:space="preserve"><value>Download trade and fund-flow bills by date.</value></data>
+  <data name="PlatformHub.Section.WorkEnterprise" xml:space="preserve"><value>Enterprise and apps</value></data>
+  <data name="PlatformHub.Section.WorkEnterpriseSummary" xml:space="preserve"><value>Enterprise identity, app credentials and callbacks.</value></data>
+  <data name="PlatformHub.Section.WorkContacts" xml:space="preserve"><value>Contacts and customers</value></data>
+  <data name="PlatformHub.Section.WorkContactsSummary" xml:space="preserve"><value>Members, departments, customer connections and tags.</value></data>
+  <data name="PlatformHub.Section.WorkMessaging" xml:space="preserve"><value>Messaging and conversations</value></data>
+  <data name="PlatformHub.Section.WorkMessagingSummary" xml:space="preserve"><value>Choose an enterprise app and recipients, then compose and send a notice.</value></data>
+  <data name="PlatformHub.Section.OpenComponent" xml:space="preserve"><value>Platform and component</value></data>
+  <data name="PlatformHub.Section.OpenComponentSummary" xml:space="preserve"><value>Component credentials, tickets and third-party platform security.</value></data>
+  <data name="PlatformHub.Section.OpenApps" xml:space="preserve"><value>Authorized apps</value></data>
+  <data name="PlatformHub.Section.OpenAppsSummary" xml:space="preserve"><value>Authorized accounts, app status and authorization scope.</value></data>
+  <data name="PlatformHub.Section.OpenAuthorization" xml:space="preserve"><value>Authorization and delegated operations</value></data>
+  <data name="PlatformHub.Section.OpenAuthorizationSummary" xml:space="preserve"><value>Callbacks, authorization refresh, tenant isolation and audit.</value></data>
+  <data name="PlatformHub.CheckConnection" xml:space="preserve"><value>Check connection</value></data>
+  <data name="PlatformHub.ConnectionChecked" xml:space="preserve"><value>Connection check completed.</value></data>
+  <data name="PlatformHub.ConnectionCheckFailed" xml:space="preserve"><value>Connection check failed.</value></data>
+  <data name="PlatformHub.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="PlatformHub.ConnectionSucceeded" xml:space="preserve"><value>Connected</value></data>
+  <data name="PlatformHub.ConnectionFailed" xml:space="preserve"><value>Connection failed</value></data>
+  <data name="PlatformHub.ConnectionCode" xml:space="preserve"><value>Result code</value></data>
+  <data name="OpenPlatform.AuthorizationTitle" xml:space="preserve"><value>Open Platform authorization</value></data>
+  <data name="OpenPlatform.ComponentVerifyTicket" xml:space="preserve"><value>Component VerifyTicket</value></data>
+  <data name="OpenPlatform.RedirectUrl" xml:space="preserve"><value>Authorization callback</value></data>
+  <data name="OpenPlatform.BuildAuthorizationUrl" xml:space="preserve"><value>Build authorization URL</value></data>
+  <data name="OpenPlatform.AuthorizationUrl" xml:space="preserve"><value>Authorization URL</value></data>
+  <data name="OpenPlatform.OpenAuthorizationPage" xml:space="preserve"><value>Open authorization page</value></data>
+  <data name="OpenPlatform.ConfigureFirst" xml:space="preserve"><value>Configure an Open Platform account first.</value></data>
+  <data name="OpenPlatform.VerifyTicketHint" xml:space="preserve"><value>The latest VerifyTicket is stored only after a verified component callback. Configure the callback URL first.</value></data>
+  <data name="OpenPlatform.RedirectUrlHint" xml:space="preserve"><value>The value must be an absolute HTTP or HTTPS URL.</value></data>
+  <data name="OpenPlatform.AuthorizationUrlHint" xml:space="preserve"><value>Open this URL in a new window to start the official authorization flow.</value></data>
+  <data name="OpenPlatform.UrlCreated" xml:space="preserve"><value>Authorization URL created.</value></data>
+  <data name="OpenPlatform.Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="OpenPlatform.CopyFailed" xml:space="preserve"><value>Copy failed.</value></data>
+  <data name="OpenPlatform.NoConfig" xml:space="preserve"><value>No Open Platform configuration was found.</value></data>
+  <data name="OpenPlatform.Disabled" xml:space="preserve"><value>The Open Platform configuration is disabled.</value></data>
+  <data name="OpenPlatform.ConnectionRequired" xml:space="preserve"><value>Configure the component AppId and secret first.</value></data>
+  <data name="OpenPlatform.VerifyTicketRequired" xml:space="preserve"><value>A fresh component VerifyTicket is required and must come from the Weixin callback.</value></data>
+  <data name="OpenPlatform.RedirectUrlInvalid" xml:space="preserve"><value>The authorization callback must be an absolute HTTP or HTTPS URL.</value></data>
+  <data name="OpenPlatform.AuthorizationCode" xml:space="preserve"><value>Authorization code</value></data>
+  <data name="OpenPlatform.ImportAuthorizer" xml:space="preserve"><value>Import authorized app</value></data>
+  <data name="OpenPlatform.AuthorizedApps" xml:space="preserve"><value>Authorized apps</value></data>
+  <data name="OpenPlatform.AppId" xml:space="preserve"><value>AppId</value></data>
+  <data name="OpenPlatform.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="OpenPlatform.Principal" xml:space="preserve"><value>Principal</value></data>
+  <data name="OpenPlatform.Operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="OpenPlatform.LastSynced" xml:space="preserve"><value>Last synced</value></data>
+  <data name="OpenPlatform.AuthorizerInfo" xml:space="preserve"><value>Read info</value></data>
+  <data name="OpenPlatform.AuthorizerInfoFailed" xml:space="preserve"><value>Authorized app information could not be read.</value></data>
+  <data name="OpenPlatform.AuthorizerInfoRefreshed" xml:space="preserve"><value>Authorized app information refreshed.</value></data>
+  <data name="OpenPlatform.RefreshAuthorizer" xml:space="preserve"><value>Refresh token</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshed" xml:space="preserve"><value>Authorized app token refreshed.</value></data>
+  <data name="OpenPlatform.AuthorizerListFailed" xml:space="preserve"><value>Authorized app list could not be loaded.</value></data>
+  <data name="OpenPlatform.NoAuthorizedApps" xml:space="preserve"><value>No authorized apps.</value></data>
+  <data name="OpenPlatform.RevocationHint" xml:space="preserve"><value>Weixin reports revocation through the unauthorized callback; the installed SDK exposes no provider-side revoke API.</value></data>
+  <data name="OpenPlatform.AuthorizerImported" xml:space="preserve"><value>Authorized app imported.</value></data>
+  <data name="OpenPlatform.AuthorizerImportFailed" xml:space="preserve"><value>Authorized app import failed.</value></data>
+  <data name="OpenPlatform.RefreshAuthorizers" xml:space="preserve"><value>Refresh authorized apps</value></data>
+  <data name="OpenPlatform.AuthorizerRefreshFailed" xml:space="preserve"><value>Authorized app refresh failed.</value></data>
+  <data name="OpenPlatform.AuthorizersRefreshed" xml:space="preserve"><value>Authorized apps refreshed.</value></data>
+  <data name="OpenPlatform.CallbackConnectionRequired" xml:space="preserve"><value>Configure the component callback Token and EncodingAESKey first.</value></data>
+  <data name="OpenPlatform.CallbackSignatureInvalid" xml:space="preserve"><value>The component callback signature or encryption was invalid.</value></data>
+  <data name="OpenPlatform.CallbackDataInvalid" xml:space="preserve"><value>The component callback data was incomplete.</value></data>
+  <data name="MiniProgram.ReleaseTitle" xml:space="preserve"><value>Mini Program version release</value></data>
+  <data name="MiniProgram.ReleaseSafety" xml:space="preserve"><value>Review and release affect the real Mini Program. Confirm the version, categories and authorized app first.</value></data>
+  <data name="MiniProgram.OpenAccount" xml:space="preserve"><value>Open Platform account</value></data>
+  <data name="MiniProgram.AuthorizedApp" xml:space="preserve"><value>Authorized Mini Program</value></data>
+  <data name="MiniProgram.TemplateId" xml:space="preserve"><value>Template ID</value></data>
+  <data name="MiniProgram.LoadTemplates" xml:space="preserve"><value>Load templates</value></data>
+  <data name="MiniProgram.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="MiniProgram.Description" xml:space="preserve"><value>Version description</value></data>
+  <data name="MiniProgram.ExtJson" xml:space="preserve"><value>Extension JSON</value></data>
+  <data name="MiniProgram.CommitVersion" xml:space="preserve"><value>Commit version</value></data>
+  <data name="MiniProgram.SubmitAudit" xml:space="preserve"><value>Submit review</value></data>
+  <data name="MiniProgram.AuditStatus" xml:space="preserve"><value>Review status</value></data>
+  <data name="MiniProgram.Release" xml:space="preserve"><value>Release</value></data>
+  <data name="MiniProgram.PageAddress" xml:space="preserve"><value>Page path</value></data>
+  <data name="MiniProgram.Category" xml:space="preserve"><value>Review category</value></data>
+  <data name="MiniProgram.Result" xml:space="preserve"><value>API result</value></data>
+  <data name="MiniProgram.OperationFailed" xml:space="preserve"><value>Mini Program operation failed.</value></data>
+  <data name="MiniProgram.TemplatesLoaded" xml:space="preserve"><value>Template list loaded.</value></data>
+  <data name="MiniProgram.CommitSucceeded" xml:space="preserve"><value>Version committed.</value></data>
+  <data name="MiniProgram.AuditSubmitted" xml:space="preserve"><value>Review submitted.</value></data>
+  <data name="MiniProgram.StatusLoaded" xml:space="preserve"><value>Review status loaded.</value></data>
+  <data name="MiniProgram.ReleaseConfirm" xml:space="preserve"><value>Release the currently approved version?</value></data>
+  <data name="MiniProgram.ReleaseSucceeded" xml:space="preserve"><value>Release request submitted.</value></data>
+  <data name="MiniProgram.TesterTitle" xml:space="preserve"><value>Mini Program experience testers</value></data>
+  <data name="MiniProgram.TesterSafety" xml:space="preserve"><value>Binding or unbinding changes the real Mini Program. Confirm the WeChat ID and authorized app.</value></data>
+  <data name="MiniProgram.TesterWechatId" xml:space="preserve"><value>Tester WeChat ID</value></data>
+  <data name="MiniProgram.BindTester" xml:space="preserve"><value>Bind tester</value></data>
+  <data name="MiniProgram.UnbindTester" xml:space="preserve"><value>Unbind tester</value></data>
+  <data name="MiniProgram.TesterBound" xml:space="preserve"><value>Tester binding submitted.</value></data>
+  <data name="MiniProgram.TesterUnbound" xml:space="preserve"><value>Tester unbinding submitted.</value></data>
+  <data name="MiniProgram.TesterFailed" xml:space="preserve"><value>Tester operation failed.</value></data>
+  <data name="MiniProgram.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="AccountActions.Label" xml:space="preserve"><value>Account actions</value></data>
+  <data name="AccountActions.Settings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="AccountActions.New" xml:space="preserve"><value>New account</value></data>
+  <data name="AccountActions.Refresh" xml:space="preserve"><value>Refresh list</value></data>
+  <data name="AccountActions.Empty" xml:space="preserve"><value>No usable account is configured. Create and save an account, then refresh this list.</value></data>
+  <data name="AccountActions.RefreshFailed" xml:space="preserve"><value>Failed to refresh the account list.</value></data>
+  <data name="User.AssociationFallback" xml:space="preserve"><value>No linked followers. Other account IDs exist in All Users. Review them there or sync this account. Historical ownership is not changed.</value></data>
+  <data name="Payment.AdvancedQueries" xml:space="preserve"><value>Customs and profit-sharing queries</value></data>
+  <data name="MiniProgram.GrayPercentage" xml:space="preserve"><value>Gray percentage</value></data>
+  <data name="MiniProgram.GrayPlan" xml:space="preserve"><value>Get gray plan</value></data>
+  <data name="MiniProgram.StartGray" xml:space="preserve"><value>Start gray release</value></data>
+  <data name="MiniProgram.RevertGray" xml:space="preserve"><value>Revert gray release</value></data>
+  <data name="MiniProgram.GrayPlanLoaded" xml:space="preserve"><value>Gray plan loaded.</value></data>
+  <data name="MiniProgram.StartGrayConfirm" xml:space="preserve"><value>Start gray release at the selected percentage?</value></data>
+  <data name="MiniProgram.GrayStarted" xml:space="preserve"><value>Gray release request submitted.</value></data>
+  <data name="MiniProgram.RevertGrayConfirm" xml:space="preserve"><value>Revert the current gray release?</value></data>
+  <data name="MiniProgram.GrayReverted" xml:space="preserve"><value>Gray release revert request submitted.</value></data>
+  <data name="MiniProgram.SubscriptionTitle" xml:space="preserve"><value>Mini Program subscription messages</value></data>
+  <data name="MiniProgram.SubscriptionSafety" xml:space="preserve"><value>Messages are sent to real users. The server uses only protected account credentials and reports success only when WeChat accepts the request.</value></data>
+  <data name="MiniProgram.SubscriptionOffset" xml:space="preserve"><value>Template paging (offset/count)</value></data>
+  <data name="MiniProgram.LoadSubscriptionTemplates" xml:space="preserve"><value>Load library and account templates</value></data>
+  <data name="MiniProgram.SubscriptionLibrary" xml:space="preserve"><value>Template library titles</value></data>
+  <data name="MiniProgram.InstalledTemplates" xml:space="preserve"><value>Installed account templates</value></data>
+  <data name="MiniProgram.SubscriptionOpenId" xml:space="preserve"><value>User OpenId</value></data>
+  <data name="MiniProgram.SubscriptionTemplateId" xml:space="preserve"><value>Installed template ID</value></data>
+  <data name="MiniProgram.SubscriptionPage" xml:space="preserve"><value>Target page (optional)</value></data>
+  <data name="MiniProgram.SubscriptionData" xml:space="preserve"><value>Template data JSON</value></data>
+  <data name="MiniProgram.SendSubscription" xml:space="preserve"><value>Send one subscription message</value></data>
+  <data name="MiniProgram.SubscriptionTemplatesLoaded" xml:space="preserve"><value>Template library and account templates loaded.</value></data>
+  <data name="MiniProgram.SubscriptionSent" xml:space="preserve"><value>WeChat accepted the subscription message request.</value></data>
+  <data name="MiniProgram.SubscriptionFailed" xml:space="preserve"><value>Subscription-message operation failed.</value></data>
+  <data name="WorkWeixin.MessagingTitle" xml:space="preserve"><value>WeCom application messaging</value></data>
+  <data name="WorkWeixin.MessagingSafety" xml:space="preserve"><value>Messages reach enterprise members directly. Confirm the app, recipients and content before sending.</value></data>
+  <data name="WorkWeixin.Account" xml:space="preserve"><value>WeCom account</value></data>
+  <data name="WorkWeixin.AgentId" xml:space="preserve"><value>Application AgentId</value></data>
+  <data name="WorkWeixin.Content" xml:space="preserve"><value>Message content</value></data>
+  <data name="WorkWeixin.ToUser" xml:space="preserve"><value>Member UserId</value></data>
+  <data name="WorkWeixin.ToParty" xml:space="preserve"><value>Department ID</value></data>
+  <data name="WorkWeixin.ToTag" xml:space="preserve"><value>Tag ID</value></data>
+  <data name="WorkWeixin.DuplicateCheck" xml:space="preserve"><value>Enable duplicate check</value></data>
+  <data name="WorkWeixin.Send" xml:space="preserve"><value>Send application message</value></data>
+  <data name="WorkWeixin.Result" xml:space="preserve"><value>Send result</value></data>
+  <data name="WorkWeixin.SendSucceeded" xml:space="preserve"><value>Application message submitted.</value></data>
+  <data name="WorkWeixin.SendFailed" xml:space="preserve"><value>Application message failed.</value></data>
+  <data name="MiniProgram.Title" xml:space="preserve"><value>Mini Program operations</value></data>
+  <data name="MiniProgram.Diagnostics" xml:space="preserve"><value>Runtime diagnostics</value></data>
+  <data name="MiniProgram.DiagnosticsHint" xml:space="preserve"><value>Use the official Operation APIs to inspect client versions and development domains for operational troubleshooting.</value></data>
+  <data name="MiniProgram.Check" xml:space="preserve"><value>Check Mini Program</value></data>
+  <data name="MiniProgram.Account" xml:space="preserve"><value>Mini Program</value></data>
+  <data name="MiniProgram.CheckedAt" xml:space="preserve"><value>Checked at</value></data>
+  <data name="MiniProgram.Status" xml:space="preserve"><value>Connection status</value></data>
+  <data name="MiniProgram.VersionStatus" xml:space="preserve"><value>Client versions and runtime data</value></data>
+  <data name="MiniProgram.DomainInfo" xml:space="preserve"><value>Development domains and environment</value></data>
+  <data name="MiniProgram.Checked" xml:space="preserve"><value>Mini Program diagnostics completed.</value></data>
+  <data name="MiniProgram.LoadFailed" xml:space="preserve"><value>Mini Program diagnostics failed.</value></data>
+  <data name="MiniProgram.NoConfig" xml:space="preserve"><value>No Mini Program configuration was found.</value></data>
+  <data name="MiniProgram.Disabled" xml:space="preserve"><value>The Mini Program configuration is disabled.</value></data>
+  <data name="MiniProgram.ConnectionRequired" xml:space="preserve"><value>Configure the Mini Program AppId and AppSecret first.</value></data>
+  <data name="Payment.MerchantDiagnostics" xml:space="preserve"><value>Merchant and certificate check</value></data>
+  <data name="Payment.MerchantDiagnosticsHint" xml:space="preserve"><value>Check merchant ID, AppId, APIv3 key, merchant certificate and private key configuration without revealing secrets or pretending to process orders.</value></data>
+  <data name="Payment.CheckMerchant" xml:space="preserve"><value>Check merchant configuration</value></data>
+  <data name="Payment.Account" xml:space="preserve"><value>Payment configuration</value></data>
+  <data name="Payment.MerchantId" xml:space="preserve"><value>Merchant ID</value></data>
+  <data name="Payment.CertificateExpiresAt" xml:space="preserve"><value>Certificate expires</value></data>
+  <data name="Payment.CheckItem" xml:space="preserve"><value>Check item</value></data>
+  <data name="Payment.Passed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Payment.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Payment.Checked" xml:space="preserve"><value>Merchant configuration check completed.</value></data>
+  <data name="Payment.LoadFailed" xml:space="preserve"><value>Merchant configuration check failed.</value></data>
+  <data name="Payment.NoConfig" xml:space="preserve"><value>No WeChat Pay configuration was found.</value></data>
+  <data name="Payment.OrderManagement" xml:space="preserve"><value>Merchant order management</value></data>
+  <data name="Payment.OrderManagementHint" xml:space="preserve"><value>Query orders or close unpaid orders with an enabled WeChat Pay merchant configuration. No key or certificate content is displayed.</value></data>
+  <data name="Payment.QueryOrder" xml:space="preserve"><value>Query order</value></data>
+  <data name="Payment.QueryOrderHint" xml:space="preserve"><value>Enter either a WeChat transaction ID or a merchant order number.</value></data>
+  <data name="Payment.CloseOrder" xml:space="preserve"><value>Close order</value></data>
+  <data name="Payment.CloseOrderHint" xml:space="preserve"><value>Only merchant order numbers can close unpaid orders. The result is determined by WeChat Pay.</value></data>
+  <data name="Payment.NoMerchantAccounts" xml:space="preserve"><value>No enabled WeChat Pay merchant configuration is available.</value></data>
+  <data name="Payment.TransactionId" xml:space="preserve"><value>WeChat transaction ID</value></data>
+  <data name="Payment.OutTradeNo" xml:space="preserve"><value>Merchant order number</value></data>
+  <data name="Payment.Or" xml:space="preserve"><value>or</value></data>
+  <data name="Payment.OrderQueryResult" xml:space="preserve"><value>Order query result</value></data>
+  <data name="Payment.TradeState" xml:space="preserve"><value>Trade state</value></data>
+  <data name="Payment.TradeStateDescription" xml:space="preserve"><value>State description</value></data>
+  <data name="Payment.TradeType" xml:space="preserve"><value>Trade type</value></data>
+  <data name="Payment.TotalFee" xml:space="preserve"><value>Total fee</value></data>
+  <data name="Payment.TimeEnd" xml:space="preserve"><value>Payment completed at</value></data>
+  <data name="Payment.QueryInputRequired" xml:space="preserve"><value>Enter either a WeChat transaction ID or a merchant order number.</value></data>
+  <data name="Payment.CloseInputRequired" xml:space="preserve"><value>Enter a merchant order number.</value></data>
+  <data name="Payment.CloseConfirm" xml:space="preserve"><value>Request WeChat Pay to close this order?</value></data>
+  <data name="Payment.QuerySucceeded" xml:space="preserve"><value>Order query completed.</value></data>
+  <data name="Payment.CloseSucceeded" xml:space="preserve"><value>WeChat Pay confirmed the close-order request.</value></data>
+  <data name="Payment.OperationFailed" xml:space="preserve"><value>The WeChat Pay operation was not successful.</value></data>
+  <data name="Status.Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>Partially delivered</value></data>
+  <data name="Status.Implemented" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Status.SdkGap" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Risk.Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Risk.High" xml:space="preserve"><value>High</value></data>
+  <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
+  <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
+  <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
+  <data name="Token.Kind" xml:space="preserve"><value>Token / ticket</value></data>
+  <data name="Token.Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Token.State" xml:space="preserve"><value>State</value></data>
+  <data name="Token.ExpireTime" xml:space="preserve"><value>Expires at</value></data>
+  <data name="Token.Remaining" xml:space="preserve"><value>Time remaining</value></data>
+  <data name="TokenState.NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="TokenState.NotCached" xml:space="preserve"><value>Not cached</value></data>
+  <data name="TokenState.Valid" xml:space="preserve"><value>Valid</value></data>
+  <data name="TokenState.Expiring" xml:space="preserve"><value>Expiring soon</value></data>
+  <data name="TokenState.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Account.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Account.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Account.Check" xml:space="preserve"><value>Check connectivity</value></data>
+  <data name="Account.Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Account.Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Account.ConfirmDisable" xml:space="preserve"><value>Disable this account? Token checks and API calls for it will stop.</value></data>
+  <data name="Account.IsDisabled" xml:space="preserve"><value>This account is disabled; enable it first.</value></data>
+  <data name="Account.CheckNothing" xml:space="preserve"><value>No platform has both an identifier and a secret configured.</value></data>
+  <data name="Account.CheckOk" xml:space="preserve"><value>Connected</value></data>
+  <data name="Account.CheckFail" xml:space="preserve"><value>Failed</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>Operation Audit</value></data>
+  <data name="Audit.Hint" xml:space="preserve"><value>Records account, operator, action, success state and safe error codes. Secrets and tokens are never stored.</value></data>
+  <data name="Audit.AccountId" xml:space="preserve"><value>Account ID</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Audit.AllResults" xml:space="preserve"><value>All results</value></data>
+  <data name="Audit.Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Audit.Fail" xml:space="preserve"><value>Failure</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>No audit records yet.</value></data>
+  <data name="Audit.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Audit.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Audit.Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Audit.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Audit.ErrorCode" xml:space="preserve"><value>Error code</value></data>
+  <data name="Area.WeixinManager.Articles" xml:space="preserve"><value>Articles</value></data>
+  <data name="Area.WeixinManager.Platforms" xml:space="preserve"><value>Weixin platform center</value></data>
+  <data name="Article.ListTitle" xml:space="preserve"><value>Article management</value></data>
+  <data name="Article.NewTitle" xml:space="preserve"><value>New article</value></data>
+  <data name="Article.EditTitle" xml:space="preserve"><value>Edit article</value></data>
+  <data name="Article.Account" xml:space="preserve"><value>Official account</value></data>
+  <data name="Article.Search" xml:space="preserve"><value>Search title</value></data>
+  <data name="Article.New" xml:space="preserve"><value>New article</value></data>
+  <data name="Article.Save" xml:space="preserve"><value>Save local version</value></data>
+  <data name="Article.SaveDraft" xml:space="preserve"><value>Save to WeChat drafts</value></data>
+  <data name="Article.UploadImage" xml:space="preserve"><value>Insert image</value></data>
+  <data name="Article.ImagePasteHint" xml:space="preserve"><value>Paste an image directly; it will be uploaded through WeChat's article-image API.</value></data>
+  <data name="Article.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Article.Author" xml:space="preserve"><value>Author</value></data>
+  <data name="Article.Digest" xml:space="preserve"><value>Digest</value></data>
+  <data name="Article.SourceUrl" xml:space="preserve"><value>Source URL</value></data>
+  <data name="Article.CoverMediaId" xml:space="preserve"><value>Cover media_id</value></data>
+  <data name="Article.ChangeNote" xml:space="preserve"><value>Version note</value></data>
+  <data name="Article.Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Article.Empty" xml:space="preserve"><value>No articles yet.</value></data>
+  <data name="Article.Saved" xml:space="preserve"><value>Local version saved.</value></data>
+  <data name="Article.DraftSaved" xml:space="preserve"><value>Saved to WeChat drafts.</value></data>
+  <data name="Article.UploadImageFailed" xml:space="preserve"><value>Image upload failed.</value></data>
+  <data name="Article.ImageLimit" xml:space="preserve"><value>Article images must be 1 MB or smaller.</value></data>
+  <data name="Article.ImageFormat" xml:space="preserve"><value>Article images must be JPG or PNG.</value></data>
+  <data name="Article.Error.Invalid" xml:space="preserve"><value>Article parameters are incomplete.</value></data>
+  <data name="Article.Error.Title" xml:space="preserve"><value>The title is required and must be at most 120 characters.</value></data>
+  <data name="Article.Error.Content" xml:space="preserve"><value>Article content is required.</value></data>
+  <data name="Article.Error.NotFound" xml:space="preserve"><value>The article does not exist or belongs to another account.</value></data>
+  <data name="Article.Error.AccountMissing" xml:space="preserve"><value>The official-account configuration does not exist.</value></data>
+  <data name="Article.Error.AccountDisabled" xml:space="preserve"><value>The official account is disabled.</value></data>
+  <data name="Article.Error.ImageUrl" xml:space="preserve"><value>WeChat did not return an article-image URL.</value></data>
+  <data name="Article.Error.CoverRequired" xml:space="preserve"><value>A cover media_id is required before saving to WeChat drafts.</value></data>
+  <data name="Frontend.WeixinManager.CredentialsConfigured" xml:space="preserve"><value>Configured</value></data>
+  <data name="Frontend.WeixinManager.CredentialsMissing" xml:space="preserve"><value>Not configured</value></data>
+  <data name="Frontend.WeixinManager.LeaveBlankToKeepCredentials" xml:space="preserve"><value>Leave blank while editing to keep the existing credentials. Secrets are never echoed.</value></data>
+  <data name="User.FilterKeyword" xml:space="preserve"><value>OpenId / nickname / remark</value></data>
+  <data name="User.AllFollowStatus" xml:space="preserve"><value>All follow statuses</value></data>
+  <data name="User.AllTags" xml:space="preserve"><value>All tags</value></data>
+  <data name="User.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="User.LoadFailed" xml:space="preserve"><value>Failed to load users.</value></data>
+  <data name="User.SyncFailed" xml:space="preserve"><value>Failed to synchronize users.</value></data>
+  <data name="User.ManageTags" xml:space="preserve"><value>Manage tags</value></data>
+  <data name="User.NewTag" xml:space="preserve"><value>New tag</value></data>
+  <data name="User.EditTag" xml:space="preserve"><value>Edit tag</value></data>
+  <data name="User.TagName" xml:space="preserve"><value>Tag name</value></data>
+  <data name="User.TagCount" xml:space="preserve"><value>Users</value></data>
+  <data name="User.SaveTag" xml:space="preserve"><value>Save tag</value></data>
+  <data name="User.DeleteTag" xml:space="preserve"><value>Delete tag</value></data>
+  <data name="User.AssignTag" xml:space="preserve"><value>Tag selected users</value></data>
+  <data name="User.RemoveTag" xml:space="preserve"><value>Remove tag</value></data>
+  <data name="User.SelectTag" xml:space="preserve"><value>Select a tag</value></data>
+  <data name="User.SelectedUsers" xml:space="preserve"><value>Selected users</value></data>
+  <data name="User.NoTags" xml:space="preserve"><value>No tags</value></data>
+  <data name="User.TagNameRequired" xml:space="preserve"><value>Enter a tag name</value></data>
+  <data name="User.TagLoadFailed" xml:space="preserve"><value>Failed to load tags.</value></data>
+  <data name="User.TagSaveFailed" xml:space="preserve"><value>Failed to save the tag.</value></data>
+  <data name="User.TagDeleteFailed" xml:space="preserve"><value>Failed to delete the tag.</value></data>
+  <data name="User.TagOperationFailed" xml:space="preserve"><value>User tag operation failed.</value></data>
+  <data name="User.TagSaved" xml:space="preserve"><value>Tag saved.</value></data>
+  <data name="User.TagDeleted" xml:space="preserve"><value>Tag deleted.</value></data>
+  <data name="User.TagAssigned" xml:space="preserve"><value>Tag assigned to selected users.</value></data>
+  <data name="User.TagRemoved" xml:space="preserve"><value>Tag removed from selected users.</value></data>
+  <data name="User.DeleteTagConfirm" xml:space="preserve"><value>Deleting the tag also removes its Weixin relationships. Continue?</value></data>
+  <data name="User.TagNameTooLong" xml:space="preserve"><value>Tag name cannot exceed 30 characters.</value></data>
+  <data name="User.NoSelectedUser" xml:space="preserve"><value>Select at least one followed user.</value></data>
+  <data name="User.RemoteCreateFailed" xml:space="preserve"><value>Remote tag creation failed.</value></data>
+  <data name="User.RemoteUpdateFailed" xml:space="preserve"><value>Remote tag update failed.</value></data>
+  <data name="User.LocalTagMissing" xml:space="preserve"><value>The local tag does not exist. Synchronize tags first.</value></data>
+  <data name="User.RemoteDeleteFailed" xml:space="preserve"><value>Remote tag deletion failed.</value></data>
+  <data name="User.RemoteOperationFailed" xml:space="preserve"><value>Remote user tag operation failed.</value></data>
+  <data name="Mp.Menu.SaveDraft" xml:space="preserve"><value>Save local draft</value></data>
+  <data name="Mp.Menu.Versions" xml:space="preserve"><value>Versions</value></data>
+  <data name="Mp.Menu.LoadVersion" xml:space="preserve"><value>Load version</value></data>
+  <data name="Article.UploadCover" xml:space="preserve"><value>Upload cover</value></data>
+  <data name="Article.CoverUploaded" xml:space="preserve"><value>Cover uploaded</value></data>
+  <data name="Article.CoverLimit" xml:space="preserve"><value>Cover images must be 10 MB or smaller.</value></data>
+  <data name="Article.CoverFormat" xml:space="preserve"><value>Cover images support BMP, PNG, JPEG, JPG, and GIF.</value></data>
+  <data name="Article.Untitled" xml:space="preserve"><value>Untitled article</value></data>
+  <data name="Article.AddArticle" xml:space="preserve"><value>Add article</value></data>
+  <data name="Article.SeriesHint" xml:space="preserve"><value>A graphic draft can contain up to 8 articles; save them together after arranging their order.</value></data>
+  <data name="Article.PublishRecords" xml:space="preserve"><value>Publish records</value></data>
+  <data name="Article.AllPublishStatuses" xml:space="preserve"><value>All publish statuses</value></data>
+  <data name="Article.PublishOperation" xml:space="preserve"><value>Operation</value></data>
+  <data name="Article.ArticleId" xml:space="preserve"><value>Article ID</value></data>
+  <data name="Article.StatusRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="Article.StatusSucceeded" xml:space="preserve"><value>Completed</value></data>
+  <data name="Article.StatusSubmitted" xml:space="preserve"><value>Submitted</value></data>
+  <data name="Article.StatusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Article.PublishRecordsEmpty" xml:space="preserve"><value>No publish records.</value></data>
+  <data name="Article.PublishRecordsLoadFailed" xml:space="preserve"><value>Failed to load publish records.</value></data>
+  <data name="Article.SelectMaterial" xml:space="preserve"><value>Choose existing media</value></data>
+  <data name="Article.MaterialPicker" xml:space="preserve"><value>Media picker</value></data>
+  <data name="Article.UseMaterial" xml:space="preserve"><value>Use</value></data>
+  <data name="Article.MaterialEmpty" xml:space="preserve"><value>No available media.</value></data>
+  <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
+  <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
+  <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>
+  <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>Open article editor</value></data>
+  <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>Create and edit articles in the WYSIWYG article editor. It supports pasted images, cover uploads, local versions, and WeChat draft synchronization.</value></data>
+  <data name="Mp.Draft.RemoteMediaId" xml:space="preserve"><value>media_id</value></data>
+  <data name="Mp.Draft.TitleColumn" xml:space="preserve"><value>Title</value></data>
+  <data name="Mp.Draft.UpdatedAt" xml:space="preserve"><value>Updated</value></data>
+  <data name="Mp.Draft.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Mp.Draft.Empty" xml:space="preserve"><value>No remote drafts yet.</value></data>
+  <data name="Area.WeixinManager.Operations" xml:space="preserve"><value>Operations center</value></data>
+  <data name="Area.WeixinManager.ContentOperations" xml:space="preserve"><value>Content operations</value></data>
+  <data name="Area.WeixinManager.UsersAndAuthorization" xml:space="preserve"><value>Users and authorization</value></data>
+  <data name="Area.WeixinManager.DevelopmentTools" xml:space="preserve"><value>Developer tools</value></data>
+  <data name="Operations.AutoReply" xml:space="preserve"><value>Auto reply</value></data>
+  <data name="Operations.Messages" xml:space="preserve"><value>Message inbox</value></data>
+  <data name="Operations.Templates" xml:space="preserve"><value>Template messages</value></data>
+  <data name="Operations.GroupMessages" xml:space="preserve"><value>Group tasks</value></data>
+  <data name="Operations.Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Operations.QrCampaigns" xml:space="preserve"><value>QR campaigns</value></data>
+  <data name="Operations.NewRule" xml:space="preserve"><value>New rule</value></data>
+  <data name="Operations.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Operations.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Operations.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Operations.Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Operations.Keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="Operations.Reply" xml:space="preserve"><value>Reply</value></data>
+  <data name="Operations.OpenId" xml:space="preserve"><value>User OpenId</value></data>
+  <data name="Operations.TemplateId" xml:space="preserve"><value>Template ID</value></data>
+  <data name="Operations.DataJson" xml:space="preserve"><value>Template data JSON</value></data>
+  <data name="Operations.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Operations.TagId" xml:space="preserve"><value>Tag ID</value></data>
+  <data name="Operations.MediaId" xml:space="preserve"><value>Article media_id</value></data>
+  <data name="Operations.GroupTarget" xml:space="preserve"><value>Audience</value></data>
+  <data name="Operations.GroupTargetAll" xml:space="preserve"><value>All users</value></data>
+  <data name="Operations.GroupTargetTag" xml:space="preserve"><value>By tag</value></data>
+  <data name="Operations.GroupTargetOpenId" xml:space="preserve"><value>By OpenID</value></data>
+  <data name="Operations.OpenIdListHint" xml:space="preserve"><value>OpenIDs separated by line breaks, commas or semicolons, 2-10000</value></data>
+  <data name="Operations.ClientMessageId" xml:space="preserve"><value>clientmsgid (optional)</value></data>
+  <data name="Operations.SendIgnoreReprint" xml:space="preserve"><value>Continue on reprint</value></data>
+  <data name="Operations.GroupTargetInvalid" xml:space="preserve"><value>Select a valid mass-message audience.</value></data>
+  <data name="Operations.GroupOpenIdCountInvalid" xml:space="preserve"><value>OpenID mass messaging requires 2-10000 unique OpenIDs.</value></data>
+  <data name="Operations.GroupClientMessageIdTooLong" xml:space="preserve"><value>clientmsgid cannot exceed 32 characters.</value></data>
+  <data name="Operations.Submit" xml:space="preserve"><value>Submit task</value></data>
+  <data name="Operations.SceneValue" xml:space="preserve"><value>Scene value</value></data>
+  <data name="Operations.CreateQr" xml:space="preserve"><value>Create QR code</value></data>
+  <data name="Operations.Refresh" xml:space="preserve"><value>Refresh data</value></data>
+  <data name="Operations.Empty" xml:space="preserve"><value>No data yet.</value></data>
+  <data name="Operations.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Operations.Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Operations.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Operations.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Operations.Metric" xml:space="preserve"><value>Metric</value></data>
+  <data name="Operations.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Operations.Scans" xml:space="preserve"><value>Scans</value></data>
+  <data name="Operations.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Operations.Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Operations.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Operations.Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Operations.AnalyticsHint" xml:space="preserve"><value>Analytics snapshots are synchronized by background jobs or APIs and remain traceable locally here.</value></data>
+  <data name="Operations.Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Operations.KeywordHint" xml:space="preserve"><value>Separate keywords with |</value></data>
+  <data name="Operations.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Operations.DataKey" xml:space="preserve"><value>Field</value></data>
+  <data name="Operations.DataValue" xml:space="preserve"><value>Field value</value></data>
+  <data name="Operations.AddField" xml:space="preserve"><value>Add field</value></data>
+  <data name="Media.Title" xml:space="preserve"><value>Media library</value></data>
+  <data name="Media.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Media.Type" xml:space="preserve"><value>Media type</value></data>
+  <data name="Media.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Media.RemoteUrl" xml:space="preserve"><value>Remote URL</value></data>
+  <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
+  <data name="Media.Upload" xml:space="preserve"><value>Upload media</value></data>
+  <data name="Media.UploadFailed" xml:space="preserve"><value>Media upload failed.</value></data>
+  <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
+  <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
+  <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>
+  <data name="Operations.GroupSubmitFailed" xml:space="preserve"><value>Failed to submit the group task.</value></data>
+  <data name="Operations.QrCreateFailed" xml:space="preserve"><value>Failed to create the QR campaign.</value></data>
+  <data name="Operations.AnalyticsRefreshFailed" xml:space="preserve"><value>Failed to refresh analytics.</value></data>
+  <data name="Operations.DeleteConfirm" xml:space="preserve"><value>Confirm delete?</value></data>
+  <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
+  <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
+  <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="CustomerService.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="CustomerService.All" xml:space="preserve"><value>All</value></data>
+  <data name="CustomerService.Assignee" xml:space="preserve"><value>Assignee</value></data>
+  <data name="CustomerService.Conversations" xml:space="preserve"><value>Conversations</value></data>
+  <data name="CustomerService.Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="CustomerService.Empty" xml:space="preserve"><value>No conversations</value></data>
+  <data name="CustomerService.NoMessages" xml:space="preserve"><value>No messages</value></data>
+  <data name="CustomerService.SelectConversation" xml:space="preserve"><value>Select a conversation</value></data>
+  <data name="CustomerService.MessagePlaceholder" xml:space="preserve"><value>Type a message. Ctrl+Enter to send.</value></data>
+  <data name="CustomerService.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="CustomerService.Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="CustomerService.User" xml:space="preserve"><value>User</value></data>
+  <data name="CustomerService.Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="CustomerService.Close" xml:space="preserve"><value>Close conversation</value></data>
+  <data name="CustomerService.Assigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="CustomerService.AssignFailed" xml:space="preserve"><value>Assignment failed</value></data>
+  <data name="CustomerService.StateSaved" xml:space="preserve"><value>State updated</value></data>
+  <data name="CustomerService.StateFailed" xml:space="preserve"><value>State update failed</value></data>
+  <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent</value></data>
+  <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message send failed</value></data>
+  <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Customer service data failed to load</value></data>
+  <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
+  <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
+  <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
+  <data name="MessageHandler.Hint" xml:space="preserve"><value>Inbound messages are matched by the flow before AI or default handling. Every action records a processing result.</value></data>
+  <data name="MessageHandler.Name" xml:space="preserve"><value>Flow name</value></data>
+  <data name="MessageHandler.Trigger" xml:space="preserve"><value>Trigger</value></data>
+  <data name="MessageHandler.Keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="MessageHandler.KeywordHint" xml:space="preserve"><value>Separate keywords with |</value></data>
+  <data name="MessageHandler.Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="MessageHandler.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="MessageHandler.Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="MessageHandler.Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="MessageHandler.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MessageHandler.Flow" xml:space="preserve"><value>Visual action flow</value></data>
+  <data name="MessageHandler.SendText" xml:space="preserve"><value>Send text</value></data>
+  <data name="MessageHandler.Handoff" xml:space="preserve"><value>Handoff</value></data>
+  <data name="MessageHandler.Close" xml:space="preserve"><value>Close conversation</value></data>
+  <data name="MessageHandler.MarkProcessed" xml:space="preserve"><value>Mark processed</value></data>
+  <data name="MessageHandler.SelectAdmin" xml:space="preserve"><value>Select assignee</value></data>
+  <data name="MessageHandler.Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="MessageHandler.Empty" xml:space="preserve"><value>No message flows</value></data>
+  <data name="MessageHandler.NoActions" xml:space="preserve"><value>Add at least one action</value></data>
+  <data name="MessageHandler.LoadFailed" xml:space="preserve"><value>Message flows failed to load</value></data>
+  <data name="MessageHandler.Saved" xml:space="preserve"><value>Message flow saved</value></data>
+  <data name="MessageHandler.SaveFailed" xml:space="preserve"><value>Message flow save failed</value></data>
+  <data name="MessageHandler.DeleteConfirm" xml:space="preserve"><value>Delete this message flow?</value></data>
+  <data name="MessageHandler.DeleteFailed" xml:space="preserve"><value>Message flow delete failed</value></data>
+
+  <data name="Payment.RefundManagement" xml:space="preserve"><value>Refund management</value></data>
+  <data name="Payment.RefundManagementHint" xml:space="preserve"><value>Use an enabled WeChat Pay merchant configuration to request or query refunds. Amounts are in fen; the provider response is authoritative.</value></data>
+  <data name="Payment.RequestRefund" xml:space="preserve"><value>Request refund</value></data>
+  <data name="Payment.RequestRefundHint" xml:space="preserve"><value>A refund request requires an order identifier, merchant refund number, original amount, refund amount, and merchant certificate.</value></data>
+  <data name="Payment.QueryRefund" xml:space="preserve"><value>Query refund</value></data>
+  <data name="Payment.QueryRefundHint" xml:space="preserve"><value>Provide exactly one transaction ID, merchant order number, merchant refund number, or WeChat refund ID.</value></data>
+  <data name="Payment.OutRefundNo" xml:space="preserve"><value>Merchant refund number</value></data>
+  <data name="Payment.RefundId" xml:space="preserve"><value>WeChat refund ID</value></data>
+  <data name="Payment.TotalFeeFen" xml:space="preserve"><value>Original amount (fen)</value></data>
+  <data name="Payment.RefundFeeFen" xml:space="preserve"><value>Refund amount (fen)</value></data>
+  <data name="Payment.RefundDescription" xml:space="preserve"><value>Refund description (optional)</value></data>
+  <data name="Payment.RefundCount" xml:space="preserve"><value>Refund count</value></data>
+  <data name="Payment.RefundStatus" xml:space="preserve"><value>Refund status</value></data>
+  <data name="Payment.RefundSuccessTime" xml:space="preserve"><value>Refund completed at</value></data>
+  <data name="Payment.RefundSucceeded" xml:space="preserve"><value>WeChat Pay confirmed the refund request.</value></data>
+  <data name="Payment.RefundInputInvalid" xml:space="preserve"><value>Check the order identifier, refund number, and amounts; the refund cannot exceed the original amount.</value></data>
+  <data name="Payment.RefundQueryInputInvalid" xml:space="preserve"><value>Provide exactly one refund query identifier.</value></data>
+  <data name="Payment.RefundConfirm" xml:space="preserve"><value>Submit this refund request to WeChat Pay? This operation cannot be undone.</value></data>
+  <data name="Payment.RefundQuerySucceeded" xml:space="preserve"><value>Refund query completed</value></data>
+  <data name="Payment.RefundResult" xml:space="preserve"><value>Refund result</value></data>
+  <data name="Payment.BillManagement" xml:space="preserve"><value>Bill downloads</value></data>
+  <data name="Payment.BillManagementHint" xml:space="preserve"><value>Download a trade bill or fundflow bill using an enabled WeChat Pay merchant configuration. The provider response is authoritative; success is never fabricated.</value></data>
+  <data name="Payment.DownloadBill" xml:space="preserve"><value>Download bill</value></data>
+  <data name="Payment.DownloadBillHint" xml:space="preserve"><value>The bill date must use yyyy-MM-dd and cannot be in the future. Merchant key and certificate configuration are required.</value></data>
+  <data name="Payment.BillDate" xml:space="preserve"><value>Bill date</value></data>
+  <data name="Payment.BillSafetyHint" xml:space="preserve"><value>The server generates the file name; a file is returned only after WeChat Pay provides valid bill content.</value></data>
+  <data name="Payment.TradeBill" xml:space="preserve"><value>Trade bill</value></data>
+  <data name="Payment.FundflowBill" xml:space="preserve"><value>Fundflow bill</value></data>
+  <data name="Payment.TradeBillAll" xml:space="preserve"><value>All trades</value></data>
+  <data name="Payment.TradeBillSuccess" xml:space="preserve"><value>Successful trades</value></data>
+  <data name="Payment.TradeBillRefund" xml:space="preserve"><value>Refund trades</value></data>
+  <data name="Payment.FundflowBasic" xml:space="preserve"><value>Basic account</value></data>
+  <data name="Payment.FundflowOperation" xml:space="preserve"><value>Operation account</value></data>
+  <data name="Payment.FundflowFees" xml:space="preserve"><value>Fees account</value></data>
+  <data name="Payment.BillInputInvalid" xml:space="preserve"><value>Check the bill date, bill type, and merchant configuration.</value></data>
+  <data name="AdminChat.Function.GetWeixinAccounts" xml:space="preserve"><value>List Weixin accounts</value></data>
+  <data name="AdminChat.Function.GetWeixinAccountsDescription" xml:space="preserve"><value>List registered Official Accounts, Mini Programs and other Weixin accounts with their names and AppIds.</value></data>
+  <data name="User.SyncSummary" xml:space="preserve"><value>Saved: {0} added, {1} updated.</value></data>
+  <data name="Hub.Comments" xml:space="preserve"><value>Article comments</value></data>
+  <data name="Hub.CommentsHint" xml:space="preserve"><value>Review published article comments, replies and featured status.</value></data>
+  <data name="Hub.Identity" xml:space="preserve"><value>Unified profiles</value></data>
+  <data name="Hub.IdentityHint" xml:space="preserve"><value>Inspect related official account identities by UnionId.</value></data>
+  <data name="Hub.Semantic" xml:space="preserve"><value>Semantic analysis</value></data>
+  <data name="Hub.SemanticHint" xml:space="preserve"><value>Check intent recognition with sample questions.</value></data>
+  <data name="Hub.Links" xml:space="preserve"><value>Campaign links</value></data>
+  <data name="Hub.LinksHint" xml:space="preserve"><value>Create links, short links or schemes for a campaign landing page.</value></data>
+  <data name="Hub.Tags" xml:space="preserve"><value>Customer tags</value></data>
+  <data name="Hub.TagsHint" xml:space="preserve"><value>Maintain customer tag groups and labels.</value></data>
+  <data name="Hub.V3" xml:space="preserve"><value>WeChat Pay API v3</value></data>
+  <data name="Hub.V3Hint" xml:space="preserve"><value>Look up an order, close it or request a refund as appropriate, then track the refund.</value></data>
+  <data name="Hub.Templates" xml:space="preserve"><value>Mini Program code templates</value></data>
+  <data name="Hub.TemplatesHint" xml:space="preserve"><value>Promote code drafts to templates for delegated releases.</value></data>
+  <data name="Work.Media" xml:space="preserve"><value>WeCom permanent media</value></data>
+  <data name="Work.MediaHint" xml:space="preserve"><value>Browse inventory by type, upload files or remove unused media.</value></data>
+  <data name="Work.FileHint" xml:space="preserve"><value>Choose a nonempty file of the selected type, up to 20 MB. WeCom also checks format and size.</value></data>
+  <data name="Work.Voice" xml:space="preserve"><value>Audio</value></data>
+  <data name="Work.Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Work.Inventory" xml:space="preserve"><value>Members and customers</value></data>
+  <data name="Work.Load" xml:space="preserve"><value>Refresh inventory</value></data>
+  <data name="Work.Result" xml:space="preserve"><value>Last action</value></data>
+  <data name="Area.WeixinManager.DraftHint" xml:space="preserve"><value>Check WeChat drafts before editing or publishing.</value></data>
+  <data name="Media.TitleHint" xml:space="preserve"><value>Upload images and reuse them in articles.</value></data>
+  <data name="Area.WeixinManager.MenuHint" xml:space="preserve"><value>Arrange menu entries and actions before publishing.</value></data>
+  <data name="Area.WeixinManager.OAuthHint" xml:space="preserve"><value>Check web authorization settings and records.</value></data>
+  <data name="CustomerService.TitleHint" xml:space="preserve"><value>Manage support accounts and customer conversations.</value></data>
+  <data name="MessageHandler.TitleHint" xml:space="preserve"><value>Configure actions triggered by incoming messages.</value></data>
+  <data name="Article.PublishRecordsHint" xml:space="preserve"><value>Review article submissions and publishing status.</value></data>
+  <data name="MiniProgram.TesterTitleHint" xml:space="preserve"><value>Select a delegated app to add or remove testers.</value></data>
+  <data name="MiniProgram.AnalyticsHint" xml:space="preserve"><value>Review traffic and retention by date.</value></data>
+  <data name="Payment.AdvancedQueriesHint" xml:space="preserve"><value>Look up customs declarations and profit sharing records.</value></data>
+  <data name="Payment.PrepareRefund" xml:space="preserve"><value>Prepare refund</value></data>
+  <data name="Payment.PrepareClose" xml:space="preserve"><value>Prepare closing</value></data>
+  <data name="Payment.Accepted" xml:space="preserve"><value>Refund submitted. Check final status using the merchant refund number.</value></data>
+  <data name="Payment.V3RefundHint" xml:space="preserve"><value>Track by merchant refund number. Enter integer amounts in fen.</value></data>
+  <data name="Work.All" xml:space="preserve"><value>Send to everyone in the application's visibility range</value></data>
+  <data name="Work.Invalid" xml:space="preserve"><value>Some recipients were invalid. Check these IDs before sending again.</value></data>
+  <data name="MiniProgram.ReviewOptions" xml:space="preserve"><value>Load pages and categories</value></data>
+  <data name="MiniProgram.ReviewFields" xml:space="preserve"><value>After committing, load pages and categories, choose a page and enter a title. Check for approval before full or phased release.</value></data>
+  <data name="MiniProgram.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="MiniProgram.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="MiniProgram.Pending" xml:space="preserve"><value>In review</value></data>
+  <data name="MiniProgram.Withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="MiniProgram.Delayed" xml:space="preserve"><value>Review delayed</value></data>
+  <data name="MiniProgram.GrayState0" xml:space="preserve"><value>Not started</value></data>
+  <data name="MiniProgram.GrayState1" xml:space="preserve"><value>Running</value></data>
+  <data name="MiniProgram.GrayState2" xml:space="preserve"><value>Paused</value></data>
+  <data name="MiniProgram.GrayState3" xml:space="preserve"><value>Completed</value></data>
+  <data name="MiniProgram.GrayState4" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Payment.RefundQueryResult" xml:space="preserve"><value>Refund lookup result</value></data>
+  <data name="UnifiedUser.Title" xml:space="preserve"><value>Unified profiles</value></data>
+  <data name="UnifiedUser.Account" xml:space="preserve"><value>Official account</value></data>
+  <data name="UnifiedUser.BackToUsers" xml:space="preserve"><value>Back to followers</value></data>
+  <data name="UnifiedUser.Empty" xml:space="preserve"><value>No match. Check the search criteria or sync followers first.</value></data>
+  <data name="UnifiedUser.FollowStatus" xml:space="preserve"><value>Follow status</value></data>
+  <data name="UnifiedUser.Hint" xml:space="preserve"><value>Profiles are grouped by UnionId. Identities without one remain separate. The default view shows up to 200 recent records with UnionId. Search to narrow the list.</value></data>
+  <data name="UnifiedUser.LoadFailed" xml:space="preserve"><value>Unable to load profiles</value></data>
+  <data name="UnifiedUser.Nickname" xml:space="preserve"><value>Nickname</value></data>
+  <data name="UnifiedUser.NotLinked" xml:space="preserve"><value>Not linked</value></data>
+  <data name="UnifiedUser.OpenId" xml:space="preserve"><value>OpenID</value></data>
+  <data name="UnifiedUser.OpenIdOnly" xml:space="preserve"><value>This account only</value></data>
+  <data name="UnifiedUser.Region" xml:space="preserve"><value>Region</value></data>
+  <data name="UnifiedUser.Remark" xml:space="preserve"><value>WeChat remark</value></data>
+  <data name="UnifiedUser.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="UnifiedUser.SearchPlaceholder" xml:space="preserve"><value>Nickname, WeChat remark, OpenID or UnionId</value></data>
+  <data name="UnifiedUser.Subscribed" xml:space="preserve"><value>Following</value></data>
+  <data name="UnifiedUser.Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="UnifiedUser.UnionIdMatched" xml:space="preserve"><value>Grouped by UnionId</value></data>
+  <data name="UnifiedUser.Unsubscribed" xml:space="preserve"><value>Not following</value></data>
+  <data name="User.Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="User.InternalNote" xml:space="preserve"><value>Internal note (local only)</value></data>
+  <data name="User.SaveWechat" xml:space="preserve"><value>Save to WeChat</value></data>
+  <data name="User.RemarkInvalid" xml:space="preserve"><value>Use at most 29 characters for WeChat remarks and 300 for internal notes.</value></data>
+  <data name="User.RemarkResync" xml:space="preserve"><value>WeChat accepted the update but the local save or audit failed. Sync and check the remark.</value></data>
+  <data name="User.Event" xml:space="preserve"><value>Type or template</value></data>
+  <data name="User.EventContent" xml:space="preserve"><value>Content or message ID</value></data>
+  <data name="MiniProgram.RecheckAudit" xml:space="preserve"><value>Check the latest review status and confirm the approved review ID before releasing.</value></data>
+  <data name="Work.Browse" xml:space="preserve"><value>Browse members by department (not a recipient)</value></data>
+  <data name="Work.Choose" xml:space="preserve"><value>Search and select, or enter one ID and press Enter</value></data>
+  <data name="Payment.History" xml:space="preserve"><value>Local order and refund history (snapshots, not totals)</value></data>
+  <data name="Payment.HistorySearch" xml:space="preserve"><value>Exact order or refund number</value></data>
+  <data name="Payment.HistoryFailed" xml:space="preserve"><value>WeChat accepted the operation but local history was not saved. Query the original number; do not submit again.</value></data>
+  <data name="MiniProgram.NoCategory" xml:space="preserve"><value>Configure the Mini Program service category in WeChat first.</value></data>
+  <data name="MiniProgram.ChooseKeywords" xml:space="preserve"><value>Select one to five distinct fields in display order.</value></data>
+  <data name="MiniProgram.Install" xml:space="preserve"><value>Install subscription template</value></data>
+  <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>No installed templates. Choose one from the library.</value></data>
+  <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>Cannot identify the template fields. Refresh and check the template in WeChat.</value></data>
 </root>

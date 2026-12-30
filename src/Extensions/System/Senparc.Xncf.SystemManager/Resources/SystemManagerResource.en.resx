@@ -79,4 +79,5 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Only a promoted ChangeSet can be rolled back, and a rollback reference is required.</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>The ChangeSet target revision is missing or stale.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>The target could not be promoted.</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>A rejection reason is required.</value></data>
 </root>

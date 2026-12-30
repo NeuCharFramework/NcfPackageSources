@@ -1,59 +1,5 @@
-@using System.Text.Json
-@using System.Reflection
-@using Microsoft.Extensions.Localization
-@using System.Collections.Generic
-@using Senparc.Ncf.Core.Localization
-@inject IStringLocalizerFactory LocalizationFactory
-@{
-    var translations = AR.GetAllStrings(includeParentCultures: true)
-        .GroupBy(item => item.Name)
-        .ToDictionary(group => group.Key, group => group.First().Value);
-    var translationsJson = JsonSerializer.Serialize(translations);
-    var sourceTranslations = new Dictionary<string, string>(StringComparer.Ordinal);
-    void AddSourceTranslations(Type resourceType)
-    {
-        foreach (var item in FrontendTranslationCatalog.Get(LocalizationFactory, resourceType))
-        {
-            if (!sourceTranslations.ContainsKey(item.Key))
-            {
-                sourceTranslations[item.Key] = item.Value;
-            }
-        }
-    }
-
-    AddSourceTranslations(typeof(Senparc.Areas.Admin.AdminResource));
-    var resourceTypes = AppDomain.CurrentDomain.GetAssemblies()
-        .Where(assembly => !assembly.IsDynamic)
-        .SelectMany(assembly =>
-        {
-            try
-            {
-                return assembly.GetTypes();
-            }
-            catch (ReflectionTypeLoadException exception)
-            {
-                return exception.Types.Where(type => type != null).Select(type => type!);
-            }
-        })
-        .Where(type => type is not null
-                       && type.Name.EndsWith("Resource", StringComparison.Ordinal)
-                       && type.Namespace?.StartsWith("Senparc.", StringComparison.Ordinal) == true
-                       && type != typeof(Senparc.Areas.Admin.AdminResource))
-        .OrderBy(type => type!.FullName, StringComparer.Ordinal);
-    foreach (var resourceType in resourceTypes)
-    {
-        try
-        {
-            AddSourceTranslations(resourceType!);
-        }
-        catch
-        {
-            // A module resource must never prevent the Admin layout from rendering.
-        }
-    }
-}
 <script>
-    window.ncfI18n = Object.assign(window.ncfI18n || {}, @Html.Raw(translationsJson));
+    window.ncfI18n = window.ncfI18n || {};
     window.ncfT = window.ncfT || function (key) {
         var args = Array.prototype.slice.call(arguments, 1);
         var value = Object.prototype.hasOwnProperty.call(window.ncfI18n, key)
@@ -87,7 +33,7 @@
         ['message', 'confirm', 'alert', 'prompt'].forEach(function (serviceName) {
             var original = vue.prototype['$' + serviceName];
             if (typeof original !== 'function') return;
-            vue.prototype['$' + serviceName] = function () {
+            var wrapped = function () {
                 var args = Array.prototype.slice.call(arguments);
                 if (serviceName === 'message') {
                     args[0] = typeof args[0] === 'string' ? translate(args[0]) : translateOptions(args[0]);
@@ -98,6 +44,20 @@
                 }
                 return original.apply(this, args);
             };
+            if (serviceName === 'message') {
+                Object.keys(original).forEach(function (methodName) {
+                    if (typeof original[methodName] !== 'function') {
+                        wrapped[methodName] = original[methodName];
+                        return;
+                    }
+                    wrapped[methodName] = function () {
+                        var args = Array.prototype.slice.call(arguments);
+                        args[0] = typeof args[0] === 'string' ? translate(args[0]) : translateOptions(args[0]);
+                        return original[methodName].apply(original, args);
+                    };
+                });
+            }
+            vue.prototype['$' + serviceName] = wrapped;
         });
         vue.prototype.__ncfLocalizationServicesWrapped = true;
     })();
@@ -131,8 +91,22 @@
                 : sourceMap;
         }
 
+        function translationMap() {
+            var map = {};
+            Object.keys(namespaceMaps).forEach(function (namespace) {
+                if (namespace !== activeNamespace) {
+                    map = Object.assign(map, namespaceMaps[namespace]);
+                }
+            });
+            map = Object.assign(map, sourceMap);
+            if (activeNamespace && namespaceMaps[activeNamespace]) {
+                map = Object.assign(map, namespaceMaps[activeNamespace]);
+            }
+            return map;
+        }
+
         function rebuildPatterns() {
-            var map = activeMap();
+            var map = translationMap();
             patterns = Object.keys(map)
                 .filter(function (source) { return /\{\d+\}/.test(source); })
                 .map(function (source) {
@@ -153,7 +127,7 @@
             var trailing = value.match(/\s*$/)[0];
             var text = value.trim();
             if (!text) return value;
-            var map = activeMap();
+            var map = translationMap();
             if (Object.prototype.hasOwnProperty.call(map, text)) {
                 return leading + map[text] + trailing;
             }
@@ -236,7 +210,7 @@
 
         window.ncfST = function (source) {
             var args = Array.prototype.slice.call(arguments, 1);
-            var map = activeMap();
+            var map = translationMap();
             var translated = Object.prototype.hasOwnProperty.call(map, source) ? map[source] : source;
             return translated.replace(/\{(\d+)\}/g, function (token, index) {
                 return typeof args[index] === 'undefined' ? token : args[index];
@@ -246,6 +220,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
 
         return function (translations, namespace) {
+            window.ncfI18n = Object.assign(window.ncfI18n || {}, translations || {});
             if (namespace) {
                 namespaceMaps[namespace] = Object.assign(namespaceMaps[namespace] || {}, translations || {});
                 activeNamespace = namespace;
@@ -255,18 +230,21 @@
             apply();
         };
     })();
-    window.ncfRegisterSourceTranslations(@Html.Raw(JsonSerializer.Serialize(sourceTranslations)));
     if (window.ELEMENT && typeof window.ELEMENT.i18n === 'function') {
-        window.ELEMENT.i18n(function (key) {
+        window.ELEMENT.i18n(function (key, options) {
             var pagination = {
                 'el.pagination.goto': window.ncfT('Admin.Pagination.Goto'),
                 'el.pagination.pagesize': window.ncfT('Admin.Pagination.PageSize'),
                 'el.pagination.total': window.ncfT('Admin.Pagination.Total'),
                 'el.pagination.pageClassifier': window.ncfT('Admin.Pagination.Page')
             };
-            return Object.prototype.hasOwnProperty.call(pagination, key)
-                ? pagination[key]
-                : null;
+            if (!Object.prototype.hasOwnProperty.call(pagination, key)) return null;
+            return pagination[key].replace(/\{(\w+)\}/g, function (token, name) {
+                return options && Object.prototype.hasOwnProperty.call(options, name)
+                    ? options[name]
+                    : token;
+            });
         });
     }
 </script>
+<script src="@Url.Page("/Localization", values: new { area = "Admin", culture = System.Globalization.CultureInfo.CurrentUICulture.Name })"></script>

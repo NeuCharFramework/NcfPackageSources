@@ -1,0 +1,110 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.DiagnosticsModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = XR["MiniProgram.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["PlatformHub.Title"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Platform.MiniProgram"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["MiniProgram.Diagnostics"]</el-breadcrumb-item>
+}
+
+<div id="weixin-mini-diagnostics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["MiniProgram.Diagnostics"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-mini-diagnostics-intro">@XR["MiniProgram.DiagnosticsHint"]</p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WxOpenAppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=MiniProgram";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" @@click="check">
+                {{ ncfST('MiniProgram.Check') }}
+            </el-button>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  :title="ncfST('MiniProgram.ConnectionRequired')"></el-alert>
+        <template v-if="result">
+            <el-descriptions :column="2" border size="small" class="weixin-mini-summary">
+                <el-descriptions-item :label="ncfST('MiniProgram.Account')">{{ result.accountName }}</el-descriptions-item>
+                <el-descriptions-item label="AppId">{{ result.appId }}</el-descriptions-item>
+                <el-descriptions-item :label="ncfST('MiniProgram.CheckedAt')">{{ formatTime(result.checkedAt) }}</el-descriptions-item>
+                <el-descriptions-item :label="ncfST('MiniProgram.Status')">
+                    <el-tag type="success">{{ ncfST('PlatformHub.ConnectionSucceeded') }}</el-tag>
+                </el-descriptions-item>
+            </el-descriptions>
+            <el-row :gutter="16" class="weixin-mini-diagnostics-grid">
+                <el-col :xs="24" :lg="12">
+                    <el-card shadow="never">
+                        <div slot="header">{{ ncfST('MiniProgram.VersionStatus') }}</div>
+                        <pre>{{ pretty(result.versionData) }}</pre>
+                    </el-card>
+                </el-col>
+                <el-col :xs="24" :lg="12">
+                    <el-card shadow="never">
+                        <div slot="header">{{ ncfST('MiniProgram.DomainInfo') }}</div>
+                        <pre>{{ pretty(result.domainData) }}</pre>
+                    </el-card>
+                </el-col>
+            </el-row>
+        </template>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-mini-diagnostics-intro { color:var(--admin-muted); }
+        .weixin-mini-summary { margin-top:18px; }
+        .weixin-mini-diagnostics-grid { margin-top:16px; }
+        .weixin-mini-diagnostics-grid .el-card { min-height:280px; margin-bottom:16px; }
+        .weixin-mini-diagnostics-grid pre { max-height:420px; overflow:auto; white-space:pre-wrap; word-break:break-word; color:var(--admin-text); background:var(--admin-input-bg); border:0; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-mini-diagnostics',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
+                result: null,
+                loading: false
+            },
+            methods: {
+                check() {
+                    if (!this.accountId || this.loading) return;
+                    this.loading = true;
+                    return service.get('@Url.Page("Diagnostics")?handler=Ajax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.LoadFailed'));
+                            this.result = body.data;
+                            this.$message.success(ncfST('MiniProgram.Checked'));
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('MiniProgram.LoadFailed')); })
+                        .finally(() => { this.loading = false; });
+                },
+                pretty(value) { return JSON.stringify(value || {}, null, 2); },
+                formatTime(value) { return value ? new Date(value).toLocaleString() : ''; }
+            }
+        });
+    </script>
+}

@@ -41,6 +41,7 @@ public sealed class NeuCharPivotPublishedFunctionExecutionService
 {
     private static readonly TimeSpan ExecutionTimeout = TimeSpan.FromSeconds(5);
     private readonly NeuCharPivotPageService _pageService;
+    private readonly NeuCharPivotPageAccessService _pageAccessService;
     private readonly NeuCharPivotPublishedFunctionPolicyService _policyService;
     private readonly NeuCharFunctionService _functionService;
     private readonly RequestTenantInfo _tenantInfo;
@@ -48,12 +49,14 @@ public sealed class NeuCharPivotPublishedFunctionExecutionService
 
     public NeuCharPivotPublishedFunctionExecutionService(
         NeuCharPivotPageService pageService,
+        NeuCharPivotPageAccessService pageAccessService,
         NeuCharPivotPublishedFunctionPolicyService policyService,
         NeuCharFunctionService functionService,
         RequestTenantInfo tenantInfo,
         ILogger<NeuCharPivotPublishedFunctionExecutionService> logger)
     {
         _pageService = pageService;
+        _pageAccessService = pageAccessService;
         _policyService = policyService;
         _functionService = functionService;
         _tenantInfo = tenantInfo;
@@ -83,6 +86,14 @@ public sealed class NeuCharPivotPublishedFunctionExecutionService
             page.Revision.DefinitionJson, tenantId, page.Page.AdminUserId);
         if (!parsed.IsValid)
             return Denied("page-invalid", "The published page is invalid.",
+                correlationId, tenantId, currentUserId, pageKey, nodeId);
+        var pageAccess = await _pageAccessService.EvaluateAuthenticatedAsync(
+                parsed.Definition!,
+                currentUserId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (!pageAccess.Allowed)
+            return Denied(pageAccess.Code, pageAccess.Reason,
                 correlationId, tenantId, currentUserId, pageKey, nodeId);
 
         var node = FindFunctionNode(parsed.Definition!.Nodes, nodeId);

@@ -1,0 +1,186 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.CodeTemplatesModel
+@{
+    ViewData["Title"] = "Open Platform Code Templates";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-open-platform-code-templates" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-code"></i> Open Platform Code Templates</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="Only the component access token is used. Secrets and tokens are never sent to the browser."></el-alert>
+        <p class="weixin-manager-muted">
+            The component VerifyTicket must have been received from the verified callback. Add and delete operations are audited.
+        </p>
+        <el-form label-width="180px" class="weixin-open-platform-form">
+            <el-form-item label="Open Platform account">
+                <el-select v-model="accountId" filterable @@change="changeAccount">
+                    <el-option v-for="account in accounts" :key="account.id"
+                               :value="account.id" :label="account.name + ' (' + (account.componentAppId || account.appId) + ')'"></el-option>
+                </el-select>
+                @{
+                    ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
+                    ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                    ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+                }
+                @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+                @if (Model.Accounts.Count == 0)
+                {
+                    <p class="weixin-manager-muted">Configure an enabled Open Platform account first.</p>
+                }
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" :disabled="!accountId"
+                           @@click="loadTemplates()">
+                    <i class="el-icon-refresh"></i> Refresh templates
+                </el-button>
+            </el-form-item>
+        </el-form>
+
+        <el-divider></el-divider>
+        <h3>Drafts available to add</h3>
+        <el-table v-if="drafts.length" :data="drafts" border size="mini">
+            <el-table-column prop="id" label="Draft ID" width="120"></el-table-column>
+            <el-table-column prop="userVersion" label="Version" width="180"></el-table-column>
+            <el-table-column prop="userDescription" label="Description" min-width="240"></el-table-column>
+            <el-table-column prop="createTime" label="Created" width="210"></el-table-column>
+            <el-table-column label="Operations" width="120">
+                <template slot-scope="scope">
+                    <el-button type="text" size="mini" :loading="addingId === scope.row.id"
+                               @@click="addDraft(scope.row)">
+                        Add
+                    </el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-else description="No drafts were returned."></el-empty>
+
+        <el-divider></el-divider>
+        <h3>Code template library</h3>
+        <p class="weixin-manager-muted">
+            Deletion is irreversible. You must type the exact template ID in the confirmation prompt.
+        </p>
+        <el-table v-if="templates.length" :data="templates" border size="mini">
+            <el-table-column prop="id" label="Template ID" width="140"></el-table-column>
+            <el-table-column prop="userVersion" label="Version" width="180"></el-table-column>
+            <el-table-column prop="userDescription" label="Description" min-width="240"></el-table-column>
+            <el-table-column prop="createTime" label="Created" width="210"></el-table-column>
+            <el-table-column label="Operations" width="130">
+                <template slot-scope="scope">
+                    <el-button type="danger" plain size="mini"
+                               :loading="deletingId === scope.row.id"
+                               @@click="deleteTemplate(scope.row)">
+                        Delete
+                    </el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-else description="No code templates were returned."></el-empty>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-open-platform-form { max-width: 900px; margin-top: 18px; }
+        .weixin-open-platform-form .el-select { width: 100%; max-width: 680px; }
+        .weixin-manager-muted { color: var(--admin-muted); font-size: 12px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-open-platform-code-templates',
+            data: {
+                accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                drafts: [],
+                templates: [],
+                loading: false,
+                addingId: 0,
+                deletingId: 0
+            },
+            mounted() {
+                if (this.accountId) this.loadTemplates();
+            },
+            methods: {
+                changeAccount() {
+                    this.drafts = [];
+                    this.templates = [];
+                    this.loadTemplates();
+                },
+                loadTemplates() {
+                    if (!this.accountId || this.loading) return Promise.resolve();
+                    this.loading = true;
+                    return service.get('@Url.Page("CodeTemplates")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Unable to load code templates.');
+                            const data = body.data || {};
+                            this.drafts = data.drafts || [];
+                            this.templates = data.templates || [];
+                        })
+                        .catch(error => this.$message.error(error.message || 'Unable to load code templates.'))
+                        .finally(() => { this.loading = false; });
+                },
+                addDraft(row) {
+                    if (this.addingId) return;
+                    this.addingId = row.id;
+                    return service.post('@Url.Page("CodeTemplates")?handler=AddAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        draftId: Number(row.id)
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Unable to add the code template.');
+                            this.$message.success('The draft was added to the code template library.');
+                            return this.loadTemplates();
+                        })
+                        .catch(error => this.$message.error(error.message || 'Unable to add the code template.'))
+                        .finally(() => { this.addingId = 0; });
+                },
+                deleteTemplate(row) {
+                    if (this.deletingId) return Promise.resolve();
+                    return this.$prompt(
+                        'Deletion is irreversible. Type the exact template ID to continue.',
+                        'Confirm template deletion',
+                        {
+                            inputValue: String(row.id),
+                            inputPattern: /^\d+$/,
+                            inputErrorMessage: 'Enter a numeric template ID.'
+                        })
+                        .then(({ value }) => {
+                            if (String(value || '').trim() !== String(row.id)) {
+                                throw new Error('The confirmation did not match the template ID.');
+                            }
+                            this.deletingId = row.id;
+                            return service.post('@Url.Page("CodeTemplates")?handler=DeleteAjax&uid=@Model.Uid', {
+                                accountId: Number(this.accountId),
+                                templateId: Number(row.id),
+                                confirmation: String(value).trim()
+                            }, { customAlert: true });
+                        })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || 'Unable to delete the code template.');
+                            this.$message.success('The code template was deleted.');
+                            return this.loadTemplates();
+                        })
+                        .catch(error => {
+                            if (error && error !== 'cancel') {
+                                this.$message.error(error.message || 'Unable to delete the code template.');
+                            }
+                        })
+                        .finally(() => { this.deletingId = 0; });
+                }
+            }
+        });
+    </script>
+}

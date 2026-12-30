@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Extend shared chat-tool contracts for admin task initiation.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Ncf.XncfBase capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using AutoMapper;
@@ -28,6 +31,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Senparc.CO2NET.RegisterServices;
 using Senparc.Ncf.Core.Enums;
+using Senparc.Ncf.Shared.Abstractions.Pivot;
 using Senparc.Ncf.XncfBase.Database;
 using Senparc.Ncf.XncfBase.Threads;
 using System;
@@ -85,6 +89,14 @@ namespace Senparc.Ncf.XncfBase
         /// Gets the localized module description shown in registration surfaces.
         /// </summary>
         string Description { get; }
+
+        /// <summary>
+        /// Gets the optional module-owned NeuCharPivot virtual pages. This
+        /// contract is available to every XNCF module; area registration is
+        /// only one possible menu host.
+        /// </summary>
+        IReadOnlyList<PivotPageRegistration> PivotPageRegistrations =>
+            Array.Empty<PivotPageRegistration>();
 
         // Historical function-discovery contract retained for source compatibility reference.
         // IList<Type> Functions { get; }

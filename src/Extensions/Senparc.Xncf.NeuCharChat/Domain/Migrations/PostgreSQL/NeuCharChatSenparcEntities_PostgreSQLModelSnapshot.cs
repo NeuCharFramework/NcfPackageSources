@@ -153,6 +153,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.PostgreSQL
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<string>("ConnectorInstanceIdsJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("Flag")
                         .HasColumnType("boolean");
 
@@ -237,6 +240,9 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Migrations.PostgreSQL
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<string>("SelectedFunctionKeysJson")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("SessionId")
                         .HasColumnType("integer");

@@ -1,0 +1,336 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.CustomerServiceModel
+@{
+    ViewData["Title"] = "企业微信客服";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-customer-service" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-comments"></i> 企业微信客服</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="本页调用企业微信客服 API，不会显示 Corp Secret 或 AccessToken；账号、客服人员、状态和消息操作都会写入审计。"></el-alert>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading || !accounts.length" @@change="resetKfState">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-button type="primary" :loading="loading" :disabled="!accountId"
+                       @@click="loadAccounts">
+                读取客服账号
+            </el-button>
+            <a class="el-button" href="@Url.Page("Messaging", new { uid = Model.Uid, accountId = Model.AccountId })">
+                应用消息
+            </a>
+            <a class="el-button" href="@Url.Page("../Settings", new { uid = Model.Uid })">
+                微信统一配置
+            </a>
+        </div>
+        <el-alert v-if="!accounts.length" type="warning" show-icon :closable="false"
+                  title="尚未配置启用的企业微信账号，请先保存 CorpId 和企业微信 Secret。"></el-alert>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <el-row :gutter="16" class="weixin-work-customer-service-grid">
+            <el-col :xs="24" :lg="8">
+                <el-card shadow="never">
+                    <div slot="header">客服账号 ({{ customerAccounts.length }})</div>
+                    <el-table :data="customerAccounts" size="small" max-height="420"
+                              highlight-current-row @@row-click="selectKf">
+                        <el-table-column prop="openKfId" label="OpenKfId" min-width="180"></el-table-column>
+                        <el-table-column prop="name" label="名称" min-width="130"></el-table-column>
+                        <el-table-column prop="managePrivilege" label="管理权限" width="90">
+                            <template slot-scope="scope">{{ scope.row.managePrivilege ? '是' : '否' }}</template>
+                        </el-table-column>
+                    </el-table>
+                    <el-empty v-if="loadedAccounts && !customerAccounts.length"
+                              description="企业微信没有返回客服账号"></el-empty>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :lg="16">
+                <el-card shadow="never">
+                    <div slot="header">客服人员</div>
+                    <div class="filter-container">
+                        <el-input v-model.trim="openKfId" placeholder="OpenKfId"
+                                  :disabled="loading"></el-input>
+                        <el-button type="primary" :loading="loading"
+                                   :disabled="!accountId || !openKfId"
+                                   @@click="loadServicers">
+                            读取客服人员
+                        </el-button>
+                    </div>
+                    <el-table :data="servicers" size="small" max-height="220">
+                        <el-table-column prop="userId" label="UserId" min-width="180"></el-table-column>
+                        <el-table-column prop="status" label="状态" width="80"></el-table-column>
+                        <el-table-column prop="stopType" label="停用类型" width="100"></el-table-column>
+                        <el-table-column prop="departmentId" label="部门 ID" width="100"></el-table-column>
+                    </el-table>
+                </el-card>
+
+                <el-card shadow="never" class="weixin-work-customer-service-card">
+                    <div slot="header">服务状态与转接</div>
+                    <el-form label-width="125px">
+                        <el-form-item label="客户 UserId">
+                            <el-input v-model.trim="externalUserId"></el-input>
+                        </el-form-item>
+                        <el-form-item label="服务状态">
+                            <el-select v-model="serviceState">
+                                <el-option :value="0" label="未接待"></el-option>
+                                <el-option :value="1" label="接待中"></el-option>
+                                <el-option :value="2" label="已结束"></el-option>
+                            </el-select>
+                            <el-input v-model.trim="servicerUserId" placeholder="接待中时必填客服 UserId"></el-input>
+                        </el-form-item>
+                        <el-form-item>
+                            <el-button :loading="loading" :disabled="!accountId || !openKfId || !externalUserId"
+                                       @@click="loadState">
+                                查询服务状态
+                            </el-button>
+                            <el-button type="warning" :loading="loading"
+                                       :disabled="!accountId || !openKfId || !externalUserId"
+                                       @@click="transferState">
+                                转接服务状态
+                            </el-button>
+                        </el-form-item>
+                    </el-form>
+                    <el-descriptions v-if="stateResult" :column="2" border size="small">
+                        <el-descriptions-item label="服务状态">{{ stateResult.serviceState }}</el-descriptions-item>
+                        <el-descriptions-item label="客服 UserId">{{ stateResult.servicerUserId }}</el-descriptions-item>
+                    </el-descriptions>
+                </el-card>
+            </el-col>
+        </el-row>
+
+        <el-row :gutter="16" class="weixin-work-customer-service-grid">
+            <el-col :xs="24" :lg="12">
+                <el-card shadow="never">
+                    <div slot="header">同步客服消息</div>
+                    <el-form label-width="110px">
+                        <el-form-item label="同步 Token">
+                            <el-input v-model.trim="syncToken" type="password"
+                                      autocomplete="new-password"></el-input>
+                        </el-form-item>
+                        <el-form-item label="Cursor">
+                            <el-input v-model.trim="cursor"></el-input>
+                        </el-form-item>
+                        <el-form-item label="数量">
+                            <el-input-number v-model="syncLimit" :min="1" :max="1000"></el-input-number>
+                        </el-form-item>
+                        <el-form-item>
+                            <el-button type="primary" :loading="loading"
+                                       :disabled="!accountId || !openKfId || !syncToken"
+                                       @@click="syncMessages">
+                                同步消息
+                            </el-button>
+                        </el-form-item>
+                    </el-form>
+                    <el-table v-if="syncResult" :data="syncResult.messages" size="small" max-height="300">
+                        <el-table-column prop="messageId" label="MsgId" min-width="160"></el-table-column>
+                        <el-table-column prop="externalUserId" label="客户" min-width="150"></el-table-column>
+                        <el-table-column prop="messageType" label="类型" width="90"></el-table-column>
+                        <el-table-column prop="content" label="内容" min-width="220"></el-table-column>
+                    </el-table>
+                    <el-alert v-if="syncResult" type="info" :closable="false"
+                              :title="'hasMore=' + syncResult.hasMore + '，nextCursor=' + (syncResult.nextCursor || '')"></el-alert>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :lg="12">
+                <el-card shadow="never">
+                    <div slot="header">发送客服文本</div>
+                    <el-form label-width="110px">
+                        <el-form-item label="客户 UserId">
+                            <el-input v-model.trim="sendExternalUserId"></el-input>
+                        </el-form-item>
+                        <el-form-item label="消息 ID">
+                            <el-input v-model.trim="messageId"
+                                      placeholder="可选，用于幂等"></el-input>
+                        </el-form-item>
+                        <el-form-item label="文本">
+                            <el-input v-model="content" type="textarea" :rows="5"
+                                      maxlength="2048" show-word-limit></el-input>
+                        </el-form-item>
+                        <el-form-item>
+                            <el-button type="primary" :loading="loading"
+                                       :disabled="!accountId || !openKfId || !sendExternalUserId"
+                                       @@click="sendText">
+                                发送客服文本
+                            </el-button>
+                        </el-form-item>
+                    </el-form>
+                    <el-alert v-if="sendResult" type="success" :closable="false"
+                              :title="'企业微信已返回 msgid：' + (sendResult.messageId || '')"></el-alert>
+                </el-card>
+            </el-col>
+        </el-row>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-customer-service-grid { margin-top:18px; }
+        .weixin-work-customer-service-grid .el-card { margin-bottom:16px; }
+        .weixin-work-customer-service-grid .el-input { width:320px; max-width:100%; }
+        .weixin-work-customer-service-card { margin-top:16px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-customer-service',
+            data: {
+                accountId: @Model.AccountId,
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts)),
+                customerAccounts: [],
+                servicers: [],
+                openKfId: '',
+                externalUserId: '',
+                sendExternalUserId: '',
+                servicerUserId: '',
+                serviceState: 0,
+                syncToken: '',
+                cursor: '',
+                syncLimit: 100,
+                content: '',
+                messageId: '',
+                stateResult: null,
+                syncResult: null,
+                sendResult: null,
+                loadedAccounts: false,
+                error: '',
+                loading: false
+            },
+            mounted() {
+                if (this.accountId) this.loadAccounts();
+            },
+            methods: {
+                request(url, options) {
+                    this.loading = true;
+                    this.error = '';
+                    return (options && options.method === 'post'
+                        ? service.post(url, options.body, { customAlert: true })
+                        : service.get(url, { customAlert: true }))
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '企业微信客服操作失败。');
+                            return body.data;
+                        })
+                        .catch(error => {
+                            this.error = error.message || '企业微信客服操作失败。';
+                            this.$message.error(this.error);
+                            throw error;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                resetKfState() {
+                    this.customerAccounts = [];
+                    this.servicers = [];
+                    this.openKfId = '';
+                    this.stateResult = null;
+                    this.syncResult = null;
+                    this.sendResult = null;
+                    if (this.accountId) this.loadAccounts();
+                },
+                loadAccounts() {
+                    if (!this.accountId || this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=AccountsAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId))
+                        .then(data => {
+                            this.customerAccounts = data.accounts || [];
+                            this.loadedAccounts = true;
+                            this.$message.success('客服账号读取完成。');
+                        })
+                        .catch(() => { this.loadedAccounts = false; });
+                },
+                selectKf(row) {
+                    this.openKfId = row.openKfId;
+                    this.servicers = [];
+                    this.loadServicers();
+                },
+                loadServicers() {
+                    if (!this.accountId || !this.openKfId || this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=ServicersAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId) + '&openKfId=' + encodeURIComponent(this.openKfId))
+                        .then(data => {
+                            this.servicers = data.servicers || [];
+                            this.$message.success('客服人员读取完成。');
+                        }).catch(() => {});
+                },
+                loadState() {
+                    if (!this.accountId || !this.openKfId || !this.externalUserId || this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=StateAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId) + '&openKfId=' + encodeURIComponent(this.openKfId)
+                        + '&externalUserId=' + encodeURIComponent(this.externalUserId))
+                        .then(data => {
+                            this.stateResult = data;
+                            this.serviceState = data.serviceState;
+                            this.servicerUserId = data.servicerUserId || '';
+                            this.$message.success('服务状态读取完成。');
+                        }).catch(() => {});
+                },
+                transferState() {
+                    if (this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=TransferAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            openKfId: this.openKfId,
+                            externalUserId: this.externalUserId,
+                            serviceState: Number(this.serviceState),
+                            servicerUserId: this.servicerUserId
+                        }
+                    }).then(data => {
+                        this.stateResult = data;
+                        this.$message.success('服务状态转接已提交。');
+                    }).catch(() => {});
+                },
+                syncMessages() {
+                    if (this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=SyncAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            openKfId: this.openKfId,
+                            syncToken: this.syncToken,
+                            cursor: this.cursor,
+                            limit: Number(this.syncLimit)
+                        }
+                    }).then(data => {
+                        this.syncResult = data;
+                        this.cursor = data.nextCursor || '';
+                        this.$message.success('客服消息同步完成。');
+                    }).catch(() => {});
+                },
+                sendText() {
+                    if (this.loading) return;
+                    this.request('@Url.Page("CustomerService")?handler=SendAjax&uid=@Model.Uid', {
+                        method: 'post',
+                        body: {
+                            accountId: Number(this.accountId),
+                            openKfId: this.openKfId,
+                            externalUserId: this.sendExternalUserId,
+                            content: this.content,
+                            messageId: this.messageId
+                        }
+                    }).then(data => {
+                        this.sendResult = data;
+                        this.$message.success('客服文本发送完成。');
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+}

@@ -13,6 +13,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Ncf.Shared.Abstractions capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -73,6 +76,28 @@ public enum ChangeSetPublishState
     Promoted,
     Failed,
     RolledBack
+}
+
+/// <summary>Provides the minimum risk required for each ChangeSet target type.</summary>
+public static class ChangeSetRiskPolicy
+{
+    public static CapabilityRiskClass GetMinimumRisk(ChangeSetTargetType targetType) =>
+        targetType switch
+        {
+            ChangeSetTargetType.Source or ChangeSetTargetType.Template
+                => CapabilityRiskClass.R3,
+            ChangeSetTargetType.PivotPage or ChangeSetTargetType.Workflow
+                or ChangeSetTargetType.WorkflowCreation or ChangeSetTargetType.Agent
+                => CapabilityRiskClass.R2,
+            _ => CapabilityRiskClass.R1
+        };
+
+    public static CapabilityRiskClass Normalize(
+        ChangeSetTargetType targetType,
+        CapabilityRiskClass requestedRisk) =>
+        requestedRisk < GetMinimumRisk(targetType)
+            ? GetMinimumRisk(targetType)
+            : requestedRisk;
 }
 
 /// <summary>
@@ -197,7 +222,7 @@ public sealed record ChangeSetDescriptor
             Normalize(baseRevision),
             Normalize(proposedRevision),
             intent.Trim(),
-            riskClass,
+            ChangeSetRiskPolicy.Normalize(targetType, riskClass),
             targets,
             Normalize(diffSummary),
             Normalize(secretHandling),

@@ -376,6 +376,44 @@ public class NeuCharChatMemoryTests
     }
 
     [TestMethod]
+    public async Task Database_ReadsPayloadProtectedWithOriginalAdminChatPurpose_AndReprotectsIt()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new MemoryDb(new DbContextOptionsBuilder<MemoryDb>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
+
+        var profile = new NeuCharChatMemoryProfile
+        {
+            Revision = "admin-chat-revision",
+            SystemMessage = "migrated AdminChat memory"
+        };
+        var legacyPayload = _protection
+            .CreateProtector("NCF.AdminChat.Memory.Database.v1", "1", "12")
+            .Protect(JsonSerializer.SerializeToUtf8Bytes(profile));
+        db.Add(new NeuCharChatMemoryState
+        {
+            TenantId = 1,
+            UserId = 12,
+            Revision = profile.Revision,
+            Payload = legacyPayload
+        });
+        await db.SaveChangesAsync();
+
+        var store = new NeuCharChatMemoryDatabaseStore(db, _store, _protection);
+        var loaded = await store.ReadAsync(1, 12);
+
+        Assert.AreEqual(profile.Revision, loaded.Revision);
+        Assert.AreEqual(profile.SystemMessage, loaded.SystemMessage);
+        var row = await db.Set<NeuCharChatMemoryState>().AsNoTracking().SingleAsync();
+        var currentPayload = _protection
+            .CreateProtector("NCF.NeuCharChat.Memory.Database.v1", "1", "12")
+            .Unprotect(row.Payload);
+        Assert.AreEqual(profile.SystemMessage,
+            JsonSerializer.Deserialize<NeuCharChatMemoryProfile>(currentPayload)!.SystemMessage);
+    }
+
+    [TestMethod]
     public async Task DefaultPrompt_SavesInRelationalDatabase_WithProductionLengthConstraints()
     {
         var item = MemoryPromptProvider.CreateDefaultPrompt(1, "2026.11.02.1", 0);

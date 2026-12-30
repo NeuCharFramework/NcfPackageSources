@@ -28,6 +28,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Logging;
@@ -54,7 +57,6 @@ namespace Senparc.Areas.Admin.WeixinClawIntegration;
 
 /// <summary>
 /// Represents the Admin Weixin Claw Message Handler.
-
 /// </summary>
 public sealed class AdminWeixinClawMessageHandler : IWeixinClawMessageHandler
 {

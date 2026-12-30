@@ -1,7 +1,13 @@
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Senparc.Ncf.Core.AppServices;
 using Senparc.Ncf.XncfBase;
+using Senparc.Ncf.XncfBase.FunctionRenders;
 using Senparc.Ncf.XncfBase.Functions;
+using Senparc.Xncf.Connectors.Abstractions;
+using Senparc.Xncf.Connectors.OHS.Local;
+using Senparc.Xncf.Connectors.Domain.Services;
 using Senparc.Xncf.NeuCharChat.Domain.Services;
 using Senparc.Xncf.NeuCharWorkflow.Abstractions.Workflow;
 using Senparc.Xncf.Workspace.Abstractions;
@@ -91,6 +97,93 @@ public class NeuCharChatFunctionToolFactoryTests
         Assert.AreEqual("Xncf_RecordingPlugin_Echo", function.Name);
         Assert.AreEqual(1, plugin.InvocationCount);
         Assert.AreEqual("NeuCharChat", plugin.LastValue);
+    }
+
+    [TestMethod]
+    public async Task ConnectorFunctionSchema_UsesActionKeyValueInsteadOfDisplayName()
+    {
+        var gateway = new Mock<IConnectorGateway>();
+        gateway.Setup(value => value.ListEnabledAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ConfiguredConnector
+                {
+                    InstanceId = "connector-1",
+                    Name = "Clock",
+                    ConnectorKey = "mcp.endpoint.1",
+                    ConnectorName = "Clock MCP",
+                    Description = "Clock connector",
+                    Actions = new[]
+                    {
+                        new ConnectorActionDescriptor
+                        {
+                            Key = "now",
+                            Name = "get current time",
+                            Description = "Returns the current time."
+                        }
+                    }
+                }
+            });
+        using var services = new ServiceCollection()
+            .AddSingleton(gateway.Object)
+            .BuildServiceProvider();
+        var method = typeof(ConnectorAppService).GetMethod(
+            nameof(ConnectorAppService.InvokeConfiguredConnector))!;
+        var attribute = method.GetCustomAttributes(typeof(FunctionRenderAttribute), true)
+            .Cast<FunctionRenderAttribute>()
+            .Single();
+        var bag = new FunctionRenderBag(
+            FunctionRenderCollection.GeGrouptKey(method),
+            method,
+            attribute);
+        var parameters = await FunctionHelper.GetFunctionParameterInfoAsync(
+            services,
+            bag,
+            tryLoadData: true);
+        var target = new ConnectorAppService(services, gateway.Object);
+        var function = NeuCharChatFunctionToolFactory.Create(
+            method,
+            target,
+            "connector_invoke",
+            "Invoke connector",
+            parameters);
+
+        var actionSchema = FindSchemaProperty(function.JsonSchema, "actionKey");
+        var values = actionSchema.GetProperty("enum")
+            .EnumerateArray()
+            .Select(value => value.GetString())
+            .ToArray();
+
+        CollectionAssert.AreEqual(new[] { "now" }, values);
+    }
+
+    private static JsonElement FindSchemaProperty(JsonElement schema, string propertyName)
+    {
+        if (schema.ValueKind == JsonValueKind.Object
+            && schema.TryGetProperty("properties", out var properties)
+            && properties.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in properties.EnumerateObject())
+            {
+                if (string.Equals(property.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return property.Value;
+                }
+
+                if (property.Value.ValueKind == JsonValueKind.Object)
+                {
+                    try
+                    {
+                        return FindSchemaProperty(property.Value, propertyName);
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                    }
+                }
+            }
+        }
+
+        throw new KeyNotFoundException(propertyName);
     }
 
     [TestMethod]

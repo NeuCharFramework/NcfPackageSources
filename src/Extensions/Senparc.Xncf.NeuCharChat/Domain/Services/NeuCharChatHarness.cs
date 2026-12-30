@@ -40,6 +40,12 @@
     Modified by: Senparc - 20261212
     Change description: Allow larger user-selected model output limits.
 
+    Modified by: Senparc - 20261218
+    Change description: v1.2.0-preview.9 Add FunctionRender and Connector selections to Chat sessions.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -204,6 +210,11 @@ namespace Senparc.Xncf.NeuCharChat.Domain.Services
         /// Tool approvals waiting for explicit user confirmation.
         /// </summary>
         public IReadOnlyList<NeuCharChatApprovalRequestDto> PendingApprovals { get; set; } = Array.Empty<NeuCharChatApprovalRequestDto>();
+
+        /// <summary>
+        /// Aggregated provider usage captured by all model calls in this Harness run.
+        /// </summary>
+        public AITokenUsageSnapshot Usage { get; set; } = AITokenUsageSnapshot.Empty;
     }
 
     /// <summary>

@@ -265,6 +265,16 @@ namespace Senparc.Xncf.SystemManager.Domain.Migrations.Sqlite
                     b.Property<int>("OwnerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("OwnerNotificationAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("OwnerNotificationConsumed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OwnerNotificationKind")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ParentChangeSetId")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");

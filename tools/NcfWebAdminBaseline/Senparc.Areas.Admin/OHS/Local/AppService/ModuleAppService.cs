@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -272,7 +275,7 @@ namespace Senparc.Areas.Admin.OHS.Local.AppService
                         Icon = xncfRegister.Icon,
                         Version = xncfRegister.Version,
                         Uid = xncfRegister.Uid,
-                        AreaPageMenuItems = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuItems ?? new List<Ncf.Core.Areas.AreaPageMenuItem>(),
+                        AreaPageMenuItems = (xncfRegister as Ncf.Core.Areas.IAreaRegister)?.AreaPageMenuTree?.ToList() ?? new List<Ncf.Core.Areas.AreaPageMenuItem>(),
                         Interfaces = xncfRegister.GetType().GetInterfaces().Select(z => z.Name).ToList(),
                         FunctionCount = functionParameterInfoCollection.Count,
                         RegisteredThreadInfo = xncfRegister.RegisteredThreadInfo.Select(z => new Response_XncfRegister_RegisteredThreadInfo()

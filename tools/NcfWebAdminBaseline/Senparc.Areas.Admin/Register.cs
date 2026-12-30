@@ -88,19 +88,16 @@
     Modified by: Copilot - 20261216
     Change description: Register the shared installer administrator bootstrap provider.
 
+    Modified by: Senparc - 20261218
+    Change description: Allow top-level OAuth callbacks to carry the administrator authentication cookie.
+
+    Modified by: Senparc - 20261218
+    Change description: v1.2.1-preview.9 Promote approved Agent and Workflow changes and expose stable selector metadata.
+
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
-
-/*
-
-
-
-
-
-
-
-
-
- */
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -296,10 +293,17 @@ namespace Senparc.Areas.Admin
 
             services.AddScoped<IAdminUserInfoRepository, AdminUserInfoRepository>();
             services.AddScoped<IAdminAuthConfigRepository, AdminAuthConfigRepository>();
+            services.AddScoped<IAdminInboxMessageRepository, AdminInboxMessageRepository>();
+            services.AddScoped<AdminInboxMessageService>();
+            services.AddScoped<Senparc.Ncf.Shared.Abstractions.UserMessages.IUserMessagePublisher>(
+                serviceProvider => serviceProvider.GetRequiredService<AdminInboxMessageService>());
             services.AddScoped<InstallerService>();
             services.AddScoped<Senparc.Ncf.Shared.Abstractions.Installation.IInstallerAdminBootstrapService,
                 InstallerAdminBootstrapService>();
             services.AddScoped<AdminAuthConfigService>();
+            services.AddScoped<
+                Senparc.Ncf.Shared.Abstractions.Admin.IAdminAssigneeDirectory,
+                AdminAssigneeDirectory>();
             services.AddScoped<Senparc.Xncf.NeuCharChat.Domain.Services.INeuCharChatUserDirectory,
                 AdminNeuCharUserDirectory>();
             services.AddScoped<AdminMenuLocalizationService>();
@@ -330,6 +334,9 @@ namespace Senparc.Areas.Admin
             services.AddScoped<NeuCharPivotBoardService>();
             services.AddScoped<NeuCharPivotPageRevisionService>();
             services.AddScoped<NeuCharPivotPageService>();
+            services.AddScoped<NeuCharPivotPageAccessService>();
+            services.AddScoped<NeuCharPivotVirtualPageService>();
+            services.AddScoped<NeuCharPivotVirtualPageRuntimeService>();
             services.AddScoped<NeuCharPivotPublishedPageAppService>();
             services.AddScoped<NeuCharPivotUserPageAppService>();
             services.AddScoped<NeuCharPivotPublishedFunctionPolicyService>();
@@ -369,6 +376,15 @@ namespace Senparc.Areas.Admin
             services.AddSingleton<NeuBellTestProvider>();
             services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
                 serviceProvider => serviceProvider.GetRequiredService<NeuBellTestProvider>());
+            services.AddSingleton<ChangeSetNeuBellProvider>();
+            services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<ChangeSetNeuBellProvider>());
+            services.AddSingleton<ChangeSetOutcomeNeuBellProvider>();
+            services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<ChangeSetOutcomeNeuBellProvider>());
+            services.AddSingleton<AdminInboxNeuBellProvider>();
+            services.AddSingleton<Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellProvider>(
+                serviceProvider => serviceProvider.GetRequiredService<AdminInboxNeuBellProvider>());
             services.AddScoped<INeuBellModuleAvailabilityService, NeuBellModuleAvailabilityService>();
             services.AddScoped<NeuBellProviderCatalog>();
             services.AddScoped<NeuBellSnapshotService>();
@@ -483,6 +499,7 @@ namespace Senparc.Areas.Admin
             new AreaPageMenuItem(GetAreaUrl("/Admin/Menu/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.MenuManagement", "菜单管理"),"fa fa-bug"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/SenparcTrace/Index"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.TraceLog", "SenparcTrace 日志"),"fa fa-calendar-o"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/Looping/Review"), ResourceStringLocalizer.Get(typeof(AdminResource), "Reviewer.Title", "ChangeSet 审批"),"fa fa-check-square-o"),
+            new AreaPageMenuItem(GetAreaUrl("/Admin/NeuCharPivot/Pages"), ResourceStringLocalizer.Get(typeof(AdminResource), "Admin.Area.NeuCharPivotPages", "NeuCharPivot 虚拟页面"),"fa fa-th-large"),
             new AreaPageMenuItem(GetAreaUrl("/Admin/WeixinClaw/Index"), "个人微信集成", "fa fa-wechat"),
         };
 
@@ -518,7 +535,9 @@ namespace Senparc.Areas.Admin
                     // value. Keep it out of document.cookie to limit XSS impact.
                     options.Cookie.HttpOnly = true;
                     options.Cookie.IsEssential = true;
-                    options.Cookie.SameSite = SameSiteMode.Strict;
+                    // OAuth providers return through a top-level cross-site GET callback.
+                    // Lax is required for the admin session cookie to reach that callback.
+                    options.Cookie.SameSite = SameSiteMode.Lax;
                     // Keep Secure cookies on HTTPS while allowing local HTTP hosts
                     // (for example Safari/WebKit on http://localhost) to persist login.
                     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
@@ -629,6 +648,7 @@ namespace Senparc.Areas.Admin
 
                 options.Conventions.AuthorizePage("/", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AuthorizePage("/NeuCharPivot/Aggregate", NcfAuthorizationPolicyNames.AdminOnly);
+                options.Conventions.AuthorizePage("/NeuCharPivot/Pages", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AuthorizePage("/NeuCharPivot/Access", NcfAuthorizationPolicyNames.AdminOnly);
                 options.Conventions.AllowAnonymousToPage("/Login");
 

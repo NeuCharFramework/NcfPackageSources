@@ -13,14 +13,20 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.1.0-preview.4 Extend Senparc.Xncf.SystemManager capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Senparc.Ncf.Service;
 using Senparc.Ncf.Shared.Abstractions.Looping;
+using Senparc.Ncf.Shared.Abstractions.UserMessages;
 using Senparc.Xncf.SystemManager.ACL.Repository;
 using Senparc.Xncf.SystemManager.Domain.DatabaseModel;
 
@@ -31,9 +37,14 @@ namespace Senparc.Xncf.SystemManager.Domain.Services;
 /// </summary>
 public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
 {
+    private const string OwnerOutcomeNeuBellProviderId =
+        "system-manager-changeset-outcomes";
     private readonly LoopingChangeSetEvidenceService _evidence;
     private readonly IReadOnlyList<IChangeSetTargetHandler> _targetHandlers;
     private readonly IReadOnlyList<IChangeSetTargetPromoter> _promoters;
+    private readonly Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellPublisher? _neuBellPublisher;
+    private readonly IUserMessagePublisher? _userMessagePublisher;
+    private readonly ILogger<LoopingChangeSetService>? _logger;
 
     public LoopingChangeSetService(
         ILoopingChangeSetRepository repository,
@@ -46,6 +57,10 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         _evidence = evidence;
         _targetHandlers = targetHandlers?.ToList() ?? new List<IChangeSetTargetHandler>();
         _promoters = promoters?.ToList() ?? new List<IChangeSetTargetPromoter>();
+        _neuBellPublisher = serviceProvider.GetService<
+            Senparc.Ncf.Shared.Abstractions.NeuBell.INeuBellPublisher>();
+        _userMessagePublisher = serviceProvider.GetService<IUserMessagePublisher>();
+        _logger = serviceProvider.GetService<ILogger<LoopingChangeSetService>>();
     }
 
     /// <summary>Creates and persists a trusted draft descriptor.</summary>
@@ -62,6 +77,40 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
     public Task<LoopingChangeSet> GetOwnedAsync(Guid changeSetId, int ownerId) =>
         GetObjectAsync(item => item.ChangeSetId == changeSetId.ToString("D")
             && item.OwnerId == ownerId);
+
+    /// <summary>Lists unconsumed approval outcomes for one ChangeSet owner.</summary>
+    public async Task<IReadOnlyList<LoopingChangeSet>> GetOwnerNotificationListAsync(
+        int ownerId)
+    {
+        var items = await GetFullListAsync(
+                item => item.OwnerId == ownerId &&
+                        item.OwnerNotificationAt.HasValue &&
+                        !item.OwnerNotificationConsumed &&
+                        (item.Status == ChangeSetStatus.Approved ||
+                         item.Status == ChangeSetStatus.Rejected),
+                item => item.OwnerNotificationAt,
+                Senparc.Ncf.Core.Enums.OrderingType.Descending)
+            .ConfigureAwait(false);
+        return items?.ToList() ?? new List<LoopingChangeSet>();
+    }
+
+    /// <summary>Consumes one owner outcome notification after authorization.</summary>
+    public async Task<bool> ConsumeOwnerNotificationAsync(
+        Guid changeSetId,
+        int ownerId)
+    {
+        var changeSet = await GetOwnedAsync(changeSetId, ownerId)
+            .ConfigureAwait(false);
+        if (changeSet?.OwnerNotificationAt == null ||
+            changeSet.OwnerNotificationConsumed)
+        {
+            return false;
+        }
+
+        changeSet.ConsumeOwnerNotification();
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        return true;
+    }
 
     /// <summary>
     /// Loads a ChangeSet in the current tenant for approval. Approval itself
@@ -122,6 +171,7 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         }
         changeSet.SetStatus(status);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -132,6 +182,34 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
         ArgumentNullException.ThrowIfNull(changeSet);
         changeSet.Approve(approverId);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
+        await PublishOwnerMessageAsync(changeSet).ConfigureAwait(false);
+        if (_neuBellPublisher != null)
+        {
+            await _neuBellPublisher.NotifyChangedAsync(
+                    OwnerOutcomeNeuBellProviderId)
+                .ConfigureAwait(false);
+            await _neuBellPublisher.NotifyChangedAsync("admin-inbox")
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Rejects an awaiting ChangeSet and persists the decision.</summary>
+    public async Task RejectAsync(LoopingChangeSet changeSet, int approverId, string reason)
+    {
+        ArgumentNullException.ThrowIfNull(changeSet);
+        changeSet.Reject(approverId, reason);
+        await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
+        await PublishOwnerMessageAsync(changeSet).ConfigureAwait(false);
+        if (_neuBellPublisher != null)
+        {
+            await _neuBellPublisher.NotifyChangedAsync(
+                    OwnerOutcomeNeuBellProviderId)
+                .ConfigureAwait(false);
+            await _neuBellPublisher.NotifyChangedAsync("admin-inbox")
+                .ConfigureAwait(false);
+        }
     }
 
     /// <summary>Rolls back a promoted ChangeSet and records its rollback reference.</summary>
@@ -191,6 +269,64 @@ public sealed class LoopingChangeSetService : ServiceBase<LoopingChangeSet>
 
         changeSet.SetStatus(ChangeSetStatus.Promoted);
         await SaveObjectAsync(changeSet).ConfigureAwait(false);
+        await PublishChangeAsync().ConfigureAwait(false);
+    }
+
+    private Task PublishChangeAsync() =>
+        _neuBellPublisher?.NotifyChangedAsync("system-manager-changesets").AsTask()
+        ?? Task.CompletedTask;
+
+    private async Task PublishOwnerMessageAsync(LoopingChangeSet changeSet)
+    {
+        if (_userMessagePublisher == null || changeSet.OwnerId <= 0)
+        {
+            return;
+        }
+
+        var approved = changeSet.Status == ChangeSetStatus.Approved;
+        var target = $"{changeSet.TargetType} {changeSet.TargetId}";
+        try
+        {
+            await _userMessagePublisher.PublishAsync(
+                    new UserMessageRequest(
+                        changeSet.TenantId,
+                        changeSet.OwnerId,
+                        "changeset-outcome",
+                        approved ? "ChangeSet 审批已通过" : "ChangeSet 审批未通过",
+                        approved
+                            ? $"你的 ChangeSet 已审批通过，可以继续发布或执行后续操作。目标：{target}"
+                            : $"你的 ChangeSet 未通过审批，请查看审批记录、修改草稿后重新提交。目标：{target}",
+                        BuildOwnerMessageUrl(changeSet),
+                        "ChangeSet",
+                        changeSet.ChangeSetId,
+                        approved ? "success" : "danger"))
+                .ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(
+                exception,
+                "Unable to persist the owner message for ChangeSet {ChangeSetId}.",
+                changeSet.ChangeSetId);
+        }
+    }
+
+    private static string BuildOwnerMessageUrl(LoopingChangeSet changeSet)
+    {
+        if (changeSet.TargetType == ChangeSetTargetType.PivotPage)
+        {
+            var separator = changeSet.TargetId.IndexOf(':');
+            if (separator > 0 && separator < changeSet.TargetId.Length - 1)
+            {
+                return "/Admin/NeuCharPivot/Editor?moduleUid="
+                    + Uri.EscapeDataString(changeSet.TargetId[..separator])
+                    + "&pageKey="
+                    + Uri.EscapeDataString(changeSet.TargetId);
+            }
+        }
+
+        return "/Admin/Looping/Review?changeSetId="
+            + Uri.EscapeDataString(changeSet.ChangeSetId);
     }
 
     private IChangeSetTargetHandler? FindTargetHandler(ChangeSetTargetType targetType) =>

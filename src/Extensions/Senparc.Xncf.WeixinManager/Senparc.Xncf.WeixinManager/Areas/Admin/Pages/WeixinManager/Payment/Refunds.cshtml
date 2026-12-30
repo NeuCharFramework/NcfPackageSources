@@ -1,0 +1,243 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.RefundsModel
+@{
+    ViewData["Title"] = XR["Payment.RefundManagement"];
+    Layout = "_Layout_Vue";
+}
+<div id="weixin-payment-refunds" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Payment.RefundManagement"]</span>
+            <a class="el-button el-button--text" href="@Url.Page("ApiV3")?uid=@Model.Uid">
+                Modern API v3
+            </a>
+            <a class="el-button el-button--text" href="@Url.Page("Bills")?uid=@Model.Uid">
+                @XR["Payment.BillManagement"]
+            </a>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <p class="weixin-payment-hint">@XR["Payment.RefundManagementHint"]</p>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                <option v-if="!accountsConfigured" value="0">@XR["Payment.NoMerchantAccounts"]</option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=Payment";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+        </div>
+        <el-row :gutter="18" class="weixin-payment-operation-row">
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.RequestRefund"]</div>
+                    <p class="weixin-payment-operation-hint">@XR["Payment.RequestRefundHint"]</p>
+                    <el-input v-model.trim="transactionId" maxlength="64"
+                              :placeholder="ncfST('Payment.TransactionId')"
+                              class="weixin-payment-input"></el-input>
+                    <div class="weixin-payment-or">@XR["Payment.Or"]</div>
+                    <el-input v-model.trim="outTradeNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutTradeNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-input v-model.trim="outRefundNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutRefundNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-input-number v-model="totalFee" :min="1" :controls="false"
+                                     class="weixin-payment-number"
+                                     :placeholder="ncfST('Payment.TotalFeeFen')"></el-input-number>
+                    <el-input-number v-model="refundFee" :min="1" :controls="false"
+                                     class="weixin-payment-number"
+                                     :placeholder="ncfST('Payment.RefundFeeFen')"></el-input-number>
+                    <el-input v-model.trim="refundDescription" maxlength="80"
+                              :placeholder="ncfST('Payment.RefundDescription')"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="danger" :loading="refundLoading" @@click="requestRefund">
+                        {{ ncfST('Payment.RequestRefund') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+            <el-col :span="12">
+                <el-card shadow="never">
+                    <div slot="header">@XR["Payment.QueryRefund"]</div>
+                    <p class="weixin-payment-operation-hint">@XR["Payment.QueryRefundHint"]</p>
+                    <el-input v-model.trim="queryTransactionId" maxlength="64"
+                              :placeholder="ncfST('Payment.TransactionId')"
+                              class="weixin-payment-input"></el-input>
+                    <el-input v-model.trim="queryOutTradeNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutTradeNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-input v-model.trim="queryOutRefundNo" maxlength="64"
+                              :placeholder="ncfST('Payment.OutRefundNo')"
+                              class="weixin-payment-input"></el-input>
+                    <el-input v-model.trim="queryRefundId" maxlength="64"
+                              :placeholder="ncfST('Payment.RefundId')"
+                              class="weixin-payment-input"></el-input>
+                    <el-button type="primary" :loading="queryLoading" @@click="queryRefund">
+                        {{ ncfST('Payment.QueryRefund') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+        </el-row>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  :title="ncfST('Payment.NoMerchantAccounts')"></el-alert>
+        <el-alert v-if="refundResult" class="weixin-payment-result"
+                  :type="refundResult.success ? 'success' : 'error'" show-icon
+                  :title="refundResult.success ? ncfST('Payment.RefundSucceeded') : (refundResult.errorMessage || ncfST('Payment.OperationFailed'))">
+        </el-alert>
+        <el-card v-if="refundResult && refundResult.success" shadow="never"
+                 class="weixin-payment-result">
+            <div slot="header">@XR["Payment.RefundResult"]</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item :label="ncfST('Payment.TransactionId')">
+                    {{refundResult.transactionId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.OutTradeNo')">
+                    {{refundResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.OutRefundNo')">
+                    {{refundResult.outRefundNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.RefundId')">
+                    {{refundResult.refundId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.RefundFeeFen')">
+                    {{refundResult.refundFee || '-'}} {{refundResult.feeType || ''}}
+                </el-descriptions-item>
+            </el-descriptions>
+        </el-card>
+        <el-card v-if="queryResult" shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Payment.RefundQueryResult"]</div>
+            <el-descriptions :column="2" border size="small">
+                <el-descriptions-item :label="ncfST('Payment.Account')">
+                    {{queryResult.accountName || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.MerchantId')">
+                    {{queryResult.merchantId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TransactionId')">
+                    {{queryResult.transactionId || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.OutTradeNo')">
+                    {{queryResult.outTradeNo || '-'}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.TotalFee')">
+                    {{queryResult.totalFee || '-'}} {{queryResult.feeType || ''}}
+                </el-descriptions-item>
+                <el-descriptions-item :label="ncfST('Payment.RefundCount')">
+                    {{queryResult.refundCount || '0'}}
+                </el-descriptions-item>
+            </el-descriptions>
+            <el-table v-if="queryResult.refunds && queryResult.refunds.length"
+                      :data="queryResult.refunds" border size="mini"
+                      class="weixin-payment-result-table">
+                <el-table-column prop="outRefundNo" :label="ncfST('Payment.OutRefundNo')"></el-table-column>
+                <el-table-column prop="refundId" :label="ncfST('Payment.RefundId')"></el-table-column>
+                <el-table-column prop="status" :label="ncfST('Payment.RefundStatus')"></el-table-column>
+                <el-table-column prop="refundFee" :label="ncfST('Payment.RefundFeeFen')"></el-table-column>
+                <el-table-column prop="successTime" :label="ncfST('Payment.RefundSuccessTime')"></el-table-column>
+            </el-table>
+        </el-card>
+    </el-card>
+</div>
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-payment-hint, .weixin-payment-operation-hint { color:var(--admin-muted); }
+        .weixin-payment-operation-row { margin-top:18px; }
+        .weixin-payment-operation-row .el-card { min-height:300px; }
+        .weixin-payment-input, .weixin-payment-number { margin-bottom:12px; width:100%; }
+        .weixin-payment-or { color:var(--admin-muted); text-align:center; margin:-4px 0 8px; }
+        .weixin-payment-result, .weixin-payment-result-table { margin-top:18px; }
+    </style>
+}
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-payment-refunds',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                transactionId: '',
+                outTradeNo: '',
+                outRefundNo: '',
+                totalFee: null,
+                refundFee: null,
+                refundDescription: '',
+                queryTransactionId: '',
+                queryOutTradeNo: '',
+                queryOutRefundNo: '',
+                queryRefundId: '',
+                refundResult: null,
+                queryResult: null,
+                refundLoading: false,
+                queryLoading: false
+            },
+            methods: {
+                requestRefund() {
+                    if (!this.accountId || this.refundLoading) return;
+                    if (!!this.transactionId === !!this.outTradeNo
+                        || !this.outRefundNo || !this.totalFee || !this.refundFee
+                        || this.refundFee > this.totalFee) {
+                        this.$message.error(ncfST('Payment.RefundInputInvalid'));
+                        return;
+                    }
+                    this.$confirm(ncfST('Payment.RefundConfirm'), ncfST('Payment.RequestRefund'), {
+                        type: 'warning'
+                    }).then(() => {
+                        this.refundLoading = true;
+                        return service.post('@Url.Page("Refunds")?handler=RefundAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            transactionId: this.transactionId,
+                            outTradeNo: this.outTradeNo,
+                            outRefundNo: this.outRefundNo,
+                            totalFee: this.totalFee,
+                            refundFee: this.refundFee,
+                            refundDescription: this.refundDescription
+                        }, { customAlert: true });
+                    }).then(response => {
+                        if (!response) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                        this.refundResult = body.data;
+                        this.$message.success(ncfST('Payment.RefundSucceeded'));
+                    }).catch(error => {
+                        if (error !== 'cancel') this.$message.error(error.message || ncfST('Payment.OperationFailed'));
+                    }).finally(() => { this.refundLoading = false; });
+                },
+                queryRefund() {
+                    if (!this.accountId || this.queryLoading) return;
+                    const identifiers = [
+                        this.queryTransactionId, this.queryOutTradeNo,
+                        this.queryOutRefundNo, this.queryRefundId
+                    ].filter(value => !!value);
+                    if (identifiers.length !== 1) {
+                        this.$message.error(ncfST('Payment.RefundQueryInputInvalid'));
+                        return;
+                    }
+                    this.queryLoading = true;
+                    return service.post('@Url.Page("Refunds")?handler=QueryAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        transactionId: this.queryTransactionId,
+                        outTradeNo: this.queryOutTradeNo,
+                        outRefundNo: this.queryOutRefundNo,
+                        refundId: this.queryRefundId
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Payment.OperationFailed'));
+                            this.queryResult = body.data;
+                            this.$message.success(ncfST('Payment.RefundQuerySucceeded'));
+                        })
+                        .catch(error => this.$message.error(error.message || ncfST('Payment.OperationFailed')))
+                        .finally(() => { this.queryLoading = false; });
+                }
+            }
+        });
+    </script>
+}

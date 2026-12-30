@@ -31,7 +31,8 @@ public class LoopingChangeSetAppServiceTests
                 nameof(LoopingChangeSetAppService.GetPendingApprovals),
                 nameof(LoopingChangeSetAppService.Transition),
                 nameof(LoopingChangeSetAppService.AddEvidence),
-                nameof(LoopingChangeSetAppService.GetEvidence)
+                nameof(LoopingChangeSetAppService.GetEvidence),
+                nameof(LoopingChangeSetAppService.ApproveAndPromote)
             },
             methods);
     }

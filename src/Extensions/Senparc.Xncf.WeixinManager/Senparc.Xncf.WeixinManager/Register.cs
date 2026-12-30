@@ -3,6 +3,20 @@
     Copyright (C) 2026 Senparc
 
     File name: Register.cs
+    File description: Registers the Senparc.Xncf.WeixinManager module services.
+
+    Created by: Senparc - 20250712
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+----------------------------------------------------------------*/
+
+﻿/*----------------------------------------------------------------
+
+    Copyright (C) 2026 Senparc
+
+    File name: Register.cs
     File description: module registration and initialization logic
 
     Created by: Senparc - 20250712
@@ -36,6 +50,21 @@
 
     Modified by: Senparc - 20261216
     Change description: v1.1.0-preview.5 Register Weixin platform account services and administration
+
+    Modified by: Senparc - 20261227
+    Change description: Add official-account comment management services.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the WeCom customer-service workflow.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the legacy WeChat Pay notification workflow.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the official-account media inventory workflow.
+
+    Modified by: Senparc - 20261227
+    Change description: Register the WeCom permanent-media inventory workflow.
 
 ----------------------------------------------------------------*/
 
@@ -71,6 +100,7 @@ using Senparc.Xncf.PromptRange.Domain.Services;
 using Senparc.Xncf.WeixinManager.Domain.Models.AutoMapper;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using Senparc.Xncf.WeixinManager.Domain.Services;
+using Senparc.Xncf.WeixinManager.Domain.Services.OpenPlatform;
 using Senparc.Xncf.Connectors.Abstractions;
 using Senparc.Xncf.WeixinManager.Connectors;
 using Senparc.Xncf.WeixinManager.WeixinClaw;
@@ -126,7 +156,70 @@ namespace Senparc.Xncf.WeixinManager
             services.AddAutoMapper(z => z.AddProfile<WeixinManagerProfile>());
             services.AddDataProtection();
             services.AddScoped<MpAccountService>();
+            services.AddScoped<WeixinArticleService>();
+            services.AddScoped<WeixinOfficialAccountGateway>();
+            services.AddScoped<IWeixinMediaAccountProvider, MpAccountMediaAccountProvider>();
+            services.AddScoped<IWeixinMediaApiClient, SenparcWeixinMediaApiClient>();
+            services.AddScoped<IWeixinMediaAuditSink, WeixinMediaAuditLogSink>();
+            services.AddScoped<WeixinMediaInventoryService>();
+            services.AddScoped<IWeixinAnalyticsAccountProvider, MpAccountAnalyticsAccountProvider>();
+            services.AddScoped<IWeixinAnalyticsApiClient, WeixinOfficialAccountGateway>();
+            services.AddScoped<IWeixinAnalyticsSnapshotStore, WeixinAnalyticsSnapshotStore>();
+            services.AddScoped<IWeixinAnalyticsAuditSink, WeixinAuditLogAnalyticsSink>();
+            services.AddScoped<WeixinAnalyticsService>();
+            services.AddScoped<WeixinOperationsService>();
+            services.AddScoped<WeixinCustomerServiceService>();
+            services.AddScoped<WeixinMiniProgramService>();
+            services.AddScoped<IWeixinMiniProgramAccountProvider,
+                WeixinMiniProgramAccountProvider>();
+            services.AddScoped<IWeixinMiniProgramDataCubeApiClient,
+                SenparcWeixinMiniProgramDataCubeApiClient>();
+            services.AddScoped<IWeixinMiniProgramAnalyticsAuditSink,
+                WeixinMiniProgramAnalyticsAuditLogSink>();
+            services.AddScoped<WeixinMiniProgramAnalyticsService>();
+            services.AddScoped<WeixinPaymentConfigurationService>();
+            services.AddScoped<WeixinPaymentOrderService>();
+            services.AddScoped<WeixinTenPayV3Service>();
+            services.AddScoped<IWeixinPaymentNotificationVerifier, LegacyTenPayNotificationVerifier>();
+            services.AddScoped<WeixinPaymentNotificationService>();
+            services.AddScoped<WeixinPaymentBillService>();
+            services.AddScoped<WeixinPaymentReadOnlyService>();
+            services.AddScoped<WeixinOpenPlatformService>();
+            services.AddScoped<WeixinOpenPlatformAuthorizerService>();
+            services.AddScoped<WeixinOpenPlatformDiagnosticsService>();
+            services.AddScoped<WeixinOpenPlatformCodeTemplateService>();
+            services.AddScoped<WeixinMiniProgramReleaseService>();
+            services.AddScoped<WeixinMiniProgramTesterService>();
+            services.AddScoped<WeixinWorkDiagnosticsService>();
+            services.AddScoped<WeixinWorkMessagingService>();
+            services.AddScoped<IWeixinWorkMediaAccountProvider,
+                WeixinWorkMediaAccountProvider>();
+            services.AddScoped<IWeixinWorkMediaApiClient,
+                SenparcWeixinWorkMediaApiClient>();
+            services.AddScoped<IWeixinWorkMediaAuditSink,
+                WeixinWorkMediaAuditLogSink>();
+            services.AddScoped<WeixinWorkMediaService>();
+            services.AddScoped<WeixinWorkCustomerServiceService>();
+            services.AddScoped<IWeixinWorkCustomerTagAccountProvider,
+                WeixinWorkCustomerTagAccountProvider>();
+            services.AddScoped<IWeixinWorkCustomerTagApiClient,
+                SenparcWeixinWorkCustomerTagApiClient>();
+            services.AddScoped<IWeixinWorkCustomerTagAuditSink,
+                WeixinWorkCustomerTagAuditLogSink>();
+            services.AddScoped<WeixinWorkCustomerTagService>();
+            services.AddScoped<WeixinMenuService>();
+            services.AddScoped<IWeixinCommentAccountProvider, MpAccountCommentAccountProvider>();
+            services.AddScoped<IWeixinCommentApiClient, SenparcWeixinCommentApiClient>();
+            services.AddScoped<IWeixinCommentAuditSink, WeixinCommentAuditLogSink>();
+            services.AddScoped<WeixinCommentService>();
+            services.AddScoped<IWeixinSemanticAccountProvider, MpAccountSemanticAccountProvider>();
+            services.AddScoped<IWeixinSemanticApiClient, SenparcWeixinSemanticApiClient>();
+            services.AddScoped<IWeixinSemanticAuditSink, WeixinSemanticAuditLogSink>();
+            services.AddScoped<WeixinSemanticService>();
             services.AddScoped<WeixinPlatformAccountService>();
+            services.AddScoped<WeixinTokenHealthService>();
+            services.AddScoped<WeixinAccountOperationService>();
+            services.AddScoped<WeixinAuditLogService>();
             services.AddScoped<WeixinClawAccountService>();
             services.AddScoped<WeixinClawMessageReceiptService>();
             services.AddScoped<WeixinClawMessageRecordService>();
@@ -184,6 +277,20 @@ namespace Senparc.Xncf.WeixinManager
                 typeof(WeixinClawMessageReceipt),
                 typeof(WeixinClawMessageRecord),
                 typeof(WeixinClawBindingProfile),
+                typeof(WeixinQrCodeCampaign),
+                typeof(WeixinCustomerServiceMessage),
+                typeof(WeixinCustomerServiceConversation),
+                typeof(WeixinOpenPlatformAuthorizer),
+                typeof(WeixinAnalyticsSnapshot),
+                typeof(WeixinGroupMessageTask),
+                typeof(WeixinTemplateMessageTask),
+                typeof(WeixinMessageRecord),
+                typeof(WeixinAutoReplyRule),
+                typeof(WeixinMenuVersion),
+                typeof(WeixinArticlePublishRecord),
+                typeof(WeixinArticleVersion),
+                typeof(WeixinArticle),
+                typeof(WeixinMediaAsset),
                 typeof(UserTag_WeixinUser),
                 typeof(UserTag),
                 typeof(WeixinUser),
@@ -225,14 +332,18 @@ namespace Senparc.Xncf.WeixinManager
                     using (var scope = app.ApplicationServices.CreateScope())
                     {
                         var mpAccountService = scope.ServiceProvider.GetRequiredService<MpAccountService>();
+                        await mpAccountService.ProtectLegacyCredentialsAsync().ConfigureAwait(false);
                         var allMpAccount = mpAccountService.GetAllMpAccounts();
 
 
-                        allMpAccount.AsParallel().ForAll(mpAccount =>
+                        var registerTasks = allMpAccount.Select(mpAccount =>
                         {
-                            AccessTokenContainer.RegisterAsync(mpAccount.AppId, mpAccount.AppSecret, $"{mpAccount.Name}-{mpAccount.Id}");
-
+                            var entity = mpAccountService.GetAccount(mpAccount.Id);
+                            return entity == null
+                                ? Task.CompletedTask
+                                : mpAccountService.RegisterAccessTokenAsync(entity);
                         });
+                        await Task.WhenAll(registerTasks).ConfigureAwait(false);
 
                     }
                 }

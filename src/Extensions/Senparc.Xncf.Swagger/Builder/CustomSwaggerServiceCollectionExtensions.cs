@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.0.2-preview.3 Extend Senparc.Xncf.Swagger capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.DependencyInjection;
@@ -252,26 +255,26 @@ namespace Senparc.Xncf.Swagger.Builder
                 //    return new string[] { controller };
                 //});
                 ////version
-                ///c.DocInclusionPredicate((docName, apiDesc) =>
-                ///{
-                ///    if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo)) return false;
-
-                ///    var methodVersions = methodInfo
-                ///        .GetCustomAttributes(true)
-                ///        .OfType<ApiVersionAttribute>()
-                ///        .SelectMany(attr => attr.Versions);
-                ///    var allow = methodVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
-                ///    if (allow) return true;
-
-                ///    var declaringTypeVersions = methodInfo.DeclaringType
-                ///        .GetCustomAttributes(true)
-                ///        .OfType<ApiVersionAttribute>()
-                ///        .SelectMany(attr => attr.Versions);
-
-                ///    return declaringTypeVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
-                ///});
-
-                ///c.OperationFilter<SwaggerDefaultValueFilter>();
+                //c.DocInclusionPredicate((docName, apiDesc) =>
+                //{
+                //    if (!apiDesc.TryGetMethodInfo(out MethodInfo methodInfo)) return false;
+                //
+                //    var methodVersions = methodInfo
+                //        .GetCustomAttributes(true)
+                //        .OfType<ApiVersionAttribute>()
+                //        .SelectMany(attr => attr.Versions);
+                //    var allow = methodVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
+                //    if (allow) return true;
+                //
+                //    var declaringTypeVersions = methodInfo.DeclaringType
+                //        .GetCustomAttributes(true)
+                //        .OfType<ApiVersionAttribute>()
+                //        .SelectMany(attr => attr.Versions);
+                //
+                //    return declaringTypeVersions.Any(v => $"v{v.MajorVersion}.{v.MinorVersion}".Trim('.') == docName);
+                //});
+                //
+                //c.OperationFilter<SwaggerDefaultValueFilter>();
 
             });
             return services;

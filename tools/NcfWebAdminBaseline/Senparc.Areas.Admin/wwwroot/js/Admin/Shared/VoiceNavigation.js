@@ -476,6 +476,10 @@
     }
 
     function loadLiveMenus() {
+        if (window.top !== window) {
+            return Promise.resolve(currentMenus());
+        }
+
         const http = window.service;
         if (!http || typeof http.get !== 'function') {
             console.debug('[ncf-voice] menu source', 'sidebar');

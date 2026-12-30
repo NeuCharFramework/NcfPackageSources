@@ -1,0 +1,251 @@
+@page
+@model Senparc.Areas.Admin.Areas.Admin.Pages.NeuCharPivot.EditorModel
+@{
+    Layout = "_Layout_Vue";
+    ViewData["Title"] = "NeuCharPivot · 页面编辑器";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>NeuCharPivot</el-breadcrumb-item>
+    <el-breadcrumb-item>页面编辑器</el-breadcrumb-item>
+}
+
+@section Style {
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/common.css" />
+    <link rel="stylesheet" href="~/css/Admin/Pages/NeuCharPivot/Editor.css" />
+}
+
+<div id="pivot-page-editor"
+     class="neuchar-page pivot-page-editor"
+     data-module-uid="@Model.ModuleUid"
+     data-page-key="@Model.PageKey"
+     data-title="@Model.Title"
+     data-definition-url="@Url.Page("/NeuCharPivot/Editor", "Definition", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })"
+     data-functions-url="@Url.Page("/NeuCharPivot/Editor", "Functions")"
+     data-save-url="@Url.Page("/NeuCharPivot/Editor", "Save", new { moduleUid = Model.ModuleUid })"
+     data-submit-url="@Url.Page("/NeuCharPivot/Editor", "Submit", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })"
+     data-publish-url="@Url.Page("/NeuCharPivot/Editor", "Publish", new { moduleUid = Model.ModuleUid, pageKey = Model.PageKey })">
+    @Html.AntiForgeryToken()
+    <header class="neuchar-page-header">
+        <div>
+            <h2>NeuCharPivot 页面编辑器</h2>
+            <p>拖动组件配置页面；Function 仍由服务端白名单、权限与 ChangeSet 审批控制。</p>
+        </div>
+        <div class="pivot-editor-actions">
+            <el-button icon="el-icon-back" @@click="back">返回页面</el-button>
+            <el-button icon="el-icon-document" @@click="showJson = !showJson">JSON</el-button>
+            <el-button type="primary" icon="el-icon-document-checked" :loading="saving" @@click="save">保存草稿</el-button>
+            <el-button icon="el-icon-upload2" :disabled="!revision" :loading="submitting" @@click="submit">提交审批</el-button>
+            <el-button type="success" icon="el-icon-success" :disabled="!revision" :loading="publishing" @@click="publish">发布已审批版本</el-button>
+        </div>
+    </header>
+
+    <div class="pivot-editor-layout" v-loading="loading">
+        <aside class="pivot-editor-palette">
+            <h3>组件</h3>
+            <p>拖到中间画布，或点击添加。</p>
+            <div v-for="item in palette" :key="item.type"
+                 class="pivot-editor-palette-item"
+                 draggable="true"
+                 @@dragstart="beginPaletteDrag($event, item.type)"
+                 @@dragend="clearDrag"
+                 @@click="addNode(item.type)">
+                <i :class="item.icon"></i>
+                <span>{{item.label}}</span>
+                <small>{{item.description}}</small>
+            </div>
+            <el-button class="pivot-editor-function-button" type="primary" plain icon="el-icon-connection"
+                       @@click="addFunction">添加 Function</el-button>
+        </aside>
+
+        <main class="pivot-editor-workspace">
+            <el-form inline class="pivot-editor-meta">
+                <el-form-item label="标题">
+                    <el-input v-model="definition.title" maxlength="200"></el-input>
+                </el-form-item>
+                <el-form-item label="页面标识">
+                    <el-input :value="definition.pageKey" readonly></el-input>
+                </el-form-item>
+            </el-form>
+            <section class="pivot-editor-canvas"
+                     @@dragover.prevent
+                     @@drop.prevent="dropNode(nodes.length, $event)">
+                <div v-if="!nodes.length" class="pivot-editor-empty">
+                    <i class="el-icon-plus"></i>
+                    <p>把左侧组件拖到这里开始设计</p>
+                </div>
+                <div v-for="(node, index) in nodes" :key="node.id"
+                     class="pivot-editor-node"
+                     :data-node-id="node.id"
+                     :class="{selected: selectedId === node.id}"
+                     draggable="true"
+                     @@dragstart="beginNodeDrag($event, index)"
+                     @@dragover.prevent
+                     @@drop.prevent="dropNode(index, $event)"
+                     @@dragend="clearDrag"
+                     @@click.stop="select(node)">
+                    <div class="pivot-editor-node-head">
+                        <i class="el-icon-rank"></i>
+                        <strong>{{nodeLabel(node)}}</strong>
+                        <span>{{node.type}}</span>
+                        <el-button type="text" icon="el-icon-delete" @@click.stop="removeNode(index)"></el-button>
+                    </div>
+                    <div class="pivot-editor-node-preview">
+                        <div v-if="node.type === 'Text'"
+                             class="pivot-editor-inline-text"
+                             contenteditable="true"
+                             spellcheck="false"
+                             @@input="updateText(node, $event)"
+                             @@click.stop
+                             v-text="node.text || '文本'"></div>
+                        <el-alert v-else-if="node.type === 'Alert'" :title="node.properties.message || '提示'" :type="node.properties.type || 'info'" :closable="false"></el-alert>
+                        <el-input v-else-if="node.type === 'Input'" :placeholder="node.properties.placeholder || '输入框'" disabled></el-input>
+                        <el-button v-else-if="node.type === 'Button'" type="primary" plain>{{node.properties.label || '提交'}}</el-button>
+                        <el-table v-else-if="node.type === 'Table'" :data="[]" border><el-table-column v-for="column in node.columns" :key="column.key" :label="column.label"></el-table-column></el-table>
+                        <ul v-else-if="node.type === 'List'"><li>{{node.properties.emptyText || '列表数据将在运行时显示'}}</li></ul>
+                        <div v-else-if="node.type === 'Grid'"
+                             class="pivot-editor-grid-preview"
+                             :style="{gridTemplateColumns: 'repeat(' + (node.properties.columns || 2) + ', minmax(0, 1fr))', gap: (node.properties.gap || 12) + 'px'}"
+                             @@dragover.prevent.stop
+                             @@drop.prevent.stop="dropInto(node, $event)">
+                            <div v-for="child in node.children" :key="child.id"
+                                 class="pivot-editor-grid-child"
+                                 :data-node-id="child.id"
+                                 @@click.stop="select(child)">
+                                <div v-if="child.type === 'Text'"
+                                     class="pivot-editor-inline-text"
+                                     contenteditable="true"
+                                     @@input="updateText(child, $event)"
+                                     v-text="child.text || '文本'"></div>
+                                <span v-else>{{nodeLabel(child)}}</span>
+                            </div>
+                            <div v-if="!node.children.length" class="pivot-editor-grid-drop-hint">拖入组件到网格</div>
+                        </div>
+                        <div v-else-if="node.type === 'Card'"
+                             class="pivot-editor-card-preview"
+                             @@dragover.prevent.stop
+                             @@drop.prevent.stop="dropInto(node, $event)">
+                            <strong v-if="node.properties.title">{{node.properties.title}}</strong>
+                            <div v-for="child in node.children" :key="child.id"
+                                 class="pivot-editor-card-child"
+                                 :data-node-id="child.id"
+                                 @@click.stop="select(child)">
+                                <div v-if="child.type === 'Text'"
+                                     class="pivot-editor-inline-text"
+                                     contenteditable="true"
+                                     @@input="updateText(child, $event)"
+                                     v-text="child.text || '文本'"></div>
+                                <span v-else>{{nodeLabel(child)}}</span>
+                            </div>
+                            <div v-if="!node.children.length" class="pivot-editor-grid-drop-hint">拖入组件到卡片</div>
+                        </div>
+                        <div v-else class="pivot-editor-placeholder">{{node.functionKey || node.type}}</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <aside class="pivot-editor-inspector">
+            <h3>属性</h3>
+            <section class="pivot-editor-page-access">
+                <h4><i class="fa fa-shield"></i> 页面访问</h4>
+                <p class="pivot-editor-help">留空表示所有已登录后台管理员可见；任一用户、角色或权限码命中即可访问。服务端会在打开页面和调用 Function 前再次校验。</p>
+                <el-form label-position="top" size="small">
+                    <el-form-item label="允许角色码">
+                        <el-input v-model="accessRoleCodesText" type="textarea" :rows="2"
+                                  placeholder="多个值用逗号分隔，例如 operator, customer-service"></el-input>
+                    </el-form-item>
+                    <el-form-item label="允许权限码">
+                        <el-input v-model="accessPermissionCodesText" type="textarea" :rows="2"
+                                  placeholder="多个值用逗号分隔，例如 weixin.customer.read"></el-input>
+                    </el-form-item>
+                    <el-form-item label="允许管理员 ID">
+                        <el-input v-model="accessUserIdsText" type="text"
+                                  placeholder="多个数字用逗号分隔，例如 2, 8"></el-input>
+                    </el-form-item>
+                </el-form>
+            </section>
+            <div v-if="selected">
+                <el-form label-position="top" size="small">
+                    <el-form-item label="组件 ID"><el-input :value="selected.id" maxlength="80" @@input="setSelectedId"></el-input></el-form-item>
+                    <el-form-item v-if="selected.type === 'Text'" label="文本"><el-input v-model="selected.text" type="textarea" :rows="4"></el-input></el-form-item>
+                    <template v-if="selected.type === 'Grid'">
+                        <el-form-item label="列数">
+                            <el-input-number v-model="gridColumns" :min="1" :max="6"></el-input-number>
+                        </el-form-item>
+                        <el-form-item label="间距（px）">
+                            <el-input-number v-model.number="selected.properties.gap" :min="0" :max="64"></el-input-number>
+                        </el-form-item>
+                    </template>
+                    <el-form-item v-if="selected.type === 'Card'" label="卡片标题">
+                        <el-input :value="selected.properties.title" @@input="setSelectedProperty('title', $event)"></el-input>
+                    </el-form-item>
+                    <el-form-item v-if="selected.type === 'Alert'" label="提示"><el-input :value="selected.properties.message" @@input="setSelectedProperty('message', $event)"></el-input></el-form-item>
+                    <el-form-item v-if="selected.type === 'Alert'" label="类型">
+                        <el-select v-model="selected.properties.type"><el-option label="提示" value="info"></el-option><el-option label="成功" value="success"></el-option><el-option label="警告" value="warning"></el-option><el-option label="错误" value="error"></el-option></el-select>
+                    </el-form-item>
+                    <template v-if="selected.type === 'Input'">
+                        <el-form-item label="字段名"><el-input :value="selected.properties.name" @@input="setSelectedProperty('name', $event)"></el-input></el-form-item>
+                        <el-form-item label="标签"><el-input :value="selected.properties.label" @@input="setSelectedProperty('label', $event)"></el-input></el-form-item>
+                        <el-form-item label="占位符"><el-input :value="selected.properties.placeholder" @@input="setSelectedProperty('placeholder', $event)"></el-input></el-form-item>
+                    </template>
+                    <template v-if="selected.type === 'Button'">
+                        <el-form-item label="按钮文字"><el-input :value="selected.properties.label" @@input="setSelectedProperty('label', $event)"></el-input></el-form-item>
+                        <el-form-item label="调用 Function 节点">
+                            <el-select v-model="selected.properties.functionNodeId" clearable>
+                                <el-option v-for="fn in functionNodes" :key="fn.id" :label="fn.functionKey" :value="fn.id"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </template>
+                    <template v-if="selected.type === 'Table'">
+                        <el-form-item label="数据 Function 节点">
+                            <el-select v-model="selected.properties.sourceNodeId" clearable><el-option v-for="fn in functionNodes" :key="fn.id" :label="fn.functionKey" :value="fn.id"></el-option></el-select>
+                        </el-form-item>
+                        <el-form-item label="列（每行一个 JSON）"><el-input v-model="columnsText" type="textarea" :rows="5"></el-input></el-form-item>
+                    </template>
+                    <template v-if="selected.type === 'List'">
+                        <el-form-item label="数据 Function 节点">
+                            <el-select v-model="selected.properties.sourceNodeId" clearable><el-option v-for="fn in functionNodes" :key="fn.id" :label="fn.functionKey" :value="fn.id"></el-option></el-select>
+                        </el-form-item>
+                        <el-form-item label="空数据提示"><el-input :value="selected.properties.emptyText" @@input="setSelectedProperty('emptyText', $event)"></el-input></el-form-item>
+                    </template>
+                    <template v-if="selected.type === 'Function'">
+                        <el-form-item label="Function">
+                            <el-select v-model="functionValue" filterable>
+                                <el-option-group v-for="group in functionGroups"
+                                                 :key="group.moduleUid"
+                                                 :label="group.moduleName + '（' + group.moduleUid + '）'">
+                                    <el-option v-for="fn in group.functions"
+                                               :key="fn.moduleUid + '|' + fn.functionKey"
+                                               :label="(fn.name || fn.functionKey) + (fn.available === false ? '（模块未启用）' : '')"
+                                               :value="fn.moduleUid + '|' + fn.functionKey"
+                                               :disabled="fn.available === false">
+                                    </el-option>
+                                </el-option-group>
+                            </el-select>
+                            <small v-if="!functionGroups.length" class="pivot-editor-help">
+                                当前已加载模块没有可用于 NeuCharPivot 的 Function。请确认 Function 已注册并声明 Tenant 作用域。
+                            </small>
+                        </el-form-item>
+                        <el-form-item label="作用域"><el-checkbox-group v-model="selected.requiredScope"><el-checkbox label="Tenant"></el-checkbox><el-checkbox label="Owner"></el-checkbox><el-checkbox label="Object"></el-checkbox></el-checkbox-group></el-form-item>
+                        <el-form-item label="参数绑定（JSON）">
+                            <el-input :value="bindingsText" @@change="bindingsText = $event" type="textarea" :rows="8"
+                                      placeholder='{"tenantId":{"source":"CurrentTenantId"}}'></el-input>
+                            <small class="pivot-editor-help">PageParameter 会从页面 Input 组件读取，并自动加入 parameters。</small>
+                        </el-form-item>
+                    </template>
+                </el-form>
+            </div>
+            <div v-else class="pivot-editor-no-selection">选择一个组件编辑属性</div>
+        </aside>
+    </div>
+
+    <el-dialog title="可移植 JSON" :visible.sync="showJson" width="720px">
+        <el-input v-model="jsonText" type="textarea" :rows="18"></el-input>
+        <span slot="footer"><el-button @@click="showJson = false">关闭</el-button><el-button type="primary" @@click="importJson">应用 JSON</el-button></span>
+    </el-dialog>
+</div>
+
+@section scripts {
+    <script src="~/js/Admin/Pages/NeuCharPivot/Editor.js"></script>
+}

@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Builder;
@@ -129,6 +132,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddSingleton<WorkspaceAssetCapabilityStore>();
         services.AddSingleton<WorkspaceDocumentReader>();
         services.AddSingleton<WorkspaceOfficePreviewBuilder>();
+        services.AddSingleton<WorkspaceRtfPreviewBuilder>();
         services.AddScoped<NeuCharChatAttachmentService>();
         services.AddScoped<NeuCharChatAppService>();
         services.AddScoped<NeuCharChatPromptReferenceAppService>();

@@ -4,12 +4,52 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=0.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AdminChat.Function.StartWorkBuddy" xml:space="preserve"><value>启动 WorkBuddy 任务</value></data>
-  <data name="AdminChat.Function.StartWorkBuddyDescription" xml:space="preserve"><value>通过已配置的 WorkBuddy HTTP API 启动一个受控任务。</value></data>
-  <data name="AdminChat.Function.GetWorkBuddyStatus" xml:space="preserve"><value>读取 WorkBuddy 状态</value></data>
-  <data name="AdminChat.Function.GetWorkBuddyStatusDescription" xml:space="preserve"><value>读取指定 WorkBuddy 运行任务的状态和输出。</value></data>
-  <data name="AdminChat.Function.CancelWorkBuddy" xml:space="preserve"><value>取消 WorkBuddy 任务</value></data>
-  <data name="AdminChat.Function.CancelWorkBuddyDescription" xml:space="preserve"><value>取消一个正在运行的 WorkBuddy 任务。</value></data>
-  <data name="AdminChat.Function.ListWorkBuddySessions" xml:space="preserve"><value>列出 WorkBuddy 会话</value></data>
-  <data name="AdminChat.Function.ListWorkBuddySessionsDescription" xml:space="preserve"><value>列出当前配置的 WorkBuddy 会话。</value></data>
+  <data name="AdminChat.Function.StartWorkBuddy" xml:space="preserve"><value>启动 CodeBuddy Code 任务</value></data>
+  <data name="AdminChat.Function.StartWorkBuddyDescription" xml:space="preserve"><value>通过已配置的 CodeBuddy Code HTTP API 启动一个受控任务。</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatus" xml:space="preserve"><value>读取 CodeBuddy Code 状态</value></data>
+  <data name="AdminChat.Function.GetWorkBuddyStatusDescription" xml:space="preserve"><value>读取指定 CodeBuddy Code 运行任务的状态和输出。</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddy" xml:space="preserve"><value>取消 CodeBuddy Code 任务</value></data>
+  <data name="AdminChat.Function.CancelWorkBuddyDescription" xml:space="preserve"><value>取消一个正在运行的 CodeBuddy Code 任务。</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessions" xml:space="preserve"><value>列出 CodeBuddy Code 会话</value></data>
+  <data name="AdminChat.Function.ListWorkBuddySessionsDescription" xml:space="preserve"><value>列出当前配置的 CodeBuddy Code 会话。</value></data>
+  <data name="Connector.CodeBuddy.Name" xml:space="preserve"><value>CodeBuddy Code</value></data>
+  <data name="Connector.CodeBuddy.Description" xml:space="preserve"><value>通过 CodeBuddy Code 本地 HTTP API 启动受控任务并查看运行状态。</value></data>
+  <data name="Connector.CodeBuddy.BaseAddress" xml:space="preserve"><value>CodeBuddy Code API 地址</value></data>
+  <data name="Connector.CodeBuddy.BaseAddress.Description" xml:space="preserve"><value>填写 CodeBuddy Code 服务地址。默认值为本地 Beta HTTP API。</value></data>
+  <data name="Connector.CodeBuddy.ApiPrefix" xml:space="preserve"><value>API 前缀</value></data>
+  <data name="Connector.CodeBuddy.ApiPrefix.Description" xml:space="preserve"><value>CodeBuddy Code 使用的 REST 前缀。</value></data>
+  <data name="Connector.CodeBuddy.BearerToken" xml:space="preserve"><value>Bearer Token</value></data>
+  <data name="Connector.CodeBuddy.BearerToken.Description" xml:space="preserve"><value>可选 Token。连接器模块会在保存前加密。</value></data>
+  <data name="Connector.CodeBuddy.TimeoutSeconds" xml:space="preserve"><value>超时秒数</value></data>
+  <data name="Connector.CodeBuddy.TimeoutSeconds.Description" xml:space="preserve"><value>限制 HTTP 连接和任务启动的超时时间。</value></data>
+  <data name="Connector.CodeBuddy.Action.RunTask" xml:space="preserve"><value>运行任务</value></data>
+  <data name="Connector.CodeBuddy.Action.RunTask.Description" xml:space="preserve"><value>启动一个受控的 CodeBuddy Code 任务。</value></data>
+  <data name="Connector.CodeBuddy.Action.ListSessions" xml:space="preserve"><value>列出会话</value></data>
+  <data name="Connector.CodeBuddy.Action.ListSessions.Description" xml:space="preserve"><value>列出 CodeBuddy Code 账号可用的会话。</value></data>
+  <data name="Connector.CodeBuddy.Action.GetStatus" xml:space="preserve"><value>读取运行状态</value></data>
+  <data name="Connector.CodeBuddy.Action.GetStatus.Description" xml:space="preserve"><value>读取本地跟踪的 CodeBuddy Code 运行任务。</value></data>
+  <data name="Connector.CodeBuddy.Action.CancelRun" xml:space="preserve"><value>取消运行</value></data>
+  <data name="Connector.CodeBuddy.Action.CancelRun.Description" xml:space="preserve"><value>取消正在运行的 CodeBuddy Code 任务。</value></data>
+  <data name="Connector.WorkBuddy.Name" xml:space="preserve"><value>WorkBuddy</value></data>
+  <data name="Connector.WorkBuddy.Description" xml:space="preserve"><value>通过 WorkBuddy Managed Agents 的 OpenAPI 和 ACP 对话接口连接 WorkBuddy。</value></data>
+  <data name="Connector.WorkBuddy.Endpoint" xml:space="preserve"><value>WorkBuddy OpenAPI 地址</value></data>
+  <data name="Connector.WorkBuddy.Endpoint.Description" xml:space="preserve"><value>填写 WorkBuddy OpenAPI 地址。SaaS 默认使用 https://www.workbuddy.cn；专享或私有化部署请填写租户服务域名。</value></data>
+  <data name="Connector.WorkBuddy.EnterpriseId" xml:space="preserve"><value>企业 ID</value></data>
+  <data name="Connector.WorkBuddy.EnterpriseId.Description" xml:space="preserve"><value>WorkBuddy 企业 ID。</value></data>
+  <data name="Connector.WorkBuddy.AgentId" xml:space="preserve"><value>Agent ID</value></data>
+  <data name="Connector.WorkBuddy.AgentId.Description" xml:space="preserve"><value>WorkBuddy Managed Agent 的 Agent ID。</value></data>
+  <data name="Connector.WorkBuddy.VersionId" xml:space="preserve"><value>版本 ID</value></data>
+  <data name="Connector.WorkBuddy.VersionId.Description" xml:space="preserve"><value>可选的已启用 Agent 版本 ID。留空时使用默认路由。</value></data>
+  <data name="Connector.WorkBuddy.AgentUrl" xml:space="preserve"><value>Agent 访问地址</value></data>
+  <data name="Connector.WorkBuddy.AgentUrl.Description" xml:space="preserve"><value>可选的公网 Agent 访问地址。留空时根据 Agent ID 使用标准地址。</value></data>
+  <data name="Connector.WorkBuddy.ApiKey" xml:space="preserve"><value>API Key</value></data>
+  <data name="Connector.WorkBuddy.ApiKey.Description" xml:space="preserve"><value>填写 WorkBuddy 开放平台 ck_ Key 或 pt_ Phantom Token，保存前会加密。</value></data>
+  <data name="Connector.WorkBuddy.TimeoutSeconds" xml:space="preserve"><value>超时秒数</value></data>
+  <data name="Connector.WorkBuddy.TimeoutSeconds.Description" xml:space="preserve"><value>限制控制面和 ACP 请求的超时时间。</value></data>
+  <data name="Connector.WorkBuddy.Action.RunTask" xml:space="preserve"><value>运行任务</value></data>
+  <data name="Connector.WorkBuddy.Action.RunTask.Description" xml:space="preserve"><value>复用或创建 WorkBuddy Agent 会话并发送一条提示。</value></data>
+  <data name="Connector.WorkBuddy.Action.ListSessions" xml:space="preserve"><value>列出会话</value></data>
+  <data name="Connector.WorkBuddy.Action.ListSessions.Description" xml:space="preserve"><value>列出当前 Agent 的 WorkBuddy 会话。</value></data>
+  <data name="Connector.WorkBuddy.Action.CreateSession" xml:space="preserve"><value>创建会话</value></data>
+  <data name="Connector.WorkBuddy.Action.CreateSession.Description" xml:space="preserve"><value>创建 WorkBuddy Agent 会话；创建会话可能会启动计费运行时。</value></data>
 </root>

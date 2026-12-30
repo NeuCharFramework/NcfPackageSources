@@ -49,4 +49,35 @@
   <data name="Looping.ChangeSet.RollbackRequired" xml:space="preserve"><value>Откатить можно только опубликованный ChangeSet, требуется ссылка на откат.</value></data>
   <data name="Looping.ChangeSet.RevisionConflict" xml:space="preserve"><value>Целевая редакция ChangeSet отсутствует или устарела.</value></data>
   <data name="Looping.ChangeSet.PromotionFailed" xml:space="preserve"><value>Цель не удалось опубликовать.</value></data>
+  <data name="Looping.ChangeSet.RejectionReasonRequired" xml:space="preserve"><value>Требуется причина отклонения.</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Name" xml:space="preserve"><value>Запустить проверку безопасности</value></data>
+  <data name="Function.SystemManager.SecuritySelfCheck.Description" xml:space="preserve"><value>Проверки только для администраторов: хеширование паролей, возможности PQC, каталоги ключей и настройки подписи JWT</value></data>
+  <data name="Security.Status.Passed" xml:space="preserve"><value>Пройдено</value></data>
+  <data name="Security.Status.Warning" xml:space="preserve"><value>Предупреждение</value></data>
+  <data name="Security.Status.Failed" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="Password.Hashing.Title" xml:space="preserve"><value>Хеширование паролей</value></data>
+  <data name="Password.Hashing.Ready" xml:space="preserve"><value>Хеши Argon2id можно успешно создавать и проверять.</value></data>
+  <data name="Password.Hashing.Problem" xml:space="preserve"><value>Самопроверка Argon2id завершилась ошибкой; система не может надежно создавать или проверять новый формат хеша пароля.</value></data>
+  <data name="PostQuantum.Runtime.Title" xml:space="preserve"><value>Среда постквантовой криптографии</value></data>
+  <data name="PostQuantum.Runtime.Unavailable" xml:space="preserve"><value>Для активного криптографического провайдера MLKem.IsSupported имеет значение false; для новых значений продолжит использоваться совместимая защита v1.</value></data>
+  <data name="PostQuantum.Runtime.UnavailableAction" xml:space="preserve"><value>Разверните среду Windows с поддержкой PQC или образ Linux с OpenSSL 3.5 и выше.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissing" xml:space="preserve"><value>ML-KEM поддерживается, но провайдер постквантовых ключей не зарегистрирован.</value></data>
+  <data name="PostQuantum.Runtime.ProviderMissingAction" xml:space="preserve"><value>Проверьте регистрацию IPostQuantumKeyProvider через внедрение зависимостей.</value></data>
+  <data name="PostQuantum.Runtime.Ready" xml:space="preserve"><value>ML-KEM-768 и провайдер постквантовых ключей включены.</value></data>
+  <data name="Jwt.Key.Title" xml:space="preserve"><value>Ключ подписи JWT</value></data>
+  <data name="Jwt.Key.Missing" xml:space="preserve"><value>BackendJwt:SecretKey не настроен.</value></data>
+  <data name="Jwt.Key.Placeholder" xml:space="preserve"><value>BackendJwt:SecretKey по-прежнему содержит шаблонное значение.</value></data>
+  <data name="Jwt.Key.MissingAction" xml:space="preserve"><value>Укажите в защищенной конфигурации случайный ключ с высокой энтропией длиной не менее 32 байт.</value></data>
+  <data name="Jwt.Key.Short" xml:space="preserve"><value>BackendJwt:SecretKey короче 32 байт.</value></data>
+  <data name="Jwt.Key.ShortAction" xml:space="preserve"><value>Замените ключ на случайный ключ с высокой энтропией длиной не менее 32 байт.</value></data>
+  <data name="Jwt.Key.Ready" xml:space="preserve"><value>Ключ подписи JWT соответствует текущему минимальному размеру.</value></data>
+  <data name="KeyDirectory.Title" xml:space="preserve"><value>Каталог криптографических ключей</value></data>
+  <data name="KeyDirectory.Missing" xml:space="preserve"><value>{0} еще не существует.</value></data>
+  <data name="KeyDirectory.MissingAction" xml:space="preserve"><value>Подтвердите постоянный доступ на запись и восстановите или замените отсутствующий материал ключа.</value></data>
+  <data name="KeyDirectory.Windows" xml:space="preserve"><value>{0} существует; отдельно проверьте ACL Windows в соответствии с политикой хоста.</value></data>
+  <data name="KeyDirectory.Restricted" xml:space="preserve"><value>{0} существует, а права Unix не открыты для группы или других пользователей.</value></data>
+  <data name="KeyDirectory.Exposed" xml:space="preserve"><value>Права группы или других пользователей для {0} слишком широкие.</value></data>
+  <data name="KeyDirectory.ExposedAction" xml:space="preserve"><value>Ограничьте каталог и файлы закрытых ключей учетной записью приложения.</value></data>
+  <data name="KeyDirectory.PermissionUnknown" xml:space="preserve"><value>{0} существует, но его права невозможно прочитать.</value></data>
+  <data name="KeyDirectory.PermissionUnknownAction" xml:space="preserve"><value>Попросите эксплуатационную службу проверить ACL каталога или права Unix.</value></data>
 </root>

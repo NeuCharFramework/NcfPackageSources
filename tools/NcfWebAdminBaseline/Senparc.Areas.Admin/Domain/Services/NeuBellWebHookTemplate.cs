@@ -29,6 +29,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261227
+    Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -40,9 +43,6 @@ namespace Senparc.Areas.Admin.Domain.Services;
 
 /// <summary>
 /// Represents the Neu Bell Web Hook Template.
-
-/// Represents the Neu Bell Web Hook Template.
-
 /// </summary>
 public static class NeuBellWebHookTemplate
 {
@@ -92,10 +92,6 @@ public static class NeuBellWebHookTemplate
     }
 
     /// <summary>
-    /// Stores the render url.
-
-    /// </summary>
-    /// <summary>
     /// Replaces recognized tokens in a URL template and URI-escapes each value.
     /// </summary>
     /// <param name="urlTemplate">The URL template.</param>
@@ -114,13 +110,6 @@ public static class NeuBellWebHookTemplate
         });
     }
 
-    /// <summary>
-    /// Stores the render body.
-
-    /// Stores the render body.
-
-    /// Stores the render body.
-    /// </summary>
     /// <summary>
     /// Renders a webhook body and selects JSON or UTF-8 text content type based
     /// on the first non-whitespace character of the template.

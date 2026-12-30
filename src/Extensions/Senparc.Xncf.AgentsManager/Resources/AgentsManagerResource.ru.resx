@@ -1801,4 +1801,5 @@
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskHint" xml:space="preserve"><value>Опишите задачу для выполнения</value></data>
   <data name="AdminChat.Command.RunAgentGroup.Parameter.TaskPlaceholder" xml:space="preserve"><value>Введите описание задачи</value></data>
   <data name="Frontend.AgentsManager.AgentChangeAwaitingApproval" xml:space="preserve"><value>Изменение Agent ожидает одобрения и продвижения:</value></data>
+  <data name="Frontend.AgentsManager.PendingApproval" xml:space="preserve"><value>Ожидает одобрения</value></data>
 </root>

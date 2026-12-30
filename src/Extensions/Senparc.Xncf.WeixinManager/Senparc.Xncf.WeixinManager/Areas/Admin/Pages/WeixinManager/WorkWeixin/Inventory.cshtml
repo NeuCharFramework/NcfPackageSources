@@ -1,0 +1,229 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.InventoryModel
+@{
+    ViewData["Title"] = "企业微信成员与客户库存";
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-inventory" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-address-book"></i> 企业微信成员与客户库存</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon
+                  title="本页只读取企业微信成员和外部联系人，不显示 Corp Secret 或 AccessToken。每次读取都会写入操作审计。"></el-alert>
+        <div class="filter-container">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <a class="el-button" href="@Url.Page("Diagnostics", new { uid = Model.Uid, accountId = Model.AccountId })">
+                返回企业微信诊断
+            </a>
+            <a class="el-button" href="@Url.Page("CustomerTags", new { uid = Model.Uid, accountId = Model.AccountId })">
+                客户标签
+            </a>
+            <a class="el-button" href="@Url.Page("../Settings", new { uid = Model.Uid })">
+                微信统一配置
+            </a>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
+                  title="尚未配置启用的企业微信账号，请先保存 CorpId 和企业微信 Secret。"></el-alert>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+
+        <el-tabs v-model="activeTab" type="border-card" class="weixin-work-inventory-tabs">
+            <el-tab-pane label="成员列表" name="members">
+                <div class="filter-container">
+                    <el-input-number v-model="departmentId" :min="1" :step="1"
+                                     :disabled="loading"></el-input-number>
+                    <el-checkbox v-model="includeChildren" :disabled="loading">
+                        包含子部门
+                    </el-checkbox>
+                    <el-button type="primary" :loading="loading" :disabled="!accountId"
+                               @@click="loadMembers">
+                        读取成员列表
+                    </el-button>
+                </div>
+                <el-table v-if="membersResult" :data="membersResult.members" stripe
+                          size="small" max-height="520" @@row-click="selectMember">
+                    <el-table-column prop="userId" label="UserId" min-width="180"></el-table-column>
+                    <el-table-column prop="name" label="姓名" min-width="120"></el-table-column>
+                    <el-table-column prop="position" label="职位" min-width="140"></el-table-column>
+                    <el-table-column prop="mobile" label="手机" min-width="130"></el-table-column>
+                    <el-table-column prop="email" label="邮箱" min-width="180"></el-table-column>
+                    <el-table-column prop="status" label="状态" width="80"></el-table-column>
+                </el-table>
+                <el-empty v-else description="请输入部门 ID 后读取成员列表"></el-empty>
+            </el-tab-pane>
+
+            <el-tab-pane label="成员详情" name="member">
+                <div class="filter-container">
+                    <el-input v-model.trim="userId" placeholder="成员 UserId"
+                              :disabled="loading" @@keyup.enter.native="loadMember"></el-input>
+                    <el-button type="primary" :loading="loading" :disabled="!accountId || !userId"
+                               @@click="loadMember">
+                        读取成员详情
+                    </el-button>
+                </div>
+                <el-descriptions v-if="memberResult" :column="3" border size="small">
+                    <el-descriptions-item label="UserId">{{ memberResult.userId }}</el-descriptions-item>
+                    <el-descriptions-item label="姓名">{{ memberResult.name }}</el-descriptions-item>
+                    <el-descriptions-item label="英文名">{{ memberResult.englishName }}</el-descriptions-item>
+                    <el-descriptions-item label="职位">{{ memberResult.position }}</el-descriptions-item>
+                    <el-descriptions-item label="手机">{{ memberResult.mobile }}</el-descriptions-item>
+                    <el-descriptions-item label="电话">{{ memberResult.telephone }}</el-descriptions-item>
+                    <el-descriptions-item label="邮箱">{{ memberResult.email }}</el-descriptions-item>
+                    <el-descriptions-item label="企业邮箱">{{ memberResult.businessEmail }}</el-descriptions-item>
+                    <el-descriptions-item label="别名">{{ memberResult.alias }}</el-descriptions-item>
+                    <el-descriptions-item label="性别">{{ memberResult.gender }}</el-descriptions-item>
+                    <el-descriptions-item label="状态">{{ memberResult.status }}</el-descriptions-item>
+                    <el-descriptions-item label="启用">{{ memberResult.enable }}</el-descriptions-item>
+                    <el-descriptions-item label="部门">{{ memberResult.departmentIds.join(', ') }}</el-descriptions-item>
+                    <el-descriptions-item label="直属上级">{{ memberResult.directLeaders.join(', ') }}</el-descriptions-item>
+                    <el-descriptions-item label="地址" :span="3">{{ memberResult.address }}</el-descriptions-item>
+                </el-descriptions>
+                <el-empty v-else description="请输入成员 UserId 后读取详情"></el-empty>
+            </el-tab-pane>
+
+            <el-tab-pane label="客户联系人库存" name="contacts">
+                <div class="filter-container">
+                    <el-input v-model.trim="ownerUserId" placeholder="成员 UserId"
+                              :disabled="loading" @@keyup.enter.native="loadContacts"></el-input>
+                    <el-input-number v-model="maxContacts" :min="1" :max="200"
+                                     :disabled="loading"></el-input-number>
+                    <el-button type="primary" :loading="loading"
+                               :disabled="!accountId || !ownerUserId"
+                               @@click="loadContacts">
+                        读取联系人库存
+                    </el-button>
+                </div>
+                <el-alert v-if="contactsResult && contactsResult.truncated" type="warning"
+                          show-icon :closable="false"
+                          title="联系人数量超过本次读取上限，结果已明确标记为截断。"></el-alert>
+                <el-table v-if="contactsResult" :data="contactsResult.contacts" stripe
+                          size="small" max-height="520">
+                    <el-table-column prop="externalUserId" label="ExternalUserId" min-width="190"></el-table-column>
+                    <el-table-column prop="name" label="名称" min-width="140"></el-table-column>
+                    <el-table-column prop="remark" label="备注" min-width="140"></el-table-column>
+                    <el-table-column prop="remarkCorpName" label="企业备注" min-width="140"></el-table-column>
+                    <el-table-column prop="operatorUserId" label="跟进成员" min-width="150"></el-table-column>
+                    <el-table-column prop="addWay" label="添加方式" width="90"></el-table-column>
+                    <el-table-column prop="state" label="状态" min-width="100"></el-table-column>
+                    <el-table-column label="标签" min-width="160">
+                        <template slot-scope="scope">{{ scope.row.tagIds.join(', ') }}</template>
+                    </el-table-column>
+                </el-table>
+                <el-empty v-else description="请输入成员 UserId 后读取客户联系人库存"></el-empty>
+            </el-tab-pane>
+        </el-tabs>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .weixin-work-inventory-tabs { margin-top:18px; }
+        .weixin-work-inventory-tabs .el-input { width:320px; max-width:100%; }
+        .weixin-work-inventory-tabs .el-input-number { margin-right:12px; }
+        .weixin-work-inventory-tabs .el-checkbox { margin:0 16px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-work-inventory',
+            data: {
+                accountId: @Model.AccountId,
+                activeTab: 'members',
+                departmentId: 1,
+                includeChildren: false,
+                userId: '',
+                ownerUserId: '',
+                maxContacts: 200,
+                membersResult: null,
+                memberResult: null,
+                contactsResult: null,
+                error: '',
+                loading: false,
+                accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false")
+            },
+            methods: {
+                request(url) {
+                    this.loading = true;
+                    this.error = '';
+                    return service.get(url, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || '企业微信读取失败。');
+                            return body.data;
+                        })
+                        .catch(error => {
+                            this.error = error.message || '企业微信读取失败。';
+                            this.$message.error(this.error);
+                            throw error;
+                        })
+                        .finally(() => { this.loading = false; });
+                },
+                loadMembers() {
+                    if (!this.accountId || this.loading) return;
+                    this.request('@Url.Page("Inventory")?handler=MembersAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId)
+                        + '&departmentId=' + encodeURIComponent(this.departmentId)
+                        + '&includeChildren=' + encodeURIComponent(this.includeChildren))
+                        .then(data => {
+                            this.membersResult = data;
+                            this.$message.success('成员列表读取完成。');
+                        })
+                        .catch(error => {
+                            this.error = error.message || this.error;
+                        });
+                },
+                selectMember(row) {
+                    this.userId = row.userId;
+                    this.ownerUserId = row.userId;
+                    this.activeTab = 'member';
+                    this.loadMember();
+                },
+                loadMember() {
+                    if (!this.accountId || !this.userId || this.loading) return;
+                    this.request('@Url.Page("Inventory")?handler=MemberAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId)
+                        + '&userId=' + encodeURIComponent(this.userId))
+                        .then(data => {
+                            this.memberResult = data;
+                            this.$message.success('成员详情读取完成。');
+                        })
+                        .catch(error => {
+                            this.error = error.message || this.error;
+                        });
+                },
+                loadContacts() {
+                    if (!this.accountId || !this.ownerUserId || this.loading) return;
+                    this.request('@Url.Page("Inventory")?handler=ContactsAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId)
+                        + '&ownerUserId=' + encodeURIComponent(this.ownerUserId)
+                        + '&maxContacts=' + encodeURIComponent(this.maxContacts))
+                        .then(data => {
+                            this.contactsResult = data;
+                            this.$message.success('客户联系人库存读取完成。');
+                        })
+                        .catch(error => {
+                            this.error = error.message || this.error;
+                        });
+                }
+            }
+        });
+    </script>
+}

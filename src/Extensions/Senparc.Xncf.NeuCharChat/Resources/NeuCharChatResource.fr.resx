@@ -460,6 +460,9 @@
   <data name="NeuCharChat.StartPrompt" xml:space="preserve"><value>Commencez votre conversation</value></data>
   <data name="NeuCharChat.InputPlaceholder" xml:space="preserve"><value>Saisissez votre question...</value></data>
   <data name="NeuCharChat.SendHint" xml:space="preserve"><value>Ctrl + Entrée ou Cmd + Entrée pour envoyer</value></data>
+  <data name="NeuCharChat.MentionHint" xml:space="preserve"><value>, saisissez @ pour référencer un fichier ou un chemin</value></data>
+  <data name="NeuCharChat.Usage.Current" xml:space="preserve"><value>Total de jetons de la conversation</value></data>
+  <data name="NeuCharChat.Usage.Title" xml:space="preserve"><value>Total des jetons de cette conversation, incluant tous les tours terminés</value></data>
   <data name="NeuCharChat.Send" xml:space="preserve"><value>Envoyer</value></data>
   <data name="NeuCharChat.Thinking" xml:space="preserve"><value>Réflexion en cours...</value></data>
   <data name="NeuCharChat.ModeSimple" xml:space="preserve"><value>Chat</value></data>
@@ -1624,6 +1627,18 @@
   <data name="NeuCharChat.WorkspaceArtifact.Download" xml:space="preserve"><value>Télécharger le fichier original : {0}</value></data>
   <data name="NeuCharChat.Workspace3D.Loading" xml:space="preserve"><value>Chargement de l'aperçu 3D sécurisé…</value></data>
   <data name="NeuCharChat.Workspace3D.LoadError" xml:space="preserve"><value>Échec du chargement de l'aperçu 3D</value></data>
+  <data name="NeuCharChat.Workspace3D.Settings" xml:space="preserve"><value>Paramètres de la scène 3D</value></data>
+  <data name="NeuCharChat.Workspace3D.SourceUpAxis" xml:space="preserve"><value>Axe vertical du modèle</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisYUp" xml:space="preserve"><value>Axe Y vers le haut</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisZUp" xml:space="preserve"><value>Axe Z vers le haut</value></data>
+  <data name="NeuCharChat.Workspace3D.AxisXUp" xml:space="preserve"><value>Axe X vers le haut</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowAxes" xml:space="preserve"><value>Afficher les axes</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowGrid" xml:space="preserve"><value>Afficher la grille</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowMesh" xml:space="preserve"><value>Afficher le maillage</value></data>
+  <data name="NeuCharChat.Workspace3D.ShowWireframe" xml:space="preserve"><value>Afficher le filaire</value></data>
+  <data name="NeuCharChat.Workspace3D.SmoothShading" xml:space="preserve"><value>Ombrage lissé</value></data>
+  <data name="NeuCharChat.Workspace3D.AutoRotate" xml:space="preserve"><value>Rotation automatique</value></data>
+  <data name="NeuCharChat.Workspace3D.ResetView" xml:space="preserve"><value>Réinitialiser la vue</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Date" xml:space="preserve"><value>Date du journal</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.DateHint" xml:space="preserve"><value>Facultatif, au format yyyyMMdd ; aujourd’hui si omis</value></data>
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.Question" xml:space="preserve"><value>Question d’analyse</value></data>
@@ -1654,6 +1669,21 @@
   <data name="NeuCharChat.SessionWorkspaceRuntimeDisabled" xml:space="preserve"><value>Python n’est pas activé pour le runtime Workspace actuel.</value></data>
   <data name="NeuCharChat.SessionWorkspaceEditPermissions" xml:space="preserve"><value>Modifier les autorisations</value></data>
   <data name="NeuCharChat.SessionReferenceSettings" xml:space="preserve"><value>Paramètres Functions / Workflow</value></data>
+  <data name="NeuCharChat.FunctionSelection.Title" xml:space="preserve"><value>Functions</value></data>
+  <data name="NeuCharChat.FunctionSelection.Summary" xml:space="preserve"><value>{0} / {1} sélectionnées</value></data>
+  <data name="NeuCharChat.FunctionSelection.All" xml:space="preserve"><value>Toutes les Functions (par défaut)</value></data>
+  <data name="NeuCharChat.FunctionSelection.Description" xml:space="preserve"><value>Toutes les Functions appelables sont incluses par défaut. Désélectionnez des éléments pour réduire les tokens de contexte.</value></data>
+  <data name="NeuCharChat.FunctionSelection.Empty" xml:space="preserve"><value>Ce module ne possède aucune Function appelable.</value></data>
+  <data name="NeuCharChat.UnknownConnector" xml:space="preserve"><value>Connecteur inconnu</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Tab" xml:space="preserve"><value>Connecteur</value></data>
+  <data name="NeuCharChat.ConnectorSelection.SearchPlaceholder" xml:space="preserve"><value>Rechercher nom / type / action</value></data>
+  <data name="NeuCharChat.ConnectorSelection.All" xml:space="preserve"><value>Tout sélectionner dans le filtre</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Clear" xml:space="preserve"><value>Effacer la sélection</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Summary" xml:space="preserve"><value>{0} / {1} sélectionnés</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Actions" xml:space="preserve"><value>Actions disponibles</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoActions" xml:space="preserve"><value>Ce connecteur ne possède aucune action disponible.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.Empty" xml:space="preserve"><value>Aucun connecteur activé.</value></data>
+  <data name="NeuCharChat.ConnectorSelection.NoDescription" xml:space="preserve"><value>Aucune description du connecteur</value></data>
   <data name="NeuCharChat.SessionReferencesSaved" xml:space="preserve"><value>Les références ont été mises à jour.</value></data>
   <data name="NeuCharChat.SessionReferencesSaveFailed" xml:space="preserve"><value>Échec de l’enregistrement des références. Réessayez.</value></data>
   <data name="NeuCharChat.WorkspaceSettingsSaved" xml:space="preserve"><value>Les autorisations Workspace s’appliqueront au prochain tour.</value></data>
