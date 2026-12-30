@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.10</Version>
+		<Version>1.2.1-preview.11</Version>
 		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
@@ -255,6 +255,7 @@
             8. update CSS variables for admin layout and components.
             9. Refined affected module integration behavior while preserving the existing public contract.
         [2026-12-28] Allow administrator password updates when post-quantum runtime is unavailable
+        [2026-12-30] Align Senparc.CO2NET dependencies with current NCF package versions.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->
@@ -288,8 +289,11 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+		<PackageReference Include="Senparc.CO2NET" Version="5.0.1" />
+		<PackageReference Include="Senparc.CO2NET.AspNet" Version="3.0.0" />
 		<PackageReference Include="Senparc.CO2NET.Cache.CsRedis" Version="3.0.0" />
 		<PackageReference Include="Senparc.CO2NET.Cache.Redis" Version="6.0.0" />
+		<PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
 		<!--<PackageReference Include="Senparc.Ncf.AreaBase" Version="0.18.7-preview1" />
 		<PackageReference Include="Senparc.Ncf.Core" Version="0.21.3.2-preview1" />
 		<PackageReference Include="Senparc.Ncf.Log" Version="0.18.5-preview1" />
