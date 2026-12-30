@@ -101,7 +101,7 @@
     <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup Condition=" '$(XncfDatabaseEnabled)' == 'true' ">
-    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="10.8.4250-official" />
+    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="1.0.1-preview.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Basic\Senparc.Ncf.AreaBase\Senparc.Ncf.AreaBase.csproj" />    <ProjectReference Include="..\..\..\src\Extensions\System\Senparc.Xncf.AreasBase\[5955]Senparc.Xncf.AreasBase.csproj" />

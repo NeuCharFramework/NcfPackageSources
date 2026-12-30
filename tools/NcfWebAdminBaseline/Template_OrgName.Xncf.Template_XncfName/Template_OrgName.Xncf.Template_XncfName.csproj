@@ -105,7 +105,7 @@
     <PackageReference Include="Senparc.CO2NET.WebApi" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup Condition=" '$(XncfDatabaseEnabled)' == 'true' ">
-    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="10.8.4250-official" />
+    <PackageReference Include="Senparc.Ncf.DatabasePlant" Version="1.0.1-preview.2" />
     <PackageReference Include="DM.Microsoft.EntityFrameworkCore" Version="8.0.0.28188" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.10" />
     <PackageReference Include="Oracle.EntityFrameworkCore" Version="8.23.60" />

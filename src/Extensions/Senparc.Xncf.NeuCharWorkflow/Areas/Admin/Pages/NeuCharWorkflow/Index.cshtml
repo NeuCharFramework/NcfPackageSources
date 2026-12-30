@@ -521,11 +521,11 @@
                                     <defs>
                                         <marker id="workflow-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"></path></marker>
                                     </defs>
-                                    <g v-for="edge in form.graph.edges" :key="edge.id" :class="{'edge-insert-candidate':activeInsertionEdgeId===edge.id,'loop-scope-edge-highlight':isLoopScopeEdgeHighlighted(edge)}">
+                                    <g v-for="edge in form.graph.edges" :key="edge.id" :data-edge-id="edge.id" :class="{'edge-insert-candidate':activeInsertionEdgeId===edge.id,'loop-scope-edge-highlight':isLoopScopeEdgeHighlighted(edge)}">
                                         <path :d="edgePath(edge)" marker-end="url(#workflow-arrow)"></path>
                                         <text v-if="['true','false','break'].includes(edge.sourceHandle)" :x="edgeLabelX(edge)" :y="edgeLabelY(edge)">{{edge.sourceHandle==='true'?ncfST('Frontend.NeuCharWorkflow.True'):(edge.sourceHandle==='false'?ncfST('Frontend.NeuCharWorkflow.False'):'break')}}</text>
                                     </g>
-                                    <path v-if="connectionDraft.sourceId" class="draft-wire" :d="draftEdgePath()"></path>
+                                    <path v-if="connectionDraft.sourceId" ref="draftWire" class="draft-wire" :d="draftEdgePath()"></path>
                                 </svg>
                                 <div v-if="selectionBox.active" class="workflow-selection-box" :style="selectionBoxStyle"></div>
 
@@ -533,6 +533,7 @@
                                         :key="'delete-'+edge.id"
                                         type="button"
                                         class="edge-delete"
+                                        :data-edge-id="edge.id"
                                         :style="edgeDeletePosition(edge)"
                                         :disabled="editingLocked"
                                         :title="ncfST('Frontend.NeuCharWorkflow.DeleteConnection')"
@@ -542,6 +543,7 @@
                                         :key="'insert-'+edge.id"
                                         type="button"
                                         class="edge-insert"
+                                        :data-edge-id="edge.id"
                                         :style="edgeInsertPosition(edge)"
                                         :disabled="editingLocked"
                                         :title="ncfST('Frontend.NeuCharWorkflow.InsertANodeOnTheConnection')"
@@ -1527,5 +1529,5 @@
         </div>
     </script>
     <script src="~/js/NeuCharWorkflow/common.js"></script>
-    <script src="~/js/NeuCharWorkflow/Workflow.js"></script>
+    <script src="~/js/NeuCharWorkflow/Workflow.js" asp-append-version="true"></script>
 }
