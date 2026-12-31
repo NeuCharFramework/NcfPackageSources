@@ -90,6 +90,7 @@ namespace Senparc.Xncf.WeixinManager
             new AreaPageMenuItem("weixin-api-docs", GetAreaUrl("/swagger"), WeixinManagerResource.Get("Area.ApiDocumentation", "Web API 文档"), "fa fa-file-code-o", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-official-account", GetAreaUrl("/Admin/WeixinManager/MpAccount"), WeixinManagerResource.Get("Area.WeixinManager.OfficialAccounts", "公众号管理"), "fa fa-comments", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-user", GetAreaUrl("/Admin/WeixinManager/WeixinUser"), WeixinManagerResource.Get("Area.WeixinManager.Users", "用户管理"), "fa fa-users", null, MenuType.菜单),
+            new AreaPageMenuItem("weixin-blacklist", GetAreaUrl("/Admin/WeixinManager/Blacklist"), WeixinManagerResource.Get("Blacklist.Title", "黑名单"), "fa fa-ban", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-oauth", GetAreaUrl("/Admin/WeixinManager/OAuth"), WeixinManagerResource.Get("Area.WeixinManager.OAuth", "网页授权"), "fa fa-sign-in", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-menu", GetAreaUrl("/Admin/WeixinManager/Menu"), WeixinManagerResource.Get("Area.WeixinManager.Menu", "自定义菜单"), "fa fa-bars", null, MenuType.菜单),
             new AreaPageMenuItem("weixin-draft", GetAreaUrl("/Admin/WeixinManager/Draft"), WeixinManagerResource.Get("Area.WeixinManager.Draft", "草稿箱"), "fa fa-newspaper-o", null, MenuType.菜单),

@@ -9,9 +9,9 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-sitemap"></i> @XR["OpenPlatform.AuthorizationTitle"]</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.openplatform"></ncf-doc-help>
             <a class="el-button el-button--text" href="@Url.Page("Diagnostics", new { accountId = Model.AccountId, uid = Model.Uid })">
-                Open Platform domain diagnostics
+                @XR["OpenPlatform.DiagnosticsTitle"]
             </a>
         </div>
         <el-alert type="info" :closable="false" show-icon

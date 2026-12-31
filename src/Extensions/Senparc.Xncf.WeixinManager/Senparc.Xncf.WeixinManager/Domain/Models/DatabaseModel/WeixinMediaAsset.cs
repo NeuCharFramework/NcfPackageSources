@@ -79,5 +79,53 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             LastSyncedAt = DateTime.UtcNow;
             SetUpdateTime();
         }
+
+        /// <summary>Marks the local record inactive after the remote material is deleted.</summary>
+        public void MarkInactive()
+        {
+            Status = "inactive";
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        /// <summary>Applies the latest remote metadata snapshot used by page-level comparison.</summary>
+        public void ApplyRemoteSnapshot(string name, string remoteUrl, string mediaType)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                Name = name.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(remoteUrl))
+            {
+                RemoteUrl = remoteUrl.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(mediaType))
+            {
+                MediaType = mediaType.Trim();
+            }
+            Status = "active";
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        /// <summary>Records the local file cache created after upload or remote download.</summary>
+        public void AttachLocalFile(string storageKey, string fileName, string contentType, long size)
+        {
+            StorageKey = storageKey?.Trim();
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                FileName = fileName.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(contentType))
+            {
+                ContentType = contentType.Trim();
+            }
+            if (size > 0)
+            {
+                Size = size;
+            }
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
     }
 }

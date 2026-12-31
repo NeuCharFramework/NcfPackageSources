@@ -633,14 +633,14 @@
   <data name="AiCreation.ModuleUnavailable" xml:space="preserve"><value>NeuChar Workflow 未启用。</value></data>
   <data name="AiCreation.NameRequired" xml:space="preserve"><value>必须提供工作流名称。</value></data>
   <data name="AiCreation.MetadataTooLarge" xml:space="preserve"><value>工作流名称或说明超过允许大小。</value></data>
-  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>AI 创建的工作流目前只支持手动触发。</value></data>
+  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>AI 创建的工作流支持手动触发或每日定时触发。</value></data>
   <data name="AiCreation.GraphTooLarge" xml:space="preserve"><value>工作流图为空或超过允许大小。</value></data>
   <data name="AiCreation.SensitiveConfig" xml:space="preserve"><value>AI 创建工作流不能提交凭据或外部恢复密钥。</value></data>
   <data name="AiCreation.GraphLimit" xml:space="preserve"><value>AI 创建的工作流最多包含 30 个节点和 60 条连接。</value></data>
-  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>图中必须恰好包含一个手动触发节点。</value></data>
+  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>图中必须恰好包含一个与请求触发方式匹配的触发节点。</value></data>
   <data name="AiCreation.EndRequired" xml:space="preserve"><value>图中必须恰好包含一个结束节点。</value></data>
   <data name="AiCreation.NodeNotAllowed" xml:space="preserve"><value>该节点类型不允许由 AI 创建。</value></data>
-  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>AI 创建的每个工作流节点都必须从手动触发节点连通。</value></data>
+  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>AI 创建的每个工作流节点都必须从触发节点连通。</value></data>
   <data name="AiCreation.FunctionReferenceRequired" xml:space="preserve"><value>Function 节点必须提供 moduleUid 和 functionKey。</value></data>
   <data name="AiCreation.FunctionNotFound" xml:space="preserve"><value>请求的 Function 不存在。</value></data>
   <data name="AiCreation.FunctionModuleUnavailable" xml:space="preserve"><value>Function 所属模块未启用。</value></data>
@@ -952,4 +952,5 @@
   <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>每日时间</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>时区</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>使用 IANA 时区名称，例如 Asia/Shanghai；Windows、macOS 和 Linux 都可使用。</value></data>
+  <data name="AiCreation.TriggerRequired" xml:space="preserve"><value>图中必须恰好包含一个与请求触发方式匹配的触发节点。</value></data>
 </root>

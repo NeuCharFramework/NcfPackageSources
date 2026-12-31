@@ -11,6 +11,18 @@ const source = fs.readFileSync(path.join(root,
     'src/Extensions/Senparc.Xncf.MCP/wwwroot/js/MCP/index.js'), 'utf8');
 const apiBase = '/api/Senparc.Xncf.MCP/MCPEndpointAppService/Xncf.MCP_MCPEndpointAppService';
 const endpoint = 'http://localhost:5080/mcp-senparc-xncf-mcp/sse';
+const zhResources = Object.fromEntries(
+    [...fs.readFileSync(path.join(root, 'src/Extensions/Senparc.Xncf.MCP/Resources/McpResource.zh-CN.resx'), 'utf8')
+        .matchAll(/<data name="([^"]+)"[^>]*>\s*<value>([\s\S]*?)<\/value>/g)]
+        .map(match => [match[1], match[2]]));
+
+function ncfST(key, ...args) {
+    let value = zhResources[key] || key;
+    args.forEach((arg, index) => {
+        value = value.replace(new RegExp('\\{' + index + '\\}', 'g'), String(arg));
+    });
+    return value;
+}
 
 function createHarness(responder) {
     let options;
@@ -25,7 +37,9 @@ function createHarness(responder) {
             return responder(config);
         },
         console: { error() {} },
-        navigator: { clipboard }
+        navigator: { clipboard },
+        ncfST,
+        window: { location: { origin: 'http://localhost:5080' } }
     });
     vm.runInContext(source, context);
     const model = Object.assign(options.data(), {
@@ -79,10 +93,12 @@ test('page initializes both lists even if the client list fails', async () => {
     const { model, requests, messages, options } = createHarness(config =>
         config.url.endsWith('.GetAllEndpoints')
             ? Promise.reject({ response: { status: 500 } })
-            : success([publishedServer]));
+            : config.url.endsWith('.GetInboundGateway')
+                ? success({ enabled: false, tokenConfigured: false, route: '/mcp-ncf' })
+                : success([publishedServer]));
     options.created.call(model);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 3);
     assert.equal(model.publishedServers.length, 1);
     assert.equal(model.loading, false);
     assert.equal(model.publishedLoading, false);
@@ -109,10 +125,11 @@ test('clipboard failure is visible rather than reported as a successful copy', a
 test('page keeps published endpoints read-only and separates editable client configurations', () => {
     const page = fs.readFileSync(path.join(root,
         'src/Extensions/Senparc.Xncf.MCP/Areas/Admin/Pages/MCP/Index.cshtml'), 'utf8');
-    const panel = page.substring(page.indexOf('<section class="mcp-published-panel">'), page.indexOf('</section>'));
+    const panelStart = page.indexOf('<section class="mcp-published-panel">');
+    const panel = page.substring(panelStart, page.indexOf('</section>', panelStart));
     assert.match(panel, /filteredPublishedServers/);
-    assert.match(panel, /只读/);
-    assert.match(page, /客户端连接配置/);
+    assert.match(panel, /Frontend\.Mcp\.TheseAreMCPServicesMappedByThisSiteRuntimeTheyAreRead/);
+    assert.match(page, /Frontend\.Mcp\.ClientConnectionConfiguration/);
     assert.doesNotMatch(panel, /handle(Add|Edit|Delete|ToggleEnabled)/);
 });
 
@@ -134,7 +151,7 @@ test('list uses the registered POST route and retains endpoint metadata', async 
     assert.equal(requests[0].url, apiBase + '.GetAllEndpoints');
     assert.equal(requests[0].method, 'post');
     assert.equal(model.tableData[0].endpoint, endpoint);
-    assert.equal(model.tableData[0].bearerToken, 'test-token');
+    assert.equal(model.tableData[0].bearerToken, '');
     assert.equal(model.tableData[0].lastToolCount, 3);
     assert.equal(model.loading, false);
     model.filterText = 'LOCAL';
@@ -192,7 +209,7 @@ test('editing unrelated fields preserves existing auth aliases and metadata or r
             success(config.url.endsWith('.GetAllEndpoints') ? [] : 'saved'));
         model.handleEdit({ id: 1, name: 'Local MCP', endpoint, endpointType: 'sse', authConfig });
         await model.handleSubmit();
-        assert.equal(requests[0].data.authConfig, authConfig);
+        assert.equal(requests[0].data.authConfig, '');
     }
 });
 
@@ -219,7 +236,7 @@ test('toggle persists and failed toggles revert with a visible error', async () 
         enabled: false, authConfig: '{"token":"test-token"}', lastToolCount: 3 };
     await model.handleToggleEnabled(row);
     assert.equal(requests[0].data.enabled, false);
-    assert.equal(requests[0].data.authConfig, row.authConfig);
+    assert.equal(requests[0].data.authConfig, '');
     assert.equal(requests[0].data.lastToolCount, undefined);
     assert.equal(row.saving, false);
 
@@ -309,3 +326,51 @@ for (const data of ['<html>Login</html>', null, {}, { success: true, data: {} }]
         assert.match(messages[0].message, /格式/);
     });
 }
+
+test('inbound gateway stays closed until an administrator enables it', async () => {
+    const { model, requests } = createHarness(config =>
+        config.url.endsWith('.GetInboundGateway')
+            ? success({ enabled: false, tokenConfigured: false, route: '/mcp-ncf' })
+            : success([]));
+    await model.getInboundGateway();
+    assert.equal(requests[0].url, apiBase + '.GetInboundGateway');
+    assert.equal(model.inboundGateway.enabled, false);
+    assert.equal(model.inboundIssuedToken, '');
+    assert.match(model.inboundRoute, /\/mcp-ncf$/);
+});
+
+test('enabling the inbound gateway shows the one-time token and disabling clears it', async () => {
+    const { model, requests, messages } = createHarness(config => {
+        if (config.url.endsWith('.EnableInboundGateway')) {
+            return success({
+                enabled: true,
+                token: 'one-time-token-value',
+                tokenHint: 'alue',
+                route: '/mcp-ncf'
+            });
+        }
+        if (config.url.endsWith('.DisableInboundGateway')) {
+            return success({ enabled: false, tokenConfigured: false, route: '/mcp-ncf' });
+        }
+        return success([]);
+    });
+    await model.enableInboundGateway();
+    assert.equal(requests[0].url, apiBase + '.EnableInboundGateway');
+    assert.equal(model.inboundGateway.enabled, true);
+    assert.equal(model.inboundIssuedToken, 'one-time-token-value');
+    assert.equal(messages[0].type, 'success');
+    await model.disableInboundGateway();
+    assert.equal(requests[2].url, apiBase + '.DisableInboundGateway');
+    assert.equal(model.inboundGateway.enabled, false);
+    assert.equal(model.inboundIssuedToken, '');
+});
+
+test('MCP home page exposes the default-closed system inbound gateway panel', () => {
+    const page = fs.readFileSync(path.join(root,
+        'src/Extensions/Senparc.Xncf.MCP/Areas/Admin/Pages/MCP/Index.cshtml'), 'utf8');
+    assert.match(page, /mcp-inbound-panel/);
+    assert.match(page, /Frontend\.Mcp\.SystemInboundGateway/);
+    assert.match(page, /ncf-doc-help topic="mcp.system-gateway"/);
+    assert.match(page, /enableInboundGateway/);
+    assert.match(page, /disableInboundGateway/);
+});

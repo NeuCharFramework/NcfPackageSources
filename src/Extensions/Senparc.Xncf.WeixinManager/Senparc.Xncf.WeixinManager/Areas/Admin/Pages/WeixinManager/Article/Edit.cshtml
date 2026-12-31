@@ -134,6 +134,7 @@
                 </el-tooltip>
                 <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
             </span>
+            <el-button @@click="openPublishRecords">{{ ncfST('Article.OpenPublishRecords') }}</el-button>
             <el-button @@click="back">{{ ncfST('Common.Cancel') }}</el-button>
         </div>
         <div class="weixin-editor-hint">{{ ncfST('Article.PublishHint') }}</div>
@@ -144,7 +145,7 @@
             <el-row :gutter="12">
                 <el-col v-for="item in availableMaterials" :key="item.id" :xs="24" :sm="12" :md="8">
                     <el-card shadow="hover" class="weixin-material-card">
-                        <img v-if="item.url" :src="item.url" alt="" />
+                        <img v-if="item.previewUrl" :src="item.previewUrl" alt="" loading="lazy" />
                         <div class="weixin-material-card-name">{{ item.name }}</div>
                         <div class="weixin-material-card-meta">{{ item.type }} · {{ item.mediaId || '' }}</div>
                         <el-button size="mini" type="primary" @@click="useMaterial(item)">
@@ -297,7 +298,7 @@
                         if (this.materialMode === 'cover') {
                             if (!item.mediaId) return;
                             this.article.coverMediaId = item.mediaId;
-                            if (item.url) this.$set(this.coverPreviewUrls, this.activeArticleIndex, item.url);
+                            if (item.previewUrl) this.$set(this.coverPreviewUrls, this.activeArticleIndex, item.previewUrl);
                             this.materialDialog = false;
                             return;
                         }
@@ -460,6 +461,10 @@
                             })
                             .catch(error => { this.$message.error(error.message || ncfST('Article.Error.CoverRequired')); })
                             .finally(() => { this.publishing = false; });
+                    },
+                    openPublishRecords() {
+                        window.location.href = '@Url.Page("PublishRecords")?uid=' + encodeURIComponent(this.uid)
+                            + '&accountId=' + encodeURIComponent(this.article.accountId);
                     },
                     back() {
                         window.location.href = '@Url.Page("Index")?uid=' + encodeURIComponent(this.uid) + '&accountId=' + encodeURIComponent(this.article.accountId);

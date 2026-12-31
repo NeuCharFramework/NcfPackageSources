@@ -52,4 +52,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>待审批 {0}</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>活动会话 {0}</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>桌面端留空令牌后会生成 5 分钟有效的配对码。请核对配对码和来源地址后批准；会话令牌有效 24 小时、不会在后台显示，并可随时撤销。</value><comment>Auto-completed for locale parity from the neutral Chinese source.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>刷新</value></data>
 </root>

@@ -48,4 +48,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>Approbation en attente {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>Sessions actives {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>Laisser le jeton vide sur le bureau génère un code d'association valable 5 minutes. Vérifiez le code et l'adresse source avant d'approuver ; les jetons de session sont valables 24 heures, ne sont pas affichés en arrière-plan et peuvent être révoqués à tout moment.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

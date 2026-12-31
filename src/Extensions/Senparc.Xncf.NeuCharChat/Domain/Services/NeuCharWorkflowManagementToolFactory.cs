@@ -208,7 +208,7 @@ public static class NeuCharWorkflowManagementToolFactory
             _validateOnly
                 ? Text(
                     "NeuCharChat.WorkflowCreation.Validate.Description",
-                    "Validate a proposed safe Workflow graph without saving it. The graph must contain one manual trigger and one end node.")
+                    "Validate a proposed safe Workflow graph without saving it. The graph must contain one matching trigger and one end node.")
                 : Text(
                     "NeuCharChat.WorkflowCreation.Create.Description",
                     "Create and optionally enable a validated Workflow. This operation always requires explicit administrator approval.");
@@ -235,10 +235,17 @@ public static class NeuCharWorkflowManagementToolFactory
                 triggerType = new
                 {
                     type = "string",
-                    @enum = new[] { "manual" },
+                    @enum = new[] { "manual", "interval" },
                     description = Text(
                         "NeuCharChat.WorkflowCreation.Trigger",
-                        "The only supported AI-created trigger is manual.")
+                        "Use manual for operator-triggered Workflows, or interval with a daily fixed-time schedule.")
+                },
+                triggerConfigJson = new
+                {
+                    type = "string",
+                    description = Text(
+                        "NeuCharChat.WorkflowCreation.TriggerConfig",
+                        "Required for interval triggers. Use {\"scheduleMode\":\"daily\",\"dailyHour\":9,\"dailyMinute\":0,\"timeZone\":\"Asia/Shanghai\"}.")
                 },
                 graphJson = new
                 {
@@ -252,7 +259,7 @@ public static class NeuCharWorkflowManagementToolFactory
                     type = "boolean",
                     description = Text(
                         "NeuCharChat.WorkflowCreation.Enabled",
-                        "Enable after creation. Manual-trigger Workflows remain operator-triggered.")
+                        "Enable after creation. Daily scheduled Workflows start automatically at the configured time.")
                 }
             },
             required = new[] { "name", "graphJson" },
@@ -273,7 +280,8 @@ public static class NeuCharWorkflowManagementToolFactory
                     ? "manual"
                     : StringArgument(arguments, "triggerType"),
                 StringArgument(arguments, "graphJson"),
-                BoolArgument(arguments, "enabled", true));
+                BoolArgument(arguments, "enabled", true),
+                StringArgument(arguments, "triggerConfigJson"));
 
             if (_validateOnly)
             {

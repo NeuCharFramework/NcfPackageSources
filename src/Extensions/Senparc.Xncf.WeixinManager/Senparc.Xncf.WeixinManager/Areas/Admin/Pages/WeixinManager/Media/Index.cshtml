@@ -15,8 +15,9 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Media.Title"]</span>
-            <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.media"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Media.SyncHint')" style="margin-bottom: 12px;"></el-alert>
         <div class="filter-container">
             @{
                 ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
@@ -43,19 +44,55 @@
             </el-button>
             <input ref="upload" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="uploadFile" />
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Media.TemporaryHint')" style="margin-bottom: 12px;"></el-alert>
+        <div class="filter-container">
+            <select v-model="temporaryType" class="el-input__inner filter-item">
+                <option value="image">image</option>
+                <option value="voice">voice</option>
+                <option value="video">video</option>
+                <option value="thumb">thumb</option>
+            </select>
+            <el-button size="small" type="success" :loading="uploadingTemporary" @@click="$refs.temporaryUpload.click()">
+                {{ ncfST('Media.UploadTemporary') }}
+            </el-button>
+            <input ref="temporaryUpload" type="file" style="display:none" @@change="uploadTemporary" />
+            <el-input v-model="temporaryMediaId" size="small" :placeholder="ncfST('Media.TemporaryMediaId')" style="width:260px"></el-input>
+            <el-button size="small" :disabled="!temporaryMediaId" @@click="downloadTemporary">{{ ncfST('Media.DownloadTemporary') }}</el-button>
+            <span v-if="temporaryUploadedId">media_id: {{ temporaryUploadedId }}</span>
+        </div>
         <el-table :data="items" border>
-            <el-table-column prop="name" :label="ncfST('Media.Name')" min-width="220"></el-table-column>
+            <el-table-column :label="ncfST('Media.Preview')" width="90">
+                <template slot-scope="scope">
+                    <el-popover v-if="scope.row.canPreview" trigger="hover" placement="right" @@show="ensurePreview(scope.row)">
+                        <img v-if="scope.row.previewUrl" :src="scope.row.previewUrl" alt="" style="max-width:240px;max-height:240px;" />
+                        <span v-else>{{ ncfST('Media.PreviewLoading') }}</span>
+                        <i slot="reference" class="el-icon-picture-outline" style="font-size:20px;cursor:pointer;"></i>
+                    </el-popover>
+                    <span v-else>-</span>
+                </template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Media.Status')" width="130">
+                <template slot-scope="scope">
+                    <el-tooltip :content="syncLabel(scope.row.syncState)" placement="top">
+                        <span>
+                            <i :class="syncIcon(scope.row.syncState)" :style="{ color: syncColor(scope.row.syncState), fontSize: '18px' }"></i>
+                            {{ syncLabel(scope.row.syncState) }}
+                        </span>
+                    </el-tooltip>
+                </template>
+            </el-table-column>
+            <el-table-column prop="name" :label="ncfST('Media.Name')" min-width="180"></el-table-column>
             <el-table-column prop="mediaType" :label="ncfST('Media.Type')" width="120"></el-table-column>
             <el-table-column prop="mediaId" label="media_id" min-width="220"></el-table-column>
-            <el-table-column :label="ncfST('Media.RemoteUrl')" min-width="220">
-                <template slot-scope="scope"><a v-if="scope.row.url" :href="scope.row.url" target="_blank">{{ scope.row.url }}</a></template>
+            <el-table-column :label="ncfST('Media.RemoteUrl')" min-width="180">
+                <template slot-scope="scope"><span v-if="scope.row.url">{{ scope.row.url }}</span></template>
             </el-table-column>
-            <el-table-column label="更新时间" width="160">
+            <el-table-column :label="ncfST('Media.UpdatedAt')" width="160">
                 <template slot-scope="scope">{{ formatTime(scope.row.updateTime) }}</template>
             </el-table-column>
-            <el-table-column label="操作" width="100">
+            <el-table-column :label="ncfST('Media.Actions')" width="100">
                 <template slot-scope="scope">
-                    <el-button size="mini" type="danger" @@click="deleteMedia(scope.row)">删除</el-button>
+                    <el-button size="mini" type="danger" :disabled="scope.row.syncState === 'local-only'" @@click="deleteMedia(scope.row)">{{ ncfST('Media.Delete') }}</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -66,6 +103,7 @@
             <span style="margin-left: 12px;">video: {{ counts.video }}</span>
             <span style="margin-left: 12px;">thumb: {{ counts.thumb < 0 ? 'n/a' : counts.thumb }}</span>
             <span style="margin-left: 12px;">news: {{ counts.news }}</span>
+            <span v-if="!localOnlyIncluded" style="margin-left: 12px;">{{ ncfST('Media.LocalOnlyHint') }}</span>
         </div>
         <el-pagination
             background
@@ -94,7 +132,12 @@
                 pageSize: 20,
                 total: 0,
                 loading: false,
-                uploading: false
+                uploading: false,
+                uploadingTemporary: false,
+                temporaryType: 'image',
+                temporaryMediaId: '',
+                temporaryUploadedId: '',
+                localOnlyIncluded: true
             },
             created() { this.loadData(); },
             methods: {
@@ -112,8 +155,36 @@
                             this.items = body.items || [];
                             this.counts = body.counts || this.counts;
                             this.total = body.total || 0;
+                            this.localOnlyIncluded = body.localOnlyIncluded !== false;
                         })
                         .finally(() => { this.loading = false; });
+                },
+                previewUrl(row) {
+                    let url = '@Url.Page("Index")?handler=Preview&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId);
+                    if (row.mediaId) url += '&mediaId=' + encodeURIComponent(row.mediaId);
+                    if (row.localId) url += '&localId=' + encodeURIComponent(row.localId);
+                    return url;
+                },
+                ensurePreview(row) {
+                    if (!row.previewUrl) this.$set(row, 'previewUrl', this.previewUrl(row));
+                },
+                syncLabel(state) {
+                    if (state === 'synced') return ncfST('Media.SyncSynced');
+                    if (state === 'different') return ncfST('Media.SyncDifferent');
+                    if (state === 'remote-only') return ncfST('Media.SyncRemoteOnly');
+                    if (state === 'local-only') return ncfST('Media.SyncLocalOnly');
+                    return state || '';
+                },
+                syncIcon(state) {
+                    if (state === 'synced') return 'el-icon-success';
+                    if (state === 'different') return 'el-icon-warning';
+                    return 'el-icon-question';
+                },
+                syncColor(state) {
+                    if (state === 'synced') return '#67C23A';
+                    if (state === 'different') return '#E6A23C';
+                    return '#909399';
                 },
                 changeAccount() { this.page = 1; this.loadData(); },
                 changeMediaType() { this.page = 1; this.loadData(); },
@@ -125,8 +196,8 @@
                 },
                 deleteMedia(row) {
                     return this.$confirm(
-                        '删除后将从微信公众号永久素材库移除，且无法恢复。确定继续吗？',
-                        '确认删除',
+                        ncfST('Media.DeleteConfirm'),
+                        ncfST('Media.DeleteTitle'),
                         { type: 'warning' })
                         .then(() => service.post(
                             '@Url.Page("Index")?handler=DeleteAjax&uid=@Model.Uid',
@@ -134,13 +205,13 @@
                             { customAlert: true }))
                         .then(response => {
                             const body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || '素材删除失败');
+                            if (!body.success) throw new Error(body.msg || ncfST('Media.DeleteFailed'));
                             if (this.items.length === 1 && this.page > 1) this.page -= 1;
                             return this.loadData();
                         })
                         .catch(error => {
                             if (error !== 'cancel' && error !== 'close') {
-                                this.$message.error(error.message || '素材删除失败');
+                                this.$message.error(error.message || ncfST('Media.DeleteFailed'));
                             }
                         });
                 },
@@ -160,6 +231,32 @@
                         })
                         .catch(error => { this.$message.error(error.message || ncfST('Media.UploadFailed')); })
                         .finally(() => { this.uploading = false; });
+                },
+                uploadTemporary(event) {
+                    const file = event.target.files && event.target.files[0];
+                    event.target.value = '';
+                    if (!file || this.uploadingTemporary) return;
+                    const form = new FormData();
+                    form.append('accountId', this.accountId);
+                    form.append('mediaType', this.temporaryType);
+                    form.append('file', file);
+                    this.uploadingTemporary = true;
+                    return service.post('@Url.Page("Index")?handler=UploadTemporaryAjax&uid=@Model.Uid', form, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Media.TemporaryInvalid'));
+                            this.temporaryUploadedId = (body.data && body.data.mediaId) || '';
+                            this.temporaryMediaId = this.temporaryUploadedId;
+                            this.$message.success(ncfST('Media.TemporaryUploaded'));
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('Media.TemporaryInvalid')); })
+                        .finally(() => { this.uploadingTemporary = false; });
+                },
+                downloadTemporary() {
+                    if (!this.accountId || !this.temporaryMediaId) return;
+                    window.open('@Url.Page("Index")?handler=DownloadTemporaryAjax&uid=@Model.Uid&accountId='
+                        + encodeURIComponent(this.accountId)
+                        + '&mediaId=' + encodeURIComponent(this.temporaryMediaId), '_blank');
                 }
             }
         });

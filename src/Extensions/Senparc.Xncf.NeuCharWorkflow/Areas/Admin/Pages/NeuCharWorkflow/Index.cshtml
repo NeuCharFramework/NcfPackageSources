@@ -220,7 +220,8 @@
                                     <el-option :label="ncfST('Frontend.NeuCharWorkflow.ChatTrigger')" value="chat"></el-option>
                                 </el-select>
                             </el-form-item>
-                            <el-form-item v-if="form.triggerType==='interval'" :label="ncfST('Frontend.NeuCharWorkflow.ScheduleMode')">
+                            <el-form-item v-if="form.triggerType==='interval'">
+                                <template slot="label">{{ ncfST('Frontend.NeuCharWorkflow.ScheduleMode') }} <ncf-doc-help topic="workflow.daily"></ncf-doc-help></template>
                                 <el-radio-group v-model="form.scheduleMode" :disabled="editingLocked">
                                     <el-radio-button label="interval">{{ ncfST('Frontend.NeuCharWorkflow.IntervalMode') }}</el-radio-button>
                                     <el-radio-button label="daily">{{ ncfST('Frontend.NeuCharWorkflow.DailyMode') }}</el-radio-button>

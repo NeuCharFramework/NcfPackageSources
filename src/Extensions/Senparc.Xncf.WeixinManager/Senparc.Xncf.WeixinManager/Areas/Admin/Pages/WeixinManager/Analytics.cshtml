@@ -1,18 +1,18 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.AnalyticsModel
 @{
-    ViewData["Title"] = "公众号数据分析";
+    ViewData["Title"] = XR["Analytics.Title"];
     Layout = "_Layout_Vue";
 }
 
 <div id="weixin-mp-analytics" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span><i class="fa fa-line-chart"></i> 公众号每日数据分析</span>
-            <ncf-doc-help topic="weixin.operations"></ncf-doc-help>
+            <span><i class="fa fa-line-chart"></i> @XR["Analytics.Title"]</span>
+            <ncf-doc-help topic="weixin.analytics"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
-                  title="查询微信官方 AnalysisApi 的用户、图文内容和消息每日趋势；结果同时写入分析快照和操作审计。"></el-alert>
+                  title="@XR["Beginner.AnalyticsHint"]"></el-alert>
         <el-form label-width="120px" class="weixin-mp-analytics-form">
             <el-form-item label="公众号">
                 <el-select v-model="accountId" filterable>

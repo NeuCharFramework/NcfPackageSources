@@ -54,6 +54,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         private readonly ServiceBase<UserTag_WeixinUser> _userTagUserService;
         private readonly WeixinOfficialAccountGateway _gateway;
         private readonly WeixinAuditLogService _audit;
+        private readonly WeixinUserBlacklistService _blacklist;
 
         /// <summary>
         /// Initializes the Weixin-user administration page with account, user, and
@@ -70,7 +71,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService, ServiceBase<Domain.Models.DatabaseModel.WeixinUser> weixinUserService,
             ServiceBase<UserTag> userTagService,
             ServiceBase<UserTag_WeixinUser> userTagUserService,
-            WeixinOfficialAccountGateway gateway
+            WeixinOfficialAccountGateway gateway,
+            WeixinUserBlacklistService blacklist
             )
             : base(xncfModuleService)
         {
@@ -80,6 +82,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             _userTagService = userTagService;
             _userTagUserService = userTagUserService;
             _gateway = gateway;
+            _blacklist = blacklist;
         }
 
         /// <summary>
@@ -106,7 +109,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         /// <param name="pageSize">The maximum number of users per page.</param>
         /// <returns>An HTTP result containing account data and mapped users.</returns>
         public async Task<IActionResult> OnGetAjaxAsync(int mpId = 0, int pageIndex = 1, int pageSize = 10,
-            string keyword = null, int? subscribe = null, int? tagId = null)
+            string keyword = null, int? subscribe = null, int? tagId = null, int? blacklisted = null)
         {
             try
             {
@@ -129,13 +132,14 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 seh.ValueCompare.AndAlso(subscribe.HasValue, z => z.Subscribe == subscribe.Value);
                 seh.ValueCompare.AndAlso(tagId.HasValue,
                     z => z.UserTags_WeixinUsers.Any(tag => tag.UserTagId == tagId.Value));
+                seh.ValueCompare.AndAlso(blacklisted.HasValue, z => z.IsBlacklisted == (blacklisted.Value == 1));
                 var where = seh.BuildWhereExpression();
                 var result = await _weixinUserService.GetObjectListAsync(pageIndex, pageSize, where,
                     z => z.Id, Ncf.Core.Enums.OrderingType.Descending, z => z.Include(p => p.MpAccount).Include(p => p.UserTags_WeixinUsers).ThenInclude(p => p.UserTag));
                 var accountNames = result.ToDictionary(z => z.Id, z => z.MpAccount?.Name);
 
                 if (mpId > 0 && result.TotalCount == 0 && string.IsNullOrWhiteSpace(keyword)
-                    && !subscribe.HasValue && !tagId.HasValue)
+                    && !subscribe.HasValue && !tagId.HasValue && !blacklisted.HasValue)
                 {
                     usedSingleAccountFallback = await _mpAccountService.GetCountAsync(z => true) == 1
                         && await _weixinUserService.GetCountAsync(z => z.MpAccountId != mpId) > 0;
@@ -175,6 +179,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                             z.Qr_Scene_Str,
                             z.Sex,
                             z.Subscribe,
+                            z.IsBlacklisted,
                             z.Subscribe_Scene,
                             Subscribe_Time = new DateTime(1970, 1, 1).AddSeconds(z.Subscribe_Time).ToString(),
                             //_.Tagid_List,
@@ -200,7 +205,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
 
             var profile = new { user.Id, user.MpAccountId, user.NickName, user.OpenId, user.UnionId,
                 accountName = user.MpAccount?.Name, user.Country, user.Province, user.City, user.Sex, user.Groupid,
-                user.Subscribe, user.Remark, user.AdminRemark, user.AddTime, user.Subscribe_Scene };
+                user.Subscribe, user.IsBlacklisted, user.Remark, user.AdminRemark, user.AddTime, user.Subscribe_Scene };
             const int size = 10;
             var services = HttpContext.RequestServices;
             switch (channel)
@@ -379,6 +384,55 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                 await failureAudit.RecordAsync(mpId, Senparc.Weixin.PlatformType.MP, User.Identity?.Name,
                     $"followers.sync.{syncType}", false, $"added:{added};updated:{updated}", "FOLLOWER_SYNC_FAILED");
                 return Ok(new { added, updated }, false, WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+            }
+        }
+
+        public async Task<IActionResult> OnPostBlacklistAjaxAsync(int mpId, int[] userIds, bool remove = false)
+        {
+            try
+            {
+                var count = await _blacklist.ApplyAsync(
+                        mpId, userIds, null, remove, User.Identity?.Name)
+                    .ConfigureAwait(false);
+                return Ok(new { count, remove });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostSyncBlacklistAjaxAsync(int mpId)
+        {
+            try
+            {
+                var result = await _blacklist.SyncAsync(mpId, User.Identity?.Name).ConfigureAwait(false);
+                return Ok(result);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostRefreshProfileAjaxAsync(int mpId, int userId)
+        {
+            try
+            {
+                await _blacklist.RefreshProfileAsync(mpId, userId, User.Identity?.Name).ConfigureAwait(false);
+                var user = await _weixinUserService.GetObjectAsync(z => z.MpAccountId == mpId && z.Id == userId, "MpAccount");
+                if (user == null)
+                    return Ok(new { }, false, WeixinManagerResource.Get("User.LoadFailed", "User not found."));
+                return Ok(new
+                {
+                    user.Id, user.MpAccountId, user.NickName, user.OpenId, user.UnionId,
+                    accountName = user.MpAccount?.Name, user.Country, user.Province, user.City, user.Sex, user.Groupid,
+                    user.Subscribe, user.IsBlacklisted, user.Remark, user.AdminRemark, user.AddTime, user.Subscribe_Scene
+                });
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, ex.Message);
             }
         }
 

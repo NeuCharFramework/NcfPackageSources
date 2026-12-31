@@ -20,6 +20,9 @@
 }
 .mcp-form-test-block { margin-top: 4px; }
 .mcp-endpoint-url { word-break: break-all; }
+.mcp-inbound-panel { margin-bottom: 28px; }
+.mcp-inbound-status { line-height: 1.8; }
+.mcp-inbound-actions { display: flex; gap: 8px; margin: 8px 0 12px; }
 .mcp-published-panel { margin-bottom: 28px; }
 .mcp-published-note { margin-bottom: 12px; }
 .mcp-toolbar-actions { display: flex; gap: 12px; align-items: center; }

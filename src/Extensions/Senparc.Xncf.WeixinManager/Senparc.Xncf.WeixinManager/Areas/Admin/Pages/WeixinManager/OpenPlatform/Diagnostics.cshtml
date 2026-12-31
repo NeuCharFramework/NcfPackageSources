@@ -1,17 +1,18 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.DiagnosticsModel
 @{
-    ViewData["Title"] = "Open Platform domain diagnostics";
+    ViewData["Title"] = XR["OpenPlatform.DiagnosticsTitle"];
     Layout = "_Layout_Vue";
 }
 
 <div id="weixin-open-platform-diagnostics" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span><i class="fa fa-globe"></i> Open Platform domain diagnostics</span>
+            <span><i class="fa fa-globe"></i> @XR["OpenPlatform.DiagnosticsTitle"]</span>
             <a class="el-button el-button--text" href="@Url.Page("Authorization", new { accountId = Model.AccountId, uid = Model.Uid })">
-                Authorized apps
+                @XR["OpenPlatform.AuthorizationTitle"]
             </a>
+            <ncf-doc-help topic="weixin.openplatform"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
                   title="Read-only diagnostics. The selected authorized Mini Program domain allow-lists are read from Weixin."></el-alert>

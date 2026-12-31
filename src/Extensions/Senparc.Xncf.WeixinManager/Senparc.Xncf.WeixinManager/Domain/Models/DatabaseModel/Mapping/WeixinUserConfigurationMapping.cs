@@ -36,6 +36,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
                 .HasForeignKey(z => z.MpAccountId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName($"FK__{nameof(WeixinUser)}__{nameof(WeixinUser.MpAccountId)}");
+            builder.HasIndex(z => new { z.MpAccountId, z.IsBlacklisted });
         }
     }
 }

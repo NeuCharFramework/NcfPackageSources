@@ -98,6 +98,17 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             Remark = remark;
             UpdateTime();
         }
+
+        /// <summary>
+        /// Gets whether Weixin currently lists this follower on the official-account blacklist.
+        /// </summary>
+        public bool IsBlacklisted { get; private set; }
+
+        public void SetBlacklisted(bool blacklisted)
+        {
+            IsBlacklisted = blacklisted;
+            UpdateTime();
+        }
         /// <summary>
         /// Gets the Weixin group identifier.
         /// </summary>

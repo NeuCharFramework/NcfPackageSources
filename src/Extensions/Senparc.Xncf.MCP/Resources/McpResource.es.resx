@@ -248,4 +248,16 @@
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>Guardado; deje el campo en blanco para mantener la credencial actual</value></data>
   <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>El endpoint MCP no puede apuntar a loopback, redes privadas ni direcciones de metadatos cloud.</value></data>
   <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>El endpoint MCP debe ser una URL HTTP/HTTPS válida.</value></data>
+  <data name="Frontend.Mcp.SystemInboundGateway" xml:space="preserve"><value>Puerta MCP del sistema NCF</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayHint" xml:space="preserve"><value>Esta dirección está cerrada de forma predeterminada. Al activarla, las herramientas externas pueden hablar con Chat mediante un token Bearer. Copie el token de inmediato; al desactivar la puerta el token deja de valer.</value></data>
+  <data name="Frontend.Mcp.TokenHint" xml:space="preserve"><value>Pista del token</value></data>
+  <data name="Frontend.Mcp.EnableSystemInboundGateway" xml:space="preserve"><value>Activar MCP del sistema</value></data>
+  <data name="Frontend.Mcp.DisableSystemInboundGateway" xml:space="preserve"><value>Desactivar MCP del sistema</value></data>
+  <data name="Frontend.Mcp.RotateSystemInboundToken" xml:space="preserve"><value>Rotar token</value></data>
+  <data name="Frontend.Mcp.CopySystemInboundTokenNow" xml:space="preserve"><value>Copie y guarde el token ahora. El valor en texto claro no se volverá a mostrar tras actualizar.</value></data>
+  <data name="Frontend.Mcp.FailedToReadSystemInboundGateway" xml:space="preserve"><value>No se pudo leer la puerta MCP del sistema</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayEnabled" xml:space="preserve"><value>El MCP del sistema está activado</value></data>
+  <data name="Frontend.Mcp.FailedToEnableSystemInboundGateway" xml:space="preserve"><value>No se pudo activar el MCP del sistema</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayDisabled" xml:space="preserve"><value>El MCP del sistema está desactivado</value></data>
+  <data name="Frontend.Mcp.FailedToDisableSystemInboundGateway" xml:space="preserve"><value>No se pudo desactivar el MCP del sistema</value></data>
 </root>

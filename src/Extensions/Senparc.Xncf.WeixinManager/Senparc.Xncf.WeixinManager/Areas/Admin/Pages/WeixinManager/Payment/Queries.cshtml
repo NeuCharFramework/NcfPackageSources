@@ -1,24 +1,23 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.QueriesModel
 @{
-    ViewData["Title"] = "WeChat Pay read-only queries";
+    ViewData["Title"] = XR["Payment.QueriesTitle"];
     Layout = "_Layout_Vue";
 }
 <div id="weixin-payment-queries" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span>WeChat Pay read-only queries</span>
+            <span>@XR["Payment.QueriesTitle"]</span>
             <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
                 @XR["Payment.OrderManagement"]
             </a>
             <a class="el-button el-button--text" href="@Url.Page("Bills")?uid=@Model.Uid">
                 @XR["Payment.BillManagement"]
             </a>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.payment"></ncf-doc-help>
         </div>
         <p class="weixin-payment-hint">
-            These workflows only query provider state. Credentials are loaded from
-            the selected enabled merchant configuration and are never displayed.
+            @XR["Payment.QueriesHint"]
         </p>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item"

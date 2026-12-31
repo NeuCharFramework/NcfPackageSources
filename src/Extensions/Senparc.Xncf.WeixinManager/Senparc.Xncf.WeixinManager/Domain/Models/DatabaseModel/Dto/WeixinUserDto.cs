@@ -88,6 +88,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
         /// </summary>
         public string Remark { get; set; }
         /// <summary>
+        /// Gets or sets whether the follower is on the official-account blacklist.
+        /// </summary>
+        public bool IsBlacklisted { get; set; }
+        /// <summary>
         /// Gets or sets the Weixin group identifier.
         /// </summary>
         public int Groupid { get; set; }

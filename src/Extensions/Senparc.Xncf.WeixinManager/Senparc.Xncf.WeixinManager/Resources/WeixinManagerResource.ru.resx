@@ -1003,6 +1003,20 @@
   <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
   <data name="Media.Upload" xml:space="preserve"><value>Upload media</value></data>
   <data name="Media.UploadFailed" xml:space="preserve"><value>Media upload failed.</value></data>
+  <data name="Media.Preview" xml:space="preserve"><value>Просмотр</value></data>
+  <data name="Media.PreviewLoading" xml:space="preserve"><value>Загрузка просмотра</value></data>
+  <data name="Media.SyncHint" xml:space="preserve"><value>Страница сравнивает локальные записи и материалы WeChat по media_id. Просмотр сначала читает локальный файл, а при отсутствии скачивает и сохраняет его.</value></data>
+  <data name="Media.SyncSynced" xml:space="preserve"><value>Синхронизировано</value></data>
+  <data name="Media.SyncDifferent" xml:space="preserve"><value>Есть отличия</value></data>
+  <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>Только онлайн</value></data>
+  <data name="Media.SyncLocalOnly" xml:space="preserve"><value>Только локально</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>Элементы только локально показываются, если удалённых материалов не больше 200.</value></data>
+  <data name="Media.UpdatedAt" xml:space="preserve"><value>Обновлено</value></data>
+  <data name="Media.Actions" xml:space="preserve"><value>Действия</value></data>
+  <data name="Media.Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Media.DeleteTitle" xml:space="preserve"><value>Подтвердите удаление</value></data>
+  <data name="Media.DeleteConfirm" xml:space="preserve"><value>Материал будет безвозвратно удалён из официального аккаунта. Продолжить?</value></data>
+  <data name="Media.DeleteFailed" xml:space="preserve"><value>Не удалось удалить материал.</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>
@@ -1213,4 +1227,272 @@
   <data name="Mp.Draft.MediaIdRequired" xml:space="preserve"><value>Параметры черновика неполные.</value></data>
   <data name="Mp.Draft.ImportEmpty" xml:space="preserve"><value>В черновике WeChat нет статей для редактирования.</value></data>
   <data name="Mp.Draft.ImportedChangeNote" xml:space="preserve"><value>Импортировано из черновика WeChat.</value></data>
+  <data name="Operations.SelectMedia" xml:space="preserve"><value>Choose from media library</value></data>
+  <data name="Operations.MediaPickerHint" xml:space="preserve"><value>For article mass messages, choose a draft or news material. Image, voice, and video items are sent as that type.</value></data>
+  <data name="Operations.MediaEmpty" xml:space="preserve"><value>No drafts or media are available for mass messaging</value></data>
+  <data name="Operations.NameRequired" xml:space="preserve"><value>Enter a task name</value></data>
+  <data name="Operations.MediaIdRequired" xml:space="preserve"><value>Enter or select a media_id</value></data>
+  <data name="Operations.TagIdRequired" xml:space="preserve"><value>Enter or select a tag</value></data>
+  <data name="Operations.GroupSubmitted" xml:space="preserve"><value>The mass-message task was submitted</value></data>
+  <data name="Picker.SelectUser" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.SelectTag" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.UserTitle" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.TagTitle" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.MediaTitle" xml:space="preserve"><value>Select media</value></data>
+  <data name="Picker.NickName" xml:space="preserve"><value>Nickname</value></data>
+  <data name="Picker.Remark" xml:space="preserve"><value>Remark</value></data>
+  <data name="Picker.Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Picker.UseSelected" xml:space="preserve"><value>Use selected users</value></data>
+  <data name="Picker.UserEmpty" xml:space="preserve"><value>No matching users. Sync followers or change the search.</value></data>
+  <data name="Picker.TagEmpty" xml:space="preserve"><value>No tags yet. Sync tags in user management first.</value></data>
+  <data name="Picker.TagCount" xml:space="preserve"><value>Users</value></data>
+  <data name="Picker.UserLoadFailed" xml:space="preserve"><value>Failed to load users</value></data>
+  <data name="Picker.TagLoadFailed" xml:space="preserve"><value>Failed to load tags</value></data>
+  <data name="Picker.SelectPayment" xml:space="preserve"><value>Выбрать платёж</value></data>
+  <data name="Picker.PaymentTitle" xml:space="preserve"><value>Выбрать запись платежа</value></data>
+  <data name="Picker.PaymentSearch" xml:space="preserve"><value>Номер заказа продавца, WeChat или возврата</value></data>
+  <data name="Picker.PaymentEmpty" xml:space="preserve"><value>Нет подходящих локальных записей платежей</value></data>
+  <data name="Picker.PaymentLoadFailed" xml:space="preserve"><value>Не удалось загрузить записи платежей</value></data>
+  <data name="Picker.SelectMember" xml:space="preserve"><value>Выбрать сотрудника</value></data>
+  <data name="Picker.MemberTitle" xml:space="preserve"><value>Выбрать сотрудника</value></data>
+  <data name="Picker.MemberSearch" xml:space="preserve"><value>Имя, UserId, должность или телефон</value></data>
+  <data name="Picker.MemberEmpty" xml:space="preserve"><value>Нет подходящих сотрудников. Выберите отдел и загрузите справочник.</value></data>
+  <data name="Picker.MemberLoadFailed" xml:space="preserve"><value>Не удалось загрузить сотрудников</value></data>
+  <data name="Picker.MemberName" xml:space="preserve"><value>Имя</value></data>
+  <data name="Picker.MemberPosition" xml:space="preserve"><value>Должность</value></data>
+  <data name="Picker.SelectContact" xml:space="preserve"><value>Выбрать контакт</value></data>
+  <data name="Picker.ContactTitle" xml:space="preserve"><value>Выбрать внешний контакт</value></data>
+  <data name="Picker.ContactSearch" xml:space="preserve"><value>Имя, заметка или ExternalUserId</value></data>
+  <data name="Picker.ContactEmpty" xml:space="preserve"><value>Нет подходящих контактов. Сначала выберите ответственного сотрудника.</value></data>
+  <data name="Picker.ContactLoadFailed" xml:space="preserve"><value>Не удалось загрузить контакты</value></data>
+  <data name="Picker.ContactOwnerHint" xml:space="preserve"><value>Сначала выберите ответственного сотрудника</value></data>
+  <data name="Picker.SelectDepartment" xml:space="preserve"><value>Выбрать отдел</value></data>
+  <data name="Blacklist.Title" xml:space="preserve"><value>Чёрный список</value></data>
+  <data name="Blacklist.TitleHint" xml:space="preserve"><value>Синхронизация, блокировка и разблокировка пользователей</value></data>
+  <data name="Blacklist.Sync" xml:space="preserve"><value>Синхронизировать чёрный список</value></data>
+  <data name="Blacklist.LoadRemote" xml:space="preserve"><value>Загрузить чёрный список WeChat</value></data>
+  <data name="Blacklist.Add" xml:space="preserve"><value>Заблокировать пользователей</value></data>
+  <data name="Blacklist.Remove" xml:space="preserve"><value>Разблокировать пользователей</value></data>
+  <data name="Blacklist.AddConfirm" xml:space="preserve"><value>Заблокированные пользователи больше не смогут взаимодействовать. Продолжить?</value></data>
+  <data name="Blacklist.RemoveConfirm" xml:space="preserve"><value>Разблокировать выбранных пользователей?</value></data>
+  <data name="Blacklist.Empty" xml:space="preserve"><value>В чёрном списке нет пользователей</value></data>
+  <data name="Blacklist.OpenIdHint" xml:space="preserve"><value>Введите OpenId через перевод строки, запятую или пробел</value></data>
+  <data name="Blacklist.Synced" xml:space="preserve"><value>Чёрный список синхронизирован: {0} в WeChat, отмечено {1}, снято {2}, нет локально {3}.</value></data>
+  <data name="Blacklist.Added" xml:space="preserve"><value>Заблокировано пользователей: {0}</value></data>
+  <data name="Blacklist.Removed" xml:space="preserve"><value>Разблокировано пользователей: {0}</value></data>
+  <data name="Blacklist.LoadFailed" xml:space="preserve"><value>Не удалось загрузить чёрный список</value></data>
+  <data name="Blacklist.OperationFailed" xml:space="preserve"><value>Операция с чёрным списком не удалась</value></data>
+  <data name="Blacklist.CertifiedOnly" xml:space="preserve"><value>API чёрного списка доступны только для верифицированных аккаунтов. За один запрос можно обработать до 20 пользователей, страница списка возвращает до 1000 OpenId.</value></data>
+  <data name="Blacklist.NoSelected" xml:space="preserve"><value>Выберите хотя бы одного пользователя или укажите OpenId</value></data>
+  <data name="Blacklist.OpenIdInvalid" xml:space="preserve"><value>Некорректный OpenId</value></data>
+  <data name="Blacklist.Status" xml:space="preserve"><value>Чёрный список</value></data>
+  <data name="Blacklist.Blacklisted" xml:space="preserve"><value>Заблокирован</value></data>
+  <data name="Blacklist.NotBlacklisted" xml:space="preserve"><value>Не заблокирован</value></data>
+  <data name="Blacklist.AllStatus" xml:space="preserve"><value>Все статусы чёрного списка</value></data>
+  <data name="Blacklist.Manage" xml:space="preserve"><value>Управление чёрным списком</value></data>
+  <data name="Blacklist.LocalRecord" xml:space="preserve"><value>Локальный профиль</value></data>
+  <data name="Blacklist.LocalYes" xml:space="preserve"><value>Синхронизирован</value></data>
+  <data name="Blacklist.LocalNo" xml:space="preserve"><value>Только WeChat</value></data>
+  <data name="Blacklist.SelectAccount" xml:space="preserve"><value>Сначала выберите официальный аккаунт</value></data>
+  <data name="Hub.Blacklist" xml:space="preserve"><value>Чёрный список</value></data>
+  <data name="Hub.BlacklistHint" xml:space="preserve"><value>Просмотр и изменение чёрного списка</value></data>
+  <data name="User.RefreshRemote" xml:space="preserve"><value>Обновить из WeChat</value></data>
+  <data name="User.RemoteProfileUpdated" xml:space="preserve"><value>Профиль обновлён из WeChat</value></data>
+  <data name="Kf.Title" xml:space="preserve"><value>Аккаунты службы поддержки WeChat</value></data>
+  <data name="Kf.Refresh" xml:space="preserve"><value>Обновить аккаунты</value></data>
+  <data name="Kf.AccountHint" xml:space="preserve"><value>Аккаунт в формате prefix@alias</value></data>
+  <data name="Kf.Account" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="Kf.AccountRequired" xml:space="preserve"><value>Укажите аккаунт в формате prefix@alias</value></data>
+  <data name="Kf.Nickname" xml:space="preserve"><value>Никнейм</value></data>
+  <data name="Kf.NicknameInvalid" xml:space="preserve"><value>Никнейм должен содержать от 1 до 12 символов</value></data>
+  <data name="Kf.Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Kf.PasswordRequired" xml:space="preserve"><value>Введите пароль</value></data>
+  <data name="Kf.Add" xml:space="preserve"><value>Добавить оператора</value></data>
+  <data name="Kf.Update" xml:space="preserve"><value>Обновить оператора</value></data>
+  <data name="Kf.InviteWx" xml:space="preserve"><value>WeChat ID для приглашения</value></data>
+  <data name="Kf.Invite" xml:space="preserve"><value>Пригласить</value></data>
+  <data name="Kf.InviteRequired" xml:space="preserve"><value>Укажите WeChat ID для приглашения</value></data>
+  <data name="Kf.Invited" xml:space="preserve"><value>Приглашение отправлено</value></data>
+  <data name="Kf.WorkerId" xml:space="preserve"><value>ID оператора</value></data>
+  <data name="Kf.Online" xml:space="preserve"><value>В сети</value></data>
+  <data name="Kf.Accepted" xml:space="preserve"><value>Активные чаты</value></data>
+  <data name="Kf.Sessions" xml:space="preserve"><value>Сессии</value></data>
+  <data name="Kf.Waiting" xml:space="preserve"><value>Ожидающие сессии</value></data>
+  <data name="Kf.CreateSession" xml:space="preserve"><value>Создать сессию</value></data>
+  <data name="Kf.CloseSession" xml:space="preserve"><value>Закрыть сессию</value></data>
+  <data name="Kf.Records" xml:space="preserve"><value>История чата</value></data>
+  <data name="Kf.Start" xml:space="preserve"><value>Начало</value></data>
+  <data name="Kf.End" xml:space="preserve"><value>Конец</value></data>
+  <data name="Kf.LoadRecords" xml:space="preserve"><value>Загрузить историю</value></data>
+  <data name="Kf.RecordRange" xml:space="preserve"><value>Историю чата можно запросить только в пределах суток</value></data>
+  <data name="Kf.Saved" xml:space="preserve"><value>Операция выполнена</value></data>
+  <data name="Kf.DeleteConfirm" xml:space="preserve"><value>Удаление аккаунта необратимо. Продолжить?</value></data>
+  <data name="Kf.LoadFailed" xml:space="preserve"><value>Не удалось загрузить аккаунты</value></data>
+  <data name="Kf.OperationFailed" xml:space="preserve"><value>Операция не удалась</value></data>
+  <data name="Operations.Preview" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="Operations.PreviewOpenId" xml:space="preserve"><value>OpenId для предпросмотра</value></data>
+  <data name="Operations.PreviewRequired" xml:space="preserve"><value>Укажите media_id и OpenId</value></data>
+  <data name="Operations.PreviewSent" xml:space="preserve"><value>Предпросмотр отправлен</value></data>
+  <data name="Operations.LoadSpeed" xml:space="preserve"><value>Загрузить скорость</value></data>
+  <data name="Operations.SaveSpeed" xml:space="preserve"><value>Задать скорость</value></data>
+  <data name="Operations.SpeedSaved" xml:space="preserve"><value>Скорость обновлена</value></data>
+  <data name="Operations.SpeedInvalid" xml:space="preserve"><value>Скорость должна быть от 0 до 4</value></data>
+  <data name="Operations.DeleteGroupConfirm" xml:space="preserve"><value>Удаление рассылки может скрыть её у получателей. Продолжить?</value></data>
+  <data name="OAuth.LongUrl" xml:space="preserve"><value>Длинный URL</value></data>
+  <data name="OAuth.ShortUrl" xml:space="preserve"><value>Короткий URL</value></data>
+  <data name="OAuth.Shorten" xml:space="preserve"><value>Создать короткий URL</value></data>
+  <data name="OAuth.LongUrlRequired" xml:space="preserve"><value>Введите длинный URL</value></data>
+  <data name="OAuth.ShortUrlFailed" xml:space="preserve"><value>Не удалось сократить URL</value></data>
+  <data name="Kf.Messages" xml:space="preserve"><value>Сообщения службы поддержки</value></data>
+  <data name="Kf.LoadMessages" xml:space="preserve"><value>Загрузить сообщения</value></data>
+  <data name="Kf.MessageId" xml:space="preserve"><value>Начальный ID сообщения</value></data>
+  <data name="Operations.GroupTaskInvalid" xml:space="preserve"><value>Параметры задачи рассылки неполные.</value></data>
+  <data name="Operations.GroupTaskNotFound" xml:space="preserve"><value>Задача рассылки не найдена.</value></data>
+  <data name="Operations.DeleteGroupMissingId" xml:space="preserve"><value>У этой задачи нет ID сообщения WeChat для удаления.</value></data>
+  <data name="Operations.TemplateOpenIdRequired" xml:space="preserve"><value>Введите или выберите OpenId получателя</value></data>
+  <data name="Operations.TemplateIdRequired" xml:space="preserve"><value>Введите или выберите ID шаблона</value></data>
+  <data name="Operations.TemplateFieldRequired" xml:space="preserve"><value>Заполните все значения полей шаблона</value></data>
+  <data name="Operations.TemplateFieldsHint" xml:space="preserve"><value>После запроса шаблонов поля выбранного шаблона заполняются автоматически. Перед отправкой укажите все значения</value></data>
+  <data name="CustomerService.StartConversation" xml:space="preserve"><value>Начать диалог</value></data>
+  <data name="CustomerService.SearchConversation" xml:space="preserve"><value>Поиск по имени, заметке или OpenId</value></data>
+  <data name="CustomerService.WindowHint" xml:space="preserve"><value>Сообщения службы поддержки не требуют сеанса мультиоператора. WeChat требует взаимодействие пользователя в течение 48 часов.</value></data>
+  <data name="CustomerService.WindowClosed" xml:space="preserve"><value>Пользователь не взаимодействовал последние 48 часов, сообщение может не отправиться. Используйте шаблонное сообщение.</value></data>
+  <data name="CustomerService.SendMessage" xml:space="preserve"><value>Отправить сообщение</value></data>
+  <data name="CustomerService.Text" xml:space="preserve"><value>Текст</value></data>
+  <data name="CustomerService.Image" xml:space="preserve"><value>Изображение</value></data>
+  <data name="CustomerService.Voice" xml:space="preserve"><value>Голос</value></data>
+  <data name="CustomerService.Video" xml:space="preserve"><value>Видео</value></data>
+  <data name="CustomerService.News" xml:space="preserve"><value>Статья</value></data>
+  <data name="CustomerService.StartFailed" xml:space="preserve"><value>Не удалось начать диалог</value></data>
+  <data name="CustomerService.KfAdvanced" xml:space="preserve"><value>Учётные записи и сеансы мультиоператора</value></data>
+  <data name="CustomerService.EmptyHint" xml:space="preserve"><value>Диалогов пока нет. Нажмите «Начать диалог» и выберите синхронизированного подписчика.</value></data>
+  <data name="CustomerService.MessageRequired" xml:space="preserve"><value>Введите сообщение службы поддержки</value></data>
+  <data name="Operations.LoadRemoteAutoReply" xml:space="preserve"><value>Загрузить автоответ WeChat</value></data>
+  <data name="Operations.RemoteAutoReplySummary" xml:space="preserve"><value>В WeChat сейчас {0} правил автоответа по ключевым словам</value></data>
+  <data name="Operations.LoadIndustry" xml:space="preserve"><value>Загрузить отрасль шаблонов</value></data>
+  <data name="Operations.SaveIndustry" xml:space="preserve"><value>Задать отрасль шаблонов</value></data>
+  <data name="Operations.SaveIndustryConfirm" xml:space="preserve"><value>Отрасль шаблонов можно менять только раз в месяц. Продолжить?</value></data>
+  <data name="Operations.IndustrySaved" xml:space="preserve"><value>Отрасль шаблонов обновлена</value></data>
+  <data name="Operations.IndustryCurrent" xml:space="preserve"><value>Текущая отрасль: {0}/{1}; вторая: {2}/{3}</value></data>
+  <data name="Operations.TemplateShortId" xml:space="preserve"><value>ID библиотеки, например TM00015</value></data>
+  <data name="Operations.AddTemplate" xml:space="preserve"><value>Добавить шаблон</value></data>
+  <data name="Operations.DeleteTemplate" xml:space="preserve"><value>Удалить шаблон</value></data>
+  <data name="Operations.TemplateShortIdInvalid" xml:space="preserve"><value>Введите ID библиотеки, например TM00015.</value></data>
+  <data name="Operations.IndustryInvalid" xml:space="preserve"><value>Код отрасли должен быть от 1 до 41.</value></data>
+  <data name="Operations.TemplateAdded" xml:space="preserve"><value>Шаблон добавлен</value></data>
+  <data name="Operations.TemplateDeleted" xml:space="preserve"><value>Шаблон удалён</value></data>
+  <data name="Operations.DeleteTemplateConfirm" xml:space="preserve"><value>Удалённый шаблон больше нельзя использовать для отправки. Продолжить?</value></data>
+  <data name="Kf.UploadHeadimg" xml:space="preserve"><value>Загрузить аватар оператора</value></data>
+  <data name="Kf.HeadimgInvalid" xml:space="preserve"><value>Загрузите аватар JPG или PNG.</value></data>
+  <data name="Kf.HeadimgTooLarge" xml:space="preserve"><value>Размер аватара должен быть от 1 байта до 2 МБ.</value></data>
+  <data name="Kf.HeadimgSaved" xml:space="preserve"><value>Аватар оператора обновлён</value></data>
+  <data name="Kf.SessionState" xml:space="preserve"><value>Запросить состояние сессии</value></data>
+  <data name="Menu.Conditional" xml:space="preserve"><value>Персонализированное меню</value></data>
+  <data name="Menu.LoadConditional" xml:space="preserve"><value>Загрузить персонализированные меню</value></data>
+  <data name="Menu.TagId" xml:space="preserve"><value>ID тега</value></data>
+  <data name="Menu.Sex" xml:space="preserve"><value>Пол</value></data>
+  <data name="Menu.Country" xml:space="preserve"><value>Страна</value></data>
+  <data name="Menu.Province" xml:space="preserve"><value>Провинция</value></data>
+  <data name="Menu.City" xml:space="preserve"><value>Город</value></data>
+  <data name="Menu.ClientPlatform" xml:space="preserve"><value>ОС клиента</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="Menu.CreateConditional" xml:space="preserve"><value>Создать персонализированное меню из текущих кнопок</value></data>
+  <data name="Menu.TryMatch" xml:space="preserve"><value>Проверить совпадение меню</value></data>
+  <data name="Menu.ConditionalId" xml:space="preserve"><value>ID меню</value></data>
+  <data name="Menu.ButtonCount" xml:space="preserve"><value>Кнопки</value></data>
+  <data name="Menu.MatchRuleRequired" xml:space="preserve"><value>Укажите хотя бы одно условие совпадения меню.</value></data>
+  <data name="Menu.ConditionalIdRequired" xml:space="preserve"><value>Введите ID персонализированного меню.</value></data>
+  <data name="Menu.MatchUserRequired" xml:space="preserve"><value>Введите OpenId или WeChat ID для проверки меню.</value></data>
+  <data name="Menu.LoadFailed" xml:space="preserve"><value>Не удалось загрузить меню.</value></data>
+  <data name="Menu.MatchFailed" xml:space="preserve"><value>Не удалось сопоставить персонализированное меню.</value></data>
+  <data name="Menu.ConditionalFailed" xml:space="preserve"><value>Операция персонализированного меню не удалась.</value></data>
+  <data name="Menu.ConditionalCreated" xml:space="preserve"><value>Персонализированное меню создано</value></data>
+  <data name="Menu.DeleteConditionalConfirm" xml:space="preserve"><value>После удаления подходящие пользователи увидят меню по умолчанию. Продолжить?</value></data>
+  <data name="Account.CallbackIps" xml:space="preserve"><value>IP обратного вызова WeChat</value></data>
+  <data name="Account.CallbackIpsFailed" xml:space="preserve"><value>Не удалось загрузить IP обратного вызова.</value></data>
+  <data name="Account.ClearQuota" xml:space="preserve"><value>Сбросить квоту API</value></data>
+  <data name="Account.ClearQuotaConfirm" xml:space="preserve"><value>Квоту API можно сбрасывать ограниченное число раз в месяц. Продолжить?</value></data>
+  <data name="Account.ClearQuotaFailed" xml:space="preserve"><value>Не удалось сбросить квоту API.</value></data>
+  <data name="Account.ClearQuotaDone" xml:space="preserve"><value>Квота API сброшена</value></data>
+  <data name="Operations.SubscribeTitle" xml:space="preserve"><value>Уведомления по подписке</value></data>
+  <data name="Operations.SubscribeHint" xml:space="preserve"><value>Уведомления по подписке доступны только сертифицированным сервисным аккаунтам. Пользователь должен сначала подписаться в WeChat. Выберите от 2 до 5 ключевых слов, описание сцены — не более 15 символов.</value></data>
+  <data name="Operations.LoadSubscribeTemplates" xml:space="preserve"><value>Загрузить установленные шаблоны подписки</value></data>
+  <data name="Operations.LoadSubscribeLibrary" xml:space="preserve"><value>Загрузить библиотеку шаблонов подписки</value></data>
+  <data name="Operations.LoadSubscribeKeywords" xml:space="preserve"><value>Загрузить ключевые слова шаблона</value></data>
+  <data name="Operations.InstallSubscribe" xml:space="preserve"><value>Установить шаблон подписки</value></data>
+  <data name="Operations.DeleteSubscribe" xml:space="preserve"><value>Удалить шаблон подписки</value></data>
+  <data name="Operations.SendSubscribe" xml:space="preserve"><value>Отправить уведомление по подписке</value></data>
+  <data name="Operations.SubscribeScene" xml:space="preserve"><value>Описание сцены сервиса</value></data>
+  <data name="Operations.SubscribeTid" xml:space="preserve"><value>ID названия публичного шаблона</value></data>
+  <data name="Operations.SubscribePage" xml:space="preserve"><value>Страница перехода</value></data>
+  <data name="Operations.SubscribeKeywordsInvalid" xml:space="preserve"><value>Выберите от 2 до 5 различных ключевых слов шаблона.</value></data>
+  <data name="Operations.SubscribeSceneInvalid" xml:space="preserve"><value>Введите описание сцены сервиса длиной от 1 до 15 символов.</value></data>
+  <data name="Operations.SubscribeTidRequired" xml:space="preserve"><value>Выберите название публичного шаблона.</value></data>
+  <data name="Operations.SubscribeCategoryRequired" xml:space="preserve"><value>Сначала настройте категорию сервиса официального аккаунта.</value></data>
+  <data name="Operations.SubscribeInstalled" xml:space="preserve"><value>Шаблон подписки установлен</value></data>
+  <data name="Operations.SubscribeDeleted" xml:space="preserve"><value>Шаблон подписки удалён</value></data>
+  <data name="Operations.SubscribeSent" xml:space="preserve"><value>Уведомление по подписке отправлено</value></data>
+  <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>После удаления этот шаблон подписки больше нельзя будет использовать. Продолжить?</value></data>
+  <data name="Media.UploadTemporary" xml:space="preserve"><value>Загрузить временный медиафайл</value></data>
+  <data name="Media.DownloadTemporary" xml:space="preserve"><value>Скачать временный медиафайл</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>Временные медиафайлы действуют 3 дня и могут использоваться в сообщениях поддержки и массовых рассылках.</value></data>
+  <data name="Media.TemporaryMediaId" xml:space="preserve"><value>Временный media_id</value></data>
+  <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>Выберите image, voice, video или thumb.</value></data>
+  <data name="Media.TemporaryInvalid" xml:space="preserve"><value>Тип или размер временного медиафайла недопустим.</value></data>
+  <data name="Media.TemporaryMediaIdRequired" xml:space="preserve"><value>Введите временный media_id.</value></data>
+  <data name="Media.TemporaryUploaded" xml:space="preserve"><value>Временный медиафайл загружен</value></data>
+  <data name="Media.TemporaryDownloadFailed" xml:space="preserve"><value>Не удалось скачать временный медиафайл.</value></data>
+  <data name="Account.ApiDomainIps" xml:space="preserve"><value>IP домена API WeChat</value></data>
+  <data name="Account.ApiDomainIpsFailed" xml:space="preserve"><value>Не удалось загрузить IP домена API.</value></data>
+  <data name="Account.CallbackCheck" xml:space="preserve"><value>Проверить доступность callback</value></data>
+  <data name="Account.CallbackCheckInvalid" xml:space="preserve"><value>Выберите допустимое действие и оператора для проверки.</value></data>
+  <data name="Account.CallbackCheckFailed" xml:space="preserve"><value>Не удалось проверить доступность callback.</value></data>
+  <data name="Account.CallbackCheckDone" xml:space="preserve"><value>Проверка доступности callback завершена</value></data>
+  <data name="Account.CredentialsStatus" xml:space="preserve"><value>Учётные данные</value></data>
+  <data name="Account.Diagnostics" xml:space="preserve"><value>Диагностика доступа</value></data>
+  <data name="Account.DiagnosticsTitle" xml:space="preserve"><value>{0} · Диагностика доступа</value></data>
+  <data name="Account.CallbackCheckAction" xml:space="preserve"><value>Действие проверки</value></data>
+  <data name="Account.CallbackCheckOperator" xml:space="preserve"><value>Оператор</value></data>
+  <data name="Account.CallbackCheckActionAll" xml:space="preserve"><value>Все</value></data>
+  <data name="Account.CallbackCheckActionDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="Account.CallbackCheckActionPing" xml:space="preserve"><value>Ping</value></data>
+  <data name="Account.CallbackCheckOperatorDefault" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="Account.CallbackCheckOperatorChinanet" xml:space="preserve"><value>ChinaNet</value></data>
+  <data name="Account.CallbackCheckOperatorUnicom" xml:space="preserve"><value>Unicom</value></data>
+  <data name="Account.CallbackCheckOperatorCap" xml:space="preserve"><value>CAP</value></data>
+  <data name="Account.CallbackDnsResults" xml:space="preserve"><value>Результаты DNS</value></data>
+  <data name="Account.CallbackPingResults" xml:space="preserve"><value>Результаты Ping</value></data>
+  <data name="Account.CallbackIp" xml:space="preserve"><value>IP</value></data>
+  <data name="Account.CallbackRealOperator" xml:space="preserve"><value>Фактический оператор</value></data>
+  <data name="Account.CallbackFromOperator" xml:space="preserve"><value>Исходный оператор</value></data>
+  <data name="Account.CallbackPackageLoss" xml:space="preserve"><value>Потеря пакетов</value></data>
+  <data name="Account.CallbackLatency" xml:space="preserve"><value>Задержка</value></data>
+  <data name="Account.CallbackIpsEmpty" xml:space="preserve"><value>Загрузите, чтобы показать IP обратного вызова WeChat</value></data>
+  <data name="Account.ApiDomainIpsEmpty" xml:space="preserve"><value>Загрузите, чтобы показать IP домена API WeChat</value></data>
+  <data name="Account.CallbackCheckEmpty" xml:space="preserve"><value>Выберите действие и оператора, затем запустите проверку</value></data>
+  <data name="Account.LoadCallbackIps" xml:space="preserve"><value>Загрузить IP обратного вызова</value></data>
+  <data name="Account.LoadApiDomainIps" xml:space="preserve"><value>Загрузить IP домена API</value></data>
+  <data name="Account.RunCallbackCheck" xml:space="preserve"><value>Начать проверку</value></data>
+  <data name="Account.CopyList" xml:space="preserve"><value>Копировать список</value></data>
+  <data name="Account.Copied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="Account.CopyFailed" xml:space="preserve"><value>Не удалось скопировать</value></data>
+  <data name="Account.ClearQuotaHint" xml:space="preserve"><value>Квоту API можно сбрасывать ограниченное число раз в месяц. Используйте это только когда квота исчерпана.</value></data>
+  <data name="Account.CallbackCheckHint" xml:space="preserve"><value>WeChat выполняет проверку DNS или Ping для URL обратного вызова этой официальной учётной записи.</value></data>
+  <data name="Beginner.FirstRun" xml:space="preserve"><value>First-time order: add an account in Official accounts, paste the server URL into the Weixin platform and verify it, confirm Token health, then sync followers. Do not mass-send or start customer service before these steps succeed.</value></data>
+  <data name="Beginner.AddFirstAccount" xml:space="preserve"><value>Add the first Official Account</value></data>
+  <data name="Beginner.AccountOnboarding" xml:space="preserve"><value>After saving an Official Account, copy the server URL to the Weixin platform, finish verification, then confirm the connection on Token health. PromptRangeCode can stay blank at first.</value></data>
+  <data name="Beginner.OpenTokenHealth" xml:space="preserve"><value>Check Token health</value></data>
+  <data name="Article.OpenPublishRecords" xml:space="preserve"><value>Publish records</value></data>
+  <data name="Beginner.SettingsPlatformHint" xml:space="preserve"><value>Choose the platform type first, then fill that type’s required fields. Daily Official Account work belongs in Official accounts. This page is mainly for Mini Program, WeCom, Open Platform and WeChat Pay.</value></data>
+  <data name="Beginner.OAuthHint" xml:space="preserve"><value>This page tests web authorization. It is not a chat window. Open the generated link in Weixin, then paste the callback code back here. A code works once; do not share it publicly.</value></data>
+  <data name="Beginner.CommentsHint" xml:space="preserve"><value>Enter the broadcast article msg_data_id before loading comments. Copy it from the Weixin platform broadcast record or the API response.</value></data>
+  <data name="Beginner.AnalyticsHint" xml:space="preserve"><value>Weixin analytics are delayed. Today’s numbers may not exist yet. Prefer yesterday and earlier dates.</value></data>
+  <data name="Semantic.Title" xml:space="preserve"><value>Official Account semantic query</value></data>
+  <data name="Analytics.Title" xml:space="preserve"><value>Official Account analytics</value></data>
+  <data name="Comments.Title" xml:space="preserve"><value>Official Account comments</value></data>
+  <data name="OpenPlatform.DiagnosticsTitle" xml:space="preserve"><value>Open Platform domain diagnostics</value></data>
+  <data name="Payment.QueriesTitle" xml:space="preserve"><value>WeChat Pay read-only queries</value></data>
+  <data name="Payment.QueriesHint" xml:space="preserve"><value>This page only queries WeChat Pay status. It does not charge, close or refund. Select an enabled merchant first. Amounts are in fen, not yuan.</value></data>
+  <data name="Beginner.MenuHint" xml:space="preserve"><value>First menu change: select the account, load the current menu, edit names and links, then publish. Do not publish before loading. The JSON box and conditional menus are advanced and can be ignored at first.</value></data>
+  <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>After saving an Official Account, confirm it is enabled, then run the check. If it fails, verify AppId, AppSecret and the Weixin IP allow-list. Do not keep disabling and enabling the account.</value></data>
 </root>

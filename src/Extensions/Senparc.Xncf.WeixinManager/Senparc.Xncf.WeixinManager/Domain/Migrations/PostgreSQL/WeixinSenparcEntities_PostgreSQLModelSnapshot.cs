@@ -1960,6 +1960,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.PostgreSQL
                     b.Property<string>("HeadImgUrl")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsBlacklisted")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Language")
                         .HasColumnType("text");
 
@@ -2009,7 +2012,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Migrations.PostgreSQL
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MpAccountId");
+                    b.HasIndex("MpAccountId", "IsBlacklisted");
 
                     b.ToTable("WeixinManager_WeixinUser");
                 });

@@ -1003,6 +1003,20 @@
   <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
   <data name="Media.Upload" xml:space="preserve"><value>Upload media</value></data>
   <data name="Media.UploadFailed" xml:space="preserve"><value>Media upload failed.</value></data>
+  <data name="Media.Preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Media.PreviewLoading" xml:space="preserve"><value>プレビューを読み込み中</value></data>
+  <data name="Media.SyncHint" xml:space="preserve"><value>このページは media_id でローカル記録と WeChat 素材を照合します。プレビューはまずローカルファイルを読み、無い場合は WeChat から取得して保存します。</value></data>
+  <data name="Media.SyncSynced" xml:space="preserve"><value>同期済み</value></data>
+  <data name="Media.SyncDifferent" xml:space="preserve"><value>差分あり</value></data>
+  <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>オンラインのみ</value></data>
+  <data name="Media.SyncLocalOnly" xml:space="preserve"><value>ローカルのみ</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>リモート件数が 200 以下のときだけ、ローカルのみの項目を表示します。</value></data>
+  <data name="Media.UpdatedAt" xml:space="preserve"><value>更新日時</value></data>
+  <data name="Media.Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Media.Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Media.DeleteTitle" xml:space="preserve"><value>削除の確認</value></data>
+  <data name="Media.DeleteConfirm" xml:space="preserve"><value>公式アカウントの永久素材から完全に削除します。続行しますか？</value></data>
+  <data name="Media.DeleteFailed" xml:space="preserve"><value>素材の削除に失敗しました。</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>
@@ -1213,4 +1227,272 @@
   <data name="Mp.Draft.MediaIdRequired" xml:space="preserve"><value>下書きパラメータが不足しています。</value></data>
   <data name="Mp.Draft.ImportEmpty" xml:space="preserve"><value>WeChat 下書きに編集可能な記事がありません。</value></data>
   <data name="Mp.Draft.ImportedChangeNote" xml:space="preserve"><value>WeChat 下書きからインポート</value></data>
+  <data name="Operations.SelectMedia" xml:space="preserve"><value>Choose from media library</value></data>
+  <data name="Operations.MediaPickerHint" xml:space="preserve"><value>For article mass messages, choose a draft or news material. Image, voice, and video items are sent as that type.</value></data>
+  <data name="Operations.MediaEmpty" xml:space="preserve"><value>No drafts or media are available for mass messaging</value></data>
+  <data name="Operations.NameRequired" xml:space="preserve"><value>Enter a task name</value></data>
+  <data name="Operations.MediaIdRequired" xml:space="preserve"><value>Enter or select a media_id</value></data>
+  <data name="Operations.TagIdRequired" xml:space="preserve"><value>Enter or select a tag</value></data>
+  <data name="Operations.GroupSubmitted" xml:space="preserve"><value>The mass-message task was submitted</value></data>
+  <data name="Picker.SelectUser" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.SelectTag" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.UserTitle" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.TagTitle" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.MediaTitle" xml:space="preserve"><value>Select media</value></data>
+  <data name="Picker.NickName" xml:space="preserve"><value>Nickname</value></data>
+  <data name="Picker.Remark" xml:space="preserve"><value>Remark</value></data>
+  <data name="Picker.Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Picker.UseSelected" xml:space="preserve"><value>Use selected users</value></data>
+  <data name="Picker.UserEmpty" xml:space="preserve"><value>No matching users. Sync followers or change the search.</value></data>
+  <data name="Picker.TagEmpty" xml:space="preserve"><value>No tags yet. Sync tags in user management first.</value></data>
+  <data name="Picker.TagCount" xml:space="preserve"><value>Users</value></data>
+  <data name="Picker.UserLoadFailed" xml:space="preserve"><value>Failed to load users</value></data>
+  <data name="Picker.TagLoadFailed" xml:space="preserve"><value>Failed to load tags</value></data>
+  <data name="Picker.SelectPayment" xml:space="preserve"><value>注文を選択</value></data>
+  <data name="Picker.PaymentTitle" xml:space="preserve"><value>支払い記録を選択</value></data>
+  <data name="Picker.PaymentSearch" xml:space="preserve"><value>加盟店注文番号、WeChat注文番号、返金番号</value></data>
+  <data name="Picker.PaymentEmpty" xml:space="preserve"><value>一致するローカル支払い記録がありません</value></data>
+  <data name="Picker.PaymentLoadFailed" xml:space="preserve"><value>支払い記録の読み込みに失敗しました</value></data>
+  <data name="Picker.SelectMember" xml:space="preserve"><value>メンバーを選択</value></data>
+  <data name="Picker.MemberTitle" xml:space="preserve"><value>メンバーを選択</value></data>
+  <data name="Picker.MemberSearch" xml:space="preserve"><value>氏名、UserId、役職、携帯番号</value></data>
+  <data name="Picker.MemberEmpty" xml:space="preserve"><value>一致するメンバーがいません。部門を選んで名簿を読み込んでください。</value></data>
+  <data name="Picker.MemberLoadFailed" xml:space="preserve"><value>メンバー一覧の読み込みに失敗しました</value></data>
+  <data name="Picker.MemberName" xml:space="preserve"><value>氏名</value></data>
+  <data name="Picker.MemberPosition" xml:space="preserve"><value>役職</value></data>
+  <data name="Picker.SelectContact" xml:space="preserve"><value>連絡先を選択</value></data>
+  <data name="Picker.ContactTitle" xml:space="preserve"><value>外部連絡先を選択</value></data>
+  <data name="Picker.ContactSearch" xml:space="preserve"><value>名称、メモ、ExternalUserId</value></data>
+  <data name="Picker.ContactEmpty" xml:space="preserve"><value>一致する連絡先がありません。先に担当メンバーを選んでください。</value></data>
+  <data name="Picker.ContactLoadFailed" xml:space="preserve"><value>連絡先一覧の読み込みに失敗しました</value></data>
+  <data name="Picker.ContactOwnerHint" xml:space="preserve"><value>先に担当メンバーを選択</value></data>
+  <data name="Picker.SelectDepartment" xml:space="preserve"><value>部門を選択</value></data>
+  <data name="Blacklist.Title" xml:space="preserve"><value>ブラックリスト</value></data>
+  <data name="Blacklist.TitleHint" xml:space="preserve"><value>公式アカウントユーザーの同期・追加・解除</value></data>
+  <data name="Blacklist.Sync" xml:space="preserve"><value>ブラックリストを同期</value></data>
+  <data name="Blacklist.LoadRemote" xml:space="preserve"><value>WeChatのブラックリストを取得</value></data>
+  <data name="Blacklist.Add" xml:space="preserve"><value>ユーザーをブロック</value></data>
+  <data name="Blacklist.Remove" xml:space="preserve"><value>ブロックを解除</value></data>
+  <data name="Blacklist.AddConfirm" xml:space="preserve"><value>ブロックすると公式アカウントとやり取りできなくなります。続行しますか？</value></data>
+  <data name="Blacklist.RemoveConfirm" xml:space="preserve"><value>選択したユーザーのブロックを解除しますか？</value></data>
+  <data name="Blacklist.Empty" xml:space="preserve"><value>ブラックリストのユーザーはいません</value></data>
+  <data name="Blacklist.OpenIdHint" xml:space="preserve"><value>OpenId を改行・カンマ・空白で区切って入力</value></data>
+  <data name="Blacklist.Synced" xml:space="preserve"><value>ブラックリストを同期しました。WeChat {0} 人、新規 {1} 人、解除 {2} 人、ローカル未登録 {3} 人。</value></data>
+  <data name="Blacklist.Added" xml:space="preserve"><value>{0} 人をブロックしました</value></data>
+  <data name="Blacklist.Removed" xml:space="preserve"><value>{0} 人のブロックを解除しました</value></data>
+  <data name="Blacklist.LoadFailed" xml:space="preserve"><value>ブラックリストの読み込みに失敗しました</value></data>
+  <data name="Blacklist.OperationFailed" xml:space="preserve"><value>ブラックリスト操作に失敗しました</value></data>
+  <data name="Blacklist.CertifiedOnly" xml:space="preserve"><value>ブラックリスト API は認証済みの公式アカウントまたはサービスアカウントでのみ利用できます。1回あたり最大20人、一覧は最大1000件の OpenId を返します。</value></data>
+  <data name="Blacklist.NoSelected" xml:space="preserve"><value>ユーザーを選択するか OpenId を入力してください</value></data>
+  <data name="Blacklist.OpenIdInvalid" xml:space="preserve"><value>OpenId が無効です</value></data>
+  <data name="Blacklist.Status" xml:space="preserve"><value>ブラックリスト</value></data>
+  <data name="Blacklist.Blacklisted" xml:space="preserve"><value>ブロック済み</value></data>
+  <data name="Blacklist.NotBlacklisted" xml:space="preserve"><value>未ブロック</value></data>
+  <data name="Blacklist.AllStatus" xml:space="preserve"><value>すべてのブラックリスト状態</value></data>
+  <data name="Blacklist.Manage" xml:space="preserve"><value>ブラックリスト管理</value></data>
+  <data name="Blacklist.LocalRecord" xml:space="preserve"><value>ローカル情報</value></data>
+  <data name="Blacklist.LocalYes" xml:space="preserve"><value>同期済み</value></data>
+  <data name="Blacklist.LocalNo" xml:space="preserve"><value>WeChatのみ</value></data>
+  <data name="Blacklist.SelectAccount" xml:space="preserve"><value>先に公式アカウントを選択してください</value></data>
+  <data name="Hub.Blacklist" xml:space="preserve"><value>ブラックリスト</value></data>
+  <data name="Hub.BlacklistHint" xml:space="preserve"><value>公式アカウントのブラックリストを確認・更新</value></data>
+  <data name="User.RefreshRemote" xml:space="preserve"><value>WeChatから再取得</value></data>
+  <data name="User.RemoteProfileUpdated" xml:space="preserve"><value>WeChatからユーザー情報を更新しました</value></data>
+  <data name="Kf.Title" xml:space="preserve"><value>WeChatカスタマーサービスアカウント</value></data>
+  <data name="Kf.Refresh" xml:space="preserve"><value>アカウントを更新</value></data>
+  <data name="Kf.AccountHint" xml:space="preserve"><value>prefix@alias 形式のアカウント</value></data>
+  <data name="Kf.Account" xml:space="preserve"><value>アカウント</value></data>
+  <data name="Kf.AccountRequired" xml:space="preserve"><value>prefix@alias 形式のアカウントを入力してください</value></data>
+  <data name="Kf.Nickname" xml:space="preserve"><value>ニックネーム</value></data>
+  <data name="Kf.NicknameInvalid" xml:space="preserve"><value>ニックネームは1〜12文字です</value></data>
+  <data name="Kf.Password" xml:space="preserve"><value>パスワード</value></data>
+  <data name="Kf.PasswordRequired" xml:space="preserve"><value>パスワードを入力してください</value></data>
+  <data name="Kf.Add" xml:space="preserve"><value>担当者を追加</value></data>
+  <data name="Kf.Update" xml:space="preserve"><value>担当者を更新</value></data>
+  <data name="Kf.InviteWx" xml:space="preserve"><value>招待するWeChat ID</value></data>
+  <data name="Kf.Invite" xml:space="preserve"><value>招待</value></data>
+  <data name="Kf.InviteRequired" xml:space="preserve"><value>招待するWeChat IDを入力してください</value></data>
+  <data name="Kf.Invited" xml:space="preserve"><value>招待を送信しました</value></data>
+  <data name="Kf.WorkerId" xml:space="preserve"><value>担当者ID</value></data>
+  <data name="Kf.Online" xml:space="preserve"><value>オンライン</value></data>
+  <data name="Kf.Accepted" xml:space="preserve"><value>対応中</value></data>
+  <data name="Kf.Sessions" xml:space="preserve"><value>セッション</value></data>
+  <data name="Kf.Waiting" xml:space="preserve"><value>未対応セッション</value></data>
+  <data name="Kf.CreateSession" xml:space="preserve"><value>セッション作成</value></data>
+  <data name="Kf.CloseSession" xml:space="preserve"><value>セッションを閉じる</value></data>
+  <data name="Kf.Records" xml:space="preserve"><value>チャット履歴</value></data>
+  <data name="Kf.Start" xml:space="preserve"><value>開始</value></data>
+  <data name="Kf.End" xml:space="preserve"><value>終了</value></data>
+  <data name="Kf.LoadRecords" xml:space="preserve"><value>履歴を取得</value></data>
+  <data name="Kf.RecordRange" xml:space="preserve"><value>チャット履歴は1日以内の範囲でのみ取得できます</value></data>
+  <data name="Kf.Saved" xml:space="preserve"><value>操作が完了しました</value></data>
+  <data name="Kf.DeleteConfirm" xml:space="preserve"><value>アカウントを削除すると元に戻せません。続行しますか？</value></data>
+  <data name="Kf.LoadFailed" xml:space="preserve"><value>アカウントの読み込みに失敗しました</value></data>
+  <data name="Kf.OperationFailed" xml:space="preserve"><value>操作に失敗しました</value></data>
+  <data name="Operations.Preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Operations.PreviewOpenId" xml:space="preserve"><value>プレビュー用 OpenId</value></data>
+  <data name="Operations.PreviewRequired" xml:space="preserve"><value>media_id とプレビュー用 OpenId を入力してください</value></data>
+  <data name="Operations.PreviewSent" xml:space="preserve"><value>プレビューを送信しました</value></data>
+  <data name="Operations.LoadSpeed" xml:space="preserve"><value>配信速度を取得</value></data>
+  <data name="Operations.SaveSpeed" xml:space="preserve"><value>配信速度を設定</value></data>
+  <data name="Operations.SpeedSaved" xml:space="preserve"><value>配信速度を更新しました</value></data>
+  <data name="Operations.SpeedInvalid" xml:space="preserve"><value>配信速度は0〜4です</value></data>
+  <data name="Operations.DeleteGroupConfirm" xml:space="preserve"><value>配信済みメッセージを削除すると受信者から見えなくなる可能性があります。続行しますか？</value></data>
+  <data name="OAuth.LongUrl" xml:space="preserve"><value>長いURL</value></data>
+  <data name="OAuth.ShortUrl" xml:space="preserve"><value>短いURL</value></data>
+  <data name="OAuth.Shorten" xml:space="preserve"><value>短縮URLを作成</value></data>
+  <data name="OAuth.LongUrlRequired" xml:space="preserve"><value>長いURLを入力してください</value></data>
+  <data name="OAuth.ShortUrlFailed" xml:space="preserve"><value>短縮URLの作成に失敗しました</value></data>
+  <data name="Kf.Messages" xml:space="preserve"><value>カスタマーサービスメッセージ</value></data>
+  <data name="Kf.LoadMessages" xml:space="preserve"><value>メッセージを取得</value></data>
+  <data name="Kf.MessageId" xml:space="preserve"><value>開始メッセージ ID</value></data>
+  <data name="Operations.GroupTaskInvalid" xml:space="preserve"><value>一斉送信タスクのパラメータが不完全です。</value></data>
+  <data name="Operations.GroupTaskNotFound" xml:space="preserve"><value>一斉送信タスクが見つかりません。</value></data>
+  <data name="Operations.DeleteGroupMissingId" xml:space="preserve"><value>この一斉送信タスクには削除できる WeChat メッセージ ID がありません。</value></data>
+  <data name="Operations.TemplateOpenIdRequired" xml:space="preserve"><value>受信者の OpenId を入力または選択してください</value></data>
+  <data name="Operations.TemplateIdRequired" xml:space="preserve"><value>テンプレート ID を入力または選択してください</value></data>
+  <data name="Operations.TemplateFieldRequired" xml:space="preserve"><value>テンプレートのすべてのフィールド値を入力してください</value></data>
+  <data name="Operations.TemplateFieldsHint" xml:space="preserve"><value>テンプレートを照会すると、選択したテンプレートのプレースホルダー項目が自動入力されます。送信前にすべての値を入力してください</value></data>
+  <data name="CustomerService.StartConversation" xml:space="preserve"><value>会話を開始</value></data>
+  <data name="CustomerService.SearchConversation" xml:space="preserve"><value>ニックネーム、備考、OpenId を検索</value></data>
+  <data name="CustomerService.WindowHint" xml:space="preserve"><value>カスタマーサービスメッセージにマルチカスタマーセッションは不要です。WeChat は 48 時間以内のユーザー操作を求めます。</value></data>
+  <data name="CustomerService.WindowClosed" xml:space="preserve"><value>このユーザーは過去 48 時間操作していないため、送信に失敗する可能性があります。テンプレートメッセージを使ってください。</value></data>
+  <data name="CustomerService.SendMessage" xml:space="preserve"><value>メッセージを送る</value></data>
+  <data name="CustomerService.Text" xml:space="preserve"><value>テキスト</value></data>
+  <data name="CustomerService.Image" xml:space="preserve"><value>画像</value></data>
+  <data name="CustomerService.Voice" xml:space="preserve"><value>音声</value></data>
+  <data name="CustomerService.Video" xml:space="preserve"><value>動画</value></data>
+  <data name="CustomerService.News" xml:space="preserve"><value>記事</value></data>
+  <data name="CustomerService.StartFailed" xml:space="preserve"><value>会話を開始できません</value></data>
+  <data name="CustomerService.KfAdvanced" xml:space="preserve"><value>マルチカスタマーアカウントとセッション</value></data>
+  <data name="CustomerService.EmptyHint" xml:space="preserve"><value>会話はまだありません。「会話を開始」から同期済みユーザーを選んでください。</value></data>
+  <data name="CustomerService.MessageRequired" xml:space="preserve"><value>カスタマーサービスメッセージを入力してください</value></data>
+  <data name="Operations.LoadRemoteAutoReply" xml:space="preserve"><value>WeChatの自動返信を読み込む</value></data>
+  <data name="Operations.RemoteAutoReplySummary" xml:space="preserve"><value>WeChat側には現在 {0} 件のキーワード自動返信があります</value></data>
+  <data name="Operations.LoadIndustry" xml:space="preserve"><value>テンプレート業種を読み込む</value></data>
+  <data name="Operations.SaveIndustry" xml:space="preserve"><value>テンプレート業種を設定</value></data>
+  <data name="Operations.SaveIndustryConfirm" xml:space="preserve"><value>テンプレート業種は月に1回しか変更できません。続行しますか？</value></data>
+  <data name="Operations.IndustrySaved" xml:space="preserve"><value>テンプレート業種を更新しました</value></data>
+  <data name="Operations.IndustryCurrent" xml:space="preserve"><value>現在の業種：{0}/{1}；第2業種：{2}/{3}</value></data>
+  <data name="Operations.TemplateShortId" xml:space="preserve"><value>テンプレート庫番号（例: TM00015）</value></data>
+  <data name="Operations.AddTemplate" xml:space="preserve"><value>テンプレートを追加</value></data>
+  <data name="Operations.DeleteTemplate" xml:space="preserve"><value>テンプレートを削除</value></data>
+  <data name="Operations.TemplateShortIdInvalid" xml:space="preserve"><value>TM00015 のようなテンプレート庫番号を入力してください。</value></data>
+  <data name="Operations.IndustryInvalid" xml:space="preserve"><value>業種コードは 1 から 41 の間である必要があります。</value></data>
+  <data name="Operations.TemplateAdded" xml:space="preserve"><value>テンプレートを追加しました</value></data>
+  <data name="Operations.TemplateDeleted" xml:space="preserve"><value>テンプレートを削除しました</value></data>
+  <data name="Operations.DeleteTemplateConfirm" xml:space="preserve"><value>削除したテンプレートではメッセージを送信できません。続行しますか？</value></data>
+  <data name="Kf.UploadHeadimg" xml:space="preserve"><value>客服アバターをアップロード</value></data>
+  <data name="Kf.HeadimgInvalid" xml:space="preserve"><value>JPG または PNG のアバターをアップロードしてください。</value></data>
+  <data name="Kf.HeadimgTooLarge" xml:space="preserve"><value>アバターは 1 バイトから 2 MB までです。</value></data>
+  <data name="Kf.HeadimgSaved" xml:space="preserve"><value>客服アバターを更新しました</value></data>
+  <data name="Kf.SessionState" xml:space="preserve"><value>セッション状態を照会</value></data>
+  <data name="Menu.Conditional" xml:space="preserve"><value>パーソナライズメニュー</value></data>
+  <data name="Menu.LoadConditional" xml:space="preserve"><value>パーソナライズメニューを読み込む</value></data>
+  <data name="Menu.TagId" xml:space="preserve"><value>タグ ID</value></data>
+  <data name="Menu.Sex" xml:space="preserve"><value>性別</value></data>
+  <data name="Menu.Country" xml:space="preserve"><value>国</value></data>
+  <data name="Menu.Province" xml:space="preserve"><value>省</value></data>
+  <data name="Menu.City" xml:space="preserve"><value>都市</value></data>
+  <data name="Menu.ClientPlatform" xml:space="preserve"><value>クライアントOS</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>言語</value></data>
+  <data name="Menu.CreateConditional" xml:space="preserve"><value>現在のボタンでパーソナライズメニューを作成</value></data>
+  <data name="Menu.TryMatch" xml:space="preserve"><value>メニュー一致をテスト</value></data>
+  <data name="Menu.ConditionalId" xml:space="preserve"><value>メニュー ID</value></data>
+  <data name="Menu.ButtonCount" xml:space="preserve"><value>ボタン数</value></data>
+  <data name="Menu.MatchRuleRequired" xml:space="preserve"><value>パーソナライズメニューの一致条件を少なくとも1つ入力してください。</value></data>
+  <data name="Menu.ConditionalIdRequired" xml:space="preserve"><value>パーソナライズメニュー ID を入力してください。</value></data>
+  <data name="Menu.MatchUserRequired" xml:space="preserve"><value>メニューをテストする OpenId または WeChat ID を入力してください。</value></data>
+  <data name="Menu.LoadFailed" xml:space="preserve"><value>メニューの読み込みに失敗しました。</value></data>
+  <data name="Menu.MatchFailed" xml:space="preserve"><value>パーソナライズメニューの一致に失敗しました。</value></data>
+  <data name="Menu.ConditionalFailed" xml:space="preserve"><value>パーソナライズメニューの操作に失敗しました。</value></data>
+  <data name="Menu.ConditionalCreated" xml:space="preserve"><value>パーソナライズメニューを作成しました</value></data>
+  <data name="Menu.DeleteConditionalConfirm" xml:space="preserve"><value>削除後、一致したユーザーにはデフォルトメニューが表示されます。続行しますか？</value></data>
+  <data name="Account.CallbackIps" xml:space="preserve"><value>WeChatコールバック IP</value></data>
+  <data name="Account.CallbackIpsFailed" xml:space="preserve"><value>WeChatコールバック IP の読み込みに失敗しました。</value></data>
+  <data name="Account.ClearQuota" xml:space="preserve"><value>APIクォータをクリア</value></data>
+  <data name="Account.ClearQuotaConfirm" xml:space="preserve"><value>APIクォータのクリアは毎月回数制限があります。続行しますか？</value></data>
+  <data name="Account.ClearQuotaFailed" xml:space="preserve"><value>APIクォータのクリアに失敗しました。</value></data>
+  <data name="Account.ClearQuotaDone" xml:space="preserve"><value>APIクォータをクリアしました</value></data>
+  <data name="Operations.SubscribeTitle" xml:space="preserve"><value>購読通知</value></data>
+  <data name="Operations.SubscribeHint" xml:space="preserve"><value>購読通知は認証済みサービスアカウントでのみ利用できます。ユーザーは先に WeChat 内で購読する必要があります。キーワードは 2〜5 個、サービス場面の説明は 15 文字以内です。</value></data>
+  <data name="Operations.LoadSubscribeTemplates" xml:space="preserve"><value>追加済み購読テンプレートを読み込む</value></data>
+  <data name="Operations.LoadSubscribeLibrary" xml:space="preserve"><value>購読テンプレートライブラリを読み込む</value></data>
+  <data name="Operations.LoadSubscribeKeywords" xml:space="preserve"><value>テンプレートキーワードを読み込む</value></data>
+  <data name="Operations.InstallSubscribe" xml:space="preserve"><value>購読テンプレートを追加</value></data>
+  <data name="Operations.DeleteSubscribe" xml:space="preserve"><value>購読テンプレートを削除</value></data>
+  <data name="Operations.SendSubscribe" xml:space="preserve"><value>購読通知を送信</value></data>
+  <data name="Operations.SubscribeScene" xml:space="preserve"><value>サービス場面の説明</value></data>
+  <data name="Operations.SubscribeTid" xml:space="preserve"><value>公開テンプレートタイトル ID</value></data>
+  <data name="Operations.SubscribePage" xml:space="preserve"><value>遷移ページ</value></data>
+  <data name="Operations.SubscribeKeywordsInvalid" xml:space="preserve"><value>重複しないテンプレートキーワードを 2〜5 個選択してください。</value></data>
+  <data name="Operations.SubscribeSceneInvalid" xml:space="preserve"><value>1〜15 文字のサービス場面説明を入力してください。</value></data>
+  <data name="Operations.SubscribeTidRequired" xml:space="preserve"><value>公開テンプレートタイトルを選択してください。</value></data>
+  <data name="Operations.SubscribeCategoryRequired" xml:space="preserve"><value>先に公式アカウントのサービスカテゴリを設定してください。</value></data>
+  <data name="Operations.SubscribeInstalled" xml:space="preserve"><value>購読テンプレートを追加しました</value></data>
+  <data name="Operations.SubscribeDeleted" xml:space="preserve"><value>購読テンプレートを削除しました</value></data>
+  <data name="Operations.SubscribeSent" xml:space="preserve"><value>購読通知を送信しました</value></data>
+  <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>削除後はこの購読テンプレートを使用できません。続行しますか？</value></data>
+  <data name="Media.UploadTemporary" xml:space="preserve"><value>一時素材をアップロード</value></data>
+  <data name="Media.DownloadTemporary" xml:space="preserve"><value>一時素材をダウンロード</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>一時素材の有効期限は 3 日で、カスタマーサービスメッセージや一斉送信に使用できます。</value></data>
+  <data name="Media.TemporaryMediaId" xml:space="preserve"><value>一時素材 media_id</value></data>
+  <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>image、voice、video、thumb のいずれかを選択してください。</value></data>
+  <data name="Media.TemporaryInvalid" xml:space="preserve"><value>一時素材の種類またはサイズが許可されていません。</value></data>
+  <data name="Media.TemporaryMediaIdRequired" xml:space="preserve"><value>一時素材の media_id を入力してください。</value></data>
+  <data name="Media.TemporaryUploaded" xml:space="preserve"><value>一時素材をアップロードしました</value></data>
+  <data name="Media.TemporaryDownloadFailed" xml:space="preserve"><value>一時素材のダウンロードに失敗しました。</value></data>
+  <data name="Account.ApiDomainIps" xml:space="preserve"><value>WeChat API ドメイン IP</value></data>
+  <data name="Account.ApiDomainIpsFailed" xml:space="preserve"><value>WeChat API ドメイン IP の読み込みに失敗しました。</value></data>
+  <data name="Account.CallbackCheck" xml:space="preserve"><value>コールバック疎通を検出</value></data>
+  <data name="Account.CallbackCheckInvalid" xml:space="preserve"><value>有効な検出アクションと回線事業者を選択してください。</value></data>
+  <data name="Account.CallbackCheckFailed" xml:space="preserve"><value>コールバック疎通の検出に失敗しました。</value></data>
+  <data name="Account.CallbackCheckDone" xml:space="preserve"><value>コールバック疎通の検出が完了しました</value></data>
+  <data name="Account.CredentialsStatus" xml:space="preserve"><value>資格情報</value></data>
+  <data name="Account.Diagnostics" xml:space="preserve"><value>接続診断</value></data>
+  <data name="Account.DiagnosticsTitle" xml:space="preserve"><value>{0} · 接続診断</value></data>
+  <data name="Account.CallbackCheckAction" xml:space="preserve"><value>検出アクション</value></data>
+  <data name="Account.CallbackCheckOperator" xml:space="preserve"><value>回線事業者</value></data>
+  <data name="Account.CallbackCheckActionAll" xml:space="preserve"><value>すべて</value></data>
+  <data name="Account.CallbackCheckActionDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="Account.CallbackCheckActionPing" xml:space="preserve"><value>Ping</value></data>
+  <data name="Account.CallbackCheckOperatorDefault" xml:space="preserve"><value>デフォルト</value></data>
+  <data name="Account.CallbackCheckOperatorChinanet" xml:space="preserve"><value>ChinaNet</value></data>
+  <data name="Account.CallbackCheckOperatorUnicom" xml:space="preserve"><value>Unicom</value></data>
+  <data name="Account.CallbackCheckOperatorCap" xml:space="preserve"><value>CAP</value></data>
+  <data name="Account.CallbackDnsResults" xml:space="preserve"><value>DNS 結果</value></data>
+  <data name="Account.CallbackPingResults" xml:space="preserve"><value>Ping 結果</value></data>
+  <data name="Account.CallbackIp" xml:space="preserve"><value>IP</value></data>
+  <data name="Account.CallbackRealOperator" xml:space="preserve"><value>実際の回線事業者</value></data>
+  <data name="Account.CallbackFromOperator" xml:space="preserve"><value>送信元の回線事業者</value></data>
+  <data name="Account.CallbackPackageLoss" xml:space="preserve"><value>パケットロス</value></data>
+  <data name="Account.CallbackLatency" xml:space="preserve"><value>所要時間</value></data>
+  <data name="Account.CallbackIpsEmpty" xml:space="preserve"><value>読み込むと WeChat コールバック IP を表示します</value></data>
+  <data name="Account.ApiDomainIpsEmpty" xml:space="preserve"><value>読み込むと WeChat API ドメイン IP を表示します</value></data>
+  <data name="Account.CallbackCheckEmpty" xml:space="preserve"><value>アクションと回線事業者を選んで検出を開始してください</value></data>
+  <data name="Account.LoadCallbackIps" xml:space="preserve"><value>コールバック IP を読み込む</value></data>
+  <data name="Account.LoadApiDomainIps" xml:space="preserve"><value>API ドメイン IP を読み込む</value></data>
+  <data name="Account.RunCallbackCheck" xml:space="preserve"><value>検出を開始</value></data>
+  <data name="Account.CopyList" xml:space="preserve"><value>リストをコピー</value></data>
+  <data name="Account.Copied" xml:space="preserve"><value>コピーしました</value></data>
+  <data name="Account.CopyFailed" xml:space="preserve"><value>コピーに失敗しました</value></data>
+  <data name="Account.ClearQuotaHint" xml:space="preserve"><value>APIクォータのクリアは毎月回数制限があります。クォータを使い切った場合にのみ使用してください。</value></data>
+  <data name="Account.CallbackCheckHint" xml:space="preserve"><value>WeChat 側がこの公式アカウントのコールバック URL に対して DNS または Ping 検出を実行します。</value></data>
+  <data name="Beginner.FirstRun" xml:space="preserve"><value>First-time order: add an account in Official accounts, paste the server URL into the Weixin platform and verify it, confirm Token health, then sync followers. Do not mass-send or start customer service before these steps succeed.</value></data>
+  <data name="Beginner.AddFirstAccount" xml:space="preserve"><value>Add the first Official Account</value></data>
+  <data name="Beginner.AccountOnboarding" xml:space="preserve"><value>After saving an Official Account, copy the server URL to the Weixin platform, finish verification, then confirm the connection on Token health. PromptRangeCode can stay blank at first.</value></data>
+  <data name="Beginner.OpenTokenHealth" xml:space="preserve"><value>Check Token health</value></data>
+  <data name="Article.OpenPublishRecords" xml:space="preserve"><value>Publish records</value></data>
+  <data name="Beginner.SettingsPlatformHint" xml:space="preserve"><value>Choose the platform type first, then fill that type’s required fields. Daily Official Account work belongs in Official accounts. This page is mainly for Mini Program, WeCom, Open Platform and WeChat Pay.</value></data>
+  <data name="Beginner.OAuthHint" xml:space="preserve"><value>This page tests web authorization. It is not a chat window. Open the generated link in Weixin, then paste the callback code back here. A code works once; do not share it publicly.</value></data>
+  <data name="Beginner.CommentsHint" xml:space="preserve"><value>Enter the broadcast article msg_data_id before loading comments. Copy it from the Weixin platform broadcast record or the API response.</value></data>
+  <data name="Beginner.AnalyticsHint" xml:space="preserve"><value>Weixin analytics are delayed. Today’s numbers may not exist yet. Prefer yesterday and earlier dates.</value></data>
+  <data name="Semantic.Title" xml:space="preserve"><value>Official Account semantic query</value></data>
+  <data name="Analytics.Title" xml:space="preserve"><value>Official Account analytics</value></data>
+  <data name="Comments.Title" xml:space="preserve"><value>Official Account comments</value></data>
+  <data name="OpenPlatform.DiagnosticsTitle" xml:space="preserve"><value>Open Platform domain diagnostics</value></data>
+  <data name="Payment.QueriesTitle" xml:space="preserve"><value>WeChat Pay read-only queries</value></data>
+  <data name="Payment.QueriesHint" xml:space="preserve"><value>This page only queries WeChat Pay status. It does not charge, close or refund. Select an enabled merchant first. Amounts are in fen, not yuan.</value></data>
+  <data name="Beginner.MenuHint" xml:space="preserve"><value>First menu change: select the account, load the current menu, edit names and links, then publish. Do not publish before loading. The JSON box and conditional menus are advanced and can be ignored at first.</value></data>
+  <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>After saving an Official Account, confirm it is enabled, then run the check. If it fails, verify AppId, AppSecret and the Weixin IP allow-list. Do not keep disabling and enabling the account.</value></data>
 </root>

@@ -39,11 +39,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
 {
     private const int MaxAiNodes = 30;
     private const int MaxAiEdges = 60;
-    private static readonly HashSet<string> AllowedNodeTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "manual-trigger", "function", "delay", "condition", "aggregate", "merge",
-        "parallel", "loop", "loop-end", "console", "neubell", "end"
-    };
+    private static readonly HashSet<string> AllowedNodeTypes = NeuCharWorkflowAiCreationRules.AllowedNodeTypes;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly NeuCharWorkflowAppService _workflowAppService;
     private readonly NeuCharWorkflowFunctionService _functionService;
@@ -107,7 +103,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
             .ToList();
 
         return new WorkflowCreationCapabilities(
-            new[] { "manual" },
+            NeuCharWorkflowAiCreationRules.AllowedTriggerTypes,
             AllowedNodeTypes.OrderBy(type => type, StringComparer.OrdinalIgnoreCase).ToList(),
             functions,
             MaxAiNodes,
@@ -115,7 +111,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
             """
             {
               "nodes": [
-                { "id": "trigger", "type": "manual-trigger", "name": "Manual trigger", "config": {} },
+                { "id": "trigger", "type": "interval-trigger", "name": "Daily trigger", "config": {} },
                 { "id": "console", "type": "console", "name": "Print current time", "config": { "printTemplate": "Current time: {{= formatDate(now(), \"yyyy-MM-dd HH:mm:ss\") }}" } },
                 { "id": "neubell", "type": "neubell", "name": "Send NeuBell", "config": { "title": "Workflow completed", "summary": "{{input}}", "consumeMode": "item" } },
                 { "id": "end", "type": "end", "name": "End", "config": {} }
@@ -165,9 +161,12 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
                 Localize("AiCreation.MetadataTooLarge", "The Workflow name or description exceeds the allowed size."));
         }
 
-        if (!string.Equals(request.TriggerType?.Trim(), "manual", StringComparison.OrdinalIgnoreCase))
+        var trigger = NeuCharWorkflowAiCreationRules.NormalizeTrigger(request.TriggerType, request.TriggerConfigJson);
+        if (!trigger.Success)
         {
-            return Failure("trigger-not-allowed", Localize("AiCreation.TriggerNotAllowed", "AI-created Workflows currently support only a manual trigger."));
+            return Failure(
+                trigger.ErrorCode ?? "trigger-not-allowed",
+                Localize("AiCreation.TriggerNotAllowed", trigger.ErrorMessage ?? "AI-created Workflows support a manual trigger or a daily fixed-time trigger."));
         }
 
         if (string.IsNullOrWhiteSpace(request.GraphJson) || request.GraphJson.Length > 1_000_000)
@@ -203,9 +202,9 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
             .Where(node => node.Type?.EndsWith("trigger", StringComparison.OrdinalIgnoreCase) == true)
             .ToList();
         if (triggerNodes.Count != 1 ||
-            !string.Equals(triggerNodes[0].Type, "manual-trigger", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(triggerNodes[0].Type, trigger.TriggerNodeType, StringComparison.OrdinalIgnoreCase))
         {
-            return Failure("manual-trigger-required", Localize("AiCreation.ManualTriggerRequired", "The graph must contain exactly one manual trigger."));
+            return Failure("trigger-required", Localize("AiCreation.TriggerRequired", "The graph must contain exactly one trigger that matches the requested trigger type."));
         }
 
         if (graph.Nodes.Count(node => string.Equals(node.Type, "end", StringComparison.OrdinalIgnoreCase)) != 1)
@@ -237,7 +236,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
         {
             return Failure(
                 "disconnected-node",
-                Localize("AiCreation.DisconnectedNode", "Every AI-created Workflow node must be connected to the manual trigger."));
+                Localize("AiCreation.DisconnectedNode", "Every AI-created Workflow node must be connected to the trigger."));
         }
 
         var referenceError = await _workflowEngine
@@ -283,6 +282,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
 
         try
         {
+            var trigger = NeuCharWorkflowAiCreationRules.NormalizeTrigger(request.TriggerType, request.TriggerConfigJson);
             var detail = await _workflowAppService.SaveAsync(
                 new SaveWorkflowCommand(
                     0,
@@ -290,8 +290,8 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
                     request.Description,
                     validation.NormalizedGraphJson,
                     request.Enabled,
-                    "manual",
-                    "{}",
+                    trigger.TriggerType,
+                    trigger.TriggerConfigJson,
                     SaveSource: "manual"),
                 adminUserId,
                 cancellationToken).ConfigureAwait(false);
@@ -309,7 +309,7 @@ public sealed class NeuCharWorkflowCreationProvider : IWorkflowCreationProvider
                 false,
                 0,
                 request.Name,
-                "manual",
+                request.TriggerType,
                 false,
                 "create-failed",
                 ex.Message);

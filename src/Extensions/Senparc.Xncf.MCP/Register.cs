@@ -59,6 +59,7 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Server;
 using Senparc.CO2NET.HttpUtility;
 using Senparc.CO2NET.RegisterServices;
+using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Database;
@@ -79,6 +80,8 @@ using Senparc.CO2NET.Extensions;
 using Senparc.CO2NET.Helpers;
 using ModelContextProtocol.Protocol;
 using Senparc.Xncf.MCP.Abstractions;
+using ModelContextProtocol.AspNetCore;
+using Senparc.Xncf.MCP.OHS.Local;
 
 namespace Senparc.Xncf.MCP
 {
@@ -105,6 +108,89 @@ namespace Senparc.Xncf.MCP
         public override string Description => RegisterText.Description;
 
         public override bool EnableMcpServer => true;
+
+        public override void AddMcpServer(IServiceCollection services, IXncfRegister xncfRegister)
+        {
+            var serverName = GetMcpServerName();
+            try
+            {
+                var assembly = xncfRegister.GetType().Assembly;
+                var mcpServerBuilder = services.AddMcpServer(opt =>
+                {
+                    opt.ServerInfo = new Implementation()
+                    {
+                        Name = serverName,
+                        Version = this.Version,
+                    };
+                })
+                .WithHttpTransport(options =>
+                {
+                    options.ConfigureSessionOptions = (httpContext, mcpOptions, _) =>
+                    {
+                        mcpOptions.ToolCollection ??= new McpServerPrimitiveCollection<McpServerTool>();
+                        if (McpInboundGatewayAccess.IsInboundPath(httpContext.Request.Path.Value))
+                        {
+                            mcpOptions.ToolCollection.Clear();
+                            foreach (var tool in NcfSystemMcpToolCatalog.CreateTools())
+                            {
+                                mcpOptions.ToolCollection.Add(tool);
+                            }
+                        }
+                        else
+                        {
+                            foreach (var tool in mcpOptions.ToolCollection
+                                .Where(item => item.ProtocolTool.Name.StartsWith("ncf_", StringComparison.OrdinalIgnoreCase))
+                                .ToList())
+                            {
+                                mcpOptions.ToolCollection.Remove(tool);
+                            }
+                        }
+
+                        return Task.CompletedTask;
+                    };
+                })
+                .WithToolsFromAssembly(assembly);
+
+                XncfRegisterManager.McpServerInfoCollection[serverName] = new Ncf.XncfBase.MCP.McpServerInfo()
+                {
+                    ServerName = serverName,
+                    XncfName = Name,
+                    XncfUid = Uid
+                };
+            }
+            catch (Exception ex)
+            {
+                SenparcTrace.BaseExceptionLog(ex);
+                Console.WriteLine($"MCP 服务注册失败（{this.Name}）：{ex.Message}");
+            }
+        }
+
+        public override void UseMcpServer(IApplicationBuilder app, IRegisterService registerService)
+        {
+            base.UseMcpServer(app, registerService);
+            if (app is not IEndpointRouteBuilder endpoints)
+            {
+                return;
+            }
+
+            try
+            {
+                endpoints.MapMcp(McpInboundGatewayAccess.Route);
+                XncfRegisterManager.McpServerInfoCollection["ncf-mcp-server-system"] = new Ncf.XncfBase.MCP.McpServerInfo()
+                {
+                    ServerName = "ncf-mcp-server-system",
+                    XncfName = Name,
+                    XncfUid = Uid,
+                    McpRoute = McpInboundGatewayAccess.Route
+                };
+                Console.WriteLine($"启用 MCP 服务（NCF System）：{McpInboundGatewayAccess.Route}");
+            }
+            catch (Exception ex)
+            {
+                SenparcTrace.BaseExceptionLog(ex);
+                Console.WriteLine($"NCF 系统 MCP 路由注册失败：{ex.Message}");
+            }
+        }
 
     /// <inheritdoc/>
     public override async Task InstallOrUpdateAsync(IServiceProvider serviceProvider, InstallOrUpdate installOrUpdate)
@@ -164,6 +250,7 @@ namespace Senparc.Xncf.MCP
                 services.AddScoped<IMcpEndpointGateway, McpEndpointGateway>();
             services.AddScoped<PublishedMcpServerService>(provider => new PublishedMcpServerService(
                 XncfRegisterManager.McpServerInfoCollection, provider.GetRequiredService<EndpointDataSource>()));
+            services.AddScoped<McpInboundGatewayService>();
 
             return base.AddXncfModule(services, configuration, env);
         }
@@ -174,6 +261,8 @@ namespace Senparc.Xncf.MCP
         {
             // var ncfMcpServerService = new McpServerService();
             // ncfMcpServerService.Start();
+
+            app.UseMiddleware<McpInboundGatewayMiddleware>();
 
             app.UseStaticFiles(new StaticFileOptions
             {

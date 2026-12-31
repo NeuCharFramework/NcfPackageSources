@@ -1957,6 +1957,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Oracle
                     b.Property<string>("HeadImgUrl")
                         .HasColumnType("NVARCHAR2(2000)");
 
+                    b.Property<bool>("IsBlacklisted")
+                        .HasColumnType("NUMBER(1)");
+
                     b.Property<string>("Language")
                         .HasColumnType("NVARCHAR2(2000)");
 
@@ -2006,7 +2009,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Migrations.Oracle
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MpAccountId");
+                    b.HasIndex("MpAccountId", "IsBlacklisted");
 
                     b.ToTable("WeixinManager_WeixinUser");
                 });

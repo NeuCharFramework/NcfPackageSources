@@ -1591,13 +1591,13 @@
   <data name="Frontend.Admin.ValueDevicePairingRequestsAreWaitingForReview" xml:space="preserve"><value>{0} device pairing requests are waiting for review.</value></data>
   <data name="Frontend.Admin.ThereAreNoPendingDevicePairingRequests" xml:space="preserve"><value>There are no pending device pairing requests.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Capabilities.Description" xml:space="preserve"><value>List safe triggers, nodes, and FunctionRender choices available for AI Workflow creation. Call this before designing a graph.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Validate a proposed safe Workflow graph without saving it. The graph must contain one manual trigger and one end node.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Validate a proposed safe Workflow graph without saving it. The graph must contain one matching trigger and one end node.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Create.Description" xml:space="preserve"><value>Create and optionally enable a validated Workflow. This operation always requires explicit administrator approval.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Name" xml:space="preserve"><value>Workflow name, at most 200 characters.</value></data>
   <data name="NeuCharChat.WorkflowCreation.DescriptionField" xml:space="preserve"><value>Optional Workflow description.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>The only supported AI-created trigger is manual.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>Use manual for operator-triggered Workflows, or interval with a daily fixed-time schedule.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Graph" xml:space="preserve"><value>JSON graph with nodes and edges. Use node types and FunctionRender references returned by workflow_get_creation_capabilities.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Enable after creation. Manual-trigger Workflows remain operator-triggered.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Enable after creation. Daily scheduled Workflows start automatically at the configured time.</value></data>
   <data name="NeuCharChat.OllamaToolSupportRequired" xml:space="preserve"><value>Ollama model {0} does not support tool calling. Switch to Simple chat mode, or select a model that declares the tools capability.</value></data>
   <data name="NeuCharChat.PromptShotting" xml:space="preserve"><value>Prompt Shotting</value></data>
   <data name="NeuCharChat.PromptShotting.Range" xml:space="preserve"><value>Select a range</value></data>
@@ -1696,4 +1696,5 @@
   <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Connection lost; the task outcome is unknown. Check the conversation and trajectory before resending; tools may already have run.</value></data>
   <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Wait for the attachment upload to finish before switching pages.</value></data>
   <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Could not restore the chat draft. Check the original window.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.TriggerConfig" xml:space="preserve"><value>Required for interval triggers. Use {"scheduleMode":"daily","dailyHour":9,"dailyMinute":0,"timeZone":"Asia/Shanghai"}.</value></data>
 </root>

@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20261231
+    Change description: Move official-account diagnostics into per-account dialogs.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +30,7 @@ using Senparc.Ncf.Service;
 using Senparc.Weixin.MP.Containers;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
+using Senparc.Xncf.WeixinManager.Domain.Services;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,6 +42,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         public PagedList<MpAccountDto> MpAccountDtos { get; set; }
 
         private readonly ServiceBase<Domain.Models.DatabaseModel.MpAccount> _mpAccountService;
+        private readonly WeixinOperationsService _operations;
         private int pageCount = 20;
 
 
@@ -46,9 +51,86 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
         /// </summary>
         /// <param name="xncfModuleService">The module service used by the base administration model.</param>
         /// <param name="mpAccountService">The service used to query and delete public accounts.</param>
-        public MpAccount_IndexModel(Lazy<XncfModuleService> xncfModuleService, ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService) : base(xncfModuleService)
+        public MpAccount_IndexModel(
+            Lazy<XncfModuleService> xncfModuleService,
+            ServiceBase<Domain.Models.DatabaseModel.MpAccount> mpAccountService,
+            WeixinOperationsService operations) : base(xncfModuleService)
         {
             _mpAccountService = mpAccountService;
+            _operations = operations;
+        }
+
+        public async Task<IActionResult> OnGetCallbackIpsAjaxAsync(int accountId)
+        {
+            try
+            {
+                return Ok(new { items = await _operations.GetCallbackIpsAsync(accountId, User?.Identity?.Name) });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<string>() }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnGetApiDomainIpsAjaxAsync(int accountId)
+        {
+            try
+            {
+                return Ok(new { items = await _operations.GetApiDomainIpsAsync(accountId, User?.Identity?.Name) });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<string>() }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostCallbackCheckAjaxAsync([FromBody] CallbackCheckRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get(
+                    "Account.CallbackCheckInvalid", "Choose dns, ping, or all for the callback check."));
+            }
+
+            try
+            {
+                return Ok(await _operations.CheckCallbackAsync(
+                    request.AccountId, request.Action, request.Operator, User?.Identity?.Name).ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostClearQuotaAjaxAsync([FromBody] AccountIdRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("Account.ClearQuotaFailed", "Failed to clear the API quota."));
+            }
+
+            try
+            {
+                await _operations.ClearQuotaAsync(request.AccountId, User?.Identity?.Name).ConfigureAwait(false);
+                return Ok(new { cleared = true });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public sealed class AccountIdRequest
+        {
+            public int AccountId { get; set; }
+        }
+
+        public sealed class CallbackCheckRequest
+        {
+            public int AccountId { get; set; }
+            public string Action { get; set; }
+            public string Operator { get; set; }
         }
 
         /// <summary>

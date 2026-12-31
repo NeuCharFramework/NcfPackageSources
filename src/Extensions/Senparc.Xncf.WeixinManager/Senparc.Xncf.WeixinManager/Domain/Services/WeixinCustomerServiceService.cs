@@ -31,6 +31,8 @@ public sealed class WeixinCustomerServiceService
     private readonly MpAccountService _accounts;
     private readonly ServiceBase<WeixinCustomerServiceConversation> _conversations;
     private readonly ServiceBase<WeixinCustomerServiceMessage> _messages;
+    private readonly ServiceBase<WeixinUser> _users;
+    private readonly ServiceBase<WeixinMessageRecord> _messageRecords;
     private readonly WeixinAuditLogService _audit;
     private readonly IReadOnlyList<IAdminAssigneeDirectory> _assigneeDirectories;
 
@@ -38,12 +40,16 @@ public sealed class WeixinCustomerServiceService
         MpAccountService accounts,
         ServiceBase<WeixinCustomerServiceConversation> conversations,
         ServiceBase<WeixinCustomerServiceMessage> messages,
+        ServiceBase<WeixinUser> users,
+        ServiceBase<WeixinMessageRecord> messageRecords,
         WeixinAuditLogService audit,
         IEnumerable<IAdminAssigneeDirectory> assigneeDirectories)
     {
         _accounts = accounts;
         _conversations = conversations;
         _messages = messages;
+        _users = users;
+        _messageRecords = messageRecords;
         _audit = audit;
         _assigneeDirectories = assigneeDirectories?.ToArray()
             ?? Array.Empty<IAdminAssigneeDirectory>();
@@ -129,17 +135,94 @@ public sealed class WeixinCustomerServiceService
         int pageSize = 50)
     {
         var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim();
+        var assigneeFilter = WeixinCustomerServiceDeskRules.NormalizeAssigneeFilter(assignedAdminUserId);
         var items = await _conversations.GetObjectListAsync(
                 pageIndex,
                 pageSize,
                 item => item.MpAccountId == accountId
                     && (normalizedStatus == null || item.Status == normalizedStatus)
-                    && (!assignedAdminUserId.HasValue ||
-                        item.AssignedAdminUserId == assignedAdminUserId),
+                    && (!assigneeFilter.HasValue ||
+                        item.AssignedAdminUserId == assigneeFilter),
                 item => item.LastMessageAt,
                 OrderingType.Descending)
             .ConfigureAwait(false);
         return items?.ToList() ?? new List<WeixinCustomerServiceConversation>();
+    }
+
+    public async Task<WeixinCustomerServiceConversation> StartConversationAsync(
+        int accountId,
+        string openId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedOpenId = WeixinCustomerServiceDeskRules.NormalizeOpenId(openId);
+        if (accountId <= 0 || string.IsNullOrWhiteSpace(normalizedOpenId))
+        {
+            throw new ArgumentException("客服会话参数无效。");
+        }
+
+        var conversation = await GetOrCreateConversationAsync(
+                accountId,
+                normalizedOpenId,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (string.Equals(conversation.Status, "closed", StringComparison.OrdinalIgnoreCase))
+        {
+            conversation.Reopen();
+            await _conversations.SaveObjectAsync(conversation).ConfigureAwait(false);
+        }
+
+        return conversation;
+    }
+
+    public async Task<IReadOnlyList<WeixinCustomerServiceDeskItem>> GetDeskConversationsAsync(
+        int accountId,
+        string status,
+        int? assignedAdminUserId,
+        string keyword = null,
+        int pageSize = 100)
+    {
+        var normalizedStatus = string.IsNullOrWhiteSpace(status) ? null : status.Trim();
+        var assigneeFilter = WeixinCustomerServiceDeskRules.NormalizeAssigneeFilter(assignedAdminUserId);
+        var normalizedKeyword = WeixinAccountLookupRules.NormalizeKeyword(keyword);
+        var conversations = (await _conversations.GetFullListAsync(
+                    item => item.MpAccountId == accountId
+                        && (normalizedStatus == null || item.Status == normalizedStatus)
+                        && (!assigneeFilter.HasValue ||
+                            item.AssignedAdminUserId == assigneeFilter))
+                .ConfigureAwait(false))
+            ?.OrderByDescending(item => item.LastMessageAt)
+            .ToList()
+            ?? new List<WeixinCustomerServiceConversation>();
+
+        if (normalizedKeyword.Length > 0)
+        {
+            var matchedUsers = await _users.GetFullListAsync(
+                    user => user.MpAccountId == accountId
+                        && (user.OpenId.Contains(normalizedKeyword)
+                            || user.NickName.Contains(normalizedKeyword)
+                            || (user.Remark != null && user.Remark.Contains(normalizedKeyword))))
+                .ConfigureAwait(false);
+            var matchedOpenIds = new HashSet<string>(
+                (matchedUsers ?? Enumerable.Empty<WeixinUser>()).Select(user => user.OpenId),
+                StringComparer.Ordinal);
+            conversations = conversations
+                .Where(item => item.OpenId.Contains(normalizedKeyword)
+                    || matchedOpenIds.Contains(item.OpenId))
+                .ToList();
+        }
+
+        conversations = conversations.Take(pageSize).ToList();
+        return await EnrichDeskItemsAsync(accountId, conversations).ConfigureAwait(false);
+    }
+
+    public async Task<WeixinCustomerServiceDeskItem> GetDeskConversationAsync(int conversationId)
+    {
+        var conversation = await GetConversationAsync(conversationId).ConfigureAwait(false);
+        var items = await EnrichDeskItemsAsync(
+                conversation.MpAccountId,
+                new[] { conversation })
+            .ConfigureAwait(false);
+        return items[0];
     }
 
     public async Task<IReadOnlyList<WeixinCustomerServiceMessage>> GetMessagesAsync(
@@ -351,6 +434,63 @@ public sealed class WeixinCustomerServiceService
             await _messages.SaveObjectAsync(message).ConfigureAwait(false);
             throw;
         }
+    }
+
+    private async Task<IReadOnlyList<WeixinCustomerServiceDeskItem>> EnrichDeskItemsAsync(
+        int accountId,
+        IReadOnlyList<WeixinCustomerServiceConversation> conversations)
+    {
+        if (conversations == null || conversations.Count == 0)
+        {
+            return Array.Empty<WeixinCustomerServiceDeskItem>();
+        }
+
+        var openIds = conversations.Select(item => item.OpenId).Distinct().ToList();
+        var conversationIds = conversations.Select(item => item.Id).ToList();
+        var users = await _users.GetFullListAsync(
+                user => user.MpAccountId == accountId && openIds.Contains(user.OpenId))
+            .ConfigureAwait(false);
+        var inboundMessages = await _messages.GetFullListAsync(
+                message => conversationIds.Contains(message.ConversationId)
+                    && message.Direction == "inbound")
+            .ConfigureAwait(false);
+        var records = await _messageRecords.GetFullListAsync(
+                record => record.MpAccountId == accountId && openIds.Contains(record.OpenId))
+            .ConfigureAwait(false);
+
+        var usersByOpenId = (users ?? Enumerable.Empty<WeixinUser>())
+            .GroupBy(user => user.OpenId)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var inboundByConversation = (inboundMessages ?? Enumerable.Empty<WeixinCustomerServiceMessage>())
+            .GroupBy(message => message.ConversationId)
+            .ToDictionary(group => group.Key, group => group.Max(message => message.MessageAt));
+        var recordsByOpenId = (records ?? Enumerable.Empty<WeixinMessageRecord>())
+            .GroupBy(record => record.OpenId)
+            .ToDictionary(group => group.Key, group => group.Max(record => record.ReceivedAt), StringComparer.Ordinal);
+        var now = DateTime.UtcNow;
+
+        return conversations.Select(conversation =>
+        {
+            usersByOpenId.TryGetValue(conversation.OpenId, out var user);
+            inboundByConversation.TryGetValue(conversation.Id, out var inboundAt);
+            recordsByOpenId.TryGetValue(conversation.OpenId, out var recordAt);
+            var lastInboundAt = WeixinCustomerServiceDeskRules.LatestInteraction(
+                inboundAt == default ? null : inboundAt,
+                recordAt == default ? null : recordAt);
+            return new WeixinCustomerServiceDeskItem(
+                conversation.Id,
+                conversation.OpenId,
+                user?.NickName,
+                user?.Remark,
+                user?.HeadImgUrl,
+                conversation.Status,
+                conversation.AssignedAdminUserId,
+                conversation.LastMessagePreview,
+                conversation.UnreadCount,
+                conversation.LastMessageAt,
+                lastInboundAt,
+                WeixinCustomerServiceDeskRules.CanSendCustomMessage(lastInboundAt, now));
+        }).ToList();
     }
 
     private async Task<WeixinCustomerServiceConversation> GetConversationAsync(int id)

@@ -73,7 +73,17 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         Task<WxJsonResult> DeleteAsync(
             string accessTokenOrAppId, string mediaId, int timeOut);
+
+        Task<WeixinMediaDownloadResult> DownloadAsync(
+            string accessTokenOrAppId, string mediaId, int timeOut);
     }
+
+    public sealed record WeixinMediaDownloadResult(
+        bool Success,
+        byte[] Content,
+        string ContentType,
+        string ErrorCode,
+        string ErrorMessage);
 
     /// <summary>Calls only the permanent-media APIs supplied by Senparc.Weixin.MP.</summary>
     public sealed class SenparcWeixinMediaApiClient : IWeixinMediaApiClient
@@ -100,6 +110,52 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string accessTokenOrAppId, string mediaId, int timeOut)
             => MediaApi.DeleteForeverMediaAsync(
                 accessTokenOrAppId, mediaId, timeOut);
+
+        public async Task<WeixinMediaDownloadResult> DownloadAsync(
+            string accessTokenOrAppId, string mediaId, int timeOut)
+        {
+            await using var stream = new System.IO.MemoryStream();
+            await MediaApi.GetForeverMediaAsync(
+                accessTokenOrAppId, mediaId, stream, timeOut).ConfigureAwait(false);
+            var content = stream.ToArray();
+            if (content.Length == 0)
+            {
+                return new WeixinMediaDownloadResult(
+                    false, Array.Empty<byte>(), null, "MEDIA_API_EMPTY_RESPONSE",
+                    "微信永久素材下载未返回内容。");
+            }
+
+            if (content[0] == (byte)'{')
+            {
+                var json = System.Text.Encoding.UTF8.GetString(content);
+                try
+                {
+                    using var document = System.Text.Json.JsonDocument.Parse(json);
+                    var root = document.RootElement;
+                    var errorCode = root.TryGetProperty("errcode", out var errcode)
+                        ? errcode.ToString()
+                        : "MEDIA_API_JSON_RESPONSE";
+                    var errorMessage = root.TryGetProperty("errmsg", out var errmsg)
+                        ? errmsg.GetString()
+                        : "微信永久素材下载返回了错误信息。";
+                    return new WeixinMediaDownloadResult(
+                        false, Array.Empty<byte>(), null, errorCode, errorMessage);
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    return new WeixinMediaDownloadResult(
+                        false, Array.Empty<byte>(), null, "MEDIA_API_JSON_RESPONSE",
+                        "微信永久素材下载返回了无法识别的结果。");
+                }
+            }
+
+            return new WeixinMediaDownloadResult(
+                true,
+                content,
+                WeixinOfficialMediaStore.DetectContentType(content),
+                null,
+                null);
+        }
     }
 
     /// <summary>Allows inventory operations to persist account-scoped audit records.</summary>

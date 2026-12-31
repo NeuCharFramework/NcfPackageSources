@@ -279,6 +279,9 @@ test('high-value page sections keep contextual help beside their controls', () =
         ['src/Extensions/Senparc.Xncf.PromptRange/Areas/Admin/Pages/PromptRange/Model.cshtml', 'prompts.models'],
         ['src/Extensions/Senparc.Xncf.PromptRange/Areas/Admin/Pages/PromptRange/Skill.cshtml', 'prompts.skills'],
         ['src/Extensions/Senparc.Xncf.MCP/Areas/Admin/Pages/MCP/Index.cshtml', 'mcp.home'],
+        ['src/Extensions/Senparc.Xncf.MCP/Areas/Admin/Pages/MCP/Index.cshtml', 'mcp.system-gateway'],
+        ['src/Extensions/Senparc.Xncf.NeuCharWorkflow/Areas/Admin/Pages/NeuCharWorkflow/Index.cshtml', 'workflow.daily'],
+        ['src/Extensions/Senparc.Xncf.NeuCharChat/Areas/Admin/Pages/NeuCharChat/Chat.cshtml', 'admin.chat.daily-workflow'],
         ['src/Extensions/Senparc.Xncf.Sandbox/Areas/Admin/Pages/Sandbox/Index.cshtml', 'sandbox.manage'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Index.cshtml', 'weixin.overview'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Platform.cshtml', 'weixin.platforms'],
@@ -306,12 +309,12 @@ test('substantial help opens its owning guide directly, not the general director
         ['start/xncf-develop/isolated-xncf-development', ['builder.preview']],
         ['admin-operations', ['admin.config', 'admin.accounts', 'agents.hub', 'modules.database-sample']],
         ['admin-logs', ['admin.logs', 'admin.logs.details']],
-        ['adminchat', ['admin.chat', 'admin.harness', 'admin.attachments']],
+        ['adminchat', ['admin.chat', 'admin.chat.daily-workflow', 'admin.harness', 'admin.attachments']],
         ['adminchat-memory', ['admin.memory', 'admin.memory.modes', 'admin.memory.entries', 'admin.memory.loaded', 'admin.memory.markdown', 'admin.memory.system']],
-        ['neubell-webhooks', ['admin.neubell']],
+        ['neubell-webhooks', ['admin.neubell', 'admin.inbox']],
         ['change-approval', ['admin.change-approval']],
-        ['neuchar-pivot', ['pivot.boards', 'pivot.aggregate', 'pivot.access']],
-        ['mcp-manager', ['mcp.home', 'mcp.connections']],
+        ['neuchar-pivot', ['pivot.boards', 'pivot.aggregate', 'pivot.access', 'pivot.virtual-pages', 'pivot.editor']],
+        ['mcp-manager', ['mcp.home', 'mcp.connections', 'mcp.system-gateway']],
         ['connectors', ['connectors.manage', 'connectors.microsoft365']],
         ['aikernel-admin', ['ai.models', 'ai.vectors', 'ai.tokens', 'ai.dashboard']],
         ['aikernel-local-fine-tuning', ['ai.fine-tuning', 'ai.workers']],
@@ -321,12 +324,12 @@ test('substantial help opens its owning guide directly, not the general director
         ['file-manager', ['files.manage', 'files.uploads']],
         ['agents-manager', ['agents.manage']],
         ['agents-manager-3d-status', ['agents.status']],
-        ['neuchar-workflow', ['workflow.designer', 'workflow.tasks', 'workflow.replay', 'workflow.analytics']],
+        ['neuchar-workflow', ['workflow.designer', 'workflow.daily', 'workflow.tasks', 'workflow.replay', 'workflow.analytics']],
         ['workspace-adminchat', ['workspace.manage', 'workspace.permissions', 'desktop.pairing']],
         ['sandbox-environment', ['sandbox.manage', 'sandbox.setup']],
         ['dynamic-data', ['dynamic.home', 'dynamic.tables', 'dynamic.layouts', 'dynamic.pages', 'dynamic.render']],
         ['senmapic', ['crawler.tasks', 'crawler.detail']],
-        ['weixin-manager', ['weixin.overview', 'weixin.platforms', 'weixin.accounts', 'weixin.settings', 'weixin.menu', 'weixin.users', 'weixin.articles', 'weixin.operations', 'weixin.customer-service', 'weixin.message-handler']],
+        ['weixin-manager', ['weixin.overview', 'weixin.platforms', 'weixin.accounts', 'weixin.settings', 'weixin.menu', 'weixin.users', 'weixin.unified-user', 'weixin.articles', 'weixin.operations', 'weixin.comments', 'weixin.customer-service', 'weixin.message-handler', 'weixin.token-health', 'weixin.oauth', 'weixin.draft', 'weixin.media', 'weixin.analytics', 'weixin.blacklist', 'weixin.semantic', 'weixin.audit', 'weixin.miniprogram', 'weixin.payment', 'weixin.work', 'weixin.openplatform', 'weixin.commerce']],
         ['weixin-bot', ['weixin.claw', 'weixin.integration']]
     ];
     const classified = [];
@@ -356,6 +359,9 @@ test('audited chapters describe the specific controls in both languages', { skip
         ['modules.functions', /Function/, /Function/, /参数/, /parameters/],
         ['mcp.home', /MCP Manager/, /MCP Manager/, /本站发布/, /published by this host/],
         ['mcp.connections', /客户端连接配置/, /client connection configuration/, /保存前测试/, /Test before saving/],
+        ['mcp.system-gateway', /NCF 系统 MCP 入口/, /NCF system MCP gateway/, /默认关闭/, /closed by default/],
+        ['admin.chat.daily-workflow', /每日定时工作流/, /daily workflow/, /批准/, /approve/],
+        ['workflow.daily', /每日定时工作流/, /Daily scheduled workflows/, /Asia\/Shanghai/, /Asia\/Shanghai/],
         ['ai.fine-tuning', /微调管理/, /fine-tuning management/, /数据集/, /dataset/],
         ['ai.vectors', /向量/, /Vector/, /不是 AdminChat/, /not AdminChat/],
         ['knowledge.create', /新建知识库/, /Create a knowledge base/, /Embedding/, /embedding/],
@@ -376,7 +382,11 @@ test('audited chapters describe the specific controls in both languages', { skip
         ['weixin.overview', /公众号控制中心/, /Official account control center/, /查看用户/, /View users/],
         ['weixin.platforms', /微信平台中心/, /Weixin platform center/, /五类|平台/, /five|platform/],
         ['weixin.customer-service', /客服管理/, /Customer service/, /会话/, /conversation/],
-        ['weixin.message-handler', /消息处理器/, /Message handler/, /自动回复|消息/, /automation|message/]
+        ['weixin.message-handler', /消息处理器/, /Message handler/, /自动回复|消息/, /automation|message/],
+        ['weixin.token-health', /Token 健康/, /Token health/, /检查/, /check/],
+        ['weixin.semantic', /语义查询/, /Semantic query/, /只读/, /read-only/],
+        ['admin.inbox', /个人站内信/, /Personal inbox/, /NeuBell/, /NeuBell/],
+        ['pivot.virtual-pages', /虚拟页面/, /virtual pages/, /草稿/, /draft/]
     ];
     for (const [topic, zhTitle, enTitle, zhContent, enContent] of contracts) {
         assert.ok(context.window.NcfDocHelpCatalog.topics[topic], topic);

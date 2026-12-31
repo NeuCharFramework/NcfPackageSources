@@ -48,4 +48,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>承認待ち {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>アクティブなセッション {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>デスクトップでtokenを空にすると、5分間有効なペアリングコードが生成されます。承認前にペアリングコードと送信元アドレスを確認してください。セッショントークンは24時間有効で、バックグラウンドには表示されず、いつでも取り消せます。</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

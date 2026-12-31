@@ -951,6 +951,20 @@
   <data name="Media.Empty" xml:space="preserve"><value>暂无素材</value></data>
   <data name="Media.Upload" xml:space="preserve"><value>上传素材</value></data>
   <data name="Media.UploadFailed" xml:space="preserve"><value>素材上传失败</value></data>
+  <data name="Media.Preview" xml:space="preserve"><value>预览</value></data>
+  <data name="Media.PreviewLoading" xml:space="preserve"><value>正在载入预览</value></data>
+  <data name="Media.SyncHint" xml:space="preserve"><value>本页会按 media_id 比对本地记录和微信素材。预览优先读取本地文件，没有本地文件时再从微信下载并保存。</value></data>
+  <data name="Media.SyncSynced" xml:space="preserve"><value>已同步</value></data>
+  <data name="Media.SyncDifferent" xml:space="preserve"><value>有差异</value></data>
+  <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>仅线上</value></data>
+  <data name="Media.SyncLocalOnly" xml:space="preserve"><value>仅本地</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>当前素材数量较多，仅本地项会在素材总数不超过 200 时显示。</value></data>
+  <data name="Media.UpdatedAt" xml:space="preserve"><value>更新时间</value></data>
+  <data name="Media.Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Media.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Media.DeleteTitle" xml:space="preserve"><value>确认删除</value></data>
+  <data name="Media.DeleteConfirm" xml:space="preserve"><value>删除后将从微信公众号永久素材库移除，且无法恢复。确定继续吗？</value></data>
+  <data name="Media.DeleteFailed" xml:space="preserve"><value>素材删除失败</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>运营数据加载失败</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>规则保存失败</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>模板消息发送失败</value></data>
@@ -1212,4 +1226,272 @@
   <data name="Mp.Draft.MediaIdRequired" xml:space="preserve"><value>草稿参数不完整。</value></data>
   <data name="Mp.Draft.ImportEmpty" xml:space="preserve"><value>微信草稿没有可编辑的图文。</value></data>
   <data name="Mp.Draft.ImportedChangeNote" xml:space="preserve"><value>从微信草稿导入</value></data>
+  <data name="Operations.SelectMedia" xml:space="preserve"><value>从素材库选择</value></data>
+  <data name="Operations.MediaPickerHint" xml:space="preserve"><value>图文群发请选择草稿或图文素材。图片、语音和视频会按对应类型发送。</value></data>
+  <data name="Operations.MediaEmpty" xml:space="preserve"><value>暂无可用于群发的素材或草稿</value></data>
+  <data name="Operations.NameRequired" xml:space="preserve"><value>请填写任务名称</value></data>
+  <data name="Operations.MediaIdRequired" xml:space="preserve"><value>请填写或选择 media_id</value></data>
+  <data name="Operations.TagIdRequired" xml:space="preserve"><value>请填写或选择标签</value></data>
+  <data name="Operations.GroupSubmitted" xml:space="preserve"><value>群发任务已提交</value></data>
+  <data name="Picker.SelectUser" xml:space="preserve"><value>选择用户</value></data>
+  <data name="Picker.SelectTag" xml:space="preserve"><value>选择标签</value></data>
+  <data name="Picker.UserTitle" xml:space="preserve"><value>选择用户</value></data>
+  <data name="Picker.TagTitle" xml:space="preserve"><value>选择标签</value></data>
+  <data name="Picker.MediaTitle" xml:space="preserve"><value>选择素材</value></data>
+  <data name="Picker.NickName" xml:space="preserve"><value>昵称</value></data>
+  <data name="Picker.Remark" xml:space="preserve"><value>备注</value></data>
+  <data name="Picker.Use" xml:space="preserve"><value>使用</value></data>
+  <data name="Picker.UseSelected" xml:space="preserve"><value>使用所选用户</value></data>
+  <data name="Picker.UserEmpty" xml:space="preserve"><value>暂无匹配用户，请先同步关注者或调整检索条件</value></data>
+  <data name="Picker.TagEmpty" xml:space="preserve"><value>暂无标签，请先在用户管理中同步标签</value></data>
+  <data name="Picker.TagCount" xml:space="preserve"><value>人数</value></data>
+  <data name="Picker.UserLoadFailed" xml:space="preserve"><value>用户列表加载失败</value></data>
+  <data name="Picker.TagLoadFailed" xml:space="preserve"><value>标签列表加载失败</value></data>
+  <data name="Picker.SelectPayment" xml:space="preserve"><value>选择订单</value></data>
+  <data name="Picker.PaymentTitle" xml:space="preserve"><value>选择支付记录</value></data>
+  <data name="Picker.PaymentSearch" xml:space="preserve"><value>商户订单号、微信订单号或退款单号</value></data>
+  <data name="Picker.PaymentEmpty" xml:space="preserve"><value>暂无匹配的本地支付记录</value></data>
+  <data name="Picker.PaymentLoadFailed" xml:space="preserve"><value>支付记录加载失败</value></data>
+  <data name="Picker.SelectMember" xml:space="preserve"><value>选择成员</value></data>
+  <data name="Picker.MemberTitle" xml:space="preserve"><value>选择成员</value></data>
+  <data name="Picker.MemberSearch" xml:space="preserve"><value>姓名、UserId、职位或手机</value></data>
+  <data name="Picker.MemberEmpty" xml:space="preserve"><value>暂无匹配成员，请先选择部门并读取通讯录</value></data>
+  <data name="Picker.MemberLoadFailed" xml:space="preserve"><value>成员列表加载失败</value></data>
+  <data name="Picker.MemberName" xml:space="preserve"><value>姓名</value></data>
+  <data name="Picker.MemberPosition" xml:space="preserve"><value>职位</value></data>
+  <data name="Picker.SelectContact" xml:space="preserve"><value>选择联系人</value></data>
+  <data name="Picker.ContactTitle" xml:space="preserve"><value>选择外部联系人</value></data>
+  <data name="Picker.ContactSearch" xml:space="preserve"><value>名称、备注或 ExternalUserId</value></data>
+  <data name="Picker.ContactEmpty" xml:space="preserve"><value>暂无匹配联系人，请先选择跟进成员</value></data>
+  <data name="Picker.ContactLoadFailed" xml:space="preserve"><value>联系人列表加载失败</value></data>
+  <data name="Picker.ContactOwnerHint" xml:space="preserve"><value>先选择跟进成员</value></data>
+  <data name="Picker.SelectDepartment" xml:space="preserve"><value>选择部门</value></data>
+  <data name="Blacklist.Title" xml:space="preserve"><value>黑名单</value></data>
+  <data name="Blacklist.TitleHint" xml:space="preserve"><value>同步、拉黑和取消拉黑公众号用户</value></data>
+  <data name="Blacklist.Sync" xml:space="preserve"><value>同步黑名单</value></data>
+  <data name="Blacklist.LoadRemote" xml:space="preserve"><value>读取微信黑名单</value></data>
+  <data name="Blacklist.Add" xml:space="preserve"><value>拉黑用户</value></data>
+  <data name="Blacklist.Remove" xml:space="preserve"><value>取消拉黑</value></data>
+  <data name="Blacklist.AddConfirm" xml:space="preserve"><value>拉黑后用户将无法再与公众号互动，确认继续吗？</value></data>
+  <data name="Blacklist.RemoveConfirm" xml:space="preserve"><value>确认取消拉黑选中用户吗？</value></data>
+  <data name="Blacklist.Empty" xml:space="preserve"><value>当前没有黑名单用户</value></data>
+  <data name="Blacklist.OpenIdHint" xml:space="preserve"><value>输入 OpenId，多个可用换行、逗号或空格分隔</value></data>
+  <data name="Blacklist.Synced" xml:space="preserve"><value>黑名单已同步：微信 {0} 人，新标记 {1} 人，取消标记 {2} 人，本地缺失 {3} 人。</value></data>
+  <data name="Blacklist.Added" xml:space="preserve"><value>已拉黑 {0} 位用户</value></data>
+  <data name="Blacklist.Removed" xml:space="preserve"><value>已取消拉黑 {0} 位用户</value></data>
+  <data name="Blacklist.LoadFailed" xml:space="preserve"><value>黑名单加载失败</value></data>
+  <data name="Blacklist.OperationFailed" xml:space="preserve"><value>黑名单操作失败</value></data>
+  <data name="Blacklist.CertifiedOnly" xml:space="preserve"><value>黑名单接口仅认证公众号或服务号可用。一次最多拉黑或取消拉黑 20 人，列表每次最多返回 1000 个 OpenId。</value></data>
+  <data name="Blacklist.NoSelected" xml:space="preserve"><value>请至少选择一位用户或填写 OpenId</value></data>
+  <data name="Blacklist.OpenIdInvalid" xml:space="preserve"><value>OpenId 无效</value></data>
+  <data name="Blacklist.Status" xml:space="preserve"><value>黑名单</value></data>
+  <data name="Blacklist.Blacklisted" xml:space="preserve"><value>已拉黑</value></data>
+  <data name="Blacklist.NotBlacklisted" xml:space="preserve"><value>未拉黑</value></data>
+  <data name="Blacklist.AllStatus" xml:space="preserve"><value>全部黑名单状态</value></data>
+  <data name="Blacklist.Manage" xml:space="preserve"><value>黑名单管理</value></data>
+  <data name="Blacklist.LocalRecord" xml:space="preserve"><value>本地档案</value></data>
+  <data name="Blacklist.LocalYes" xml:space="preserve"><value>已同步</value></data>
+  <data name="Blacklist.LocalNo" xml:space="preserve"><value>仅微信</value></data>
+  <data name="Blacklist.SelectAccount" xml:space="preserve"><value>请先选择公众号</value></data>
+  <data name="Hub.Blacklist" xml:space="preserve"><value>黑名单</value></data>
+  <data name="Hub.BlacklistHint" xml:space="preserve"><value>集中查看和调整公众号黑名单</value></data>
+  <data name="User.RefreshRemote" xml:space="preserve"><value>从微信刷新资料</value></data>
+  <data name="User.RemoteProfileUpdated" xml:space="preserve"><value>已从微信刷新用户资料</value></data>
+  <data name="Kf.Title" xml:space="preserve"><value>微信客服账号</value></data>
+  <data name="Kf.Refresh" xml:space="preserve"><value>刷新客服账号</value></data>
+  <data name="Kf.AccountHint" xml:space="preserve"><value>客服账号，格式 prefix@alias</value></data>
+  <data name="Kf.Account" xml:space="preserve"><value>客服账号</value></data>
+  <data name="Kf.AccountRequired" xml:space="preserve"><value>请填写 prefix@alias 格式的客服账号</value></data>
+  <data name="Kf.Nickname" xml:space="preserve"><value>客服昵称</value></data>
+  <data name="Kf.NicknameInvalid" xml:space="preserve"><value>客服昵称长度须为 1 到 12 个字符</value></data>
+  <data name="Kf.Password" xml:space="preserve"><value>登录密码</value></data>
+  <data name="Kf.PasswordRequired" xml:space="preserve"><value>请填写客服密码</value></data>
+  <data name="Kf.Add" xml:space="preserve"><value>添加客服</value></data>
+  <data name="Kf.Update" xml:space="preserve"><value>更新客服</value></data>
+  <data name="Kf.InviteWx" xml:space="preserve"><value>邀请微信号</value></data>
+  <data name="Kf.Invite" xml:space="preserve"><value>邀请绑定</value></data>
+  <data name="Kf.InviteRequired" xml:space="preserve"><value>请填写要邀请的微信号</value></data>
+  <data name="Kf.Invited" xml:space="preserve"><value>已发送客服绑定邀请</value></data>
+  <data name="Kf.WorkerId" xml:space="preserve"><value>工号</value></data>
+  <data name="Kf.Online" xml:space="preserve"><value>在线</value></data>
+  <data name="Kf.Accepted" xml:space="preserve"><value>接待中</value></data>
+  <data name="Kf.Sessions" xml:space="preserve"><value>客服会话</value></data>
+  <data name="Kf.Waiting" xml:space="preserve"><value>未接入会话</value></data>
+  <data name="Kf.CreateSession" xml:space="preserve"><value>创建会话</value></data>
+  <data name="Kf.CloseSession" xml:space="preserve"><value>关闭会话</value></data>
+  <data name="Kf.Records" xml:space="preserve"><value>客服聊天记录</value></data>
+  <data name="Kf.Start" xml:space="preserve"><value>开始时间</value></data>
+  <data name="Kf.End" xml:space="preserve"><value>结束时间</value></data>
+  <data name="Kf.LoadRecords" xml:space="preserve"><value>读取聊天记录</value></data>
+  <data name="Kf.RecordRange" xml:space="preserve"><value>聊天记录只能查询一天以内的时间范围</value></data>
+  <data name="Kf.Saved" xml:space="preserve"><value>客服操作已完成</value></data>
+  <data name="Kf.DeleteConfirm" xml:space="preserve"><value>删除客服账号后无法恢复，确认继续吗？</value></data>
+  <data name="Kf.LoadFailed" xml:space="preserve"><value>客服账号加载失败</value></data>
+  <data name="Kf.OperationFailed" xml:space="preserve"><value>客服操作失败</value></data>
+  <data name="Operations.Preview" xml:space="preserve"><value>预览群发</value></data>
+  <data name="Operations.PreviewOpenId" xml:space="preserve"><value>预览 OpenId</value></data>
+  <data name="Operations.PreviewRequired" xml:space="preserve"><value>请填写素材 media_id 和预览 OpenId</value></data>
+  <data name="Operations.PreviewSent" xml:space="preserve"><value>预览消息已发送</value></data>
+  <data name="Operations.LoadSpeed" xml:space="preserve"><value>读取群发速度</value></data>
+  <data name="Operations.SaveSpeed" xml:space="preserve"><value>设置群发速度</value></data>
+  <data name="Operations.SpeedSaved" xml:space="preserve"><value>群发速度已更新</value></data>
+  <data name="Operations.SpeedInvalid" xml:space="preserve"><value>群发速度必须在 0 到 4 之间</value></data>
+  <data name="Operations.DeleteGroupConfirm" xml:space="preserve"><value>删除已群发消息后用户侧可能无法再看到该内容，确认继续吗？</value></data>
+  <data name="OAuth.LongUrl" xml:space="preserve"><value>长链接</value></data>
+  <data name="OAuth.ShortUrl" xml:space="preserve"><value>短链接</value></data>
+  <data name="OAuth.Shorten" xml:space="preserve"><value>生成短链接</value></data>
+  <data name="OAuth.LongUrlRequired" xml:space="preserve"><value>请填写长链接</value></data>
+  <data name="OAuth.ShortUrlFailed" xml:space="preserve"><value>短链接生成失败</value></data>
+  <data name="Kf.Messages" xml:space="preserve"><value>客服消息列表</value></data>
+  <data name="Kf.LoadMessages" xml:space="preserve"><value>读取消息列表</value></data>
+  <data name="Kf.MessageId" xml:space="preserve"><value>起始消息 ID</value></data>
+  <data name="Operations.GroupTaskInvalid" xml:space="preserve"><value>群发任务参数不完整。</value></data>
+  <data name="Operations.GroupTaskNotFound" xml:space="preserve"><value>群发任务不存在。</value></data>
+  <data name="Operations.DeleteGroupMissingId" xml:space="preserve"><value>该群发任务没有可删除的微信消息 ID。</value></data>
+  <data name="Operations.TemplateOpenIdRequired" xml:space="preserve"><value>请填写或选择接收人 OpenId</value></data>
+  <data name="Operations.TemplateIdRequired" xml:space="preserve"><value>请填写或选择模板 ID</value></data>
+  <data name="Operations.TemplateFieldRequired" xml:space="preserve"><value>请填写模板中的全部字段值</value></data>
+  <data name="Operations.TemplateFieldsHint" xml:space="preserve"><value>查询模板后会按所选模板自动填入占位字段，请补全字段值后再发送</value></data>
+  <data name="CustomerService.StartConversation" xml:space="preserve"><value>发起会话</value></data>
+  <data name="CustomerService.SearchConversation" xml:space="preserve"><value>搜索昵称、备注或 OpenId</value></data>
+  <data name="CustomerService.WindowHint" xml:space="preserve"><value>客服消息无需用户进入多客服会话。微信要求用户在 48 小时内与公众号有过互动。</value></data>
+  <data name="CustomerService.WindowClosed" xml:space="preserve"><value>该用户最近 48 小时没有互动，客服消息可能发送失败，可改用模板消息。</value></data>
+  <data name="CustomerService.SendMessage" xml:space="preserve"><value>发消息</value></data>
+  <data name="CustomerService.Text" xml:space="preserve"><value>文本</value></data>
+  <data name="CustomerService.Image" xml:space="preserve"><value>图片</value></data>
+  <data name="CustomerService.Voice" xml:space="preserve"><value>语音</value></data>
+  <data name="CustomerService.Video" xml:space="preserve"><value>视频</value></data>
+  <data name="CustomerService.News" xml:space="preserve"><value>图文</value></data>
+  <data name="CustomerService.StartFailed" xml:space="preserve"><value>无法发起会话</value></data>
+  <data name="CustomerService.KfAdvanced" xml:space="preserve"><value>多客服账号与会话</value></data>
+  <data name="CustomerService.EmptyHint" xml:space="preserve"><value>还没有会话。可点击“发起会话”，从已同步用户中选择对方。</value></data>
+  <data name="CustomerService.MessageRequired" xml:space="preserve"><value>请输入客服消息</value></data>
+  <data name="Operations.LoadRemoteAutoReply" xml:space="preserve"><value>读取微信自动回复</value></data>
+  <data name="Operations.RemoteAutoReplySummary" xml:space="preserve"><value>微信侧当前有 {0} 条关键词自动回复规则</value></data>
+  <data name="Operations.LoadIndustry" xml:space="preserve"><value>读取模板行业</value></data>
+  <data name="Operations.SaveIndustry" xml:space="preserve"><value>设置模板行业</value></data>
+  <data name="Operations.SaveIndustryConfirm" xml:space="preserve"><value>每月只能修改一次模板行业，确认继续吗？</value></data>
+  <data name="Operations.IndustrySaved" xml:space="preserve"><value>模板行业已更新</value></data>
+  <data name="Operations.IndustryCurrent" xml:space="preserve"><value>当前行业：{0}/{1}；第二行业：{2}/{3}</value></data>
+  <data name="Operations.TemplateShortId" xml:space="preserve"><value>模板库编号，例如 TM00015</value></data>
+  <data name="Operations.AddTemplate" xml:space="preserve"><value>添加模板</value></data>
+  <data name="Operations.DeleteTemplate" xml:space="preserve"><value>删除模板</value></data>
+  <data name="Operations.TemplateShortIdInvalid" xml:space="preserve"><value>请填写模板库编号，例如 TM00015</value></data>
+  <data name="Operations.IndustryInvalid" xml:space="preserve"><value>行业编号必须在 1 到 41 之间</value></data>
+  <data name="Operations.TemplateAdded" xml:space="preserve"><value>模板已添加</value></data>
+  <data name="Operations.TemplateDeleted" xml:space="preserve"><value>模板已删除</value></data>
+  <data name="Operations.DeleteTemplateConfirm" xml:space="preserve"><value>删除模板后将无法再使用该模板发送消息，确认继续吗？</value></data>
+  <data name="Kf.UploadHeadimg" xml:space="preserve"><value>上传客服头像</value></data>
+  <data name="Kf.HeadimgInvalid" xml:space="preserve"><value>请上传 JPG 或 PNG 头像</value></data>
+  <data name="Kf.HeadimgTooLarge" xml:space="preserve"><value>头像大小须在 1 字节到 2 MB 之间</value></data>
+  <data name="Kf.HeadimgSaved" xml:space="preserve"><value>客服头像已更新</value></data>
+  <data name="Kf.SessionState" xml:space="preserve"><value>查询会话状态</value></data>
+  <data name="Menu.Conditional" xml:space="preserve"><value>个性化菜单</value></data>
+  <data name="Menu.LoadConditional" xml:space="preserve"><value>读取个性化菜单</value></data>
+  <data name="Menu.TagId" xml:space="preserve"><value>标签 ID</value></data>
+  <data name="Menu.Sex" xml:space="preserve"><value>性别</value></data>
+  <data name="Menu.Country" xml:space="preserve"><value>国家</value></data>
+  <data name="Menu.Province" xml:space="preserve"><value>省份</value></data>
+  <data name="Menu.City" xml:space="preserve"><value>城市</value></data>
+  <data name="Menu.ClientPlatform" xml:space="preserve"><value>客户端系统</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>语言</value></data>
+  <data name="Menu.CreateConditional" xml:space="preserve"><value>用当前菜单创建个性化菜单</value></data>
+  <data name="Menu.TryMatch" xml:space="preserve"><value>测试菜单匹配</value></data>
+  <data name="Menu.ConditionalId" xml:space="preserve"><value>菜单 ID</value></data>
+  <data name="Menu.ButtonCount" xml:space="preserve"><value>按钮数</value></data>
+  <data name="Menu.MatchRuleRequired" xml:space="preserve"><value>请至少填写一项个性化菜单匹配条件</value></data>
+  <data name="Menu.ConditionalIdRequired" xml:space="preserve"><value>请填写个性化菜单 ID</value></data>
+  <data name="Menu.MatchUserRequired" xml:space="preserve"><value>请填写用于测试的 OpenId 或微信号</value></data>
+  <data name="Menu.LoadFailed" xml:space="preserve"><value>菜单加载失败</value></data>
+  <data name="Menu.MatchFailed" xml:space="preserve"><value>个性化菜单匹配失败</value></data>
+  <data name="Menu.ConditionalFailed" xml:space="preserve"><value>个性化菜单操作失败</value></data>
+  <data name="Menu.ConditionalCreated" xml:space="preserve"><value>个性化菜单已创建</value></data>
+  <data name="Menu.DeleteConditionalConfirm" xml:space="preserve"><value>删除该个性化菜单后，匹配用户将看到默认菜单，确认继续吗？</value></data>
+  <data name="Account.CallbackIps" xml:space="preserve"><value>微信回调 IP</value></data>
+  <data name="Account.CallbackIpsFailed" xml:space="preserve"><value>微信回调 IP 加载失败</value></data>
+  <data name="Account.ClearQuota" xml:space="preserve"><value>清空接口配额</value></data>
+  <data name="Account.ClearQuotaConfirm" xml:space="preserve"><value>清空接口配额每月次数有限，确认继续吗？</value></data>
+  <data name="Account.ClearQuotaFailed" xml:space="preserve"><value>清空接口配额失败</value></data>
+  <data name="Account.ClearQuotaDone" xml:space="preserve"><value>接口配额已清空</value></data>
+  <data name="Operations.SubscribeTitle" xml:space="preserve"><value>订阅通知</value></data>
+  <data name="Operations.SubscribeHint" xml:space="preserve"><value>订阅通知仅认证服务号可用。用户需先在微信内订阅，关键词需选择 2 到 5 个，服务场景描述不超过 15 个字。</value></data>
+  <data name="Operations.LoadSubscribeTemplates" xml:space="preserve"><value>读取已添加订阅模板</value></data>
+  <data name="Operations.LoadSubscribeLibrary" xml:space="preserve"><value>读取订阅模板库</value></data>
+  <data name="Operations.LoadSubscribeKeywords" xml:space="preserve"><value>读取模板关键词</value></data>
+  <data name="Operations.InstallSubscribe" xml:space="preserve"><value>添加订阅模板</value></data>
+  <data name="Operations.DeleteSubscribe" xml:space="preserve"><value>删除订阅模板</value></data>
+  <data name="Operations.SendSubscribe" xml:space="preserve"><value>发送订阅通知</value></data>
+  <data name="Operations.SubscribeScene" xml:space="preserve"><value>服务场景描述</value></data>
+  <data name="Operations.SubscribeTid" xml:space="preserve"><value>公共模板标题 ID</value></data>
+  <data name="Operations.SubscribePage" xml:space="preserve"><value>跳转页面</value></data>
+  <data name="Operations.SubscribeKeywordsInvalid" xml:space="preserve"><value>请选择 2 到 5 个不重复的模板关键词</value></data>
+  <data name="Operations.SubscribeSceneInvalid" xml:space="preserve"><value>请填写 1 到 15 个字的服务场景描述</value></data>
+  <data name="Operations.SubscribeTidRequired" xml:space="preserve"><value>请选择公共模板标题</value></data>
+  <data name="Operations.SubscribeCategoryRequired" xml:space="preserve"><value>请先配置公众号服务类目</value></data>
+  <data name="Operations.SubscribeInstalled" xml:space="preserve"><value>订阅模板已添加</value></data>
+  <data name="Operations.SubscribeDeleted" xml:space="preserve"><value>订阅模板已删除</value></data>
+  <data name="Operations.SubscribeSent" xml:space="preserve"><value>订阅通知已发送</value></data>
+  <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>删除后将无法再使用该订阅模板，确认继续吗？</value></data>
+  <data name="Media.UploadTemporary" xml:space="preserve"><value>上传临时素材</value></data>
+  <data name="Media.DownloadTemporary" xml:space="preserve"><value>下载临时素材</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>临时素材有效期 3 天，可用于客服消息和群发。</value></data>
+  <data name="Media.TemporaryMediaId" xml:space="preserve"><value>临时素材 media_id</value></data>
+  <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>请选择 image、voice、video 或 thumb</value></data>
+  <data name="Media.TemporaryInvalid" xml:space="preserve"><value>临时素材文件类型或大小不符合要求</value></data>
+  <data name="Media.TemporaryMediaIdRequired" xml:space="preserve"><value>请填写临时素材 media_id</value></data>
+  <data name="Media.TemporaryUploaded" xml:space="preserve"><value>临时素材已上传</value></data>
+  <data name="Media.TemporaryDownloadFailed" xml:space="preserve"><value>临时素材下载失败</value></data>
+  <data name="Account.ApiDomainIps" xml:space="preserve"><value>微信 API 域名 IP</value></data>
+  <data name="Account.ApiDomainIpsFailed" xml:space="preserve"><value>微信 API 域名 IP 加载失败</value></data>
+  <data name="Account.CallbackCheck" xml:space="preserve"><value>检测回调连通性</value></data>
+  <data name="Account.CallbackCheckInvalid" xml:space="preserve"><value>请选择有效的回调检测动作和运营商</value></data>
+  <data name="Account.CallbackCheckFailed" xml:space="preserve"><value>回调连通性检测失败</value></data>
+  <data name="Account.CallbackCheckDone" xml:space="preserve"><value>回调连通性检测完成</value></data>
+  <data name="Account.CredentialsStatus" xml:space="preserve"><value>凭据状态</value></data>
+  <data name="Account.Diagnostics" xml:space="preserve"><value>接入诊断</value></data>
+  <data name="Account.DiagnosticsTitle" xml:space="preserve"><value>{0} · 接入诊断</value></data>
+  <data name="Account.CallbackCheckAction" xml:space="preserve"><value>检测动作</value></data>
+  <data name="Account.CallbackCheckOperator" xml:space="preserve"><value>运营商</value></data>
+  <data name="Account.CallbackCheckActionAll" xml:space="preserve"><value>全部</value></data>
+  <data name="Account.CallbackCheckActionDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="Account.CallbackCheckActionPing" xml:space="preserve"><value>Ping</value></data>
+  <data name="Account.CallbackCheckOperatorDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="Account.CallbackCheckOperatorChinanet" xml:space="preserve"><value>电信</value></data>
+  <data name="Account.CallbackCheckOperatorUnicom" xml:space="preserve"><value>联通</value></data>
+  <data name="Account.CallbackCheckOperatorCap" xml:space="preserve"><value>CAP</value></data>
+  <data name="Account.CallbackDnsResults" xml:space="preserve"><value>DNS 结果</value></data>
+  <data name="Account.CallbackPingResults" xml:space="preserve"><value>Ping 结果</value></data>
+  <data name="Account.CallbackIp" xml:space="preserve"><value>IP</value></data>
+  <data name="Account.CallbackRealOperator" xml:space="preserve"><value>实际运营商</value></data>
+  <data name="Account.CallbackFromOperator" xml:space="preserve"><value>来源运营商</value></data>
+  <data name="Account.CallbackPackageLoss" xml:space="preserve"><value>丢包率</value></data>
+  <data name="Account.CallbackLatency" xml:space="preserve"><value>耗时</value></data>
+  <data name="Account.CallbackIpsEmpty" xml:space="preserve"><value>点击读取后显示微信回调 IP</value></data>
+  <data name="Account.ApiDomainIpsEmpty" xml:space="preserve"><value>点击读取后显示微信 API 域名 IP</value></data>
+  <data name="Account.CallbackCheckEmpty" xml:space="preserve"><value>选择动作和运营商后开始检测</value></data>
+  <data name="Account.LoadCallbackIps" xml:space="preserve"><value>读取回调 IP</value></data>
+  <data name="Account.LoadApiDomainIps" xml:space="preserve"><value>读取 API 域名 IP</value></data>
+  <data name="Account.RunCallbackCheck" xml:space="preserve"><value>开始检测</value></data>
+  <data name="Account.CopyList" xml:space="preserve"><value>复制列表</value></data>
+  <data name="Account.Copied" xml:space="preserve"><value>已复制</value></data>
+  <data name="Account.CopyFailed" xml:space="preserve"><value>复制失败</value></data>
+  <data name="Account.ClearQuotaHint" xml:space="preserve"><value>清空接口配额每月次数有限，仅在接口调用次数耗尽时使用。</value></data>
+  <data name="Account.CallbackCheckHint" xml:space="preserve"><value>由微信侧对当前公众号回调地址执行 DNS 或 Ping 检测。</value></data>
+  <data name="Beginner.FirstRun" xml:space="preserve"><value>第一次使用请按这个顺序：公众号管理新增账号 → 把服务器地址填到微信公众平台并验证 → Token 健康检查成功 → 同步关注用户。完成这些之前，请先不要群发或做客服。</value></data>
+  <data name="Beginner.AddFirstAccount" xml:space="preserve"><value>新增第一个公众号</value></data>
+  <data name="Beginner.AccountOnboarding" xml:space="preserve"><value>新增并保存公众号后，复制服务器地址到微信公众平台完成验证，再到 Token 健康页确认接入成功。PromptRangeCode 可以先留空。</value></data>
+  <data name="Beginner.OpenTokenHealth" xml:space="preserve"><value>检查 Token 健康</value></data>
+  <data name="Article.OpenPublishRecords" xml:space="preserve"><value>发布记录</value></data>
+  <data name="Beginner.SettingsPlatformHint" xml:space="preserve"><value>先选择平台类型，再填写该类型的必填项。公众号日常运营请优先使用公众号管理；本页主要用于小程序、企业微信、开放平台和微信支付。</value></data>
+  <data name="Beginner.OAuthHint" xml:space="preserve"><value>本页用于测试网页授权，不是聊天窗口。生成链接后用微信打开，再把回调中的 code 贴回本页。code 只能使用一次，请勿公开分享。</value></data>
+  <data name="Beginner.CommentsHint" xml:space="preserve"><value>请先填写群发图文的 msg_data_id，再读取评论。这个编号可从微信公众平台群发记录或接口返回中复制。</value></data>
+  <data name="Beginner.AnalyticsHint" xml:space="preserve"><value>微信统计通常有延迟，今天的数据可能尚未生成。请优先查询昨天及更早的日期。</value></data>
+  <data name="Semantic.Title" xml:space="preserve"><value>公众号语义查询</value></data>
+  <data name="Analytics.Title" xml:space="preserve"><value>公众号数据分析</value></data>
+  <data name="Comments.Title" xml:space="preserve"><value>公众号评论管理</value></data>
+  <data name="OpenPlatform.DiagnosticsTitle" xml:space="preserve"><value>开放平台域名诊断</value></data>
+  <data name="Payment.QueriesTitle" xml:space="preserve"><value>微信支付只读查询</value></data>
+  <data name="Payment.QueriesHint" xml:space="preserve"><value>本页只查询微信支付状态，不会扣款、关单或退款。请先选择已启用的商户。金额单位是分，不是元。</value></data>
+  <data name="Beginner.MenuHint" xml:space="preserve"><value>第一次改菜单：选择公众号 → 读取当前菜单 → 修改名称和链接 → 发布。不要在未读取时直接发布。底部 JSON 和条件菜单是进阶功能，可以先忽略。</value></data>
+  <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>保存公众号后，先确认账号已启用，再点检查。检查失败时先核对 AppId、AppSecret 和微信 IP 白名单，不要反复停用再启用。</value></data>
 </root>

@@ -1633,13 +1633,13 @@
   <data name="Frontend.Admin.ValueDevicePairingRequestsAreWaitingForReview" xml:space="preserve"><value>有 {0} 个设备配对请求等待处理。</value></data>
   <data name="Frontend.Admin.ThereAreNoPendingDevicePairingRequests" xml:space="preserve"><value>当前没有待处理的设备配对请求。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Capabilities.Description" xml:space="preserve"><value>列出 AI 创建工作流可用的安全触发器、节点和 FunctionRender 选项。设计图前请先调用。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>校验一个待创建的安全工作流图，不保存。图中必须有一个手动触发节点和一个结束节点。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>校验一个待创建的安全工作流图，不保存。图中必须有一个匹配的触发节点和一个结束节点。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Create.Description" xml:space="preserve"><value>创建并按请求启用已校验的工作流。此操作始终需要管理员明确审批。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Name" xml:space="preserve"><value>工作流名称，最多 200 个字符。</value></data>
   <data name="NeuCharChat.WorkflowCreation.DescriptionField" xml:space="preserve"><value>可选的工作流说明。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>AI 创建的工作流目前只支持手动触发。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>手动触发用于人工运行；interval 配合每日定时配置。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Graph" xml:space="preserve"><value>包含 nodes 和 edges 的 JSON 图。请使用 workflow_get_creation_capabilities 返回的节点类型和 FunctionRender 引用。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>创建后是否启用。手动触发工作流仍需管理员运行。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>创建后是否启用。每日定时工作流会在设定时间自动运行。</value></data>
   <data name="NeuCharChat.OllamaToolSupportRequired" xml:space="preserve"><value>当前 Ollama 模型 {0} 不支持工具调用。请切换到普通对话模式，或选择声明了 tools capability 的模型。</value></data>
   <data name="NeuCharChat.PromptShotting" xml:space="preserve"><value>提示词打靶</value></data>
   <data name="NeuCharChat.PromptShotting.Range" xml:space="preserve"><value>选择靶场</value></data>
@@ -1738,4 +1738,5 @@
   <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>连接中断，无法确认任务是否完成。请先检查会话和执行轨迹，确认后再决定是否重新发送；工具操作可能已经执行。</value></data>
   <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>请等待附件上传完成后再切换页面。</value></data>
   <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>无法恢复对话草稿，请返回原窗口检查。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.TriggerConfig" xml:space="preserve"><value>{"scheduleMode":"daily","dailyHour":9,"dailyMinute":0,"timeZone":"Asia/Shanghai"}</value></data>
 </root>

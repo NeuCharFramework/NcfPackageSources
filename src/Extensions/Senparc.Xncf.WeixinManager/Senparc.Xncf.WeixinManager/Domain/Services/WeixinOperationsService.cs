@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Audit on-demand official account template lookups.
 
+    Modified by: Senparc - 20261231
+    Change description: Submit mass messages through the tolerant gateway parser and persist WeChat failures.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json;
@@ -20,6 +23,7 @@ using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -73,6 +77,194 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             return templates;
         }
 
+        public async Task<WeixinTemplateIndustry> GetTemplateIndustryAsync(int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var industry = await _gateway.GetTemplateIndustryAsync(account).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "template.industry.get", true, $"primary:{industry.PrimaryCode};secondary:{industry.SecondaryCode}")
+                .ConfigureAwait(false);
+            return industry;
+        }
+
+        public async Task SetTemplateIndustryAsync(
+            int accountId, int primaryIndustry, int secondaryIndustry, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.SetTemplateIndustryAsync(account, primaryIndustry, secondaryIndustry)
+                .ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "template.industry.set", result,
+                $"primary:{primaryIndustry};secondary:{secondaryIndustry}").ConfigureAwait(false);
+        }
+
+        public async Task<string> AddPrivateTemplateAsync(int accountId, string templateIdShort, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.AddPrivateTemplateAsync(account, templateIdShort).ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "template.add", result, templateIdShort)
+                .ConfigureAwait(false);
+            return result.Value;
+        }
+
+        public async Task DeletePrivateTemplateAsync(int accountId, string templateId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.DeletePrivateTemplateAsync(account, templateId).ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "template.delete", result, templateId)
+                .ConfigureAwait(false);
+        }
+
+        public async Task<WeixinRemoteAutoReply> GetRemoteAutoReplyAsync(int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var reply = await _gateway.GetRemoteAutoReplyAsync(account).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "autoreply.remote", true, $"keywords:{reply.KeywordRules.Count}").ConfigureAwait(false);
+            return reply;
+        }
+
+        public async Task<IReadOnlyList<string>> GetCallbackIpsAsync(int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var ips = await _gateway.GetCallbackIpsAsync(account).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "account.callbackips", true, $"count:{ips.Count}").ConfigureAwait(false);
+            return ips;
+        }
+
+        public async Task ClearQuotaAsync(int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.ClearQuotaAsync(account).ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "account.clearquota", result, account.AppId)
+                .ConfigureAwait(false);
+        }
+
+        public async Task<IReadOnlyList<string>> GetApiDomainIpsAsync(int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var ips = await _gateway.GetApiDomainIpsAsync(account).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "account.apidomainips", true, $"count:{ips.Count}").ConfigureAwait(false);
+            return ips;
+        }
+
+        public async Task<WeixinCallbackCheckResult> CheckCallbackAsync(
+            int accountId, string action, string checkOperator, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.CheckCallbackAsync(account, action, checkOperator).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "account.callbackcheck", true, $"{action}:{checkOperator}").ConfigureAwait(false);
+            return result;
+        }
+
+        public async Task<IReadOnlyList<WeixinSubscribeTemplate>> GetSubscribeTemplatesAsync(
+            int accountId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var templates = await _gateway.GetSubscribeTemplatesAsync(account).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "subscribe.list", true, $"count:{templates.Count}").ConfigureAwait(false);
+            return templates;
+        }
+
+        public async Task<object> GetSubscribeLibraryAsync(
+            int accountId, string categoryIds, int start, int limit, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var library = await _gateway.GetSubscribeLibraryAsync(account, categoryIds, start, limit)
+                .ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "subscribe.library", true, $"count:{library.Items.Count}").ConfigureAwait(false);
+            return new { items = library.Items, total = library.Total };
+        }
+
+        public async Task<IReadOnlyList<WeixinSubscribeKeyword>> GetSubscribeKeywordsAsync(
+            int accountId, string tid, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var keywords = await _gateway.GetSubscribeKeywordsAsync(account, tid).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "subscribe.keywords", true, tid).ConfigureAwait(false);
+            return keywords;
+        }
+
+        public async Task<string> InstallSubscribeTemplateAsync(
+            int accountId, string tid, int[] keywords, string sceneDesc, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.InstallSubscribeTemplateAsync(account, tid, keywords, sceneDesc)
+                .ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "subscribe.install", result, tid)
+                .ConfigureAwait(false);
+            return result.Value;
+        }
+
+        public async Task DeleteSubscribeTemplateAsync(int accountId, string templateId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.DeleteSubscribeTemplateAsync(account, templateId).ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "subscribe.delete", result, templateId)
+                .ConfigureAwait(false);
+        }
+
+        public async Task SendSubscribeNoticeAsync(
+            int accountId, string openId, string templateId, string page, string dataJson, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.SendSubscribeNoticeAsync(account, openId, templateId, page, dataJson)
+                .ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "subscribe.send", result, templateId)
+                .ConfigureAwait(false);
+        }
+
+        public async Task<string> UploadTemporaryMediaAsync(
+            int accountId, string mediaType, Stream content, string fileName, long length, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.UploadTemporaryMediaAsync(account, mediaType, content, fileName, length)
+                .ConfigureAwait(false);
+            await AuditGatewayAsync(account.Id, operatorName, "media.temporary.upload", result, mediaType)
+                .ConfigureAwait(false);
+            return result.Value;
+        }
+
+        public async Task<WeixinTemporaryMediaDownload> DownloadTemporaryMediaAsync(
+            int accountId, string mediaId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.DownloadTemporaryMediaAsync(account, mediaId).ConfigureAwait(false);
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "media.temporary.download", result.Success, mediaId).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Media.TemporaryDownloadFailed", "Failed to download the temporary media."));
+            }
+
+            return result;
+        }
+
+        private async Task<MpAccount> RequireAccountAsync(int accountId)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            return account;
+        }
+
+        private async Task AuditGatewayAsync(
+            int accountId, string operatorName, string action, WeixinGatewayResult result, string detail)
+        {
+            await _audit.RecordAsync(accountId, Senparc.Weixin.PlatformType.MP, operatorName, action,
+                result.Success, detail, result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Operations.LoadFailed", "The official-account operation failed."));
+            }
+        }
+
         public async Task<WeixinTemplateMessageTask> SendTemplateAsync(
             WeixinTemplateMessageTask task)
         {
@@ -118,54 +310,28 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
             EnsureAccount(account);
 
-            var credentials = _accounts.GetCredentials(account);
-            var messageType = Enum.Parse<GroupMessageType>(task.MessageType, ignoreCase: true);
-            // Senparc.Weixin's GroupMessageApi parameter is named sendIgnoreReprint,
-            // but its current serializer maps false to the official payload value 1.
-            var sdkSendIgnoreReprint = !task.SendIgnoreReprint;
-            var result = task.TargetType switch
+            try
             {
-                "all" => await GroupMessageApi.SendGroupMessageByTagIdAsync(
-                    credentials.AppId,
-                    null,
-                    task.MediaId,
-                    messageType,
-                    true,
-                    sdkSendIgnoreReprint,
-                    task.ClientMessageId,
-                    120000).ConfigureAwait(false),
-                "tag" => await GroupMessageApi.SendGroupMessageByTagIdAsync(
-                    credentials.AppId,
-                    task.TargetValue,
-                    task.MediaId,
-                    messageType,
-                    false,
-                    sdkSendIgnoreReprint,
-                    task.ClientMessageId,
-                    120000).ConfigureAwait(false),
-                "openid" => await GroupMessageApi.SendGroupMessageByOpenIdAsync(
-                    credentials.AppId,
-                    messageType,
-                    task.MediaId,
-                    task.ClientMessageId,
-                    120000,
-                    WeixinGroupMessageTargetRules.NormalizeOpenIds(task.TargetOpenIds).ToArray())
-                    .ConfigureAwait(false),
-                _ => throw new InvalidOperationException(WeixinManagerResource.Get(
-                    "Operations.GroupTargetInvalid", "Select a valid mass-message audience."))
-            };
-            if (result.errcode != 0)
-            {
-                task.MarkFailed(result.errmsg);
+                var result = await _gateway.SubmitGroupMessageAsync(account, task).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    task.MarkFailed(result.ErrorMessage ?? result.ErrorCode);
+                }
+                else
+                {
+                    task.MarkSubmitted(result.Value);
+                }
+                await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
+                await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP, task.OperatorName,
+                    "group-message.submit", result.Success, result.ErrorMessage).ConfigureAwait(false);
+                return task;
             }
-            else
+            catch (Exception ex)
             {
-                task.MarkSubmitted(result.msg_id.ToString());
+                task.MarkFailed(ex.Message);
+                await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
+                throw;
             }
-            await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
-            await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP, task.OperatorName,
-                "group-message.submit", result.errcode == 0, result.errmsg).ConfigureAwait(false);
-            return task;
         }
 
         public async Task<WeixinGroupMessageTask> RefreshGroupMessageStatusAsync(
@@ -213,6 +379,78 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     auditOperator, "group-message.status", false, ex.Message,
                     ex.GetType().Name).ConfigureAwait(false);
                 throw;
+            }
+        }
+
+        public async Task PreviewGroupMessageAsync(int accountId, string messageType, string mediaId, string openId, string operatorName)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            if (string.IsNullOrWhiteSpace(mediaId) || string.IsNullOrWhiteSpace(openId))
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Operations.PreviewRequired", "Enter a media_id and preview OpenId."));
+            }
+
+            var result = await _gateway.PreviewGroupMessageAsync(account, messageType, mediaId.Trim(), openId.Trim())
+                .ConfigureAwait(false);
+            await _audit.RecordAsync(accountId, Senparc.Weixin.PlatformType.MP, operatorName,
+                "group-message.preview", result.Success, openId.Trim(), result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Operations.GroupSubmitFailed", "Failed to submit the group task."));
+            }
+        }
+
+        public async Task DeleteGroupMessageAsync(WeixinGroupMessageTask task, int? articleIndex, string operatorName)
+        {
+            if (task == null || string.IsNullOrWhiteSpace(task.RemoteMessageId))
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Operations.DeleteGroupMissingId", "This group-message task has no WeChat message ID to delete."));
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == task.MpAccountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            var result = await _gateway.DeleteGroupMessageAsync(account, task.RemoteMessageId, articleIndex)
+                .ConfigureAwait(false);
+            await _audit.RecordAsync(task.MpAccountId, Senparc.Weixin.PlatformType.MP, operatorName,
+                "group-message.delete", result.Success, task.RemoteMessageId, result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Operations.GroupSubmitFailed", "Failed to submit the group task."));
+            }
+
+            task.RecordRemoteStatus("deleted");
+            await _groupTasks.SaveObjectAsync(task).ConfigureAwait(false);
+        }
+
+        public async Task<object> GetGroupMessageSpeedAsync(int accountId)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            return await _gateway.GetGroupMessageSpeedAsync(account).ConfigureAwait(false);
+        }
+
+        public async Task SetGroupMessageSpeedAsync(int accountId, int speed, string operatorName)
+        {
+            if (speed < 0 || speed > 4)
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Operations.SpeedInvalid", "Group-message speed must be between 0 and 4."));
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            var result = await _gateway.SetGroupMessageSpeedAsync(account, speed).ConfigureAwait(false);
+            await _audit.RecordAsync(accountId, Senparc.Weixin.PlatformType.MP, operatorName,
+                "group-message.speed", result.Success, speed.ToString(), result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Operations.GroupSubmitFailed", "Failed to submit the group task."));
             }
         }
 

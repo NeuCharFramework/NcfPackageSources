@@ -1589,13 +1589,13 @@
   <data name="Frontend.Admin.ValueDevicePairingRequestsAreWaitingForReview" xml:space="preserve"><value>{0} demandes d’association d’appareils sont en attente de traitement.</value></data>
   <data name="Frontend.Admin.ThereAreNoPendingDevicePairingRequests" xml:space="preserve"><value>Aucune demande d’association d’appareil en attente.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Capabilities.Description" xml:space="preserve"><value>Liste les déclencheurs, nœuds et FunctionRender sûrs disponibles pour créer un Workflow avec l’IA. Appelez ceci avant de concevoir le graphe.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Valide un graphe Workflow sûr sans l’enregistrer. Le graphe doit contenir un déclencheur manuel et un nœud de fin.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Valide un graphe de Workflow sûr sans l’enregistrer. Le graphe doit contenir un déclencheur correspondant et un nœud de fin.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Create.Description" xml:space="preserve"><value>Crée et peut activer un Workflow validé. Cette opération exige toujours l’approbation explicite d’un administrateur.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Name" xml:space="preserve"><value>Nom du Workflow, 200 caractères maximum.</value></data>
   <data name="NeuCharChat.WorkflowCreation.DescriptionField" xml:space="preserve"><value>Description facultative du Workflow.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>Les Workflows créés par l’IA prennent actuellement en charge uniquement le déclenchement manuel.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>Utilisez manual pour un lancement par un opérateur, ou interval avec une planification quotidienne à heure fixe.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Graph" xml:space="preserve"><value>Graphe JSON contenant nodes et edges. Utilisez les types de nœuds et références FunctionRender renvoyés par workflow_get_creation_capabilities.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Activer après la création. Les Workflows manuels doivent toujours être lancés par un opérateur.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Activer après la création. Les Workflows quotidiens démarrent automatiquement à l’heure configurée.</value></data>
   <data name="NeuCharChat.OllamaToolSupportRequired" xml:space="preserve"><value>Le modèle Ollama {0} ne prend pas en charge l'appel d'outils. Passez au mode de conversation Simple ou sélectionnez un modèle déclarant la capacité tools.</value></data>
   <data name="NeuCharChat.PromptShotting" xml:space="preserve"><value>Test de prompt</value></data>
   <data name="NeuCharChat.PromptShotting.Range" xml:space="preserve"><value>Sélectionner un champ</value></data>
@@ -1694,4 +1694,5 @@
   <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Connexion interrompue ; le résultat est inconnu. Vérifiez la conversation et la trajectoire avant de renvoyer ; les outils ont peut-être déjà été exécutés.</value></data>
   <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Attendez la fin du téléversement avant de changer de page.</value></data>
   <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>Impossible de restaurer le brouillon. Vérifiez la fenêtre d’origine.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.TriggerConfig" xml:space="preserve"><value>Obligatoire pour les déclencheurs interval. Utilisez {"scheduleMode":"daily","dailyHour":9,"dailyMinute":0,"timeZone":"Asia/Shanghai"}.</value></data>
 </root>

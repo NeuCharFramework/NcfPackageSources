@@ -146,3 +146,4 @@ __pycache__/
 *$py.class
 tools/NcfSimulatedSite/
 tools/NcfWebAdminBaseline/Senparc.Web/App_Data/Connectors/*
+tools/NcfWebAdminBaseline/Senparc.Web/App_Data/WeixinManager/*

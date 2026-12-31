@@ -247,4 +247,16 @@
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>已保存；留空则继续使用现有凭据</value></data>
   <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>MCP 端点地址不允许访问本机、私有网络或云 metadata 地址。</value></data>
   <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>MCP 端点必须是有效的 HTTP/HTTPS 地址。</value></data>
+  <data name="Frontend.Mcp.SystemInboundGateway" xml:space="preserve"><value>NCF 系统 MCP 入口</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayHint" xml:space="preserve"><value>该地址默认关闭。开启后，外部工具可通过 Bearer Token 调用 Chat 与系统对话。请立即复制 Token，关闭后 Token 立即失效。</value></data>
+  <data name="Frontend.Mcp.TokenHint" xml:space="preserve"><value>Token 尾号</value></data>
+  <data name="Frontend.Mcp.EnableSystemInboundGateway" xml:space="preserve"><value>开启系统 MCP</value></data>
+  <data name="Frontend.Mcp.DisableSystemInboundGateway" xml:space="preserve"><value>关闭系统 MCP</value></data>
+  <data name="Frontend.Mcp.RotateSystemInboundToken" xml:space="preserve"><value>轮换 Token</value></data>
+  <data name="Frontend.Mcp.CopySystemInboundTokenNow" xml:space="preserve"><value>请立即复制并妥善保存 Token，页面刷新后不再显示明文。</value></data>
+  <data name="Frontend.Mcp.FailedToReadSystemInboundGateway" xml:space="preserve"><value>读取系统 MCP 入口失败</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayEnabled" xml:space="preserve"><value>系统 MCP 已开启</value></data>
+  <data name="Frontend.Mcp.FailedToEnableSystemInboundGateway" xml:space="preserve"><value>开启系统 MCP 失败</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayDisabled" xml:space="preserve"><value>系统 MCP 已关闭</value></data>
+  <data name="Frontend.Mcp.FailedToDisableSystemInboundGateway" xml:space="preserve"><value>关闭系统 MCP 失败</value></data>
 </root>

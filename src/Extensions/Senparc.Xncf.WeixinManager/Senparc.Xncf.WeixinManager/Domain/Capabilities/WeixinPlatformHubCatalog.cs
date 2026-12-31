@@ -95,6 +95,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
                     new WeixinPlatformSectionDefinition("accounts", "PlatformHub.Section.OfficialAccounts", "PlatformHub.Section.OfficialAccountsSummary", "MpAccount"),
                     new WeixinPlatformSectionDefinition("content", "PlatformHub.Section.OfficialContent", "PlatformHub.Section.OfficialContentSummary", "Article"),
                     new WeixinPlatformSectionDefinition("audience", "PlatformHub.Section.OfficialAudience", "PlatformHub.Section.OfficialAudienceSummary", "WeixinUser"),
+                    new WeixinPlatformSectionDefinition("blacklist", "Hub.Blacklist", "Hub.BlacklistHint", "Blacklist"),
                     new WeixinPlatformSectionDefinition("engagement", "PlatformHub.Section.OfficialEngagement", "PlatformHub.Section.OfficialEngagementSummary", "Operations"),
                     new WeixinPlatformSectionDefinition("analytics", "PlatformHub.Section.OfficialAnalytics", "PlatformHub.Section.OfficialAnalyticsSummary", "Analytics"),
                     new WeixinPlatformSectionDefinition("draft", "Area.WeixinManager.Draft", "Area.WeixinManager.DraftHint", "Draft"),
@@ -174,7 +175,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Capabilities
             // Delegated releases and testers require a component account, not the direct WxOpen ID.
             if (accountId <= 0 || section.Page is "MiniProgram/Releases" or "MiniProgram/Testers" or "MpAccount" or "UnifiedUser")
                 return url;
-            return url + (section.Page == "WeixinUser" ? "&mpId=" : "&accountId=") + accountId;
+            return url + (section.Page is "WeixinUser" or "Blacklist" ? "&mpId=" : "&accountId=") + accountId;
         }
 
         private static string BuildUrl(string platformKey, string sectionKey, string uid)

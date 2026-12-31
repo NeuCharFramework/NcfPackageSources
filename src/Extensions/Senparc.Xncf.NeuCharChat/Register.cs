@@ -136,6 +136,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
         services.AddScoped<NeuCharChatAttachmentService>();
         services.AddScoped<NeuCharChatAppService>();
         services.AddScoped<NeuCharChatPromptReferenceAppService>();
+        services.AddScoped<Senparc.Xncf.MCP.Abstractions.INcfSystemMcpBridge, NeuCharChatSystemMcpBridge>();
 
         return base.AddXncfModule(services, configuration, env);
     }

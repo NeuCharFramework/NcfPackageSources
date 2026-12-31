@@ -6,7 +6,8 @@ const test = require('node:test');
 
 function workbench(page, respond) {
     const file = path.join(__dirname, '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager', page + '.cshtml');
-    const script = fs.readFileSync(file, 'utf8').match(/<script>\s*([\s\S]*?)<\/script>/)[1]
+    const scripts = [...fs.readFileSync(file, 'utf8').matchAll(/<script>\s*([\s\S]*?)<\/script>/g)].map(match => match[1]);
+    const script = (scripts.find(item => item.includes('new Vue')) || scripts[0])
         .replace(/agentId: @Html.Raw.*?,?$/m, "agentId: '12',")
         .replace(/@Html.Raw\(JsonSerializer.Serialize\(Model.Uid\)\)/g, "'a&b'")
         .replace(/(accounts|items|statuses|checkResults): @Html\.Raw\([^\n]+\),/g, '$1: [],')
@@ -32,7 +33,13 @@ function workbench(page, respond) {
                 return { data: { success: true, data: respond(handler) } };
             }
         },
-        ncfST: key => key, FormData, TextEncoder, resizeUrl: () => ({})
+        ncfST: key => key, FormData, TextEncoder, resizeUrl: () => ({}),
+        window: {
+            WeixinPickerSupport: {
+                data: () => ({}),
+                methods: {}
+            }
+        }
     });
     const model = Object.assign(options.data, options.methods, {
         $message: { info() {}, success() {}, error(message) { errors.push(message); } },
@@ -69,23 +76,40 @@ test('capability links keep the module UID and choose the correct token diagnost
         '/Admin/WeixinManager/MiniProgram/Testers?uid=a%26b');
 });
 
-test('official template lookup only fetches IDs and titles; changing accounts clears message context', async () => {
+test('official template lookup fills placeholder fields from the selected template', async () => {
     const { model, requests } = workbench('Operations/Index', handler =>
-        handler === 'PrivateTemplatesAjax' ? [{ templateId: 'T1', title: 'Reminder' }] : {});
+        handler === 'PrivateTemplatesAjax' ? [{
+            templateId: 'T1',
+            title: 'Reminder',
+            fields: [
+                { key: 'first', label: 'first' },
+                { key: 'keyword1', label: 'Time' }
+            ]
+        }] : {});
     model.templateForm.openId = 'recipient';
     await model.loadPrivateTemplates();
     assert.equal(model.privateTemplates[0].templateId, 'T1');
-    assert.equal(model.templateForm.templateId, '');
+    assert.equal(model.templateForm.templateId, 'T1');
+    assert.deepEqual(model.templateForm.dataEntries.map(item => item.key), ['first', 'keyword1']);
     assert.equal(requests.length, 1);
     assert.equal(requests[0].handler, 'PrivateTemplatesAjax');
     assert.deepEqual(Object.keys(requests[0].payload), ['accountId']);
     assert.equal(requests[0].payload.accountId, 7);
-    model.templateForm.templateId = 'T1';
     model.accountId = 8;
     await model.changeAccount();
     assert.equal(model.templateForm.openId, '');
     assert.equal(model.templateForm.templateId, '');
     assert.equal(model.privateTemplates.length, 0);
+});
+
+test('template send refuses empty placeholder values', async () => {
+    const { model, requests, errors } = workbench('Operations/Index', () => ({}));
+    model.templateForm.openId = 'recipient';
+    model.templateForm.templateId = 'T1';
+    model.templateForm.dataEntries = [{ key: 'first', value: '' }, { key: 'keyword1', value: 'now' }];
+    await model.sendTemplate();
+    assert.equal(requests.length, 0);
+    assert.deepEqual(errors, ['Operations.TemplateFieldRequired']);
 });
 
 test('WeCom browsing departments does not query members until explicitly requested', async () => {

@@ -1,0 +1,34 @@
+<style>
+    .weixin-picker-toolbar { display:flex; gap:8px; margin-bottom:12px; }
+    .weixin-picker-toolbar .el-input, .weixin-picker-toolbar .el-select { flex:1; }
+</style>
+<el-dialog :title="ncfST('Picker.MemberTitle')" :visible.sync="workMemberPickerVisible" width="760px" append-to-body>
+    <div class="weixin-picker-toolbar">
+        <el-select v-model="workMemberPickerDepartmentId" filterable size="small"
+                   :placeholder="ncfST('Picker.SelectDepartment')"
+                   @@change="loadWorkMemberPicker">
+            <el-option v-for="item in workMemberPickerDepartments" :key="item.id"
+                       :value="item.id" :label="item.name + ' (' + item.id + ')'"></el-option>
+        </el-select>
+        <el-input v-model="workMemberPickerKeyword" size="small" clearable
+                  :placeholder="ncfST('Picker.MemberSearch')"
+                  @@keyup.enter.native="filterWorkMemberPicker" @@clear="filterWorkMemberPicker"></el-input>
+        <el-button size="small" type="primary" :loading="workMemberPickerLoading" @@click="loadWorkMemberPicker">
+            {{ ncfST('User.Search') }}
+        </el-button>
+    </div>
+    <el-table :data="workMemberPickerVisibleItems" border v-loading="workMemberPickerLoading">
+        <el-table-column prop="name" :label="ncfST('Picker.MemberName')" min-width="140"></el-table-column>
+        <el-table-column prop="userId" label="UserId" min-width="180"></el-table-column>
+        <el-table-column prop="position" :label="ncfST('Picker.MemberPosition')" min-width="120"></el-table-column>
+        <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="90">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="chooseWorkMemberPickerItem(scope.row)">
+                    {{ ncfST('Picker.Use') }}
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-empty v-if="!workMemberPickerLoading && !workMemberPickerVisibleItems.length"
+              :description="ncfST('Picker.MemberEmpty')"></el-empty>
+</el-dialog>

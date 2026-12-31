@@ -1589,13 +1589,13 @@
   <data name="Frontend.Admin.ValueDevicePairingRequestsAreWaitingForReview" xml:space="preserve"><value>処理待ちのデバイスペアリング要求が{0}件あります。</value></data>
   <data name="Frontend.Admin.ThereAreNoPendingDevicePairingRequests" xml:space="preserve"><value>処理待ちのデバイスペアリング要求はありません。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Capabilities.Description" xml:space="preserve"><value>AI による Workflow 作成で利用できる安全なトリガー、ノード、FunctionRender を一覧します。グラフ設計の前に呼び出してください。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>保存せずに安全な Workflow グラフ案を検証します。手動トリガーと終了ノードが 1 つずつ必要です。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>保存せずに安全な Workflow グラフを検証します。グラフには一致するトリガーと終了ノードが 1 つずつ必要です。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Create.Description" xml:space="preserve"><value>検証済み Workflow を作成し、要求に応じて有効化します。この操作には管理者の明示的な承認が必要です。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Name" xml:space="preserve"><value>Workflow 名（200 文字以内）。</value></data>
   <data name="NeuCharChat.WorkflowCreation.DescriptionField" xml:space="preserve"><value>任意の Workflow 説明。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>AI 作成 Workflow は現在、手動トリガーのみ対応します。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>手動実行には manual、毎日定時実行には interval と日程設定を使用します。</value></data>
   <data name="NeuCharChat.WorkflowCreation.Graph" xml:space="preserve"><value>nodes と edges を含む JSON グラフ。workflow_get_creation_capabilities が返すノード種別と FunctionRender 参照を使用してください。</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>作成後に有効化するか。手動 Workflow も管理者の実行操作が必要です。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>作成後に有効化するか。毎日定時 Workflow は設定時刻に自動実行されます。</value></data>
   <data name="NeuCharChat.OllamaToolSupportRequired" xml:space="preserve"><value>Ollama モデル {0} はツール呼び出しに対応していません。シンプルチャットモードに切り替えるか、tools capability を宣言しているモデルを選択してください。</value></data>
   <data name="NeuCharChat.PromptShotting" xml:space="preserve"><value>プロンプト射撃</value></data>
   <data name="NeuCharChat.PromptShotting.Range" xml:space="preserve"><value>射場を選択</value></data>
@@ -1694,4 +1694,5 @@
   <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>接続が切断され、タスクの結果を確認できません。再送する前に会話と実行履歴を確認してください。ツールは既に実行された可能性があります。</value></data>
   <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>ページを切り替える前に添付ファイルのアップロード完了をお待ちください。</value></data>
   <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>チャットの下書きを復元できません。元のウィンドウを確認してください。</value></data>
+  <data name="NeuCharChat.WorkflowCreation.TriggerConfig" xml:space="preserve"><value>interval トリガーでは必須です。{"scheduleMode":"daily","dailyHour":9,"dailyMinute":0,"timeZone":"Asia/Shanghai"} を使用してください。</value></data>
 </root>

@@ -44,6 +44,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         private readonly ServiceBase<WeixinArticlePublishRecord> _publishRecords;
         private readonly WeixinAuditLogService _audit;
         private readonly WeixinOfficialAccountGateway _gateway;
+        private readonly WeixinMediaSyncService _mediaSync;
 
         public WeixinArticleService(
             MpAccountService accounts,
@@ -52,7 +53,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             ServiceBase<WeixinMediaAsset> assets,
             ServiceBase<WeixinArticlePublishRecord> publishRecords,
             WeixinAuditLogService audit,
-            WeixinOfficialAccountGateway gateway)
+            WeixinOfficialAccountGateway gateway,
+            WeixinMediaSyncService mediaSync)
         {
             _accounts = accounts;
             _articles = articles;
@@ -61,6 +63,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             _publishRecords = publishRecords;
             _audit = audit;
             _gateway = gateway;
+            _mediaSync = mediaSync;
         }
 
         public async Task<WeixinArticlePageResult> SearchAsync(int accountId, int pageIndex, int pageSize, string keyword)
@@ -301,6 +304,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     result.Value,
                     true);
                 await _assets.SaveObjectAsync(asset).ConfigureAwait(false);
+                await _mediaSync.CacheUploadedFileAsync(asset, temporaryPath).ConfigureAwait(false);
                 await _audit.RecordAsync(accountId, PlatformType.MP, null,
                     "article.image.upload", true, $"asset:{asset.Id}").ConfigureAwait(false);
                 return asset;
@@ -365,6 +369,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     result.RemoteUrl,
                     false);
                 await _assets.SaveObjectAsync(asset).ConfigureAwait(false);
+                await _mediaSync.CacheUploadedFileAsync(asset, temporaryPath).ConfigureAwait(false);
                 return asset;
             }
             finally

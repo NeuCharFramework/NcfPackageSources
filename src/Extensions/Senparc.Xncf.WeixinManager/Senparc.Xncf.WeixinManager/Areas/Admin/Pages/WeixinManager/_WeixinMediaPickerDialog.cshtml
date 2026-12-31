@@ -1,0 +1,18 @@
+<el-dialog :title="ncfST('Picker.MediaTitle')" :visible.sync="mediaPickerVisible" width="760px" append-to-body>
+    <el-alert type="info" :closable="false" show-icon :title="ncfST('Operations.MediaPickerHint')" style="margin-bottom:12px;"></el-alert>
+    <div v-loading="mediaPickerLoading" class="weixin-material-picker">
+        <el-empty v-if="!mediaPickerItems.length && !mediaPickerLoading" :description="ncfST('Operations.MediaEmpty')"></el-empty>
+        <el-row :gutter="12">
+            <el-col v-for="item in mediaPickerItems" :key="item.mediaId" :xs="24" :sm="12" :md="8">
+                <el-card shadow="hover" class="weixin-material-card">
+                    <img v-if="item.previewUrl" :src="item.previewUrl" alt="" loading="lazy" />
+                    <div class="weixin-material-card-name">{{ item.name }}</div>
+                    <div class="weixin-material-card-meta">{{ item.source }} · {{ item.messageType }} · {{ item.mediaId }}</div>
+                    <el-button size="mini" type="primary" @@click="useGroupMedia(item)">
+                        {{ ncfST('Picker.Use') }}
+                    </el-button>
+                </el-card>
+            </el-col>
+        </el-row>
+    </div>
+</el-dialog>

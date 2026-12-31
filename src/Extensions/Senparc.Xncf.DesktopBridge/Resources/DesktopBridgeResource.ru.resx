@@ -52,4 +52,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>Ожидает утверждения {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>Активные сеансы {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>Если оставить токен пустым на рабочем столе, будет создан код сопряжения сроком на 5 минут. Перед утверждением проверьте код сопряжения и адрес источника; токены сеанса действуют 24 часа, не отображаются в фоне и могут быть отозваны в любое время.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

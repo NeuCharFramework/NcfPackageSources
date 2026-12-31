@@ -86,7 +86,8 @@ public sealed record WorkflowCreationRequest(
     string? Description,
     string TriggerType,
     string GraphJson,
-    bool Enabled = true);
+    bool Enabled = true,
+    string? TriggerConfigJson = null);
 
 public sealed record WorkflowCreationCapabilities(
     IReadOnlyList<string> TriggerTypes,

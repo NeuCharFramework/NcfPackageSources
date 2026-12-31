@@ -40,6 +40,13 @@
                 <el-button size="small" type="primary" icon="el-icon-plus" @@click="newRule">
                     {{ ncfST('Operations.NewRule') }}
                 </el-button>
+                <el-button size="small" :loading="loadingRemoteReply" @@click="loadRemoteAutoReply">
+                    {{ ncfST('Operations.LoadRemoteAutoReply') }}
+                </el-button>
+                <el-alert v-if="remoteAutoReply" type="info" :closable="false" show-icon class="operations-template-hint"
+                          :title="ncfST('Operations.RemoteAutoReplySummary', remoteAutoReply.keywordRules ? remoteAutoReply.keywordRules.length : 0)">
+                </el-alert>
+                <pre v-if="remoteAutoReply" class="operations-remote-reply">{{ JSON.stringify(remoteAutoReply, null, 2) }}</pre>
                 <el-table :data="rules" border style="margin-top:12px">
                     <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
                     <el-table-column prop="triggerType" :label="ncfST('Operations.Trigger')" width="130"></el-table-column>
@@ -90,14 +97,24 @@
                     <el-button :loading="queryingTemplates" :disabled="!accountId || sending" @@click="loadPrivateTemplates">
                         @XR["Operations.QueryTemplates"]
                     </el-button>
+                    <el-button size="small" :disabled="!accountId" @@click="loadTemplateIndustry">{{ ncfST('Operations.LoadIndustry') }}</el-button>
+                    <el-input-number v-model="industryForm.primaryIndustry" :min="1" :max="41" size="small"></el-input-number>
+                    <el-input-number v-model="industryForm.secondaryIndustry" :min="1" :max="41" size="small"></el-input-number>
+                    <el-button size="small" type="primary" :disabled="!accountId" @@click="saveTemplateIndustry">{{ ncfST('Operations.SaveIndustry') }}</el-button>
+                    <el-input v-model="templateShortId" size="small" :placeholder="ncfST('Operations.TemplateShortId')" style="width:180px"></el-input>
+                    <el-button size="small" type="primary" :disabled="!accountId" @@click="addPrivateTemplate">{{ ncfST('Operations.AddTemplate') }}</el-button>
+                    <el-button size="small" type="danger" :disabled="!templateForm.templateId" @@click="deletePrivateTemplate">{{ ncfST('Operations.DeleteTemplate') }}</el-button>
                     <el-select v-if="privateTemplates.length" v-model="templateForm.templateId" filterable
-                               :disabled="sending" :placeholder="ncfST('Operations.TemplateId')">
+                               :disabled="sending" :placeholder="ncfST('Operations.TemplateId')"
+                               @@change="applySelectedTemplate">
                         <el-option v-for="item in privateTemplates" :key="item.templateId" :value="item.templateId"
                                    :label="item.title + ' · ' + item.templateId"></el-option>
                     </el-select>
                 </div>
+                <p class="operations-template-hint">{{ ncfST('Operations.TemplateFieldsHint') }}</p>
                 <el-form inline class="operations-inline-form">
                     <el-input v-model="templateForm.openId" :placeholder="ncfST('Operations.OpenId')"></el-input>
+                    <el-button size="small" @@click="openUserPicker('template', false)">{{ ncfST('Picker.SelectUser') }}</el-button>
                     <el-input v-model="templateForm.templateId" :placeholder="ncfST('Operations.TemplateId')"></el-input>
                     <el-input v-model="templateForm.url" :placeholder="ncfST('Operations.Url')"></el-input>
                     <el-button size="small" @@click="addTemplateField">{{ ncfST('Operations.AddField') }}</el-button>
@@ -105,9 +122,21 @@
                 </el-form>
                 <div v-for="(field, index) in templateForm.dataEntries" :key="index" class="operations-template-field">
                     <el-input v-model="field.key" :placeholder="ncfST('Operations.DataKey')"></el-input>
-                    <el-input v-model="field.value" :placeholder="ncfST('Operations.DataValue')"></el-input>
+                    <el-input v-model="field.value" :placeholder="field.label || ncfST('Operations.DataValue')"></el-input>
                     <el-button size="mini" type="danger" @@click="removeTemplateField(index)">{{ ncfST('Operations.Delete') }}</el-button>
                 </div>
+                <p v-if="templateIndustry" class="operations-template-hint">
+                    {{ ncfST('Operations.IndustryCurrent', templateIndustry.primaryFirstClass || '', templateIndustry.primarySecondClass || '', templateIndustry.secondaryFirstClass || '', templateIndustry.secondarySecondClass || '') }}
+                </p>
+                <el-table v-if="privateTemplates.length" :data="privateTemplates" border style="margin-top:12px">
+                    <el-table-column prop="title" :label="ncfST('Operations.Name')" min-width="180"></el-table-column>
+                    <el-table-column prop="templateId" :label="ncfST('Operations.TemplateId')" min-width="220"></el-table-column>
+                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="120">
+                        <template slot-scope="scope">
+                            <el-button size="mini" type="danger" @@click="deletePrivateTemplate(scope.row.templateId)">{{ ncfST('Operations.DeleteTemplate') }}</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
                 <el-table :data="templates" border style="margin-top:12px">
                     <el-table-column prop="openId" :label="ncfST('Operations.OpenId')" width="220"></el-table-column>
                     <el-table-column prop="templateId" :label="ncfST('Operations.TemplateId')" min-width="220"></el-table-column>
@@ -125,12 +154,20 @@
                         <option value="openid">{{ ncfST('Operations.GroupTargetOpenId') }}</option>
                     </select>
                     <el-input v-if="groupForm.targetType === 'tag'" v-model="groupForm.tagId" :placeholder="ncfST('Operations.TagId')"></el-input>
+                    <el-button v-if="groupForm.targetType === 'tag'" size="small" @@click="openTagPicker">{{ ncfST('Picker.SelectTag') }}</el-button>
                     <el-input v-if="groupForm.targetType === 'openid'" v-model="groupForm.targetOpenIds"
                               type="textarea" :rows="2" :placeholder="ncfST('Operations.OpenIdListHint')"></el-input>
+                    <el-button v-if="groupForm.targetType === 'openid'" size="small" @@click="openUserPicker('group', true)">{{ ncfST('Picker.SelectUser') }}</el-button>
                     <el-input v-model="groupForm.mediaId" :placeholder="ncfST('Operations.MediaId')"></el-input>
+                    <el-button size="small" @@click="openMediaPicker">{{ ncfST('Operations.SelectMedia') }}</el-button>
                     <el-input v-model="groupForm.clientMessageId" maxlength="32" :placeholder="ncfST('Operations.ClientMessageId')"></el-input>
                     <el-checkbox v-model="groupForm.sendIgnoreReprint">{{ ncfST('Operations.SendIgnoreReprint') }}</el-checkbox>
                     <el-button type="warning" :loading="submitting" @@click="submitGroup">{{ ncfST('Operations.Submit') }}</el-button>
+                    <el-input v-model="previewOpenId" :placeholder="ncfST('Operations.PreviewOpenId')"></el-input>
+                    <el-button size="small" :loading="previewing" @@click="previewGroup">{{ ncfST('Operations.Preview') }}</el-button>
+                    <el-input-number v-model="groupSpeed" :min="0" :max="4" size="small"></el-input-number>
+                    <el-button size="small" @@click="loadGroupSpeed">{{ ncfST('Operations.LoadSpeed') }}</el-button>
+                    <el-button size="small" type="primary" @@click="saveGroupSpeed">{{ ncfST('Operations.SaveSpeed') }}</el-button>
                 </el-form>
                 <el-table :data="groups" border style="margin-top:12px">
                     <el-table-column prop="name" :label="ncfST('Operations.Name')"></el-table-column>
@@ -139,12 +176,20 @@
                     <el-table-column prop="mediaId" :label="ncfST('Operations.MediaId')" min-width="220"></el-table-column>
                     <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
                     <el-table-column prop="errorMessage" :label="ncfST('Operations.Error')" min-width="220"></el-table-column>
-                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="120">
+                    <el-table-column :label="ncfST('Audit.Time')" width="180">
+                        <template slot-scope="scope">{{ formatTime(scope.row.submittedAt || scope.row.addTime) }}</template>
+                    </el-table-column>
+                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="200">
                         <template slot-scope="scope">
                             <el-button v-if="scope.row.remoteMessageId" size="mini" type="primary"
                                        :loading="refreshingGroupId === scope.row.id"
                                        @@click="refreshGroupStatus(scope.row)">
                                 {{ ncfST('Operations.Refresh') }}
+                            </el-button>
+                            <el-button v-if="scope.row.remoteMessageId" size="mini" type="danger"
+                                       :loading="deletingGroupId === scope.row.id"
+                                       @@click="deleteGroup(scope.row)">
+                                {{ ncfST('Operations.Delete') }}
                             </el-button>
                         </template>
                     </el-table-column>
@@ -160,6 +205,49 @@
                     <el-table-column prop="status" :label="ncfST('Audit.Result')" width="120"></el-table-column>
                     <el-table-column prop="dataJson" :label="ncfST('Operations.Data')" min-width="320"></el-table-column>
                 </el-table>
+            </el-tab-pane>
+
+            <el-tab-pane :label="ncfST('Operations.SubscribeTitle')" name="subscribe">
+                <el-alert type="info" :closable="false" show-icon :title="ncfST('Operations.SubscribeHint')" style="margin-bottom:12px"></el-alert>
+                <div class="filter-container">
+                    <el-button size="small" :disabled="!accountId" @@click="loadSubscribeTemplates">{{ ncfST('Operations.LoadSubscribeTemplates') }}</el-button>
+                    <el-button size="small" :disabled="!accountId" @@click="loadSubscribeLibrary">{{ ncfST('Operations.LoadSubscribeLibrary') }}</el-button>
+                    <el-input v-model="subscribeForm.tid" size="small" :placeholder="ncfST('Operations.SubscribeTid')" style="width:180px"></el-input>
+                    <el-button size="small" :disabled="!accountId || !subscribeForm.tid" @@click="loadSubscribeKeywords">{{ ncfST('Operations.LoadSubscribeKeywords') }}</el-button>
+                    <el-input v-model="subscribeForm.sceneDesc" size="small" maxlength="15" :placeholder="ncfST('Operations.SubscribeScene')" style="width:180px"></el-input>
+                    <el-button size="small" type="primary" :disabled="!accountId" @@click="installSubscribe">{{ ncfST('Operations.InstallSubscribe') }}</el-button>
+                    <el-button size="small" type="danger" :disabled="!subscribeForm.templateId" @@click="deleteSubscribe">{{ ncfST('Operations.DeleteSubscribe') }}</el-button>
+                </div>
+                <el-checkbox-group v-if="subscribeKeywords.length" v-model="subscribeForm.keywords" :max="5" style="margin:8px 0">
+                    <el-checkbox v-for="item in subscribeKeywords" :key="item.kid" :label="item.kid">{{ item.name }} · {{ item.example }}</el-checkbox>
+                </el-checkbox-group>
+                <el-table v-if="subscribeLibrary.length" :data="subscribeLibrary" border style="margin-top:12px" @@row-click="chooseSubscribeLibrary">
+                    <el-table-column prop="tid" :label="ncfST('Operations.SubscribeTid')" width="140"></el-table-column>
+                    <el-table-column prop="title" :label="ncfST('Operations.Name')" min-width="180"></el-table-column>
+                    <el-table-column prop="categoryId" :label="ncfST('Operations.Type')" width="120"></el-table-column>
+                </el-table>
+                <el-table v-if="subscribeTemplates.length" :data="subscribeTemplates" border style="margin-top:12px">
+                    <el-table-column prop="title" :label="ncfST('Operations.Name')" min-width="180"></el-table-column>
+                    <el-table-column prop="templateId" :label="ncfST('Operations.TemplateId')" min-width="220"></el-table-column>
+                    <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="120">
+                        <template slot-scope="scope">
+                            <el-button size="mini" type="danger" @@click="deleteSubscribe(scope.row.templateId)">{{ ncfST('Operations.DeleteSubscribe') }}</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+                <el-form inline class="operations-inline-form">
+                    <el-input v-model="subscribeForm.openId" :placeholder="ncfST('Operations.OpenId')"></el-input>
+                    <el-button size="small" @@click="openUserPicker('subscribe', false)">{{ ncfST('Picker.SelectUser') }}</el-button>
+                    <el-select v-if="subscribeTemplates.length" v-model="subscribeForm.templateId" filterable :placeholder="ncfST('Operations.TemplateId')" @@change="applySubscribeTemplate">
+                        <el-option v-for="item in subscribeTemplates" :key="item.templateId" :value="item.templateId" :label="item.title + ' · ' + item.templateId"></el-option>
+                    </el-select>
+                    <el-input v-model="subscribeForm.page" :placeholder="ncfST('Operations.SubscribePage')"></el-input>
+                    <el-button type="primary" :disabled="!accountId" @@click="sendSubscribe">{{ ncfST('Operations.SendSubscribe') }}</el-button>
+                </el-form>
+                <div v-for="(field, index) in subscribeForm.dataEntries" :key="'sub-' + index" class="operations-template-field">
+                    <el-input v-model="field.key" :placeholder="ncfST('Operations.DataKey')"></el-input>
+                    <el-input v-model="field.value" :placeholder="field.label || ncfST('Operations.DataValue')"></el-input>
+                </div>
             </el-tab-pane>
 
             <el-tab-pane :label="ncfST('Operations.QrCampaigns')" name="campaigns">
@@ -180,6 +268,9 @@
             </el-tab-pane>
         </el-tabs>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinUserPickerDialog.cshtml")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinTagPickerDialog.cshtml")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinMediaPickerDialog.cshtml")
 </div>
 
 @section HeaderContent {
@@ -189,17 +280,27 @@
         .operations-inline-form .el-input { width: 210px; margin-right: 8px; margin-bottom: 8px; }
         .operations-inline-form .operations-target-type { width: 190px; margin-right: 8px; margin-bottom: 8px; }
         .operations-inline-form .el-button { margin-bottom: 8px; }
+        .operations-template-hint { margin:8px 0 0; color:#606266; }
+        .operations-remote-reply { margin-top:8px; max-height:220px; overflow:auto; }
         .operations-template-field { display:flex; gap:8px; margin:8px 0; max-width:720px; }
         .operations-template-field .el-input { flex:1; }
+        .weixin-picker-toolbar { display:flex; gap:8px; margin-bottom:12px; }
+        .weixin-picker-toolbar .el-input { flex:1; }
+        .weixin-material-card { margin-bottom:12px; }
+        .weixin-material-card img { display:block; width:100%; height:130px; object-fit:cover; margin-bottom:8px; }
+        .weixin-material-card-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .weixin-material-card-meta { margin:4px 0 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
     </style>
 }
 
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         new Vue({
             el: '#weixin-operations-app',
-            data: {
+            data: Object.assign(window.WeixinPickerSupport.data(), {
+                uid: '@Model.Uid',
                 accountId: @Model.AccountId,
                 privateTemplates: [],
                 queryingTemplates: false,
@@ -208,22 +309,35 @@
                 ruleDialog: false,
                 ruleForm: { id: 0, name: '', triggerType: 'keyword', keywords: '', replyType: 'text', replyContent: '', priority: 100, enabled: true },
                 templateForm: { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] },
+                templateShortId: '',
+                templateIndustry: null,
+                industryForm: { primaryIndustry: 1, secondaryIndustry: 2 },
+                remoteAutoReply: null,
+                loadingRemoteReply: false,
+                subscribeTemplates: [],
+                subscribeLibrary: [],
+                subscribeKeywords: [],
+                subscribeForm: { tid: '', sceneDesc: '', keywords: [], templateId: '', openId: '', page: '', dataEntries: [{ key: '', value: '' }] },
                 groupForm: {
                     name: '', targetType: 'tag', tagId: '', targetOpenIds: '',
-                    mediaId: '', sendIgnoreReprint: false, clientMessageId: ''
+                    mediaId: '', messageType: 'mpnews', sendIgnoreReprint: false, clientMessageId: ''
                 },
                 campaignForm: { name: '', sceneValue: '' },
                 loading: false,
                 saving: false,
                 sending: false,
                 submitting: false,
+                previewing: false,
+                previewOpenId: '',
+                groupSpeed: 0,
+                deletingGroupId: 0,
                 creating: false,
                 refreshing: false,
                 refreshingGroupId: 0,
                 deletingRuleId: 0
-            },
+            }),
             created() { this.loadData(); },
-            methods: {
+            methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                 changeAccount() {
                     this.privateTemplates = [];
                     this.templateForm = { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] };
@@ -242,6 +356,10 @@
                         if (!data.success || !Array.isArray(data.data)) throw new Error();
                         this.privateTemplates = data.data;
                         if (!data.data.length) this.$message.info(ncfST('Operations.Empty'));
+                        else {
+                            this.templateForm.templateId = data.data[0].templateId;
+                            this.applySelectedTemplate();
+                        }
                     } catch {
                         if (accountId === this.accountId) this.$message.error(ncfST('Operations.LoadFailed'));
                     } finally {
@@ -282,15 +400,214 @@
                         if (error !== 'cancel') this.$message.error(error.message || ncfST('Operations.RuleSaveFailed'));
                     }).finally(() => { this.deletingRuleId = 0; });
                 },
-                addTemplateField() { this.templateForm.dataEntries.push({ key: '', value: '' }); },
+                addTemplateField() { this.templateForm.dataEntries.push({ key: '', value: '', label: '' }); },
                 removeTemplateField(index) {
                     if (this.templateForm.dataEntries.length > 1) this.templateForm.dataEntries.splice(index, 1);
                 },
+                applySelectedTemplate() {
+                    const selected = this.privateTemplates.find(item => item.templateId === this.templateForm.templateId);
+                    const fields = selected && Array.isArray(selected.fields) ? selected.fields : [];
+                    if (!fields.length) return;
+                    this.templateForm.dataEntries = fields.map(field => ({
+                        key: field.key,
+                        label: field.label || field.key,
+                        value: ''
+                    }));
+                },
+                async loadRemoteAutoReply() {
+                    if (!this.accountId || this.loadingRemoteReply) return;
+                    this.loadingRemoteReply = true;
+                    try {
+                        const { data } = await service.get('@Url.Page("Index")?handler=RemoteAutoReplyAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.remoteAutoReply = data.data;
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    } finally {
+                        this.loadingRemoteReply = false;
+                    }
+                },
+                async loadTemplateIndustry() {
+                    if (!this.accountId) return;
+                    try {
+                        const { data } = await service.get('@Url.Page("Index")?handler=TemplateIndustryAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.templateIndustry = data.data;
+                        if (data.data && data.data.primaryCode) this.industryForm.primaryIndustry = data.data.primaryCode;
+                        if (data.data && data.data.secondaryCode) this.industryForm.secondaryIndustry = data.data.secondaryCode;
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async saveTemplateIndustry() {
+                    if (!this.accountId) return;
+                    try {
+                        await this.$confirm(ncfST('Operations.SaveIndustryConfirm'), ncfST('Operations.Templates'), { type: 'warning' });
+                    } catch (error) { return; }
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=SetTemplateIndustryAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            primaryIndustry: this.industryForm.primaryIndustry,
+                            secondaryIndustry: this.industryForm.secondaryIndustry
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.IndustrySaved'));
+                        return this.loadTemplateIndustry();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async addPrivateTemplate() {
+                    if (!this.accountId) return;
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=AddTemplateAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            templateIdShort: this.templateShortId
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.TemplateAdded'));
+                        this.templateShortId = '';
+                        return this.loadPrivateTemplates();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async loadSubscribeTemplates() {
+                    if (!this.accountId) return;
+                    try {
+                        const { data } = await service.get('@Url.Page("Index")?handler=SubscribeTemplatesAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.subscribeTemplates = data.data || [];
+                        if (this.subscribeTemplates.length && !this.subscribeForm.templateId) {
+                            this.subscribeForm.templateId = this.subscribeTemplates[0].templateId;
+                            this.applySubscribeTemplate();
+                        }
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async loadSubscribeLibrary() {
+                    if (!this.accountId) return;
+                    try {
+                        const { data } = await service.get('@Url.Page("Index")?handler=SubscribeLibraryAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId) + '&start=0&limit=20', { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.subscribeLibrary = (data.data && data.data.items) || [];
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                chooseSubscribeLibrary(row) {
+                    this.subscribeForm.tid = row.tid;
+                    return this.loadSubscribeKeywords();
+                },
+                async loadSubscribeKeywords() {
+                    if (!this.accountId || !this.subscribeForm.tid) return;
+                    try {
+                        const { data } = await service.get('@Url.Page("Index")?handler=SubscribeKeywordsAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId) + '&tid=' + encodeURIComponent(this.subscribeForm.tid), { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.subscribeKeywords = data.data || [];
+                        this.subscribeForm.keywords = [];
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async installSubscribe() {
+                    if (!this.accountId) return;
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=InstallSubscribeAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            tid: this.subscribeForm.tid,
+                            keywords: this.subscribeForm.keywords,
+                            sceneDesc: this.subscribeForm.sceneDesc
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.SubscribeInstalled'));
+                        return this.loadSubscribeTemplates();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async deleteSubscribe(templateId) {
+                    const id = templateId || this.subscribeForm.templateId;
+                    if (!this.accountId || !id) return;
+                    try {
+                        await this.$confirm(ncfST('Operations.SubscribeDeleteConfirm'), ncfST('Operations.SubscribeTitle'), { type: 'warning' });
+                    } catch (error) { return; }
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=DeleteSubscribeAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            templateId: id
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.SubscribeDeleted'));
+                        this.subscribeForm.templateId = '';
+                        return this.loadSubscribeTemplates();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                applySubscribeTemplate() {
+                    const selected = this.subscribeTemplates.find(item => item.templateId === this.subscribeForm.templateId);
+                    const fields = selected && Array.isArray(selected.fields) ? selected.fields : [];
+                    this.subscribeForm.dataEntries = fields.length
+                        ? fields.map(field => ({ key: field.key, label: field.label || field.key, value: '' }))
+                        : [{ key: '', value: '' }];
+                },
+                async sendSubscribe() {
+                    if (!this.accountId) return;
+                    const entries = this.subscribeForm.dataEntries.filter(item => item.key);
+                    if (!this.subscribeForm.openId) { this.$message.error(ncfST('Operations.TemplateOpenIdRequired')); return; }
+                    if (!this.subscribeForm.templateId) { this.$message.error(ncfST('Operations.TemplateIdRequired')); return; }
+                    if (!entries.length || entries.some(item => !String(item.value || '').trim())) {
+                        this.$message.error(ncfST('Operations.TemplateFieldRequired'));
+                        return;
+                    }
+                    const payload = {};
+                    entries.forEach(item => { payload[item.key] = { value: item.value }; });
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=SendSubscribeAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            openId: this.subscribeForm.openId,
+                            templateId: this.subscribeForm.templateId,
+                            page: this.subscribeForm.page,
+                            dataJson: JSON.stringify(payload)
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.SubscribeSent'));
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
+                async deletePrivateTemplate(templateId) {
+                    const id = templateId || this.templateForm.templateId;
+                    if (!this.accountId || !id) return;
+                    try {
+                        await this.$confirm(ncfST('Operations.DeleteTemplateConfirm'), ncfST('Operations.Templates'), { type: 'warning' });
+                    } catch (error) { return; }
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=DeleteTemplateAjax&uid=@Model.Uid', {
+                            accountId: this.accountId,
+                            templateId: id
+                        }, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Operations.LoadFailed'));
+                        this.$message.success(ncfST('Operations.TemplateDeleted'));
+                        return this.loadPrivateTemplates();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Operations.LoadFailed'));
+                    }
+                },
                 sendTemplate() {
                     if (this.sending) return;
+                    if (!this.templateForm.openId) { this.$message.error(ncfST('Operations.TemplateOpenIdRequired')); return; }
+                    if (!this.templateForm.templateId) { this.$message.error(ncfST('Operations.TemplateIdRequired')); return; }
+                    const entries = this.templateForm.dataEntries.filter(item => item.key);
+                    if (!entries.length || entries.some(item => !String(item.value || '').trim())) {
+                        this.$message.error(ncfST('Operations.TemplateFieldRequired'));
+                        return;
+                    }
                     this.sending = true;
                     const data = {};
-                    this.templateForm.dataEntries.filter(item => item.key).forEach(item => { data[item.key] = { value: item.value }; });
+                    entries.forEach(item => { data[item.key] = { value: item.value }; });
                     return service.post('@Url.Page("Index")?handler=SendTemplateAjax&uid=@Model.Uid', {
                         accountId: this.accountId,
                         openId: this.templateForm.openId,
@@ -298,17 +615,90 @@
                         url: this.templateForm.url,
                         dataJson: JSON.stringify(data)
                     }, { customAlert: true })
-                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Send')); return this.loadData(); })
+                        .then(res => {
+                            const body = res.data || {};
+                            if (!body.success) throw new Error(body.msg);
+                            if (body.data && body.data.status === 'failed') {
+                                throw new Error(body.msg || ncfST('Operations.TemplateSendFailed'));
+                            }
+                            this.$message.success(ncfST('Operations.Send'));
+                            return this.loadData();
+                        })
                         .catch(error => { this.$message.error(error.message || ncfST('Operations.TemplateSendFailed')); })
                         .finally(() => { this.sending = false; });
                 },
+                formatTime(value) {
+                    return value ? new Date(value).toLocaleString() : '';
+                },
                 submitGroup() {
                     if (this.submitting) return;
+                    if (!this.groupForm.name) { this.$message.error(ncfST('Operations.NameRequired')); return; }
+                    if (!this.groupForm.mediaId) { this.$message.error(ncfST('Operations.MediaIdRequired')); return; }
+                    if (this.groupForm.targetType === 'tag' && !this.groupForm.tagId) { this.$message.error(ncfST('Operations.TagIdRequired')); return; }
                     this.submitting = true;
                     return service.post('@Url.Page("Index")?handler=SubmitGroupAjax&uid=@Model.Uid', Object.assign({}, this.groupForm, { accountId: this.accountId }), { customAlert: true })
-                        .then(res => { const body = res.data || {}; if (!body.success) throw new Error(body.msg); this.$message.success(ncfST('Operations.Submit')); return this.loadData(); })
-                        .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); })
+                        .then(res => {
+                            const body = res.data || {};
+                            if (!body.success) throw new Error(body.msg);
+                            if (body.data && body.data.status === 'failed') throw new Error(body.msg || ncfST('Operations.GroupSubmitFailed'));
+                            this.$message.success(ncfST('Operations.GroupSubmitted'));
+                            return this.loadData();
+                        })
+                        .catch(error => { this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')); return this.loadData(); })
                         .finally(() => { this.submitting = false; });
+                },
+                previewGroup() {
+                    if (this.previewing) return;
+                    if (!this.groupForm.mediaId || !this.previewOpenId) {
+                        this.$message.error(ncfST('Operations.PreviewRequired'));
+                        return;
+                    }
+                    this.previewing = true;
+                    return service.post('@Url.Page("Index")?handler=PreviewGroupAjax&uid=@Model.Uid', {
+                        accountId: this.accountId,
+                        messageType: this.groupForm.messageType,
+                        mediaId: this.groupForm.mediaId,
+                        openId: this.previewOpenId
+                    }, { customAlert: true }).then(res => {
+                        const body = res.data || {};
+                        if (!body.success) throw new Error(body.msg);
+                        this.$message.success(ncfST('Operations.PreviewSent'));
+                    }).catch(error => {
+                        this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed'));
+                    }).finally(() => { this.previewing = false; });
+                },
+                loadGroupSpeed() {
+                    return service.get('@Url.Page("Index")?handler=GroupSpeedAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(this.accountId), { customAlert: true })
+                        .then(res => {
+                            const body = res.data || {};
+                            if (!body.success) throw new Error(body.msg);
+                            const data = body.data || {};
+                            this.groupSpeed = data.speed ?? data.Speed ?? 0;
+                        }).catch(error => this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')));
+                },
+                saveGroupSpeed() {
+                    return service.post('@Url.Page("Index")?handler=GroupSpeedAjax&uid=@Model.Uid', {
+                        accountId: this.accountId, speed: this.groupSpeed
+                    }, { customAlert: true }).then(res => {
+                        const body = res.data || {};
+                        if (!body.success) throw new Error(body.msg);
+                        this.$message.success(ncfST('Operations.SpeedSaved'));
+                    }).catch(error => this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed')));
+                },
+                deleteGroup(row) {
+                    if (this.deletingGroupId) return;
+                    this.deletingGroupId = row.id;
+                    return this.$confirm(ncfST('Operations.DeleteGroupConfirm'), ncfST('Operations.GroupMessages'), { type: 'warning' })
+                        .then(() => service.post('@Url.Page("Index")?handler=DeleteGroupAjax&uid=@Model.Uid', {
+                            accountId: this.accountId, taskId: row.id
+                        }, { customAlert: true }))
+                        .then(res => {
+                            const body = res.data || {};
+                            if (!body.success) throw new Error(body.msg);
+                            return this.loadData();
+                        }).catch(error => {
+                            if (error !== 'cancel') this.$message.error(error.message || ncfST('Operations.GroupSubmitFailed'));
+                        }).finally(() => { this.deletingGroupId = 0; });
                 },
                 refreshGroupStatus(row) {
                     if (this.refreshingGroupId) return;
@@ -346,7 +736,7 @@
                     }).catch(error => { this.$message.error(error.message || ncfST('Operations.AnalyticsRefreshFailed')); })
                     .finally(() => { this.refreshing = false; });
                 }
-            }
+            })
         });
     </script>
 }

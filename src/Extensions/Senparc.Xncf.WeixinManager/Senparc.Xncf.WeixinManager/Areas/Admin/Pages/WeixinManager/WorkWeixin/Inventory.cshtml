@@ -9,7 +9,7 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-address-book"></i> 企业微信成员与客户库存</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.work"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
                   title="本页只读取企业微信成员和外部联系人，不显示 Corp Secret 或 AccessToken。每次读取都会写入操作审计。"></el-alert>
@@ -76,6 +76,7 @@
                 <div class="filter-container">
                     <el-input v-model.trim="userId" placeholder="成员 UserId"
                               :disabled="loading" @@keyup.enter.native="loadMember"></el-input>
+                    <el-button size="small" @@click="openWorkMemberPicker('userId')">{{ ncfST('Picker.SelectMember') }}</el-button>
                     <el-button type="primary" :loading="loading" :disabled="!accountId || !userId"
                                @@click="loadMember">
                         读取成员详情
@@ -105,6 +106,7 @@
                 <div class="filter-container">
                     <el-input v-model.trim="ownerUserId" placeholder="成员 UserId"
                               :disabled="loading" @@keyup.enter.native="loadContacts"></el-input>
+                    <el-button size="small" @@click="openWorkMemberPicker('ownerUserId')">{{ ncfST('Picker.SelectMember') }}</el-button>
                     <el-input-number v-model="maxContacts" :min="1" :max="200"
                                      :disabled="loading"></el-input-number>
                     <el-button type="primary" :loading="loading"
@@ -133,6 +135,7 @@
             </el-tab-pane>
         </el-tabs>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinWorkMemberPickerDialog.cshtml")
 </div>
 
 @section HeaderContent {
@@ -147,10 +150,12 @@
 
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         new Vue({
             el: '#weixin-work-inventory',
-            data: {
+            data: Object.assign(window.WeixinPickerSupport.data(), {
+                uid: '@Model.Uid',
                 accountId: @Model.AccountId,
                 activeTab: 'members',
                 departments: [],
@@ -165,8 +170,8 @@
                 error: '',
                 loading: false,
                 accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false")
-            },
-            methods: {
+            }),
+            methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                 resetDirectory() {
                     this.departments = [];
                     this.departmentId = undefined;
@@ -256,7 +261,7 @@
                             this.error = error.message || this.error;
                         });
                 }
-            }
+            })
         });
     </script>
 }

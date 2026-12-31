@@ -151,13 +151,19 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<IWeixinMediaApiClient, SenparcWeixinMediaApiClient>();
             services.AddScoped<IWeixinMediaAuditSink, WeixinMediaAuditLogSink>();
             services.AddScoped<WeixinMediaInventoryService>();
+            services.AddScoped<WeixinOfficialMediaStore>();
+            services.AddScoped<WeixinMediaSyncService>();
             services.AddScoped<IWeixinAnalyticsAccountProvider, MpAccountAnalyticsAccountProvider>();
             services.AddScoped<IWeixinAnalyticsApiClient, WeixinOfficialAccountGateway>();
             services.AddScoped<IWeixinAnalyticsSnapshotStore, WeixinAnalyticsSnapshotStore>();
             services.AddScoped<IWeixinAnalyticsAuditSink, WeixinAuditLogAnalyticsSink>();
             services.AddScoped<WeixinAnalyticsService>();
             services.AddScoped<WeixinOperationsService>();
+            services.AddScoped<WeixinAccountLookupService>();
+            services.AddScoped<WeixinPaymentLookupService>();
             services.AddScoped<WeixinCustomerServiceService>();
+            services.AddScoped<WeixinUserBlacklistService>();
+            services.AddScoped<WeixinOfficialKfService>();
             services.AddScoped<WeixinMiniProgramService>();
             services.AddScoped<IWeixinMiniProgramAccountProvider,
                 WeixinMiniProgramAccountProvider>();

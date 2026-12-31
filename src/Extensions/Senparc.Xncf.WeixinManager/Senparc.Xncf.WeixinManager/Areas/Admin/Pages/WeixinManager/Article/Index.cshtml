@@ -38,6 +38,9 @@
             <el-button size="small" type="primary" class="filter-item" icon="el-icon-plus" @@click="createArticle">
                 {{ ncfST('Article.New') }}
             </el-button>
+            <el-button size="small" class="filter-item" icon="el-icon-tickets" @@click="openPublishRecords">
+                {{ ncfST('Article.OpenPublishRecords') }}
+            </el-button>
         </div>
 
         <el-table :data="items" border>
@@ -106,6 +109,10 @@
                 },
                 createArticle() {
                     window.location.href = '@Url.Page("Edit")?uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(this.accountId);
+                },
+                openPublishRecords() {
+                    window.location.href = '@Url.Page("PublishRecords")?uid=' + encodeURIComponent(this.uid)
                         + '&accountId=' + encodeURIComponent(this.accountId);
                 },
                 editArticle(row) {

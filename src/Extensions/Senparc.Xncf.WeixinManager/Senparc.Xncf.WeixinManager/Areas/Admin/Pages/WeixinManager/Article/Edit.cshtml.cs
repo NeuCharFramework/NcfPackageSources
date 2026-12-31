@@ -99,6 +99,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
                     type = z.MediaType,
                     mediaId = z.RemoteMediaId,
                     url = z.RemoteUrl,
+                    localId = z.Id,
+                    previewUrl = $"/Admin/WeixinManager/Media?handler=Preview&uid={Uid}&accountId={accountId}&localId={z.Id}"
+                        + (string.IsNullOrWhiteSpace(z.RemoteMediaId) ? string.Empty : "&mediaId=" + Uri.EscapeDataString(z.RemoteMediaId)),
                     contentType = z.ContentType
                 }).ToList()
             });

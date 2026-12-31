@@ -22,6 +22,40 @@
         </el-header>
         <el-main>
             <div class="mcp-admin-page">
+                <section class="mcp-inbound-panel">
+                    <div class="mcp-admin-toolbar">
+                        <span class="mcp-admin-toolbar__title">{{ ncfST('Frontend.Mcp.SystemInboundGateway') }}<ncf-doc-help topic="mcp.system-gateway"></ncf-doc-help></span>
+                        <div class="mcp-toolbar-actions">
+                            <el-button size="small" icon="el-icon-refresh" :loading="inboundLoading"
+                                @@click="getInboundGateway">{{ ncfST('Frontend.Mcp.Refresh') }}</el-button>
+                        </div>
+                    </div>
+                    <el-alert :title="ncfST('Frontend.Mcp.SystemInboundGatewayHint')"
+                        type="warning" :closable="false" show-icon class="mcp-published-note"></el-alert>
+                    <div class="mcp-inbound-status">
+                        <div>{{ ncfST('Frontend.Mcp.PublishedRoute') }}：<span class="mcp-endpoint-url">{{ inboundRoute }}</span></div>
+                        <div>{{ ncfST('Frontend.Mcp.Enabled') }}：
+                            <el-tag size="mini" :type="inboundGateway.enabled ? 'success' : 'info'">
+                                {{ inboundGateway.enabled ? ncfST('Frontend.Mcp.Yes') : ncfST('Frontend.Mcp.No') }}
+                            </el-tag>
+                        </div>
+                        <div v-if="inboundGateway.tokenHint">{{ ncfST('Frontend.Mcp.TokenHint') }}：****{{ inboundGateway.tokenHint }}</div>
+                        <div class="mcp-inbound-actions">
+                            <el-button v-if="!inboundGateway.enabled" type="primary" size="small" :loading="inboundSaving"
+                                @@click="enableInboundGateway">{{ ncfST('Frontend.Mcp.EnableSystemInboundGateway') }}</el-button>
+                            <el-button v-else type="danger" size="small" plain :loading="inboundSaving"
+                                @@click="disableInboundGateway">{{ ncfST('Frontend.Mcp.DisableSystemInboundGateway') }}</el-button>
+                            <el-button v-if="inboundGateway.enabled" size="small" :loading="inboundSaving"
+                                @@click="enableInboundGateway">{{ ncfST('Frontend.Mcp.RotateSystemInboundToken') }}</el-button>
+                        </div>
+                        <el-alert v-if="inboundIssuedToken" :title="ncfST('Frontend.Mcp.CopySystemInboundTokenNow')"
+                            type="success" :closable="false" show-icon>
+                            <div class="mcp-endpoint-url">{{ inboundIssuedToken }}</div>
+                            <div>Authorization: Bearer {{ inboundIssuedToken }}</div>
+                        </el-alert>
+                    </div>
+                </section>
+
                 <section class="mcp-published-panel">
                     <div class="mcp-admin-toolbar">
                         <span class="mcp-admin-toolbar__title">{{ ncfST('Frontend.Mcp.MCPServicesPublishedByThisSiteValue', publishedServers.length) }}</span>

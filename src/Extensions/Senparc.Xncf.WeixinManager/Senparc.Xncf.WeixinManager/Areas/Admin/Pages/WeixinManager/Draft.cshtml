@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = XR["Mp.Draft.Title"];
 }
-@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.draft")
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
 }
@@ -32,6 +32,9 @@
         <button type="button" class="btn btn-primary" :disabled="!accountId" @@click="openArticleEditor">
             @XR["Mp.Draft.OpenArticleEditor"]
         </button>
+        <a class="btn btn-default" :href="`/Admin/WeixinManager/Article/PublishRecords?uid=@Model.Uid&accountId=${accountId}`">
+            @XR["Article.OpenPublishRecords"]
+        </a>
         <hr />
         <div class="alert alert-info">
             @XR["Mp.Draft.EditorHint"]

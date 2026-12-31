@@ -14,7 +14,7 @@
             <a class="el-button el-button--text" href="@Url.Page("Bills")?uid=@Model.Uid">
                 @XR["Payment.BillManagement"]
             </a>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.payment"></ncf-doc-help>
         </div>
         <p class="weixin-payment-hint">@XR["Payment.RefundManagementHint"]</p>
         <div class="filter-container">
@@ -56,6 +56,7 @@
                     <el-input v-model.trim="refundDescription" maxlength="80"
                               :placeholder="ncfST('Payment.RefundDescription')"
                               class="weixin-payment-input"></el-input>
+                    <el-button size="small" @@click="openPaymentPicker('refunds-request')">{{ ncfST('Picker.SelectPayment') }}</el-button>
                     <el-button type="danger" :loading="refundLoading" @@click="requestRefund">
                         {{ ncfST('Payment.RequestRefund') }}
                     </el-button>
@@ -77,6 +78,7 @@
                     <el-input v-model.trim="queryRefundId" maxlength="64"
                               :placeholder="ncfST('Payment.RefundId')"
                               class="weixin-payment-input"></el-input>
+                    <el-button size="small" @@click="openPaymentPicker('refunds-query')">{{ ncfST('Picker.SelectPayment') }}</el-button>
                     <el-button type="primary" :loading="queryLoading" @@click="queryRefund">
                         {{ ncfST('Payment.QueryRefund') }}
                     </el-button>
@@ -143,6 +145,7 @@
             </el-table>
         </el-card>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPaymentPickerDialog.cshtml")
 </div>
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
@@ -157,10 +160,12 @@
 }
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         new Vue({
             el: '#weixin-payment-refunds',
-            data: {
+            data: Object.assign(window.WeixinPickerSupport.data(), {
+                uid: '@Model.Uid',
                 accountId: @Model.AccountId,
                 accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
                 transactionId: '',
@@ -177,8 +182,8 @@
                 queryResult: null,
                 refundLoading: false,
                 queryLoading: false
-            },
-            methods: {
+            }),
+            methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                 requestRefund() {
                     if (!this.accountId || this.refundLoading) return;
                     if (!!this.transactionId === !!this.outTradeNo
@@ -237,7 +242,7 @@
                         .catch(error => this.$message.error(error.message || ncfST('Payment.OperationFailed')))
                         .finally(() => { this.queryLoading = false; });
                 }
-            }
+            })
         });
     </script>
 }

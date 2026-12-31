@@ -9,7 +9,7 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-comments"></i> 企业微信客服</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.work"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
                   title="本页调用企业微信客服 API，不会显示 Corp Secret 或 AccessToken；账号、客服人员、状态和消息操作都会写入审计。"></el-alert>
@@ -70,7 +70,8 @@
                             读取客服人员
                         </el-button>
                     </div>
-                    <el-table :data="servicers" size="small" max-height="220">
+                    <el-table :data="servicers" size="small" max-height="220"
+                              highlight-current-row @@row-click="selectServicer">
                         <el-table-column prop="userId" label="UserId" min-width="180"></el-table-column>
                         <el-table-column prop="status" label="状态" width="80"></el-table-column>
                         <el-table-column prop="stopType" label="停用类型" width="100"></el-table-column>
@@ -83,6 +84,7 @@
                     <el-form label-width="125px">
                         <el-form-item label="客户 UserId">
                             <el-input v-model.trim="externalUserId"></el-input>
+                            <el-button size="mini" @@click="openWorkContactPicker('externalUserId')">{{ ncfST('Picker.SelectContact') }}</el-button>
                         </el-form-item>
                         <el-form-item label="服务状态">
                             <el-select v-model="serviceState">
@@ -91,6 +93,7 @@
                                 <el-option :value="2" label="已结束"></el-option>
                             </el-select>
                             <el-input v-model.trim="servicerUserId" placeholder="接待中时必填客服 UserId"></el-input>
+                            <el-button size="mini" @@click="openWorkMemberPicker('servicerUserId')">{{ ncfST('Picker.SelectMember') }}</el-button>
                         </el-form-item>
                         <el-form-item>
                             <el-button :loading="loading" :disabled="!accountId || !openKfId || !externalUserId"
@@ -151,6 +154,7 @@
                     <el-form label-width="110px">
                         <el-form-item label="客户 UserId">
                             <el-input v-model.trim="sendExternalUserId"></el-input>
+                            <el-button size="mini" @@click="openWorkContactPicker('sendExternalUserId')">{{ ncfST('Picker.SelectContact') }}</el-button>
                         </el-form-item>
                         <el-form-item label="消息 ID">
                             <el-input v-model.trim="messageId"
@@ -174,6 +178,8 @@
             </el-col>
         </el-row>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinWorkMemberPickerDialog.cshtml")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinWorkContactPickerDialog.cshtml")
 </div>
 
 @section HeaderContent {
@@ -188,10 +194,12 @@
 
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         new Vue({
             el: '#weixin-work-customer-service',
-            data: {
+            data: Object.assign(window.WeixinPickerSupport.data(), {
+                uid: '@Model.Uid',
                 accountId: @Model.AccountId,
                 accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts)),
                 customerAccounts: [],
@@ -212,11 +220,11 @@
                 loadedAccounts: false,
                 error: '',
                 loading: false
-            },
+            }),
             mounted() {
                 if (this.accountId) this.loadAccounts();
             },
-            methods: {
+            methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                 request(url, options) {
                     this.loading = true;
                     this.error = '';
@@ -259,6 +267,9 @@
                     this.openKfId = row.openKfId;
                     this.servicers = [];
                     this.loadServicers();
+                },
+                selectServicer(row) {
+                    if (row && row.userId) this.servicerUserId = row.userId;
                 },
                 loadServicers() {
                     if (!this.accountId || !this.openKfId || this.loading) return;
@@ -330,7 +341,7 @@
                         this.$message.success('客服文本发送完成。');
                     }).catch(() => {});
                 }
-            }
+            })
         });
     </script>
 }

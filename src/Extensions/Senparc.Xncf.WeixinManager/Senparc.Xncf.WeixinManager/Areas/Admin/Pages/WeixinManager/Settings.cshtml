@@ -11,8 +11,10 @@
 <el-card shadow="never" class="weixin-manager-card">
     <div slot="header" class="weixin-manager-card-header">
         <span>@XR["Settings.Title"]</span>
+        <ncf-doc-help topic="weixin.settings"></ncf-doc-help>
     </div>
     <div class="weixin-manager-card-content">
+        <el-alert type="info" :closable="false" show-icon title="@XR["Beginner.SettingsPlatformHint"]" style="margin-bottom:12px;"></el-alert>
         <div style="margin-bottom: 16px;">
             @foreach (var account in Model.Accounts)
             {

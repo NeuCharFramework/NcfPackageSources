@@ -228,6 +228,14 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
                 LastDeletedMediaId = mediaId;
                 return Task.FromResult(DeleteResult);
             }
+
+            public Task<WeixinMediaDownloadResult> DownloadAsync(
+                string accessTokenOrAppId, string mediaId, int timeOut)
+            {
+                LastAppId = accessTokenOrAppId;
+                return Task.FromResult(new WeixinMediaDownloadResult(
+                    true, new byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png", null, null));
+            }
         }
 
         private sealed class FakeMediaAuditSink : IWeixinMediaAuditSink

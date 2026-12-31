@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = XR["Token.Title"];
 }
-@await Html.PartialAsync("_DocHelpStandalone", "weixin.accounts")
+@await Html.PartialAsync("_DocHelpStandalone", "weixin.token-health")
 @section HeaderContent {
     @await Html.PartialAsync("_WeixinManagerPageStyles")
 }
@@ -12,6 +12,7 @@
     <div class="x_title"><h2>@XR["Token.Title"]</h2><div class="clearfix"></div></div>
     <div class="x_content">
         <p class="text-muted">@XR["Token.Hint"]</p>
+        <p class="text-muted">@XR["Beginner.TokenHealthHint"]</p>
         <div style="margin-bottom: 16px;">
                 <button v-for="account in accounts" :key="account.id" type="button"
                         :class="['btn', current && account.id === current.id ? 'btn-primary' : 'btn-default']"

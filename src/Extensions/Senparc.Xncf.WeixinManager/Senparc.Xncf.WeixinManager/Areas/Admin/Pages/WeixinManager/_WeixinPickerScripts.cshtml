@@ -1,0 +1,354 @@
+<script>
+    window.WeixinPickerSupport = {
+        data: function () {
+            return {
+                userPickerVisible: false,
+                userPickerMultiple: false,
+                userPickerKeyword: '',
+                userPickerItems: [],
+                userPickerTotal: 0,
+                userPickerPage: 1,
+                userPickerPageSize: 20,
+                userPickerLoading: false,
+                userPickerSelected: [],
+                userPickerTarget: '',
+                tagPickerVisible: false,
+                tagPickerItems: [],
+                tagPickerLoading: false,
+                mediaPickerVisible: false,
+                mediaPickerItems: [],
+                mediaPickerLoading: false,
+                mediaPickerTarget: '',
+                paymentPickerVisible: false,
+                paymentPickerKeyword: '',
+                paymentPickerItems: [],
+                paymentPickerTotal: 0,
+                paymentPickerPage: 1,
+                paymentPickerPageSize: 20,
+                paymentPickerLoading: false,
+                paymentPickerTarget: '',
+                workMemberPickerVisible: false,
+                workMemberPickerKeyword: '',
+                workMemberPickerDepartments: [],
+                workMemberPickerDepartmentId: '',
+                workMemberPickerItems: [],
+                workMemberPickerVisibleItems: [],
+                workMemberPickerLoading: false,
+                workMemberPickerTarget: '',
+                workContactPickerVisible: false,
+                workContactPickerKeyword: '',
+                workContactPickerOwnerUserId: '',
+                workContactPickerItems: [],
+                workContactPickerVisibleItems: [],
+                workContactPickerLoading: false,
+                workContactPickerTarget: ''
+            };
+        },
+        methods: {
+            pickerLookupUrl: function (handler, extra) {
+                return '/Admin/WeixinManager/Lookups?handler=' + encodeURIComponent(handler)
+                    + '&uid=' + encodeURIComponent(this.uid || '')
+                    + '&accountId=' + encodeURIComponent(this.accountId || 0)
+                    + (extra || '');
+            },
+            workInventoryUrl: function (handler, extra) {
+                return '/Admin/WeixinManager/WorkWeixin/Inventory?handler=' + encodeURIComponent(handler)
+                    + '&uid=' + encodeURIComponent(this.uid || '')
+                    + '&accountId=' + encodeURIComponent(this.accountId || 0)
+                    + (extra || '');
+            },
+            openUserPicker: function (target, multiple) {
+                this.userPickerTarget = target;
+                this.userPickerMultiple = !!multiple;
+                this.userPickerVisible = true;
+                this.userPickerPage = 1;
+                this.userPickerSelected = [];
+                return this.loadUserPicker();
+            },
+            searchUserPicker: function () {
+                this.userPickerPage = 1;
+                return this.loadUserPicker();
+            },
+            loadUserPicker: function () {
+                if (!this.accountId) return;
+                this.userPickerLoading = true;
+                return service.get(this.pickerLookupUrl('UsersAjax',
+                    '&keyword=' + encodeURIComponent(this.userPickerKeyword || '')
+                    + '&pageIndex=' + this.userPickerPage
+                    + '&pageSize=' + this.userPickerPageSize), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.UserLoadFailed'));
+                        const data = body.data || {};
+                        this.userPickerItems = data.items || [];
+                        this.userPickerTotal = data.totalCount || 0;
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.UserLoadFailed')); })
+                    .finally(() => { this.userPickerLoading = false; });
+            },
+            onUserPickerSelectionChange: function (rows) {
+                this.userPickerSelected = rows || [];
+            },
+            chooseUserPickerItem: function (row) {
+                if (!row || !row.openId) return;
+                this.applyPickedOpenIds([row.openId]);
+                this.userPickerVisible = false;
+            },
+            confirmUserPicker: function () {
+                const openIds = (this.userPickerSelected || []).map(item => item.openId).filter(Boolean);
+                if (!openIds.length) {
+                    this.$message.error(ncfST('Picker.UserEmpty'));
+                    return;
+                }
+                this.applyPickedOpenIds(openIds);
+                this.userPickerVisible = false;
+            },
+            applyPickedOpenIds: function (openIds) {
+                if (this.userPickerTarget === 'template') {
+                    this.templateForm.openId = openIds[0] || '';
+                    return;
+                }
+                if (this.userPickerTarget === 'subscribe') {
+                    this.subscribeForm.openId = openIds[0] || '';
+                    return;
+                }
+                if (this.userPickerTarget === 'customer-service') {
+                    this.startConversation(openIds[0]);
+                    return;
+                }
+                if (this.userPickerTarget === 'group') {
+                    const current = (this.groupForm.targetOpenIds || '').split(/[\s,;]+/).filter(Boolean);
+                    const merged = current.concat(openIds).filter((value, index, list) => list.indexOf(value) === index);
+                    this.groupForm.targetOpenIds = merged.join('\n');
+                }
+            },
+            openTagPicker: function () {
+                this.tagPickerVisible = true;
+                this.tagPickerLoading = true;
+                return service.get(this.pickerLookupUrl('TagsAjax'), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.TagLoadFailed'));
+                        this.tagPickerItems = body.data || [];
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.TagLoadFailed')); })
+                    .finally(() => { this.tagPickerLoading = false; });
+            },
+            chooseTagPickerItem: function (row) {
+                if (!row) return;
+                this.groupForm.tagId = String(row.tagId);
+                this.tagPickerVisible = false;
+            },
+            openMediaPicker: function (target) {
+                this.mediaPickerTarget = target || '';
+                this.mediaPickerVisible = true;
+                this.mediaPickerLoading = true;
+                const extra = this.mediaPickerTarget === 'menu' ? '&kind=menu' : '';
+                return service.get(this.pickerLookupUrl('MaterialsAjax', extra), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Operations.MediaEmpty'));
+                        this.mediaPickerItems = ((body.data || {}).items) || [];
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Operations.MediaEmpty')); })
+                    .finally(() => { this.mediaPickerLoading = false; });
+            },
+            useGroupMedia: function (item) {
+                if (!item || !item.mediaId) return;
+                if (this.mediaPickerTarget === 'menu' && this.selected) {
+                    this.selected.media_id = item.mediaId;
+                    this.mediaPickerVisible = false;
+                    return;
+                }
+                if (this.groupForm) {
+                    this.groupForm.mediaId = item.mediaId;
+                    this.groupForm.messageType = item.messageType || 'mpnews';
+                }
+                if (typeof this.mediaId !== 'undefined') {
+                    this.mediaId = item.mediaId;
+                    if (item.messageType) this.messageType = item.messageType;
+                }
+                this.mediaPickerVisible = false;
+            },
+            openPaymentPicker: function (target) {
+                this.paymentPickerTarget = target || '';
+                this.paymentPickerVisible = true;
+                this.paymentPickerPage = 1;
+                return this.loadPaymentPicker();
+            },
+            searchPaymentPicker: function () {
+                this.paymentPickerPage = 1;
+                return this.loadPaymentPicker();
+            },
+            loadPaymentPicker: function () {
+                if (!this.accountId) return;
+                this.paymentPickerLoading = true;
+                return service.get(this.pickerLookupUrl('PaymentsAjax',
+                    '&keyword=' + encodeURIComponent(this.paymentPickerKeyword || '')
+                    + '&pageIndex=' + this.paymentPickerPage
+                    + '&pageSize=' + this.paymentPickerPageSize), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.PaymentLoadFailed'));
+                        const data = body.data || {};
+                        this.paymentPickerItems = data.items || [];
+                        this.paymentPickerTotal = data.totalCount || 0;
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.PaymentLoadFailed')); })
+                    .finally(() => { this.paymentPickerLoading = false; });
+            },
+            choosePaymentPickerItem: function (row) {
+                if (!row) return;
+                this.applyPickedPayment(row);
+                this.paymentPickerVisible = false;
+            },
+            applyPickedPayment: function (row) {
+                const target = this.paymentPickerTarget;
+                if (target === 'orders-query' || target === 'apiv3-query') {
+                    this.transactionId = row.transactionId || '';
+                    this.queryOutTradeNo = row.transactionId ? '' : (row.outTradeNo || '');
+                    return;
+                }
+                if (target === 'orders-close' || target === 'apiv3-close') {
+                    this.closeOutTradeNo = row.outTradeNo || '';
+                    return;
+                }
+                if (target === 'refunds-request') {
+                    this.transactionId = row.transactionId || '';
+                    this.outTradeNo = row.transactionId ? '' : (row.outTradeNo || '');
+                    if (row.outRefundNo) this.outRefundNo = row.outRefundNo;
+                    if (row.totalFee) this.totalFee = row.totalFee;
+                    if (row.refundFee) this.refundFee = row.refundFee;
+                    return;
+                }
+                if (target === 'refunds-query') {
+                    this.queryTransactionId = '';
+                    this.queryOutTradeNo = '';
+                    this.queryOutRefundNo = '';
+                    this.queryRefundId = '';
+                    if (row.refundId) this.queryRefundId = row.refundId;
+                    else if (row.outRefundNo) this.queryOutRefundNo = row.outRefundNo;
+                    else if (row.transactionId) this.queryTransactionId = row.transactionId;
+                    else this.queryOutTradeNo = row.outTradeNo || '';
+                    return;
+                }
+                if (target === 'apiv3-refund-query') {
+                    this.refundQueryNo = row.outRefundNo || row.refundId || '';
+                    return;
+                }
+                if (target === 'apiv3-refund') {
+                    this.refundTransactionId = row.transactionId || '';
+                    this.refundOutTradeNo = row.transactionId ? '' : (row.outTradeNo || '');
+                    if (row.outRefundNo) this.refundOutRefundNo = row.outRefundNo;
+                    if (row.totalFee) this.totalFee = row.totalFee;
+                    if (row.refundFee) this.refundFee = row.refundFee;
+                }
+            },
+            openWorkMemberPicker: function (target) {
+                this.workMemberPickerTarget = target || '';
+                this.workMemberPickerVisible = true;
+                this.workMemberPickerKeyword = '';
+                return this.loadWorkMemberDepartments();
+            },
+            loadWorkMemberDepartments: function () {
+                if (!this.accountId) return;
+                this.workMemberPickerLoading = true;
+                return service.get(this.workInventoryUrl('DepartmentsAjax'), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.MemberLoadFailed'));
+                        this.workMemberPickerDepartments = (body.data || []).map(item => ({
+                            id: item.id,
+                            name: item.name || item.id
+                        }));
+                        if (!this.workMemberPickerDepartmentId && this.workMemberPickerDepartments.length) {
+                            this.workMemberPickerDepartmentId = this.workMemberPickerDepartments[0].id;
+                        }
+                        return this.loadWorkMemberPicker();
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.MemberLoadFailed')); })
+                    .finally(() => { this.workMemberPickerLoading = false; });
+            },
+            loadWorkMemberPicker: function () {
+                if (!this.accountId || !this.workMemberPickerDepartmentId) return;
+                this.workMemberPickerLoading = true;
+                return service.get(this.workInventoryUrl('MembersAjax',
+                    '&departmentId=' + encodeURIComponent(this.workMemberPickerDepartmentId)
+                    + '&includeChildren=true'), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.MemberLoadFailed'));
+                        this.workMemberPickerItems = ((body.data || {}).members) || [];
+                        this.filterWorkMemberPicker();
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.MemberLoadFailed')); })
+                    .finally(() => { this.workMemberPickerLoading = false; });
+            },
+            filterWorkMemberPicker: function () {
+                const keyword = (this.workMemberPickerKeyword || '').trim().toLowerCase();
+                this.workMemberPickerVisibleItems = (this.workMemberPickerItems || []).filter(item => {
+                    if (!keyword) return true;
+                    return [item.userId, item.name, item.position, item.mobile, item.email]
+                        .some(value => String(value || '').toLowerCase().indexOf(keyword) >= 0);
+                });
+            },
+            chooseWorkMemberPickerItem: function (row) {
+                if (!row || !row.userId) return;
+                if (this.workMemberPickerTarget === 'workContactOwner') {
+                    this.workContactPickerOwnerUserId = row.userId;
+                    if (typeof this.ownerUserId !== 'undefined') this.ownerUserId = row.userId;
+                    this.workMemberPickerVisible = false;
+                    return this.loadWorkContactPicker();
+                }
+                if (this.workMemberPickerTarget && typeof this[this.workMemberPickerTarget] !== 'undefined') {
+                    this[this.workMemberPickerTarget] = row.userId;
+                }
+                this.workMemberPickerVisible = false;
+            },
+            openWorkContactPicker: function (target) {
+                this.workContactPickerTarget = target || '';
+                this.workContactPickerVisible = true;
+                this.workContactPickerKeyword = '';
+                this.workContactPickerOwnerUserId = this.ownerUserId || this.workContactPickerOwnerUserId || '';
+                if (!this.workContactPickerOwnerUserId) {
+                    return this.openWorkMemberPicker('workContactOwner');
+                }
+                return this.loadWorkContactPicker();
+            },
+            loadWorkContactPicker: function () {
+                if (!this.accountId || !this.workContactPickerOwnerUserId) return;
+                this.workContactPickerLoading = true;
+                return service.get(this.workInventoryUrl('ContactsAjax',
+                    '&ownerUserId=' + encodeURIComponent(this.workContactPickerOwnerUserId)
+                    + '&maxContacts=200'), { customAlert: true })
+                    .then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('Picker.ContactLoadFailed'));
+                        this.workContactPickerItems = ((body.data || {}).contacts) || [];
+                        this.filterWorkContactPicker();
+                    })
+                    .catch(error => { this.$message.error(error.message || ncfST('Picker.ContactLoadFailed')); })
+                    .finally(() => { this.workContactPickerLoading = false; });
+            },
+            filterWorkContactPicker: function () {
+                const keyword = (this.workContactPickerKeyword || '').trim().toLowerCase();
+                this.workContactPickerVisibleItems = (this.workContactPickerItems || []).filter(item => {
+                    if (!keyword) return true;
+                    return [item.externalUserId, item.name, item.remark]
+                        .some(value => String(value || '').toLowerCase().indexOf(keyword) >= 0);
+                });
+            },
+            chooseWorkContactPickerItem: function (row) {
+                if (!row || !row.externalUserId) return;
+                if (this.workContactPickerTarget && typeof this[this.workContactPickerTarget] !== 'undefined') {
+                    this[this.workContactPickerTarget] = row.externalUserId;
+                }
+                if (this.workContactPickerTarget === 'externalUserId' && typeof this.sendExternalUserId !== 'undefined'
+                    && !this.sendExternalUserId) {
+                    this.sendExternalUserId = row.externalUserId;
+                }
+                this.workContactPickerVisible = false;
+            }
+        }
+    };
+</script>

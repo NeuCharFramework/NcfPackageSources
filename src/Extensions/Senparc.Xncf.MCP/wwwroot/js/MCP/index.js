@@ -84,6 +84,10 @@
                 publishedLoading: false,
                 publishedServers: [],
                 publishedFilterText: '',
+                inboundLoading: false,
+                inboundSaving: false,
+                inboundIssuedToken: '',
+                inboundGateway: { enabled: false, tokenConfigured: false, tokenHint: '', route: '/mcp-ncf' },
                 testLoadingId: 0,
                 filterText: '',
                 onlyEnabled: false,
@@ -125,6 +129,10 @@
             };
         },
         computed: {
+            inboundRoute: function () {
+                var route = this.inboundGateway && this.inboundGateway.route ? this.inboundGateway.route : '/mcp-ncf';
+                return window.location.origin + route;
+            },
             filteredPublishedServers: function () {
                 var key = this.publishedFilterText.toLowerCase().trim();
                 if (!key) return this.publishedServers;
@@ -156,10 +164,59 @@
         created: function () {
             this.getList();
             this.getPublishedServers();
+            this.getInboundGateway();
         },
         methods: {
             formatDateTime: formatDateTime,
             formatSchemaJson: formatSchemaJson,
+            async getInboundGateway() {
+                this.inboundLoading = true;
+                try {
+                    var res = await request(apiBase + '.GetInboundGateway');
+                    this.inboundGateway = res.data.data || { enabled: false, route: '/mcp-ncf' };
+                } catch (error) {
+                    console.error(error);
+                    this.$message.error(errorMessage(error, ncfST('Frontend.Mcp.FailedToReadSystemInboundGateway')));
+                } finally {
+                    this.inboundLoading = false;
+                }
+            },
+            async enableInboundGateway() {
+                this.inboundSaving = true;
+                try {
+                    var res = await request(apiBase + '.EnableInboundGateway');
+                    var data = res.data.data || {};
+                    this.inboundIssuedToken = data.token || '';
+                    this.inboundGateway = {
+                        enabled: true,
+                        tokenConfigured: true,
+                        tokenHint: data.tokenHint || '',
+                        route: data.route || '/mcp-ncf'
+                    };
+                    this.$message.success(ncfST('Frontend.Mcp.SystemInboundGatewayEnabled'));
+                    await this.getPublishedServers();
+                } catch (error) {
+                    console.error(error);
+                    this.$message.error(errorMessage(error, ncfST('Frontend.Mcp.FailedToEnableSystemInboundGateway')));
+                } finally {
+                    this.inboundSaving = false;
+                }
+            },
+            async disableInboundGateway() {
+                this.inboundSaving = true;
+                try {
+                    var res = await request(apiBase + '.DisableInboundGateway');
+                    this.inboundGateway = res.data.data || { enabled: false, route: '/mcp-ncf' };
+                    this.inboundIssuedToken = '';
+                    this.$message.success(ncfST('Frontend.Mcp.SystemInboundGatewayDisabled'));
+                    await this.getPublishedServers();
+                } catch (error) {
+                    console.error(error);
+                    this.$message.error(errorMessage(error, ncfST('Frontend.Mcp.FailedToDisableSystemInboundGateway')));
+                } finally {
+                    this.inboundSaving = false;
+                }
+            },
             async getPublishedServers() {
                 this.publishedLoading = true;
                 try {
