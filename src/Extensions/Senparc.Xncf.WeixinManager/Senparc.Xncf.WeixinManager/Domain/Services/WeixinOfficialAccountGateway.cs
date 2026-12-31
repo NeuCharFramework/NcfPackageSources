@@ -22,12 +22,17 @@
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Project private templates to a safe picker without examples or message content.
 
+    Modified by: Senparc - 20261231
+    Change description: Parse free-publish submit responses that return publish_id as a JSON number or string.
+
+    Modified by: Senparc - 20261231
+    Change description: Read and update existing WeChat drafts for the draft box editor.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin.MP.AdvancedAPIs;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft.DraftJson;
-using Senparc.Weixin.MP.AdvancedAPIs.FreePublish;
 using Senparc.Weixin.MP.AdvancedAPIs.UserTag;
 using Senparc.Weixin.MP.AdvancedAPIs.User;
 using Senparc.Weixin.MP.CommonAPIs;
@@ -43,6 +48,7 @@ using System.Text.Json;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -56,6 +62,16 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         string RemoteUrl = null);
 
     public sealed record WeixinRemoteTag(int Id, string Name, int Count);
+
+    /// <summary>One article inside a WeChat draft, parsed without SDK string binding.</summary>
+    public sealed record WeixinRemoteDraftArticle(
+        string Title,
+        string Author,
+        string Digest,
+        string Content,
+        string ContentSourceUrl,
+        string ThumbMediaId,
+        string ShowCoverPic);
 
     public sealed record WeixinPrivateTemplate(string TemplateId, string Title);
 
@@ -182,6 +198,68 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         }
 
         /// <summary>
+        /// Reads one WeChat draft. The response is parsed as JSON because
+        /// <c>show_cover_pic</c> may be a number or a string.
+        /// </summary>
+        public async Task<IReadOnlyList<WeixinRemoteDraftArticle>> GetDraftAsync(MpAccount account, string mediaId)
+        {
+            if (string.IsNullOrWhiteSpace(mediaId))
+            {
+                throw new ArgumentException("微信草稿 media_id 不能为空。", nameof(mediaId));
+            }
+
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var accessToken = await AccessTokenContainer.GetAccessTokenAsync(credentials.AppId)
+                .ConfigureAwait(false);
+            using var client = _httpClientFactory.CreateClient();
+            using var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(new { media_id = mediaId.Trim() }),
+                Encoding.UTF8,
+                "application/json");
+            using var response = await client.PostAsync(
+                Config.ApiMpHost + "/cgi-bin/draft/get?access_token="
+                + Uri.EscapeDataString(accessToken),
+                content).ConfigureAwait(false);
+            var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"微信草稿读取失败，HTTP 状态码：{(int)response.StatusCode}。");
+            }
+
+            return ParseDraftDetail(responseText);
+        }
+
+        /// <summary>
+        /// Updates one article inside an existing WeChat draft.
+        /// </summary>
+        public async Task<WeixinGatewayResult> UpdateDraftAsync(
+            MpAccount account, string mediaId, int index, DraftModel draft)
+        {
+            if (string.IsNullOrWhiteSpace(mediaId))
+            {
+                throw new ArgumentException("微信草稿 media_id 不能为空。", nameof(mediaId));
+            }
+            if (index < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index), "微信草稿图文序号不能小于 0。");
+            }
+            if (draft == null)
+            {
+                throw new ArgumentNullException(nameof(draft));
+            }
+
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await DraftApi.UpdateDraftAsync(
+                credentials.AppId, mediaId.Trim(), index, draft).ConfigureAwait(false);
+            return new WeixinGatewayResult(
+                result?.errcode == 0,
+                mediaId.Trim(),
+                result?.errcode.ToString(),
+                result?.errmsg);
+        }
+
+        /// <summary>
         /// Parses the draft list without binding Weixin's loosely typed fields to SDK
         /// string properties. In particular, show_cover_pic may be returned as either
         /// a number or a string by different Weixin responses.
@@ -207,6 +285,70 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             return items.EnumerateArray().Select(item => item.Clone()).ToList();
+        }
+
+        /// <summary>
+        /// Parses a WeChat draft detail payload into editable article fields.
+        /// </summary>
+        public static IReadOnlyList<WeixinRemoteDraftArticle> ParseDraftDetail(string responseText)
+        {
+            using var document = JsonDocument.Parse(responseText);
+            var root = document.RootElement;
+            if (root.TryGetProperty("errcode", out var errorCode)
+                && errorCode.ValueKind != JsonValueKind.Null
+                && ReadInteger(errorCode) != 0)
+            {
+                var errorMessage = root.TryGetProperty("errmsg", out var message)
+                    ? message.GetString()
+                    : null;
+                throw new InvalidOperationException(
+                    $"微信草稿读取失败：{errorMessage ?? "未知错误"}（错误代码：{ReadInteger(errorCode)}）。");
+            }
+
+            if (!root.TryGetProperty("news_item", out var items)
+                || items.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<WeixinRemoteDraftArticle>();
+            }
+
+            return items.EnumerateArray().Select(item => new WeixinRemoteDraftArticle(
+                ReadText(item, "title"),
+                ReadText(item, "author"),
+                ReadText(item, "digest"),
+                ReadText(item, "content"),
+                ReadText(item, "content_source_url"),
+                ReadText(item, "thumb_media_id"),
+                ReadCoverFlag(item))).ToList();
+        }
+
+        private static string ReadText(JsonElement parent, string name)
+        {
+            if (!parent.TryGetProperty(name, out var value)
+                || value.ValueKind == JsonValueKind.Null
+                || value.ValueKind == JsonValueKind.Undefined)
+            {
+                return null;
+            }
+
+            return value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+        }
+
+        private static string ReadCoverFlag(JsonElement item)
+        {
+            if (!item.TryGetProperty("show_cover_pic", out var value)
+                || value.ValueKind == JsonValueKind.Null
+                || value.ValueKind == JsonValueKind.Undefined)
+            {
+                return "1";
+            }
+
+            if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+            {
+                return number == 0 ? "0" : "1";
+            }
+
+            var text = value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+            return string.Equals(text, "0", StringComparison.OrdinalIgnoreCase) ? "0" : "1";
         }
 
         private static int ReadInteger(JsonElement value)
@@ -332,14 +474,113 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
-            var payload = await FreePublishApi.SubmitAsync(credentials.AppId, mediaId, 120000)
+            var accessToken = await AccessTokenContainer.GetAccessTokenAsync(credentials.AppId)
                 .ConfigureAwait(false);
-            var success = payload?.errcode == 0;
-            return new WeixinGatewayResult(
-                success,
-                payload?.publish_id,
-                payload?.errcode.ToString(),
-                payload?.errmsg);
+            using var client = _httpClientFactory.CreateClient();
+            using var content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(new { media_id = mediaId }),
+                Encoding.UTF8,
+                "application/json");
+            using var response = await client.PostAsync(
+                Config.ApiMpHost + "/cgi-bin/freepublish/submit?access_token="
+                + Uri.EscapeDataString(accessToken),
+                content).ConfigureAwait(false);
+            var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"微信发布任务提交失败，HTTP 状态码：{(int)response.StatusCode}。");
+            }
+
+            return ParseFreePublishSubmitResponse(responseText);
+        }
+
+        /// <summary>
+        /// Parses the free-publish submit response without binding Weixin's
+        /// loosely typed publish_id. Weixin may return this identifier as either
+        /// a JSON number or a string.
+        /// </summary>
+        public static WeixinGatewayResult ParseFreePublishSubmitResponse(string responseText)
+        {
+            if (string.IsNullOrWhiteSpace(responseText))
+            {
+                throw new InvalidOperationException("微信发布任务未返回响应。");
+            }
+
+            JsonDocument document;
+            try
+            {
+                document = JsonDocument.Parse(responseText);
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                throw new InvalidOperationException("微信发布任务响应无法解析。", ex);
+            }
+
+            using (document)
+            {
+                var root = document.RootElement;
+                var errorCode = 0;
+                if (root.TryGetProperty("errcode", out var errorCodeElement)
+                    && errorCodeElement.ValueKind != JsonValueKind.Null)
+                {
+                    errorCode = ReadPublishInteger(errorCodeElement);
+                }
+
+                var errorMessage = root.TryGetProperty("errmsg", out var messageElement)
+                    && messageElement.ValueKind == JsonValueKind.String
+                    ? messageElement.GetString()
+                    : null;
+                var publishId = root.TryGetProperty("publish_id", out var publishIdElement)
+                    ? ReadPublishId(publishIdElement)
+                    : null;
+                var success = errorCode == 0 && !string.IsNullOrWhiteSpace(publishId);
+                return new WeixinGatewayResult(
+                    success,
+                    publishId,
+                    errorCode.ToString(),
+                    errorMessage);
+            }
+        }
+
+        private static int ReadPublishInteger(JsonElement value)
+        {
+            if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+            {
+                return number;
+            }
+
+            if (value.ValueKind == JsonValueKind.String
+                && int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var text))
+            {
+                return text;
+            }
+
+            throw new InvalidOperationException("微信发布任务错误码格式无效。");
+        }
+
+        private static string ReadPublishId(JsonElement value)
+        {
+            if (value.ValueKind == JsonValueKind.Null || value.ValueKind == JsonValueKind.Undefined)
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.String)
+            {
+                return value.GetString();
+            }
+
+            if (value.ValueKind == JsonValueKind.Number)
+            {
+                var rawValue = value.GetRawText();
+                if (long.TryParse(rawValue, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _))
+                {
+                    return rawValue;
+                }
+            }
+
+            throw new InvalidOperationException("微信发布任务 ID 格式无效。");
         }
 
         public async IAsyncEnumerable<string[]> GetFollowerBatchesAsync(MpAccount account)

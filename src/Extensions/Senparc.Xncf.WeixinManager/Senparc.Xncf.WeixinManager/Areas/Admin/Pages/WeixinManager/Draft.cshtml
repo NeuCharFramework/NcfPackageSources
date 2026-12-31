@@ -9,11 +9,11 @@
 }
 <div id="weixin-draft-app" v-cloak class="weixin-manager-page">
 <div class="x_panel">
-    <div class="x_title"><h2>草稿箱</h2><div class="clearfix"></div></div>
+    <div class="x_title"><h2>@XR["Mp.Draft.Title"]</h2><div class="clearfix"></div></div>
     <div class="x_content">
         <div class="form-group">
             <label>@XR["Article.Account"]</label>
-            <select v-model.number="accountId" class="form-control">
+            <select v-model.number="accountId" class="form-control" @@change="loadDrafts">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
@@ -52,12 +52,16 @@
                         <td>{{item.content && item.content.news_item && item.content.news_item.length ? item.content.news_item[0].title : ''}}</td>
                         <td>{{formatTime(item.update_time)}}</td>
                         <td>
+                            <button type="button" class="btn btn-primary btn-xs" :disabled="editingId === item.media_id" @@click="editDraft(item)">
+                                <i v-if="editingId === item.media_id" class="el-icon-loading"></i>@XR["Frontend.WeixinManager.Edit"]
+                            </button>
                             <button type="button" class="btn btn-danger btn-xs" :disabled="deletingId === item.media_id" @@click="deleteDraft(item)">
                                 <i v-if="deletingId === item.media_id" class="el-icon-loading"></i>@XR["Frontend.WeixinManager.Delete"]
                             </button>
                         </td>
                     </tr>
-                <tr v-if="!items.length"><td colspan="4" class="text-muted">@XR["Mp.Draft.Empty"]</td></tr>
+                <tr v-if="loading && !items.length"><td colspan="4" class="text-muted">@XR["Mp.Draft.Loading"]</td></tr>
+                <tr v-else-if="!items.length"><td colspan="4" class="text-muted">@XR["Mp.Draft.Empty"]</td></tr>
             </tbody>
         </table>
     </div>
@@ -65,53 +69,99 @@
 </div>
 
 @section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
     <script>
         new Vue({
             el: '#weixin-draft-app',
             data: {
                 accountId: @Model.AccountId,
                 items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
-                loading: false,
+                loading: true,
                 deletingId: '',
+                editingId: '',
                 initialError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
                 initialMessage: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? ""))
             },
             created: function () {
                 if (this.initialError) this.$message.error(this.initialError);
                 if (this.initialMessage) this.$message.success(this.initialMessage);
+                this.loadDrafts();
             },
             methods: {
-            openArticleEditor: function () {
-                window.location.href = '@Url.Page("Article/Edit")?uid=@Model.Uid&accountId='
+            openAdminTab: function (url, title) {
+                var opener = null;
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.ncfOpenAdminPage === 'function') {
+                        opener = window.parent.ncfOpenAdminPage.bind(window.parent);
+                    } else if (typeof window.ncfOpenAdminPage === 'function') {
+                        opener = window.ncfOpenAdminPage.bind(window);
+                    }
+                } catch (error) {
+                    opener = null;
+                }
+                if (opener && opener(url, title || '')) return;
+                window.open(url, '_blank');
+            },
+            editorUrl: function (articleId) {
+                var url = '@Url.Page("Article/Edit")?uid=@Model.Uid&accountId='
                     + encodeURIComponent(this.accountId);
+                if (articleId) url += '&id=' + encodeURIComponent(articleId);
+                return url;
+            },
+            openArticleEditor: function () {
+                this.openAdminTab(this.editorUrl(), ncfST('Article.NewTitle'));
             },
                 loadDrafts: function () {
                     var self = this;
+                    if (!self.accountId) {
+                        self.items = [];
+                        self.loading = false;
+                        return Promise.resolve();
+                    }
                     self.loading = true;
                     return service.get('@Url.Page("Draft")?handler=LoadAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), { customAlert: true })
                         .then(function (response) {
                             var body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || '刷新草稿列表失败。');
+                            if (!body.success) throw new Error(body.msg || ncfST('Mp.Draft.LoadFailed'));
                             self.items = body.data.items || [];
                         })
-                        .catch(function (error) { self.$message.error(error.message || '刷新草稿列表失败。'); })
+                        .catch(function (error) { self.$message.error(error.message || ncfST('Mp.Draft.LoadFailed')); })
                         .finally(function () { self.loading = false; });
+                },
+                editDraft: function (item) {
+                    var self = this;
+                    if (!item || !item.media_id) return;
+                    self.editingId = item.media_id;
+                    return service.post('@Url.Page("Draft")?handler=OpenEditAjax&uid=@Model.Uid', {
+                        accountId: self.accountId,
+                        mediaId: item.media_id
+                    }, { customAlert: true }).then(function (response) {
+                        var body = response.data || {};
+                        if (!body.success || !body.data || !body.data.articleId) {
+                            throw new Error(body.msg || ncfST('Mp.Draft.EditFailed'));
+                        }
+                        self.openAdminTab(self.editorUrl(body.data.articleId), ncfST('Article.EditTitle'));
+                    }).catch(function (error) {
+                        self.$message.error(error.message || ncfST('Mp.Draft.EditFailed'));
+                    }).finally(function () {
+                        self.editingId = '';
+                    });
                 },
                 deleteDraft: function (item) {
                     var self = this;
                     self.deletingId = item.media_id;
-                    return self.$confirm('确认删除草稿？', '提示', { type: 'warning' }).then(function () {
+                    return self.$confirm(ncfST('Mp.Draft.DeleteConfirm'), ncfST('Frontend.WeixinManager.Confirm'), { type: 'warning' }).then(function () {
                         return service.post('@Url.Page("Draft")?handler=DeleteAjax&uid=@Model.Uid', {
                             accountId: self.accountId,
                             mediaId: item.media_id
                         }, { customAlert: true });
                     }).then(function (response) {
                         var body = response.data || {};
-                        if (!body.success) throw new Error(body.msg || '删除草稿失败。');
+                        if (!body.success) throw new Error(body.msg || ncfST('Mp.Draft.DeleteFailed'));
                         self.items = body.data.items || [];
-                        self.$message.success(body.data.message || '草稿删除成功。');
+                        self.$message.success(body.data.message || ncfST('Mp.Draft.Deleted'));
                     }).catch(function (error) {
-                        if (error !== 'cancel') self.$message.error(error.message || '删除草稿失败。');
+                        if (error !== 'cancel') self.$message.error(error.message || ncfST('Mp.Draft.DeleteFailed'));
                     }).finally(function () {
                         self.deletingId = '';
                     });

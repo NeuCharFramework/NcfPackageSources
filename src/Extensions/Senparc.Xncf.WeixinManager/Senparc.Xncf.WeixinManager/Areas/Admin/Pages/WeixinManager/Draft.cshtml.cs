@@ -16,9 +16,13 @@
     Modified by: Senparc - 20261224
     Change description: Handle non-string values in draft list responses.
 
+    Modified by: Senparc - 20261231
+    Change description: Auto-load remote drafts and open an existing draft in the article editor.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
+using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Service;
 using Senparc.Weixin.MP.AdvancedAPIs.Draft;
@@ -37,6 +41,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
     public class DraftModel : BaseAdminWeixinManagerModel
     {
         private readonly MpAccountService _accounts;
+        private readonly WeixinArticleService _articles;
 
         [BindProperty] public int AccountId { get; set; }
         [BindProperty] public string MediaId { get; set; }
@@ -60,10 +65,12 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public DraftModel(
             Lazy<XncfModuleService> xncfModuleService,
             MpAccountService accounts,
-            WeixinOfficialAccountGateway gateway) : base(xncfModuleService)
+            WeixinOfficialAccountGateway gateway,
+            WeixinArticleService articles) : base(xncfModuleService)
         {
             _accounts = accounts;
             _gateway = gateway;
+            _articles = articles;
         }
 
         private readonly WeixinOfficialAccountGateway _gateway;
@@ -77,15 +84,44 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 var account = await GetAccountAsync(accountId);
                 if (account == null)
                 {
-                    return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
+                    return Ok(new { items = Array.Empty<JsonElement>() }, false,
+                        WeixinManagerResource.Get("Mp.Draft.AccountMissing", "The official account was not found."));
                 }
 
                 await EnsureAccountRegisteredAsync(account);
-                return Ok(new { items = await GetDraftsAsync(account) });
+                var items = await GetDraftsAsync(account);
+                SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                    $"loaded {items.Count} drafts for account {account.Id}");
+                return Ok(new { items });
             }
             catch (Exception ex)
             {
+                SenparcTrace.BaseExceptionLog(ex);
                 return Ok(new { items = Array.Empty<JsonElement>() }, false, $"{ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        public async Task<IActionResult> OnPostOpenEditAjaxAsync([FromBody] DraftDeleteRequest request)
+        {
+            if (request == null || request.AccountId <= 0 || string.IsNullOrWhiteSpace(request.MediaId))
+            {
+                return Ok(new { articleId = 0 }, false,
+                    WeixinManagerResource.Get("Mp.Draft.MediaIdRequired", "Draft parameters are incomplete."));
+            }
+
+            try
+            {
+                var articleId = await _articles.OpenRemoteDraftAsync(
+                    request.AccountId, request.MediaId, User?.Identity?.Name).ConfigureAwait(false);
+                SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                    $"open editor article {articleId} for media {request.MediaId}");
+                return Ok(new { articleId });
+            }
+            catch (Exception ex)
+            {
+                SenparcTrace.BaseExceptionLog(ex);
+                return Ok(new { articleId = 0 }, false,
+                    ex.Message ?? WeixinManagerResource.Get("Mp.Draft.EditFailed", "Failed to open the draft editor."));
             }
         }
 
@@ -135,13 +171,15 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         {
             if (request == null || request.AccountId <= 0 || string.IsNullOrWhiteSpace(request.MediaId))
             {
-                return Ok(new { items = Array.Empty<JsonElement>() }, false, "草稿参数不完整。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false,
+                    WeixinManagerResource.Get("Mp.Draft.MediaIdRequired", "Draft parameters are incomplete."));
             }
 
             var account = await GetAccountAsync(request.AccountId);
             if (account == null)
             {
-                return Ok(new { items = Array.Empty<JsonElement>() }, false, "公众号配置不存在。");
+                return Ok(new { items = Array.Empty<JsonElement>() }, false,
+                    WeixinManagerResource.Get("Mp.Draft.AccountMissing", "The official account was not found."));
             }
 
             try
@@ -156,7 +194,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
                 return Ok(new
                 {
                     items = await GetDraftsAsync(account),
-                    message = "草稿删除成功。"
+                    message = WeixinManagerResource.Get("Mp.Draft.Deleted", "Draft deleted.")
                 });
             }
             catch (Exception ex)

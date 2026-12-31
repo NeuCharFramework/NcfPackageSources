@@ -929,6 +929,8 @@
   <data name="Article.MaterialEmpty" xml:space="preserve"><value>No available media.</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
+  <data name="Article.PublishHelp" xml:space="preserve"><value>公開の説明</value></data>
+  <data name="Article.PublishHint" xml:space="preserve"><value>「公開タスクを送信」は、保存済みの WeChat 下書きを現在の公式アカウント公開 API に送ります。成功は WeChat がタスクを受け付けたことだけを意味し、フォロワーへの一斉送信は行いません。最終結果は公開記録で確認してください。</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>
   <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>Open article editor</value></data>
   <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>Create and edit articles in the WYSIWYG article editor. It supports pasted images, cover uploads, local versions, and WeChat draft synchronization.</value></data>
@@ -1201,4 +1203,14 @@
   <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>クラウド照会に失敗しました</value></data>
   <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>クラウド照会パラメータが不足しています。</value></data>
   <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>有効なオープンプラットフォームアカウントが設定されていません。</value></data>
+  <data name="Mp.Draft.Loading" xml:space="preserve"><value>下書きを読み込んでいます...</value></data>
+  <data name="Mp.Draft.LoadFailed" xml:space="preserve"><value>下書き一覧の更新に失敗しました。</value></data>
+  <data name="Mp.Draft.DeleteConfirm" xml:space="preserve"><value>この下書きを削除しますか？</value></data>
+  <data name="Mp.Draft.DeleteFailed" xml:space="preserve"><value>下書きの削除に失敗しました。</value></data>
+  <data name="Mp.Draft.Deleted" xml:space="preserve"><value>下書きを削除しました。</value></data>
+  <data name="Mp.Draft.EditFailed" xml:space="preserve"><value>下書きエディターを開けませんでした。</value></data>
+  <data name="Mp.Draft.AccountMissing" xml:space="preserve"><value>公式アカウントが見つかりません。</value></data>
+  <data name="Mp.Draft.MediaIdRequired" xml:space="preserve"><value>下書きパラメータが不足しています。</value></data>
+  <data name="Mp.Draft.ImportEmpty" xml:space="preserve"><value>WeChat 下書きに編集可能な記事がありません。</value></data>
+  <data name="Mp.Draft.ImportedChangeNote" xml:space="preserve"><value>WeChat 下書きからインポート</value></data>
 </root>

@@ -188,6 +188,7 @@
         [2026-12-28] Improve platform navigation, follower profiles, Mini Program subscription templates, approval checks and WeCom recipients. Add merchant-scoped payment history (AddPaymentRecordHistory migration).
         [2026-12-28] v1.1.1-preview.10 Preserve WeChat publish task IDs returned as JSON numbers; requires Senparc.Weixin.MP 16.26.3.
         [2026-12-28] v1.1.1-preview.11 Handle numeric semantic result codes; requires Senparc.Weixin.MP 16.26.4.
+        [2026-12-31] Accept numeric WeChat publish_id values when submitting official-account publish tasks, and document that the action only submits a publish job.
         [2026-12-31] v1.1.2-preview.12 Expand five-platform Weixin workspaces and account diagnostics.
         1. Add five-platform coverage drill-down, audited official-account template and WeCom department lookups, and preserve Mini Program approval IDs.
         2. Add account-scoped API quota diagnostics.

@@ -125,9 +125,18 @@
         <div class="weixin-article-actions">
             <el-button :loading="saving" type="primary" @@click="saveLocal">{{ ncfST('Article.Save') }}</el-button>
             <el-button :loading="savingDraft" type="success" @@click="saveDraft">{{ ncfST('Article.SaveDraft') }}</el-button>
-            <el-button :loading="publishing" type="warning" @@click="publish">{{ ncfST('Article.Publish') }}</el-button>
+            <span class="ncf-doc-help-group weixin-article-publish-group">
+                <el-button :loading="publishing" type="warning" @@click="publish">{{ ncfST('Article.Publish') }}</el-button>
+                <el-tooltip :content="ncfST('Article.PublishHint')" placement="top">
+                    <i class="el-icon-info weixin-article-publish-help"
+                       tabindex="0"
+                       :aria-label="ncfST('Article.PublishHelp')"></i>
+                </el-tooltip>
+                <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
+            </span>
             <el-button @@click="back">{{ ncfST('Common.Cancel') }}</el-button>
         </div>
+        <div class="weixin-editor-hint">{{ ncfST('Article.PublishHint') }}</div>
     </el-card>
     <el-dialog :title="ncfST('Article.MaterialPicker')" :visible.sync="materialDialog" width="720px">
         <div v-loading="materialsLoading" class="weixin-material-picker">
@@ -170,7 +179,9 @@
         .weixin-article-preview-meta { margin-bottom:16px; color:var(--admin-muted); font-size:12px; }
         .weixin-article-preview-body { color:var(--admin-text); line-height:1.8; overflow-wrap:anywhere; }
         .weixin-article-preview-body img { max-width:100%; height:auto; }
-        .weixin-article-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+        .weixin-article-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:18px; }
+        .weixin-article-publish-group { display:inline-flex; align-items:center; gap:6px; }
+        .weixin-article-publish-help { color:var(--admin-muted); font-size:16px; cursor:help; }
         @@media (max-width: 992px) { .weixin-article-preview { position:static; margin-top:18px; } }
     </style>
 }

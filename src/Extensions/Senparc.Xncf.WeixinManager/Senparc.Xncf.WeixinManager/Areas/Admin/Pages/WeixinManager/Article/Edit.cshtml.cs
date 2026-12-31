@@ -213,6 +213,10 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
             {
                 return Ok(new { recordId = 0 }, false, ex.Message);
             }
+            catch (Exception ex)
+            {
+                return Ok(new { recordId = 0 }, false, ex.Message);
+            }
         }
 
         private async Task LoadAccountsAsync(int accountId)
