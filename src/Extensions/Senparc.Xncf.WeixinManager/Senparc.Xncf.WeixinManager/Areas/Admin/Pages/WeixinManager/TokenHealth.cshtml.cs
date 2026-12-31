@@ -15,10 +15,14 @@
     Modified by: Senparc - 20261224
     Change description: Add shared AJAX handlers for token account selection and diagnostics.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Scope quota checks and account selectors to non-secret fields.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Ncf.Service;
+using Senparc.Xncf.WeixinManager.Domain.Capabilities;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Models.VD.Admin.WeixinManager;
 using Senparc.Xncf.WeixinManager.Domain.Services;
@@ -35,8 +39,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         private readonly WeixinTokenHealthService _health;
         private readonly WeixinAccountOperationService _operations;
 
-        public List<WeixinPlatformAccountDto> Accounts { get; private set; } = new();
-        public WeixinPlatformAccountDto Current { get; private set; }
+        public sealed record AccountOption(int Id, string Name, bool Enabled, IReadOnlyList<string> QuotaPaths);
+        public List<AccountOption> Accounts { get; private set; } = new();
+        public AccountOption Current { get; private set; }
         public IReadOnlyList<WeixinTokenStatus> Statuses { get; private set; } = Array.Empty<WeixinTokenStatus>();
         public string Error { get; private set; }
         public IReadOnlyList<WeixinConnectivityResult> CheckResults { get; private set; }
@@ -50,7 +55,21 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             _operations = operations;
         }
 
-        public async Task OnGetAsync(int id = 0) => await LoadAsync(id);
+        public async Task OnGetAsync(int id = 0, WeixinPlatformKind? platform = null) => await LoadAsync(id, platform);
+
+        public async Task<IActionResult> OnPostQuotaAjaxAsync([FromBody] TokenHealthRequest request)
+        {
+            if (request == null || request.Id <= 0 || string.IsNullOrWhiteSpace(request.Path))
+                return Ok(new { }, false, WeixinManagerResource.Get("Quota.Failed"));
+            try
+            {
+                return Ok(await _operations.QueryQuotaAsync(request.Id, request.Path, User?.Identity?.Name));
+            }
+            catch (InvalidOperationException)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("Quota.Failed"));
+            }
+        }
 
         public async Task<IActionResult> OnGetAjaxAsync(int id = 0)
         {
@@ -129,10 +148,18 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             return Page();
         }
 
-        private async Task LoadAsync(int id)
+        private async Task LoadAsync(int id, WeixinPlatformKind? platform = null)
         {
-            Accounts = await _accounts.GetDtosAsync();
-            Current = Accounts.FirstOrDefault(z => z.Id == id) ?? Accounts.FirstOrDefault();
+            var configured = await _accounts.GetDtosAsync();
+            if (platform.HasValue && id == 0)
+            {
+                var definition = WeixinPlatformHubCatalog.Find(platform.Value.ToString());
+                id = configured.FirstOrDefault(a => a.PlatformType == definition?.SdkPlatformType)?.Id ?? -1;
+            }
+            Accounts = configured
+                .Select(a => new AccountOption(a.Id, a.Name, a.Enabled, WeixinAccountOperationService.QuotaPaths(a.PlatformType)))
+                .ToList();
+            Current = id == 0 ? Accounts.FirstOrDefault() : Accounts.FirstOrDefault(z => z.Id == id);
             if (Current == null) return;
             try
             {
@@ -161,6 +188,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         {
             public int Id { get; set; }
             public bool Enabled { get; set; }
+            public string Path { get; set; }
         }
     }
 }

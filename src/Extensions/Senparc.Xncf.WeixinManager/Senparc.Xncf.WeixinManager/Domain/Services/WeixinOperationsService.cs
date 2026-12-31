@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261231
+    Change description: Audit on-demand official account template lookups.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json;
@@ -48,6 +51,26 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             _qrCampaigns = qrCampaigns;
             _analyticsSnapshots = analyticsSnapshots;
             _audit = audit;
+        }
+
+        public async Task<WeixinPrivateTemplate[]> GetPrivateTemplatesAsync(int accountId, string operatorName)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            WeixinPrivateTemplate[] templates;
+            try
+            {
+                templates = await _gateway.GetPrivateTemplatesAsync(account).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                    "template.list", false, errorCode: "query_failed").ConfigureAwait(false);
+                throw;
+            }
+            await _audit.RecordAsync(account.Id, Senparc.Weixin.PlatformType.MP, operatorName,
+                "template.list", true, $"count={templates.Length}").ConfigureAwait(false);
+            return templates;
         }
 
         public async Task<WeixinTemplateMessageTask> SendTemplateAsync(

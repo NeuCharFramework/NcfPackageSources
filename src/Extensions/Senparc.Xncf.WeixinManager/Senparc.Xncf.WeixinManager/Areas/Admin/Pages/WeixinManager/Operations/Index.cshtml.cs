@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261231
+    Change description: Expose account-scoped template lookup without provider error details.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -61,7 +64,26 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Operations
         {
             Accounts = await _accounts.GetObjectListAsync(0, 0, z => z.Enabled, z => z.Id, OrderingType.Descending)
                 .ConfigureAwait(false);
-            AccountId = accountId > 0 ? accountId : (Accounts.Count > 0 ? Accounts[0].Id : 0);
+            AccountId = accountId > 0
+                ? Accounts.FirstOrDefault(x => x.Id == accountId)?.Id ?? 0
+                : Accounts.FirstOrDefault()?.Id ?? 0;
+        }
+
+        public async Task<IActionResult> OnPostPrivateTemplatesAjaxAsync([FromBody] IdRequest request)
+        {
+            if (request?.AccountId > 0)
+            {
+                try
+                {
+                    return Ok(await _operations.GetPrivateTemplatesAsync(request.AccountId, User?.Identity?.Name)
+                        .ConfigureAwait(false));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // SDK exception text can contain credential-bearing URLs.
+                }
+            }
+            return Ok(new { }, false, WeixinManagerResource.Get("Operations.LoadFailed"));
         }
 
         public async Task<IActionResult> OnGetDataAjaxAsync(int accountId)

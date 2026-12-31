@@ -19,6 +19,9 @@
     Modified by: Copilot - 20261228
     Change description: Preserve the SDK's normalized free-publish task ID.
 
+    Modified by: Senparc - 20261231
+    Change description: Project private templates to a safe picker without examples or message content.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin.MP.AdvancedAPIs;
@@ -54,6 +57,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
     public sealed record WeixinRemoteTag(int Id, string Name, int Count);
 
+    public sealed record WeixinPrivateTemplate(string TemplateId, string Title);
+
     public sealed record WeixinGroupMessageStatusResult(
         bool Success,
         string MessageId,
@@ -73,6 +78,25 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
             _accounts = accounts;
             _httpClientFactory = httpClientFactory;
+        }
+
+        public async Task<WeixinPrivateTemplate[]> GetPrivateTemplatesAsync(MpAccount account)
+        {
+            var credentials = await EnsureRegisteredAsync(account).ConfigureAwait(false);
+            var result = await TemplateApi.GetPrivateTemplateAsync(credentials.AppId, 30000).ConfigureAwait(false);
+            return ProjectTemplates(result);
+        }
+
+        internal static WeixinPrivateTemplate[] ProjectTemplates(
+            Senparc.Weixin.MP.AdvancedAPIs.TemplateMessage.GetPrivateTemplateJsonResult result)
+        {
+            if (result?.errcode != 0 || result.template_list == null)
+                throw new InvalidOperationException(WeixinManagerResource.Get("Operations.LoadFailed"));
+
+            return result.template_list.Where(x => !string.IsNullOrWhiteSpace(x?.template_id))
+                .DistinctBy(x => x.template_id)
+                .Select(x => new WeixinPrivateTemplate(x.template_id, x.title))
+                .ToArray();
         }
 
         public async Task<WeixinGatewayResult> UploadArticleImageAsync(MpAccount account, string filePath)

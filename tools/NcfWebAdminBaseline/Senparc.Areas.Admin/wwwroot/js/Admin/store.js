@@ -127,7 +127,7 @@ var Store = new Vuex.Store({
                 return [];
             }
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.isShell;
+                return !tab.isShell && tab.loaded;
             });
         },
         adminPinnedTabs: function (state) {

@@ -19,6 +19,29 @@
             : response.data;
     }
 
+    function pagePayload(body, fallback) {
+        // Razor Ok wraps the handler result; older create/save handlers also wrap their payload.
+        for (let depth = 0; depth <= 2; depth++) {
+            if (!body || typeof body !== 'object' || body.success === false) {
+                throw new Error(body?.errorMessage || body?.msg || body?.message || fallback);
+            }
+            if (!Object.prototype.hasOwnProperty.call(body, 'data')) return body;
+            body = body.data;
+        }
+        throw new Error(fallback);
+    }
+
+    async function readPageResponse(response, fallback) {
+        if (response.redirected || !response.headers.get('content-type')?.includes('json')) {
+            throw new Error(`${fallback} (HTTP ${response.status})`);
+        }
+        const body = await response.json();
+        if (!response.ok) {
+            throw new Error(body?.errorMessage || body?.msg || body?.message || `${fallback} (HTTP ${response.status})`);
+        }
+        return pagePayload(body, fallback);
+    }
+
     function createParameterValues(fn) {
         const schema = parseJson(fn.parameterSchemaJson, []);
         const defaults = parseJson(fn.defaultParametersJson, {});
@@ -138,6 +161,8 @@
     global.NeuCharPivotUi = Object.freeze({
         parseJson,
         unwrap,
+        pagePayload,
+        readPageResponse,
         createParameterValues,
         firstMissingRequired,
         normalizeLayout,

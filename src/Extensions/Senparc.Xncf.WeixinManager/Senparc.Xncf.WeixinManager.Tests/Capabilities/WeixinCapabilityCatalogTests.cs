@@ -70,6 +70,46 @@ public class WeixinCapabilityCatalogTests
     }
 
     [TestMethod]
+    public void SummaryMatchesStatusDrillDownAcrossPlatforms()
+    {
+        foreach (var summary in WeixinCapabilityCatalog.Summarize())
+        {
+            int Count(WeixinImplementationStatus status) =>
+                WeixinCapabilityCatalog.Query(summary.Platform, null, status, null).Count();
+            Assert.IsTrue(summary.Partial > 0, summary.Platform.ToString());
+            Assert.AreEqual(Count(WeixinImplementationStatus.Partial), summary.Partial);
+            Assert.AreEqual(Count(WeixinImplementationStatus.Planned), summary.Planned);
+            Assert.AreEqual(Count(WeixinImplementationStatus.Implemented), summary.Delivered);
+            Assert.AreEqual(Count(WeixinImplementationStatus.SdkGap), summary.Gaps);
+        }
+    }
+
+    [DataTestMethod]
+    [DataRow(WeixinPlatformKind.Payment, "BasePayApis")]
+    [DataRow(WeixinPlatformKind.OfficialAccount, "SemanticApi")]
+    [DataRow(WeixinPlatformKind.WorkWeixin, "ExternalApi")]
+    [DataRow(WeixinPlatformKind.OpenPlatform, "IcpApi")]
+    public void ActiveWorkflowsAreSearchableWithoutClaimingFullCoverage(WeixinPlatformKind platform, string api)
+    {
+        var results = WeixinCapabilityCatalog.Query(platform, api, WeixinImplementationStatus.Partial, null);
+        Assert.IsTrue(results.Any(x => x.MethodCount > 0 && x.ApiClass.EndsWith("." + api)));
+    }
+
+    [TestMethod]
+    public void OnlyAvailableCapabilitiesLinkToRegisteredWorkspaces()
+    {
+        var pages = WeixinPlatformHubCatalog.All.SelectMany(p => WeixinPlatformHubCatalog.GetSections(p.Key))
+            .Select(s => s.Page).Append("TokenHealth").ToHashSet();
+        foreach (var item in WeixinCapabilityCatalog.All)
+        {
+            if (item.Status is WeixinImplementationStatus.Partial or WeixinImplementationStatus.Implemented)
+                Assert.IsTrue(pages.Contains(item.Page), item.ApiClass);
+            else
+                Assert.IsNull(item.Page, item.ApiClass);
+        }
+    }
+
+    [TestMethod]
     public void EntriesAreUniquePerPlatform()
     {
         var duplicates = WeixinCapabilityCatalog.All
@@ -118,6 +158,20 @@ public class WeixinTokenHealthServiceTests
 [TestClass]
 public class WeixinAccountOperationServiceTests
 {
+    [TestMethod]
+    public void QuotaQueriesArePlatformScopedAndRejectMissingOrFailedResponses()
+    {
+        var mp = WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.MP);
+        var mini = WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.WxOpen);
+        Assert.IsFalse(mp.Intersect(mini).Any());
+        Assert.IsFalse(WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.Work).Any());
+        var path = mp.First();
+        Assert.AreEqual(0, WeixinAccountOperationService.ReadQuota(path, 0, 10, 10, 0).Remaining);
+        Assert.ThrowsException<InvalidOperationException>(() => WeixinAccountOperationService.ReadQuota(path, 40001, 0, 0, 0));
+        Assert.ThrowsException<InvalidOperationException>(() => WeixinAccountOperationService.ReadQuota(path, 0, null, 0, 0));
+        Assert.ThrowsException<InvalidOperationException>(() => WeixinAccountOperationService.ReadQuota(path, 0, 10, 0, -1));
+    }
+
     [TestMethod]
     public void AuditMessageContainsOnlyOperatorActionAndAccountId()
     {

@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261226
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.11 Preserve exact audit IDs and reject ambiguous approvals.
+
 ----------------------------------------------------------------*/
 
 using Newtonsoft.Json.Linq;
@@ -201,6 +204,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     authorizerToken.AccessToken,
                     new List<SubmitAuditPageInfo> { page }));
                 EnsureSuccess(payload, "The Mini Program review submission failed.");
+                NormalizeAuditId(payload);
                 await _audit.RecordAsync(
                     account.Id,
                     PlatformType.Open,
@@ -242,6 +246,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 await SaveRefreshedTokenAsync(authorizer, authorizerToken).ConfigureAwait(false);
                 var payload = ToPayload(await CodeApi.GetLatestAuditStatusAsync(authorizerToken.AccessToken));
                 EnsureSuccess(payload, "The Mini Program review status request failed.");
+                NormalizeAuditId(payload);
                 await _audit.RecordAsync(
                     account.Id,
                     PlatformType.Open,
@@ -353,10 +358,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             RequireApproval(review, auditId);
         }
 
+        internal static string NormalizeAuditId(JObject review)
+        {
+            var id = review?["auditid"];
+            if (id?.Type is not (JTokenType.Integer or JTokenType.String)) return null;
+            // Integer audit IDs can exceed JavaScript's safe integer range.
+            var text = id.Value<string>();
+            review["auditid"] = text;
+            return text;
+        }
+
         internal static void RequireApproval(JObject review, string auditId)
         {
-            if (string.IsNullOrWhiteSpace(auditId) || review.Value<int?>("status") != 0 ||
-                !string.Equals(review.Value<string>("auditid"), auditId, StringComparison.Ordinal))
+            if (string.IsNullOrWhiteSpace(auditId) || review?["status"]?.Type != JTokenType.Integer ||
+                review["status"].ToString() != "0" ||
+                !string.Equals(NormalizeAuditId(review), auditId, StringComparison.Ordinal))
                 throw new InvalidOperationException(WeixinManagerResource.Get("MiniProgram.RecheckAudit",
                     "Check the latest review status and confirm the approved review ID before releasing."));
         }

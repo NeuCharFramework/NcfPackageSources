@@ -1754,4 +1754,5 @@
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>Independent approval is required before publishing.</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>Published after independent review.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Could not transfer the chat draft. Try again; the original window is unchanged.</value></data>
+  <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>A newer revision exists. Copy your local JSON, then refresh and compare before saving.</value></data>
 </root>

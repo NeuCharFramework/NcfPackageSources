@@ -1752,4 +1752,5 @@
   <data name="Reviewer.ValidationPlan" xml:space="preserve"><value>Plan de validation</value></data>
   <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Gestion des secrets</value></data>
   <data name="Reviewer.Evidence" xml:space="preserve"><value>Preuves de validation</value></data>
+  <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>Une version plus récente existe. Copiez votre JSON local, puis actualisez et comparez avant d’enregistrer.</value></data>
 </root>

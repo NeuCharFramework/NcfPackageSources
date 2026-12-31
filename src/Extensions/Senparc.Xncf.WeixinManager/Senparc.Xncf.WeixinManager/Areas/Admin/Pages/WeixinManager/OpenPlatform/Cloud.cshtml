@@ -1,0 +1,116 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.CloudModel
+@{
+    ViewData["Title"] = XR["OpenPlatform.Cloud"].Value;
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-open-cloud" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["OpenPlatform.Cloud"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon title="@XR["OpenPlatform.CloudHint"]"></el-alert>
+        <div class="cloud-toolbar">
+            <select v-model.number="accountId" class="el-input__inner">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@(account.ComponentAppId ?? account.WeixinAppId))</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=OpenPlatform";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <select v-model.number="authorizerId" class="el-input__inner">
+                @foreach (var item in Model.Authorizers)
+                {
+                    <option value="@item.Id">@(item.NickName ?? item.AuthorizerAppId)</option>
+                }
+            </select>
+            <select v-model="operation" class="el-input__inner" @@change="resetFields">
+                @foreach (var item in Model.Operations)
+                {
+                    <option value="@item.Name">@item.Name</option>
+                }
+            </select>
+            <el-input v-if="needsEnv" v-model.trim="env" maxlength="128"
+                      placeholder="@XR["OpenPlatform.CloudEnv"]"></el-input>
+            <el-input v-if="needsName" v-model.trim="name" maxlength="128"
+                      placeholder="@XR["OpenPlatform.CloudName"]"></el-input>
+            <el-button type="primary" :loading="loading" :disabled="!canQuery" @@click="submit">
+                @XR["OpenPlatform.CloudQuery"]
+            </el-button>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" :closable="false" show-icon
+                  title="@XR["OpenPlatform.CloudNoAccounts"]"></el-alert>
+        <el-alert v-if="lastError" type="error" :closable="false" show-icon :title="lastError"></el-alert>
+        <pre v-if="result" class="cloud-result">{{ JSON.stringify(result, null, 2) }}</pre>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .cloud-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+        .cloud-toolbar > .el-input__inner, .cloud-toolbar > .el-input { width:220px; }
+        .cloud-result { margin-top:14px; padding:14px; white-space:pre-wrap; background:#f5f7fa; border-radius:4px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("~/Areas/Admin/Pages/Shared/_WeixinManagerLocalizationScripts.cshtml")
+    <script>
+        const operations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.Operations.Select(item => new { item.Name, item.NeedsEnv, item.NeedsName })));
+        new Vue({
+            el: '#weixin-open-cloud',
+            data: {
+                accountId: @Model.AccountId,
+                authorizerId: @Model.AuthorizerId,
+                accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
+                operation: 'Environments',
+                env: '',
+                name: '',
+                loading: false,
+                result: null,
+                lastError: ''
+            },
+            computed: {
+                current() { return operations.find(item => item.Name === this.operation) || {}; },
+                needsEnv() { return !!this.current.NeedsEnv; },
+                needsName() { return !!this.current.NeedsName; },
+                canQuery() {
+                    return !!this.accountId && !!this.authorizerId && !!this.operation
+                        && (!this.needsEnv || !!this.env)
+                        && (!this.needsName || !!this.name);
+                }
+            },
+            methods: {
+                resetFields() { this.env = ''; this.name = ''; this.result = null; this.lastError = ''; },
+                submit() {
+                    if (!this.canQuery || this.loading) return;
+                    this.loading = true;
+                    this.lastError = '';
+                    this.result = null;
+                    service.post('@Url.Page("Cloud")?handler=QueryAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        authorizerId: Number(this.authorizerId),
+                        operation: this.operation,
+                        env: this.needsEnv ? this.env : null,
+                        name: this.needsName ? this.name : null
+                    }, { customAlert: false }).then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('OpenPlatform.CloudFailed'));
+                        this.result = (body.data && body.data.summary) || {};
+                    }).catch(error => {
+                        this.lastError = error.message || ncfST('OpenPlatform.CloudFailed');
+                    }).finally(() => { this.loading = false; });
+                }
+            }
+        });
+    </script>
+}

@@ -15,7 +15,7 @@
                   title="本页只读取企业微信成员和外部联系人，不显示 Corp Secret 或 AccessToken。每次读取都会写入操作审计。"></el-alert>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item"
-                    :disabled="loading">
+                    :disabled="loading" @@change="resetDirectory">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
@@ -44,12 +44,18 @@
         <el-tabs v-model="activeTab" type="border-card" class="weixin-work-inventory-tabs">
             <el-tab-pane label="成员列表" name="members">
                 <div class="filter-container">
+                    <el-button :disabled="!accountId || loading" @@click="loadDepartments">@XR["WorkWeixin.QueryDepartments"]</el-button>
+                    <el-select v-if="departments.length" v-model="departmentId" filterable :disabled="loading"
+                               :placeholder="ncfST('WorkWeixin.ToParty')" @@change="membersResult = null">
+                        <el-option v-for="item in departments" :key="item.id" :value="Number(item.id)"
+                                   :label="item.name + ' · ' + item.id"></el-option>
+                    </el-select>
                     <el-input-number v-model="departmentId" :min="1" :step="1"
-                                     :disabled="loading"></el-input-number>
+                                     :disabled="loading" @@change="membersResult = null"></el-input-number>
                     <el-checkbox v-model="includeChildren" :disabled="loading">
                         包含子部门
                     </el-checkbox>
-                    <el-button type="primary" :loading="loading" :disabled="!accountId"
+                    <el-button type="primary" :loading="loading" :disabled="!accountId || !departmentId"
                                @@click="loadMembers">
                         读取成员列表
                     </el-button>
@@ -147,7 +153,8 @@
             data: {
                 accountId: @Model.AccountId,
                 activeTab: 'members',
-                departmentId: 1,
+                departments: [],
+                departmentId: undefined,
                 includeChildren: false,
                 userId: '',
                 ownerUserId: '',
@@ -160,6 +167,32 @@
                 accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false")
             },
             methods: {
+                resetDirectory() {
+                    this.departments = [];
+                    this.departmentId = undefined;
+                    this.includeChildren = false;
+                    this.membersResult = this.memberResult = this.contactsResult = null;
+                    this.userId = this.ownerUserId = this.error = '';
+                },
+                async loadDepartments() {
+                    if (!this.accountId || this.loading) return;
+                    const accountId = this.accountId;
+                    this.loading = true;
+                    this.departments = [];
+                    this.error = '';
+                    try {
+                        const { data } = await service.get('@Url.Page("Inventory")?handler=DepartmentsAjax&uid=@Model.Uid&accountId='
+                            + encodeURIComponent(accountId), { customAlert: true });
+                        if (accountId !== this.accountId) return;
+                        if (!data.success || !Array.isArray(data.data)) throw new Error();
+                        this.departments = data.data.filter(item => Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0);
+                        if (!this.departments.length) this.$message.info(ncfST('Operations.Empty'));
+                    } catch {
+                        if (accountId === this.accountId) this.error = ncfST('WorkWeixin.DirectoryFailed');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
                 request(url) {
                     this.loading = true;
                     this.error = '';
@@ -177,8 +210,8 @@
                         .finally(() => { this.loading = false; });
                 },
                 loadMembers() {
-                    if (!this.accountId || this.loading) return;
-                    this.request('@Url.Page("Inventory")?handler=MembersAjax&uid=@Model.Uid&accountId='
+                    if (!this.accountId || !Number.isSafeInteger(this.departmentId) || this.departmentId <= 0 || this.loading) return;
+                    return this.request('@Url.Page("Inventory")?handler=MembersAjax&uid=@Model.Uid&accountId='
                         + encodeURIComponent(this.accountId)
                         + '&departmentId=' + encodeURIComponent(this.departmentId)
                         + '&includeChildren=' + encodeURIComponent(this.includeChildren))

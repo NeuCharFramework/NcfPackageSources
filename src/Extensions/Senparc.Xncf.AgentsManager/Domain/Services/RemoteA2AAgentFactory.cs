@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Add admin chat-tool task orchestration and MCP-aware chat improvements.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.1-preview.5 Respect A2A streaming capabilities in MAF turns.
+
 ----------------------------------------------------------------*/
 
 using A2A;
@@ -80,12 +83,9 @@ namespace Senparc.Xncf.AgentsManager.Domain.Services
                 Description = remoteAgent.Description
             };
 
-            return await resolver.GetAIAgentAsync(
-                options,
-                httpClient,
-                clientOptions: null,
-                loggerFactory: _loggerFactory,
-                cancellationToken: cancellationToken);
+            var card = await resolver.GetAgentCardAsync(cancellationToken).ConfigureAwait(false);
+            var agent = card.AsAIAgent(options, httpClient, clientOptions: null, loggerFactory: _loggerFactory);
+            return new RemoteA2AChatAgent(agent, card.Capabilities?.Streaming == true, httpClient.Timeout);
         }
 
         /// <summary>Loads the remote A2A Agent Card to verify connectivity.</summary>

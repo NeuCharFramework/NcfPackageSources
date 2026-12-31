@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.0-preview.5</Version>
+    <Version>1.1.1-preview.5</Version>
     <AssemblyName>Senparc.Xncf.AgentsManager</AssemblyName>
     <RootNamespace>Senparc.Xncf.AgentsManager</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -254,6 +254,7 @@
         5. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
         6. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
         7. Refined affected module integration behavior while preserving the existing public contract.
+        [2026-12-31] v1.1.1-preview.5 Honor A2A streaming capabilities, follow pending tasks and report failed MAF turns.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

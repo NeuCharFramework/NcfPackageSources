@@ -12,13 +12,13 @@
     <div class="x_title"><h2>@XR["Token.Title"]</h2><div class="clearfix"></div></div>
     <div class="x_content">
         <p class="text-muted">@XR["Token.Hint"]</p>
+        <div style="margin-bottom: 16px;">
+                <button v-for="account in accounts" :key="account.id" type="button"
+                        :class="['btn', current && account.id === current.id ? 'btn-primary' : 'btn-default']"
+                        :disabled="loading" @@click="selectAccount(account.id)">{{account.name}}</button>
+        </div>
         <p v-if="!current">@XR["Token.NoAccount"] <a href="@Url.Page("Settings", new { uid = Model.Uid })">@XR["Settings.Title"]</a></p>
         <template v-else>
-            <div style="margin-bottom: 16px;">
-                <button v-for="account in accounts" :key="account.id" type="button"
-                        :class="['btn', account.id === current.id ? 'btn-primary' : 'btn-default']"
-                        :disabled="loading" @@click="selectAccount(account.id)">{{account.name}}</button>
-            </div>
             <div style="margin-bottom: 16px;">
                 <span :class="['label', current.enabled ? 'label-success' : 'label-default']">
                     {{current.enabled ? '@XR["Account.Enabled"]' : '@XR["Account.Disabled"]'}}
@@ -29,6 +29,13 @@
                         @@click="toggle(false)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Disable"]</button>
                 <button v-else type="button" class="btn btn-success btn-sm" :disabled="loading"
                         @@click="toggle(true)"><i v-if="loading" class="el-icon-loading"></i>@XR["Account.Enable"]</button>
+            </div>
+            <div v-if="current.enabled && current.quotaPaths.length" class="form-inline">
+                <select class="form-control" v-model="quotaPath" :disabled="loading" @@change="quota = null" aria-label="@XR["Quota.Query"]">
+                    <option v-for="path in current.quotaPaths" :key="path" :value="path">{{path}}</option>
+                </select>
+                <button type="button" class="btn btn-primary" :disabled="loading || !quotaPath" @@click="queryQuota">@XR["Quota.Query"]</button>
+                <p v-if="quota" role="status">@XR["Quota.Result"]: {{quota.dailyLimit}} / {{quota.used}} / {{quota.remaining}}</p>
             </div>
             <div v-if="message" class="alert alert-warning">@XR["Account.IsDisabled"]</div>
             <div v-for="result in checkResults" :key="result.platform" :class="['alert', result.success ? 'alert-success' : 'alert-danger']">
@@ -75,12 +82,37 @@
                 checkResults: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CheckResults ?? Array.Empty<Senparc.Xncf.WeixinManager.Domain.Services.WeixinConnectivityResult>(), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 message: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Message ?? "")),
                 error: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Error ?? "")),
-                loading: false
+                loading: false,
+                quota: null,
+                quotaPath: '',
+                quotaFailed: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Quota.Failed"].Value))
             },
+            created: function () { this.resetQuota(); },
             methods: {
+                resetQuota: function () {
+                    this.quota = null;
+                    this.quotaPath = this.current && this.current.quotaPaths[0] || '';
+                },
+                async queryQuota() {
+                    if (this.loading || !this.current || !this.current.enabled || !this.quotaPath) return;
+                    this.loading = true;
+                    this.quota = null;
+                    const id = this.current.id;
+                    const path = this.quotaPath;
+                    try {
+                        const response = await service.post('@Url.Page("TokenHealth")?handler=QuotaAjax&uid=@Model.Uid',
+                            { id, path }, { customAlert: true });
+                        const body = response.data;
+                        if (!body.success || !body.data || body.data.path !== path) throw new Error(this.quotaFailed);
+                        if (this.current && id === this.current.id && this.quotaPath === path) this.quota = body.data;
+                    } catch (error) {
+                        this.$message.error(this.quotaFailed);
+                    } finally { this.loading = false; }
+                },
                 apply: function (data) {
                     this.accounts = data.accounts || [];
                     this.current = data.current || null;
+                    this.resetQuota();
                     this.statuses = data.statuses || [];
                     this.checkResults = data.checkResults || [];
                     this.message = data.message || '';

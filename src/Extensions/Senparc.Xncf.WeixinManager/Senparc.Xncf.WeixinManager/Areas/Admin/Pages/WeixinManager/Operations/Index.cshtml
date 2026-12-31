@@ -18,7 +18,7 @@
             <ncf-doc-help topic="weixin.operations"></ncf-doc-help>
         </div>
         <div class="filter-container">
-            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="loadData">
+            <select v-model.number="accountId" class="el-input__inner filter-item" :disabled="loading || sending || queryingTemplates" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
@@ -86,12 +86,22 @@
             </el-tab-pane>
 
             <el-tab-pane :label="ncfST('Operations.Templates')" name="templates">
+                <div class="filter-container">
+                    <el-button :loading="queryingTemplates" :disabled="!accountId || sending" @@click="loadPrivateTemplates">
+                        @XR["Operations.QueryTemplates"]
+                    </el-button>
+                    <el-select v-if="privateTemplates.length" v-model="templateForm.templateId" filterable
+                               :disabled="sending" :placeholder="ncfST('Operations.TemplateId')">
+                        <el-option v-for="item in privateTemplates" :key="item.templateId" :value="item.templateId"
+                                   :label="item.title + ' · ' + item.templateId"></el-option>
+                    </el-select>
+                </div>
                 <el-form inline class="operations-inline-form">
                     <el-input v-model="templateForm.openId" :placeholder="ncfST('Operations.OpenId')"></el-input>
                     <el-input v-model="templateForm.templateId" :placeholder="ncfST('Operations.TemplateId')"></el-input>
                     <el-input v-model="templateForm.url" :placeholder="ncfST('Operations.Url')"></el-input>
                     <el-button size="small" @@click="addTemplateField">{{ ncfST('Operations.AddField') }}</el-button>
-                    <el-button type="primary" :loading="sending" @@click="sendTemplate">{{ ncfST('Operations.Send') }}</el-button>
+                    <el-button type="primary" :loading="sending" :disabled="!accountId || queryingTemplates" @@click="sendTemplate">{{ ncfST('Operations.Send') }}</el-button>
                 </el-form>
                 <div v-for="(field, index) in templateForm.dataEntries" :key="index" class="operations-template-field">
                     <el-input v-model="field.key" :placeholder="ncfST('Operations.DataKey')"></el-input>
@@ -191,6 +201,8 @@
             el: '#weixin-operations-app',
             data: {
                 accountId: @Model.AccountId,
+                privateTemplates: [],
+                queryingTemplates: false,
                 activeTab: 'rules',
                 rules: [], messages: [], templates: [], groups: [], analytics: [], campaigns: [],
                 ruleDialog: false,
@@ -212,6 +224,30 @@
             },
             created() { this.loadData(); },
             methods: {
+                changeAccount() {
+                    this.privateTemplates = [];
+                    this.templateForm = { openId: '', templateId: '', url: '', dataEntries: [{ key: '', value: '' }] };
+                    this.templates = [];
+                    return this.loadData();
+                },
+                async loadPrivateTemplates() {
+                    if (!this.accountId || this.queryingTemplates || this.sending) return;
+                    const accountId = this.accountId;
+                    this.queryingTemplates = true;
+                    this.privateTemplates = [];
+                    try {
+                        const { data } = await service.post('@Url.Page("Index")?handler=PrivateTemplatesAjax&uid=@Model.Uid',
+                            { accountId }, { customAlert: true });
+                        if (accountId !== this.accountId) return;
+                        if (!data.success || !Array.isArray(data.data)) throw new Error();
+                        this.privateTemplates = data.data;
+                        if (!data.data.length) this.$message.info(ncfST('Operations.Empty'));
+                    } catch {
+                        if (accountId === this.accountId) this.$message.error(ncfST('Operations.LoadFailed'));
+                    } finally {
+                        this.queryingTemplates = false;
+                    }
+                },
                 loadData() {
                     if (!this.accountId) return;
                     this.loading = true;

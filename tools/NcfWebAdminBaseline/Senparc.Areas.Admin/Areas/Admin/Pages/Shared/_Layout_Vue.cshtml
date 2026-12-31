@@ -339,17 +339,9 @@
                         </div>
                     </el-header>
                     <el-main class="admin-content" :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }">
-                        <div class="admin-tab-frames" v-show="Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId">
-                            <iframe v-for="tab in Store.getters.adminIframeTabs"
-                                    v-if="tab.loaded"
-                                    v-show="tab.id === Store.state.adminTabs.activeId"
-                                    :key="tab.id"
-                                    class="admin-tab-frame"
-                                    :data-tab-id="tab.id"
-                                    :src="tab.frameUrl"
-                                    :title="tab.title"
-                                    @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
-                        </div>
+                        <div class="admin-tab-frames"
+                             v-admin-frames="Store.getters.adminIframeTabs"
+                             v-show="Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId"></div>
                         <div class="ifram-wrapper ncf-admin-page-pending" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
                             @RenderBody()
                         </div>

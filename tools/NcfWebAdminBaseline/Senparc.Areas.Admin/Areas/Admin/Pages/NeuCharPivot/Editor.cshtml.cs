@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261227
     Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.2.1-preview.13 Bind editor operations to the loaded virtual page revision.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +45,6 @@ public sealed class EditorModel(
     NeuCharPivotVirtualPageService virtualPageService,
     NeuCharPivotPageService pageService,
     NeuCharPivotGlobalFunctionService functionService,
-    NeuCharFunctionService catalogService,
     IAdminWorkContextProvider adminWorkContextProvider,
     RequestTenantInfo tenantInfo,
     LoopingChangeSetService changeSetService,
@@ -52,7 +54,6 @@ public sealed class EditorModel(
     private readonly NeuCharPivotVirtualPageService _virtualPageService = virtualPageService;
     private readonly NeuCharPivotPageService _pageService = pageService;
     private readonly NeuCharPivotGlobalFunctionService _functionService = functionService;
-    private readonly NeuCharFunctionService _catalogService = catalogService;
     private readonly IAdminWorkContextProvider _adminWorkContextProvider = adminWorkContextProvider;
     private readonly RequestTenantInfo _tenantInfo = tenantInfo;
     private readonly LoopingChangeSetService _changeSetService = changeSetService;
@@ -95,20 +96,19 @@ public sealed class EditorModel(
             return NotFound();
         }
 
-        var definitionJson = await _virtualPageService.GetEditableDefinitionJsonAsync(
-                moduleUid,
-                pageKey,
-                adminUserId,
-                HttpContext.RequestAborted)
+        var (page, revision, changeSet) = await GetChangeSetAsync(moduleUid, pageKey, 0)
             .ConfigureAwait(false);
-        var page = await _pageService.GetOwnedByPageKeyAsync(
-                registration.GetQualifiedPageKey(moduleUid),
-                adminUserId)
-            .ConfigureAwait(false);
+        if (page?.CurrentRevision > 0 && revision == null)
+        {
+            return NotFound(new { success = false, errorMessage = _localizer["Admin.PivotPage.NotFound"].Value });
+        }
         return Ok(new
         {
-            definitionJson,
-            revision = page?.CurrentRevision ?? 0,
+            definitionJson = revision?.DefinitionJson ?? NeuCharPivotVirtualPageService.CreateDefinitionJson(
+                registration, moduleUid, registration.GetQualifiedPageKey(moduleUid), _tenantInfo?.Id ?? 0, adminUserId),
+            revision = revision?.Revision ?? 0,
+            status = changeSet?.Status.ToString(),
+            changeSetId = revision?.ChangeSetId,
             moduleUid = moduleUid.Trim(),
             pageKey = registration.GetQualifiedPageKey(moduleUid),
             title = page?.Name ?? registration.Title
@@ -117,10 +117,7 @@ public sealed class EditorModel(
 
     public async Task<IActionResult> OnGetFunctionsAsync()
     {
-        var catalog = await _catalogService.GetCatalogAsync(
-                moduleUid: null,
-                loadParameterOptions: true,
-                HttpContext.RequestAborted)
+        var catalog = await _functionService.GetAllowedPageFunctionsAsync(HttpContext.RequestAborted)
             .ConfigureAwait(false);
         return Ok(catalog
             .Select(item => new
@@ -199,6 +196,10 @@ public sealed class EditorModel(
                 qualifiedPageKey,
                 adminUserId)
             .ConfigureAwait(false);
+        if (request.ExpectedRevision.HasValue && request.ExpectedRevision != (page?.CurrentRevision ?? 0))
+        {
+            return RevisionConflict();
+        }
         // ChangeSet concurrency is based on the currently published revision,
         // while CurrentRevision may already include unpublished drafts created
         // by the global page catalog.
@@ -211,12 +212,12 @@ public sealed class EditorModel(
                     adminUserId,
                     adminUserId.ToString(),
                     ChangeSetTargetType.PivotPage,
-                    $"{moduleUid}:{registration.PageKey}",
+                    qualifiedPageKey,
                     "Create a validated XNCF virtual page draft.",
                     CapabilityRiskClass.R2,
                     filesOrObjects: new[]
                     {
-                        $"{moduleUid}:{registration.PageKey}",
+                        qualifiedPageKey,
                         $"revision:{nextRevision}"
                     },
                     baseRevision: currentRevision.ToString(),
@@ -257,7 +258,7 @@ public sealed class EditorModel(
                 pageId = page.Id,
                 revisionId = revision.Id,
                 revision = revision.Revision,
-                status = revision.Status.ToString(),
+                status = changeSet.Status.ToString(),
                 changeSetId = changeSet.ChangeSetId
             }
         });
@@ -278,6 +279,7 @@ public sealed class EditorModel(
         {
             return NotFound(new { success = false, errorMessage = "草稿不存在。" });
         }
+        if (pageRevision.Revision != page.CurrentRevision) return RevisionConflict();
         if (changeSet.Status == ChangeSetStatus.AwaitingApproval)
         {
             return Ok(new
@@ -342,6 +344,7 @@ public sealed class EditorModel(
         {
             return NotFound(new { success = false, errorMessage = "草稿不存在。" });
         }
+        if (pageRevision.Revision != page.CurrentRevision) return RevisionConflict();
         if (changeSet.Status != ChangeSetStatus.Approved)
         {
             return BadRequest(new { success = false, errorMessage = "必须先经过独立审批才能发布。" });
@@ -399,6 +402,9 @@ public sealed class EditorModel(
         return (page, pageRevision, changeSet);
     }
 
+    private IActionResult RevisionConflict() =>
+        StatusCode(409, new { success = false, errorMessage = _localizer["Admin.PivotPage.Stale"].Value });
+
     private int GetAdminUserId() =>
         _adminWorkContextProvider.GetAdminWorkContext()?.AdminUserId ?? 0;
 
@@ -439,5 +445,6 @@ public sealed class EditorModel(
     {
         public string PageKey { get; set; }
         public string DefinitionJson { get; set; }
+        public int? ExpectedRevision { get; set; }
     }
 }

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.1.1-preview.11</Version>
+    <Version>1.1.2-preview.12</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -188,6 +188,9 @@
         [2026-12-28] Improve platform navigation, follower profiles, Mini Program subscription templates, approval checks and WeCom recipients. Add merchant-scoped payment history (AddPaymentRecordHistory migration).
         [2026-12-28] v1.1.1-preview.10 Preserve WeChat publish task IDs returned as JSON numbers; requires Senparc.Weixin.MP 16.26.3.
         [2026-12-28] v1.1.1-preview.11 Handle numeric semantic result codes; requires Senparc.Weixin.MP 16.26.4.
+        [2026-12-31] v1.1.2-preview.11 Add five-platform coverage drill-down, audited official-account template and WeCom department lookups, and preserve Mini Program approval IDs.
+        [2026-12-31] v1.1.2-preview.12 Add account-scoped API quota diagnostics and expand the five Weixin workspaces.
+        1. Add read-only official-account card, invoice and merchant queries, WeCom meeting operations, Mini Program logistics queries, and Open Platform CloudBase and Cloud Run queries.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

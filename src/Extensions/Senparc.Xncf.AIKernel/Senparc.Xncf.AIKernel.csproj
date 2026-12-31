@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.0.2-preview.4</Version>
     <AssemblyName>Senparc.Xncf.AIKernel</AssemblyName>
     <RootNamespace>Senparc.Xncf.AIKernel</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -283,6 +283,7 @@
         3. Updated referenced Senparc packages for compatibility with the current module integrations.
         4. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
         5. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+        [2026-12-31] Restore date formatting when rendering token monitor rows.
 </PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>

@@ -1,10 +1,19 @@
 (function () {
     const root = document.getElementById('pivot-virtual-page');
     if (!root || typeof Vue === 'undefined') return;
+    const { readPageResponse } = window.NeuCharPivotUi;
 
     Vue.component('pivot-node', {
         props: ['node', 'dataMap', 'formValues'],
         computed: {
+            gridStyle() {
+                const { columns, gap } = this.node.properties || {};
+                return {
+                    gridTemplateColumns: Number.isInteger(columns) && columns >= 1 && columns <= 6
+                        ? `repeat(${columns}, minmax(0, 1fr))` : undefined,
+                    gap: Number.isInteger(gap) && gap >= 0 && gap <= 64 ? `${gap}px` : undefined
+                };
+            },
             output() {
                 const sourceId = this.node.type === 'Function'
                     ? this.node.id
@@ -36,12 +45,13 @@
                             :node="child" :data-map="dataMap" :form-values="formValues"
                             @invoke="$emit('invoke', $event)"></pivot-node>
             </div>
-            <div v-else-if="node.type === 'Grid'" class="pivot-virtual-grid">
+            <div v-else-if="node.type === 'Grid'" class="pivot-virtual-grid" :style="gridStyle">
                 <pivot-node v-for="child in node.children" :key="child.id"
                             :node="child" :data-map="dataMap" :form-values="formValues"
                             @invoke="$emit('invoke', $event)"></pivot-node>
             </div>
             <el-card v-else-if="node.type === 'Card'" class="pivot-virtual-card" shadow="hover">
+                <div slot="header" v-if="node.properties && node.properties.title">{{node.properties.title}}</div>
                 <pivot-node v-for="child in node.children" :key="child.id"
                             :node="child" :data-map="dataMap" :form-values="formValues"
                             @invoke="$emit('invoke', $event)"></pivot-node>
@@ -68,13 +78,12 @@
             </el-table>
             <ul v-else-if="node.type === 'List'" class="pivot-virtual-list">
                 <li v-for="(item, index) in rows" :key="index">{{text(item)}}</li>
-                <li v-if="!rows.length" class="pivot-virtual-empty">暂无数据</li>
+                <li v-if="!rows.length" class="pivot-virtual-empty">{{(node.properties && node.properties.emptyText) || '暂无数据'}}</li>
             </ul>
-            <div v-else-if="node.type === 'Function'"
+            <div v-else-if="node.type === 'Function' && output != null"
                  class="pivot-virtual-function"
                  :class="{'is-loaded': output !== undefined}">
-                <span v-if="output === undefined">正在加载 {{node.functionKey || 'Function'}}…</span>
-                <pre v-else>{{JSON.stringify(output, null, 2)}}</pre>
+                <pre>{{JSON.stringify(output, null, 2)}}</pre>
             </div>
         `
     });
@@ -83,7 +92,9 @@
         el: root,
         data: {
             title: root.dataset.title || 'NeuCharPivot',
-            published: root.dataset.published === 'true',
+            published: false,
+            loadError: '',
+            pending: {},
             loading: false,
             nodes: [],
             dataMap: {},
@@ -94,17 +105,21 @@
         },
         methods: {
             async load() {
+                if (this.loading || Object.keys(this.pending).length) return;
                 this.loading = true;
+                this.loadError = '';
+                this.published = false;
+                this.nodes = [];
+                this.dataMap = {};
+                this.formValues = {};
                 try {
                     const response = await fetch(root.dataset.definitionUrl, {
                         credentials: 'same-origin'
                     });
-                    const body = await response.json();
-                    if (!body.published) {
-                        this.published = false;
-                        return;
-                    }
-                    const definition = JSON.parse(body.definitionJson || '{}');
+                    const body = await readPageResponse(response, '页面加载失败');
+                    if (body.published === false) return;
+                    if (body.published !== true) throw new Error('页面加载失败');
+                    const definition = JSON.parse(body.definitionJson);
                     this.title = definition.title || this.title;
                     this.nodes = definition.nodes || [];
                     this.published = true;
@@ -119,7 +134,7 @@
                                 binding.source === 'PageParameter'))
                         .map(node => this.invoke(node)));
                 } catch (error) {
-                    this.$message.error(error.message || '页面加载失败');
+                    this.loadError = error.message || '页面加载失败';
                 } finally {
                     this.loading = false;
                 }
@@ -155,22 +170,27 @@
                     }
                 });
                 const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
-                const response = await fetch(root.dataset.executeUrl, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': token
-                    },
-                    body: JSON.stringify({ nodeId: target.id, parameters: parameters })
-                });
-                const body = await response.json();
-                if (!body.success) {
-                    this.$message.error(body.errorMessage || body.ErrorMessage || 'Function 调用被拒绝');
-                    return;
+                if (this.pending[target.id]) return;
+                this.$set(this.pending, target.id, true);
+                try {
+                    const response = await fetch(root.dataset.executeUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify({ nodeId: target.id, parameters: parameters })
+                    });
+                    const body = await readPageResponse(response, 'Function 调用被拒绝');
+                    if (body.success !== true) throw new Error('Function 调用被拒绝');
+                    this.$set(this.dataMap, target.id, JSON.parse(body.json ?? body.Json));
+                } catch (error) {
+                    this.$set(this.dataMap, target.id, null);
+                    this.$message.error(error.message || 'Function 调用被拒绝');
+                } finally {
+                    this.$delete(this.pending, target.id);
                 }
-                const json = body.json || body.Json || '{}';
-                this.$set(this.dataMap, target.id, JSON.parse(json));
             },
             findNode(nodes, id) {
                 for (const node of (nodes || [])) {

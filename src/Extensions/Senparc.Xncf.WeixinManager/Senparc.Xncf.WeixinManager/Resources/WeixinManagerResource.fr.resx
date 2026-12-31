@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>Catalogue local, sans vérification des droits. Sélectionnez une plateforme pour ouvrir son espace ou un nombre par statut pour remplacer les filtres. Le total des méthodes concerne le SDK et non les opérations disponibles.</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
@@ -491,7 +491,6 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
@@ -793,7 +792,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk.High" xml:space="preserve"><value>High</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Les jetons sont masqués. Seuls les contrôles de connexion et de quota contactent WeChat.</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>Vérifier le quota API</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>Limite quotidienne / utilisé / restant</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>Quota indisponible. Vérifiez le compte, les identifiants et les autorisations API.</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
   <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
@@ -1135,4 +1137,68 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>Installer le modèle</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>Choisissez un modèle dans la bibliothèque.</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>Champs non reconnus. Actualisez et vérifiez le modèle dans WeChat.</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>Impossible de charger la matrice des fonctionnalités. Réessayez.</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>Consulter les modèles du compte</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>Consulter les services visibles</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>Impossible de charger les services. Vérifiez le compte et les droits sur l’annuaire.</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>Historique des enveloppes rouges</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>Saisissez le numéro de commande (1 à 32 lettres ou chiffres). Uniquement pour les marchands directs dont le mot de passe P12 est leur identifiant marchand. Aucun envoi de fonds.</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>Consulter une enveloppe standard ou de groupe</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>Consulter une enveloppe WeCom</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>État de l’enveloppe</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>Consultation désactivée par défaut. Demandez à l’administrateur d’activer WeixinManager:Payment:EnableRedPackQueries.</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>Cartes et factures</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>Consultations en lecture seule des cartes, factures et de l’état marchand du compte officiel.</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>Réunions et salles</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>Consultez les réunions et salles WeCom. Les écritures exigent une confirmation.</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>Cartes et factures du compte officiel</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>Cette page n’appelle que des API en lecture seule. Elle n’utilise pas de cartes, n’émet pas de factures et ne modifie pas la configuration marchande. Les numéros sont masqués.</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>Consulter</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>Code secondaire ou chiffré</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>Échec de la consultation</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>Les paramètres de consultation sont incomplets.</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>Aucun compte officiel activé n’est configuré.</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>Réunions et salles WeCom</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>Consultez les réunions et salles du compte sélectionné. Créer, reporter, réserver et supprimer exigent une confirmation. Les identifiants des membres sont masqués.</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>L’opération de réunion a échoué. Vérifiez les droits du compte puis réessayez.</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>Les paramètres de réunion sont incomplets ou l’écriture n’a pas été confirmée.</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>Je confirme cette opération d’écriture</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>Exécuter</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>UserId du membre</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>ID de réunion</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>ID de salle</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>ID de réservation</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>ID d’agenda</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>Titre</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>Invités, séparés par des virgules</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>Début (secondes Unix)</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>Fin (secondes Unix)</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>Ville</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>Bâtiment</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>Étage</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>Capacité</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>Curseur de page</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>Aucun compte WeCom activé n’est configuré.</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>Consultations logistiques</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Consultations en lecture seule de la livraison immédiate, des transporteurs et de l’état des lettres de voiture du Mini Program.</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>Consultations cloud</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>Consultations en lecture seule des environnements, fonctions et collections CloudBase d’un Mini Program autorisé.</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>Consultations logistiques du Mini Program</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>Cette page n’appelle que des API logistiques en lecture seule. Elle ne crée pas de commandes, n’annule pas de lettres de voiture et ne facture rien. Les numéros sont masqués.</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>Consulter</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>Référence principale</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>Référence secondaire</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>Troisième référence</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>Échec de la consultation logistique</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>Les paramètres de consultation logistique sont incomplets.</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>Aucun compte Mini Program activé n’est configuré.</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>Consultations cloud Open Platform</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>Cette page lit uniquement les environnements, listes de fonctions et totaux de collections. Elle ne crée pas d’environnement, n’invoque pas de fonction et ne renvoie pas de secrets.</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>Consulter</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>ID d’environnement cloud</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>Nom de la fonction</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>Échec de la consultation cloud</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>Les paramètres de consultation cloud sont incomplets.</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>Aucun compte Open Platform activé n’est configuré.</value></data>
 </root>

@@ -7,13 +7,19 @@
 
     Created by: Senparc - 20261227
 
+    Modified by: Senparc - 20261231
+    Change description: Verify red packet query safeguards with a fake SDK.
+
 ----------------------------------------------------------------*/
 
+using Microsoft.Extensions.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Senparc.Weixin;
 using Senparc.Weixin.TenPay.V3;
 using Senparc.Xncf.WeixinManager.Domain.Services;
 using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.WeixinManager.Tests.Payment
@@ -21,6 +27,117 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
     [TestClass]
     public class WeixinPaymentReadOnlyServiceTests
     {
+        [TestMethod]
+        public async Task RedPackRequiresOptInOperatorValidBillAndEnabledDirectMerchantCertificate()
+        {
+            var sdk = new FakeRedPackSdk();
+            var audit = new FakeAuditSink();
+            var source = new FakeMerchantConfigurationSource();
+            var disabled = new WeixinPaymentReadOnlyService(null, null, configurationSource: source,
+                auditSink: audit, redPackSdk: sdk);
+            Assert.AreEqual("RED_PACK_DISABLED",
+                (await disabled.QueryRedPackAsync(42, "123", false, "operator")).ErrorCode);
+
+            var service = CreateRedPackService(sdk, audit, source);
+            Assert.AreEqual("OPERATOR_REQUIRED",
+                (await service.QueryRedPackAsync(42, "123", false, null)).ErrorCode);
+            Assert.AreEqual("INVALID_BILL_NO",
+                (await service.QueryRedPackAsync(42, "123<", false, "operator")).ErrorCode);
+            Assert.AreEqual("DIRECT_MERCHANT_CERTIFICATE_REQUIRED",
+                (await service.QueryRedPackAsync(42, "123", false, "operator")).ErrorCode);
+            source.Enabled = false;
+            Assert.AreEqual("ACCOUNT_DISABLED",
+                (await service.QueryRedPackAsync(42, "123", false, "operator")).ErrorCode);
+            Assert.IsNull(sdk.BillNo);
+            Assert.AreEqual(5, audit.Records.Count);
+            Assert.IsTrue(audit.Records.TrueForAll(r => !r.Success));
+        }
+
+        [DataTestMethod]
+        [DataRow(false, "payment.red-pack-query")]
+        [DataRow(true, "payment.work-red-pack-query")]
+        public async Task RedPackReturnsOnlyBoundStatusAndAmount(bool work, string action)
+        {
+            var sdk = new FakeRedPackSdk();
+            var audit = new FakeAuditSink();
+            var service = CreateRedPackService(sdk, audit);
+            var result = await service.QueryRedPackAsync(42, "bill123", work, "operator");
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual("RECEIVED", result.Status);
+            Assert.AreEqual(123, result.AmountFen);
+            Assert.AreEqual(work, sdk.Work);
+            Assert.AreEqual("bill123", sdk.BillNo);
+            Assert.AreEqual("legacy-key", sdk.Key);
+            Assert.AreEqual("private.p12", sdk.CertificatePath);
+            Assert.AreEqual(action, audit.Records[0].Action);
+            Assert.IsTrue(audit.Records[0].Success);
+            var serialized = JsonSerializer.Serialize(new { result, audit.Records });
+            foreach (var secret in new[] { "private", "legacy-key", "bill123", "merchant-id" })
+                Assert.IsFalse(serialized.Contains(secret));
+        }
+
+        [TestMethod]
+        public async Task RedPackRejectsUnrelatedIncompleteAndFailedResponsesWithoutLeakingErrors()
+        {
+            var sdk = new FakeRedPackSdk();
+            var audit = new FakeAuditSink();
+            var service = CreateRedPackService(sdk, audit);
+            async Task AssertFailure(string code)
+            {
+                var result = await service.QueryRedPackAsync(42, "bill123", true, "operator");
+                Assert.IsFalse(result.Success);
+                Assert.AreEqual(code, result.ErrorCode);
+                Assert.IsNull(result.AmountFen);
+                Assert.IsFalse(JsonSerializer.Serialize(new { result, audit.Records }).Contains("private"));
+            }
+            sdk.Response.mch_id = "other";
+            await AssertFailure("INVALID_RESPONSE");
+            sdk.Response.mch_id = "merchant-id";
+            sdk.Response.mch_billno = "other";
+            await AssertFailure("INVALID_RESPONSE");
+            sdk.Response.mch_billno = "bill123";
+            sdk.Response.status = "private";
+            await AssertFailure("INVALID_RESPONSE");
+            sdk.Response.result_code = false;
+            await AssertFailure("PROVIDER_ERROR");
+            sdk.Response = null;
+            await AssertFailure("SDK_ERROR");
+            Assert.IsTrue(audit.Records.TrueForAll(r => !r.Success));
+        }
+
+        private static WeixinPaymentReadOnlyService CreateRedPackService(
+            FakeRedPackSdk sdk, FakeAuditSink audit, FakeMerchantConfigurationSource source = null)
+        {
+            var settings = new ConfigurationManager();
+            settings[WeixinPaymentReadOnlyService.RedPackSetting] = "true";
+            return new WeixinPaymentReadOnlyService(null, null,
+                configurationSource: source ?? new FakeMerchantConfigurationSource { CertificatePath = "private.p12" },
+                auditSink: audit, redPackSdk: sdk, settings: settings);
+        }
+
+        private sealed class FakeRedPackSdk : IWeixinPaymentRedPackSdk
+        {
+            public bool Work { get; private set; }
+            public string BillNo { get; private set; }
+            public string Key { get; private set; }
+            public string CertificatePath { get; private set; }
+            public SearchRedPackResult Response { get; set; } = new()
+            {
+                return_code = true, result_code = true, mch_id = "merchant-id", mch_billno = "bill123",
+                status = "RECEIVED", total_amount = "123", remark = "private", err_code = "private"
+            };
+
+            public Task<SearchRedPackResult> QueryAsync(bool work, string appId, string merchantId,
+                string key, string certificatePath, string billNo, CancellationToken cancellationToken)
+            {
+                Work = work;
+                BillNo = billNo;
+                Key = key;
+                CertificatePath = certificatePath;
+                return Task.FromResult(Response ?? throw new System.Exception("private"));
+            }
+        }
+
         [TestMethod]
         public void QueryValidationRequiresExactlyOneIdentifier()
         {
@@ -165,6 +282,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
             : IWeixinPaymentMerchantConfigurationSource
         {
             public bool Enabled { get; set; } = true;
+            public string CertificatePath { get; set; }
 
             public Task<WeixinPaymentOrderService.WeixinPaymentMerchantConfiguration>
                 GetAsync(int accountId)
@@ -177,6 +295,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Payment
                         "legacy-key",
                         null,
                         null,
+                        certificatePath: CertificatePath,
                         enabled: Enabled));
         }
 

@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>ローカル一覧であり、アカウント権限ではありません。プラットフォーム名で管理画面を開き、状態別件数で絞り込み条件を置き換えます。メソッド数は実装済み件数ではなく SDK の集計です。</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
@@ -491,7 +491,6 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
@@ -793,7 +792,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk.High" xml:space="preserve"><value>High</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>トークンは表示されません。接続確認と割り当ての照会時のみ WeChat に接続します。</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>API 利用枠を確認</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>日次上限 / 使用済み / 残り</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>照会できません。アカウントの状態、認証情報、API 権限を確認してください。</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
   <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
@@ -1135,4 +1137,68 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>購読テンプレートを追加</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>ライブラリからテンプレートを選択してください。</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>項目を認識できません。更新して WeChat のテンプレートを確認してください。</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>機能一覧を読み込めませんでした。もう一度お試しください。</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>登録済みテンプレートを検索</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>閲覧可能な部署を検索</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>部署を読み込めません。アカウントと連絡先の権限を確認してください。</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>紅包の履歴照会</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>加盟店注文番号（半角英数字 1～32 文字）を入力してください。加盟店番号を P12 パスワードとする直接契約加盟店のみ対象です。送金は行いません。</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>通常・グループ紅包を照会</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>WeCom 紅包を照会</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>紅包の状態</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>照会は既定で無効です。管理者に WeixinManager:Payment:EnableRedPackQueries の有効化を依頼してください。</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>カードと請求書</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>公式アカウントのカード、請求書、加盟店状態を読み取り専用で照会します。</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>会議と会議室</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>WeCom の会議と会議室を照会します。書き込み操作には確認が必要です。</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>公式アカウントのカードと請求書照会</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>このページは読み取り専用 API のみを呼び出します。カード消込、請求書発行、加盟店設定の変更は行いません。番号はマスク表示されます。</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>照会</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>参照番号</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>補助コードまたは暗号化コード</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>照会に失敗しました</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>照会パラメータが不足しています。</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>有効な公式アカウントが設定されていません。</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>WeCom の会議と会議室</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>選択したアカウントの会議と会議室を照会します。作成、変更、予約、削除には確認が必要です。メンバー ID はマスクされます。</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>会議操作に失敗しました。アカウント権限を確認して再試行してください。</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>会議パラメータが不足しているか、書き込み操作が確認されていません。</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>この書き込み操作を確認します</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>実行</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>メンバー UserId</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>会議 ID</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>会議室 ID</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>予約 ID</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>予定 ID</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>タイトル</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>参加者（カンマ区切り）</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>開始時刻（Unix 秒）</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>終了時刻（Unix 秒）</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>都市</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>建物</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>階</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>定員</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>ページカーソル</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>有効な WeCom アカウントが設定されていません。</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>物流照会</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>ミニプログラムの即時配送、配送会社、送り状状態を読み取り専用で照会します。</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>クラウド照会</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>認可済みミニプログラムの CloudBase 環境、関数、コレクションを読み取り専用で照会します。</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>ミニプログラム物流照会</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>このページは読み取り専用の物流 API のみを呼び出します。注文作成、送り状取消、課金は行いません。送り状番号はマスク表示されます。</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>照会</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>主番号</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>補助番号</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>第三番号</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>物流照会に失敗しました</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>物流照会パラメータが不足しています。</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>有効なミニプログラムアカウントが設定されていません。</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>オープンプラットフォームのクラウド照会</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>このページは環境、関数一覧、コレクション件数のみを読み取ります。環境作成、関数呼び出し、秘密情報の返却は行いません。</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>照会</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>クラウド環境 ID</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>関数名</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>クラウド照会に失敗しました</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>クラウド照会パラメータが不足しています。</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>有効なオープンプラットフォームアカウントが設定されていません。</value></data>
 </root>

@@ -1797,4 +1797,5 @@
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>必须先经过独立审批才能发布。</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>已在独立审批后发布。</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>无法转移对话草稿，请稍后重试；原窗口内容仍保留。</value></data>
+  <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>页面已有新版本。请先复制本地 JSON，再刷新核对，避免覆盖其他修改。</value></data>
 </root>

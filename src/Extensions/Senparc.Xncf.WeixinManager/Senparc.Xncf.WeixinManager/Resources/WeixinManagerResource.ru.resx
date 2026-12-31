@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>Локальный каталог, а не права учётной записи. Выберите платформу, чтобы открыть её панель, или число в столбце статуса, чтобы заменить фильтры. Указано число методов SDK, а не реализованных операций.</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
@@ -491,7 +491,6 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
@@ -793,7 +792,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk.High" xml:space="preserve"><value>High</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Токены скрыты. Только проверка подключения и квоты обращается к WeChat.</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>Проверить квоту API</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>Дневной лимит / использовано / осталось</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>Квота недоступна. Проверьте состояние учётной записи, данные доступа и разрешения API.</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
   <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
@@ -1135,4 +1137,68 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>Установить шаблон</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>Выберите шаблон из библиотеки.</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>Поля не распознаны. Обновите и проверьте шаблон в WeChat.</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>Не удалось загрузить матрицу возможностей. Повторите попытку.</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>Найти шаблоны учётной записи</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>Найти доступные отделы</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>Не удалось загрузить отделы. Проверьте учётную запись и права на справочник.</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>История красных конвертов</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>Введите номер заказа (1–32 латинские буквы или цифры). Только для прямых продавцов с идентификатором продавца в качестве пароля P12. Деньги не отправляются.</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>Проверить обычный или групповой конверт</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>Проверить конверт WeCom</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>Статус конверта</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>Запросы по умолчанию отключены. Попросите администратора включить WeixinManager:Payment:EnableRedPackQueries.</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>Карты и счета</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>Запросы только на чтение карт, счетов и статуса продавца официального аккаунта.</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>Встречи и переговорные</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>Просмотр встреч и переговорных WeCom. Запись требует подтверждения.</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>Карты и счета официального аккаунта</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>Страница вызывает только API чтения. Карты не погашаются, счета не выставляются, настройки продавца не меняются. Номера маскируются.</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>Запросить</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>Идентификатор</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>Дополнительный или зашифрованный код</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>Запрос не выполнен</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>Параметры запроса неполные.</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>Нет включённого официального аккаунта.</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>Встречи и переговорные WeCom</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>Просмотр встреч и переговорных выбранного аккаунта. Создание, перенос, бронирование и удаление требуют подтверждения. Идентификаторы участников маскируются.</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>Операция со встречей не выполнена. Проверьте права аккаунта и повторите.</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>Параметры встречи неполные или запись не подтверждена.</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>Подтверждаю эту операцию записи</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>Выполнить</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>UserId участника</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>ID встречи</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>ID переговорной</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>ID бронирования</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>ID расписания</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>Название</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>Участники через запятую</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>Начало (секунды Unix)</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>Окончание (секунды Unix)</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>Город</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>Здание</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>Этаж</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>Вместимость</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>Курсор страницы</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>Нет включённого аккаунта WeCom.</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>Логистические запросы</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Запросы только на чтение мгновенной доставки, перевозчиков и статуса накладных Mini Program.</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>Облачные запросы</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>Запросы только на чтение сред, функций и коллекций CloudBase авторизованного Mini Program.</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>Логистические запросы Mini Program</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>Страница вызывает только логистические API чтения. Заказы не создаются, накладные не отменяются, плата не списывается. Номера маскируются.</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>Запросить</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>Основной идентификатор</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>Дополнительный идентификатор</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>Третий идентификатор</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>Логистический запрос не выполнен</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>Параметры логистического запроса неполные.</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>Нет включённого аккаунта Mini Program.</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>Облачные запросы Open Platform</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>Страница только читает среды, списки функций и число коллекций. Среды не создаются, функции не вызываются, секреты не возвращаются.</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>Запросить</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>ID облачной среды</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>Имя функции</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>Облачный запрос не выполнен</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>Параметры облачного запроса неполные.</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>Нет включённого аккаунта Open Platform.</value></data>
 </root>

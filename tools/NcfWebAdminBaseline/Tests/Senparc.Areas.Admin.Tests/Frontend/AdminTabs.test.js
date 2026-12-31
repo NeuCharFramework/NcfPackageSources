@@ -336,7 +336,7 @@ test('当前页面写进外壳锚点，复制后能打开同一页', function ()
     const restored = initial({
         openUrl: tabs.pageUrlFromLocationHash('#/Admin/NeuCharChat/Chat?mode=1#session-15')
     });
-    assert.equal(restored.activeId, '/admin/adminchat/chat?mode=1');
+    assert.equal(restored.activeId, '/admin/neucharchat/chat?mode=1');
     const chat = restored.tabs.find(function (tab) { return tab.id === restored.activeId; });
     assert.equal(chat.url, '/Admin/NeuCharChat/Chat?mode=1#session-15');
     assert.equal(chat.frameUrl.includes('#session-15'), true);
@@ -347,7 +347,7 @@ test('iframe 内部的查询和锚点写回外壳地址，并且仍是同一个�
     state.tabs.forEach(function (tab) {
         if (!tab.isShell) tab.loaded = true;
     });
-    const chatBefore = state.tabs.find(function (tab) { return tab.id === '/admin/adminchat/chat'; });
+    const chatBefore = state.tabs.find(function (tab) { return tab.id === '/admin/neucharchat/chat'; });
     const live = 'http://localhost:5080/Admin/NeuCharChat/Chat?embedded=1&ncfTab=1&sessionId=15&mode=1#session-15';
     const result = tabs.rememberTabAddress(state, live, live);
     assert.equal(result.changed, true);
@@ -360,12 +360,12 @@ test('iframe 内部的查询和锚点写回外壳地址，并且仍是同一个�
 test('刷新时带会话锚点会回到原来的 AdminChat 标签', function () {
     const restored = initial({
         storedTabs: [{ url: '/Admin/NeuCharChat/Chat', title: 'Admin Chat', address: '/Admin/NeuCharChat/Chat' }],
-        activeId: '/admin/adminchat/chat',
+        activeId: '/admin/neucharchat/chat',
         openUrl: '/Admin/NeuCharChat/Chat?mode=1&sessionId=15#session-15'
     });
     const chats = restored.tabs.filter(function (tab) { return !tab.isShell; });
     assert.equal(chats.length, 1);
-    assert.equal(chats[0].id, '/admin/adminchat/chat');
+    assert.equal(chats[0].id, '/admin/neucharchat/chat');
     assert.equal(restored.activeId, chats[0].id);
     assert.equal(chats[0].frameUrl.includes('sessionId=15'), true);
     assert.equal(chats[0].frameUrl.includes('#session-15'), true);

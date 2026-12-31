@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261227
 
+    Modified by: Senparc - 20261231
+    Change description: Add authenticated red packet record queries.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +33,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
             = Array.Empty<WeixinPlatformAccountDto>();
 
         public int AccountId { get; private set; }
+        public bool RedPackQueriesEnabled => _queries.RedPackQueriesEnabled;
 
         public QueriesModel(
             Lazy<XncfModuleService> xncfModuleService,
@@ -106,6 +110,28 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment
                 return Ok(new { }, false,
                     "WeChat Pay profit-sharing query could not be completed.");
             }
+        }
+
+        public async Task<IActionResult> OnPostRedPackQueryAjaxAsync([FromBody] RedPackQueryRequest request)
+        {
+            var identity = User?.Identity;
+            if (identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(identity.Name)
+                || XncfRegister is not Register)
+                return Forbid();
+
+            if (!ModelState.IsValid || request?.Work == null)
+                return BadRequest();
+
+            var result = await _queries.QueryRedPackAsync(request.AccountId, request.BillNo,
+                request.Work.Value, identity.Name, HttpContext.RequestAborted).ConfigureAwait(false);
+            return result.Success ? Ok(result) : Ok(result, false, result.ErrorCode);
+        }
+
+        public sealed class RedPackQueryRequest
+        {
+            public int AccountId { get; set; }
+            public string BillNo { get; set; }
+            public bool? Work { get; set; }
         }
 
         public sealed class CustomsQueryRequest

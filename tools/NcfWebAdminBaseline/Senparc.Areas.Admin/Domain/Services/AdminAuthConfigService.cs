@@ -73,6 +73,7 @@ namespace Senparc.Areas.Admin.Domain.Services
                 "找不到对象",
                 "表不存在"
             };
+
             return keywords.Any(k => message.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 

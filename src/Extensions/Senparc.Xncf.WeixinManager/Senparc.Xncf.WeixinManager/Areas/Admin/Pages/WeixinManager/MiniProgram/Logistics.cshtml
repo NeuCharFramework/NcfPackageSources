@@ -1,0 +1,114 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.LogisticsModel
+@{
+    ViewData["Title"] = XR["MiniProgram.Logistics"].Value;
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-mini-logistics" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["MiniProgram.Logistics"]</span>
+            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon title="@XR["MiniProgram.LogisticsHint"]"></el-alert>
+        <div class="logistics-toolbar">
+            <select v-model.number="accountId" class="el-input__inner">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@(account.WxOpenAppId ?? account.WeixinAppId))</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=MiniProgram";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <select v-model="operation" class="el-input__inner" @@change="resetFields">
+                @foreach (var item in Model.Operations)
+                {
+                    <option value="@item.Name">@item.Name</option>
+                }
+            </select>
+            <el-input v-if="needsReference" v-model.trim="reference" maxlength="128"
+                      placeholder="@XR["MiniProgram.LogisticsReference"]"></el-input>
+            <el-input v-if="needsCode" v-model.trim="code" maxlength="128"
+                      placeholder="@XR["MiniProgram.LogisticsCode"]"></el-input>
+            <el-input v-if="needsExtra" v-model.trim="extra" maxlength="128"
+                      placeholder="@XR["MiniProgram.LogisticsExtra"]"></el-input>
+            <el-button type="primary" :loading="loading" :disabled="!canQuery" @@click="submit">
+                @XR["MiniProgram.LogisticsQuery"]
+            </el-button>
+        </div>
+        <el-alert v-if="!accountsConfigured" type="warning" :closable="false" show-icon
+                  title="@XR["MiniProgram.LogisticsNoAccounts"]"></el-alert>
+        <el-alert v-if="lastError" type="error" :closable="false" show-icon :title="lastError"></el-alert>
+        <pre v-if="result" class="logistics-result">{{ JSON.stringify(result, null, 2) }}</pre>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .logistics-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+        .logistics-toolbar > .el-input__inner, .logistics-toolbar > .el-input { width:220px; }
+        .logistics-result { margin-top:14px; padding:14px; white-space:pre-wrap; background:#f5f7fa; border-radius:4px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("~/Areas/Admin/Pages/Shared/_WeixinManagerLocalizationScripts.cshtml")
+    <script>
+        const operations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.Operations.Select(item => new { item.Name, item.Reference, item.Code, item.Extra })));
+        new Vue({
+            el: '#weixin-mini-logistics',
+            data: {
+                accountId: @Model.AccountId,
+                accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
+                operation: 'BindAccounts',
+                reference: '',
+                code: '',
+                extra: '',
+                loading: false,
+                result: null,
+                lastError: ''
+            },
+            computed: {
+                current() { return operations.find(item => item.Name === this.operation) || {}; },
+                needsReference() { return !!this.current.Reference; },
+                needsCode() { return !!this.current.Code; },
+                needsExtra() { return !!this.current.Extra; },
+                canQuery() {
+                    return !!this.accountId && !!this.operation
+                        && (!this.needsReference || !!this.reference)
+                        && (!this.needsCode || !!this.code)
+                        && (!this.needsExtra || !!this.extra);
+                }
+            },
+            methods: {
+                resetFields() { this.reference = ''; this.code = ''; this.extra = ''; this.result = null; this.lastError = ''; },
+                submit() {
+                    if (!this.canQuery || this.loading) return;
+                    this.loading = true;
+                    this.lastError = '';
+                    this.result = null;
+                    service.post('@Url.Page("Logistics")?handler=QueryAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        operation: this.operation,
+                        reference: this.needsReference ? this.reference : null,
+                        code: this.needsCode ? this.code : null,
+                        extra: this.needsExtra ? this.extra : null
+                    }, { customAlert: false }).then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.LogisticsFailed'));
+                        this.result = (body.data && body.data.summary) || {};
+                    }).catch(error => {
+                        this.lastError = error.message || ncfST('MiniProgram.LogisticsFailed');
+                    }).finally(() => { this.loading = false; });
+                }
+            }
+        });
+    </script>
+}

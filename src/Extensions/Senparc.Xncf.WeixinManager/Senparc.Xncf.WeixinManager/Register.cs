@@ -3,20 +3,6 @@
     Copyright (C) 2026 Senparc
 
     File name: Register.cs
-    File description: Registers the Senparc.Xncf.WeixinManager module services.
-
-    Created by: Senparc - 20250712
-
-    Modified by: Senparc - 20261218
-    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
-
-----------------------------------------------------------------*/
-
-﻿/*----------------------------------------------------------------
-
-    Copyright (C) 2026 Senparc
-
-    File name: Register.cs
     File description: module registration and initialization logic
 
     Created by: Senparc - 20250712
@@ -65,6 +51,9 @@
 
     Modified by: Senparc - 20261227
     Change description: Register the WeCom permanent-media inventory workflow.
+
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Register commerce, meeting, logistics and cloud workflows.
 
 ----------------------------------------------------------------*/
 
@@ -130,7 +119,7 @@ namespace Senparc.Xncf.WeixinManager
         public override string Uid => "EB84CB21-AC22-406E-0001-000000000001";
 
 
-        public override string Version => "1.0.1-preview.2";
+        public override string Version => "1.1.2-preview.12";
 
 
         public override string MenuName => RegisterText.MenuName;
@@ -216,6 +205,14 @@ namespace Senparc.Xncf.WeixinManager
             services.AddScoped<IWeixinSemanticApiClient, SenparcWeixinSemanticApiClient>();
             services.AddScoped<IWeixinSemanticAuditSink, WeixinSemanticAuditLogSink>();
             services.AddScoped<WeixinSemanticService>();
+            services.AddScoped<IWeixinMpCommerceClient, WeixinMpCommerceClient>();
+            services.AddScoped<WeixinMpCommerceService>();
+            services.AddScoped<WeixinWorkMeetingService>();
+            services.AddScoped<IWeixinMiniProgramLogisticsClient, WeixinMiniProgramLogisticsClient>();
+            services.AddScoped<WeixinMiniProgramLogisticsService>();
+            services.AddScoped<IWeixinOpenPlatformCloudAccountProvider, WeixinOpenPlatformCloudAccountProvider>();
+            services.AddScoped<IWeixinOpenPlatformCloudClient, WeixinOpenPlatformCloudClient>();
+            services.AddScoped<WeixinOpenPlatformCloudService>();
             services.AddScoped<WeixinPlatformAccountService>();
             services.AddScoped<WeixinTokenHealthService>();
             services.AddScoped<WeixinAccountOperationService>();

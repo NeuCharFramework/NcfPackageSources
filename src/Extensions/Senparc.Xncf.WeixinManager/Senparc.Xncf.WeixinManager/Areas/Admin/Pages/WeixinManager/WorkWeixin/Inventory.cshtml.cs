@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261226
 
+    Modified by: Senparc - 20261231
+    Change description: Query visible departments through the audited directory service.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -47,6 +50,19 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
             AccountId = Accounts.Any(z => z.Id == accountId)
                 ? accountId
                 : Accounts.FirstOrDefault()?.Id ?? 0;
+        }
+
+        public async Task<IActionResult> OnGetDepartmentsAjaxAsync(int accountId)
+        {
+            try
+            {
+                return Ok(await _work.GetRecipientsAsync(accountId, "departments", 0, User?.Identity?.Name)
+                    .ConfigureAwait(false));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("WorkWeixin.DirectoryFailed"));
+            }
         }
 
         public async Task<IActionResult> OnGetMembersAjaxAsync(

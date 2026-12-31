@@ -147,6 +147,14 @@ Submission and publication continue through the existing independent approval
 workflow. A draft is never visible from the runtime page until its ChangeSet
 has been promoted.
 
+The editor shows the revision, ChangeSet ID and review status. Submit a saved
+draft, have a different administrator approve it in **ChangeSet review**, then
+use **Refresh** in the editor and publish the approved version. Refresh is
+disabled while you have unsaved edits. If another tab has saved a newer draft,
+copy your JSON before reloading and compare the two versions. Saving a new
+revision requires a new approval. The Function picker uses the same allowed
+catalog as draft validation; runtime access is checked again on every call.
+
 Module Functions should be exposed through the normal FunctionRender/
 Abstractions contracts. Cross-module calls are represented by the target
 module UID and Function key in the page definition; the same server-side

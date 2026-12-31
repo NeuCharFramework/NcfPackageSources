@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Add audited, account-scoped API quota queries.
+
 ----------------------------------------------------------------*/
 
 ﻿/*----------------------------------------------------------------
@@ -26,9 +29,12 @@
 ----------------------------------------------------------------*/
 
 using Senparc.CO2NET.Trace;
+using Senparc.Weixin;
+using Senparc.Weixin.Open.ComponentAPIs;
 using Senparc.Xncf.WeixinManager.Domain.Capabilities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using MpTokens = Senparc.Weixin.MP.Containers.AccessTokenContainer;
 using WorkTokens = Senparc.Weixin.Work.Containers.AccessTokenContainer;
@@ -37,6 +43,7 @@ using WxOpenTokens = Senparc.Weixin.WxOpen.Containers.AccessTokenContainer;
 namespace Senparc.Xncf.WeixinManager.Domain.Services
 {
     public sealed record WeixinConnectivityResult(WeixinPlatformKind Platform, bool Success, string Code);
+    public sealed record WeixinApiQuota(string Path, int DailyLimit, int Used, int Remaining);
 
     public class WeixinAccountOperationService
     {
@@ -47,6 +54,77 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
             _accounts = accounts;
             _auditLogs = auditLogs;
+        }
+
+        internal static IReadOnlyList<string> QuotaPaths(PlatformType platform) => platform switch
+        {
+            PlatformType.MP => ["/cgi-bin/user/get", "/cgi-bin/user/info", "/cgi-bin/menu/get",
+                "/cgi-bin/message/template/send", "/cgi-bin/draft/batchget", "/cgi-bin/material/batchget_material"],
+            PlatformType.WxOpen => ["/cgi-bin/message/subscribe/send", "/wxa/generate_urllink",
+                "/wxa/generatescheme", "/wxa/getwxacodeunlimit", "/wxa/business/getuserphonenumber"],
+            PlatformType.Open => ["/cgi-bin/component/api_create_preauthcode", "/cgi-bin/component/api_query_auth",
+                "/cgi-bin/component/api_get_authorizer_info", "/cgi-bin/component/api_get_authorizer_list"],
+            _ => []
+        };
+
+        internal static WeixinApiQuota ReadQuota(string path, int errorCode, int? limit, int? used, int? remaining)
+        {
+            if (errorCode != 0 || limit is not >= 0 || used is not >= 0 || remaining is not >= 0)
+                throw new InvalidOperationException(WeixinManagerResource.Get("Quota.Failed"));
+            return new(path, limit.Value, used.Value, remaining.Value);
+        }
+
+        public async Task<WeixinApiQuota> QueryQuotaAsync(int accountId, string path, string operatorName)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            if (account == null || !account.Enabled || !QuotaPaths(account.PlatformType).Contains(path))
+                throw new InvalidOperationException(WeixinManagerResource.Get("Quota.Failed"));
+
+            WeixinApiQuota quota;
+            try
+            {
+                static string Required(string value) => !string.IsNullOrWhiteSpace(value)
+                    ? value : throw new InvalidOperationException(WeixinManagerResource.Get("Quota.Failed"));
+                if (account.PlatformType == PlatformType.Open)
+                {
+                    var token = await ComponentApi.GetComponentAccessTokenAsync(Required(account.ComponentAppId),
+                        Required(_accounts.Unprotect(account.ComponentSecretProtected)),
+                        Required(_accounts.GetComponentVerifyTicket(account))).ConfigureAwait(false);
+                    var response = await ComponentOpenApi.GetComponentQuotaAsync(
+                        Required(token?.component_access_token), path).ConfigureAwait(false);
+                    quota = ReadQuota(path, (int?)response?.errcode ?? -1, response?.quota?.daily_limit,
+                        response?.quota?.used, response?.quota?.remain);
+                }
+                else
+                {
+                    Senparc.Weixin.MP.OpenAPIs.OpenApiJson.QuotaGetJsonResult response;
+                    if (account.PlatformType == PlatformType.MP)
+                    {
+                        var id = Required(account.WeixinAppId);
+                        await MpTokens.RegisterAsync(id, Required(_accounts.Unprotect(account.WeixinAppSecretProtected))).ConfigureAwait(false);
+                        response = await Senparc.Weixin.MP.OpenAPIs.OpenApi.QuotaGetAsync(id, path).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        var id = Required(account.WxOpenAppId);
+                        await WxOpenTokens.RegisterAsync(id, Required(_accounts.Unprotect(account.WxOpenAppSecretProtected))).ConfigureAwait(false);
+                        response = await Senparc.Weixin.WxOpen.OpenAPIs.OpenApi.QuotaGetAsync(id, path).ConfigureAwait(false);
+                    }
+                    quota = ReadQuota(path, (int?)response?.errcode ?? -1, response?.quota?.daily_limit,
+                        response?.quota?.used, response?.quota?.remain);
+                }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Senparc.Weixin.Exceptions.WeixinException
+                or System.Net.Http.HttpRequestException or TimeoutException or TaskCanceledException
+                or System.Security.Cryptography.CryptographicException or Newtonsoft.Json.JsonException)
+            {
+                await _auditLogs.RecordAsync(accountId, account.PlatformType, operatorName, "quota.get",
+                    false, path, ex.GetType().Name).ConfigureAwait(false);
+                throw new InvalidOperationException(WeixinManagerResource.Get("Quota.Failed"));
+            }
+            await _auditLogs.RecordAsync(accountId, account.PlatformType, operatorName, "quota.get", true, path)
+                .ConfigureAwait(false);
+            return quota;
         }
 
         /// <summary>Builds an audit line; only ids and masked identifiers are ever written.</summary>

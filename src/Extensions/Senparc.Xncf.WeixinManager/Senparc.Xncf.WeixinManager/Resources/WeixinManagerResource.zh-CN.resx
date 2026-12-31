@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>能力矩阵</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token 健康</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin 能力矩阵</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>已引用的 Senparc.Weixin 包提供的接口类及本模块的覆盖进度。SDK 不支持的能力列为缺口，不会被模拟。</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>本地接口类清单，不代表账号权限。点击平台名称进入工作台，点击状态数量查看明细并清除其他筛选。方法数为 SDK 清单统计，不是已交付数量。</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>平台</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>接口类</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>方法数</value></data>
@@ -491,7 +491,6 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>第 {0} / {1} 页（共 {2} 项）</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>上一页</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>下一页</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>微信支付 APIv3（订单、退款、账单、分账、优惠券、服务商）由 Senparc.Weixin.TenPayV3 包提供，当前未引用，暂不支持。</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>公众号</value></data>
   <data name="Platform.MiniProgram" xml:space="preserve"><value>小程序</value></data>
   <data name="Platform.Payment" xml:space="preserve"><value>微信支付</value></data>
@@ -742,7 +741,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>中</value></data>
   <data name="Risk.High" xml:space="preserve"><value>高</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token 健康</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>显示单个账号各 Token/Ticket 的缓存状态。本页仅读取本地缓存，不会显示 Token 内容。</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>默认仅读取本地缓存，不显示 Token 内容。连接检查和配额查询会访问微信。</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>查询接口配额</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>每日限额 / 已使用 / 剩余</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>无法查询配额，请检查账号启用状态、凭据及接口权限。</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>尚未配置微信账号。</value></data>
   <data name="Token.Error" xml:space="preserve"><value>读取 Token 状态失败。</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>该账号未配置任何平台标识。</value></data>
@@ -1135,4 +1137,68 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>安装订阅模板</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>暂无已安装模板，请先从模板库中选择。</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>无法识别模板字段，请刷新并核对微信平台中的模板。</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>无法加载能力矩阵，请重试。</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>查询公众号已添加的模板</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>查询可见部门</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>无法读取部门，请检查账号及通讯录权限。</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>红包记录查询</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>输入商户订单号（1–32 位英文字母或数字）。仅支持以商户号为 P12 证书密码的直连商户。只查询，不发放。</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>查询普通或裂变红包</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>查询企业微信红包</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>红包状态</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>查询默认关闭。请由管理员启用 WeixinManager:Payment:EnableRedPackQueries。</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>卡券与发票查询</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>只读查询公众号卡券、发票和商户经营状态。</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>会议与会议室</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>查询企业微信会议和会议室，写操作需确认。</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>公众号卡券与发票查询</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>本页只调用只读接口，不会核销卡券、开票或改动商户配置。卡号和发票号会脱敏显示。</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>查询</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>业务编号</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>附加编号或加密编码</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>查询失败</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>查询参数不完整。</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>尚未配置启用的公众号。</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>企业微信会议与会议室</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>按账号查询会议和会议室。创建、改期、预订和删除必须勾选确认。成员标识会脱敏。</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>会议操作失败，请检查账号权限后重试。</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>会议操作参数不完整或未确认写操作。</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>我确认执行该写操作</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>执行</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>成员 UserId</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>会议 ID</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>会议室 ID</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>预订 ID</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>日程 ID</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>标题</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>参与人，逗号分隔</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>开始时间（Unix 秒）</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>结束时间（Unix 秒）</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>城市</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>楼宇</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>楼层</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>容纳人数</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>分页游标</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>尚未配置启用的企业微信账号。</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>物流查询</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>只读查询小程序即时配送、快递公司和运单状态。</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>云开发查询</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>只读查询授权小程序的云环境、函数和集合。</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>小程序物流查询</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>本页只调用只读物流接口，不会下单、取消运单或扣费。运单号会脱敏显示。</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>查询</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>主编号</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>附加编号</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>第三编号</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>物流查询失败</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>物流查询参数不完整。</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>尚未配置启用的小程序账号。</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>开放平台云开发查询</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>本页只读取云环境、函数列表和集合统计，不会创建环境、调用函数或返回密钥。</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>查询</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>云环境 ID</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>函数名称</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>云开发查询失败</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>云开发查询参数不完整。</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>尚未配置启用的开放平台账号。</value></data>
 </root>

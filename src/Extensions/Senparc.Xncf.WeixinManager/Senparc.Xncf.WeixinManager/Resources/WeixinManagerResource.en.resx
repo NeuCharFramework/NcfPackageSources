@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>Local catalog, not account permissions. Select a platform to open its workspace or a status count to replace the filters. Methods count SDK entries, not delivered operations.</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
@@ -491,7 +491,6 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Platform.MiniProgram" xml:space="preserve"><value>Mini Program</value></data>
   <data name="Platform.Payment" xml:space="preserve"><value>WeChat Pay</value></data>
@@ -742,7 +741,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk.High" xml:space="preserve"><value>High</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Token values are hidden. Only connectivity and quota checks contact WeChat; opening the page reads the cache.</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>Check API quota</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>Daily limit / used / remaining</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>Cannot read quota. Check account status, credentials and API permissions.</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
   <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
@@ -1135,4 +1137,68 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>Install subscription template</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>No installed templates. Choose one from the library.</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>Cannot identify the template fields. Refresh and check the template in WeChat.</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>Could not load the capability matrix. Please retry.</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>Find installed account templates</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>Find visible departments</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>Could not load departments. Check the account and directory permissions.</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>Red packet records</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>Enter a merchant order number (1–32 letters or digits). Direct merchants with merchant ID as P12 password only. Queries never send funds.</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>Query standard or group packet</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>Query WeCom packet</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>Packet status</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>Queries are off by default. Ask an administrator to enable WeixinManager:Payment:EnableRedPackQueries.</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>Cards and invoices</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>Read-only official-account card, invoice and merchant status queries.</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>Meetings and rooms</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>Query WeCom meetings and rooms. Write actions require confirmation.</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>Official account cards and invoices</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>This page only calls read-only APIs. It does not redeem cards, issue invoices or change merchant settings. Card and invoice numbers are masked.</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>Query</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>Secondary code or encrypt code</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>Query failed</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>The query parameters are incomplete.</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>No enabled official account is configured.</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>WeCom meetings and rooms</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>Query meetings and rooms for the selected account. Create, reschedule, book and delete require confirmation. Member IDs are masked.</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>The meeting operation failed. Check account permissions and retry.</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>The meeting parameters are incomplete or the write action was not confirmed.</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>I confirm this write operation</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>Execute</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>Member UserId</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>Meeting ID</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>Room ID</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>Booking ID</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>Schedule ID</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>Invitees, comma separated</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>Start time (Unix seconds)</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>End time (Unix seconds)</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>City</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>Building</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>Floor</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>Page cursor</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>No enabled WeCom account is configured.</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>Logistics queries</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Read-only Mini Program delivery, carrier and waybill status queries.</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>Cloud queries</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>Read-only CloudBase environment, function and collection queries for an authorized Mini Program.</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>Mini Program logistics queries</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>This page only calls read-only logistics APIs. It does not create orders, cancel waybills or charge fees. Waybill numbers are masked.</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>Query</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>Primary reference</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>Secondary reference</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>Third reference</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>Logistics query failed</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>The logistics query parameters are incomplete.</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>No enabled Mini Program account is configured.</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>Open Platform cloud queries</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>This page only reads environments, function lists and collection counts. It does not create environments, invoke functions or return secrets.</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>Query</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>Cloud environment ID</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>Function name</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>Cloud query failed</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>The cloud query parameters are incomplete.</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>No enabled Open Platform account is configured.</value></data>
 </root>

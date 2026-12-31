@@ -1783,6 +1783,37 @@
         }
     }
 
+    // Vue 2 can move keyed children during eviction. Even moving an existing
+    // iframe within the same parent destroys its document and unsaved edits.
+    function syncAdminFrames(host, binding) {
+        var tabs = binding.value;
+        var activeId = root.Store.state.adminTabs.activeId;
+        var frames = new Map();
+        Array.from(host.children).forEach(function (frame) {
+            var id = frame.dataset.tabId;
+            if (tabs.some(function (tab) { return tab.id === id; })) {
+                frames.set(id, frame);
+            } else {
+                frame.remove();
+            }
+        });
+        tabs.forEach(function (tab) {
+            var frame = frames.get(tab.id);
+            if (!frame) {
+                frame = host.ownerDocument.createElement('iframe');
+                frame.className = 'admin-tab-frame';
+                frame.dataset.tabId = tab.id;
+                frame.addEventListener('load', function (event) {
+                    root.ncfAdminTabFrameLoad(tab, event);
+                });
+            }
+            if (frame.title !== tab.title) frame.title = tab.title;
+            frame.style.display = tab.id === activeId ? '' : 'none';
+            if (frame.getAttribute('src') !== tab.frameUrl) frame.setAttribute('src', tab.frameUrl);
+            if (!frame.parentNode) host.appendChild(frame);
+        });
+    }
+
     function install() {
         if (!root.document || !root.Vue) {
             return;
@@ -1831,11 +1862,7 @@
             return typeof root.ncfCanCloseOtherAdminTabs === 'function'
                 && root.ncfCanCloseOtherAdminTabs(id);
         };
-        root.Vue.prototype.ncfAdminTabFrameLoad = function (tab, event) {
-            if (typeof root.ncfAdminTabFrameLoad === 'function') {
-                root.ncfAdminTabFrameLoad(tab, event);
-            }
-        };
+        root.Vue.directive('admin-frames', { inserted: syncAdminFrames, update: syncAdminFrames });
         root.Vue.prototype.ncfAuxCloseAdminTab = function (id, event) {
             if (!event || event.button !== 1 || typeof root.ncfCloseAdminTab !== 'function') {
                 return;
