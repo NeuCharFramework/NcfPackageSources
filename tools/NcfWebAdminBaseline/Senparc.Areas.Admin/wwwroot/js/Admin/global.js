@@ -282,3 +282,16 @@ function formatCurrency(num) {
 
     window.ncfStartSessionMonitor = startMonitorWhenReady;
 })();
+
+(function () {
+    if (typeof window.ncfRefreshAdminMenu === 'function') {
+        return;
+    }
+
+    window.ncfRefreshAdminMenu = function () {
+        if (window.top !== window && typeof window.top.ncfRefreshAdminMenu === 'function') {
+            return window.top.ncfRefreshAdminMenu();
+        }
+        return Promise.resolve();
+    };
+})();

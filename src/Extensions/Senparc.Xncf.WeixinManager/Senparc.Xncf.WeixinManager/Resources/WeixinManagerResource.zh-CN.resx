@@ -1495,4 +1495,20 @@
   <data name="Payment.QueriesHint" xml:space="preserve"><value>本页只查询微信支付状态，不会扣款、关单或退款。请先选择已启用的商户。金额单位是分，不是元。</value></data>
   <data name="Beginner.MenuHint" xml:space="preserve"><value>第一次改菜单：选择公众号 → 读取当前菜单 → 修改名称和链接 → 发布。不要在未读取时直接发布。底部 JSON 和条件菜单是进阶功能，可以先忽略。</value></data>
   <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>保存公众号后，先确认账号已启用，再点检查。检查失败时先核对 AppId、AppSecret 和微信 IP 白名单，不要反复停用再启用。</value></data>
+  <data name="Beginner.CustomerService" xml:space="preserve"><value>先同步关注用户，再发起或等待会话。客服消息通常只能在用户最近互动后的窗口期内发送。发送成功不代表用户已经阅读。</value></data>
+  <data name="Beginner.Operations" xml:space="preserve"><value>新号建议先同步用户，再配置自动回复，最后才尝试群发。提交成功不等于消息已经送达。</value></data>
+  <data name="Beginner.MessageHandler" xml:space="preserve"><value>这里是可视化消息路由，和运营页的自动回复不是同一套规则。先做一条测试流程，确认能匹配后再启用。</value></data>
+  <data name="Beginner.UsersSync" xml:space="preserve"><value>先选择单个公众号。日常用“追加新关注用户”；“同步所有关注用户”会刷新更大范围，耗时更长。</value></data>
+  <data name="Beginner.Articles" xml:space="preserve"><value>新建文章后分三步：保存本地、保存到微信草稿箱、提交发布任务。提交成功不是群发，最终结果请看发布记录。</value></data>
+  <data name="Beginner.Capabilities" xml:space="preserve"><value>本页给实施人员查看接口覆盖情况，不是日常运营入口。运营请回到公众号控制中心或平台中心。</value></data>
+  <data name="MiniProgram.LinksTitle" xml:space="preserve"><value>小程序推广链接</value></data>
+  <data name="MiniProgram.LinksHint" xml:space="preserve"><value>只为已审核通过的小程序页面生成链接。AppSecret 保存在服务器，不会显示在页面上。</value></data>
+  <data name="MiniProgram.GenerateLink" xml:space="preserve"><value>生成链接</value></data>
+  <data name="MiniProgram.AnalyticsTitle" xml:space="preserve"><value>小程序数据分析</value></data>
+  <data name="MiniProgram.LoadAnalytics" xml:space="preserve"><value>读取分析</value></data>
+  <data name="MiniProgram.AnalyticsEmpty" xml:space="preserve"><value>请先配置并启用一个小程序账号，再读取分析。</value></data>
+  <data name="OpenPlatform.CodeTemplatesTitle" xml:space="preserve"><value>开放平台代码模板</value></data>
+  <data name="OpenPlatform.CodeTemplatesHint" xml:space="preserve"><value>先确认回调已经收到组件票据，再刷新模板。添加和删除都会写入审计。密钥不会显示在页面上。</value></data>
+  <data name="OpenPlatform.RefreshTemplates" xml:space="preserve"><value>刷新模板</value></data>
+  <data name="OpenPlatform.NoAccount" xml:space="preserve"><value>请先配置并启用一个开放平台账号。</value></data>
 </root>

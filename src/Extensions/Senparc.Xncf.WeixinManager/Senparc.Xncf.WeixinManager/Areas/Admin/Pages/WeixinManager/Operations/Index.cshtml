@@ -17,6 +17,7 @@
             <span>@XR["Area.WeixinManager.Operations"]</span>
             <ncf-doc-help topic="weixin.operations"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.Operations')" style="margin-bottom:12px;"></el-alert>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item" :disabled="loading || sending || queryingTemplates" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)

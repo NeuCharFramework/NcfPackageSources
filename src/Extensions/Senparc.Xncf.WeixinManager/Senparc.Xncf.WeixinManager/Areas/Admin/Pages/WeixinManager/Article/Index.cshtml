@@ -17,6 +17,7 @@
             <span>@XR["Article.ListTitle"]</span>
             <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.Articles')" style="margin-bottom:12px;"></el-alert>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item" @@change="fetchData">
                 @foreach (var account in Model.Accounts)

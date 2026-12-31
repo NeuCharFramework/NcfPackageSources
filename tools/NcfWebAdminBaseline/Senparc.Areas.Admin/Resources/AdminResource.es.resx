@@ -1753,4 +1753,10 @@
   <data name="Reviewer.SecretHandling" xml:space="preserve"><value>Tratamiento de secretos</value></data>
   <data name="Reviewer.Evidence" xml:space="preserve"><value>Evidencia de validación</value></data>
   <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>Hay una versión más reciente. Copie el JSON local, actualice y compare antes de guardar.</value></data>
+  <data name="Beginner.AdminUsers" xml:space="preserve"><value>This page manages administrators who can sign in. After creating an account, grant a role, or the menu may stay hidden.</value></data>
+  <data name="Beginner.Roles" xml:space="preserve"><value>Roles decide which menus and actions an administrator can use. After adding a menu, return here and grant it.</value></data>
+  <data name="Beginner.Menus" xml:space="preserve"><value>Saving a menu does not show it to everyone. Open role management and grant the new menu to the intended role.</value></data>
+  <data name="Beginner.Logs" xml:space="preserve"><value>Open one date to see its log details. Use the time and exception summary for diagnosis, and do not send the whole log to outside people.</value></data>
+  <data name="Beginner.Modules" xml:space="preserve"><value>Installing a module only adds it to the system. Enable it before its menu appears. The publish switch controls whether the module exposes its capability.</value></data>
+  <data name="Beginner.WeixinIntegration" xml:space="preserve"><value>This page binds the current administrator to a personal Weixin account for Workflow queries. Official Account work belongs in Weixin management. Do not enter an AppId here.</value></data>
 </root>

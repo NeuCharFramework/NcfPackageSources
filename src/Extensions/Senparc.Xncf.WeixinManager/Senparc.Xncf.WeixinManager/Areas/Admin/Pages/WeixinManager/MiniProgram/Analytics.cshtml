@@ -1,14 +1,14 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.AnalyticsModel
 @{
-    ViewData["Title"] = "Mini Program DataCube analytics";
+    ViewData["Title"] = XR["MiniProgram.AnalyticsTitle"];
     Layout = "_Layout_Vue";
 }
 
 <div id="weixin-mini-analytics" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span><i class="fa fa-line-chart"></i> Mini Program DataCube analytics</span>
+            <span><i class="fa fa-line-chart"></i> @XR["MiniProgram.AnalyticsTitle"]</span>
             <a class="el-button el-button--text"
                href="@Url.Page("Diagnostics", new { uid = Model.Uid, accountId = Model.AccountId })">
                 @XR["MiniProgram.Diagnostics"]
@@ -16,7 +16,7 @@
             <ncf-doc-help topic="weixin.miniprogram"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
-                  title="Read-only analytics from WeChat DataCube. Daily metrics accept one completed date; no metrics are stored locally."></el-alert>
+                  title="@XR["MiniProgram.AnalyticsHint"]"></el-alert>
         <el-form label-width="180px" class="weixin-mini-analytics-form">
             <el-form-item :label="ncfST('MiniProgram.Account')">
                 <el-select v-model="accountId" filterable>
@@ -40,13 +40,13 @@
             </el-form-item>
             <el-form-item>
                 <el-button type="primary" :loading="loading" @@click="load">
-                    Load analytics
+                    @XR["MiniProgram.LoadAnalytics"]
                 </el-button>
             </el-form-item>
         </el-form>
 
         <el-alert v-if="!accountsConfigured" type="warning" show-icon :closable="false"
-                  title="Configure and enable a Mini Program account before loading analytics."></el-alert>
+                  title="@XR["MiniProgram.AnalyticsEmpty"]"></el-alert>
         <template v-if="result">
             <el-descriptions :column="2" border size="small" class="weixin-mini-analytics-summary">
                 <el-descriptions-item :label="ncfST('MiniProgram.Account')">{{ result.accountName }}</el-descriptions-item>

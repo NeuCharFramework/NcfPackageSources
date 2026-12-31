@@ -1495,4 +1495,20 @@
   <data name="Payment.QueriesHint" xml:space="preserve"><value>This page only queries WeChat Pay status. It does not charge, close or refund. Select an enabled merchant first. Amounts are in fen, not yuan.</value></data>
   <data name="Beginner.MenuHint" xml:space="preserve"><value>First menu change: select the account, load the current menu, edit names and links, then publish. Do not publish before loading. The JSON box and conditional menus are advanced and can be ignored at first.</value></data>
   <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>After saving an Official Account, confirm it is enabled, then run the check. If it fails, verify AppId, AppSecret and the Weixin IP allow-list. Do not keep disabling and enabling the account.</value></data>
+  <data name="Beginner.CustomerService" xml:space="preserve"><value>Sync followers first, then start or wait for a conversation. Customer-service messages usually can be sent only inside the recent-interaction window. A successful send does not mean the user has read it.</value></data>
+  <data name="Beginner.Operations" xml:space="preserve"><value>For a new account, sync followers, then set auto-replies, and only then try mass messaging. A successful submit does not mean the message was delivered.</value></data>
+  <data name="Beginner.MessageHandler" xml:space="preserve"><value>This page is visual message routing. It is separate from the auto-replies on the operations page. Create one test flow and confirm it matches before enabling it.</value></data>
+  <data name="Beginner.UsersSync" xml:space="preserve"><value>Select one Official Account first. Use append for everyday new followers. Sync all followers refreshes a much wider set and can take longer.</value></data>
+  <data name="Beginner.Articles" xml:space="preserve"><value>After creating an article: save locally, save it to Weixin drafts, then submit the publish task. Submission is not a mass send. Check publish records for the final result.</value></data>
+  <data name="Beginner.Capabilities" xml:space="preserve"><value>This page shows API coverage for implementers. It is not the daily operations entry. Operators should return to the Official Account center or the platform center.</value></data>
+  <data name="MiniProgram.LinksTitle" xml:space="preserve"><value>Mini Program links</value></data>
+  <data name="MiniProgram.LinksHint" xml:space="preserve"><value>Generate links only for approved Mini Program pages. The AppSecret stays on the server and is not shown here.</value></data>
+  <data name="MiniProgram.GenerateLink" xml:space="preserve"><value>Generate link</value></data>
+  <data name="MiniProgram.AnalyticsTitle" xml:space="preserve"><value>Mini Program analytics</value></data>
+  <data name="MiniProgram.LoadAnalytics" xml:space="preserve"><value>Load analytics</value></data>
+  <data name="MiniProgram.AnalyticsEmpty" xml:space="preserve"><value>Configure and enable a Mini Program account before loading analytics.</value></data>
+  <data name="OpenPlatform.CodeTemplatesTitle" xml:space="preserve"><value>Open Platform code templates</value></data>
+  <data name="OpenPlatform.CodeTemplatesHint" xml:space="preserve"><value>Confirm the callback has received the component ticket, then refresh templates. Adding and deleting are audited. Secrets are not shown on this page.</value></data>
+  <data name="OpenPlatform.RefreshTemplates" xml:space="preserve"><value>Refresh templates</value></data>
+  <data name="OpenPlatform.NoAccount" xml:space="preserve"><value>Configure and enable an Open Platform account first.</value></data>
 </root>

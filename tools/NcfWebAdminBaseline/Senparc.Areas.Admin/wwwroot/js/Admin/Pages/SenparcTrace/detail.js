@@ -50,10 +50,37 @@ var app = new Vue({
         }
     },
     created() {
-        this.dateTitle = resizeUrl().date || '';
+        const query = resizeUrl();
+        this.dateTitle = query.date || '';
+        this.filterConditions.traceType = this.resolveTraceTypeFilter(query.traceType);
+        console.debug('[NCF][SenparcTrace] DateLog 初始筛选', {
+            date: this.dateTitle,
+            traceType: this.filterConditions.traceType
+        });
         this.fetchData();
     },
     methods: {
+        resolveTraceTypeFilter(rawValue) {
+            if (rawValue === undefined || rawValue === null || rawValue === '') {
+                return '';
+            }
+
+            const text = String(rawValue).trim();
+            const namedTypes = {
+                normal: 0,
+                api: 2,
+                postrequest: 4,
+                getrequest: 6,
+                exception: 8
+            };
+            const namedValue = namedTypes[text.toLowerCase()];
+            if (namedValue !== undefined) {
+                return namedValue;
+            }
+
+            const numeric = Number(text);
+            return this.traceTypes.some(item => item.value === numeric) ? numeric : '';
+        },
         scheduleFetch() {
             clearTimeout(this.debounceTimer);
             this.debounceTimer = setTimeout(() => {

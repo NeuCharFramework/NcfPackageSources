@@ -15,6 +15,7 @@
     <div class="admin-role">
         <div class="filter-container">
             <ncf-doc-help topic="weixin.users"></ncf-doc-help>
+            <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.UsersSync')" style="margin-bottom:8px;"></el-alert>
             <el-select v-model="selectedMpAccountId" filterable :disabled="fetchLoading || isLoading || addLoading || deleting"
                        @@change="switchAccount" size="small">
                 <el-option :value="0" label="@XR["User.AllUsers"]"></el-option>

@@ -1,24 +1,24 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.MiniProgram.LinksModel
 @{
-    ViewData["Title"] = "Mini Program Links";
+    ViewData["Title"] = XR["MiniProgram.LinksTitle"];
     Layout = "_Layout_Vue";
 }
 
 <div id="weixin-mini-links" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span><i class="fa fa-link"></i> Mini Program URL Link / Scheme / Short Link</span>
+            <span><i class="fa fa-link"></i> @XR["MiniProgram.LinksTitle"]</span>
             <a class="el-button el-button--text"
                href="@Url.Page("Subscriptions", new { uid = Model.Uid, accountId = Model.AccountId })">
-                Subscription messages
+                @XR["MiniProgram.SubscriptionTitle"]
             </a>
             <ncf-doc-help topic="weixin.miniprogram"></ncf-doc-help>
         </div>
         <el-alert type="warning" :closable="false" show-icon
-                  title="Only generate links for approved Mini Program pages. The AppSecret remains protected on the server."></el-alert>
+                  title="@XR["MiniProgram.LinksHint"]"></el-alert>
         <el-form label-width="180px" class="weixin-mini-link-form">
-            <el-form-item label="Mini Program account">
+            <el-form-item :label="ncfST('MiniProgram.Account')">
                 <el-select v-model="accountId" filterable>
                     <el-option v-for="account in accounts" :key="account.id"
                                :value="account.id" :label="account.name + ' (' + (account.wxOpenAppId || account.appId) + ')'"></el-option>
@@ -68,7 +68,7 @@
             </el-form-item>
             <el-form-item>
                 <el-button type="primary" :loading="loading" @@click="generate">
-                    Generate link
+                    @XR["MiniProgram.GenerateLink"]
                 </el-button>
             </el-form-item>
         </el-form>
