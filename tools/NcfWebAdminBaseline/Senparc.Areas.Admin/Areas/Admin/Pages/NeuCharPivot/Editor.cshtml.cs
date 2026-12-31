@@ -11,7 +11,7 @@
     Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
 
     Modified by: Senparc - 20261231
-    Change description: v1.2.1-preview.13 Bind editor operations to the loaded virtual page revision.
+    Change description: v1.2.1-preview.14 Bind editor operations to the loaded virtual page revision.
 
 ----------------------------------------------------------------*/
 

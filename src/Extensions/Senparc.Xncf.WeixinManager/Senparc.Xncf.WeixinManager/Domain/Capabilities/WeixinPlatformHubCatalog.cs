@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261225
     Change description: Add operator workflow sections for all Weixin platform contexts.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Add commerce, logistics, meetings and cloud hub sections.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin;

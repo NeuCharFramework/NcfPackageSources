@@ -3,28 +3,18 @@
     Copyright (C) 2026 Senparc
 
     File name: WeixinAccountOperationService.cs
-    File description: Provides weixin account operation service behavior for the module.
-
-    Created by: Senparc - 20261217
-
-    Modified by: Senparc - 20261218
-    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
-
-    Modified by: Senparc - 20261231
-    Change description: v1.1.2-preview.12 Add audited, account-scoped API quota queries.
-
-----------------------------------------------------------------*/
-
-﻿/*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
-
-    File name: WeixinAccountOperationService.cs
     File description: Enable/disable and connectivity checks for Weixin platform accounts, with audit logging
 
     Created by: Senparc - 20261217
 
     Modified by: Senparc - 20261217
     Change description: v1.1.0-preview.7 Add account enable/disable, connectivity check and audit logging
+
+    Modified by: Senparc - 20261218
+    Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
+
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Add audited, account-scoped API quota queries.
 
 ----------------------------------------------------------------*/
 

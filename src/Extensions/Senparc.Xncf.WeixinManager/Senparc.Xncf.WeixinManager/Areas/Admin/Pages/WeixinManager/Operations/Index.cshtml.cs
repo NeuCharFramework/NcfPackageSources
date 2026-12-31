@@ -8,7 +8,7 @@
     Created by: Senparc - 20261224
 
     Modified by: Senparc - 20261231
-    Change description: Expose account-scoped template lookup without provider error details.
+    Change description: v1.1.2-preview.12 Expose account-scoped template lookup without provider error details.
 
 ----------------------------------------------------------------*/
 

@@ -20,7 +20,7 @@
     Change description: Preserve the SDK's normalized free-publish task ID.
 
     Modified by: Senparc - 20261231
-    Change description: Project private templates to a safe picker without examples or message content.
+    Change description: v1.1.2-preview.12 Project private templates to a safe picker without examples or message content.
 
 ----------------------------------------------------------------*/
 

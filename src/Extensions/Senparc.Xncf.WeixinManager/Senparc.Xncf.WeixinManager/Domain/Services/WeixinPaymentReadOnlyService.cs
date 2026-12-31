@@ -11,7 +11,7 @@
     Change description: v1.1.0-preview.9 Expand WeixinManager platform administration and operational workflows.
 
     Modified by: Senparc - 20261231
-    Change description: Add opt-in red packet record queries.
+    Change description: v1.1.2-preview.12 Add opt-in red packet record queries.
 
 ----------------------------------------------------------------*/
 

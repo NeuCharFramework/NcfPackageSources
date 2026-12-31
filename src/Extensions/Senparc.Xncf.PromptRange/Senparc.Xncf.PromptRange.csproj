@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.3-preview.4</Version>
+    <Version>1.0.4-preview.5</Version>
     <!--<TargetFramework>net5.0</TargetFramework>-->
     <!--<RazorLangVersion>2.0</RazorLangVersion>-->
     <LangVersion>10.0</LangVersion>
@@ -197,6 +197,8 @@
         2. update WeixinMenuVersion to use nvarchar(max) for MenuJson and enhance image upload validation.
         3. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
         4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
+        [2026-12-31] v1.0.4-preview.5 Dependency update from Senparc.Xncf.AIKernel to 1.0.2-preview.4
+        1. Kept project references compatible with the updated Senparc.Xncf.AIKernel contract.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Debug-Dapr;Test;TemplateRelease;NcfDebugForPromptRange</Configurations>

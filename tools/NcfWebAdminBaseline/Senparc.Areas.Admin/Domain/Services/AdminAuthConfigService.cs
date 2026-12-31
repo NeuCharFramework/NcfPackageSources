@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
+    Modified by: Senparc - 20261231
+    Change description: v1.2.1-preview.14 Adjust formatting in the missing-schema keyword check.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Areas.Admin.ACL;

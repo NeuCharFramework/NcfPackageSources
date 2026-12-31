@@ -256,9 +256,10 @@
             9. Refined affected module integration behavior while preserving the existing public contract.
         [2026-12-28] Allow administrator password updates when post-quantum runtime is unavailable
         [2026-12-30] Align Senparc.CO2NET dependencies with current NCF package versions.
-        [2026-12-31] Preserve open iframe documents and unsaved edits when the Admin tab limit evicts an older tab.
-        [2026-12-31] Fix virtual page creation, draft revision tracking, review and published Function rendering.
-        [2026-12-31] Keep live Admin iframe nodes outside Vue list reconciliation during tab eviction.
+        [2026-12-31] v1.2.1-preview.14 Fix Admin tab eviction, virtual page drafts, and iframe reconciliation.
+        1. Preserve open iframe documents and unsaved edits when the Admin tab limit evicts an older tab.
+        2. Fix virtual page creation, draft revision tracking, review and published Function rendering.
+        3. Keep live Admin iframe nodes outside Vue list reconciliation during tab eviction.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

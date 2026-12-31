@@ -30,7 +30,7 @@
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
 
     Modified by: Senparc - 20261231
-    Change description: v1.2.1-preview.13 Share the authorized Function catalog with the virtual page editor.
+    Change description: v1.2.1-preview.14 Share the authorized Function catalog with the virtual page editor.
 
 ----------------------------------------------------------------*/
 

@@ -8,7 +8,7 @@
     Created by: Senparc - 20261226
 
     Modified by: Senparc - 20261231
-    Change description: Query visible departments through the audited directory service.
+    Change description: v1.1.2-preview.12 Query visible departments through the audited directory service.
 
 ----------------------------------------------------------------*/
 

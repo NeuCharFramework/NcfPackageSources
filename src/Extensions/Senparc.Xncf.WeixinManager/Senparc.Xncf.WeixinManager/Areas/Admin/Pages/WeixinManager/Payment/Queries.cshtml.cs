@@ -8,7 +8,7 @@
     Created by: Senparc - 20261227
 
     Modified by: Senparc - 20261231
-    Change description: Add authenticated red packet record queries.
+    Change description: v1.1.2-preview.12 Add authenticated red packet record queries.
 
 ----------------------------------------------------------------*/
 

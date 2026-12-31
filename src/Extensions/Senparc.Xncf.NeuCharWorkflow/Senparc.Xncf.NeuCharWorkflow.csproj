@@ -105,7 +105,7 @@
         2. Keep workflow function schemas compatible with the updated AdminChat selection experience.
         3. Implement WorkBuddy connector and associated services.
         4. Refined affected module integration behavior while preserving the existing public contract.
-        [2026-12-31] Prevent hidden Admin task tabs from automatically fetching additional history pages.
+        [2026-12-31] v1.1.0-preview.6 Prevent hidden Admin task tabs from automatically fetching additional history pages.
 </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.NeuCharWorkflow</AssemblyName>
     <RootNamespace>Senparc.Xncf.NeuCharWorkflow</RootNamespace>

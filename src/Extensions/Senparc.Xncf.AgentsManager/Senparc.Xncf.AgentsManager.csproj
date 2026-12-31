@@ -255,6 +255,9 @@
         6. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
         7. Refined affected module integration behavior while preserving the existing public contract.
         [2026-12-31] v1.1.1-preview.5 Honor A2A streaming capabilities, follow pending tasks and report failed MAF turns.
+        1. Honor remote A2A streaming capabilities during MAF chat turns.
+        2. Follow pending remote tasks until completion, failure, timeout or cancellation.
+        3. Preserve failed and cancelled remote workflow outcomes in ChatGroup turns.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

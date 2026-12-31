@@ -1,9 +1,14 @@
 /*----------------------------------------------------------------
 
     Copyright (C) 2026 Senparc
+
     File name: RemoteA2AChatAgent.cs
+    File description: Adapt A2A task completion to a MAF ChatGroup turn.
+
     Created by: Senparc - 20261231
-    Creation description: Adapt A2A task completion to a MAF ChatGroup turn.
+
+    Modified by: Senparc - 20261231
+    Change description: v1.1.1-preview.5 Adapt A2A task completion to a MAF ChatGroup turn.
 
 ----------------------------------------------------------------*/
 

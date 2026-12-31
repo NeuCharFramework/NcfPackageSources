@@ -8,7 +8,7 @@
     Created by: Senparc - 20261224
 
     Modified by: Senparc - 20261231
-    Change description: Audit on-demand official account template lookups.
+    Change description: v1.1.2-preview.12 Audit on-demand official account template lookups.
 
 ----------------------------------------------------------------*/
 
