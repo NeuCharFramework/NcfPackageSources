@@ -50,12 +50,13 @@ new Vue({
         async getList() {
             this.loading = true
             try {
-                const res = await axios.get('/Admin/SenMapic/Task/List')
+                const res = await service.get('/Admin/SenMapic/Task/Index?handler=List')
                 this.tableData = res.data
             } catch (error) {
-                this.$message.error(ncfT('SenMapic.Message.LoadTasksFailed'))
+                this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTasksFailed'))
+            } finally {
+                this.loading = false
             }
-            this.loading = false
         },
         handleAdd() {
             this.dialogTitle = ncfT('SenMapic.Task.Create')
@@ -74,23 +75,23 @@ new Vue({
             this.$refs.form.validate(async (valid) => {
                 if (valid) {
                     try {
-                        await axios.post('/Admin/SenMapic/Task/Create', this.form)
+                        await service.post('/Admin/SenMapic/Task/Index?handler=Create', this.form)
                         this.$message.success(ncfT('SenMapic.Message.CreateSucceeded'))
                         this.dialogVisible = false
                         this.getList()
                     } catch (error) {
-                        this.$message.error(ncfT('SenMapic.Message.CreateFailed'))
+                        this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.CreateFailed'))
                     }
                 }
             })
         },
         async handleStart(row) {
             try {
-                await axios.post(`/Admin/SenMapic/Task/Start/${row.id}`)
+                await service.post(`/Admin/SenMapic/Task/Index?handler=Start&id=${row.id}`)
                 this.$message.success(ncfT('SenMapic.Message.TaskStarted'))
                 this.getList()
             } catch (error) {
-                this.$message.error(ncfT('SenMapic.Message.StartFailed'))
+                this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.StartFailed'))
             }
         },
         handleDetail(row) {
@@ -106,12 +107,12 @@ new Vue({
                 await this.$confirm(ncfT('SenMapic.Message.ConfirmDeleteTask'), ncfT('SenMapic.Common.Prompt'), {
                     type: 'warning'
                 })
-                await axios.delete(`/Admin/SenMapic/Task/Delete/${row.id}`)
+                await service.post(`/Admin/SenMapic/Task/Index?handler=Delete&id=${row.id}`)
                 this.$message.success(ncfT('SenMapic.Message.DeleteSucceeded'))
                 this.getList()
             } catch (error) {
                 if (error !== 'cancel') {
-                    this.$message.error(ncfT('SenMapic.Message.DeleteFailed'))
+                    this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.DeleteFailed'))
                 }
             }
         }

@@ -736,38 +736,6 @@ html.ncf-admin-embedded .admin-voice-nav {
     touch-action: none;
 }
 
-.admin-tab-split-divider::before,
-.admin-tab-split-divider::after {
-    position: absolute;
-    z-index: 0;
-    top: 50%;
-    width: 15vw;
-    min-width: 140px;
-    max-width: 320px;
-    height: min(88vh, 900px);
-    min-height: 320px;
-    content: "";
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-50%) scale(.72, .78);
-    transition: opacity .25s ease;
-    will-change: opacity, transform;
-}
-
-.admin-tab-split-divider::before {
-    right: 50%;
-    clip-path: ellipse(100% 50% at 100% 50%);
-    background: linear-gradient(to left, var(--admin-tab-split-left-color, #667eea) 0%,
-        var(--admin-tab-split-left-color, #667eea) 14%, transparent 100%);
-}
-
-.admin-tab-split-divider::after {
-    left: 50%;
-    clip-path: ellipse(100% 50% at 0% 50%);
-    background: linear-gradient(to right, var(--admin-tab-split-right-color, #667eea) 0%,
-        var(--admin-tab-split-right-color, #667eea) 14%, transparent 100%);
-}
-
 .admin-tab-split-divider > span {
     position: absolute;
     z-index: 1;
@@ -776,43 +744,84 @@ html.ncf-admin-embedded .admin-voice-nav {
     left: 5px;
     width: 2px;
     background: rgba(91, 112, 145, .26);
-    transition: background .15s ease, box-shadow .15s ease;
+    transition: background .15s ease;
+}
+
+.admin-tab-split-divider > span::before,
+.admin-tab-split-divider > span::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 7.5vw;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+}
+
+.admin-tab-split-divider > span::before {
+    right: 100%;
+    background: linear-gradient(to left,
+        var(--admin-tab-split-left-color, #667eea) 0%,
+        var(--admin-tab-split-left-color, #667eea) 12%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 68%, transparent) 54%,
+        transparent 100%);
+}
+
+.admin-tab-split-divider > span::after {
+    left: 100%;
+    background: linear-gradient(to right,
+        var(--admin-tab-split-right-color, #667eea) 0%,
+        var(--admin-tab-split-right-color, #667eea) 12%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 68%, transparent) 54%,
+        transparent 100%);
 }
 
 .admin-tab-split-divider:hover > span,
 .admin-tab-split-divider:focus > span {
     background: linear-gradient(90deg, var(--admin-tab-split-left-color, #667eea),
         var(--admin-tab-split-right-color, #667eea));
-    box-shadow: 0 0 8px color-mix(in srgb,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 50%,
-            var(--admin-tab-split-right-color, #667eea)) 40%, transparent);
+    animation: admin-tab-split-divider-glow 3.5s ease-out forwards;
 }
 
-.admin-tab-split-divider:hover::before,
-.admin-tab-split-divider:hover::after,
-.admin-tab-split-divider:focus-visible::before,
-.admin-tab-split-divider:focus-visible::after {
-    animation: admin-tab-split-glow-breathe 3.5s ease-in-out forwards;
+.admin-tab-split-divider:hover > span::before,
+.admin-tab-split-divider:hover > span::after,
+.admin-tab-split-divider:focus-visible > span::before,
+.admin-tab-split-divider:focus-visible > span::after {
+    animation: admin-tab-split-divider-wing-glow 3.5s ease-out forwards;
 }
 
-@keyframes admin-tab-split-glow-breathe {
+@keyframes admin-tab-split-divider-glow {
     from {
-        opacity: .12;
-        transform: translateY(-50%) scale(1, .78);
+        box-shadow:
+            0 0 2px color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 28%, transparent),
+            0 0 4px color-mix(in srgb,
+                color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 50%,
+                    var(--admin-tab-split-right-color, #667eea)) 28%, transparent),
+            0 0 2px color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 28%, transparent);
     }
 
     to {
-        opacity: .78;
-        transform: translateY(-50%) scale(1, 1.18);
+        box-shadow:
+            0 0 6px color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 78%, transparent),
+            0 0 14px color-mix(in srgb,
+                color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 50%,
+                    var(--admin-tab-split-right-color, #667eea)) 62%, transparent),
+            0 0 6px color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 78%, transparent);
+    }
+}
+
+@keyframes admin-tab-split-divider-wing-glow {
+    from {
+        opacity: .18;
+    }
+
+    to {
+        opacity: 1;
     }
 }
 
 .admin-tab-split-divider:focus {
     outline: none;
-}
-
-.admin-tab-split-divider:focus-visible > span {
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, .22), 0 0 10px rgba(102, 126, 234, .52);
 }
 
 html.ncf-admin-tab-split-resizing,

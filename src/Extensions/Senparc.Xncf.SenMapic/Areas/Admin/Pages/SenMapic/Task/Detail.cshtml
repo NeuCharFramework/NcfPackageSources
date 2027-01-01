@@ -2,6 +2,7 @@
 @model Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task.DetailModel
 @{
     ViewData["Title"] = XR["Task.Detail"];
+    Layout = "_Layout_Vue";
 }
 
 @await Html.PartialAsync("_DocHelpStandalone", "crawler.detail")
@@ -21,6 +22,10 @@
                 <el-descriptions-item label="@XR["Common.Status"]">
                     <el-tag :type="getStatusType(task.status)">{{getStatusText(task.status)}}</el-tag>
                 </el-descriptions-item>
+                <el-descriptions-item label="@XR["Task.StartUrl"]">{{ task.startUrl }}</el-descriptions-item>
+                <el-descriptions-item label="@XR["Task.MaxThreads"]">{{ task.maxThread }}</el-descriptions-item>
+                <el-descriptions-item label="@XR["Task.MaxDepth"]">{{ task.maxDeep }}</el-descriptions-item>
+                <el-descriptions-item label="@XR["Task.MaxPages"]">{{ task.maxPageCount }}</el-descriptions-item>
                 <el-descriptions-item label="@XR["Task.StartTime"]">{{ task.startTime }}</el-descriptions-item>
                 <el-descriptions-item label="@XR["Task.EndTime"]">{{ task.endTime }}</el-descriptions-item>
                 <el-descriptions-item label="@XR["Task.CrawledPages"]">{{ task.crawledPages }}</el-descriptions-item>
@@ -60,8 +65,8 @@
             <el-tabs v-model="activeTab" @@tab-click="handleTabClick">
                 <el-tab-pane v-for="domain in domains" :key="domain" :label="domain" :name="domain">
                     <el-table :data="urlList" style="width: 100%" v-loading="loading">
-                        <el-table-column prop="url" label="URL" width="300"></el-table-column>
-                        <el-table-column prop="parentUrl" label="@XR["Task.ParentUrl"]" width="300"></el-table-column>
+                        <el-table-column prop="url" label="URL" min-width="300" show-overflow-tooltip></el-table-column>
+                        <el-table-column prop="parentUrl" label="@XR["Task.ParentUrl"]" min-width="300" show-overflow-tooltip></el-table-column>
                         <el-table-column prop="deep" label="@XR["Task.Depth"]" width="80"></el-table-column>
                         <el-table-column prop="crawlTime" label="@XR["Task.CrawlTime"]" width="180"></el-table-column>
                         <el-table-column prop="responseMillionSeconds" label="@XR["Manual.ResponseTime"]" width="130"></el-table-column>
@@ -71,7 +76,7 @@
                                 <el-tag :type="getHttpStatusType(scope.row.statusCode)">{{scope.row.statusCode}}</el-tag>
                             </template>
                         </el-table-column>
-                        <el-table-column prop="title" label="@XR["Common.Title"]"></el-table-column>
+                        <el-table-column prop="title" label="@XR["Common.Title"]" min-width="180" show-overflow-tooltip></el-table-column>
                     </el-table>
                     <div class="pagination" style="margin-top: 20px; text-align: right;">
                         <el-pagination

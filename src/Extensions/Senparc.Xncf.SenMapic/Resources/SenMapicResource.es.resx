@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Páginas rastreadas</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>No hay tareas de rastreo guardadas</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Mensaje de error</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Error al eliminar</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>La tarea no está en espera y no se puede iniciar.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>No se puede eliminar una tarea en ejecución.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Error al cargar los detalles de la tarea</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Prueba de lanzamiento de excepción, parámetros enviados: {0} {1}</value>

@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Separate module home, manual crawl, and task management navigation.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Hosting;
@@ -42,11 +45,12 @@ namespace Senparc.Xncf.SenMapic
     {
         #region Legacy section
 
-        public string HomeUrl => "/Admin/SenMapic/Index";
+        public string HomeUrl => "/Admin/SenMapic/Dashboard";
 
         public List<AreaPageMenuItem> AreaPageMenuItems => new List<AreaPageMenuItem>() {
                          new AreaPageMenuItem(GetAreaHomeUrl(), SenMapicResource.Get("Area.Home", "Home"),"fa fa-laptop"),
-                         new AreaPageMenuItem(GetAreaUrl($"/Admin/SenMapic/Index"),"SenMapic","fa fa-file"),
+                         new AreaPageMenuItem(GetAreaUrl($"/Admin/SenMapic/Index"), SenMapicResource.Get("Manual.Title", "Manual Crawl"),"fa fa-search"),
+                         new AreaPageMenuItem(GetAreaUrl($"/Admin/SenMapic/Task/Index"), SenMapicResource.Get("Task.Management", "Crawler Task Management"),"fa fa-tasks"),
 			 			 new AreaPageMenuItem(GetAreaUrl($"/Admin/SenMapic/DatabaseSample"), SenMapicResource.Get("Area.DatabaseSample", "Database operations sample"),"fa fa-bookmark-o")
 			 		};
 

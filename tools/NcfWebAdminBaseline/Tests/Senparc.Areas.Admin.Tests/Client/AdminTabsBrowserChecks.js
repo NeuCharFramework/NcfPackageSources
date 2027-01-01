@@ -168,54 +168,55 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         const state = Store.state.adminTabs;
         const leftTab = state.tabs.find(tab => tab.id === state.splitLeftId);
         const rightTab = state.tabs.find(tab => tab.id === state.splitRightId);
-        const leftGlow = getComputedStyle(divider, '::before');
-        const rightGlow = getComputedStyle(divider, '::after');
+        const line = divider.querySelector('span');
+        const lineStyle = getComputedStyle(line);
+        const leftWing = getComputedStyle(line, '::before');
+        const rightWing = getComputedStyle(line, '::after');
         const dividerBounds = divider.getBoundingClientRect();
-        const sourceX = dividerBounds.left + dividerBounds.width / 2;
+        const lineBounds = line.getBoundingClientRect();
         return {
             leftColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-left-color').trim(),
             rightColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-right-color').trim(),
             expectedLeftColor: leftTab.accentColor,
             expectedRightColor: rightTab.accentColor,
-            leftAnimation: leftGlow.animationDuration,
-            rightAnimation: rightGlow.animationDuration,
-            leftFillMode: leftGlow.animationFillMode,
-            rightFillMode: rightGlow.animationFillMode,
-            leftFlatEdgeX: dividerBounds.left + dividerBounds.width - parseFloat(leftGlow.right),
-            rightFlatEdgeX: dividerBounds.left + parseFloat(rightGlow.left),
-            sourceX: sourceX,
-            leftClip: leftGlow.clipPath,
-            rightClip: rightGlow.clipPath,
-            leftFilter: leftGlow.filter,
-            rightFilter: rightGlow.filter,
-            leftRadius: leftGlow.borderRadius,
-            rightRadius: rightGlow.borderRadius,
-            leftHeight: parseFloat(leftGlow.height),
-            expectedHeight: Math.max(320, Math.min(window.innerHeight * 0.88, 900)),
-            leftGradient: leftGlow.backgroundImage,
-            rightGradient: rightGlow.backgroundImage
+            animation: lineStyle.animationDuration,
+            animationName: lineStyle.animationName,
+            fillMode: lineStyle.animationFillMode,
+            gradient: lineStyle.backgroundImage,
+            shadow: lineStyle.boxShadow,
+            leftWingGradient: leftWing.backgroundImage,
+            rightWingGradient: rightWing.backgroundImage,
+            leftWingWidth: parseFloat(leftWing.width),
+            rightWingWidth: parseFloat(rightWing.width),
+            leftWingRight: parseFloat(leftWing.right),
+            rightWingLeft: parseFloat(rightWing.left),
+            leftWingOpacity: leftWing.animationName,
+            rightWingOpacity: rightWing.animationName,
+            viewportWidth: window.innerWidth,
+            lineWidth: lineBounds.width,
+            lineCenterX: lineBounds.left + lineBounds.width / 2,
+            dividerCenterX: dividerBounds.left + dividerBounds.width / 2
         };
     });
     assert.equal(splitGlow.leftColor, splitGlow.expectedLeftColor);
     assert.equal(splitGlow.rightColor, splitGlow.expectedRightColor);
-    assert.equal(splitGlow.leftAnimation, '3.5s');
-    assert.equal(splitGlow.rightAnimation, '3.5s');
-    assert.equal(splitGlow.leftFillMode, 'forwards');
-    assert.equal(splitGlow.rightFillMode, 'forwards');
-    assert.ok(Math.abs(splitGlow.leftFlatEdgeX - splitGlow.sourceX) < 1);
-    assert.ok(Math.abs(splitGlow.rightFlatEdgeX - splitGlow.sourceX) < 1);
-    assert.equal(splitGlow.leftClip, 'ellipse(100% 50% at 100% 50%)');
-    assert.equal(splitGlow.rightClip, 'ellipse(100% 50% at 0% 50%)');
-    assert.equal(splitGlow.leftFilter, 'none');
-    assert.equal(splitGlow.rightFilter, 'none');
-    assert.equal(splitGlow.leftRadius, '0px');
-    assert.equal(splitGlow.rightRadius, '0px');
-    assert.ok(Math.abs(splitGlow.leftHeight - splitGlow.expectedHeight) < 1);
-    assert.ok(Math.abs(splitGlow.rightHeight - splitGlow.expectedHeight) < 1);
-    assert.match(splitGlow.leftGradient, /linear-gradient\(to left/);
-    assert.match(splitGlow.rightGradient, /linear-gradient\(to right/);
-    assert.match(splitGlow.leftGradient, /rgba\(0, 0, 0, 0\) 100%\)$/);
-    assert.match(splitGlow.rightGradient, /rgba\(0, 0, 0, 0\) 100%\)$/);
+    assert.equal(splitGlow.animation, '3.5s');
+    assert.equal(splitGlow.animationName, 'admin-tab-split-divider-glow');
+    assert.equal(splitGlow.fillMode, 'forwards');
+    assert.match(splitGlow.gradient, /linear-gradient\(90deg/);
+    assert.notEqual(splitGlow.shadow, 'none');
+    assert.match(splitGlow.leftWingGradient, /linear-gradient\(270deg/);
+    assert.match(splitGlow.rightWingGradient, /linear-gradient\(90deg/);
+    assert.match(splitGlow.leftWingGradient, /0%, .*12%, .*54%, transparent 100%\)$/);
+    assert.match(splitGlow.rightWingGradient, /0%, .*12%, .*54%, transparent 100%\)$/);
+    assert.equal(splitGlow.leftWingOpacity, 'admin-tab-split-divider-wing-glow');
+    assert.equal(splitGlow.rightWingOpacity, 'admin-tab-split-divider-wing-glow');
+    assert.ok(Math.abs(splitGlow.leftWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
+    assert.ok(Math.abs(splitGlow.rightWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
+    assert.ok(Math.abs(splitGlow.leftWingRight - splitGlow.lineWidth) < 1);
+    assert.ok(Math.abs(splitGlow.rightWingLeft - splitGlow.lineWidth) < 1);
+    assert.equal(splitGlow.lineWidth, 2);
+    assert.ok(Math.abs(splitGlow.lineCenterX - splitGlow.dividerCenterX) < 1);
     assert.deepEqual(await page.evaluate(() => {
         const state = Store.state.adminTabs;
         return {

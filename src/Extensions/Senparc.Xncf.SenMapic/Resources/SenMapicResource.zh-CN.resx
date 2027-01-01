@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>已爬取页面数</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>暂无已保存的爬取任务</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>错误信息</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>删除失败</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>该任务当前不是等待状态，无法启动。</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>正在运行的任务不能删除。</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>加载任务详情失败</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>抛出异常测试，传输参数：{0} {1}</value>

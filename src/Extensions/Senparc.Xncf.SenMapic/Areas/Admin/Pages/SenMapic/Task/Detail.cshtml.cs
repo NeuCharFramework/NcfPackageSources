@@ -19,11 +19,13 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Load the crawl task entity on its details page.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+using Senparc.Ncf.Service;
 using Senparc.Xncf.SenMapic.Domain.Services;
 using System;
 using System.Linq;
@@ -31,18 +33,23 @@ using System.Threading.Tasks;
 
 namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
 {
-    public class DetailModel : PageModel
+    public class DetailModel : Senparc.Ncf.AreaBase.Admin.AdminXncfModulePageModelBase
     {
         private readonly SenMapicTaskItemService _taskItemService;
+        private readonly SenMapicTaskService _taskService;
 
         /// <summary>
         /// Initializes the task-detail page model with the service used to read
         /// collected URL records.
         /// </summary>
         /// <param name="taskService">The sitemap task-item service.</param>
-        public DetailModel(SenMapicTaskItemService taskService)
+        public DetailModel(
+            SenMapicTaskItemService taskItemService,
+            SenMapicTaskService taskService,
+            Lazy<XncfModuleService> xncfModuleService) : base(xncfModuleService)
         {
-            _taskItemService = taskService;
+            _taskItemService = taskItemService;
+            _taskService = taskService;
         }
 
         /// <summary>
@@ -60,7 +67,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         /// <returns>An HTTP 200 JSON result when found; otherwise an HTTP 404 result.</returns>
         public async Task<IActionResult> OnGetTaskAsync(int id)
         {
-            var task = await _taskItemService.GetObjectAsync(z => z.Id == id);
+            var task = await _taskService.GetObjectAsync(z => z.Id == id);
             if (task == null)
             {
                 return NotFound();
@@ -81,12 +88,17 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         /// <returns>A JSON object containing the total matching count and URL items.</returns>
         public async Task<IActionResult> OnGetUrlListAsync(int id, string domain, int page = 1, int pageSize = 10)
         {
+            if (page < 1 || pageSize < 1 || pageSize > 100)
+            {
+                return BadRequest();
+            }
+
             var result = await _taskItemService.GetTaskItems(id, domain);
 
             return new JsonResult(new
             {
                 total = result.TotalCount,
-                items = result.ToList()
+                items = result.Skip((page - 1) * pageSize).Take(pageSize).ToList()
             });
         }
 

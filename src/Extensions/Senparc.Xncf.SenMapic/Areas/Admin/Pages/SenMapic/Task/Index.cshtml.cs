@@ -19,18 +19,22 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Use module page model and protect task state operations.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Senparc.Ncf.Core.Models;
+using Senparc.Ncf.Service;
 using Senparc.Xncf.SenMapic.Domain.Services;
 using Senparc.Xncf.SenMapic.Models.DatabaseModel.Dto;
+using System;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
 {
-    public class IndexModel : PageModel
+    public class IndexModel : Senparc.Ncf.AreaBase.Admin.AdminXncfModulePageModelBase
     {
         private readonly SenMapicTaskService _taskService;
 
@@ -39,7 +43,8 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         /// mutate sitemap crawl tasks.
         /// </summary>
         /// <param name="taskService">The sitemap task service.</param>
-        public IndexModel(SenMapicTaskService taskService)
+        public IndexModel(SenMapicTaskService taskService, Lazy<XncfModuleService> xncfModuleService)
+            : base(xncfModuleService)
         {
             _taskService = taskService;
         }
@@ -76,9 +81,14 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         [HttpPost]
         public async Task<IActionResult> OnPostCreateAsync([FromBody] SenMapicTask_CreateUpdateDto dto)
         {
+            if (dto == null)
+            {
+                return BadRequest();
+            }
+
             var task = await _taskService.CreateTaskAsync(
                 dto.Name, dto.StartUrl, dto.MaxThread,
-                dto.MaxBuildMinutes, dto.MaxDeep, dto.MaxPageCount, true);
+                dto.MaxBuildMinutes, dto.MaxDeep, dto.MaxPageCount, false);
 
             if (dto.StartImmediately)
             {
@@ -99,6 +109,11 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
             var task = await _taskService.GetObjectAsync(z=>z.Id  == id);
             if (task != null)
             {
+                if (task.Status != SenMapicTaskStatus.Waiting)
+                {
+                    return StatusCode(409, new { message = SenMapicResource.Get("Message.TaskNotWaiting") });
+                }
+
                 await _taskService.StartTaskAsync(task);
                 return new JsonResult(new { success = true });
             }
@@ -110,12 +125,17 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         /// </summary>
         /// <param name="id">The persisted sitemap task identifier.</param>
         /// <returns>A JSON success result when deletion succeeds; otherwise an HTTP 404 result.</returns>
-        [HttpDelete]
-        public async Task<IActionResult> OnDeleteAsync(int id)
+        [HttpPost]
+        public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
             var task = await _taskService.GetObjectAsync(z=>z.Id ==id);
             if (task != null)
             {
+                if (task.Status == SenMapicTaskStatus.Running)
+                {
+                    return StatusCode(409, new { message = SenMapicResource.Get("Message.TaskRunningCannotDelete") });
+                }
+
                 await _taskService.DeleteObjectAsync(task);
                 return new JsonResult(new { success = true });
             }

@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Pages explorées</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>Aucune tâche d’exploration enregistrée</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Message d’erreur</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Échec de la suppression</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>Cette tâche n’est pas en attente et ne peut pas démarrer.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>Une tâche en cours d’exécution ne peut pas être supprimée.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Échec du chargement des détails de la tâche</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Test de levée d'exception, paramètres transmis : {0} {1}</value>

@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>クロール済みページ数</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>保存されたクロールタスクはありません</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>エラーメッセージ</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>削除に失敗しました</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>このタスクは待機中ではないため開始できません。</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>実行中のタスクは削除できません。</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>タスク詳細の読み込みに失敗しました</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>例外を送出するテスト。引き渡しパラメーター：{0} {1}</value>

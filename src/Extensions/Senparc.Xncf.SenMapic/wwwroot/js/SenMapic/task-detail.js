@@ -28,16 +28,24 @@ new Vue({
             return params.get('id');
         },
         async loadTask(id) {
-            const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Task&id=${id}`);
-            this.task = res.data;
+            try {
+                const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Task&id=${id}`);
+                this.task = res.data;
+            } catch (error) {
+                this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTaskFailed'));
+            }
         },
         async loadStats(id) {
-            const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Stats&id=${id}`);
-            this.stats = res.data;
-            this.domains = res.data.domains;
-            if (this.domains.length > 0) {
-                this.activeTab = this.domains[0];
-                this.loadUrlList();
+            try {
+                const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Stats&id=${id}`);
+                this.stats = res.data;
+                this.domains = res.data.domains;
+                if (this.domains.length > 0) {
+                    this.activeTab = this.domains[0];
+                    this.loadUrlList();
+                }
+            } catch (error) {
+                this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTaskFailed'));
             }
         },
         async loadUrlList() {
@@ -47,6 +55,8 @@ new Vue({
                 const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=UrlList&id=${id}&domain=${this.activeTab}&page=${this.currentPage}&pageSize=${this.pageSize}`);
                 this.urlList = res.data.items;
                 this.total = res.data.total;
+            } catch (error) {
+                this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTaskFailed'));
             } finally {
                 this.loading = false;
             }

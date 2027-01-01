@@ -1,8 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.38</Version>
-		<PackageReleaseNotes>[2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
+		<Version>1.2.1-preview.44</Version>
+		<PackageReleaseNotes>[2027-01-02] Make split-divider glow strongest beside the center line, fading outward independently in each tab color.
+		    [2027-01-02] Extend split-divider glow to about 15% of viewport width with distinct left and right tab colors.
+		    [2027-01-02] Replace broad split-divider halos with a narrow center line glowing in both tab accent colors.
+		    [2027-01-02] Animate split-divider radial light outward from the divider line while keeping its source bright.
+		    [2027-01-02] Replace linear split-divider washes with source-centered radial half-ellipse light and a slower falloff.
+		    [2027-01-02] Keep split-divider light brighter near the source and use a gradual multi-stop fade toward the outer edge.
+		    [2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
+		    [2027-01-02] Clip each split-divider glow to a one-sided half-ellipse with the straight edge aligned to its light source.
+		    [2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
+		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.
+		    [2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
+		    [2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
 		    [2027-01-02] Clip each split-divider glow to a one-sided half-ellipse with the straight edge aligned to its light source.
 		    [2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
 		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.

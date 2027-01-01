@@ -2,6 +2,7 @@
 @model Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task.IndexModel
 @{
     ViewData["Title"] = XR["Task.Management"];
+    Layout = "_Layout_Vue";
 }
 
 @await Html.PartialAsync("_DocHelpStandalone", "crawler.tasks")
@@ -26,6 +27,9 @@
                 <el-table-column prop="maxBuildMinutes" label="@XR["Task.MaxCrawlMinutes"]" width="160"></el-table-column>
                 <el-table-column prop="maxDeep" label="@XR["Task.MaxDepth"]" width="120"></el-table-column>
                 <el-table-column prop="maxPageCount" label="@XR["Task.MaxPages"]" width="120"></el-table-column>
+                <el-table-column prop="crawledPages" label="@XR["Task.CrawledPages"]" width="140"></el-table-column>
+                <el-table-column prop="startTime" label="@XR["Task.StartTime"]" min-width="170"></el-table-column>
+                <el-table-column prop="endTime" label="@XR["Task.EndTime"]" min-width="170"></el-table-column>
                 <el-table-column prop="status" label="@XR["Common.Status"]" width="120">
                     <template slot-scope="scope">
                         <el-tag :type="getStatusType(scope.row.status)">{{getStatusText(scope.row.status)}}</el-tag>
@@ -34,12 +38,14 @@
                 <el-table-column label="@XR["Common.Actions"]" width="290">
                     <template slot-scope="scope">
                         <el-button size="mini" type="info" icon="el-icon-view" @@click="handleDetail(scope.row)">@XR["Task.Detail"]</el-button>
-                        <el-button size="mini" type="primary" @@click="handleStart(scope.row)" 
-                                 :disabled="scope.row.status !== 0">@XR["Common.Start"]</el-button>
-                        <el-button size="mini" type="danger" @@click="handleDelete(scope.row)">@XR["Common.Delete"]</el-button>
+                        <el-button size="mini" type="primary" @@click="handleStart(scope.row)"
+                                   :disabled="scope.row.status !== 0">@XR["Common.Start"]</el-button>
+                        <el-button size="mini" type="danger" @@click="handleDelete(scope.row)"
+                                   :disabled="scope.row.status === 1">@XR["Common.Delete"]</el-button>
                     </template>
                 </el-table-column>
             </el-table>
+            <el-empty v-if="!loading && tableData.length === 0" :description="'@XR["Task.NoTasks"]'"></el-empty>
         </div>
     </div>
 

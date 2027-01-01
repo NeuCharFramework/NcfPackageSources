@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.6</Version>
+    <Version>1.0.2-preview.7</Version>
     <AssemblyName>Senparc.Xncf.SenMapic</AssemblyName>
     <RootNamespace>Senparc.Xncf.SenMapic</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -95,6 +95,7 @@
         [2027-01-02] v1.0.2-preview.4 Add a manual crawl workbench with result metrics and optional task and page-file persistence.
         [2027-01-02] v1.0.2-preview.5 Send the admin anti-forgery token with manual crawl requests and surface request failures.
         [2027-01-02] v1.0.2-preview.6 Add provider migrations for crawl task persistence and expose incremental crawl progress.
+        [2027-01-02] v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

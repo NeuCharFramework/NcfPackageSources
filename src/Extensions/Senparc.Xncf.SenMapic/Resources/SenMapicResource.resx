@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Pages Crawled</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>No saved crawl tasks</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Error Message</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Deletion failed</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>This task is not waiting and cannot be started.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>A running task cannot be deleted.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Failed to load task details</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>抛出异常测试，传输参数：{0} {1}</value>

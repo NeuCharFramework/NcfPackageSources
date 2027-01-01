@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Просканировано страниц</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>Нет сохранённых задач сканирования</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Сообщение об ошибке</value>
   </data>
@@ -251,6 +254,15 @@
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Не удалось удалить</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>Эта задача не ожидает запуска и не может быть запущена.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>Нельзя удалить выполняющуюся задачу.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Не удалось загрузить сведения о задаче</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Тест выброса исключения, передаваемые параметры: {0} {1}</value>

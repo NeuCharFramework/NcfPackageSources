@@ -1,0 +1,39 @@
+@page
+@model Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.DashboardModel
+@{
+    ViewData["Title"] = XR["Area.Home"];
+    Layout = "_Layout_Vue";
+}
+
+<div class="admin-site senmapic-dashboard">
+    <div class="admin-site-header">
+        <el-breadcrumb separator="/">
+            <el-breadcrumb-item>@XR["Area.Home"]</el-breadcrumb-item>
+        </el-breadcrumb>
+    </div>
+
+    <div class="admin-site-content">
+        <h2>@XR["Module.SenMapic.MenuName"]</h2>
+        <p>@XR["Module.SenMapic.Description"]</p>
+        <el-row :gutter="20">
+            <el-col :xs="24" :md="12">
+                <el-card class="dashboard-link-card">
+                    <div slot="header">@XR["Manual.Title"]</div>
+                    <a :href="'/Admin/SenMapic/Index?uid='+moduleData.xncfModuleDto.uid">@XR["Manual.Start"]</a>
+                </el-card>
+            </el-col>
+            <el-col :xs="24" :md="12">
+                <el-card class="dashboard-link-card">
+                    <div slot="header">@XR["Task.Management"]</div>
+                    <a :href="'/Admin/SenMapic/Task/Index?uid='+moduleData.xncfModuleDto.uid">@XR["Task.Management"]</a>
+                </el-card>
+            </el-col>
+        </el-row>
+    </div>
+</div>
+
+<style>
+    .senmapic-dashboard .dashboard-link-card {
+        margin-top: 16px;
+    }
+</style>

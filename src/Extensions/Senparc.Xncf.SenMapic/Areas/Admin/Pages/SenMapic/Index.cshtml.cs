@@ -44,12 +44,12 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
 
         public IActionResult OnGetProgress(string runId)
         {
-            if (!Guid.TryParse(runId, out _))
+            if (!Guid.TryParse(runId, out var runGuid))
             {
                 return BadRequest(new { message = SenMapicResource.Get("Manual.InvalidRunId") });
             }
 
-            return ManualCrawlRuns.TryGetValue(runId, out var progress)
+            return ManualCrawlRuns.TryGetValue(runGuid.ToString("N"), out var progress)
                 ? new JsonResult(progress.ToResponse())
                 : NotFound(new { message = SenMapicResource.Get("Manual.RunNotFound") });
         }
