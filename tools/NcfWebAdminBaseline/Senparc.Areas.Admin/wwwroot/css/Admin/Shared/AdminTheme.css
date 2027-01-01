@@ -435,6 +435,14 @@ html[data-admin-theme="dark"] .el-drawer__body {
     color: var(--admin-text);
 }
 
+html[data-admin-theme="dark"] .el-dropdown-menu__item--divided {
+    border-top-color: var(--admin-border-soft);
+}
+
+html[data-admin-theme="dark"] .el-dropdown-menu__item--divided::before {
+    background-color: var(--admin-surface);
+}
+
 html[data-admin-theme="dark"] .el-dropdown-menu__item:hover,
 html[data-admin-theme="dark"] .el-select-dropdown__item.hover,
 html[data-admin-theme="dark"] .el-select-dropdown__item:hover {

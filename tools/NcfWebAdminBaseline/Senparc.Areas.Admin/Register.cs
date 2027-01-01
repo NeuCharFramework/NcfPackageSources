@@ -103,6 +103,9 @@
     Modified by: Senparc - 20270102
     Change description: v1.2.1-preview.49 Align the registered Admin module version with the package version.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.52 Refine Admin split-divider glow opacity and wing layering.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;
@@ -185,7 +188,7 @@ namespace Senparc.Areas.Admin
 
         public override string Uid => ModuleUid;// "00000000-0000-0001-0001-000000000001";
 
-        public override string Version => "1.2.1-preview.49";
+        public override string Version => "1.2.1-preview.52";
 
         public override string MenuName => RegisterText.MenuName;
 
