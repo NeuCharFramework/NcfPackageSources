@@ -494,6 +494,20 @@
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
+  <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>受信メッセージの設定とテスト</value></data>
+  <data name="CustomerService.CallbackReady" xml:space="preserve"><value>このアカウント名は登録済みの MessageHandler と一致しています。</value></data>
+  <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>アカウント名が登録済みの MessageHandler と一致しません。この URL ではメッセージを受信できません。設定を確認してください。</value></data>
+  <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>登録済み MessageHandler 名</value></data>
+  <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>URL をコピー</value></data>
+  <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>コールバック URL をコピーしました</value></data>
+  <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>コピーできません。URL を選択して手動でコピーしてください。</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>上の URL を WeChat Official Account Platform の Settings and Development → Basic Configuration → Server Configuration に入力します。Token と EncodingAESKey は NCF のアカウント設定と一致させ、サーバーを HTTPS で公開してください。</value></data>
+  <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>アカウント設定を開く</value></data>
+  <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>保存して WeChat の検証を通してください。ブラウザーで URL を開いても正しいテストにはなりません。WeChat は署名付きリクエストで検証します。</value></data>
+  <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>このアカウントをフォローしている WeChat ユーザーから NCF_RECEIVE_TEST と送信します。自動更新を待つか更新をクリックすると、会話と受信メッセージが表示されます。</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>テスト前に Message Handler でキーワード NCF_RECEIVE_TEST のフローを作成して有効化し、アクションは「処理済みにする」のみにします。一致しないメッセージは既定の AI 処理に進む場合があります。</value></data>
+  <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>受信 URL を生成するには、先に公式アカウントを設定して有効化してください。</value></data>
+  <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>Message Handler を開いてテストフローを設定</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>
   <data name="CustomerService.Closed" xml:space="preserve"><value>Closed</value></data>
   <data name="CustomerService.All" xml:space="preserve"><value>All</value></data>

@@ -976,6 +976,20 @@
   <data name="Operations.DeleteConfirm" xml:space="preserve"><value>确认删除？</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>互动中心</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>客服管理</value></data>
+  <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>接收消息配置与测试</value></data>
+  <data name="CustomerService.CallbackReady" xml:space="preserve"><value>当前公众号名称已匹配到已注册的 MessageHandler。</value></data>
+  <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>当前公众号名称与已注册的 MessageHandler 名称不匹配，此地址无法接收消息。请检查公众号配置中的名称。</value></data>
+  <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>已注册的 MessageHandler 名称</value></data>
+  <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>复制地址</value></data>
+  <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>回调地址已复制</value></data>
+  <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>复制失败，请选中地址后手动复制</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>将上方地址填入微信公众号平台“设置与开发 → 基本配置 → 服务器配置”的 URL。Token 和 EncodingAESKey 需与本系统公众号配置一致，服务需已部署并可从公网 HTTPS 访问。</value></data>
+  <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>打开公众号配置</value></data>
+  <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>保存并通过微信校验。不要直接用浏览器打开此地址模拟测试；微信会用带签名的请求校验回调。</value></data>
+  <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>从已关注该公众号的微信账号发送文本 NCF_RECEIVE_TEST，等待自动刷新或点“刷新”；新会话和入站消息应出现在本页。</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>测试前请在消息处理器页创建并启用关键词流程：关键词 NCF_RECEIVE_TEST，动作仅选择“标记已处理”。未匹配流程的消息可能继续进入 AI 默认处理。</value></data>
+  <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>请先配置并启用一个微信公众号账号，才能生成接收消息地址。</value></data>
+  <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>打开消息处理器配置测试流程</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>进行中</value></data>
   <data name="CustomerService.Closed" xml:space="preserve"><value>已关闭</value></data>
   <data name="CustomerService.All" xml:space="preserve"><value>全部</value></data>

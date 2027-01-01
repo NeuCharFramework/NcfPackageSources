@@ -977,6 +977,20 @@
   <data name="Operations.DeleteConfirm" xml:space="preserve"><value>Confirm delete?</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
+  <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>Inbound message setup and test</value></data>
+  <data name="CustomerService.CallbackReady" xml:space="preserve"><value>This account name matches a registered MessageHandler.</value></data>
+  <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>The account name does not match a registered MessageHandler. This URL will not receive messages; check the account configuration.</value></data>
+  <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>Registered MessageHandler names</value></data>
+  <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>Copy URL</value></data>
+  <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>Callback URL copied</value></data>
+  <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>Could not copy. Select the URL and copy it manually.</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Paste the URL above into WeChat Official Account Platform under Settings and Development → Basic Configuration → Server Configuration. Its Token and EncodingAESKey must match this account in NCF, and the deployed server must be reachable over public HTTPS.</value></data>
+  <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>Open account settings</value></data>
+  <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>Save and pass WeChat's verification. Opening this URL in a browser is not a valid test; WeChat verifies it with a signed request.</value></data>
+  <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>From a WeChat user who follows this account, send the text NCF_RECEIVE_TEST. Wait for polling or click Refresh; the conversation and inbound message should appear here.</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Before testing, create and enable a Message Handler keyword flow for NCF_RECEIVE_TEST with only the Mark processed action. Unmatched messages may continue to the default AI handler.</value></data>
+  <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>Configure and enable an Official Account first to generate an inbound message URL.</value></data>
+  <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>Open Message Handler to configure the test flow</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>
   <data name="CustomerService.Closed" xml:space="preserve"><value>Closed</value></data>
   <data name="CustomerService.All" xml:space="preserve"><value>All</value></data>

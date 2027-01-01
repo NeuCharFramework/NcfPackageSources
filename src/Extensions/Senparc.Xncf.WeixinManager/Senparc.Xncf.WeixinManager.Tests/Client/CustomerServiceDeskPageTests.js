@@ -28,6 +28,28 @@ test('customer service desk can start a chat with any synced follower', () => {
     assert.match(picker, /startConversation/);
 });
 
+test('customer service page shows the registered MessageHandler callback URL and safe receive-test steps', () => {
+    const page = readPage('CustomerService/Index.cshtml');
+    const model = fs.readFileSync(path.join(
+        pageRoot,
+        'CustomerService/Index.cshtml.cs'), 'utf8');
+    const resource = fs.readFileSync(path.resolve(
+        __dirname,
+        '../../Senparc.Xncf.WeixinManager/Resources/WeixinManagerResource.resx'), 'utf8');
+
+    assert.match(page, /ncf-doc-help topic="weixin\.customer-service"/);
+    assert.match(page, /callbackUrl\(\)[\s\S]*?window\.location\.origin \+ '\/WeixinMp\/'[\s\S]*?encodeURIComponent\(account\.name\)[\s\S]*?parameter=/);
+    assert.match(page, /RegisteredMessageHandlerNames/);
+    assert.match(page, /registeredMessageHandlerNames\.includes\(account\.name\)/);
+    assert.match(model, /Register\.MpMessageHandlerNames\.Keys/);
+    assert.match(page, /CustomerService\.CallbackStepConfigure/);
+    assert.match(page, /CustomerService\.CallbackStepVerify/);
+    assert.match(page, /CustomerService\.CallbackStepTest/);
+    assert.match(resource, /CustomerService\.CallbackStepTest[\s\S]*?NCF_RECEIVE_TEST/);
+    assert.match(page, /CustomerService\.CallbackTestFlow/);
+    assert.match(page, /WeixinManager\/MessageHandler\?uid=/);
+});
+
 test('background customer service polling refreshes without blocking the conversation thread', () => {
     const page = readPage('CustomerService/Index.cshtml');
     assert.match(page, /v-if="syncing"[^>]*role="status"[\s\S]*CustomerService\.Syncing/);

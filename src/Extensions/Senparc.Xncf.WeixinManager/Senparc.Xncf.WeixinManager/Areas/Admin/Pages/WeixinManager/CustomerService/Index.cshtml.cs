@@ -10,6 +10,9 @@
     Modified by: Senparc - 20270102
     Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
+    Modified by: Senparc - 20270102
+    Change description: Expose registered MessageHandler names for customer-service callback setup.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -39,6 +42,7 @@ public sealed class IndexModel : Senparc.Xncf.WeixinManager.Domain.Models.VD.Adm
 
     public IReadOnlyList<MpAccount> Accounts { get; private set; } = Array.Empty<MpAccount>();
     public IReadOnlyList<AdminAssigneeInfo> Assignees { get; private set; } = Array.Empty<AdminAssigneeInfo>();
+    public IReadOnlyList<string> RegisteredMessageHandlerNames { get; private set; } = Array.Empty<string>();
     public int AccountId { get; private set; }
     public string InitialOpenId { get; private set; }
 
@@ -72,6 +76,9 @@ public sealed class IndexModel : Senparc.Xncf.WeixinManager.Domain.Models.VD.Adm
             ? accountId
             : Accounts.FirstOrDefault()?.Id ?? 0;
         InitialOpenId = WeixinCustomerServiceDeskRules.NormalizeOpenId(openId);
+        RegisteredMessageHandlerNames = Register.MpMessageHandlerNames.Keys
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
         Assignees = await GetAssigneesAsync(HttpContext.RequestAborted)
             .ConfigureAwait(false);
     }

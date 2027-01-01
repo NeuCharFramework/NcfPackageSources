@@ -16,7 +16,6 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["CustomerService.Title"]</span>
-            <ncf-doc-help topic="weixin.customer-service"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.CustomerService')" style="margin-bottom:12px;"></el-alert>
         <div class="customer-service-toolbar">
@@ -36,6 +35,47 @@
                 @XR["Common.Refresh"]
             </el-button>
         </div>
+
+        <el-card shadow="never" class="customer-service-callback-card">
+            <div slot="header" class="weixin-manager-card-header">
+                <span>{{ ncfST('CustomerService.CallbackTitle') }}</span>
+                <ncf-doc-help topic="weixin.customer-service"></ncf-doc-help>
+            </div>
+            <template v-if="selectedAccount()">
+                <el-alert v-if="!selectedHandlerRegistered()" type="error" :closable="false" show-icon
+                          :title="ncfST('CustomerService.CallbackHandlerMismatch')"
+                          :description="ncfST('CustomerService.CallbackAvailableHandlers') + ': ' + (registeredMessageHandlerNames.join(', ') || '-')"
+                          style="margin-bottom:12px;"></el-alert>
+                <el-alert v-else type="success" :closable="false" show-icon
+                          :title="ncfST('CustomerService.CallbackReady')"
+                          style="margin-bottom:12px;"></el-alert>
+                <div class="customer-service-callback-url">
+                    <el-input :value="callbackUrl" readonly>
+                        <el-button slot="append" icon="el-icon-document-copy" @@click="copyCallbackUrl">
+                            {{ ncfST('CustomerService.CallbackCopy') }}
+                        </el-button>
+                    </el-input>
+                </div>
+                <ol class="customer-service-callback-steps">
+                    <li>{{ ncfST('CustomerService.CallbackStepConfigure') }}
+                        <a href="/Admin/WeixinManager/MpAccount?uid=@Model.Uid" target="_blank" rel="noopener">
+                            {{ ncfST('CustomerService.CallbackAccountSettings') }}
+                        </a>
+                    </li>
+                    <li>{{ ncfST('CustomerService.CallbackStepVerify') }}</li>
+                    <li>{{ ncfST('CustomerService.CallbackStepTest') }}</li>
+                </ol>
+                <el-alert type="warning" :closable="false" show-icon
+                          :title="ncfST('CustomerService.CallbackTestFlow')"
+                          style="margin-top:10px;"></el-alert>
+                <a class="el-button el-button--small el-button--primary customer-service-test-flow-link"
+                   :href="'/Admin/WeixinManager/MessageHandler?uid=' + encodeURIComponent(uid) + '&accountId=' + encodeURIComponent(accountId)">
+                    {{ ncfST('CustomerService.CallbackOpenMessageHandler') }}
+                </a>
+            </template>
+            <el-alert v-else type="warning" :closable="false" show-icon
+                      :title="ncfST('CustomerService.CallbackNoAccount')"></el-alert>
+        </el-card>
 
         <div class="customer-service-layout">
             <aside class="customer-service-conversations"
@@ -235,6 +275,10 @@
     <style>
         .customer-service-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center; }
         .customer-service-toolbar > .el-input__inner { width:240px; max-width:100%; }
+        .customer-service-callback-card { margin-bottom:14px; }
+        .customer-service-callback-url { max-width:100%; }
+        .customer-service-callback-steps { margin:12px 0 0; padding-left:22px; line-height:1.8; }
+        .customer-service-test-flow-link { margin-top:10px; }
         .customer-service-layout { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:min(76vh,760px); min-height:480px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:8px; overflow:hidden; }
         .customer-service-conversations { border-right:1px solid var(--admin-border-color,#ebeef5); background:var(--admin-surface-subtle,#fafafa); overflow:auto; }
         .customer-service-list-title { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
@@ -316,6 +360,12 @@
             data: Object.assign(window.WeixinPickerSupport.data(), {
                 uid: '@Model.Uid',
                 accountId: @Model.AccountId,
+                accounts: @Html.Raw(JsonSerializer.Serialize(
+                    Model.Accounts.Select(account => new { account.Id, account.Name }),
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web))),
+                registeredMessageHandlerNames: @Html.Raw(JsonSerializer.Serialize(
+                    Model.RegisteredMessageHandlerNames,
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web))),
                 pendingOpenId: @Html.Raw(JsonSerializer.Serialize(Model.InitialOpenId ?? string.Empty)),
                 status: 'open',
                 keyword: '',
@@ -352,6 +402,40 @@
             },
             beforeDestroy() { if (this.pollTimer) clearInterval(this.pollTimer); },
             methods: Object.assign({}, window.WeixinPickerSupport.methods, {
+                selectedAccount() {
+                    return this.accounts.find(account => account.id === this.accountId);
+                },
+                selectedHandlerRegistered() {
+                    const account = this.selectedAccount();
+                    return !!account && this.registeredMessageHandlerNames.includes(account.name);
+                },
+                callbackUrl() {
+                    const account = this.selectedAccount();
+                    if (!account) return '';
+                    return window.location.origin + '/WeixinMp/'
+                        + encodeURIComponent(account.name)
+                        + '?parameter=' + encodeURIComponent(account.id);
+                },
+                copyCallbackUrl() {
+                    const url = this.callbackUrl();
+                    if (!url) return;
+                    if (navigator.clipboard && window.isSecureContext) {
+                        return navigator.clipboard.writeText(url)
+                            .then(() => this.$message.success(ncfST('CustomerService.CallbackCopied')))
+                            .catch(() => this.$message.error(ncfST('CustomerService.CallbackCopyFailed')));
+                    }
+                    const input = this.$el.querySelector('.customer-service-callback-url input');
+                    if (!input) {
+                        this.$message.error(ncfST('CustomerService.CallbackCopyFailed'));
+                        return;
+                    }
+                    input.select();
+                    if (document.execCommand('copy')) {
+                        this.$message.success(ncfST('CustomerService.CallbackCopied'));
+                    } else {
+                        this.$message.error(ncfST('CustomerService.CallbackCopyFailed'));
+                    }
+                },
                 loadData(silent) {
                     if (!this.accountId) return Promise.resolve();
                     if (silent && (this.syncing || this.loading)) return Promise.resolve();
