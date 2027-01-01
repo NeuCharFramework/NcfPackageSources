@@ -999,6 +999,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>消息已发送</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>消息发送失败</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>客服数据加载失败</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>正在同步...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>消息处理器</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>新建流程</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>编辑流程</value></data>
@@ -1437,7 +1438,7 @@
   <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>删除后将无法再使用该订阅模板，确认继续吗？</value></data>
   <data name="Media.UploadTemporary" xml:space="preserve"><value>上传临时素材</value></data>
   <data name="Media.DownloadTemporary" xml:space="preserve"><value>下载临时素材</value></data>
-  <data name="Media.TemporaryHint" xml:space="preserve"><value>临时素材有效期 3 天，可用于客服消息和群发。</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>临时素材有效期 3 天，可用于客服消息和群发；临时素材不会出现在上方的永久素材列表中。</value></data>
   <data name="Media.TemporaryMediaId" xml:space="preserve"><value>临时素材 media_id</value></data>
   <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>请选择 image、voice、video 或 thumb</value></data>
   <data name="Media.TemporaryInvalid" xml:space="preserve"><value>临时素材文件类型或大小不符合要求</value></data>

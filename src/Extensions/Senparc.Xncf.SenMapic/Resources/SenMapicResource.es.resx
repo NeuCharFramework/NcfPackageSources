@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Extrae información web; usa 20 páginas por defecto y está limitado a 100 páginas por llamada</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Rastreo manual</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Configuración del rastreo</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Iniciar rastreo</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Rastreando…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Guardar tarea y resultados</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Guardar páginas en App_Data</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Tiempo de respuesta (20 principales)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Resultados del rastreo</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Tiempo de respuesta</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Duración del rastreo</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Tamaño de página</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Página guardada</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Total de páginas</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Correctas</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Fallidas</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Respuesta media</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Tamaño total</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Tiempo total</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Tarea guardada</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Páginas guardadas en</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Rastreo completado</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Error en el rastreo</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Introduce una URL HTTP o HTTPS válida</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>La configuración no es válida o supera los límites permitidos</value></data>
 
 </root>

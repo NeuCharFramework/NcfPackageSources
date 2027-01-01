@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-function createPageModel(relativePath, pageName, replaceJsonExpressions = false) {
+function createPageModel(relativePath, pageName, replaceJsonExpressions = false, postResponse = { data: { success: true, data: {} } }) {
     const pagePath = path.resolve(__dirname, relativePath);
     const page = fs.readFileSync(pagePath, 'utf8');
     let script = [...page.matchAll(/<script>\s*([\s\S]*?)<\/script>/g)]
@@ -28,11 +28,11 @@ function createPageModel(relativePath, pageName, replaceJsonExpressions = false)
         Vue: function (config) { options = config; },
         service: {
             get: url => new Promise(resolve => pending.push({ url, resolve })),
-            post: async () => ({ data: { success: true, data: {} } })
+            post: async () => postResponse
         },
         ncfST: key => key,
         window: { location: { href: 'https://example.test/page' } },
-        FormData: class {}
+        FormData: class { append() {} }
     });
     const model = Object.assign(options.data, options.methods);
     return { page, model, pending };
@@ -81,6 +81,68 @@ test('media page displays locally cached items when the remote inventory is unav
     assert.equal(model.remoteError, 'quota exhausted');
     assert.match(page, /Media\.RemoteUnavailable/);
     assert.match(page, /syncState === 'local-fallback'/);
+});
+
+test('successfully uploaded media remains marked synced when the follow-up inventory uses local fallback', async () => {
+    const { model, pending } = createPageModel(
+        '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Media/Index.cshtml',
+        'Index',
+        false,
+        { data: { success: true, data: { id: 42, mediaId: 'uploaded-media' } } });
+    model.page = 3;
+    const upload = model.uploadFile({
+        target: {
+            files: [{ name: 'uploaded.png' }],
+            value: 'uploaded.png'
+        }
+    });
+    await Promise.resolve();
+    assert.equal(model.page, 1);
+    assert.equal(pending.length, 0);
+    await upload;
+    assert.equal(model.items[0].mediaId, 'uploaded-media');
+    assert.equal(model.items[0].syncState, 'synced');
+    assert.equal(model.mediaType, 'image');
+
+    const refresh = model.loadData();
+    pending[0].resolve({
+        data: {
+            data: {
+                items: [{ localId: 42, mediaId: 'uploaded-media', syncState: 'local-fallback' }],
+                counts: { image: 1 },
+                total: 1,
+                remoteAvailable: false,
+                remoteError: 'quota exhausted'
+            }
+        }
+    });
+
+    await refresh;
+
+    assert.equal(model.items[0].syncState, 'synced');
+    assert.equal(model.confirmedUploads['2:uploaded-media'], true);
+});
+
+test('temporary media upload returns an ID without adding it to the permanent inventory', async () => {
+    const { page, model, pending } = createPageModel(
+        '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Media/Index.cshtml',
+        'Index',
+        false,
+        { data: { success: true, data: { mediaId: 'temporary-media' } } });
+    model.$message = { success() {}, error() {} };
+    const upload = model.uploadTemporary({
+        target: {
+            files: [{ name: 'temporary.png' }],
+            value: 'temporary.png'
+        }
+    });
+
+    await upload;
+
+    assert.equal(model.temporaryUploadedId, 'temporary-media');
+    assert.equal(pending.length, 0);
+    assert.equal(model.items.length, 0);
+    assert.match(page, /ncfST\('Media\.TemporaryHint'\)/);
 });
 
 test('switching Official Account drafts hides previous account items before loading', async () => {

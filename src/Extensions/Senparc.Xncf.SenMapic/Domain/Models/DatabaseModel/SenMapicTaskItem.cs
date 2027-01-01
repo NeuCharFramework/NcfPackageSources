@@ -49,19 +49,22 @@ namespace Senparc.Xncf.SenMapic
 
         public SenMapicTaskItem() { }
 
-        public SenMapicTaskItem(SenMapicTask task, UrlData urlData)
+        public SenMapicTaskItem(SenMapicTask task, UrlData urlData, bool includeHtml = true)
         {
             TaskId = task.Id;
             Url = urlData.Url;
             ParentUrl = urlData.ParentUrl;
             Deep = urlData.Deep;
+            CrawlTime = urlData.CrawlTime == default ? DateTime.UtcNow : urlData.CrawlTime;
+            PageSize = (long)Math.Round(urlData.SizeKB * 1024);
             Title = urlData.Title;
             ResponseMillionSeconds = urlData.ResponseMillionSeconds;
-            Html = urlData.Html;
+            Html = includeHtml ? urlData.Html : null;
             Result = urlData.Result;
-            TitleHtml = urlData.TitleHtml;
-            MarkDownHtmlContent = urlData.MarkDownHtmlContent;
+            TitleHtml = includeHtml ? urlData.TitleHtml : null;
+            MarkDownHtmlContent = includeHtml ? urlData.MarkDownHtmlContent : null;
             SizeKB = urlData.SizeKB;
+            StatusCode = urlData.Result;
         }
     }
 } 

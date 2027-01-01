@@ -144,7 +144,8 @@
                 temporaryUploadedId: '',
                 localOnlyIncluded: true,
                 remoteAvailable: true,
-                remoteError: ''
+                remoteError: '',
+                confirmedUploads: {}
             },
             created() { this.loadData(); },
             methods: {
@@ -161,7 +162,10 @@
                     return service.get('@Url.Page("Index")' + query)
                         .then(res => {
                             const body = (res.data || {}).data || {};
-                            this.items = body.items || [];
+                            this.items = (body.items || []).map(item =>
+                                this.confirmedUploads[this.accountId + ':' + item.mediaId]
+                                    ? Object.assign({}, item, { syncState: 'synced' })
+                                    : item);
                             if (body.counts) {
                                 const counts = Object.assign({}, this.counts);
                                 ['image', 'voice', 'video', 'thumb', 'news'].forEach(type => {
@@ -251,7 +255,34 @@
                         .then(response => {
                             const body = response.data || {};
                             if (!body.success) throw new Error(body.msg || ncfST('Media.UploadFailed'));
-                            return this.loadData();
+                            const uploaded = body.data || {};
+                            if (uploaded.mediaId) {
+                                this.confirmedUploads[this.accountId + ':' + uploaded.mediaId] = true;
+                            }
+                            this.mediaType = 'image';
+                            this.page = 1;
+                            if (uploaded.mediaId) {
+                                const existingIndex = this.items.findIndex(
+                                    item => item.mediaId === uploaded.mediaId);
+                                const uploadedItem = {
+                                    mediaId: uploaded.mediaId,
+                                    mediaType: 'image',
+                                    name: file.name,
+                                    url: uploaded.url || '',
+                                    updateTime: Math.floor(Date.now() / 1000),
+                                    syncState: 'synced',
+                                    localId: uploaded.id,
+                                    hasLocalFile: true,
+                                    canPreview: true
+                                };
+                                if (existingIndex >= 0) {
+                                    this.$set(this.items, existingIndex, uploadedItem);
+                                } else {
+                                    this.items.unshift(uploadedItem);
+                                    this.total += 1;
+                                    if (this.counts.image >= 0) this.counts.image += 1;
+                                }
+                            }
                         })
                         .catch(error => { this.$message.error(error.message || ncfST('Media.UploadFailed')); })
                         .finally(() => { this.uploading = false; });

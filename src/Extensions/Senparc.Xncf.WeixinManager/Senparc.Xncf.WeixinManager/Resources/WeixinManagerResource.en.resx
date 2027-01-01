@@ -999,6 +999,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message send failed</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Customer service data failed to load</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>Syncing...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
@@ -1462,7 +1463,7 @@
   <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>This subscribe template cannot be used after deletion. Continue?</value></data>
   <data name="Media.UploadTemporary" xml:space="preserve"><value>Upload temporary media</value></data>
   <data name="Media.DownloadTemporary" xml:space="preserve"><value>Download temporary media</value></data>
-  <data name="Media.TemporaryHint" xml:space="preserve"><value>Temporary media expires after 3 days and can be used in customer-service and mass messages.</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>Temporary media expires after 3 days and can be used in customer-service and mass messages. It does not appear in the permanent media list above.</value></data>
   <data name="Media.TemporaryMediaId" xml:space="preserve"><value>Temporary media_id</value></data>
   <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>Choose image, voice, video, or thumb.</value></data>
   <data name="Media.TemporaryInvalid" xml:space="preserve"><value>The temporary media file type or size is not allowed.</value></data>

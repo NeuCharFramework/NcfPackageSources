@@ -131,21 +131,24 @@ function scrollNavMenuItemIntoView(index) {
 function stickyAncestorTitles(scrollWrap, stickyHeight) {
     var viewport = scrollWrap.getBoundingClientRect();
     var visibleTop = viewport.top + stickyHeight;
-    var rows = Array.prototype.slice.call(
-        scrollWrap.querySelectorAll('.el-submenu__title, .el-menu-item'));
-    var firstVisible = null;
+    var menuRow = null;
+    var scanX = [
+        viewport.left + Math.min(24, Math.max(0, scrollWrap.clientWidth - 1)),
+        viewport.left + Math.min(72, Math.max(0, scrollWrap.clientWidth - 1)),
+        viewport.left + Math.max(0, scrollWrap.clientWidth / 2)
+    ];
 
-    for (var index = 0; index < rows.length; index += 1) {
-        var rect = rows[index].getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0 &&
-            rect.bottom > visibleTop && rect.top < viewport.bottom) {
-            firstVisible = rows[index];
-            break;
+    for (var y = visibleTop + 1; y < viewport.bottom && !menuRow; y += 4) {
+        for (var xIndex = 0; xIndex < scanX.length && !menuRow; xIndex += 1) {
+            var hit = document.elementFromPoint(scanX[xIndex], y);
+            menuRow = hit && hit.closest
+                ? hit.closest('.el-submenu__title, .el-menu-item')
+                : null;
         }
     }
 
     var ancestors = [];
-    var submenu = firstVisible && firstVisible.closest('.el-submenu');
+    var submenu = menuRow && menuRow.closest('.el-submenu');
     while (submenu && scrollWrap.contains(submenu)) {
         var title = null;
         for (var childIndex = 0; childIndex < submenu.children.length; childIndex += 1) {
@@ -158,7 +161,8 @@ function stickyAncestorTitles(scrollWrap, stickyHeight) {
         if (title && submenu.classList.contains('is-opened')) {
             var titleRect = title.getBoundingClientRect();
             var submenuRect = submenu.getBoundingClientRect();
-            if (titleRect.top < visibleTop && submenuRect.bottom > visibleTop) {
+            if (titleRect.top + titleRect.height * 0.8 <= visibleTop &&
+                submenuRect.bottom > visibleTop) {
                 ancestors.push(title);
             }
         }
@@ -177,19 +181,25 @@ function updateStickyNavAncestors(scrollWrap) {
         return;
     }
 
-    var overlay = aside.querySelector('.admin-nav-sticky-ancestors');
+    var scrollbar = scrollWrap.parentElement;
+    var overlayHost = scrollbar && scrollbar.classList.contains('el-scrollbar')
+        ? scrollbar
+        : aside;
+    var overlay = overlayHost.querySelector('.admin-nav-sticky-ancestors');
     if (!overlay) {
         overlay = document.createElement('div');
         overlay.className = 'admin-nav-sticky-ancestors';
         overlay.setAttribute('aria-hidden', 'true');
-        aside.appendChild(overlay);
+        overlayHost.appendChild(overlay);
     }
 
     var viewport = scrollWrap.getBoundingClientRect();
-    var asideRect = aside.getBoundingClientRect();
-    overlay.style.top = (viewport.top - asideRect.top) + 'px';
-    overlay.style.left = (viewport.left - asideRect.left) + 'px';
-    overlay.style.width = scrollWrap.clientWidth + 'px';
+    var hostRect = overlayHost.getBoundingClientRect();
+    overlay.style.top = (viewport.top - hostRect.top) + 'px';
+    overlay.style.left = (viewport.left - hostRect.left) + 'px';
+    overlay.style.width = Math.max(0, Math.min(
+        scrollWrap.clientWidth,
+        hostRect.right - viewport.left)) + 'px';
 
     var stickyHeight = overlay.offsetHeight;
     if (stickyHeight <= 0) {

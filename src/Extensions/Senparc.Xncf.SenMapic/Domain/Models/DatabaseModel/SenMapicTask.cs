@@ -151,5 +151,14 @@ namespace Senparc.Xncf.SenMapic
         {
             CrawledPages++;
         }
+
+        /// <summary>
+        /// Sets the number of pages collected by the completed crawl.
+        /// </summary>
+        /// <param name="count">The number of URL results.</param>
+        public void SetCrawledPages(int count)
+        {
+            CrawledPages = count;
+        }
     }
 }

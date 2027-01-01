@@ -174,6 +174,10 @@
                 tab.moduleName = moduleName;
                 changed = true;
             }
+            if (!tab.menuPath.length) {
+                tab.menuPath = [moduleName];
+                changed = true;
+            }
             var accentColor = accentColorFromUid(moduleUid);
             if (tab.accentColor !== accentColor) {
                 tab.accentColor = accentColor;
@@ -232,6 +236,10 @@
                 tab.accentColor = accentColorFromUid(moduleUid);
                 changed = true;
             }
+            if (moduleNameCache[key] && !tab.menuPath.length) {
+                tab.menuPath = [moduleNameCache[key]];
+                changed = true;
+            }
             if (!requested[key]) {
                 requested[key] = true;
                 requestModuleName(moduleUid, baseHref);
@@ -251,6 +259,20 @@
                 title: link.title,
                 url: link.url
             };
+        });
+    }
+
+    function cloneMenuPath(path) {
+        var seen = Object.create(null);
+        return (Array.isArray(path) ? path : []).map(function (item) {
+            return String(item || '').trim();
+        }).filter(function (item) {
+            var key = item.toLowerCase();
+            if (!item || seen[key]) {
+                return false;
+            }
+            seen[key] = true;
+            return true;
         });
     }
 
@@ -278,6 +300,7 @@
                     moduleName: tab.moduleName || '',
                     moduleUid: tab.moduleUid || '',
                     moduleLinks: cloneModuleLinks(tab.moduleLinks),
+                    menuPath: cloneMenuPath(tab.menuPath),
                     accentColor: tab.accentColor || '#c0c4cc',
                     titleSource: tab.titleSource || 'path',
                     sourceTabId: tab.sourceTabId || '',
@@ -343,6 +366,22 @@
         }) || null;
     }
 
+    function isTabCrumbVisible(state, id) {
+        var current = state || {};
+        var splitActive = !!(current.splitActive && current.splitLeftId && current.splitRightId);
+        var hoveredId = current.hoveredTabId || '';
+        if (hoveredId) {
+            if (splitActive &&
+                (hoveredId === current.splitLeftId || hoveredId === current.splitRightId)) {
+                return id === current.splitLeftId || id === current.splitRightId;
+            }
+            return id === hoveredId;
+        }
+        return splitActive
+            ? id === current.splitLeftId || id === current.splitRightId
+            : id === current.activeId;
+    }
+
     function saveActiveSplit(state) {
         var group = activeSplitGroup(state);
         if (!group) {
@@ -350,6 +389,12 @@
         }
         group.fixedId = state.splitPinnedId || '';
         group.ratio = normalizeSplitRatio(state.splitRatio);
+    }
+
+    function setSplitRatio(state, value) {
+        state.splitRatio = normalizeSplitRatio(value);
+        saveActiveSplit(state);
+        return state;
     }
 
     function selectSplitGroup(state, group, active) {
@@ -424,18 +469,6 @@
             }
         }
         arrangeSplitTabs(state);
-        return state;
-    }
-
-    function clearSplit(state) {
-        var group = activeSplitGroup(state);
-        if (group) {
-            removeSplitGroup(state, group);
-        }
-        state.splitLeftId = '';
-        state.splitRightId = '';
-        state.splitPinnedId = '';
-        state.splitActive = false;
         return state;
     }
 
@@ -613,6 +646,7 @@
             moduleName: options.moduleName || '',
             moduleUid: options.moduleUid || '',
             moduleLinks: cloneModuleLinks(options.moduleLinks),
+            menuPath: cloneMenuPath(options.menuPath),
             accentColor: options.accentColor || accentColorFromUid(options.moduleUid),
             titleSource: isShell ? 'shell' : (options.titleSource || 'path'),
             sourceTabId: options.sourceTabId || '',
@@ -672,6 +706,7 @@
                 moduleName: item.moduleName,
                 moduleUid: item.moduleUid,
                 moduleLinks: item.moduleLinks,
+                menuPath: item.menuPath,
                 accentColor: item.accentColor,
                 titleSource: item.titleSource,
                 sourceTabId: item.sourceTabId,
@@ -830,6 +865,7 @@
             moduleName: source && source.moduleName,
             moduleUid: source && source.moduleUid || moduleUidFromUrl(parsed.url, baseHref),
             moduleLinks: source && source.moduleLinks,
+            menuPath: source && source.menuPath,
             accentColor: source && source.moduleUid ? source.accentColor : null,
             sourceTabId: source && source.id,
             sourceTabUrl: source && (source.address || source.url),
@@ -1194,11 +1230,21 @@
                     var parsed = parseAdminUrl(item.url, baseHref || 'http://localhost/Admin/Index');
                     if (parsed && parsed.hijack) {
                         var moduleUid = uidFromUrl(moduleNode && moduleNode.url, baseHref) || uidFromUrl(item.url, baseHref);
+                        var moduleName = item.moduleName || (moduleNode && moduleNode.menuName ? moduleNode.menuName : '');
+                        var parentItems = chain.slice(0, -1);
+                        var moduleIndex = moduleNode ? parentItems.indexOf(moduleNode) : -1;
+                        var menuPath = parentItems.slice(moduleIndex >= 0 ? moduleIndex + 1 : 0)
+                            .map(function (parentItem) { return parentItem && parentItem.menuName || ''; })
+                            .filter(function (name) { return !!name; });
+                        if (moduleName) {
+                            menuPath.unshift(moduleName);
+                        }
                         byUrl[parsed.id] = {
                             item: item,
-                            moduleName: item.moduleName || (moduleNode && moduleNode.menuName ? moduleNode.menuName : ''),
+                            moduleName: moduleName,
                             moduleUid: item.moduleUid || moduleUid,
-                            moduleLinks: moduleNode ? collectModuleLinks(moduleNode, baseHref) : []
+                            moduleLinks: moduleNode ? collectModuleLinks(moduleNode, baseHref) : [],
+                            menuPath: menuPath
                         };
                     }
                 }
@@ -1231,6 +1277,7 @@
                 tab.moduleLinks = cloneModuleLinks(metadata.moduleLinks);
                 tab.accentColor = accentColorFromUid(metadata.moduleUid);
             }
+            tab.menuPath = cloneMenuPath(metadata.menuPath);
         });
         var active = null;
         current.tabs.forEach(function (tab) {
@@ -1441,6 +1488,7 @@
                         moduleName: tab.moduleName || '',
                         moduleUid: tab.moduleUid || '',
                         moduleLinks: cloneModuleLinks(tab.moduleLinks),
+                        menuPath: cloneMenuPath(tab.menuPath),
                         accentColor: tab.accentColor || '#c0c4cc',
                         titleSource: tab.titleSource || 'path',
                         sourceTabId: tab.sourceTabId || '',
@@ -1496,6 +1544,7 @@
                     moduleName: tab.moduleName || '',
                     moduleUid: tab.moduleUid || '',
                     moduleLinks: cloneModuleLinks(tab.moduleLinks),
+                    menuPath: cloneMenuPath(tab.menuPath),
                     accentColor: tab.accentColor || accentColorFromUid(tab.moduleUid),
                     titleSource: tab.titleSource || 'path',
                     sourceTabId: tab.sourceTabId || '',
@@ -1518,6 +1567,7 @@
             found.moduleName = tab.moduleName || '';
             found.moduleUid = tab.moduleUid || '';
             found.moduleLinks = cloneModuleLinks(tab.moduleLinks);
+            found.menuPath = cloneMenuPath(tab.menuPath);
             found.accentColor = tab.accentColor || accentColorFromUid(tab.moduleUid);
             found.titleSource = tab.titleSource || 'path';
             found.sourceTabId = tab.sourceTabId || '';
@@ -2091,7 +2141,7 @@
                     return;
                 }
                 var ratio = (moveEvent.clientX - rect.left) / rect.width * 100;
-                root.Store.state.adminTabs.splitRatio = normalizeSplitRatio(ratio);
+                setSplitRatio(root.Store.state.adminTabs, ratio);
             }
             function finish(endEvent) {
                 if (pointerId !== undefined && endEvent.pointerId !== pointerId) {
@@ -2118,7 +2168,7 @@
                 return;
             }
             var tabsState = root.Store.state.adminTabs;
-            tabsState.splitRatio = normalizeSplitRatio(
+            setSplitRatio(tabsState,
                 tabsState.splitRatio + (event.key === 'ArrowLeft' ? -2 : 2));
             writeStorage(snapshot());
         };
@@ -2421,35 +2471,18 @@
             return !!(state.splitActive && group &&
                 group.leftId === state.splitLeftId && group.rightId === state.splitRightId);
         };
+        root.Vue.prototype.ncfAdminTabCrumbVisible = function (id) {
+            return isTabCrumbVisible(root.Store.state.adminTabs, id);
+        };
         root.Vue.prototype.ncfAdminTabSplitPinned = function (id) {
             var group = splitGroupForTab(snapshot(), id);
             return !!(group && group.fixedId === id);
-        };
-        root.Vue.prototype.ncfAdminTabSplitResizeLabelForSide = function (side) {
-            return textOf(side === 'left' ? 'splitFixLeft' : 'splitFixRight',
-                side === 'left' ? '固定左侧' : '固定右侧');
         };
         root.Vue.prototype.ncfAdminTabSplitUnpinLabel = function () {
             return textOf('splitUnpin', '取消固定分栏位置');
         };
         root.Vue.prototype.ncfAdminTabSplitDissolveLabel = function () {
             return textOf('splitDissolve', '解散分栏');
-        };
-        root.Vue.prototype.ncfAdminTabSplitFixedLabel = function (id) {
-            var group = splitGroupForTab(snapshot(), id);
-            if (group && group.fixedId === id) {
-                return textOf('splitUnpin', '取消固定分栏位置');
-            }
-            return textOf(group && group.leftId === id ? 'splitFixLeft' : 'splitFixRight',
-                group && group.leftId === id ? '固定左侧' : '固定右侧');
-        };
-        root.Vue.prototype.ncfAdminTabSplitGroupPinned = function (id) {
-            var state = snapshot();
-            var group = splitGroupForTab(state, id);
-            if (!group) return false;
-            var left = state.tabs.find(function (tab) { return tab.id === group.leftId; });
-            var right = state.tabs.find(function (tab) { return tab.id === group.rightId; });
-            return !!(left && right && left.pinned && right.pinned);
         };
         root.Vue.prototype.ncfStartAdminTabSplitResize = function (event) {
             if (typeof root.ncfStartAdminTabSplitResize === 'function') {
@@ -2610,6 +2643,8 @@
         activateTab: activateTab,
         splitTabs: splitTabs,
         toggleSplitPinned: toggleSplitPinned,
+        setSplitRatio: setSplitRatio,
+        isTabCrumbVisible: isTabCrumbVisible,
         exitSplit: exitSplit,
         reorderTab: reorderTab,
         closeTab: closeTab,

@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Crawl web-page information; defaults to 20 pages when omitted and is limited to 100 pages per call</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Manual Crawl</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Crawl Settings</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Start Crawl</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Crawling…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Save task and crawl results</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Save page files under App_Data</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Page response times (top 20)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Crawl Results</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Response Time</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Crawl Duration</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Page Size</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Saved Page</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Total Pages</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Successful</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Failed</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Average Response</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Total Size</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Total Elapsed</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Saved task</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Page files saved to</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Crawl completed</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Crawl failed</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Enter a valid HTTP or HTTPS URL</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>Crawl settings are invalid or exceed the allowed limits</value></data>
 
 </root>

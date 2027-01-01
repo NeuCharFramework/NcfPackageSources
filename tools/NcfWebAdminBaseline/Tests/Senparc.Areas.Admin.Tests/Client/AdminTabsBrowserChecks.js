@@ -162,27 +162,48 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     });
 
     await page.locator(`.admin-page-tab[data-tab-id="${splitIds.otherId}"] .admin-page-tab-main`).click();
-    await page.waitForFunction(() => !Store.state.adminTabs.splitLeftId);
-    await page.locator(`.admin-page-tab[data-tab-id="${splitIds.splitTargetId}"]`).click({ button: 'right' });
-    await page.getByRole('menuitem', { name: '在左右分栏中打开' }).click();
-    await page.waitForFunction(() => document.querySelector('.admin-page-tab-split-mark') !== null);
-    const fixedTabId = await page.evaluate(() => Store.state.adminTabs.splitLeftId);
-    await page.locator(`.admin-page-tab[data-tab-id="${fixedTabId}"]`).click({ button: 'right' });
-    await page.getByRole('menuitem', { name: '固定此分栏' }).click();
+    await page.waitForFunction(() => !Store.state.adminTabs.splitActive
+        && !!Store.state.adminTabs.splitLeftId);
+    await page.locator(`.admin-page-tab[data-tab-id="${splitIds.splitTargetId}"] .admin-page-tab-main`).click();
+    await page.waitForFunction(() => Store.state.adminTabs.splitActive);
+    const fixedTabId = await page.evaluate(() => Store.state.adminTabs.splitRightId);
+    await page.locator(`.admin-page-tab[data-tab-id="${fixedTabId}"] .admin-page-tab-main`).hover();
+    await page.getByRole('button', { name: '固定右侧' }).click();
     await page.evaluate(() => window.ncfOpenAdminPage('/Admin/TabFeatureCheck/Index', 'Feature check'));
     await page.waitForFunction(() => document.querySelector(
         'iframe[data-tab-id="/admin/tabfeaturecheck/index"]')?.contentDocument.body?.id === 'ready');
-    const ratioBefore = await page.evaluate(() => Store.state.adminTabs.splitRatio);
-    await page.locator('.admin-tab-split-divider').focus();
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(() => Store.state.adminTabs.splitRatio), ratioBefore + 2);
     assert.deepEqual(await page.evaluate(() => ({
         fixed: Store.state.adminTabs.splitPinnedId,
         left: Store.state.adminTabs.splitLeftId,
         right: Store.state.adminTabs.splitRightId
     })), {
         fixed: fixedTabId,
-        left: fixedTabId,
-        right: '/admin/tabfeaturecheck/index'
+        left: '/admin/tabfeaturecheck/index',
+        right: fixedTabId
     });
+
+    await page.addStyleTag({
+        content: fs.readFileSync(path.join(admin, 'wwwroot/css/Admin/Shared/layout.css'), 'utf8')
+    });
+    await page.evaluate(() => {
+        const content = document.querySelector('.admin-content');
+        content.style.width = '1200px';
+        content.style.height = '600px';
+    });
+    const divider = page.locator('.admin-tab-split-divider');
+    await divider.waitFor();
+    const bounds = await divider.boundingBox();
+    const area = await page.locator('.admin-content').boundingBox();
+    const ratioBefore = await page.evaluate(() => Store.state.adminTabs.splitRatio);
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(area.x + 80, area.y + area.height / 2);
+    await page.mouse.move(area.x + area.width - 80, area.y + area.height / 2);
+    await page.mouse.up();
+    const ratioAfter = await page.evaluate(() => Store.state.adminTabs.splitRatio);
+    assert.notEqual(ratioAfter, ratioBefore);
+    assert.equal(await page.evaluate(() => {
+        return JSON.parse(sessionStorage.getItem('ncf.admin.pageTabs')).splitGroups
+            .find(group => group.fixedId === Store.state.adminTabs.splitPinnedId).ratio;
+    }), ratioAfter);
 });

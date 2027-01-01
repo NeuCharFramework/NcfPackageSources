@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Извлекает данные с веб-страниц; по умолчанию 20 страниц, максимум 100 страниц за вызов</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Ручной обход</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Настройки обхода</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Начать обход</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Выполняется обход…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Сохранить задачу и результаты</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Сохранять страницы в App_Data</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Время ответа страниц (первые 20)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Результаты обхода</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Время ответа</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Длительность обхода</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Размер страницы</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Сохранённая страница</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Всего страниц</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Успешно</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Ошибки</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Среднее время ответа</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Общий размер</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Общее время</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Задача сохранена</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Файлы страниц сохранены в</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Обход завершён</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Ошибка обхода</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Введите корректный URL HTTP или HTTPS</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>Параметры обхода неверны или превышают допустимые ограничения</value></data>
 
 </root>

@@ -235,6 +235,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         public double SizeKB { get; set; }
         public string ParentUrl { get; set; }
         public int ResponseMillionSeconds { get; set; }
+        public DateTime CrawlTime { get; set; }
+        public long CrawlDurationMilliseconds { get; set; }
         public string LinkText { get; }
 
         //public DateTime CreateTime { get; set; }

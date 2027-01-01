@@ -175,7 +175,8 @@
                                 @RenderSection("breadcrumbs", false)
                             </el-breadcrumb>
                         </div>
-                        <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled">
+                        <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled"
+                             @@mouseleave="Store.state.adminTabs.hoveredTabId = ''">
                             <button type="button" class="admin-page-tabs-arrow"
                                     :title="ncfAdminTabRefreshLabel" :aria-label="ncfAdminTabRefreshLabel"
                                     @@click="ncfRefreshActiveAdminTab">
@@ -200,6 +201,7 @@
                                      :class="[{
                                          'is-active': tab.id === Store.state.adminTabs.activeId
                                              || ncfAdminTabSplitMemberActive(tab.id),
+                                         'is-crumb-visible': ncfAdminTabCrumbVisible(tab.id),
                                          'is-split-active': ncfAdminTabSplitMemberActive(tab.id)
                                      }, ncfAdminTabSplitSide(tab.id)]"
                                      :style="{
@@ -207,12 +209,28 @@
                                          '--admin-tab-accent-secondary': ncfAdminTabAccentSecondaryColor(tab.id)
                                      }"
                                      :draggable="!tab.isShell"
+                                     @@mouseenter="Store.state.adminTabs.hoveredTabId = tab.id"
                                      @@dragstart.stop="ncfStartAdminTabDrag(tab.id, $event)"
                                      @@dragover.stop="ncfAdminTabDragOver($event)"
                                      @@drop.stop="ncfDropAdminTab(tab.id, $event)"
                                      @@dragend="ncfClearAdminTabDrag($event)"
                                      @@dblclick.stop="ncfToggleAdminTabMaximized(tab.id)"
                                      @@contextmenu.stop.prevent="ncfOpenAdminTabContextMenu(tab.id, $event)">
+                                    <transition name="admin-page-tab-crumb">
+                                        <div v-if="tab.menuPath && tab.menuPath.length"
+                                             v-show="ncfAdminTabCrumbVisible(tab.id)"
+                                             class="admin-page-tab-crumb"
+                                             :title="tab.menuPath.join(' / ')"
+                                             :aria-label="tab.menuPath.join(' / ')"
+                                             role="note">
+                                            <span v-for="(segment, segmentIndex) in tab.menuPath"
+                                                  :key="segmentIndex"
+                                                  class="admin-page-tab-crumb-segment">
+                                                <i v-if="segmentIndex" class="el-icon-arrow-right"></i>
+                                                <span>{{ segment }}</span>
+                                            </span>
+                                        </div>
+                                    </transition>
                                     <el-popover v-if="!tab.isShell && (tab.moduleName || ncfAdminTabSplitGroup(tab.id))"
                                                 placement="bottom-start"
                                                 trigger="hover"

@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Extrait des informations Web ; 20 pages par défaut, limité à 100 pages par appel</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Exploration manuelle</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Paramètres d’exploration</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Démarrer l’exploration</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Exploration en cours…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Enregistrer la tâche et les résultats</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Enregistrer les pages dans App_Data</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Temps de réponse (20 premières pages)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Résultats de l’exploration</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Temps de réponse</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Durée d’exploration</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Taille de page</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Page enregistrée</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Pages au total</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Réussies</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Échecs</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Réponse moyenne</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Taille totale</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Durée totale</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Tâche enregistrée</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Pages enregistrées dans</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Exploration terminée</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Échec de l’exploration</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Saisissez une URL HTTP ou HTTPS valide</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>Les paramètres sont invalides ou dépassent les limites autorisées</value></data>
 
 </root>

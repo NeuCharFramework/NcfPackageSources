@@ -1051,6 +1051,115 @@ html.ncf-admin-tab-split-resizing * {
     border-bottom-left-radius: 0;
 }
 
+.admin-page-tab.is-split-left.is-active {
+    z-index: 3;
+}
+
+.admin-page-tab.is-split-right.is-active {
+    z-index: 2;
+}
+
+.admin-page-tab.is-crumb-visible,
+.admin-page-tab.is-split-left.is-crumb-visible,
+.admin-page-tab.is-split-right.is-crumb-visible {
+    z-index: 4;
+}
+
+.admin-page-tab.is-split-left.is-split-active {
+    z-index: 12;
+    border-radius: 8px 0 0 0;
+}
+
+.admin-page-tab.is-split-right.is-split-active {
+    z-index: 11;
+    border-radius: 0 8px 0 0;
+}
+
+.admin-page-tab-crumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    z-index: 0;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    width: max-content;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 1px 4px;
+    overflow: hidden;
+    color: var(--admin-text-secondary, #606266);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    pointer-events: none;
+    transform: translate(var(--admin-tab-crumb-shift, -50%), 0);
+    transform-origin: center bottom;
+}
+
+@supports (color: color-mix(in srgb, red, transparent)) {
+    .admin-page-tab-crumb {
+        background: color-mix(in srgb, var(--admin-tab-accent, #667eea) 12%, transparent);
+        border-color: color-mix(in srgb, var(--admin-tab-accent, #667eea) 12%, transparent);
+    }
+}
+
+.admin-page-tab-crumb-segment {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    vertical-align: middle;
+}
+
+.admin-page-tab-crumb-segment > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.admin-page-tab-crumb-segment > i {
+    flex: 0 0 auto;
+    color: var(--admin-tab-accent, #667eea);
+    font-size: 9px;
+    opacity: .62;
+}
+
+.admin-page-tab.is-split-left.is-split-active .admin-page-tab-crumb {
+    --admin-tab-crumb-shift: 0%;
+    right: 12px;
+    left: auto;
+    max-width: min(360px, calc(50vw - 28px));
+    justify-content: flex-end;
+    text-align: right;
+    transform-origin: right bottom;
+}
+
+.admin-page-tab.is-split-right.is-split-active .admin-page-tab-crumb {
+    --admin-tab-crumb-shift: 0%;
+    right: auto;
+    left: 12px;
+    max-width: min(360px, calc(50vw - 28px));
+    justify-content: flex-start;
+    text-align: left;
+    transform-origin: left bottom;
+}
+
+.admin-page-tab-crumb-enter-active,
+.admin-page-tab-crumb-leave-active {
+    transition: opacity .16s ease, transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+
+.admin-page-tab-crumb-enter,
+.admin-page-tab-crumb-leave-to {
+    opacity: 0;
+    transform: translate(var(--admin-tab-crumb-shift, -50%), 3px) scale(.98);
+}
+
 .admin-page-tab.is-split-left::before,
 .admin-page-tab.is-split-right::before {
     position: absolute;
@@ -1059,13 +1168,43 @@ html.ncf-admin-tab-split-resizing * {
     left: -1px;
     height: 3px;
     background: linear-gradient(90deg, var(--admin-tab-accent, #667eea), var(--admin-tab-accent-secondary, #c0c4cc));
-    border-radius: 4px 4px 0 0;
     content: "";
     pointer-events: none;
 }
 
+.admin-page-tab.is-split-left::before {
+    border-top-left-radius: 8px;
+}
+
 .admin-page-tab.is-split-right::before {
     background: linear-gradient(90deg, var(--admin-tab-accent-secondary, #c0c4cc), var(--admin-tab-accent, #667eea));
+    border-top-right-radius: 8px;
+}
+
+@supports (color: color-mix(in srgb, red, transparent)) {
+    .admin-page-tab.is-split-left::before {
+        background: linear-gradient(90deg, var(--admin-tab-accent, #667eea),
+            color-mix(in srgb, var(--admin-tab-accent, #667eea) 50%, var(--admin-tab-accent-secondary, #c0c4cc)));
+    }
+
+    .admin-page-tab.is-split-right::before {
+        background: linear-gradient(90deg,
+            color-mix(in srgb, var(--admin-tab-accent-secondary, #c0c4cc) 50%, var(--admin-tab-accent, #667eea)),
+            var(--admin-tab-accent, #667eea));
+    }
+
+    .admin-page-tab.is-split-left.is-active,
+    .admin-page-tab.is-split-right.is-active {
+        box-shadow: 0 -5px 16px color-mix(in srgb, var(--admin-tab-accent, #667eea) 32%, transparent),
+            inset 0 1px 0 transparent;
+    }
+
+    .admin-page-tab.is-split-left .admin-page-tab-split-mark {
+        color: color-mix(in srgb, var(--admin-tab-accent, #667eea) 50%, var(--admin-tab-accent-secondary, #c0c4cc));
+        box-shadow: 0 0 10px color-mix(in srgb,
+            color-mix(in srgb, var(--admin-tab-accent, #667eea) 50%, var(--admin-tab-accent-secondary, #c0c4cc)) 40%,
+            transparent);
+    }
 }
 
 .admin-page-tab.is-dragging {
@@ -1079,8 +1218,8 @@ html.ncf-admin-tab-split-resizing * {
 
 .admin-page-tab-split-mark {
     position: absolute;
-    z-index: 4;
-    top: -12px;
+    z-index: 20;
+    top: -16px;
     right: -8px;
     display: inline-flex;
     align-items: center;
@@ -1229,6 +1368,7 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
 }
 
 .admin-page-tab-popover {
+    z-index: 2101 !important;
     padding: 0 !important;
     border: 1px solid #dfe5ef !important;
     border-radius: 10px !important;
@@ -1722,11 +1862,18 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     margin-bottom: 0px !important;
 }
 
+.el-aside-index .el-scrollbar {
+    position: relative;
+    overflow: hidden;
+}
+
 .admin-nav-sticky-ancestors {
     position: absolute;
     z-index: 30;
     display: none;
     flex-direction: column;
+    box-sizing: border-box;
+    max-width: 100%;
     overflow: hidden;
     pointer-events: none;
     background: rgba(38, 54, 79, .98);
@@ -1737,6 +1884,9 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     position: relative;
     flex: 0 0 auto;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .admin-nav-sticky-ancestor > .el-submenu__title {

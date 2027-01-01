@@ -183,7 +183,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 _maxThread = maxThread;
             }
 
-            if (maxDeep > 0)
+            if (maxDeep >= 0)
             {
                 MaxDeep = maxDeep;
             }

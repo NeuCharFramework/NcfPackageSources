@@ -516,6 +516,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent.</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message sending failed.</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Failed to load customer service data.</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>Synchronisation...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
@@ -1437,7 +1438,7 @@
   <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>Ce modèle d’abonnement ne pourra plus être utilisé après suppression. Continuer ?</value></data>
   <data name="Media.UploadTemporary" xml:space="preserve"><value>Téléverser un média temporaire</value></data>
   <data name="Media.DownloadTemporary" xml:space="preserve"><value>Télécharger le média temporaire</value></data>
-  <data name="Media.TemporaryHint" xml:space="preserve"><value>Les médias temporaires expirent après 3 jours et peuvent servir aux messages de service client et aux envois groupés.</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>Les médias temporaires expirent après 3 jours et peuvent servir aux messages de service client et aux envois groupés. Ils n’apparaissent pas dans la liste des médias permanents ci-dessus.</value></data>
   <data name="Media.TemporaryMediaId" xml:space="preserve"><value>media_id temporaire</value></data>
   <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>Choisissez image, voice, video ou thumb.</value></data>
   <data name="Media.TemporaryInvalid" xml:space="preserve"><value>Le type ou la taille du média temporaire n’est pas autorisé.</value></data>

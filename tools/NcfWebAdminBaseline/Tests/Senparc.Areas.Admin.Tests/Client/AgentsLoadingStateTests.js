@@ -30,6 +30,7 @@ const page = fs.readFileSync(pagePath, 'utf8');
 let capturedOptions = null;
 let nextGet = null;
 let nextPost = null;
+let hashChangeHandler = null;
 const success = data => ({ data: { success: true, data } });
 
 function Vue(options) {
@@ -82,6 +83,17 @@ const context = vm.createContext({
     URLSearchParams,
     formatDate(value) { return value; }
 });
+context.location = {
+    _hash: '',
+    get hash() { return this._hash; },
+    set hash(value) {
+        this._hash = value;
+        if (hashChangeHandler) setImmediate(hashChangeHandler);
+    }
+};
+context.addEventListener = (eventName, handler) => {
+    if (eventName === 'hashchange') hashChangeHandler = handler;
+};
 context.window = context;
 
 function deferred() {
@@ -111,6 +123,7 @@ async function run() {
     assert.ok(capturedOptions, 'AgentsManager Vue options should be captured.');
 
     const viewModel = createViewModel();
+    hashChangeHandler = () => viewModel.applyHashRoute();
     assert.strictEqual(viewModel.listLoaded.agent, false);
     assert.strictEqual(viewModel.listLoaded.group, false);
     assert.strictEqual(viewModel.listLoaded.task, false);
@@ -141,6 +154,38 @@ async function run() {
     await taskLoad;
     assert.strictEqual(viewModel.listLoading.task, false);
     assert.strictEqual(viewModel.listLoaded.task, true);
+
+    let routeApplications = 0;
+    viewModel.applyHashRoute = () => { routeApplications += 1; };
+    viewModel.navigateByHash({ tab: 'first', agentId: 7 });
+    assert.strictEqual(routeApplications, 0, 'A changed hash should be applied by its hashchange event, not twice.');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.strictEqual(routeApplications, 1, 'A navigation should apply its route once.');
+
+    viewModel.applyHashRoute = capturedOptions.methods.applyHashRoute.bind(viewModel);
+    viewModel.agentList = [{ id: 7, name: 'Loaded agent' }];
+    viewModel.listLoaded.agent = true;
+    viewModel.tabsActiveName = 'first';
+    viewModel.agentListViewMode = 'panel';
+    context.location._hash = '#tab=first&agentId=7';
+    let unnecessaryListRequests = 0;
+    let detailLoads = 0;
+    viewModel.getAgentListData = async () => { unnecessaryListRequests += 1; };
+    viewModel.getAgentDetailData = () => {
+        detailLoads += 1;
+        viewModel.detailsLoading.agent = true;
+    };
+    viewModel.getGroupListData = () => { };
+    viewModel.clearHistoryTimer = () => { };
+    viewModel.stopAgentGraphPolling = () => { };
+    viewModel.resetAgentDetailsQuery = () => { };
+    viewModel.handleAgentListViewModeChange = () => { };
+    viewModel.syncHashRoute = () => { };
+    await viewModel.applyHashRoute();
+    assert.strictEqual(unnecessaryListRequests, 0, 'Selecting an already loaded agent should not reload the left list.');
+    assert.strictEqual(detailLoads, 1, 'Selecting an agent should start loading its right-side details immediately.');
+    assert.strictEqual(viewModel.listLoading.agent, false, 'The left list must not show a loading mask during detail selection.');
+    assert.strictEqual(viewModel.detailsLoading.agent, true, 'The right detail panel should show its loading mask.');
 
     assert.match(page, /v-else-if="listLoaded\.agent"/);
     assert.match(page, /listLoaded\.agent && agentList\.length === 0/);

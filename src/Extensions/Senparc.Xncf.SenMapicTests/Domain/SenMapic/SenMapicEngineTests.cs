@@ -28,6 +28,17 @@ namespace Senparc.Xncf.SenMapicTests.Domain.SenMapic
         }
 
         [TestMethod]
+        public void Constructor_WithZeroDepth_ShouldCrawlOnlyTheRootPage()
+        {
+            var engine = new SenMapicEngine(
+                serviceProvider: _serviceProvider,
+                urls: new[] { "https://example.com" },
+                maxDeep: 0);
+
+            Assert.AreEqual(0, engine.MaxDeep);
+        }
+
+        [TestMethod]
         public void Build_WithValidUrl_ShouldReturnUrlData()
         {
             // Arrange

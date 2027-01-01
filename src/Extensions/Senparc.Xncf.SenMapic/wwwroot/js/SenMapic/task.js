@@ -93,6 +93,14 @@ new Vue({
                 this.$message.error(ncfT('SenMapic.Message.StartFailed'))
             }
         },
+        handleDetail(row) {
+            const query = new URLSearchParams(window.location.search)
+            const hashQuery = window.location.hash.split('?')[1]
+            const uid = query.get('uid') || (hashQuery ? new URLSearchParams(hashQuery).get('uid') : null)
+            const parameters = new URLSearchParams({ id: row.id })
+            if (uid) parameters.set('uid', uid)
+            window.location.href = `/Admin/SenMapic/Task/Detail?${parameters.toString()}`
+        },
         async handleDelete(row) {
             try {
                 await this.$confirm(ncfT('SenMapic.Message.ConfirmDeleteTask'), ncfT('SenMapic.Common.Prompt'), {

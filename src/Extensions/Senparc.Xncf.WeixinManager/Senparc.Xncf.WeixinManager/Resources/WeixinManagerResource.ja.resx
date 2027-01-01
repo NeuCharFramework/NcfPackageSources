@@ -516,6 +516,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent.</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message sending failed.</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Failed to load customer service data.</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>同期中...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
@@ -1437,7 +1438,7 @@
   <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>削除後はこの購読テンプレートを使用できません。続行しますか？</value></data>
   <data name="Media.UploadTemporary" xml:space="preserve"><value>一時素材をアップロード</value></data>
   <data name="Media.DownloadTemporary" xml:space="preserve"><value>一時素材をダウンロード</value></data>
-  <data name="Media.TemporaryHint" xml:space="preserve"><value>一時素材の有効期限は 3 日で、カスタマーサービスメッセージや一斉送信に使用できます。</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>一時素材は 3 日間有効で、カスタマーサービスメッセージや一斉送信に使用できます。上の永久素材一覧には表示されません。</value></data>
   <data name="Media.TemporaryMediaId" xml:space="preserve"><value>一時素材 media_id</value></data>
   <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>image、voice、video、thumb のいずれかを選択してください。</value></data>
   <data name="Media.TemporaryInvalid" xml:space="preserve"><value>一時素材の種類またはサイズが許可されていません。</value></data>

@@ -31,8 +31,9 @@
                         <el-tag :type="getStatusType(scope.row.status)">{{getStatusText(scope.row.status)}}</el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="@XR["Common.Actions"]" width="200">
+                <el-table-column label="@XR["Common.Actions"]" width="290">
                     <template slot-scope="scope">
+                        <el-button size="mini" type="info" icon="el-icon-view" @@click="handleDetail(scope.row)">@XR["Task.Detail"]</el-button>
                         <el-button size="mini" type="primary" @@click="handleStart(scope.row)" 
                                  :disabled="scope.row.status !== 0">@XR["Common.Start"]</el-button>
                         <el-button size="mini" type="danger" @@click="handleDelete(scope.row)">@XR["Common.Delete"]</el-button>

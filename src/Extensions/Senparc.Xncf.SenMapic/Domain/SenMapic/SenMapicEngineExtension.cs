@@ -325,7 +325,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <returns>A task whose result contains URL status and extracted content metadata.</returns>
         private async Task<UrlData> CrawlUrl(string url, string parentUrl, int deep, bool singleUrl, string linkText)
         {
-
+            var crawlStopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             UrlData urlData = null;
             HttpResponseMessage webResponse = null;
@@ -395,11 +395,13 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (webResponse.StatusCode != HttpStatusCode.OK)
                 {
-                    return new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, (int)TimeSpan.FromTicks(_requestPageTicks).TotalMilliseconds, linkText);
+                    urlData = new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, (int)TimeSpan.FromTicks(_requestPageTicks).TotalMilliseconds, linkText);
+                    return urlData;
                 }
                 else if (!webResponse.Content.Headers.ContentType?.MediaType?.StartsWith("text") ?? true)
                 {
-                    return new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, linkText);
+                    urlData = new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, linkText);
+                    return urlData;
                 }
 
                 //DateTime dt1 = DateTime.Now;
@@ -460,14 +462,14 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     }
                 }
 
-                return new UrlData(url, deep, "", "", result, 0, null, linkText);
+                urlData = new UrlData(url, deep, "", "", result, 0, null, linkText);
             }
             catch (Exception e)
             {
                 var ex = new Exception($"SitemapDebug failed ({url})", e);
 
                 SenparcTrace.BaseExceptionLog(ex);
-                return new UrlData(url, deep, "", "", 0, 0, null, linkText);
+                urlData = new UrlData(url, deep, "", "", 0, 0, null, linkText);
             }
             finally
             {
@@ -478,6 +480,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (urlData != null)
                 {
+                    urlData.CrawlTime = requestStartTime != DateTime.MinValue ? requestStartTime : DateTime.UtcNow;
+                    urlData.CrawlDurationMilliseconds = crawlStopwatch.ElapsedMilliseconds;
                     TotalPageSizeKB += urlData.SizeKB;
 
                     int currentRequestMilliSeconds = (int)(requestEndTime - requestStartTime).TotalMilliseconds;

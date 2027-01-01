@@ -127,12 +127,12 @@ test('固定右侧分栏后激活或打开其他标签会替换左侧，不改�
     assert.equal(state.splitRightId, '/admin/second/index');
 
     state = tabs.activateTab(state, '/admin/first/index');
-    assert.equal(state.splitLeftId, '/admin/second/index');
-    assert.equal(state.splitRightId, '/admin/first/index');
+    assert.equal(state.splitLeftId, '/admin/first/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
 
     state = tabs.openTab(state, '/Admin/Fourth/Index', '第四个', 4, 50, shellHref).state;
-    assert.equal(state.splitLeftId, '/admin/second/index');
-    assert.equal(state.splitRightId, '/admin/fourth/index');
+    assert.equal(state.splitLeftId, '/admin/fourth/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
     assert.equal(state.activeId, '/admin/fourth/index');
 });
 
@@ -161,6 +161,104 @@ test('分栏组合固定会同时固定两个标签，分栏前固定任意一�
     });
     assert.equal(pinned.pinned, true);
     assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [true, true]);
+});
+
+test('多个分栏组合会保留为独立标签，点击任一成员可恢复对应组合', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstGroup = { leftId: state.splitLeftId, rightId: state.splitRightId };
+
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.equal(state.splitActive, false);
+    state = tabs.activateTab(state, '/admin/pair4/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+    assert.equal(state.splitGroups.length, 2);
+
+    state = tabs.activateTab(state, firstGroup.leftId);
+    assert.equal(state.splitActive, true);
+    assert.deepEqual([state.splitLeftId, state.splitRightId], [firstGroup.leftId, firstGroup.rightId]);
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.deepEqual([state.splitLeftId, state.splitRightId].sort(), [
+        '/admin/pair3/index',
+        '/admin/pair4/index'
+    ]);
+});
+
+test('调整分栏比例会保存到当前组合并在重新进入时恢复', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstGroup = { leftId: state.splitLeftId, rightId: state.splitRightId };
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+
+    state = tabs.activateTab(state, firstGroup.leftId);
+    tabs.setSplitRatio(state, 63);
+    assert.equal(state.splitGroups.find(function (group) {
+        return group.leftId === firstGroup.leftId && group.rightId === firstGroup.rightId;
+    }).ratio, 63);
+
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.activateTab(state, firstGroup.leftId);
+    assert.equal(state.splitRatio, 63);
+});
+
+test('活动分栏显示两侧面包屑，悬停组合外标签时只显示该标签', function () {
+    const state = {
+        activeId: 'left',
+        splitActive: true,
+        splitLeftId: 'left',
+        splitRightId: 'right',
+        hoveredTabId: ''
+    };
+
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'other'), false);
+
+    state.hoveredTabId = 'right';
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), true);
+
+    state.hoveredTabId = 'other';
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), false);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), false);
+    assert.equal(tabs.isTabCrumbVisible(state, 'other'), true);
+});
+
+test('已有固定分栏时点击另一个分栏组合会切换到该组合，不替换它的成员', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstLeft = state.splitLeftId;
+    const firstRight = state.splitRightId;
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.activateTab(state, '/admin/pair4/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+    assert.equal(state.splitGroups.length, 2);
+
+    state = tabs.toggleSplitPinned(state, firstLeft).state;
+    state = tabs.activateTab(state, firstLeft);
+    assert.equal(state.splitLeftId, firstLeft);
+    assert.equal(state.splitRightId, firstRight);
+    assert.equal(state.splitPinnedId, firstLeft);
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.deepEqual([state.splitLeftId, state.splitRightId].sort(), [
+        '/admin/pair3/index',
+        '/admin/pair4/index'
+    ]);
+    assert.equal(state.splitPinnedId, '');
 });
 
 test('分栏比例持久化时有边界，退出分栏会清除固定侧', function () {
@@ -293,6 +391,50 @@ test('菜单名称会回填到相同地址的标签', function () {
     ], shellHref);
     assert.equal(applied.activeTab.title, '菜单管理');
     assert.equal(applied.activeTab.menuIndex, '9');
+});
+
+test('首页标签会保留从 XNCF 模块到上级菜单的面包屑路径', function () {
+    const url = '/Admin/XncfModule/Home?uid=media';
+    const state = tabs.openTab(initial(), url, '首页', null, 20, shellHref).state;
+    const applied = tabs.applyMenuTitles(state, [
+        {
+            id: 'module-media',
+            menuName: '素材库',
+            url: '/Admin/XncfModule/Start?uid=media',
+            children: [{
+                id: 'document-management',
+                menuName: '文档管理',
+                url: '',
+                children: [{
+                    id: 'duplicate-module-label',
+                    menuName: '素材库',
+                    url: '',
+                    children: [{
+                        id: 'media-home',
+                        menuName: '首页',
+                        url: url,
+                        children: []
+                    }]
+                }]
+            }]
+        }
+    ], shellHref);
+
+    assert.equal(applied.activeTab.title, '首页');
+    assert.deepEqual(applied.activeTab.menuPath, ['素材库', '文档管理']);
+
+    const restored = initial({
+        storedTabs: [{
+            url: url,
+            title: '首页',
+            moduleName: '素材库',
+            moduleUid: 'media',
+            menuPath: applied.activeTab.menuPath
+        }],
+        openUrl: url
+    });
+    assert.deepEqual(restored.tabs.find(function (tab) { return !tab.isShell; }).menuPath,
+        ['素材库', '文档管理']);
 });
 
 test('XNCF 标签会携带模块名称、注册页面和稳定的 UID 颜色', function () {

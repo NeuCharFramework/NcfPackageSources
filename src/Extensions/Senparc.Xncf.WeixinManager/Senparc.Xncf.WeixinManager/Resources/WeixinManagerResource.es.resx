@@ -516,6 +516,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent.</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message sending failed.</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Failed to load customer service data.</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>Sincronizando...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
@@ -1437,7 +1438,7 @@
   <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>Esta plantilla de suscripción no podrá usarse después de eliminarla. ¿Continuar?</value></data>
   <data name="Media.UploadTemporary" xml:space="preserve"><value>Subir medio temporal</value></data>
   <data name="Media.DownloadTemporary" xml:space="preserve"><value>Descargar medio temporal</value></data>
-  <data name="Media.TemporaryHint" xml:space="preserve"><value>Los medios temporales caducan a los 3 días y pueden usarse en mensajes de atención y envíos masivos.</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>Los medios temporales caducan a los 3 días y pueden usarse en mensajes de atención y envíos masivos. No aparecen en la lista de medios permanentes de arriba.</value></data>
   <data name="Media.TemporaryMediaId" xml:space="preserve"><value>media_id temporal</value></data>
   <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>Elija image, voice, video o thumb.</value></data>
   <data name="Media.TemporaryInvalid" xml:space="preserve"><value>El tipo o tamaño del medio temporal no está permitido.</value></data>

@@ -54,6 +54,7 @@ var Store = new Vuex.Store({
             enabled: false,
             shellId: '',
             activeId: '',
+            hoveredTabId: '',
             tabs: [],
             maximized: false,
             maximizedTabId: '',

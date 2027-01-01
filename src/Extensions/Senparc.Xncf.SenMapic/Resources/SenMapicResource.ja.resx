@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Web ページ情報を取得します。省略時は 20 ページ、1 回あたり最大 100 ページです</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>手動クロール</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>クロール設定</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>クロール開始</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>クロール中…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>タスクと結果を保存</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>ページを App_Data に保存</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>ページ応答時間（上位 20 件）</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>クロール結果</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>応答時間</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>クロール所要時間</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>ページサイズ</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>保存ページ</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>ページ合計</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>成功</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>失敗</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>平均応答時間</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>合計サイズ</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>合計所要時間</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>保存済みタスク</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>ページ保存先</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>クロールが完了しました</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>クロールに失敗しました</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>有効な HTTP または HTTPS URL を入力してください</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>クロール設定が無効か、許可された上限を超えています</value></data>
 
 </root>

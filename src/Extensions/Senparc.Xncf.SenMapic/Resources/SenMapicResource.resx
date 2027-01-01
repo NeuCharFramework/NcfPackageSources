@@ -291,5 +291,29 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>爬取网页信息；省略页数时默认抓取 20 页，单次最多抓取 100 页</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>手动爬取</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>爬取设置</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>开始爬取</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>正在爬取…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>保存任务及爬取结果</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>将网页文件保存到 App_Data</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>各网页响应时间（前 20 项）</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>爬取结果</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>响应时间</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>爬取耗时</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>网页大小</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>网页文件</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>网页总数</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>成功</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>失败</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>平均响应时间</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>数据总量</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>总耗时</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>已保存任务</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>网页文件目录</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>爬取完成</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>爬取失败</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>请输入有效的 HTTP 或 HTTPS 网址</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>爬取参数无效或超出允许范围</value></data>
 
 </root>

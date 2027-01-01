@@ -131,7 +131,7 @@ var AgentsAppMethodsCore = {
     },
     setHashRoute(route) {
       if (this.isApplyingHashRoute) {
-        return
+        return false
       }
       const params = new URLSearchParams()
       if (route.tab) {
@@ -154,9 +154,10 @@ var AgentsAppMethodsCore = {
       }
       const nextHash = params.toString()
       if ((window.location.hash || '').replace(/^#/, '') === nextHash) {
-        return
+        return false
       }
       window.location.hash = nextHash
+      return true
     },
     buildCurrentRoute(extra = {}) {
       const route = {
@@ -192,8 +193,9 @@ var AgentsAppMethodsCore = {
       this.setHashRoute(this.buildCurrentRoute(extra))
     },
     navigateByHash(route) {
-      this.setHashRoute(route)
-      this.applyHashRoute()
+      if (!this.setHashRoute(route)) {
+        this.applyHashRoute()
+      }
     },
     async applyHashRoute() {
       if (this.isApplyingHashRoute) {
@@ -226,8 +228,11 @@ var AgentsAppMethodsCore = {
 
         if (tab === 'first') {
           if (route.view === 'edit' && route.agentId) {
-            await this.getAgentListData('agent')
-            const editAgent = (this.agentList || []).find(item => item.id === route.agentId)
+            let editAgent = (this.agentList || []).find(item => item.id === route.agentId)
+            if (!this.listLoaded.agent || !editAgent) {
+              await this.getAgentListData('agent')
+              editAgent = (this.agentList || []).find(item => item.id === route.agentId)
+            }
             if (editAgent) {
               await this.handleEditDrawerOpenBtn('drawerAgent', editAgent)
             }
@@ -235,8 +240,11 @@ var AgentsAppMethodsCore = {
           }
           this.handleAgentListViewModeChange(['three', 'stats'].includes(route.view) ? route.view : 'panel', true)
           if (route.agentId) {
-            await this.getAgentListData('agent')
-            const idx = (this.agentList || []).findIndex(item => item.id === route.agentId)
+            let idx = (this.agentList || []).findIndex(item => item.id === route.agentId)
+            if (!this.listLoaded.agent || idx < 0) {
+              await this.getAgentListData('agent')
+              idx = (this.agentList || []).findIndex(item => item.id === route.agentId)
+            }
             if (idx >= 0) {
               this.handleAgentView(this.agentList[idx], idx, true)
             }

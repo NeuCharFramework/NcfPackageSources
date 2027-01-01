@@ -77,7 +77,7 @@ test('active module menu blends its module accent into purple, with purple fallb
     assert.match(skin, /\.el-menu-item\.is-active\s*\{[\s\S]*linear-gradient\(135deg, var\(--admin-nav-xncf-color, #667eea\), rgba\(118, 75, 162, \.92\)\)/);
 });
 
-test('sidebar pins ancestors as soon as the sticky stack obscures them and stays inside the scroll content', function () {
+test('sidebar pins ancestors from the exposed row below the stack and clips to the scrollbar shell', function () {
     const script = fs.readFileSync(navMenuScriptPath, 'utf8');
     const css = fs.readFileSync(layoutCssPath, 'utf8');
     const darkTheme = fs.readFileSync(
@@ -86,15 +86,21 @@ test('sidebar pins ancestors as soon as the sticky stack obscures them and stays
 
     assert.match(script, /function stickyAncestorTitles\(scrollWrap, stickyHeight\)/);
     assert.match(script, /var visibleTop = viewport\.top \+ stickyHeight/);
-    assert.match(script, /titleRect\.top < visibleTop && submenuRect\.bottom > visibleTop/);
+    assert.match(script, /document\.elementFromPoint\(scanX\[xIndex\], y\)/);
+    assert.match(script, /hit\.closest\('\.el-submenu__title, \.el-menu-item'\)/);
+    assert.match(script, /titleRect\.top \+ titleRect\.height \* 0\.8 <= visibleTop &&\s*submenuRect\.bottom > visibleTop/);
     assert.match(script, /while \(submenu && scrollWrap\.contains\(submenu\)\)/);
     assert.match(script, /ancestors\.push\(title\)/);
     assert.match(script, /ancestors\.reverse\(\)/);
     assert.match(script, /function updateStickyNavAncestors\(scrollWrap\)/);
-    assert.match(script, /overlay\.style\.width = scrollWrap\.clientWidth \+ 'px'/);
+    assert.match(script, /var overlayHost = scrollbar && scrollbar\.classList\.contains\('el-scrollbar'\)/);
+    assert.match(script, /overlayHost\.appendChild\(overlay\)/);
+    assert.match(script, /hostRect\.right - viewport\.left/);
     assert.match(script, /for \(var pass = 0; pass <= scrollWrap\.querySelectorAll\('\.el-submenu'\)\.length; pass \+= 1\)/);
     assert.match(script, /new MutationObserver/);
+    assert.match(css, /\.el-aside-index \.el-scrollbar\s*\{[\s\S]*overflow:\s*hidden/);
     assert.match(css, /\.admin-nav-sticky-ancestors\s*\{[\s\S]*position:\s*absolute/);
+    assert.match(css, /max-width:\s*100%/);
     assert.match(css, /\.admin-nav-sticky-ancestor\s*>\s*\.el-submenu__title/);
     assert.match(darkTheme, /html\[data-admin-theme="dark"\] \.admin-nav-sticky-ancestors/);
 });

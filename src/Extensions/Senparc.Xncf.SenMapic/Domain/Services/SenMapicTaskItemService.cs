@@ -70,15 +70,18 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="task">The parent crawl task.</param>
         /// <param name="urlDatas">Collected URL data keyed by URL.</param>
         /// <returns>A task that completes after all items are saved.</returns>
-        public async Task SaveTaskItemsAsync(SenMapicTask task, Dictionary<string, UrlData> urlDatas)
+        public async Task SaveTaskItemsAsync(SenMapicTask task, Dictionary<string, UrlData> urlDatas, bool includeHtml = true)
         {
             var itemList = new List<SenMapicTaskItem>();
             foreach (var urlData in urlDatas)
             {
-                var taskItem = new SenMapicTaskItem(task, urlData.Value);
+                var taskItem = new SenMapicTaskItem(task, urlData.Value, includeHtml);
                 itemList.Add(taskItem);
             }
-            await base.SaveObjectListAsync(itemList);
+            if (itemList.Count > 0)
+            {
+                await base.SaveObjectListAsync(itemList);
+            }
         }
 
     }

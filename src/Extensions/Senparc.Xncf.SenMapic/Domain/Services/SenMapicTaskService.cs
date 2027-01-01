@@ -121,9 +121,10 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                 try
                 {
                     var result = engine.Build();
+                    await _senMapicTaskIitemService.SaveTaskItemsAsync(task, result);
                     await SaveTaskStateAsync(task, t =>
                     {
-                        t.IncrementCrawledPages();
+                        t.SetCrawledPages(result.Count);
                         t.Complete();
                     });
                 }
@@ -132,6 +133,40 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                     await SaveTaskStateAsync(task, t => t.Error(ex.Message));
                 }
             });
+        }
+
+        /// <summary>
+        /// Marks a manually-run task as started before its crawl is executed by the caller.
+        /// </summary>
+        /// <param name="task">The persisted manual crawl task.</param>
+        public Task BeginManualTaskAsync(SenMapicTask task)
+        {
+            return SaveTaskStateAsync(task, t => t.Start());
+        }
+
+        /// <summary>
+        /// Persists manual crawl metadata without storing raw HTML in the database and completes the task.
+        /// </summary>
+        /// <param name="task">The persisted manual crawl task.</param>
+        /// <param name="results">The URL results returned by the crawler.</param>
+        public async Task CompleteManualTaskAsync(SenMapicTask task, Dictionary<string, UrlData> results)
+        {
+            await _senMapicTaskIitemService.SaveTaskItemsAsync(task, results, includeHtml: false);
+            await SaveTaskStateAsync(task, t =>
+            {
+                t.SetCrawledPages(results.Count);
+                t.Complete();
+            });
+        }
+
+        /// <summary>
+        /// Marks a manually-run task as failed and stores the failure message.
+        /// </summary>
+        /// <param name="task">The persisted manual crawl task.</param>
+        /// <param name="message">The failure message.</param>
+        public Task FailManualTaskAsync(SenMapicTask task, string message)
+        {
+            return SaveTaskStateAsync(task, t => t.Error(message));
         }
 
     }

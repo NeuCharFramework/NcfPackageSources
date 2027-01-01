@@ -1,8 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.16</Version>
-		<PackageReleaseNotes>[2027-01-02] Keep scrolled-out parent menu levels visible in the Admin sidebar.
+		<Version>1.2.1-preview.25</Version>
+		<PackageReleaseNotes>[2027-01-02] Center and deduplicate tab breadcrumbs; show both split-pane paths outward from the divider.
+		    [2027-01-02] Preserve square inner corners and split-marker stacking on selected tab groups.
+		    [2027-01-02] Show smooth parent-menu breadcrumbs above Admin tabs on hover and for the active tab.
+		    [2027-01-02] Keep Admin split-tab popovers above the pane divider.
+		    [2027-01-02] Refine split-tab glow alignment, stacking, and color transition.
+		    [2027-01-02] Float sidebar parent menus after most of the title is scrolled out.
+		    [2027-01-02] Persist adjusted split ratios for each Admin tab group.
+		    [2027-01-02] Fix sidebar sticky ancestor timing and keep the overlay inside the scrollbar viewport.
+		    [2027-01-02] Preserve multiple split tab groups and support pane pinning and drag-safe resizing.
+		    [2027-01-02] Keep scrolled-out parent menu levels visible in the Admin sidebar.
 		    [2027-01-02] Improve Admin tabs with reorder, side-by-side split panes, and adjustable split sizing.
 		    [2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.

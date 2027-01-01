@@ -10,6 +10,9 @@
     Modified by: Senparc - 20261227
     Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
 
+    Modified by: Senparc - 20270102
+    Change description: Align module metadata with WorkBuddy and CodeBuddy connector scope.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Configuration;
@@ -30,9 +33,9 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
     public override string Name => "Senparc.Xncf.WorkBuddy";
     public override string Uid => "A3E7D0B2-4B4F-4D44-9A2C-7C4A1E6B8F20";
     public override string Version => "0.1.1-preview.11";
-    public override string MenuName => "CodeBuddy Code";
+    public override string MenuName => "WorkBuddy";
     public override string Icon => "fa fa-terminal";
-    public override string Description => "Connect to CodeBuddy Code and inspect runs from NCF.";
+    public override string Description => "Connect to WorkBuddy Managed Agents and CodeBuddy Code from NCF.";
 
     public override IServiceCollection AddXncfModule(
         IServiceCollection services,
