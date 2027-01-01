@@ -264,7 +264,9 @@
             splitLeftId: state.splitLeftId || '',
             splitRightId: state.splitRightId || '',
             splitPinnedId: state.splitPinnedId || '',
+            splitActive: !!state.splitActive,
             splitRatio: normalizeSplitRatio(state.splitRatio),
+            splitGroups: cloneSplitGroups(state.splitGroups, state),
             tabs: (state.tabs || []).map(function (tab) {
                 return {
                     id: tab.id,
@@ -300,46 +302,185 @@
         return isFinite(ratio) ? Math.min(76, Math.max(24, ratio)) : 50;
     }
 
+    function splitGroupKey(leftId, rightId) {
+        return [leftId, rightId].sort().join('\u001f');
+    }
+
+    function cloneSplitGroups(groups, state) {
+        var source = Array.isArray(groups) ? groups : [];
+        if (!source.length && state && state.splitLeftId && state.splitRightId) {
+            source = [{
+                leftId: state.splitLeftId,
+                rightId: state.splitRightId,
+                fixedId: state.splitPinnedId,
+                ratio: state.splitRatio
+            }];
+        }
+        return source.filter(function (group) {
+            return group && group.leftId && group.rightId && group.leftId !== group.rightId;
+        }).map(function (group) {
+            return {
+                leftId: group.leftId,
+                rightId: group.rightId,
+                fixedId: group.fixedId || '',
+                ratio: normalizeSplitRatio(group.ratio)
+            };
+        });
+    }
+
+    function splitGroupForTab(state, id) {
+        return (state.splitGroups || []).find(function (group) {
+            return group.leftId === id || group.rightId === id;
+        }) || null;
+    }
+
+    function activeSplitGroup(state) {
+        if (!state.splitLeftId || !state.splitRightId) {
+            return null;
+        }
+        return (state.splitGroups || []).find(function (group) {
+            return group.leftId === state.splitLeftId && group.rightId === state.splitRightId;
+        }) || null;
+    }
+
+    function saveActiveSplit(state) {
+        var group = activeSplitGroup(state);
+        if (!group) {
+            return;
+        }
+        group.fixedId = state.splitPinnedId || '';
+        group.ratio = normalizeSplitRatio(state.splitRatio);
+    }
+
+    function selectSplitGroup(state, group, active) {
+        state.splitLeftId = group.leftId;
+        state.splitRightId = group.rightId;
+        state.splitPinnedId = group.fixedId || '';
+        state.splitRatio = normalizeSplitRatio(group.ratio);
+        state.splitActive = active !== false;
+        state.tabs.forEach(function (tab) {
+            if (tab.id === group.leftId || tab.id === group.rightId) {
+                tab.loaded = true;
+            }
+        });
+        return state;
+    }
+
+    function deactivateSplit(state) {
+        saveActiveSplit(state);
+        state.splitActive = false;
+        return state;
+    }
+
+    function removeSplitGroup(state, group) {
+        if (!group) {
+            return;
+        }
+        state.splitGroups = state.splitGroups.filter(function (item) {
+            return splitGroupKey(item.leftId, item.rightId) !== splitGroupKey(group.leftId, group.rightId);
+        });
+        if (state.splitLeftId === group.leftId && state.splitRightId === group.rightId) {
+            state.splitLeftId = '';
+            state.splitRightId = '';
+            state.splitPinnedId = '';
+            state.splitActive = false;
+        }
+    }
+
+    function normalizeSplitGroups(state) {
+        state.splitGroups = cloneSplitGroups(state.splitGroups, state).filter(function (group) {
+            var left = state.tabs.find(function (tab) { return tab.id === group.leftId; });
+            var right = state.tabs.find(function (tab) { return tab.id === group.rightId; });
+            return left && right && !left.isShell && !right.isShell;
+        });
+        var claimed = Object.create(null);
+        state.splitGroups = state.splitGroups.filter(function (group) {
+            if (claimed[group.leftId] || claimed[group.rightId]) {
+                return false;
+            }
+            claimed[group.leftId] = true;
+            claimed[group.rightId] = true;
+            if (group.fixedId !== group.leftId && group.fixedId !== group.rightId) {
+                group.fixedId = '';
+            }
+            var left = state.tabs.find(function (tab) { return tab.id === group.leftId; });
+            var right = state.tabs.find(function (tab) { return tab.id === group.rightId; });
+            if (left.pinned || right.pinned) {
+                left.pinned = true;
+                right.pinned = true;
+            }
+            return true;
+        });
+        if (!activeSplitGroup(state)) {
+            state.splitLeftId = '';
+            state.splitRightId = '';
+            state.splitPinnedId = '';
+            state.splitActive = false;
+        } else {
+            var selected = activeSplitGroup(state);
+            state.splitPinnedId = selected.fixedId || '';
+            if (state.splitPinnedId !== selected.leftId && state.splitPinnedId !== selected.rightId) {
+                state.splitPinnedId = '';
+            }
+        }
+        arrangeSplitTabs(state);
+        return state;
+    }
+
     function clearSplit(state) {
+        var group = activeSplitGroup(state);
+        if (group) {
+            removeSplitGroup(state, group);
+        }
         state.splitLeftId = '';
         state.splitRightId = '';
         state.splitPinnedId = '';
+        state.splitActive = false;
         return state;
     }
 
     function arrangeSplitTabs(state) {
-        var left = state.tabs.find(function (tab) { return tab.id === state.splitLeftId; });
-        var right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
-        if (!left || !right || left.isShell || right.isShell || left.id === right.id) {
-            return clearSplit(state);
-        }
-        if (state.splitPinnedId &&
-            state.splitPinnedId !== left.id && state.splitPinnedId !== right.id) {
-            state.splitPinnedId = '';
-        }
-        if (state.splitPinnedId) {
-            if (state.splitPinnedId === right.id) {
-                state.splitLeftId = right.id;
-                state.splitRightId = left.id;
+        (state.splitGroups || []).forEach(function (group) {
+            var left = state.tabs.find(function (tab) { return tab.id === group.leftId; });
+            var right = state.tabs.find(function (tab) { return tab.id === group.rightId; });
+            if (!left || !right) {
+                return;
             }
-        } else if (left.pinned !== right.pinned) {
-            if (right.pinned) {
-                state.splitLeftId = right.id;
-                state.splitRightId = left.id;
-            }
-        }
-        right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
-        var rightIndex = state.tabs.indexOf(right);
-        state.tabs.splice(rightIndex, 1);
-        var leftIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitLeftId; });
-        state.tabs.splice(leftIndex + 1, 0, right);
+            var rightIndex = state.tabs.indexOf(right);
+            state.tabs.splice(rightIndex, 1);
+            var leftIndex = state.tabs.findIndex(function (tab) { return tab.id === group.leftId; });
+            state.tabs.splice(leftIndex + 1, 0, right);
+        });
         return state;
     }
 
     function applySplit(state, leftId, rightId, pinnedId) {
+        var existingGroup = splitGroupForTab(state, leftId);
+        if (existingGroup) {
+            removeSplitGroup(state, existingGroup);
+        }
+        existingGroup = splitGroupForTab(state, rightId);
+        if (existingGroup) {
+            removeSplitGroup(state, existingGroup);
+        }
+        var left = state.tabs.find(function (tab) { return tab.id === leftId; });
+        var right = state.tabs.find(function (tab) { return tab.id === rightId; });
+        var groupPinned = !!(left && left.pinned || right && right.pinned);
+        if (left && right && groupPinned) {
+            left.pinned = true;
+            right.pinned = true;
+        }
+        var group = {
+            leftId: leftId,
+            rightId: rightId,
+            fixedId: pinnedId || '',
+            ratio: normalizeSplitRatio(state.splitRatio)
+        };
+        state.splitGroups.push(group);
         state.splitLeftId = leftId;
         state.splitRightId = rightId;
-        state.splitPinnedId = pinnedId || '';
+        state.splitPinnedId = group.fixedId;
+        state.splitActive = true;
         state.tabs.forEach(function (tab) {
             if (tab.id === leftId || tab.id === rightId) {
                 tab.loaded = true;
@@ -350,24 +491,82 @@
 
     function routeOpenedTab(state, id) {
         if (id === state.shellId) {
-            clearSplit(state);
+            deactivateSplit(state);
             state.activeId = id;
             return state;
         }
-        if (state.splitPinnedId && id !== state.splitPinnedId) {
-            var fixedId = state.splitPinnedId;
-            applySplit(state, fixedId, id, fixedId);
-        } else if (id !== state.splitLeftId && id !== state.splitRightId) {
-            clearSplit(state);
+        var group = splitGroupForTab(state, id);
+        if (group) {
+            selectSplitGroup(state, group, true);
+            state.activeId = id;
+            return state;
         }
+        var currentGroup = activeSplitGroup(state);
+        if (currentGroup && currentGroup.fixedId) {
+            selectSplitGroup(state, currentGroup, true);
+            var replaceId = currentGroup.fixedId === currentGroup.leftId
+                ? currentGroup.rightId
+                : currentGroup.leftId;
+            if (id !== replaceId) {
+                var previous = state.tabs.find(function (tab) { return tab.id === replaceId; });
+                var wasGroupPinned = !!(state.tabs.find(function (tab) {
+                    return tab.id === currentGroup.leftId;
+                }) || {}).pinned;
+                if (previous) {
+                    previous.pinned = false;
+                }
+                currentGroup[currentGroup.leftId === replaceId ? 'leftId' : 'rightId'] = id;
+                currentGroup.ratio = state.splitRatio;
+                state.splitLeftId = currentGroup.leftId;
+                state.splitRightId = currentGroup.rightId;
+                state.splitPinnedId = currentGroup.fixedId;
+                state.splitActive = true;
+                var replacement = state.tabs.find(function (tab) { return tab.id === id; });
+                if (replacement && state.tabs.some(function (tab) {
+                    return tab.id === currentGroup.leftId || tab.id === currentGroup.rightId;
+                })) {
+                    replacement.loaded = true;
+                    replacement.pinned = wasGroupPinned;
+                }
+                arrangeSplitTabs(state);
+            }
+            state.activeId = id;
+            return state;
+        }
+        deactivateSplit(state);
         state.activeId = id;
         return state;
     }
 
-    function normalizePinnedTabs(tabs) {
+    function normalizePinnedTabs(tabs, splitGroups) {
         var pinnedCount = 0;
+        var grouped = Object.create(null);
+        (splitGroups || []).forEach(function (group) {
+            grouped[group.leftId] = group;
+            grouped[group.rightId] = group;
+        });
+        var countedGroups = Object.create(null);
         (tabs || []).forEach(function (tab) {
             if (tab.isShell || !tab.pinned) {
+                return;
+            }
+            var group = grouped[tab.id];
+            if (group) {
+                var key = splitGroupKey(group.leftId, group.rightId);
+                if (countedGroups[key]) {
+                    return;
+                }
+                countedGroups[key] = true;
+                pinnedCount += 1;
+                var left = tabs.find(function (item) { return item.id === group.leftId; });
+                var right = tabs.find(function (item) { return item.id === group.rightId; });
+                if (pinnedCount <= MAX_PINNED_TABS) {
+                    if (left) left.pinned = true;
+                    if (right) right.pinned = true;
+                } else {
+                    if (left) left.pinned = false;
+                    if (right) right.pinned = false;
+                }
                 return;
             }
             pinnedCount += 1;
@@ -513,7 +712,8 @@
                 tab.title = homeTitle;
             }
         });
-        tabs = pinHomeTab(normalizePinnedTabs(tabs));
+        var splitGroups = cloneSplitGroups(settings.splitGroups, settings);
+        tabs = pinHomeTab(normalizePinnedTabs(tabs, splitGroups));
 
         var activeId = shell.id;
         var opened = settings.openUrl ? parseAdminUrl(settings.openUrl, settings.shellHref) : null;
@@ -557,7 +757,7 @@
             }
         });
 
-        return arrangeSplitTabs({
+        var initialState = normalizeSplitGroups({
             enabled: true,
             shellId: shell.id,
             activeId: activeId,
@@ -566,9 +766,13 @@
             splitLeftId: settings.splitLeftId || '',
             splitRightId: settings.splitRightId || '',
             splitPinnedId: settings.splitPinnedId || '',
+            splitActive: !!settings.splitActive,
             splitRatio: normalizeSplitRatio(settings.splitRatio),
-            tabs: pinHomeTab(normalizePinnedTabs(trimTabs(tabs, activeId, shell.id)))
+            splitGroups: splitGroups,
+            tabs: pinHomeTab(normalizePinnedTabs(
+                trimTabs(tabs, activeId, shell.id), splitGroups))
         });
+        return routeOpenedTab(initialState, activeId);
     }
 
     function openTab(state, rawUrl, title, menuIndex, now, baseHref) {
@@ -639,8 +843,10 @@
         });
         current.tabs.push(created);
         routeOpenedTab(current, created.id);
+        normalizeSplitGroups(current);
         current.tabs = pinHomeTab(normalizePinnedTabs(
-            trimTabs(current.tabs, current.activeId, current.shellId)));
+            trimTabs(current.tabs, current.activeId, current.shellId), current.splitGroups));
+        normalizeSplitGroups(current);
         var active = null;
         current.tabs.forEach(function (tab) {
             if (tab.id === current.activeId) {
@@ -664,18 +870,7 @@
         if (!found) {
             return current;
         }
-        if (found.isShell) {
-            clearSplit(current);
-            current.activeId = found.id;
-        } else if (current.splitPinnedId && found.id !== current.splitPinnedId) {
-            applySplit(current, current.splitPinnedId, found.id, current.splitPinnedId);
-            current.activeId = found.id;
-        } else if (found.id === current.splitLeftId || found.id === current.splitRightId) {
-            current.activeId = found.id;
-        } else {
-            clearSplit(current);
-            current.activeId = found.id;
-        }
+        routeOpenedTab(current, found.id);
         return current;
     }
 
@@ -685,14 +880,20 @@
         if (!target || target.isShell) {
             return { state: current, changed: false };
         }
-        if (current.splitPinnedId && id !== current.splitPinnedId) {
-            applySplit(current, current.splitPinnedId, id, current.splitPinnedId);
+        var existingGroup = splitGroupForTab(current, id);
+        if (existingGroup) {
+            selectSplitGroup(current, existingGroup, true);
             current.activeId = id;
             return { state: current, changed: true };
         }
-        if (id === current.splitLeftId || id === current.splitRightId) {
+        var currentGroup = activeSplitGroup(current);
+        if (current.splitActive && currentGroup && currentGroup.fixedId) {
+            var fixed = currentGroup.fixedId;
+            var leftId = fixed === currentGroup.leftId ? fixed : id;
+            var rightId = fixed === currentGroup.rightId ? fixed : id;
+            applySplit(current, leftId, rightId, fixed);
             current.activeId = id;
-            return { state: current, changed: false };
+            return { state: current, changed: true };
         }
         var partner = current.tabs.find(function (tab) {
             return !tab.isShell && tab.id === current.activeId && tab.id !== id;
@@ -708,6 +909,10 @@
         if (!partner) {
             return { state: current, changed: false };
         }
+        var overlappingGroup = splitGroupForTab(current, partner.id);
+        if (overlappingGroup) {
+            removeSplitGroup(current, overlappingGroup);
+        }
         var left = partner;
         var right = target;
         if (target.pinned && !partner.pinned) {
@@ -715,32 +920,31 @@
             right = partner;
         }
         applySplit(current, left.id, right.id, '');
+        normalizeSplitGroups(current);
         current.activeId = target.id;
         return { state: current, changed: true };
     }
 
     function toggleSplitPinned(state, id) {
         var current = cloneState(state);
-        if (id !== current.splitLeftId && id !== current.splitRightId) {
+        var group = splitGroupForTab(current, id);
+        if (!group) {
             return { state: current, changed: false, pinned: false };
         }
-        if (current.splitPinnedId === id) {
-            current.splitPinnedId = '';
-            return { state: current, changed: true, pinned: false };
+        group.fixedId = group.fixedId === id ? '' : id;
+        if (current.splitLeftId === group.leftId && current.splitRightId === group.rightId) {
+            selectSplitGroup(current, group, true);
+            current.activeId = id;
         }
-        if (id === current.splitRightId) {
-            var leftId = current.splitLeftId;
-            current.splitLeftId = current.splitRightId;
-            current.splitRightId = leftId;
-        }
-        current.splitPinnedId = id;
-        arrangeSplitTabs(current);
-        return { state: current, changed: true, pinned: true };
+        saveActiveSplit(current);
+        return { state: current, changed: true, pinned: group.fixedId === id };
     }
 
-    function exitSplit(state) {
+    function exitSplit(state, id) {
         var current = cloneState(state);
-        clearSplit(current);
+        var group = id ? splitGroupForTab(current, id) : activeSplitGroup(current);
+        removeSplitGroup(current, group);
+        normalizeSplitGroups(current);
         return current;
     }
 
@@ -751,25 +955,32 @@
         }
         var source = current.tabs.find(function (tab) { return tab.id === sourceId; });
         var target = current.tabs.find(function (tab) { return tab.id === targetId; });
+        if (!source || !target || source.isShell || target.isShell) {
+            return current;
+        }
+        var sourceGroup = splitGroupForTab(current, source.id);
+        var targetGroup = splitGroupForTab(current, target.id);
         var splitHasPinnedTab = current.tabs.some(function (tab) {
-            return (tab.id === current.splitLeftId || tab.id === current.splitRightId) && tab.pinned;
+            return tab.pinned && splitGroupForTab(current, tab.id);
         });
         function inPinnedDisplayGroup(tab) {
             return tab.pinned || (splitHasPinnedTab &&
-                (tab.id === current.splitLeftId || tab.id === current.splitRightId));
+                !!splitGroupForTab(current, tab.id));
         }
-        if (!source || !target || source.isShell || target.isShell ||
-            inPinnedDisplayGroup(source) !== inPinnedDisplayGroup(target)) {
+        if (inPinnedDisplayGroup(source) !== inPinnedDisplayGroup(target)) {
             return current;
         }
         var movingIds = [source.id];
-        if (source.id === current.splitLeftId || source.id === current.splitRightId) {
-            movingIds = [current.splitLeftId, current.splitRightId];
+        if (sourceGroup) {
+            movingIds = [sourceGroup.leftId, sourceGroup.rightId];
         }
         if (movingIds.indexOf(target.id) >= 0) {
             return current;
         }
         var moving = current.tabs.filter(function (tab) { return movingIds.indexOf(tab.id) >= 0; });
+        if (movingIds.indexOf(target.id) >= 0 || targetGroup) {
+            return current;
+        }
         current.tabs = current.tabs.filter(function (tab) { return movingIds.indexOf(tab.id) < 0; });
         var targetIndex = current.tabs.findIndex(function (tab) { return tab.id === target.id; });
         var insertAt = targetIndex + (after ? 1 : 0);
@@ -794,9 +1005,10 @@
         }
         var closingActive = current.activeId === id;
         var closingMaximized = current.maximizedTabId === id;
-        if (id === current.splitLeftId || id === current.splitRightId) {
-            clearSplit(current);
-        }
+        var removedGroups = current.splitGroups.filter(function (group) {
+            return group.leftId === id || group.rightId === id;
+        });
+        removedGroups.forEach(function (group) { removeSplitGroup(current, group); });
         current.tabs.splice(index, 1);
         if (closingMaximized) {
             current.maximized = false;
@@ -810,6 +1022,7 @@
                     tab.loaded = true;
                 }
             });
+            routeOpenedTab(current, neighbor.id);
         }
         return current;
     }
@@ -826,30 +1039,26 @@
             return current;
         }
 
+        var targetGroup = splitGroupForTab(current, target.id);
         current.tabs = current.tabs.filter(function (tab) {
-            return tab.isShell || tab.pinned || tab.id === target.id;
+            return tab.isShell || tab.pinned || tab.id === target.id
+                || targetGroup && (tab.id === targetGroup.leftId || tab.id === targetGroup.rightId);
         });
-        if (!current.tabs.some(function (tab) { return tab.id === current.splitLeftId; }) ||
-            !current.tabs.some(function (tab) { return tab.id === current.splitRightId; })) {
-            clearSplit(current);
-        }
+        normalizeSplitGroups(current);
         current.activeId = target.id;
         current.tabs.forEach(function (tab) {
             if (tab.id === current.activeId && !tab.isShell) {
                 tab.loaded = true;
             }
         });
+        routeOpenedTab(current, current.activeId);
         if (current.maximizedTabId && !current.tabs.some(function (tab) {
             return tab.id === current.maximizedTabId;
         })) {
             current.maximized = false;
             current.maximizedTabId = '';
         }
-        if (!current.tabs.some(function (tab) { return tab.id === current.splitLeftId; }) ||
-            !current.tabs.some(function (tab) { return tab.id === current.splitRightId; })) {
-            clearSplit(current);
-        }
-        return current;
+        return normalizeSplitGroups(current);
     }
 
     function toggleTabPinned(state, id) {
@@ -863,23 +1072,51 @@
         if (!target || target.isShell) {
             return { state: current, changed: false, pinned: false, limitReached: false, tab: target };
         }
-        if (!target.pinned) {
-            var pinnedCount = current.tabs.filter(function (tab) {
-                return !tab.isShell && tab.pinned;
-            }).length;
+        var group = splitGroupForTab(current, id);
+        var targets = group
+            ? current.tabs.filter(function (tab) { return tab.id === group.leftId || tab.id === group.rightId; })
+            : [target];
+        var currentlyPinned = targets.some(function (tab) { return tab.pinned; });
+        if (!currentlyPinned) {
+            var pinnedCount = countPinnedUnits(current, group);
             if (pinnedCount >= MAX_PINNED_TABS) {
                 return { state: current, changed: false, pinned: false, limitReached: true, tab: target };
             }
         }
-        target.pinned = !target.pinned;
+        targets.forEach(function (tab) { tab.pinned = !currentlyPinned; });
+        normalizeSplitGroups(current);
         arrangeSplitTabs(current);
         return {
             state: current,
             changed: true,
-            pinned: target.pinned,
+            pinned: !currentlyPinned,
             limitReached: false,
             tab: target
         };
+    }
+
+    function countPinnedUnits(state, excludedGroup) {
+        var seen = Object.create(null);
+        var count = 0;
+        state.tabs.forEach(function (tab) {
+            if (!tab.pinned || tab.isShell) {
+                return;
+            }
+            var group = splitGroupForTab(state, tab.id);
+            if (group) {
+                if (excludedGroup && splitGroupKey(group.leftId, group.rightId) ===
+                    splitGroupKey(excludedGroup.leftId, excludedGroup.rightId)) {
+                    return;
+                }
+                var key = splitGroupKey(group.leftId, group.rightId);
+                if (seen[key]) {
+                    return;
+                }
+                seen[key] = true;
+            }
+            count += 1;
+        });
+        return count;
     }
 
     function toggleTabMaximized(state, id) {
@@ -1164,22 +1401,36 @@
                 splitLeftId: parsed && parsed.splitLeftId || '',
                 splitRightId: parsed && parsed.splitRightId || '',
                 splitPinnedId: parsed && parsed.splitPinnedId || '',
+                splitActive: !!(parsed && parsed.splitActive),
                 splitRatio: normalizeSplitRatio(parsed && parsed.splitRatio),
+                splitGroups: cloneSplitGroups(parsed && parsed.splitGroups, parsed),
                 tabs: parsed && Array.isArray(parsed.tabs) ? parsed.tabs : []
             };
         } catch (error) {
-            return { activeId: '', splitLeftId: '', splitRightId: '', splitPinnedId: '', splitRatio: 50, tabs: [] };
+            return {
+                activeId: '',
+                splitLeftId: '',
+                splitRightId: '',
+                splitPinnedId: '',
+                splitActive: false,
+                splitRatio: 50,
+                splitGroups: [],
+                tabs: []
+            };
         }
     }
 
     function writeStorage(state) {
         try {
+            saveActiveSplit(state);
             root.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
                 activeId: state.activeId,
                 splitLeftId: state.splitLeftId || '',
                 splitRightId: state.splitRightId || '',
                 splitPinnedId: state.splitPinnedId || '',
+                splitActive: !!state.splitActive,
                 splitRatio: normalizeSplitRatio(state.splitRatio),
+                splitGroups: cloneSplitGroups(state.splitGroups),
                 tabs: (state.tabs || []).map(function (tab) {
                     return {
                         id: tab.id,
@@ -1220,7 +1471,12 @@
         current.splitLeftId = next.splitLeftId || '';
         current.splitRightId = next.splitRightId || '';
         current.splitPinnedId = next.splitPinnedId || '';
+        current.splitActive = !!next.splitActive;
         current.splitRatio = normalizeSplitRatio(next.splitRatio);
+        current.splitGroups.splice(0, current.splitGroups.length);
+        cloneSplitGroups(next.splitGroups).forEach(function (group) {
+            current.splitGroups.push(group);
+        });
         var ordered = [];
         (next.tabs || []).forEach(function (tab) {
             var found = null;
@@ -1658,7 +1914,9 @@
             splitLeftId: stored.splitLeftId,
             splitRightId: stored.splitRightId,
             splitPinnedId: stored.splitPinnedId,
+            splitActive: stored.splitActive,
             splitRatio: stored.splitRatio,
+            splitGroups: stored.splitGroups,
             openUrl: currentUrl.searchParams.get('ncfOpen') || hashPage,
             homeTitle: textOf('home', '首页'),
             untitledTitle: textOf('untitled', '未命名页面'),
@@ -1769,17 +2027,12 @@
 
         root.ncfToggleAdminTabSplit = function (id) {
             var current = snapshot();
-            var result;
-            if (id === current.splitLeftId || id === current.splitRightId) {
-                result = { state: exitSplit(current), changed: true };
-            } else {
-                result = splitTabs(current, id);
-            }
+            var result = splitTabs(current, id);
             root.ncfCloseAdminTabContextMenu();
             if (!result.changed) {
                 return false;
             }
-            publish(result.state, result.state.splitLeftId ? 'split' : 'unsplit');
+            publish(result.state, 'split');
             return true;
         };
 
@@ -1790,6 +2043,15 @@
                 return false;
             }
             publish(result.state, result.pinned ? 'split-pin' : 'split-unpin');
+            return true;
+        };
+
+        root.ncfDissolveAdminTabSplit = function (id) {
+            var current = snapshot();
+            if (!splitGroupForTab(current, id)) {
+                return false;
+            }
+            publish(exitSplit(current, id), 'unsplit');
             return true;
         };
 
@@ -1820,6 +2082,10 @@
                 return;
             }
             var pointerId = event.pointerId;
+            var divider = event.currentTarget;
+            if (pointerId !== undefined && divider.setPointerCapture) {
+                divider.setPointerCapture(pointerId);
+            }
             function resize(moveEvent) {
                 if (pointerId !== undefined && moveEvent.pointerId !== pointerId) {
                     return;
@@ -1831,16 +2097,20 @@
                 if (pointerId !== undefined && endEvent.pointerId !== pointerId) {
                     return;
                 }
-                root.document.removeEventListener('pointermove', resize);
-                root.document.removeEventListener('pointerup', finish);
-                root.document.removeEventListener('pointercancel', finish);
+                divider.removeEventListener('pointermove', resize);
+                divider.removeEventListener('pointerup', finish);
+                divider.removeEventListener('pointercancel', finish);
+                if (pointerId !== undefined && divider.hasPointerCapture &&
+                    divider.hasPointerCapture(pointerId)) {
+                    divider.releasePointerCapture(pointerId);
+                }
                 root.document.documentElement.classList.remove('ncf-admin-tab-split-resizing');
                 writeStorage(snapshot());
             }
             root.document.documentElement.classList.add('ncf-admin-tab-split-resizing');
-            root.document.addEventListener('pointermove', resize);
-            root.document.addEventListener('pointerup', finish);
-            root.document.addEventListener('pointercancel', finish);
+            divider.addEventListener('pointermove', resize);
+            divider.addEventListener('pointerup', finish);
+            divider.addEventListener('pointercancel', finish);
         };
 
         root.ncfNudgeAdminTabSplit = function (event) {
@@ -2093,8 +2363,8 @@
                 });
             }
             if (frame.title !== tab.title) frame.title = tab.title;
-            var splitLeft = tab.id === state.splitLeftId;
-            var splitRight = tab.id === state.splitRightId;
+            var splitLeft = state.splitActive && tab.id === state.splitLeftId;
+            var splitRight = state.splitActive && tab.id === state.splitRightId;
             frame.classList.toggle('is-split-left', splitLeft);
             frame.classList.toggle('is-split-right', splitRight);
             frame.style.display = tab.id === activeId || splitLeft || splitRight ? '' : 'none';
@@ -2125,17 +2395,61 @@
                 root.ncfToggleAdminTabSplitPinned(id);
             }
         };
+        root.Vue.prototype.ncfDissolveAdminTabSplit = function (id) {
+            if (typeof root.ncfDissolveAdminTabSplit === 'function') {
+                root.ncfDissolveAdminTabSplit(id);
+            }
+        };
         root.Vue.prototype.ncfAdminTabAccentSecondaryColor = function (id) {
             var state = snapshot();
-            if (id === state.splitLeftId) {
-                var right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
-                return right && right.accentColor || '#c0c4cc';
+            var group = splitGroupForTab(state, id);
+            if (!group) return '#c0c4cc';
+            var partnerId = group.leftId === id ? group.rightId : group.leftId;
+            var partner = state.tabs.find(function (tab) { return tab.id === partnerId; });
+            return partner && partner.accentColor || '#c0c4cc';
+        };
+        root.Vue.prototype.ncfAdminTabSplitGroup = function (id) {
+            return splitGroupForTab(snapshot(), id);
+        };
+        root.Vue.prototype.ncfAdminTabSplitSide = function (id) {
+            var group = splitGroupForTab(snapshot(), id);
+            return group ? (group.leftId === id ? 'is-split-left' : 'is-split-right') : '';
+        };
+        root.Vue.prototype.ncfAdminTabSplitMemberActive = function (id) {
+            var state = snapshot();
+            var group = splitGroupForTab(state, id);
+            return !!(state.splitActive && group &&
+                group.leftId === state.splitLeftId && group.rightId === state.splitRightId);
+        };
+        root.Vue.prototype.ncfAdminTabSplitPinned = function (id) {
+            var group = splitGroupForTab(snapshot(), id);
+            return !!(group && group.fixedId === id);
+        };
+        root.Vue.prototype.ncfAdminTabSplitResizeLabelForSide = function (side) {
+            return textOf(side === 'left' ? 'splitFixLeft' : 'splitFixRight',
+                side === 'left' ? '固定左侧' : '固定右侧');
+        };
+        root.Vue.prototype.ncfAdminTabSplitUnpinLabel = function () {
+            return textOf('splitUnpin', '取消固定分栏位置');
+        };
+        root.Vue.prototype.ncfAdminTabSplitDissolveLabel = function () {
+            return textOf('splitDissolve', '解散分栏');
+        };
+        root.Vue.prototype.ncfAdminTabSplitFixedLabel = function (id) {
+            var group = splitGroupForTab(snapshot(), id);
+            if (group && group.fixedId === id) {
+                return textOf('splitUnpin', '取消固定分栏位置');
             }
-            if (id === state.splitRightId) {
-                var left = state.tabs.find(function (tab) { return tab.id === state.splitLeftId; });
-                return left && left.accentColor || '#c0c4cc';
-            }
-            return '#c0c4cc';
+            return textOf(group && group.leftId === id ? 'splitFixLeft' : 'splitFixRight',
+                group && group.leftId === id ? '固定左侧' : '固定右侧');
+        };
+        root.Vue.prototype.ncfAdminTabSplitGroupPinned = function (id) {
+            var state = snapshot();
+            var group = splitGroupForTab(state, id);
+            if (!group) return false;
+            var left = state.tabs.find(function (tab) { return tab.id === group.leftId; });
+            var right = state.tabs.find(function (tab) { return tab.id === group.rightId; });
+            return !!(left && right && left.pinned && right.pinned);
         };
         root.Vue.prototype.ncfStartAdminTabSplitResize = function (event) {
             if (typeof root.ncfStartAdminTabSplitResize === 'function') {
@@ -2261,6 +2575,11 @@
         root.Vue.prototype.ncfAdminTabPinSplitLabel = textOf('pinSplit', '固定此分栏');
         root.Vue.prototype.ncfAdminTabUnpinSplitLabel = textOf('unpinSplit', '取消固定此分栏');
         root.Vue.prototype.ncfAdminTabSplitResizeLabel = textOf('splitResize', '拖动调整分栏宽度（左右方向键）');
+        root.Vue.prototype.ncfAdminTabSplitLabel = textOf('split', '在左右分栏中打开');
+        root.Vue.prototype.ncfAdminTabSplitFixLeftLabel = textOf('splitFixLeft', '固定左侧');
+        root.Vue.prototype.ncfAdminTabSplitFixRightLabel = textOf('splitFixRight', '固定右侧');
+        root.Vue.prototype.ncfAdminTabSplitUnpinLabel = textOf('splitUnpin', '取消固定分栏位置');
+        root.Vue.prototype.ncfAdminTabSplitDissolveLabel = textOf('splitDissolve', '解散分栏');
         if (root.Vue.mixin) {
             root.Vue.mixin({
                 mounted: function () {

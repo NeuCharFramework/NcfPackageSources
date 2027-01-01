@@ -172,6 +172,10 @@
   <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Закрепить эту панель</value></data>
   <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Открепить эту панель</value></data>
   <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Изменить ширину панелей (стрелки влево/вправо)</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>Закрепить левую панель</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>Закрепить правую панель</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>Открепить панель</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>Выйти из режима разделения</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Прокрутить вкладки влево</value>
   </data>

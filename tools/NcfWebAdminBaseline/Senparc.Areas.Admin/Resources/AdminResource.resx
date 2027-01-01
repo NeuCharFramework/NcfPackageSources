@@ -172,6 +172,10 @@
   <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>固定此分栏</value></data>
   <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>取消固定此分栏</value></data>
   <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>拖动调整分栏宽度（左右方向键）</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>固定左侧</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>固定右侧</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>取消固定分栏位置</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>解散分栏</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>向左查看标签</value>
   </data>

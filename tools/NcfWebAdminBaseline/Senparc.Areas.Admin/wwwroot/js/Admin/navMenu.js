@@ -128,8 +128,9 @@ function scrollNavMenuItemIntoView(index) {
     });
 }
 
-function stickyAncestorTitles(scrollWrap) {
+function stickyAncestorTitles(scrollWrap, stickyHeight) {
     var viewport = scrollWrap.getBoundingClientRect();
+    var visibleTop = viewport.top + stickyHeight;
     var rows = Array.prototype.slice.call(
         scrollWrap.querySelectorAll('.el-submenu__title, .el-menu-item'));
     var firstVisible = null;
@@ -137,7 +138,7 @@ function stickyAncestorTitles(scrollWrap) {
     for (var index = 0; index < rows.length; index += 1) {
         var rect = rows[index].getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0 &&
-            rect.bottom > viewport.top && rect.top < viewport.bottom) {
+            rect.bottom > visibleTop && rect.top < viewport.bottom) {
             firstVisible = rows[index];
             break;
         }
@@ -157,7 +158,7 @@ function stickyAncestorTitles(scrollWrap) {
         if (title && submenu.classList.contains('is-opened')) {
             var titleRect = title.getBoundingClientRect();
             var submenuRect = submenu.getBoundingClientRect();
-            if (titleRect.bottom <= viewport.top + 1 && submenuRect.bottom > viewport.top + 1) {
+            if (titleRect.top < visibleTop && submenuRect.bottom > visibleTop) {
                 ancestors.push(title);
             }
         }
@@ -188,16 +189,45 @@ function updateStickyNavAncestors(scrollWrap) {
     var asideRect = aside.getBoundingClientRect();
     overlay.style.top = (viewport.top - asideRect.top) + 'px';
     overlay.style.left = (viewport.left - asideRect.left) + 'px';
-    overlay.style.width = viewport.width + 'px';
+    overlay.style.width = scrollWrap.clientWidth + 'px';
 
-    var ancestors = stickyAncestorTitles(scrollWrap);
-    var signature = ancestors.map(function (title) {
-        return [
-            title.parentElement.getAttribute('data-menu-index') || '',
-            title.textContent.trim(),
-            Math.round(title.getBoundingClientRect().height)
-        ].join(':');
-    }).join('|');
+    var stickyHeight = overlay.offsetHeight;
+    if (stickyHeight <= 0) {
+        var firstTitle = scrollWrap.querySelector('.el-submenu__title');
+        stickyHeight = firstTitle ? firstTitle.getBoundingClientRect().height : 44;
+    }
+
+    var ancestors = [];
+    var signature = '';
+    var seenSignatures = Object.create(null);
+    for (var pass = 0; pass <= scrollWrap.querySelectorAll('.el-submenu').length; pass += 1) {
+        ancestors = stickyAncestorTitles(scrollWrap, stickyHeight);
+        signature = ancestors.map(function (title) {
+            return [
+                title.parentElement.getAttribute('data-menu-index') || '',
+                title.textContent.trim(),
+                Math.round(title.getBoundingClientRect().height)
+            ].join(':');
+        }).join('|');
+
+        if (seenSignatures[signature]) {
+            break;
+        }
+        seenSignatures[signature] = true;
+
+        var nextStickyHeight = ancestors.reduce(function (height, title) {
+            var titleRect = title.getBoundingClientRect();
+            var computedStyle = window.getComputedStyle(title);
+            return height
+                + titleRect.height
+                + (parseFloat(computedStyle.marginTop) || 0)
+                + (parseFloat(computedStyle.marginBottom) || 0);
+        }, 0);
+        if (Math.abs(nextStickyHeight - stickyHeight) < 1) {
+            break;
+        }
+        stickyHeight = nextStickyHeight;
+    }
 
     if (overlay._ncfNavStickySignature !== signature) {
         overlay.textContent = '';

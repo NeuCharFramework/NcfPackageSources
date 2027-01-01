@@ -96,6 +96,68 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
         }
 
         [TestMethod]
+        public async Task ListCanSkipCountApiOnLaterPages()
+        {
+            var api = new FakeMediaApi
+            {
+                OthersResult = new MediaList_OthersResult
+                {
+                    errcode = (ReturnCode)0,
+                    total_count = 21,
+                    item_count = 1,
+                    item = new List<MediaList_Others_Item>
+                    {
+                        new() { media_id = "media-image-21", name = "logo.png" }
+                    }
+                }
+            };
+            var service = new WeixinMediaInventoryService(
+                new FakeMediaAccountProvider(CreateAccount()), api, new FakeMediaAuditSink());
+
+            var result = await service.ListAsync(12, "image", 2, 20, "admin", includeCounts: false);
+
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(0, api.CountCalls);
+            Assert.AreEqual(21, result.Counts.ImageCount);
+            Assert.AreEqual(-1, result.Counts.VoiceCount);
+        }
+
+        [TestMethod]
+        public async Task ListReturnsItemsWhenTheCountEndpointQuotaIsExhausted()
+        {
+            var api = new FakeMediaApi
+            {
+                CountResult = new GetMediaCountResultJson
+                {
+                    errcode = (ReturnCode)45009,
+                    errmsg = "reach max api daily quota limit"
+                },
+                OthersResult = new MediaList_OthersResult
+                {
+                    errcode = (ReturnCode)0,
+                    total_count = 1,
+                    item_count = 1,
+                    item = new List<MediaList_Others_Item>
+                    {
+                        new() { media_id = "media-image-1", name = "logo.png" }
+                    }
+                }
+            };
+            var audit = new FakeMediaAuditSink();
+            var service = new WeixinMediaInventoryService(
+                new FakeMediaAccountProvider(CreateAccount()), api, audit);
+
+            var result = await service.ListAsync(12, "image", 1, 20, "admin");
+
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual("media-image-1", result.Items.Single().MediaId);
+            Assert.AreEqual(1, result.Counts.ImageCount);
+            Assert.AreEqual(-1, result.Counts.VoiceCount);
+            Assert.IsTrue(audit.Records.Any(z =>
+                z.Action == "official-account.media.inventory.count" && !z.Success));
+        }
+
+        [TestMethod]
         public async Task DeleteRequiresExplicitConfirmationAndAuditsSdkFailure()
         {
             var api = new FakeMediaApi
@@ -180,6 +242,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
         private sealed class FakeMediaApi : IWeixinMediaApiClient
         {
             public string LastAppId { get; private set; }
+            public int CountCalls { get; private set; }
             public int LastOffset { get; private set; }
             public int LastCount { get; private set; }
             public string LastDeletedMediaId { get; private set; }
@@ -195,6 +258,7 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
             public Task<GetMediaCountResultJson> CountAsync(
                 string accessTokenOrAppId, int timeOut)
             {
+                CountCalls++;
                 LastAppId = accessTokenOrAppId;
                 return Task.FromResult(CountResult);
             }

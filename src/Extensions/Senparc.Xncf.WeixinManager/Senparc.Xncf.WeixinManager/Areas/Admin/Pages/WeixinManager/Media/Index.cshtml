@@ -103,11 +103,11 @@
         </el-table>
         <el-empty v-if="!items.length" :description="ncfST('Media.Empty')"></el-empty>
         <div class="filter-container" style="margin-top: 12px;">
-            <span>image: {{ counts.image }}</span>
-            <span style="margin-left: 12px;">voice: {{ counts.voice }}</span>
-            <span style="margin-left: 12px;">video: {{ counts.video }}</span>
+            <span>image: {{ counts.image < 0 ? 'n/a' : counts.image }}</span>
+            <span style="margin-left: 12px;">voice: {{ counts.voice < 0 ? 'n/a' : counts.voice }}</span>
+            <span style="margin-left: 12px;">video: {{ counts.video < 0 ? 'n/a' : counts.video }}</span>
             <span style="margin-left: 12px;">thumb: {{ counts.thumb < 0 ? 'n/a' : counts.thumb }}</span>
-            <span style="margin-left: 12px;">news: {{ counts.news }}</span>
+            <span style="margin-left: 12px;">news: {{ counts.news < 0 ? 'n/a' : counts.news }}</span>
             <span v-if="!localOnlyIncluded" style="margin-left: 12px;">{{ ncfST('Media.LocalOnlyHint') }}</span>
         </div>
         <el-pagination
@@ -162,7 +162,13 @@
                         .then(res => {
                             const body = (res.data || {}).data || {};
                             this.items = body.items || [];
-                            this.counts = body.counts || this.counts;
+                            if (body.counts) {
+                                const counts = Object.assign({}, this.counts);
+                                ['image', 'voice', 'video', 'thumb', 'news'].forEach(type => {
+                                    if (body.counts[type] >= 0) counts[type] = body.counts[type];
+                                });
+                                this.counts = counts;
+                            }
                             this.total = body.total || 0;
                             this.localOnlyIncluded = body.localOnlyIncluded !== false;
                             this.remoteAvailable = body.remoteAvailable !== false;

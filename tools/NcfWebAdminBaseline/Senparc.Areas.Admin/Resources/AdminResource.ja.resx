@@ -172,6 +172,10 @@
   <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>このペインを固定</value></data>
   <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>このペインの固定を解除</value></data>
   <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>分割幅を調整（左右方向キー）</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>左ペインを固定</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>右ペインを固定</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>ペインの固定を解除</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>分割表示を終了</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>タブを左へ</value>
   </data>

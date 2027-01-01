@@ -85,7 +85,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string operatorName)
         {
             var remote = await _inventory.ListAsync(
-                accountId, mediaType, page, pageSize, operatorName).ConfigureAwait(false);
+                accountId, mediaType, page, pageSize, operatorName, includeCounts: page == 1)
+                .ConfigureAwait(false);
             var localAssets = await LoadLocalAssetsAsync(accountId).ConfigureAwait(false);
             var localSnapshots = localAssets.Select(ToSnapshot).ToList();
             if (!remote.Success)

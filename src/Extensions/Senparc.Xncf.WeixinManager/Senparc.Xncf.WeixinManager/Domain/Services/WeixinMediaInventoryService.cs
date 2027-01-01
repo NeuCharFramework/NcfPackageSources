@@ -287,7 +287,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string mediaType,
             int page,
             int pageSize,
-            string operatorName)
+            string operatorName,
+            bool includeCounts = true)
         {
             const string action = "official-account.media.inventory.list";
             string normalizedType;
@@ -308,27 +309,25 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 accountId, operatorName, action).ConfigureAwait(false);
             try
             {
-                var countResult = ToCountResult(
-                    await _api.CountAsync(account.AppId, DefaultTimeout).ConfigureAwait(false));
-                if (!countResult.Success)
+                var counts = UnknownCounts;
+                if (includeCounts)
                 {
-                    var countFailure = new WeixinMediaInventoryResult(
-                        false,
-                        normalizedType,
-                        page,
-                        pageSize,
-                        0,
-                        0,
-                        false,
-                        countResult.Counts,
-                        Array.Empty<WeixinMediaItem>(),
-                        countResult.ErrorCode,
-                        countResult.ErrorMessage);
-                    await RecordAsync(
-                        account, operatorName, action, false,
-                        $"type:{normalizedType};page:{page};page_size:{pageSize}",
-                        countResult.ErrorCode).ConfigureAwait(false);
-                    return countFailure;
+                    var countResult = ToCountResult(
+                        await _api.CountAsync(account.AppId, DefaultTimeout).ConfigureAwait(false));
+                    if (countResult.Success)
+                    {
+                        counts = countResult.Counts;
+                    }
+                    else
+                    {
+                        await RecordAsync(
+                            account,
+                            operatorName,
+                            "official-account.media.inventory.count",
+                            false,
+                            $"type:{normalizedType};page:{page};page_size:{pageSize}",
+                            countResult.ErrorCode).ConfigureAwait(false);
+                    }
                 }
 
                 var listResult = normalizedType == "news"
@@ -339,7 +338,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                         normalizedType,
                         page,
                         pageSize,
-                        countResult.Counts)
+                        counts)
                     : ToOthersInventoryResult(
                         await _api.ListOthersAsync(
                             account.AppId,
@@ -350,7 +349,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                         normalizedType,
                         page,
                         pageSize,
-                        countResult.Counts);
+                        counts);
 
                 await RecordAsync(
                     account,
@@ -551,7 +550,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 pageSize,
                 response.total_count,
                 response.item_count,
-                counts,
+                WithCurrentTypeCount(mediaType, response.total_count, counts),
                 items);
         }
 
@@ -598,8 +597,23 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 pageSize,
                 response.total_count,
                 response.item_count,
-                counts,
+                WithCurrentTypeCount(mediaType, response.total_count, counts),
                 items);
+        }
+
+        private static WeixinMediaCounts WithCurrentTypeCount(
+            string mediaType, int totalCount, WeixinMediaCounts counts)
+        {
+            totalCount = Math.Max(0, totalCount);
+            return mediaType switch
+            {
+                "image" => counts with { ImageCount = totalCount },
+                "voice" => counts with { VoiceCount = totalCount },
+                "video" => counts with { VideoCount = totalCount },
+                "thumb" => counts with { ThumbCount = totalCount },
+                "news" => counts with { NewsCount = totalCount },
+                _ => counts
+            };
         }
 
         private static WeixinMediaInventoryResult CreateInventoryResult(
@@ -730,5 +744,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 exception.GetType().Name);
 
         private static readonly WeixinMediaCounts EmptyCounts = new(0, 0, 0, -1, 0);
+        private static readonly WeixinMediaCounts UnknownCounts = new(-1, -1, -1, -1, -1);
     }
 }

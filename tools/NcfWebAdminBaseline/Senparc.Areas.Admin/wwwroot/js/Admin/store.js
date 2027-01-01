@@ -61,6 +61,8 @@ var Store = new Vuex.Store({
             splitRightId: '',
             splitPinnedId: '',
             splitRatio: 50,
+            splitActive: false,
+            splitGroups: [],
             contextMenu: {
                 visible: false,
                 x: 0,
@@ -170,7 +172,15 @@ var Store = new Vuex.Store({
         },
         adminTabContextInSplit: function (state) {
             var tabId = state.adminTabs.contextMenu.tabId;
-            return tabId === state.adminTabs.splitLeftId || tabId === state.adminTabs.splitRightId;
+            return state.adminTabs.splitGroups.some(function (group) {
+                return group.leftId === tabId || group.rightId === tabId;
+            });
+        },
+        adminTabContextSplitGroup: function (state) {
+            var tabId = state.adminTabs.contextMenu.tabId;
+            return state.adminTabs.splitGroups.find(function (group) {
+                return group.leftId === tabId || group.rightId === tabId;
+            }) || null;
         },
         navMenuRenderKey: function (state) {
             var keyword = String(state.navMenu.searchKeyword || '').trim();

@@ -172,6 +172,10 @@
   <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Fijar este panel</value></data>
   <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Desfijar este panel</value></data>
   <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Redimensionar paneles (teclas de flecha izquierda/derecha)</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>Mantener fijo el panel izquierdo</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>Mantener fijo el panel derecho</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>Desfijar panel</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>Salir de la vista dividida</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Desplazar pestañas a la izquierda</value>
   </data>

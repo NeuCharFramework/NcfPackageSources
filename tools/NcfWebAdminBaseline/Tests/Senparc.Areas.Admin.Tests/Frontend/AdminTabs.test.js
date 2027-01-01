@@ -103,11 +103,16 @@ test('分栏会保留两个已加载的页面，并在普通标签切换时退�
 
     const switched = tabs.activateTab(split, '/admin/first/index');
     assert.equal(switched.activeId, '/admin/first/index');
-    assert.equal(switched.splitLeftId, '');
-    assert.equal(switched.splitRightId, '');
+    assert.equal(switched.splitLeftId, '/admin/third/index');
+    assert.equal(switched.splitRightId, '/admin/second/index');
+    assert.equal(switched.splitActive, false);
+    const restored = tabs.activateTab(switched, split.splitLeftId);
+    assert.equal(restored.splitActive, true);
+    assert.equal(restored.splitLeftId, split.splitLeftId);
+    assert.equal(restored.splitRightId, split.splitRightId);
 });
 
-test('固定分栏后激活或打开其他标签会替换非固定侧，且固定侧始终在左侧', function () {
+test('固定右侧分栏后激活或打开其他标签会替换左侧，不改变固定方向', function () {
     let state = initial();
     state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
     state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
@@ -118,7 +123,8 @@ test('固定分栏后激活或打开其他标签会替换非固定侧，且固�
     state = pinned.state;
     assert.equal(pinned.pinned, true);
     assert.equal(state.splitPinnedId, '/admin/second/index');
-    assert.equal(state.splitLeftId, '/admin/second/index');
+    assert.equal(state.splitLeftId, '/admin/third/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
 
     state = tabs.activateTab(state, '/admin/first/index');
     assert.equal(state.splitLeftId, '/admin/second/index');
@@ -128,6 +134,33 @@ test('固定分栏后激活或打开其他标签会替换非固定侧，且固�
     assert.equal(state.splitLeftId, '/admin/second/index');
     assert.equal(state.splitRightId, '/admin/fourth/index');
     assert.equal(state.activeId, '/admin/fourth/index');
+});
+
+test('分栏组合固定会同时固定两个标签，分栏前固定任意一项会固定整个组合', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/first/index').state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+
+    let members = state.tabs.filter(function (tab) {
+        return tab.id === state.splitLeftId || tab.id === state.splitRightId;
+    });
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [true, true]);
+
+    const unpinned = tabs.toggleTabPinned(state, state.splitRightId);
+    members = unpinned.state.tabs.filter(function (tab) {
+        return tab.id === unpinned.state.splitLeftId || tab.id === unpinned.state.splitRightId;
+    });
+    assert.equal(unpinned.pinned, false);
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [false, false]);
+
+    const pinned = tabs.toggleTabPinned(unpinned.state, unpinned.state.splitLeftId);
+    members = pinned.state.tabs.filter(function (tab) {
+        return tab.id === pinned.state.splitLeftId || tab.id === pinned.state.splitRightId;
+    });
+    assert.equal(pinned.pinned, true);
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [true, true]);
 });
 
 test('分栏比例持久化时有边界，退出分栏会清除固定侧', function () {
@@ -163,7 +196,7 @@ test('不同固定状态的分栏标签在显示顺序中仍保持相邻', funct
     const leftIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitLeftId; });
     const rightIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitRightId; });
     assert.equal(state.tabs[leftIndex].pinned, true);
-    assert.equal(state.tabs[rightIndex].pinned, false);
+    assert.equal(state.tabs[rightIndex].pinned, true);
     assert.equal(rightIndex, leftIndex + 1);
 });
 

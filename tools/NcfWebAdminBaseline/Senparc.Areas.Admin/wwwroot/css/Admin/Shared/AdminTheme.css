@@ -152,6 +152,28 @@ html[data-admin-theme="dark"] .admin-page-tab-split-mark {
     border-color: var(--admin-border) !important;
 }
 
+html[data-admin-theme="dark"] .admin-page-tab-split-actions {
+    border-top-color: var(--admin-border);
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-split-actions-title,
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button {
+    color: var(--admin-text-secondary);
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button:hover,
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button:focus,
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button.is-fixed {
+    color: var(--admin-link);
+    background: var(--admin-surface-muted);
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button.is-danger:hover,
+html[data-admin-theme="dark"] .admin-page-tab-split-actions button.is-danger:focus {
+    color: #ff9a9a;
+    background: rgba(245, 108, 108, .14);
+}
+
 html[data-admin-theme="dark"] .admin-tab-split-divider > span {
     background: rgba(183, 199, 222, .32);
 }

@@ -172,6 +172,10 @@
   <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Fixer ce volet</value></data>
   <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Détacher ce volet</value></data>
   <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Redimensionner les volets (flèches gauche/droite)</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>Fixer le volet gauche</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>Fixer le volet droit</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>Détacher le volet</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>Quitter la vue fractionnée</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Onglets vers la gauche</value>
   </data>

@@ -1421,6 +1421,56 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     font-size: 12px;
 }
 
+.admin-page-tab-split-actions {
+    display: grid;
+    gap: 3px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e4e7ed;
+}
+
+.admin-page-tab-split-actions-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+    color: #606266;
+    font-size: 11px;
+}
+
+.admin-page-tab-split-actions-title i {
+    color: #667eea;
+}
+
+.admin-page-tab-split-actions button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 28px;
+    padding: 4px 7px;
+    color: #606266;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.admin-page-tab-split-actions button:hover,
+.admin-page-tab-split-actions button:focus,
+.admin-page-tab-split-actions button.is-fixed {
+    color: #409eff;
+    background: #f0f7ff;
+    outline: none;
+}
+
+.admin-page-tab-split-actions button.is-danger:hover,
+.admin-page-tab-split-actions button.is-danger:focus {
+    color: #f56c6c;
+    background: #fef0f0;
+}
+
 .admin-content.is-tab-frame {
     position: relative;
     display: flex;
