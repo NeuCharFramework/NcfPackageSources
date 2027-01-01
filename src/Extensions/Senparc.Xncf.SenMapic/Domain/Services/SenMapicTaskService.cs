@@ -22,6 +22,12 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Capture active task URL results for live progress display.
+
+    Modified by: Senparc - 20270102
+    Change description: Persist stopped-task state after saving all completed crawl results.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -117,6 +123,8 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                 maxDeep: task.MaxDeep,
                 maxPageCount: task.MaxPageCount
             );
+            var liveProgress = SenMapicTaskLiveProgressStore.Start(task.Id, engine);
+            engine.UrlCrawled += liveProgress.AddItem;
 
 
             _ = Task.Run(async () =>
@@ -128,12 +136,23 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                     await SaveTaskStateAsync(task, t =>
                     {
                         t.SetCrawledPages(result.Count);
-                        t.Complete();
+                        if (engine.IsStopRequested)
+                        {
+                            t.Stop();
+                        }
+                        else
+                        {
+                            t.Complete();
+                        }
                     });
                 }
                 catch (Exception ex)
                 {
                     await SaveTaskStateAsync(task, t => t.Error(ex.Message));
+                }
+                finally
+                {
+                    SenMapicTaskLiveProgressStore.Remove(task.Id);
                 }
             });
         }
@@ -152,14 +171,22 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// </summary>
         /// <param name="task">The persisted manual crawl task.</param>
         /// <param name="results">The URL results returned by the crawler.</param>
-        public async Task CompleteManualTaskAsync(SenMapicTask task, Dictionary<string, UrlData> results)
+        public async Task CompleteManualTaskAsync(SenMapicTask task, Dictionary<string, UrlData> results, bool stopped = false)
         {
             await _senMapicTaskIitemService.SaveTaskItemsAsync(task, results, includeHtml: false);
             await SaveTaskStateAsync(task, t =>
             {
                 t.SetCrawledPages(results.Count);
-                t.Complete();
+                if (stopped)
+                {
+                    t.Stop();
+                }
+                else
+                {
+                    t.Complete();
+                }
             });
+            SenMapicTaskLiveProgressStore.Remove(task.Id);
         }
 
         /// <summary>
@@ -169,6 +196,7 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="message">The failure message.</param>
         public Task FailManualTaskAsync(SenMapicTask task, string message)
         {
+            SenMapicTaskLiveProgressStore.Remove(task.Id);
             return SaveTaskStateAsync(task, t => t.Error(message));
         }
 

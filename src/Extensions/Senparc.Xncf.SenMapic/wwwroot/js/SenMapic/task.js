@@ -34,7 +34,8 @@ new Vue({
                 '-1': 'danger',  // Error
                 '0': 'info',     // Waiting
                 '1': 'warning',  // Running
-                '2': 'success'   // Completed
+                '2': 'success',  // Completed
+                '3': 'info'      // Stopped
             }
             return statusMap[status]
         },
@@ -43,7 +44,8 @@ new Vue({
                 '-1': ncfT('SenMapic.Status.Error'),
                 '0': ncfT('SenMapic.Status.Waiting'),
                 '1': ncfT('SenMapic.Status.Running'),
-                '2': ncfT('SenMapic.Status.Completed')
+                '2': ncfT('SenMapic.Status.Completed'),
+                '3': ncfT('SenMapic.Status.Stopped')
             }
             const localizedStatuses = window.senMapicTaskStatusLabels || {}
             return localizedStatuses[String(status)] || statusMap[String(status)] || ncfT('SenMapic.Status.Unknown')

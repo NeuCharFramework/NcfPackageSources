@@ -334,4 +334,39 @@
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>Rastreo completado</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>Error en el rastreo</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>Rastreo pausado. Puedes reanudarlo o detenerlo.</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>Deteniendo; se conservarán las páginas completadas.</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>Rastreo detenido. Se conservaron las páginas completadas.</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>Rastreo detenido. Se conservaron las páginas completadas.</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>Este rastreo ya no se puede controlar.</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>Detenido</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>Pausar</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>Reanudar</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>Detener</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>Deteniendo</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>Solicitud de control enviada.</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>¿Detener este rastreo? Se guardarán las páginas completadas.</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Tareas recientes</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Revisa los rastreos recientes y su progreso</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>Ver todas</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>Aún no hay tareas. Inicia un rastreo manual o crea una tarea.</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>Estado de las tareas</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>Estado actual de todas las tareas guardadas</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Total de tareas</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Las estadísticas se actualizan cada 15 segundos</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Guía del módulo</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>De una URL a un mapa del sitio útil</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configura el sitio y los límites, observa los resultados en vivo y administra las tareas guardadas.</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>En curso</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Completadas</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Páginas rastreadas</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>En espera</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Detenidas</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Fallidas</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configura un rastreo</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Introduce una URL inicial y define concurrencia, profundidad y límite de páginas.</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Observa los resultados</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consulta páginas descubiertas, tiempos de respuesta, tamaños y estadísticas.</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Administra las tareas</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Guarda los registros, consulta detalles y pausa o detén el rastreo cuando sea necesario.</value></data>
 </root>

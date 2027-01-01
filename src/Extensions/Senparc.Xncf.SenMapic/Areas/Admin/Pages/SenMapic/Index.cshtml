@@ -53,6 +53,13 @@
                     <el-button type="primary" icon="el-icon-search" :loading="running" @@click="runCrawl">
                         {{ running ? '@XR["Manual.Running"]' : '@XR["Manual.Start"]' }}
                     </el-button>
+                    <el-button v-if="running && !isStopping" :disabled="controlBusy" @@click="controlCrawl(isPaused ? 'resume' : 'pause')">
+                        {{ isPaused ? '@XR["Task.Resume"]' : '@XR["Task.Pause"]' }}
+                    </el-button>
+                    <el-button v-if="running && !isStopping" type="danger" plain :disabled="controlBusy" @@click="controlCrawl('stop')">
+                        @XR["Task.Stop"]
+                    </el-button>
+                    <el-tag v-if="isStopping" type="warning">@XR["Task.Stopping"]</el-tag>
                 </el-form-item>
             </el-form>
         </el-card>
@@ -140,11 +147,17 @@
             "SenMapic.Manual.SavedTask": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedTask"].Value)),
             "SenMapic.Manual.SavedHtmlFiles": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedHtmlFiles"].Value)),
             "SenMapic.Manual.StatusRunning": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusRunning"].Value)),
+            "SenMapic.Manual.StatusPaused": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusPaused"].Value)),
+            "SenMapic.Manual.StatusStopping": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusStopping"].Value)),
             "SenMapic.Manual.StatusCompleted": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusCompleted"].Value)),
+            "SenMapic.Manual.StatusStopped": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusStopped"].Value)),
             "SenMapic.Manual.StatusFailed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusFailed"].Value)),
             "SenMapic.Manual.InvalidUrl": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.InvalidUrl"].Value)),
             "SenMapic.Manual.Completed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Completed"].Value)),
+            "SenMapic.Manual.Stopped": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Stopped"].Value)),
             "SenMapic.Manual.Failed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Failed"].Value)),
+            "SenMapic.Task.ControlSent": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ControlSent"].Value)),
+            "SenMapic.Task.ConfirmStop": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ConfirmStop"].Value)),
             "SenMapic.Validation.EnterTaskName": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Validation.EnterTaskName"].Value))
         };
     </script>

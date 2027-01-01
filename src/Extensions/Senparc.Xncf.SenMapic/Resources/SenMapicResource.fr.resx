@@ -334,4 +334,39 @@
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>Exploration terminée</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>Échec de l’exploration</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>Exploration en pause. Vous pouvez la reprendre ou l’arrêter.</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>Arrêt en cours ; les pages terminées seront conservées.</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>Exploration arrêtée. Les pages terminées ont été conservées.</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>Exploration arrêtée. Les pages terminées ont été conservées.</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>Cette exploration ne peut plus être contrôlée.</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>Arrêtée</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>Mettre en pause</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>Reprendre</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>Arrêter</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>Arrêt en cours</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>Demande de contrôle envoyée.</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>Arrêter cette exploration ? Les pages terminées seront enregistrées.</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Tâches récentes</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Consultez les explorations récentes et leur progression</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>Tout afficher</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>Aucune tâche pour le moment. Lancez une exploration manuelle ou créez une tâche.</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>État des tâches</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>État actuel de toutes les tâches enregistrées</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Nombre total de tâches</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Actualisation des statistiques toutes les 15 secondes</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Guide du module</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>De l’URL à un plan de site exploitable</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configurez le site et les limites, suivez les résultats en direct et gérez les tâches enregistrées.</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>En cours</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Terminées</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Pages explorées</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>En attente</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Arrêtées</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Échouées</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configurer l’exploration</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Saisissez une URL de départ et définissez la concurrence, la profondeur et le nombre de pages.</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Suivre les résultats</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consultez les pages détectées, les temps de réponse, les tailles et les statistiques.</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Gérer les tâches</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Enregistrez les résultats, consultez les détails et mettez en pause ou arrêtez si nécessaire.</value></data>
 </root>

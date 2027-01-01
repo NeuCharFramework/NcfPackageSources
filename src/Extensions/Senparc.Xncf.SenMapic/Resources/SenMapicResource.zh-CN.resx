@@ -327,4 +327,39 @@
   <data name="Manual.StatusRunning" xml:space="preserve"><value>正在爬取，结果会持续更新</value></data>
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>爬取完成</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>爬取失败</value></data>
+  <data name="Manual.StatusPaused" xml:space="preserve"><value>爬取已暂停，可继续或停止</value></data>
+  <data name="Manual.StatusStopping" xml:space="preserve"><value>正在停止，已完成的页面会保留</value></data>
+  <data name="Manual.StatusStopped" xml:space="preserve"><value>爬取已停止，已完成的页面已保留</value></data>
+  <data name="Manual.Stopped" xml:space="preserve"><value>爬取已停止，已完成的页面已保留</value></data>
+  <data name="Manual.ControlUnavailable" xml:space="preserve"><value>此爬取任务当前无法控制</value></data>
+  <data name="Status.Stopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="Task.Pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="Task.Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="Task.Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Task.Stopping" xml:space="preserve"><value>正在停止</value></data>
+  <data name="Task.ControlSent" xml:space="preserve"><value>已发送控制指令</value></data>
+  <data name="Task.ConfirmStop" xml:space="preserve"><value>确定停止爬取吗？已完成的页面将会保存。</value></data>
+  <data name="Dashboard.RecentTasks" xml:space="preserve"><value>最近任务</value></data>
+  <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>查看近期运行的爬取任务及其进度</value></data>
+  <data name="Dashboard.ViewAll" xml:space="preserve"><value>查看全部</value></data>
+  <data name="Dashboard.NoTasks" xml:space="preserve"><value>还没有爬取任务，开始一次手动爬取或新建任务吧</value></data>
+  <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>任务状态分布</value></data>
+  <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>所有已保存任务的当前状态</value></data>
+  <data name="Dashboard.TotalTasks" xml:space="preserve"><value>任务总数</value></data>
+  <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>统计信息每 15 秒自动刷新</value></data>
+  <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>模块指南</value></data>
+  <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>从网址到可用的站点地图</value></data>
+  <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>配置目标站点和爬取范围，实时观察结果，并管理已保存的任务。</value></data>
+  <data name="Dashboard.RunningTasks" xml:space="preserve"><value>运行中</value></data>
+  <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>已完成</value></data>
+  <data name="Dashboard.CrawledPages" xml:space="preserve"><value>已爬取页面</value></data>
+  <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>等待中</value></data>
+  <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>已停止</value></data>
+  <data name="Dashboard.FailedTasks" xml:space="preserve"><value>失败</value></data>
+  <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>配置爬取</value></data>
+  <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>输入起始网址，设定并发数、最大深度和页面数量。</value></data>
+  <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>实时查看结果</value></data>
+  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>查看发现的页面、响应时间、页面大小和汇总统计。</value></data>
+  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>管理任务</value></data>
+  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>保存爬取记录，查看任务详情，并在需要时暂停或停止。</value></data>
 </root>

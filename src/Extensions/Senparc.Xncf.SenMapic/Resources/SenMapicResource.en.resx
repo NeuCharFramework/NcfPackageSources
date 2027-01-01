@@ -333,5 +333,40 @@
   <data name="Manual.StatusRunning" xml:space="preserve"><value>Crawling; results update as pages are collected</value></data>
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>Crawl completed</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>Crawl failed</value></data>
+  <data name="Manual.StatusPaused" xml:space="preserve"><value>Crawl paused. Resume or stop it.</value></data>
+  <data name="Manual.StatusStopping" xml:space="preserve"><value>Stopping; completed pages will be kept.</value></data>
+  <data name="Manual.StatusStopped" xml:space="preserve"><value>Crawl stopped. Completed pages were kept.</value></data>
+  <data name="Manual.Stopped" xml:space="preserve"><value>Crawl stopped. Completed pages were kept.</value></data>
+  <data name="Manual.ControlUnavailable" xml:space="preserve"><value>This crawl can no longer be controlled.</value></data>
+  <data name="Status.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Task.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Task.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Task.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Task.Stopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="Task.ControlSent" xml:space="preserve"><value>Control request sent.</value></data>
+  <data name="Task.ConfirmStop" xml:space="preserve"><value>Stop this crawl? Completed pages will be saved.</value></data>
+  <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Recent tasks</value></data>
+  <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Review recent crawls and their progress</value></data>
+  <data name="Dashboard.ViewAll" xml:space="preserve"><value>View all</value></data>
+  <data name="Dashboard.NoTasks" xml:space="preserve"><value>No crawl tasks yet. Start a manual crawl or create a task.</value></data>
+  <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>Task status</value></data>
+  <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>Current state of all saved tasks</value></data>
+  <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Total tasks</value></data>
+  <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Statistics refresh every 15 seconds</value></data>
+  <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Module guide</value></data>
+  <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>From URL to a useful site map</value></data>
+  <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configure a site and crawl limits, watch results live, and manage saved tasks.</value></data>
+  <data name="Dashboard.RunningTasks" xml:space="preserve"><value>Running</value></data>
+  <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Completed</value></data>
+  <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Pages crawled</value></data>
+  <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Failed</value></data>
+  <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configure a crawl</value></data>
+  <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Enter a starting URL and set concurrency, depth, and page limits.</value></data>
+  <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Watch results live</value></data>
+  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Review discovered pages, response times, sizes, and aggregate statistics.</value></data>
+  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Manage tasks</value></data>
+  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Save crawl records, inspect details, and pause or stop when needed.</value></data>
 
 </root>

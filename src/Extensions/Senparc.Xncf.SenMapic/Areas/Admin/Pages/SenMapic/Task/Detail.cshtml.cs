@@ -22,11 +22,15 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Expose pause, resume, and stop controls for running crawl tasks.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
 using Senparc.Ncf.Service;
 using Senparc.Xncf.SenMapic.Domain.Services;
+using Senparc.Xncf.SenMapic.Domain.SiteMap;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -73,6 +77,59 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
                 return NotFound();
             }
             return new JsonResult(new { success = true, data = task });
+        }
+
+        /// <summary>
+        /// Returns the active task state and the URLs collected so far when the task
+        /// is running in this application instance.
+        /// </summary>
+        /// <param name="id">The persisted sitemap task identifier.</param>
+        public async Task<IActionResult> OnGetProgressAsync(int id)
+        {
+            var task = await _taskService.GetObjectAsync(z => z.Id == id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            var hasLiveProgress = SenMapicTaskLiveProgressStore.TryGet(id, out var progress);
+            return new JsonResult(new
+            {
+                success = true,
+                data = new
+                {
+                    task,
+                    progress = task.Status == SenMapicTaskStatus.Running && hasLiveProgress
+                        ? progress.ToResponse()
+                        : null
+                }
+            });
+        }
+
+        public async Task<IActionResult> OnPostControlAsync(int id, string action)
+        {
+            var task = await _taskService.GetObjectAsync(z => z.Id == id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            if (task.Status != SenMapicTaskStatus.Running)
+            {
+                return StatusCode(409, new { message = SenMapicResource.Get("Manual.ControlUnavailable") });
+            }
+
+            var controlled = action?.ToLowerInvariant() switch
+            {
+                "pause" => SenMapicTaskLiveProgressStore.Pause(id),
+                "resume" => SenMapicTaskLiveProgressStore.Resume(id),
+                "stop" => SenMapicTaskLiveProgressStore.Stop(id),
+                _ => false
+            };
+
+            return controlled
+                ? new JsonResult(new { success = true })
+                : StatusCode(409, new { message = SenMapicResource.Get("Manual.ControlUnavailable") });
         }
 
         /// <summary>

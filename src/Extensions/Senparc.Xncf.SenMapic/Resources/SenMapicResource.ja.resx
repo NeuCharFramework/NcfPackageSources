@@ -334,4 +334,39 @@
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>クロールが完了しました</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>クロールに失敗しました</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>クロールを一時停止しました。再開または停止できます。</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>停止中です。完了済みのページは保持されます。</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>クロールを停止しました。完了済みのページは保持されています。</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>クロールを停止しました。完了済みのページは保持されています。</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>このクロールは制御できません。</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>停止</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>一時停止</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>再開</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>停止</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>停止中</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>制御リクエストを送信しました。</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>クロールを停止しますか？完了済みのページは保存されます。</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>最近のタスク</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>最近のクロールと進行状況を確認します</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>すべて表示</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>タスクはまだありません。手動クロールを開始するか、タスクを作成してください。</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>タスクの状態</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>保存されたすべてのタスクの現在の状態</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>タスク合計</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>統計は15秒ごとに更新されます</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>モジュールガイド</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>URLから使えるサイトマップへ</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>サイトとクロール範囲を設定し、結果をリアルタイムで確認して、保存済みタスクを管理します。</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>実行中</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>完了</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>取得ページ数</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>待機中</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>停止</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>失敗</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>クロールを設定</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>開始URLを入力し、並列数、深さ、ページ数の上限を設定します。</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>結果をリアルタイムで確認</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>検出ページ、応答時間、サイズ、集計統計を確認します。</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>タスクを管理</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>結果を保存して詳細を確認し、必要に応じて一時停止または停止します。</value></data>
 </root>

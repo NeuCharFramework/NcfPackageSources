@@ -10,6 +10,9 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Add manual crawl pause, resume, stop, and partial-result persistence.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -66,6 +69,31 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
             return ManualCrawlRuns.TryGetValue(runGuid.ToString("N"), out var progress)
                 ? new JsonResult(progress.ToResponse())
                 : NotFound(new { message = SenMapicResource.Get("Manual.RunNotFound") });
+        }
+
+        public IActionResult OnPostControl([FromBody] ManualCrawlControlRequest request)
+        {
+            if (request == null || !Guid.TryParse(request.RunId, out var runGuid))
+            {
+                return BadRequest(new { message = SenMapicResource.Get("Manual.InvalidRunId") });
+            }
+
+            if (!ManualCrawlRuns.TryGetValue(runGuid.ToString("N"), out var progress))
+            {
+                return NotFound(new { message = SenMapicResource.Get("Manual.RunNotFound") });
+            }
+
+            var controlled = request.Action?.ToLowerInvariant() switch
+            {
+                "pause" => progress.Pause(),
+                "resume" => progress.Resume(),
+                "stop" => progress.Stop(),
+                _ => false
+            };
+
+            return controlled
+                ? new JsonResult(new { success = true, data = progress.ToResponse() })
+                : StatusCode(409, new { message = SenMapicResource.Get("Manual.ControlUnavailable") });
         }
 
         public async Task<IActionResult> OnPostCrawlAsync([FromBody] ManualCrawlRequest request)
@@ -127,7 +155,13 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                     maxBuildMinutesForSingleSite: request.MaxBuildMinutes,
                     maxDeep: request.MaxDeep,
                     maxPageCount: request.MaxPageCount);
+                progress.SetEngine(engine);
                 engine.UrlCrawled += progress.AddItem;
+                if (task != null)
+                {
+                    var taskLiveProgress = SenMapicTaskLiveProgressStore.Start(task.Id, engine);
+                    engine.UrlCrawled += taskLiveProgress.AddItem;
+                }
                 var results = await System.Threading.Tasks.Task.Run(engine.Build);
 
                 if (request.SaveHtml)
@@ -149,10 +183,10 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
 
                 if (task != null)
                 {
-                    await _taskService.CompleteManualTaskAsync(task, results);
+                    await _taskService.CompleteManualTaskAsync(task, results, engine.IsStopRequested);
                 }
 
-                progress.Complete();
+                progress.Complete(engine.IsStopRequested);
                 return new JsonResult(progress.ToResponse());
             }
             catch (Exception exception)
@@ -161,6 +195,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                 _logger.LogError(exception, "Manual SenMapic crawl {RunId} failed.", runId);
                 if (task != null)
                 {
+                    SenMapicTaskLiveProgressStore.Remove(task.Id);
                     try
                     {
                         await _taskService.FailManualTaskAsync(task, errorMessage);
@@ -201,12 +236,19 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
         public bool SaveHtml { get; set; }
     }
 
+    public sealed class ManualCrawlControlRequest
+    {
+        public string RunId { get; set; }
+        public string Action { get; set; }
+    }
+
     public sealed class ManualCrawlProgress
     {
         private readonly object _sync = new();
         private readonly Dictionary<string, ManualCrawlProgressItem> _items = new(StringComparer.OrdinalIgnoreCase);
         private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
         private int? _taskId;
+        private SenMapicEngine _engine;
         private string _savedHtmlDirectory;
         private string _status = "Running";
         private string _errorMessage;
@@ -245,6 +287,56 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
             }
         }
 
+        public void SetEngine(SenMapicEngine engine)
+        {
+            lock (_sync)
+            {
+                _engine = engine;
+            }
+        }
+
+        public bool Pause()
+        {
+            lock (_sync)
+            {
+                if (_status != "Running" || _engine == null || _engine.IsStopRequested)
+                {
+                    return false;
+                }
+
+                _engine.Pause();
+                return true;
+            }
+        }
+
+        public bool Resume()
+        {
+            lock (_sync)
+            {
+                if (_status != "Running" || _engine == null || _engine.IsStopRequested)
+                {
+                    return false;
+                }
+
+                _engine.Resume();
+                return true;
+            }
+        }
+
+        public bool Stop()
+        {
+            lock (_sync)
+            {
+                if (_status != "Running" || _engine == null)
+                {
+                    return false;
+                }
+
+                _engine.Stop();
+                return true;
+            }
+        }
+
         public void SetSavedHtmlDirectory(string directory)
         {
             lock (_sync)
@@ -264,11 +356,11 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
             }
         }
 
-        public void Complete()
+        public void Complete(bool stopped = false)
         {
             lock (_sync)
             {
-                _status = "Completed";
+                _status = stopped ? "Stopped" : "Completed";
                 _stopwatch.Stop();
             }
         }
@@ -291,7 +383,9 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                 {
                     success = true,
                     runId = RunId,
-                    status = _status,
+                    status = _status == "Running"
+                        ? _engine?.IsStopRequested == true ? "Stopping" : _engine?.IsPaused == true ? "Paused" : _status
+                        : _status,
                     taskId = _taskId,
                     elapsedMilliseconds = _stopwatch.ElapsedMilliseconds,
                     savedHtmlDirectory = _savedHtmlDirectory,

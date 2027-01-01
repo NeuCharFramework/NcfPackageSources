@@ -19,6 +19,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: Read response streams asynchronously with cancellation support.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -28,6 +31,7 @@ using System.Text;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Senparc.Xncf.SenMapic.Domain.SiteMap
@@ -40,18 +44,26 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <param name="contentEncoding">The response content-encoding value.</param>
         /// <param name="response">The HTTP response containing the body stream.</param>
         /// <returns>The decompressed or original response stream.</returns>
-        public static Stream GetReceiveStream(string contentEncoding, HttpResponseMessage response)
+        public static async Task<Stream> GetReceiveStreamAsync(
+            string contentEncoding,
+            HttpResponseMessage response,
+            CancellationToken cancellationToken)
         {
-            var responseStream = response.Content.ReadAsStream();
-            
-            if (contentEncoding?.ToLower() == "gzip")
+            var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+
+            if (string.Equals(contentEncoding, "gzip", StringComparison.OrdinalIgnoreCase))
             {
                 return new GZipStream(responseStream, CompressionMode.Decompress);
             }
-            else
-            {
-                return responseStream;
-            }
+
+            return responseStream;
+        }
+
+        public static async Task<byte[]> ReadAllBytesAsync(Stream stream, CancellationToken cancellationToken)
+        {
+            using var content = new MemoryStream();
+            await stream.CopyToAsync(content, 81920, cancellationToken);
+            return content.ToArray();
         }
     }
 }

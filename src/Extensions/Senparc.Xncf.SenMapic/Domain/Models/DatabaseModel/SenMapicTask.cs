@@ -22,6 +22,9 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Persist the stopped lifecycle state for partially completed crawls.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -43,8 +46,10 @@ namespace Senparc.Xncf.SenMapic
         /// in progress
         /// </summary>
         Running = 1,
-        /// <summary>The task is waiting to start.</summary>
-        Completed = 2
+        /// <summary>The task completed normally.</summary>
+        Completed = 2,
+        /// <summary>The crawl was stopped before reaching its normal limits.</summary>
+        Stopped = 3
     }
 
     /// <summary>Stores bounded crawl settings, progress, lifecycle state, and errors.</summary>
@@ -133,6 +138,15 @@ namespace Senparc.Xncf.SenMapic
         public void Complete()
         {
             Status = SenMapicTaskStatus.Completed;
+            EndTime = DateTime.Now;
+        }
+
+        /// <summary>
+        /// Marks the crawl as stopped and records its end time.
+        /// </summary>
+        public void Stop()
+        {
+            Status = SenMapicTaskStatus.Stopped;
             EndTime = DateTime.Now;
         }
 

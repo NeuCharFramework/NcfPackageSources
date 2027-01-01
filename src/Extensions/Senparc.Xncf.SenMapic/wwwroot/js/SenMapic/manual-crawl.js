@@ -3,6 +3,8 @@ new Vue({
     data() {
         return {
             running: false,
+            controlBusy: false,
+            activeRunId: null,
             chartReady: false,
             hasRun: false,
             runStatus: '',
@@ -62,10 +64,21 @@ new Vue({
             return this.translate('SenMapic.Manual.SavedHtmlFiles')
         },
         runStatusText() {
-            const key = this.runStatus === 'Completed'
-                ? 'SenMapic.Manual.StatusCompleted'
-                : (this.runStatus === 'Failed' ? 'SenMapic.Manual.StatusFailed' : 'SenMapic.Manual.StatusRunning')
+            const statusKeys = {
+                Completed: 'SenMapic.Manual.StatusCompleted',
+                Failed: 'SenMapic.Manual.StatusFailed',
+                Paused: 'SenMapic.Manual.StatusPaused',
+                Stopping: 'SenMapic.Manual.StatusStopping',
+                Stopped: 'SenMapic.Manual.StatusStopped'
+            }
+            const key = statusKeys[this.runStatus] || 'SenMapic.Manual.StatusRunning'
             return this.translate(key)
+        },
+        isPaused() {
+            return this.runStatus === 'Paused'
+        },
+        isStopping() {
+            return this.runStatus === 'Stopping'
         }
     },
     methods: {
@@ -97,11 +110,40 @@ new Vue({
             this.elapsedMilliseconds = progress.elapsedMilliseconds || 0
             this.savedTaskId = progress.taskId
             this.savedHtmlDirectory = progress.savedHtmlDirectory
+            this.activeRunId = progress.runId || this.activeRunId
             this.chartReady = false
             if (this.items.length) {
                 this.$nextTick(() => {
                     window.setTimeout(() => { this.chartReady = true }, 50)
                 })
+            }
+        },
+        async controlCrawl(action) {
+            if (!this.activeRunId || this.controlBusy) return
+            if (action === 'stop') {
+                try {
+                    await this.$confirm(
+                        this.translate('SenMapic.Task.ConfirmStop'),
+                        ncfT('Common.Prompt'),
+                        { type: 'warning' }
+                    )
+                } catch (reason) {
+                    if (reason !== 'cancel' && reason !== 'close') {
+                        this.$message.error(String(reason))
+                    }
+                    return
+                }
+            }
+
+            this.controlBusy = true
+            try {
+                await service.post('/Admin/SenMapic/Index?handler=Control', { runId: this.activeRunId, action })
+                if (action === 'stop') this.runStatus = 'Stopping'
+                this.$message.success(this.translate('SenMapic.Task.ControlSent'))
+            } catch (error) {
+                this.$message.error(error.response?.data?.message || this.translate('SenMapic.Manual.Failed'))
+            } finally {
+                this.controlBusy = false
             }
         },
         async runCrawl() {
@@ -119,6 +161,7 @@ new Vue({
             this.chartReady = false
             this.hasRun = false
             this.runStatus = 'Running'
+            this.activeRunId = null
             this.items = []
             this.savedTaskId = null
             this.savedHtmlDirectory = null
@@ -130,6 +173,7 @@ new Vue({
                     return (character === 'x' ? random : (random & 0x3 | 0x8)).toString(16)
                 })
             this.hasRun = true
+            this.activeRunId = runId
             let requestFinished = false
             let requestError = null
             const crawlRequest = service.post('/Admin/SenMapic/Index?handler=Crawl', { ...this.form, runId })
@@ -156,7 +200,9 @@ new Vue({
                 const response = await crawlRequest
                 if (requestError) throw requestError
                 this.applyProgress(response.data)
-                this.$message.success(this.translate('SenMapic.Manual.Completed'))
+                this.$message.success(this.runStatus === 'Stopped'
+                    ? this.translate('SenMapic.Manual.Stopped')
+                    : this.translate('SenMapic.Manual.Completed'))
             } catch (error) {
                 const responseData = error.response?.data
                 if (responseData?.status) this.runStatus = responseData.status

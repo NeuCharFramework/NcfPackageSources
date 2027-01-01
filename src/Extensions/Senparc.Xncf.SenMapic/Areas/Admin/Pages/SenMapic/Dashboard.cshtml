@@ -5,7 +5,7 @@
     Layout = "_Layout_Vue";
 }
 
-<div class="admin-site senmapic-dashboard">
+<div class="admin-site senmapic-dashboard" data-module-uid="@Request.Query["uid"].ToString()">
     <div class="admin-site-header">
         <el-breadcrumb separator="/">
             <el-breadcrumb-item>@XR["Area.Home"]</el-breadcrumb-item>
@@ -13,27 +13,271 @@
     </div>
 
     <div class="admin-site-content">
-        <h2>@XR["Module.SenMapic.MenuName"]</h2>
-        <p>@XR["Module.SenMapic.Description"]</p>
-        <el-row :gutter="20">
-            <el-col :xs="24" :md="12">
-                <el-card class="dashboard-link-card">
-                    <div slot="header">@XR["Manual.Title"]</div>
-                    <a :href="'/Admin/SenMapic/Index?uid='+moduleData.xncfModuleDto.uid">@XR["Manual.Start"]</a>
-                </el-card>
-            </el-col>
-            <el-col :xs="24" :md="12">
-                <el-card class="dashboard-link-card">
-                    <div slot="header">@XR["Task.Management"]</div>
-                    <a :href="'/Admin/SenMapic/Task/Index?uid='+moduleData.xncfModuleDto.uid">@XR["Task.Management"]</a>
+        <section class="senmapic-hero">
+            <div class="senmapic-hero-copy">
+                <span class="senmapic-eyebrow">SENMAPIC · WEB CRAWLER</span>
+                <h1>@XR["Module.SenMapic.MenuName"]</h1>
+                <p>@XR["Module.SenMapic.Description"]</p>
+            </div>
+            <div class="senmapic-hero-actions">
+                <el-button type="primary" icon="el-icon-search" @@click="navigateTo('/Admin/SenMapic/Index')">
+                    @XR["Manual.Start"]
+                </el-button>
+                <el-button plain icon="el-icon-tickets" @@click="navigateTo('/Admin/SenMapic/Task/Index')">
+                    @XR["Task.Management"]
+                </el-button>
+            </div>
+        </section>
+
+        <el-row :gutter="16" class="senmapic-overview">
+            <el-col :xs="12" :sm="12" :md="6" v-for="stat in overviewCards" :key="stat.label">
+                <el-card class="senmapic-overview-card" shadow="hover">
+                    <div class="senmapic-overview-icon" :class="stat.color"><i :class="stat.icon"></i></div>
+                    <div class="senmapic-overview-value">{{ stat.value }}</div>
+                    <div class="senmapic-overview-label">{{ stat.label }}</div>
                 </el-card>
             </el-col>
         </el-row>
+
+        <el-row :gutter="18">
+            <el-col :xs="24" :lg="15">
+                <el-card class="senmapic-panel recent-panel">
+                    <div slot="header" class="senmapic-panel-header">
+                        <div>
+                            <h2>@XR["Dashboard.RecentTasks"]</h2>
+                            <p>@XR["Dashboard.RecentTasksDescription"]</p>
+                        </div>
+                        <el-button type="text" @@click="navigateTo('/Admin/SenMapic/Task/Index')">@XR["Dashboard.ViewAll"] <i class="el-icon-arrow-right"></i></el-button>
+                    </div>
+                    <el-table v-if="recentTasks.length" :data="recentTasks" stripe @@row-click="openTask" class="senmapic-recent-table">
+                        <el-table-column prop="name" label="@XR["Task.Name"]" min-width="130" show-overflow-tooltip></el-table-column>
+                        <el-table-column prop="startUrl" label="@XR["Task.StartUrl"]" min-width="180" show-overflow-tooltip></el-table-column>
+                        <el-table-column label="@XR["Common.Status"]" width="130">
+                            <template slot-scope="scope">
+                                <el-tag size="mini" :type="statusType(scope.row.status)">{{ statusText(scope.row.status) }}</el-tag>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="crawledPages" label="@XR["Task.CrawledPages"]" width="110"></el-table-column>
+                        <el-table-column label="@XR["Task.StartTime"]" width="180">
+                            <template slot-scope="scope">{{ formatDate(scope.row.startTime || scope.row.endTime) }}</template>
+                        </el-table-column>
+                    </el-table>
+                    <el-empty v-else :description="'@XR["Dashboard.NoTasks"]'"></el-empty>
+                </el-card>
+            </el-col>
+
+            <el-col :xs="24" :lg="9">
+                <el-card class="senmapic-panel distribution-panel">
+                    <div slot="header" class="senmapic-panel-header">
+                        <div>
+                            <h2>@XR["Dashboard.TaskDistribution"]</h2>
+                            <p>@XR["Dashboard.TaskDistributionDescription"]</p>
+                        </div>
+                    </div>
+                    <div class="senmapic-distribution-total">
+                        <strong>{{ summary.totalTasks }}</strong>
+                        <span>@XR["Dashboard.TotalTasks"]</span>
+                    </div>
+                    <div class="senmapic-status-list">
+                        <div v-for="status in statusItems" :key="status.key" class="senmapic-status-item">
+                            <div class="senmapic-status-label">
+                                <span><i :class="status.icon" :style="{ color: status.color }"></i> {{ status.label }}</span>
+                                <strong>{{ status.value }}</strong>
+                            </div>
+                            <div class="senmapic-status-track">
+                                <div :style="{ width: statusWidth(status.value), background: status.color }"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="senmapic-refresh-note"><i class="el-icon-refresh"></i> @XR["Dashboard.AutoRefresh"]</div>
+                </el-card>
+            </el-col>
+        </el-row>
+
+        <section class="senmapic-workflow">
+            <div class="senmapic-section-heading">
+                <span class="senmapic-eyebrow">@XR["Dashboard.ModuleGuide"]</span>
+                <h2>@XR["Dashboard.WorkflowTitle"]</h2>
+                <p>@XR["Dashboard.WorkflowDescription"]</p>
+            </div>
+            <el-row :gutter="16">
+                <el-col :xs="24" :md="8" v-for="step in workflowSteps" :key="step.number">
+                    <el-card class="senmapic-workflow-card" shadow="never">
+                        <span class="senmapic-step-number">{{ step.number }}</span>
+                        <div class="senmapic-workflow-icon"><i :class="step.icon"></i></div>
+                        <h3>{{ step.title }}</h3>
+                        <p>{{ step.description }}</p>
+                    </el-card>
+                </el-col>
+            </el-row>
+        </section>
     </div>
 </div>
 
-<style>
-    .senmapic-dashboard .dashboard-link-card {
-        margin-top: 16px;
-    }
-</style>
+@section scripts {
+    @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        window.senMapicDashboardTranslations = {
+            "SenMapic.Dashboard.TotalTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.TotalTasks"].Value)),
+            "SenMapic.Dashboard.RunningTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.RunningTasks"].Value)),
+            "SenMapic.Dashboard.CompletedTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.CompletedTasks"].Value)),
+            "SenMapic.Dashboard.CrawledPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.CrawledPages"].Value)),
+            "SenMapic.Dashboard.WaitingTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.WaitingTasks"].Value)),
+            "SenMapic.Dashboard.StoppedTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StoppedTasks"].Value)),
+            "SenMapic.Dashboard.FailedTasks": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.FailedTasks"].Value)),
+            "SenMapic.Dashboard.StepOneTitle": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepOneTitle"].Value)),
+            "SenMapic.Dashboard.StepOneDescription": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepOneDescription"].Value)),
+            "SenMapic.Dashboard.StepTwoTitle": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepTwoTitle"].Value)),
+            "SenMapic.Dashboard.StepTwoDescription": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepTwoDescription"].Value)),
+            "SenMapic.Dashboard.StepThreeTitle": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepThreeTitle"].Value)),
+            "SenMapic.Dashboard.StepThreeDescription": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Dashboard.StepThreeDescription"].Value)),
+            "SenMapic.Status.Error": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Error"].Value)),
+            "SenMapic.Status.Waiting": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Waiting"].Value)),
+            "SenMapic.Status.Running": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Running"].Value)),
+            "SenMapic.Status.Completed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Completed"].Value)),
+            "SenMapic.Status.Stopped": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Stopped"].Value))
+        };
+    </script>
+    <script src="~/js/SenMapic/dashboard.js"></script>
+    <style>
+        .senmapic-dashboard .senmapic-hero {
+            align-items: center;
+            background: linear-gradient(118deg, #102d50 0%, #145c88 58%, #2489a3 100%);
+            border-radius: 16px;
+            color: #fff;
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            margin: 4px 0 20px;
+            min-height: 190px;
+            overflow: hidden;
+            padding: 28px 34px;
+            position: relative;
+        }
+
+        .senmapic-dashboard .senmapic-hero::after {
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            content: "";
+            height: 360px;
+            position: absolute;
+            right: 12%;
+            top: -190px;
+            width: 360px;
+        }
+
+        .senmapic-dashboard .senmapic-hero-copy,
+        .senmapic-dashboard .senmapic-hero-actions {
+            position: relative;
+            z-index: 1;
+        }
+
+        .senmapic-dashboard .senmapic-eyebrow {
+            color: #58c3d6;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .14em;
+        }
+
+        .senmapic-dashboard .senmapic-hero h1 {
+            color: #fff;
+            font-size: 30px;
+            margin: 9px 0 8px;
+        }
+
+        .senmapic-dashboard .senmapic-hero p {
+            color: rgba(255,255,255,.78);
+            line-height: 1.65;
+            margin: 0;
+            max-width: 700px;
+        }
+
+        .senmapic-dashboard .senmapic-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .senmapic-dashboard .senmapic-overview {
+            margin-bottom: 4px;
+        }
+
+        .senmapic-dashboard .senmapic-overview-card {
+            align-items: center;
+            display: flex;
+            gap: 14px;
+            margin-bottom: 16px;
+            min-height: 102px;
+        }
+
+        .senmapic-dashboard .senmapic-overview-icon {
+            align-items: center;
+            border-radius: 12px;
+            display: flex;
+            flex: 0 0 44px;
+            font-size: 19px;
+            height: 44px;
+            justify-content: center;
+        }
+
+        .senmapic-dashboard .senmapic-overview-icon.blue { background: #e8f2ff; color: #2878d0; }
+        .senmapic-dashboard .senmapic-overview-icon.orange { background: #fff2df; color: #d78a1f; }
+        .senmapic-dashboard .senmapic-overview-icon.green { background: #e6f7ee; color: #24a065; }
+        .senmapic-dashboard .senmapic-overview-icon.purple { background: #f0eaff; color: #7a59c7; }
+        .senmapic-dashboard .senmapic-overview-value { font-size: 24px; font-weight: 700; line-height: 1.25; }
+        .senmapic-dashboard .senmapic-overview-label { color: #909399; font-size: 12px; margin-top: 4px; }
+
+        .senmapic-dashboard .senmapic-panel {
+            border-radius: 12px;
+            margin-bottom: 18px;
+            min-height: 100%;
+        }
+
+        .senmapic-dashboard .senmapic-panel-header {
+            align-items: center;
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .senmapic-dashboard .senmapic-panel-header h2,
+        .senmapic-dashboard .senmapic-section-heading h2 {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .senmapic-dashboard .senmapic-panel-header p,
+        .senmapic-dashboard .senmapic-section-heading p {
+            color: #909399;
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+        .senmapic-dashboard .senmapic-recent-table { cursor: pointer; }
+        .senmapic-dashboard .senmapic-distribution-total { align-items: baseline; display: flex; gap: 10px; margin-bottom: 24px; }
+        .senmapic-dashboard .senmapic-distribution-total strong { font-size: 30px; }
+        .senmapic-dashboard .senmapic-distribution-total span { color: #909399; font-size: 13px; }
+        .senmapic-dashboard .senmapic-status-item { margin-bottom: 16px; }
+        .senmapic-dashboard .senmapic-status-label { align-items: center; display: flex; justify-content: space-between; margin-bottom: 7px; }
+        .senmapic-dashboard .senmapic-status-label span { color: #606266; font-size: 13px; }
+        .senmapic-dashboard .senmapic-status-track { background: #edf0f5; border-radius: 4px; height: 7px; overflow: hidden; }
+        .senmapic-dashboard .senmapic-status-track div { border-radius: inherit; height: 100%; transition: width .4s ease; }
+        .senmapic-dashboard .senmapic-refresh-note { color: #a0a5ae; font-size: 11px; margin-top: 18px; }
+        .senmapic-dashboard .senmapic-workflow { margin-top: 12px; }
+        .senmapic-dashboard .senmapic-section-heading { margin: 8px 0 16px; }
+        .senmapic-dashboard .senmapic-section-heading h2 { font-size: 21px; margin-top: 6px; }
+        .senmapic-dashboard .senmapic-workflow-card { border-radius: 12px; margin-bottom: 16px; min-height: 205px; position: relative; }
+        .senmapic-dashboard .senmapic-step-number { color: #e9edf3; font-size: 44px; font-weight: 700; line-height: 1; position: absolute; right: 18px; top: 16px; }
+        .senmapic-dashboard .senmapic-workflow-icon { align-items: center; background: #edf6fb; border-radius: 11px; color: #2380a4; display: flex; font-size: 20px; height: 44px; justify-content: center; width: 44px; }
+        .senmapic-dashboard .senmapic-workflow-card h3 { font-size: 15px; margin: 16px 0 8px; }
+        .senmapic-dashboard .senmapic-workflow-card p { color: #7b818a; font-size: 13px; line-height: 1.65; margin: 0; }
+
+        @@media (max-width: 760px) {
+            .senmapic-dashboard .senmapic-hero { align-items: flex-start; flex-direction: column; padding: 24px 20px; }
+            .senmapic-dashboard .senmapic-hero h1 { font-size: 25px; }
+            .senmapic-dashboard .senmapic-overview-card { gap: 9px; padding: 12px; }
+            .senmapic-dashboard .senmapic-overview-icon { flex-basis: 36px; height: 36px; }
+            .senmapic-dashboard .senmapic-overview-value { font-size: 20px; }
+        }
+    </style>
+}

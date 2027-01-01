@@ -22,6 +22,12 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Report invalid null crawl results with their URL key during task persistence.
+
+    Modified by: Senparc - 20270102
+    Change description: Keep crawl-task persistence aligned with partial stopped results.
+
 ----------------------------------------------------------------*/
 
 using Senparc.CO2NET.Extensions;
@@ -78,6 +84,11 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
             var itemList = new List<SenMapicTaskItem>();
             foreach (var urlData in urlDatas)
             {
+                if (urlData.Value == null)
+                {
+                    throw new InvalidOperationException($"Crawl result for URL '{urlData.Key}' is null and cannot be saved.");
+                }
+
                 var taskItem = new SenMapicTaskItem(task, urlData.Value, includeHtml);
                 itemList.Add(taskItem);
             }

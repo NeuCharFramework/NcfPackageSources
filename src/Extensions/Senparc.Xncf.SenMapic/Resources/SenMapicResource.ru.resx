@@ -334,4 +334,39 @@
   <data name="Manual.StatusCompleted" xml:space="preserve"><value>Обход завершён</value></data>
   <data name="Manual.StatusFailed" xml:space="preserve"><value>Ошибка обхода</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>Обход приостановлен. Его можно продолжить или остановить.</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>Остановка; завершённые страницы будут сохранены.</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>Обход остановлен. Завершённые страницы сохранены.</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>Обход остановлен. Завершённые страницы сохранены.</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>Этим обходом больше нельзя управлять.</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>Остановлено</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>Приостановить</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>Продолжить</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>Остановить</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>Остановка</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>Команда управления отправлена.</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>Остановить обход? Завершённые страницы будут сохранены.</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Недавние задачи</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Недавние обходы и их ход выполнения</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>Показать все</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>Задач пока нет. Запустите обход вручную или создайте задачу.</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>Состояние задач</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>Текущее состояние всех сохранённых задач</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Всего задач</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Статистика обновляется каждые 15 секунд</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Справка по модулю</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>От URL до полезной карты сайта</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Настройте сайт и ограничения обхода, наблюдайте результаты и управляйте сохранёнными задачами.</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>Выполняются</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Завершены</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Обработано страниц</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>Ожидают</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Остановлены</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>С ошибкой</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Настройте обход</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Укажите начальный URL, параллелизм, глубину и ограничение страниц.</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Следите за результатами</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Просматривайте найденные страницы, время ответа, размер и общую статистику.</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Управляйте задачами</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Сохраняйте результаты, просматривайте сведения и при необходимости приостанавливайте или останавливайте обход.</value></data>
 </root>

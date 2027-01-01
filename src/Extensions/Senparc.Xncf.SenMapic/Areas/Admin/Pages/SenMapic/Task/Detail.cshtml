@@ -17,7 +17,18 @@
 
     <div class="admin-site-content">
         <el-card class="task-info-card">
-            <div slot="header">@XR["Task.Information"]</div>
+            <div slot="header" class="task-info-header">
+                <span>@XR["Task.Information"]</span>
+                <span v-if="Number(task.status) === 1">
+                    <el-button size="mini" :disabled="controlBusy || liveIsStopping" @@click="controlTask(liveIsPaused ? 'resume' : 'pause')">
+                        {{ liveIsPaused ? '@XR["Task.Resume"]' : '@XR["Task.Pause"]' }}
+                    </el-button>
+                    <el-button v-if="!liveIsStopping" size="mini" type="danger" plain :disabled="controlBusy" @@click="controlTask('stop')">
+                        @XR["Task.Stop"]
+                    </el-button>
+                    <el-tag v-else size="mini" type="warning">@XR["Task.Stopping"]</el-tag>
+                </span>
+            </div>
             <el-row :gutter="20">
                 <el-col :xs="24" :sm="12" :md="8">
                     <div class="task-info-field">
@@ -89,6 +100,71 @@
             </el-row>
         </el-card>
 
+        <template v-if="Number(task.status) === 1">
+            <el-alert
+                :title="liveStatusText"
+                type="info"
+                :closable="false"
+                show-icon
+                style="margin-top: 20px;">
+            </el-alert>
+
+            <el-row :gutter="16" class="live-statistics">
+                <el-col :xs="12" :sm="8" :md="4" v-for="stat in liveSummaryCards" :key="stat.label">
+                    <el-card class="live-stat-card">
+                        <div class="live-stat-value">{{ stat.value }}</div>
+                        <div class="live-stat-label">{{ stat.label }}</div>
+                    </el-card>
+                </el-col>
+            </el-row>
+
+            <el-card class="live-chart-card">
+                <div slot="header">@XR["Manual.ResponseChart"]</div>
+                <div class="live-chart">
+                    <div class="live-chart-row" v-for="item in liveChartItems" :key="item.url">
+                        <a class="live-chart-url" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.title || item.url }}</a>
+                        <div class="live-chart-track">
+                            <div class="live-chart-bar" :class="{ 'is-failed': !isSuccess(item.statusCode) }"
+                                 :style="{ width: liveBarWidth(item.responseTimeMilliseconds) }"></div>
+                        </div>
+                        <span class="live-chart-value">{{ formatMilliseconds(item.responseTimeMilliseconds) }}</span>
+                    </div>
+                    <el-empty v-if="!liveItems.length" :description="liveStatusText"></el-empty>
+                </div>
+            </el-card>
+
+            <el-card class="live-results-card">
+                <div slot="header" class="live-results-header">
+                    <span>@XR["Manual.Results"]</span>
+                    <el-tag type="info" effect="plain">{{ liveItems.length }} / {{ task.maxPageCount }}</el-tag>
+                </div>
+                <el-table :data="liveItems" stripe max-height="480" style="width: 100%">
+                    <el-table-column prop="url" label="URL" min-width="280" show-overflow-tooltip>
+                        <template slot-scope="scope">
+                            <a :href="scope.row.url" target="_blank" rel="noopener noreferrer">{{ scope.row.url }}</a>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="title" label="@XR["Common.Title"]" min-width="180" show-overflow-tooltip></el-table-column>
+                    <el-table-column prop="statusCode" label="@XR["Task.StatusCode"]" width="110">
+                        <template slot-scope="scope">
+                            <el-tag :type="isSuccess(scope.row.statusCode) ? 'success' : 'danger'">{{ scope.row.statusCode }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="responseTimeMilliseconds" label="@XR["Manual.ResponseTime"]" width="130">
+                        <template slot-scope="scope">{{ formatMilliseconds(scope.row.responseTimeMilliseconds) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="crawlDurationMilliseconds" label="@XR["Manual.CrawlDuration"]" width="130">
+                        <template slot-scope="scope">{{ formatMilliseconds(scope.row.crawlDurationMilliseconds) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="sizeBytes" label="@XR["Manual.PageSize"]" width="120">
+                        <template slot-scope="scope">{{ formatBytes(scope.row.sizeBytes) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="depth" label="@XR["Task.Depth"]" width="80"></el-table-column>
+                </el-table>
+            </el-card>
+        </template>
+
+        <template v-else>
         <div class="url-stats" style="margin-top: 20px;">
             <el-card>
                 <div slot="header">
@@ -148,6 +224,7 @@
                 </el-tab-pane>
             </el-tabs>
         </div>
+        </template>
     </div>
 </div>
 
@@ -158,7 +235,21 @@
             "-1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Error"].Value)),
             "0": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Waiting"].Value)),
             "1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Running"].Value)),
-            "2": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Completed"].Value))
+            "2": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Completed"].Value)),
+            "3": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Stopped"].Value))
+        };
+        window.senMapicManualTranslations = {
+            "SenMapic.Manual.TotalPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalPages"].Value)),
+            "SenMapic.Manual.SuccessPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SuccessPages"].Value)),
+            "SenMapic.Manual.FailedPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.FailedPages"].Value)),
+            "SenMapic.Manual.AverageResponse": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.AverageResponse"].Value)),
+            "SenMapic.Manual.TotalSize": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalSize"].Value)),
+            "SenMapic.Manual.Elapsed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Elapsed"].Value)),
+            "SenMapic.Manual.StatusRunning": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusRunning"].Value)),
+            "SenMapic.Manual.StatusPaused": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusPaused"].Value)),
+            "SenMapic.Manual.StatusStopping": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusStopping"].Value)),
+            "SenMapic.Task.ConfirmStop": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ConfirmStop"].Value)),
+            "SenMapic.Task.ControlSent": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ControlSent"].Value))
         };
     </script>
     <script src="~/js/SenMapic/task-detail.js"></script>
@@ -178,6 +269,14 @@
             padding: 8px 0;
         }
 
+        .task-info-header {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
         .task-info-label {
             color: #909399;
             flex: 0 0 130px;
@@ -191,6 +290,84 @@
 
         .task-info-error {
             color: #f56c6c;
+        }
+
+        .live-statistics {
+            margin-top: 16px;
+        }
+
+        .live-stat-card {
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .live-stat-value {
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .live-stat-label {
+            color: #909399;
+            font-size: 13px;
+        }
+
+        .live-chart-card,
+        .live-results-card {
+            margin-bottom: 18px;
+        }
+
+        .live-chart-row {
+            align-items: center;
+            display: grid;
+            gap: 12px;
+            grid-template-columns: minmax(120px, 30%) 1fr 72px;
+            margin: 10px 0;
+        }
+
+        .live-chart-url {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .live-chart-track {
+            background: #ebeef5;
+            border-radius: 5px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .live-chart-bar {
+            background: #409eff;
+            border-radius: 5px;
+            height: 100%;
+            min-width: 2px;
+            transition: width 700ms cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .live-chart-bar.is-failed {
+            background: #f56c6c;
+        }
+
+        .live-chart-value {
+            color: #606266;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .live-results-header {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @@media (max-width: 640px) {
+            .live-chart-row {
+                gap: 6px;
+                grid-template-columns: minmax(90px, 35%) 1fr 56px;
+                font-size: 12px;
+            }
         }
     </style>
 }
