@@ -53,7 +53,7 @@ var app = new Vue({
         const query = resizeUrl();
         this.dateTitle = query.date || '';
         this.filterConditions.traceType = this.resolveTraceTypeFilter(query.traceType);
-        console.debug('[NCF][SenparcTrace] DateLog 初始筛选', {
+        console.debug('[NCF][SenparcTrace] Apply DateLog initial filter', {
             date: this.dateTitle,
             traceType: this.filterConditions.traceType
         });

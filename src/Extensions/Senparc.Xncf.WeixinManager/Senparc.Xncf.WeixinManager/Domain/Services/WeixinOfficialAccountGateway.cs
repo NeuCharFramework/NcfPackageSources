@@ -903,20 +903,41 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         public async IAsyncEnumerable<string[]> GetFollowerBatchesAsync(MpAccount account)
         {
             var credentials = await EnsureRegisteredAsync(account);
-            var cursors = new HashSet<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             string cursor = null;
-            do
+            while (true)
             {
                 var page = await UserApi.GetAsync(credentials.AppId, cursor);
                 if (page == null || page.errcode != 0 || page.count != (page.data?.openid?.Count ?? 0))
-                    throw new InvalidOperationException(page?.errmsg ?? WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
-                if (page.count == 0) yield break;
-                foreach (var batch in page.data.openid.Distinct().Chunk(WeixinUserTagRules.MaxOpenIdsPerRequest))
-                    yield return batch;
+                {
+                    throw new InvalidOperationException(page?.errmsg ?? WeixinManagerResource.Get(
+                        "User.SyncFailed", "Follower sync failed."));
+                }
+
+                var openIds = (page.data?.openid ?? new List<string>())
+                    .Where(id => !string.IsNullOrWhiteSpace(id) && seen.Add(id))
+                    .Distinct()
+                    .ToArray();
+                if (openIds.Length > 0)
+                {
+                    foreach (var batch in openIds.Chunk(WeixinUserTagRules.MaxOpenIdsPerRequest))
+                    {
+                        yield return batch;
+                    }
+                }
+
+                if (!WeixinUserFollowerRules.ShouldFetchNextFollowerPage(
+                    page.count > 0 ? page.count : openIds.Length,
+                    page.next_openid,
+                    cursor,
+                    seen.Count,
+                    page.total))
+                {
+                    yield break;
+                }
+
                 cursor = page.next_openid;
-            } while (!string.IsNullOrEmpty(cursor) && cursors.Add(cursor));
-            if (!string.IsNullOrEmpty(cursor))
-                throw new InvalidOperationException(WeixinManagerResource.Get("User.SyncFailed", "Follower sync failed."));
+            }
         }
 
         public async Task<IReadOnlyList<UserInfoJson>> GetFollowerProfilesAsync(MpAccount account, string[] ids)

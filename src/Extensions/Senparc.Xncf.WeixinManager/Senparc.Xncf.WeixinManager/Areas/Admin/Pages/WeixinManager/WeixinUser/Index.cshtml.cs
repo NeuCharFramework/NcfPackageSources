@@ -339,7 +339,10 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                     var existing = (await _weixinUserService.GetFullListAsync(
                         z => z.MpAccountId == mpId && ids.Contains(z.OpenId),
                         z => z.Include(user => user.UserTags_WeixinUsers), null)).ToDictionary(user => user.OpenId);
-                    var requested = syncType == SyncType.all ? ids : ids.Except(existing.Keys).ToArray();
+                    var requested = syncType == SyncType.all
+                        ? ids
+                        : ids.Where(id => !existing.TryGetValue(id, out var local)
+                                          || local.Subscribe != 1).ToArray();
                     if (requested.Length == 0) continue;
                     var profiles = await _gateway.GetFollowerProfilesAsync(account, requested);
                     var changes = new List<Domain.Models.DatabaseModel.WeixinUser>();
@@ -355,7 +358,10 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
                         user.UpdateTime();
                         if (profile.tagid_list != null)
                         {
-                            var tagIds = profile.tagid_list.Select(id => localTags[id].Id).ToHashSet();
+                            var tagIds = profile.tagid_list
+                                .Where(id => localTags.ContainsKey(id))
+                                .Select(id => localTags[id].Id)
+                                .ToHashSet();
                             foreach (var link in user.UserTags_WeixinUsers.Where(x => !tagIds.Contains(x.UserTagId)).ToList())
                                 user.UserTags_WeixinUsers.Remove(link);
                             foreach (var id in tagIds.Except(user.UserTags_WeixinUsers.Select(x => x.UserTagId)).ToList())

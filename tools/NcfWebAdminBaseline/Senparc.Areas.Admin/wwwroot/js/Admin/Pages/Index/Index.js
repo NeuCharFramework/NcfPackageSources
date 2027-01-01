@@ -730,7 +730,7 @@ var app = new Vue({
       if (traceType) {
         url += '&traceType=' + encodeURIComponent(traceType);
       }
-      console.debug('[NCF][AdminHome] 打开今日日志', url);
+      console.debug('[NCF][AdminHome] Open today log page', url);
       openAdminPage(url);
     },
     navigateTo(uid) {
