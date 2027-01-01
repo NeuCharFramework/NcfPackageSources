@@ -3132,6 +3132,45 @@ var chatApp = new Vue({
       }[eventType] || eventType || '执行事件';
     },
 
+    getAssistantOutputSegments(message) {
+      if (!message || Number(message.roleType) !== 1 || !message.trajectoryId
+        || !Number(message.trajectorySequence)) return [];
+
+      const currentIndex = (this.messageList || []).findIndex(item =>
+        item === message || Number(item.id) === Number(message.id));
+      let previousSequence = 0;
+      if (currentIndex >= 0) {
+        for (let index = currentIndex - 1; index >= 0; index -= 1) {
+          const previous = this.messageList[index];
+          if (Number(previous.roleType) === 1
+            && Number(previous.trajectoryId) === Number(message.trajectoryId)
+            && Number(previous.trajectorySequence) > 0) {
+            previousSequence = Number(previous.trajectorySequence);
+            break;
+          }
+        }
+      }
+
+      const segments = (message.trajectoryEvents || [])
+        .filter(event => event
+          && String(event.eventType || '').toLowerCase() === 'assistant.text'
+          && Number(event.sequence) > previousSequence
+          && Number(event.sequence) <= Number(message.trajectorySequence)
+          && typeof event.content === 'string'
+          && event.content.length > 0)
+        .sort((left, right) => Number(left.sequence) - Number(right.sequence))
+        .map((event, index, events) => ({
+          sequence: Number(event.sequence),
+          content: event.content,
+          index: index + 1,
+          isFinal: index === events.length - 1
+        }));
+
+      if (segments.length < 2) return [];
+      const combinedContent = segments.map(segment => segment.content).join('\n\n').trim();
+      return combinedContent === String(message.content || '').trim() ? segments : [];
+    },
+
     canResumeMessage(message) {
       if (!message || !message.trajectoryId) return false;
       const trajectory = this.trajectoryList.find(item => item.id === message.trajectoryId);

@@ -603,7 +603,23 @@
                                 </button>
                             </div>
                         </div>
-                        <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
+                        <div v-if="getAssistantOutputSegments(message).length > 1" class="chat-response-segments">
+                            <div v-for="segment in getAssistantOutputSegments(message)" :key="segment.sequence" class="chat-response-segment">
+                                <button v-if="segment.index > 1" type="button" class="chat-response-segment-divider"
+                                        :aria-label="ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index)"
+                                        :title="ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index)"
+                                        @@click.stop="openTrajectory(message.trajectoryId, segment.sequence)">
+                                    <span aria-hidden="true"></span>
+                                    <span>{{ ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index) }}</span>
+                                    <span aria-hidden="true"></span>
+                                </button>
+                                <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
+                                    class="message-text" :content="segment.content" :references="message.promptReferences"
+                                    :ai-score="promptReferenceAiScorer(message)"></prompt-reference-content>
+                                <div v-else class="message-text" v-html="formatMessageContent(segment.content)"></div>
+                            </div>
+                        </div>
+                        <prompt-reference-content v-else-if="message.promptReferences && message.promptReferences.length"
                             class="message-text" :content="message.content" :references="message.promptReferences"
                             :ai-score="promptReferenceAiScorer(message)"></prompt-reference-content>
                         <div v-else class="message-text" v-html="formatMessageContent(message.content)"></div>

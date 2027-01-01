@@ -4650,6 +4650,30 @@ body.is-resizing-chat-sidebar iframe {
 .chat-process-event small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-process-event:hover { color: #409eff; }
 
+.chat-response-segment-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #7b8ba3;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chat-response-segment-divider span:first-child,
+.chat-response-segment-divider span:last-child {
+    flex: 1;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.chat-response-segment-divider:hover { color: #409eff; }
+.chat-response-segment-divider:hover span:first-child,
+.chat-response-segment-divider:hover span:last-child { border-color: #409eff; }
+
 .messages-stage > .messages-container {
     position: relative;
     flex: 1;
