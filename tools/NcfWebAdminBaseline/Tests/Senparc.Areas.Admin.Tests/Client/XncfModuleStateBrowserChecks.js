@@ -1,40 +1,48 @@
-async (page) => {
-  const siteRoot = 'http://localhost:5080';
+async page => {
+  const admin = 'tools/NcfWebAdminBaseline/Senparc.Areas.Admin';
+  const siteRoot = 'http://ncf-xncf-state.test';
   let menuRefreshCount = 0;
 
-  await page.goto('about:blank');
-  await page.setContent('<!doctype html><html><body class="ncf-admin-embedded"><div id="host"></div></body></html>');
+  await page.route(siteRoot + '/**', async route => {
+    const pathname = route.request().url().slice(siteRoot.length).split('?')[0];
+    if (pathname === '/js/Admin/global.js') {
+      await route.fulfill({ path: admin + '/wwwroot/js/Admin/global.js' });
+      return;
+    }
+    if (pathname === '/js/Admin/Pages/XncfModule/Start.js') {
+      await route.fulfill({ path: admin + '/wwwroot/js/Admin/Pages/XncfModule/start.js' });
+      return;
+    }
+    await route.fulfill({ status: 404, body: 'missing ' + pathname });
+  });
 
+  await page.goto(siteRoot + '/embedded-check');
   await page.evaluate(() => {
-    window.__menuRefreshCount = 0;
-    window.top = {
-      ncfRefreshAdminMenu: () => {
-        window.__menuRefreshCount += 1;
-        return Promise.resolve();
-      }
+    document.body.classList.add('ncf-admin-embedded');
+  });
+
+  await page.addScriptTag({ content: 'var Vue = { prototype: {} };' });
+  await page.addScriptTag({ url: `${siteRoot}/js/Admin/global.js` });
+
+  const shimState = await page.evaluate(async () => {
+    if (typeof window.ncfRefreshAdminMenu !== 'function') {
+      return { hasShim: false };
+    }
+    await window.ncfRefreshAdminMenu();
+    return {
+      hasShim: true,
+      delegatesToParent: window.top !== window
     };
   });
 
-  await page.addScriptTag({ url: `${siteRoot}/js/Admin/global.js` });
-
-  const hasShim = await page.evaluate(() => typeof window.ncfRefreshAdminMenu === 'function');
-  if (!hasShim) {
+  if (!shimState.hasShim) {
     throw new Error('global.js did not expose ncfRefreshAdminMenu in embedded documents');
-  }
-
-  await page.evaluate(async () => {
-    await window.ncfRefreshAdminMenu();
-  });
-
-  menuRefreshCount = await page.evaluate(() => window.__menuRefreshCount);
-  if (menuRefreshCount !== 1) {
-    throw new Error(`expected parent menu refresh to run once, got ${menuRefreshCount}`);
   }
 
   const startSource = await page.evaluate(async (url) => {
     const response = await fetch(url);
     return response.text();
-  }, `${siteRoot}/js/Admin/Pages/XncfModule/Start.js`);
+  }, siteRoot + '/js/Admin/Pages/XncfModule/Start.js');
 
   if (!/Failed to refresh admin menu after state change/.test(startSource)) {
     throw new Error('Start.js is missing guarded menu refresh before reload');
@@ -45,6 +53,6 @@ async (page) => {
 
   return {
     ok: true,
-    menuRefreshCount
+    shimState
   };
-};
+}

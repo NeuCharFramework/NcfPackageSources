@@ -6,24 +6,57 @@
                                   <template slot='title'>
                                         <i v-if="item.icon" :class="''+item.icon"></i>
                                         <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                        <span>{{item.menuName}}</span>
+                                        <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
                                   </template>
                             </el-menu-item>
                         </template>
+                        <!--可下钻目录：与顶部面包屑一致，仅展示同级项，通过 > 进入下一层-->
+                        <el-menu-item v-else-if="showDrillFolder"
+                                      :index="item.index"
+                                      :data-menu-index="item.index"
+                                      class="admin-nav-drill-folder"
+                                      @click.native="openChildren(item)">
+                              <template slot='title'>
+                                  <span class="admin-nav-submenu-row">
+                                      <span class="admin-nav-submenu-main">
+                                          <i v-if="item.icon" :class="''+item.icon"></i>
+                                          <i v-if="!item.icon" class="el-icon-s-help"></i>
+                                          <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
+                                      </span>
+                                      <span class="admin-nav-submenu-actions">
+                                          <button type="button"
+                                                  class="admin-nav-submenu-enter"
+                                                  :aria-label="ncfAdminNavEnterLabel"
+                                                  :title="ncfAdminNavEnterLabel"
+                                                  @click.stop="openChildren(item)">
+                                              <i class="el-icon-arrow-right"></i>
+                                          </button>
+                                      </span>
+                                  </span>
+                              </template>
+                        </el-menu-item>
                         <!--递归-->
-                        <el-submenu v-else :index="item.index" :data-menu-index="item.index">
+                        <el-submenu v-else
+                                    :index="item.index"
+                                    :data-menu-index="item.index"
+                                    :class="{'is-admin-nav-enterable': canEnter}">
                             <template slot='title'>
-                                <i v-if="item.icon" :class="''+item.icon"></i>
-                                <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                <span class="admin-nav-submenu-label">{{item.menuName}}</span>
-                                <button v-if="canEnter"
-                                        type="button"
-                                        class="admin-nav-submenu-enter"
-                                        :aria-label="ncfAdminNavEnterLabel"
-                                        :title="ncfAdminNavEnterLabel"
-                                        @click.stop="openChildren(item)">
-                                    <i class="el-icon-arrow-right"></i>
-                                </button>
+                                <span class="admin-nav-submenu-row">
+                                    <span class="admin-nav-submenu-main">
+                                        <i v-if="item.icon" :class="''+item.icon"></i>
+                                        <i v-if="!item.icon" class="el-icon-s-help"></i>
+                                        <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
+                                    </span>
+                                    <span v-if="canEnter" class="admin-nav-submenu-actions">
+                                        <button type="button"
+                                                class="admin-nav-submenu-enter"
+                                                :aria-label="ncfAdminNavEnterLabel"
+                                                :title="ncfAdminNavEnterLabel"
+                                                @click.stop="openChildren(item)">
+                                            <i class="el-icon-arrow-right"></i>
+                                        </button>
+                                    </span>
+                                </span>
                             </template>
                                 <sidebar-item
                                     v-for="child in item.children"
@@ -55,6 +88,12 @@
         },
         canEnter() {
             return this.hasChildren && this.drilldown;
+        },
+        navMenuSearching() {
+            return Store.getters.isNavMenuSearching;
+        },
+        showDrillFolder() {
+            return this.hasChildren && this.canEnter && !this.navMenuSearching;
         }
     },
     methods: {

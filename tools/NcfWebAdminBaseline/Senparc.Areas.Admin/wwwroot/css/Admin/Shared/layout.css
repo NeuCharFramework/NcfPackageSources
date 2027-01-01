@@ -1562,10 +1562,16 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     text-align: center;
 }
 
-.el-aside-index .el-menu:not(.el-menu--collapse) .el-menu-item > span,
-.el-aside-index .el-menu:not(.el-menu--collapse) .el-submenu__title > span {
+.el-aside-index .el-menu:not(.el-menu--collapse) .el-menu-item > span:not(.admin-nav-submenu-row),
+.el-aside-index .el-menu:not(.el-menu--collapse) .el-submenu__title > span:not(.admin-nav-submenu-row) {
     word-break: break-all;
     overflow-wrap: anywhere;
+}
+
+.el-aside-index .admin-nav-submenu-row,
+.el-aside-index .admin-nav-submenu-main {
+    word-break: normal;
+    overflow-wrap: normal;
 }
 /*顶部*/
 .el-header {
@@ -1875,7 +1881,33 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     white-space: nowrap;
 }
 
+.admin-nav-submenu-row {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+    width: 100%;
+}
+
+.admin-nav-submenu-main {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    gap: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.admin-nav-submenu-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    margin-left: auto;
+}
+
 .admin-nav-submenu-label {
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1887,16 +1919,59 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    margin: 0 22px 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
     padding: 0;
     color: rgba(191, 203, 217, 0.78);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
+}
+
+.el-aside-index .el-submenu.is-admin-nav-enterable > .el-submenu__title,
+.el-aside-index .el-menu-item.admin-nav-drill-folder {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.el-aside-index .el-submenu.is-admin-nav-enterable > .el-submenu__title {
+    padding-right: 30px;
+}
+
+.el-aside-index .el-submenu.is-admin-nav-enterable > .el-submenu__title .admin-nav-submenu-row,
+.el-aside-index .el-menu-item.admin-nav-drill-folder .admin-nav-submenu-row {
+    box-sizing: border-box;
+    padding-right: 2px;
+}
+
+.el-aside-index .el-menu-item.admin-nav-drill-folder {
+    cursor: pointer;
+}
+
+.el-aside-index .el-menu-item.admin-nav-drill-folder > i,
+.el-aside-index .el-menu-item.admin-nav-drill-folder > span:not(.admin-nav-submenu-row) {
+    display: none;
+}
+
+/* 搜索场景仍会展开整棵树，压缩每层缩进，避免深层把操作区挤没 */
+.el-aside-index .el-menu--inline > .el-menu-item,
+.el-aside-index .el-menu--inline > .el-submenu > .el-submenu__title {
+    padding-left: 14px !important;
+}
+
+.el-aside-index .el-menu--inline .el-menu--inline > .el-menu-item,
+.el-aside-index .el-menu--inline .el-menu--inline > .el-submenu > .el-submenu__title {
+    padding-left: 22px !important;
+}
+
+.el-aside-index .el-menu--inline .el-menu--inline .el-menu--inline > .el-menu-item,
+.el-aside-index .el-menu--inline .el-menu--inline .el-menu--inline > .el-submenu > .el-submenu__title {
+    padding-left: 30px !important;
 }
 
 .admin-nav-submenu-enter:hover,

@@ -290,7 +290,15 @@ test('high-value page sections keep contextual help beside their controls', () =
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/CustomerService/Index.cshtml', 'weixin.customer-service'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/MessageHandler/Index.cshtml', 'weixin.message-handler'],
         ['src/Extensions/Senparc.Xncf.WeixinManager/Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/WeixinClaw/Index.cshtml', 'weixin.claw'],
-        ['src/Extensions/Senparc.Xncf.Workspace/Areas/Admin/Pages/Workspace/Index.cshtml', 'desktop.pairing']
+        ['src/Extensions/Senparc.Xncf.Workspace/Areas/Admin/Pages/Workspace/Index.cshtml', 'desktop.pairing'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/AdminUserInfo/Index.cshtml', 'admin.users'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/Role/Index.cshtml', 'admin.roles'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/Menu/Index.cshtml', 'admin.menus'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/SenparcTrace/Index.cshtml', 'admin.logs'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/SenparcTrace/DateLog.cshtml', 'admin.logs.details'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/WeixinClaw/Index.cshtml', 'weixin.integration'],
+        ['tools/NcfWebAdminBaseline/Senparc.Areas.Admin/Areas/Admin/Pages/XncfModule/Index.cshtml', 'modules.manage'],
+        ['tools/NcfWebAdminBaseline/Senparc.Xncf.Accounts/Areas/Admin/Pages/Account/Index.cshtml', 'admin.accounts']
     ];
     for (const [file, topic] of cases) {
         const source = fs.readFileSync(path.join(root, file), 'utf8');

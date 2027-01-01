@@ -9,6 +9,7 @@
 
 ----------------------------------------------------------------*/
 
+using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,6 +69,28 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         /// Continues blacklist paging only after a full WeChat page with a new cursor.
         /// The last page often still returns next_openid, and requesting it again repeats the last user.
         /// </summary>
+        /// <summary>
+        /// Whether a blacklist list query should apply keyword filtering in memory/EF.
+        /// </summary>
+        public static bool HasLocalKeywordFilter(string keyword)
+            => !string.IsNullOrWhiteSpace(keyword);
+
+        /// <summary>
+        /// Matches local blacklist rows against keyword after trimming; empty keyword matches all rows.
+        /// </summary>
+        public static bool MatchesLocalKeyword(WeixinUser user, string keyword)
+        {
+            if (user == null || !HasLocalKeywordFilter(keyword))
+            {
+                return true;
+            }
+
+            var queryKeyword = keyword.Trim();
+            return user.OpenId.Contains(queryKeyword, StringComparison.OrdinalIgnoreCase)
+                || (user.NickName?.Contains(queryKeyword, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (user.Remark?.Contains(queryKeyword, StringComparison.OrdinalIgnoreCase) ?? false);
+        }
+
         public static bool ShouldFetchNextBlacklistPage(
             int count,
             string nextOpenId,

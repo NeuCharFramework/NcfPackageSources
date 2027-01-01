@@ -81,5 +81,14 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services
             Assert.IsTrue(WeixinUserBlacklistRules.ShouldFetchNextBlacklistPage(
                 1000, "openid-1000", null, fetchedCount: 1000, total: 23000));
         }
+
+        [TestMethod]
+        public void HasLocalKeywordFilter_IgnoresBlankInputForLocalBlacklistQuery()
+        {
+            Assert.IsFalse(WeixinUserBlacklistRules.HasLocalKeywordFilter(null));
+            Assert.IsFalse(WeixinUserBlacklistRules.HasLocalKeywordFilter(""));
+            Assert.IsFalse(WeixinUserBlacklistRules.HasLocalKeywordFilter("   "));
+            Assert.IsTrue(WeixinUserBlacklistRules.HasLocalKeywordFilter(" open-1 "));
+        }
     }
 }

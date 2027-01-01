@@ -63,18 +63,26 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             pageIndex = Math.Max(1, pageIndex);
             pageSize = Math.Clamp(pageSize, 1, 100);
             var queryKeyword = keyword?.Trim();
-            var page = await _users.GetObjectListAsync(
-                    pageIndex,
-                    pageSize,
-                    user => user.MpAccountId == accountId
-                        && user.IsBlacklisted
-                        && (string.IsNullOrWhiteSpace(queryKeyword)
-                            || user.OpenId.Contains(queryKeyword)
-                            || user.NickName.Contains(queryKeyword)
-                            || (user.Remark != null && user.Remark.Contains(queryKeyword))),
-                    user => user.Id,
-                    OrderingType.Descending)
-                .ConfigureAwait(false);
+            var hasKeyword = WeixinUserBlacklistRules.HasLocalKeywordFilter(queryKeyword);
+            var page = hasKeyword
+                ? await _users.GetObjectListAsync(
+                        pageIndex,
+                        pageSize,
+                        user => user.MpAccountId == accountId
+                            && user.IsBlacklisted
+                            && (user.OpenId.Contains(queryKeyword)
+                                || user.NickName.Contains(queryKeyword)
+                                || (user.Remark != null && user.Remark.Contains(queryKeyword))),
+                        user => user.Id,
+                        OrderingType.Descending)
+                    .ConfigureAwait(false)
+                : await _users.GetObjectListAsync(
+                        pageIndex,
+                        pageSize,
+                        user => user.MpAccountId == accountId && user.IsBlacklisted,
+                        user => user.Id,
+                        OrderingType.Descending)
+                    .ConfigureAwait(false);
 
             return (page.Select(ToItem).ToList(), page.TotalCount);
         }
@@ -91,8 +99,11 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 }
             }
 
-            var localUsers = await _users.GetFullListAsync(user => user.MpAccountId == accountId)
-                .ConfigureAwait(false);
+            var localUsers = (await _users.GetFullListAsync(
+                    user => user.MpAccountId == accountId,
+                    user => user.Id,
+                    OrderingType.Ascending)
+                .ConfigureAwait(false)).ToList();
             var changed = new List<WeixinUser>();
             var marked = 0;
             var cleared = 0;
@@ -115,7 +126,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 await _users.SaveObjectListAsync(changed).ConfigureAwait(false);
             }
 
-            var missing = remote.Count(openId => localUsers.All(user => user.OpenId != openId));
+            var localOpenIds = new HashSet<string>(
+                localUsers.Select(user => user.OpenId).Where(id => !string.IsNullOrWhiteSpace(id)),
+                StringComparer.Ordinal);
+            var missing = remote.Count(openId => !localOpenIds.Contains(openId));
             await _audit.RecordAsync(accountId, PlatformType.MP, operatorName, "followers.blacklist.sync",
                 true, $"remote:{remote.Count};marked:{marked};cleared:{cleared};missing:{missing}")
                 .ConfigureAwait(false);
@@ -169,8 +183,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var selectedOpenIds = new List<string>();
             if (selectedIds.Length > 0)
             {
+                var idBatch = selectedIds;
                 var users = await _users.GetFullListAsync(
-                        user => user.MpAccountId == accountId && selectedIds.Contains(user.Id))
+                        user => user.MpAccountId == accountId && idBatch.Contains(user.Id))
                     .ConfigureAwait(false);
                 if (users.Count != selectedIds.Length)
                 {
@@ -198,8 +213,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     "Blacklist.OperationFailed", "Blacklist operation failed."));
             }
 
+            var openIdBatch = normalized.ToArray();
             var localUsers = await _users.GetFullListAsync(
-                    user => user.MpAccountId == accountId && normalized.Contains(user.OpenId),
+                    user => user.MpAccountId == accountId && openIdBatch.Contains(user.OpenId),
                     user => user.Include(item => item.UserTags_WeixinUsers),
                     null)
                 .ConfigureAwait(false);
