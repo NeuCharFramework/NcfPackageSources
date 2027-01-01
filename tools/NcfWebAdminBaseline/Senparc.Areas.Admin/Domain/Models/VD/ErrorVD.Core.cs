@@ -1,5 +1,5 @@
 ﻿/*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ErrorVD.Core.cs
     File description: ErrorVD.Core related implementation

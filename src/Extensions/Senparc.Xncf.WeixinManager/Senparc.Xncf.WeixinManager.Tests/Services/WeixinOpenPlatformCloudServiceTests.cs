@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinOpenPlatformCloudServiceTests.cs
     File description: Offline checks for Open Platform CloudBase queries.
     Created by: Senparc - 20261231

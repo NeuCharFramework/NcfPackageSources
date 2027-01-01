@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: IXncfDevelopmentJobService.cs
     File description: Related implementation.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.41.10 Localized XNCF Builder tools and template surfaces
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.5 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 

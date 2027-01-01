@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMpCommerceService.cs
     File description: Read-only, audited MP card, invoice and merchant queries.
@@ -9,6 +9,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Add read-only official-account card, invoice and merchant queries.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

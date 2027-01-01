@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Senparc.Xncf.WorkBuddy related implementation
@@ -11,7 +11,7 @@
     Change description: v0.1.1-preview.11 Extend WorkBuddy integration and administration capabilities.
 
     Modified by: Senparc - 20270102
-    Change description: Align module metadata with WorkBuddy and CodeBuddy connector scope.
+    Change description: v0.2.0-preview.13 Clarify WorkBuddy and CodeBuddy connector identity in administration.
 
 ----------------------------------------------------------------*/
 
@@ -32,7 +32,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 {
     public override string Name => "Senparc.Xncf.WorkBuddy";
     public override string Uid => "A3E7D0B2-4B4F-4D44-9A2C-7C4A1E6B8F20";
-    public override string Version => "0.1.1-preview.11";
+    public override string Version => "0.2.0-preview.13";
     public override string MenuName => "WorkBuddy";
     public override string Icon => "fa fa-terminal";
     public override string Description => "Connect to WorkBuddy Managed Agents and CodeBuddy Code from NCF.";

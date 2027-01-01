@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260914174719_Add_AdminChatMessageTrajectory.Designer.cs
     File description: Related implementation.

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatSessionDto.cs
     File description: NeuCharChatSessionDto.cs related implementation

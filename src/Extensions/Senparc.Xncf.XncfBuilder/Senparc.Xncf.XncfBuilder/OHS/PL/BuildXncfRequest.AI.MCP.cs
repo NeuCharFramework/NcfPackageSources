@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: BuildXncfRequest.AI.MCP.cs
     File description: BuildXncfRequest.AI.MCP related implementation

@@ -170,8 +170,8 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         const rightTab = state.tabs.find(tab => tab.id === state.splitRightId);
         const line = divider.querySelector('span');
         const lineStyle = getComputedStyle(line);
-        const leftWing = getComputedStyle(line, '::before');
-        const rightWing = getComputedStyle(line, '::after');
+        const leftWing = getComputedStyle(divider, '::before');
+        const rightWing = getComputedStyle(divider, '::after');
         const dividerBounds = divider.getBoundingClientRect();
         const lineBounds = line.getBoundingClientRect();
         return {
@@ -188,11 +188,26 @@ test('overflow opens one document without reloading surviving Admin frames', asy
             rightWingGradient: rightWing.backgroundImage,
             leftWingWidth: parseFloat(leftWing.width),
             rightWingWidth: parseFloat(rightWing.width),
+            leftWingHeight: parseFloat(leftWing.height),
+            rightWingHeight: parseFloat(rightWing.height),
             leftWingRight: parseFloat(leftWing.right),
             rightWingLeft: parseFloat(rightWing.left),
-            leftWingOpacity: leftWing.animationName,
-            rightWingOpacity: rightWing.animationName,
+            leftWingOpacity: leftWing.opacity,
+            rightWingOpacity: rightWing.opacity,
+            leftWingAnimation: leftWing.animationName,
+            rightWingAnimation: rightWing.animationName,
+            leftWingTransform: leftWing.transform,
+            rightWingTransform: rightWing.transform,
+            leftWingAnimationProperty: leftWing.animation,
+            rightWingAnimationProperty: rightWing.animation,
+            leftWingZIndex: leftWing.zIndex,
+            rightWingZIndex: rightWing.zIndex,
+            leftWingInnerEdge: parseFloat(leftWing.right),
+            rightWingInnerEdge: parseFloat(rightWing.left),
+            dividerCenter: dividerBounds.width / 2,
+            lineZIndex: lineStyle.zIndex,
             viewportWidth: window.innerWidth,
+            dividerWidth: dividerBounds.width,
             lineWidth: lineBounds.width,
             lineCenterX: lineBounds.left + lineBounds.width / 2,
             dividerCenterX: dividerBounds.left + dividerBounds.width / 2
@@ -205,16 +220,30 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     assert.equal(splitGlow.fillMode, 'forwards');
     assert.match(splitGlow.gradient, /linear-gradient\(90deg/);
     assert.notEqual(splitGlow.shadow, 'none');
-    assert.match(splitGlow.leftWingGradient, /linear-gradient\(270deg/);
-    assert.match(splitGlow.rightWingGradient, /linear-gradient\(90deg/);
-    assert.match(splitGlow.leftWingGradient, /0%, .*12%, .*54%, transparent 100%\)$/);
-    assert.match(splitGlow.rightWingGradient, /0%, .*12%, .*54%, transparent 100%\)$/);
-    assert.equal(splitGlow.leftWingOpacity, 'admin-tab-split-divider-wing-glow');
-    assert.equal(splitGlow.rightWingOpacity, 'admin-tab-split-divider-wing-glow');
+    assert.match(splitGlow.leftWingGradient, /linear-gradient\((?:to right|90deg)/);
+    assert.match(splitGlow.rightWingGradient, /linear-gradient\((?:to left|270deg)/);
+    for (const stop of ['0%', '10%', '36%', '64%', '90%', '96%', '99%', '100%']) {
+        assert.ok(splitGlow.leftWingGradient.includes(stop), `Left glow must include the ${stop} stop.`);
+        assert.ok(splitGlow.rightWingGradient.includes(stop), `Right glow must include the ${stop} stop.`);
+    }
+    assert.match(splitGlow.leftWingGradient, /rgba\(0, 0, 0, 0\) 0%, .*\/ 0\.05\) 10%/);
+    assert.match(splitGlow.rightWingGradient, /rgba\(0, 0, 0, 0\) 0%, .*\/ 0\.05\) 10%/);
+    assert.match(splitGlow.leftWingGradient, /\/ 0\.95\) 90%, .*\/ 0\.9875\) 96%, .*\/ 0\.997\) 99%, rgb\(/);
+    assert.match(splitGlow.rightWingGradient, /\/ 0\.95\) 90%, .*\/ 0\.9875\) 96%, .*\/ 0\.997\) 99%, rgb\(/);
+    assert.equal(splitGlow.leftWingOpacity, '1');
+    assert.equal(splitGlow.rightWingOpacity, '1');
+    assert.equal(splitGlow.leftWingAnimation, 'admin-tab-split-divider-wing-glow');
+    assert.equal(splitGlow.rightWingAnimation, 'admin-tab-split-divider-wing-glow');
+    assert.match(splitGlow.leftWingAnimationProperty, /opacity 3\.5s/);
+    assert.match(splitGlow.rightWingAnimationProperty, /opacity 3\.5s/);
+    assert.equal(splitGlow.leftWingTransform, 'none');
+    assert.equal(splitGlow.rightWingTransform, 'none');
+    assert.ok(parseInt(splitGlow.lineZIndex, 10) > parseInt(splitGlow.leftWingZIndex, 10));
+    assert.ok(parseInt(splitGlow.lineZIndex, 10) > parseInt(splitGlow.rightWingZIndex, 10));
     assert.ok(Math.abs(splitGlow.leftWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
     assert.ok(Math.abs(splitGlow.rightWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
-    assert.ok(Math.abs(splitGlow.leftWingRight - splitGlow.lineWidth) < 1);
-    assert.ok(Math.abs(splitGlow.rightWingLeft - splitGlow.lineWidth) < 1);
+    assert.ok(splitGlow.leftWingInnerEdge > splitGlow.dividerCenter + splitGlow.lineWidth / 2);
+    assert.ok(splitGlow.rightWingInnerEdge > splitGlow.dividerCenter + splitGlow.lineWidth / 2);
     assert.equal(splitGlow.lineWidth, 2);
     assert.ok(Math.abs(splitGlow.lineCenterX - splitGlow.dividerCenterX) < 1);
     assert.deepEqual(await page.evaluate(() => {

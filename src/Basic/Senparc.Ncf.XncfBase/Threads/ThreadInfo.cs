@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ThreadInfo.cs
     File description: ThreadInfo related implementation

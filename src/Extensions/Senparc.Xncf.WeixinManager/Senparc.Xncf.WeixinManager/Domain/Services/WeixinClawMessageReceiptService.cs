@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawMessageReceiptService.cs
     File description: WeixinClawMessageReceiptService.cs implementation and project behavior.

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261028053043_Add_XncfDevelopmentJob.cs
     File description: 20261028053043_Add_XncfDevelopmentJob related definitions and implementation

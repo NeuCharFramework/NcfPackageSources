@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DevIdentityBindingRepository.cs
     File description: Repository for dev identity bindings.

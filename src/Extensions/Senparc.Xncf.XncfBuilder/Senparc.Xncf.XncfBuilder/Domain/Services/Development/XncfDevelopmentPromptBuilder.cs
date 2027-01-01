@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2027 Senparc
+
+    File name: XncfDevelopmentPromptBuilder.cs
+    File description: Senparc.Xncf.XncfBuilder.Domain.Services.Development related implementation
+
+    Created by: Senparc - 20270101
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.5 Align the module-reported version with the package version.
+
+----------------------------------------------------------------*/
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

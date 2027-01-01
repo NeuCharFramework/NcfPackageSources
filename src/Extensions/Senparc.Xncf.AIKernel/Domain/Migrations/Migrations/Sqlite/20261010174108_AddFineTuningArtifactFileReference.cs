@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261010174108_AddFineTuningArtifactFileReference.cs
     File description: EF Core database migration

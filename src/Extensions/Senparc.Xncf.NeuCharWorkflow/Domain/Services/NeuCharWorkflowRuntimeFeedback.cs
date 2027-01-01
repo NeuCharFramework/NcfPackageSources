@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowRuntimeFeedback.cs
     File description: Safe mapping from Workflow runtime failures to Loop feedback

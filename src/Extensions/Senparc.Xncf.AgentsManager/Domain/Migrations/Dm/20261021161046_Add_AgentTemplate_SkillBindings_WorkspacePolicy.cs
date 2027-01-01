@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261021161046_Add_AgentTemplate_SkillBindings_WorkspacePolicy.cs
     File description: 20261021161046_Add_AgentTemplate_SkillBindings_WorkspacePolicy related definitions and implementation

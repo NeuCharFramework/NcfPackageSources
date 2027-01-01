@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatStreamController.cs
     File description: Related implementation.
@@ -53,7 +53,7 @@
     Change description: Identify reconnecting runs and expose their owner-scoped outcomes.
 
     Modified by: Senparc - 20270102
-    Change description: Exclude completed assistant phases from reconnecting live drafts.
+    Change description: v1.2.1-preview.11 Refine responsive chat layout and align user messages.
 
 ----------------------------------------------------------------*/
 

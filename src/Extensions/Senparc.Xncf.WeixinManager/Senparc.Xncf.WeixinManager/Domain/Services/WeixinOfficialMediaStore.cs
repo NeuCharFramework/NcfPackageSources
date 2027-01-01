@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinOfficialMediaStore.cs
     File description: Local file cache for official-account media previews.
 
     Created by: Senparc - 20261231
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

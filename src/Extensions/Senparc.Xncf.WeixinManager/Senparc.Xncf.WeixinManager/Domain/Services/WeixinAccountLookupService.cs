@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinAccountLookupService.cs
     File description: Account-scoped searchable lookups for users, tags, and media.
 
     Created by: Senparc - 20261231
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

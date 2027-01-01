@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPlatformAccountService.cs
     File description: Service for persisting and projecting Weixin platform account configurations

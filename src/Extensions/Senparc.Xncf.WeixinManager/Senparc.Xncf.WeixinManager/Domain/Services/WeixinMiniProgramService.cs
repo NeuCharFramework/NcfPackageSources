@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMiniProgramService.cs
     File description: Operator-facing Mini Program diagnostics workflows.

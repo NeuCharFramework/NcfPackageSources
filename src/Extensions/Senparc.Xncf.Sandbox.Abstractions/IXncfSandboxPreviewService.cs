@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: IXncfSandboxPreviewService.cs
     File description: Related implementation.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.3.2 Localized sandbox setup and runtime surfaces
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.2 Expose contracts for sandbox migration generation.
 
 ----------------------------------------------------------------*/
 

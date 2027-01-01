@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxOrchestrator.cs
     File description: Sandbox session orchestration, quotas, and TTL cleanup
@@ -39,6 +39,9 @@
 
     Modified by: Senparc - 20261125
     Change description: v0.4.4 Improved Sandbox setup, orchestration, and localized user feedback.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.4 Generate provider-specific migrations in isolated preview sandboxes.
 
 ----------------------------------------------------------------*/
 

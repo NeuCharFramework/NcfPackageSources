@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: RemoteA2AChatTests.cs
     Created by: Senparc - 20261231
     Creation description: Offline MAF and A2A JSON-RPC integration checks.

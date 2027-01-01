@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: KnowledgeBase_ColorConfigurationMapping.cs
     File description: KnowledgeBase_ColorConfigurationMapping related implementation

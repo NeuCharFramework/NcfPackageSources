@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawBindingProfile.cs
     File description: WeixinClawBindingProfile.cs implementation and project behavior.

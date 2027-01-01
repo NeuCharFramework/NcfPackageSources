@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawEvents.cs
     File description: WeixinClawEvents.cs implementation and project behavior.

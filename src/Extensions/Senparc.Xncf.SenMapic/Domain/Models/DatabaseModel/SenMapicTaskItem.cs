@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicTaskItem.cs
     File description: SenMapicTaskItem related implementation
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.4.13 Updated module behavior, localization metadata, and English source comments
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
 

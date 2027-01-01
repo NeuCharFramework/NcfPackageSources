@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinAccountOperationService.cs
     File description: Enable/disable and connectivity checks for Weixin platform accounts, with audit logging
@@ -17,7 +17,7 @@
     Change description: v1.1.2-preview.12 Add audited, account-scoped API quota queries.
 
     Modified by: Senparc - 20270102
-    Change description: Include the Weixin permanent-media read endpoints in quota diagnostics.
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

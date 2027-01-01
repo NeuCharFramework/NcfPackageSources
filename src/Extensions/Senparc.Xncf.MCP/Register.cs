@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -42,6 +42,9 @@
 
     Modified by: Senparc - 20261227
     Change description: v1.1.0-preview.5 Align shared AI package integration for compatible module builds.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -99,7 +102,7 @@ namespace Senparc.Xncf.MCP
 
         public override string Uid => "149d8021-1783-4fc9-97a8-f1a1ba60245b";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.1.1-preview.6";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

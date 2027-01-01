@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceGatewayController.cs
     File description: secure Workspace gateway for VS Code, Cursor, and desktop clients

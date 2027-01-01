@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Microsoft365TokenStore.cs
     File description: local encrypted Microsoft 365 token persistence

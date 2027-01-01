@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Menu.cshtml.cs
     File description: Handles Weixin custom menu administration requests.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261224
     Change description: Use the shared AJAX flow for menu load, save, and delete operations.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

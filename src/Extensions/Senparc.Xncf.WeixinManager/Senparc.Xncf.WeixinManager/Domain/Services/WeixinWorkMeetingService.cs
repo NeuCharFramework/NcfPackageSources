@@ -1,11 +1,15 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinWorkMeetingService.cs
     File description: Account-scoped WeCom meeting and room operations.
     Created by: Senparc - 20261231
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Add account-scoped WeCom meeting and room operations.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Weixin;

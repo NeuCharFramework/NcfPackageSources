@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinOpenPlatformCallbackController.cs
     File description: Public, signature-verified Open Platform callback endpoint.

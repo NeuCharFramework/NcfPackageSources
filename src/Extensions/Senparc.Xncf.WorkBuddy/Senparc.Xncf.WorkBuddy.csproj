@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.1-preview.12</Version>
+    <Version>0.2.0-preview.13</Version>
     <PackageReleaseNotes>        1. Add WorkBuddy OpenAPI session management and ACP prompt integration.
         2. Synchronize connector metadata across all WorkBuddy module resource locales.
         [2026-12-15] Use the publicly available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
@@ -19,6 +19,9 @@
         4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
         5. Refined affected module integration behavior while preserving the existing public contract.
         [2026-12-31] Use the available Senparc.AI.WorkBuddy 0.1.0-preview.1 package.
+        [2027-01-02] v0.2.0-preview.13 Clarify WorkBuddy and CodeBuddy connector identity in administration.
+        1. Update the module menu and description to distinguish WorkBuddy Managed Agents from CodeBuddy Code.
+        2. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <AssemblyName>Senparc.Xncf.WorkBuddy</AssemblyName>
     <RootNamespace>Senparc.Xncf.WorkBuddy</RootNamespace>

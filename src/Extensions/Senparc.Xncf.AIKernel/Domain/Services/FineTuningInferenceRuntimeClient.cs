@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningInferenceRuntimeClient.cs
     File description: Authenticated inference runtime health probe

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharPivotGlobalFunctionService.cs
     File description: Related implementation.
@@ -31,6 +31,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.2.1-preview.14 Share the authorized Function catalog with the virtual page editor.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
 
 ----------------------------------------------------------------*/
 

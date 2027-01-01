@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkflowRunChatToolAsyncActionMonitor.cs
     File description: Senparc.Xncf.NeuCharWorkflow.Application.ChatTools related implementation

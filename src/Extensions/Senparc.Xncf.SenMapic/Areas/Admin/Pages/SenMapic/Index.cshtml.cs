@@ -1,3 +1,17 @@
+/*----------------------------------------------------------------
+
+    Copyright (C) 2027 Senparc
+
+    File name: Index.cshtml.cs
+    File description: Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic related implementation
+
+    Created by: Senparc - 20270102
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+----------------------------------------------------------------*/
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Hosting;
 using Senparc.Xncf.SenMapic;

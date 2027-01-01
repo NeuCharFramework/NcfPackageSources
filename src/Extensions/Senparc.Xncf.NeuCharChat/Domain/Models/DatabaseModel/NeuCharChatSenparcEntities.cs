@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatSenparcEntities.cs
     File description: Senparc.Xncf.NeuCharChat.Domain.Models.DatabaseModel related implementation

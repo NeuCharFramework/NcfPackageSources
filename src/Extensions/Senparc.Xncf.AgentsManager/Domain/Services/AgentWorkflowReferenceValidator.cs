@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AgentWorkflowReferenceValidator.cs
     File description: AgentWorkflowReferenceValidator.cs related implementation

@@ -1,9 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: McpInboundGatewayMiddleware.cs
     File description: hides or authenticates the inbound NCF MCP address
+
+    Created by: Senparc - 20261231
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 

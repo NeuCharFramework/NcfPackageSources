@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.0-preview.1</Version>
+    <Version>1.1.0-preview.2</Version>
     <AssemblyName>Senparc.Xncf.Sandbox.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Xncf.Sandbox.Abstractions</RootNamespace>
     <Nullable>enable</Nullable>
@@ -40,7 +40,9 @@
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
         [2026-11-29] v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
         1. Applied standardized copyright headers, XML documentation, and localization metadata across touched sources.
-    </PackageReleaseNotes>
+        [2027-01-02] v1.1.0-preview.2 Expose contracts for sandbox migration generation.
+        1. Add requests and result artifacts for provider-specific migration generation.
+</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>
   </PropertyGroup>

@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Settings.cshtml.cs
     File description: Administrative page model for Weixin platform account settings

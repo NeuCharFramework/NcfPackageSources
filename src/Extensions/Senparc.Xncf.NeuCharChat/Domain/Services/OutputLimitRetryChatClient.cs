@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: OutputLimitRetryChatClient.cs
     File description: Retry explicitly rejected output limits at the model request boundary

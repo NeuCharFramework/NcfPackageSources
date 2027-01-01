@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinWorkMeetingServiceTests.cs
     File description: Offline checks for WeCom meeting and meeting-room workflows.
     Created by: Senparc - 20261231

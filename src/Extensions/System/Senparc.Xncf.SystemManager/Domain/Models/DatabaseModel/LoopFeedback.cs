@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LoopFeedback.cs
     File description: Bounded tenant-scoped Loop feedback persistence

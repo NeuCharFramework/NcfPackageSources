@@ -736,44 +736,54 @@ html.ncf-admin-embedded .admin-voice-nav {
     touch-action: none;
 }
 
-.admin-tab-split-divider > span {
+.admin-tab-split-divider::before,
+.admin-tab-split-divider::after {
     position: absolute;
     z-index: 1;
-    top: 0;
-    bottom: 0;
-    left: 5px;
-    width: 2px;
-    background: rgba(91, 112, 145, .26);
-    transition: background .15s ease;
-}
-
-.admin-tab-split-divider > span::before,
-.admin-tab-split-divider > span::after {
-    position: absolute;
     top: 0;
     bottom: 0;
     width: 7.5vw;
     content: "";
     opacity: 0;
     pointer-events: none;
+    will-change: opacity;
 }
 
-.admin-tab-split-divider > span::before {
-    right: 100%;
-    background: linear-gradient(to left,
-        var(--admin-tab-split-left-color, #667eea) 0%,
-        var(--admin-tab-split-left-color, #667eea) 12%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 68%, transparent) 54%,
-        transparent 100%);
-}
-
-.admin-tab-split-divider > span::after {
-    left: 100%;
+.admin-tab-split-divider::before {
+    right: calc(50% + 2px);
     background: linear-gradient(to right,
-        var(--admin-tab-split-right-color, #667eea) 0%,
-        var(--admin-tab-split-right-color, #667eea) 12%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 68%, transparent) 54%,
-        transparent 100%);
+        transparent 0%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 5%, transparent) 10%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 30%, transparent) 36%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 65%, transparent) 64%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 95%, transparent) 90%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 98.75%, transparent) 96%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 99.7%, transparent) 99%,
+        var(--admin-tab-split-left-color, #667eea) 100%);
+}
+
+.admin-tab-split-divider::after {
+    left: calc(50% + 2px);
+    background: linear-gradient(to left,
+        transparent 0%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 5%, transparent) 10%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 30%, transparent) 36%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 65%, transparent) 64%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 95%, transparent) 90%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 98.75%, transparent) 96%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 99.7%, transparent) 99%,
+        var(--admin-tab-split-right-color, #667eea) 100%);
+}
+
+.admin-tab-split-divider > span {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    bottom: 0;
+    left: 5px;
+    width: 2px;
+    background: rgba(91, 112, 145, .26);
+    transition: background .15s ease;
 }
 
 .admin-tab-split-divider:hover > span,
@@ -783,10 +793,10 @@ html.ncf-admin-embedded .admin-voice-nav {
     animation: admin-tab-split-divider-glow 3.5s ease-out forwards;
 }
 
-.admin-tab-split-divider:hover > span::before,
-.admin-tab-split-divider:hover > span::after,
-.admin-tab-split-divider:focus-visible > span::before,
-.admin-tab-split-divider:focus-visible > span::after {
+.admin-tab-split-divider:hover::before,
+.admin-tab-split-divider:hover::after,
+.admin-tab-split-divider:focus-visible::before,
+.admin-tab-split-divider:focus-visible::after {
     animation: admin-tab-split-divider-wing-glow 3.5s ease-out forwards;
 }
 
@@ -812,7 +822,7 @@ html.ncf-admin-embedded .admin-voice-nav {
 
 @keyframes admin-tab-split-divider-wing-glow {
     from {
-        opacity: .18;
+        opacity: 0;
     }
 
     to {

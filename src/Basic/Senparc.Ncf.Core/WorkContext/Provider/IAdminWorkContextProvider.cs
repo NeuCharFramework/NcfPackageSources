@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: IAdminWorkContextProvider.cs
     File description: IAdminWorkContextProvider related implementation

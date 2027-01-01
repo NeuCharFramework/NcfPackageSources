@@ -40,6 +40,19 @@ test('background customer service polling refreshes without blocking the convers
     assert.match(page, /if \(!silent\) this\.threadLoading = false/);
 });
 
+test('customer service desk switches between list and thread in narrow split panes', () => {
+    const page = readPage('CustomerService/Index.cshtml');
+    assert.match(page, /is-mobile-hidden': !mobileConversationList/);
+    assert.match(page, /is-mobile-hidden': mobileConversationList \|\| !selected/);
+    assert.match(page, /class="customer-service-mobile-back"/);
+    assert.match(page, /showConversationList\(\) \{ this\.mobileConversationList = true; \}/);
+    assert.match(page, /selectConversation\(conversation\) \{\s*this\.selected = conversation;\s*this\.mobileConversationList = false;/);
+    assert.match(page, /grid-template-columns:minmax\(210px,28%\) minmax\(0,1fr\)/);
+    assert.match(page, /@@media \(max-width:800px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+    assert.match(page, /\.customer-service-conversations\s*\{[^}]*overflow:auto/);
+    assert.match(page, /customer-service-compose-row \.el-textarea,[\s\S]*?flex:1 1 100%/);
+});
+
 test('user management can open the customer service desk for one follower', () => {
     const page = readPage('WeixinUser/Index.cshtml');
     assert.match(page, /openCustomerService/);

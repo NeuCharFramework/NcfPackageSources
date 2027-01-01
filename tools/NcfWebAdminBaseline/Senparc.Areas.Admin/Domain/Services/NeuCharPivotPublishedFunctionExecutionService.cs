@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharPivotPublishedFunctionExecutionService.cs
     File description: Bounded ordinary-user published Pivot Function execution

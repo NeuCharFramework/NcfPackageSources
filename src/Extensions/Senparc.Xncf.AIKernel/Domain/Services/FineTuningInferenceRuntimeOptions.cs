@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningInferenceRuntimeOptions.cs
     File description: Configured independent inference runtime profiles

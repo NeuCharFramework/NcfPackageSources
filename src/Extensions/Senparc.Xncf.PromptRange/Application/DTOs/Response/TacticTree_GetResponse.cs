@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: TacticTree_GetResponse.cs
     File description: TacticTree_GetResponse related implementation

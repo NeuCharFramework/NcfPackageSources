@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261102152420_Add_AdminChat_Memory_State.cs
     File description: 20261102152420_Add_AdminChat_Memory_State related definitions and implementation

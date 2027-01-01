@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPaymentReadOnlyServiceTests.cs
     File description: Tests for safe legacy customs and profit-sharing queries.

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260811172208_Add_A2A_RemoteAgents.cs
     File description: database migration and model snapshot

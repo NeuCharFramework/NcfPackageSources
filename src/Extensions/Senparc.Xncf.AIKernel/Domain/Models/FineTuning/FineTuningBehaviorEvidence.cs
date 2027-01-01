@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningBehaviorEvidence.cs
     File description: Pluggable behavior evidence capture contracts

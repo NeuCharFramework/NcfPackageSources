@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinPrivateTemplateTests.cs
     File description: Offline checks for the official account private template picker.
     Created by: Senparc - 20261231

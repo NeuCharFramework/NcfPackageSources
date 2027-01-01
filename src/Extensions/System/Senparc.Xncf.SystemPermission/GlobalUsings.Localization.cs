@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: GlobalUsings.Localization.cs
     File description: GlobalUsings.Localization related implementation

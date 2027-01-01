@@ -1,9 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatSystemMcpBridge.cs
     File description: Chat and Workflow bridge used by the inbound NCF MCP gateway
+
+    Created by: Senparc - 20261231
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.11 Refine responsive chat layout and align user messages.
 
 ----------------------------------------------------------------*/
 

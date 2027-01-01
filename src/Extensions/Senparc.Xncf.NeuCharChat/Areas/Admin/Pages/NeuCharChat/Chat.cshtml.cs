@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Chat.cshtml.cs
     File description: Chat.cshtml.cs implementation and project behavior.

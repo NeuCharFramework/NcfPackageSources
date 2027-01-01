@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260831034100_Add_NeuCharPivotBoard.Designer.cs
     File description: database migration and model snapshot

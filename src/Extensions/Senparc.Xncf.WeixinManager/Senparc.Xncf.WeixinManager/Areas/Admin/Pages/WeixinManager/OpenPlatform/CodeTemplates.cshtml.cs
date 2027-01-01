@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: CodeTemplates.cshtml.cs
     File description: Open Platform code-template management page model.

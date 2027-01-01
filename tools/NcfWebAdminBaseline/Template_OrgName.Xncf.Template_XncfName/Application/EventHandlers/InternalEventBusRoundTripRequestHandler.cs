@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: InternalEventBusRoundTripRequestHandler.cs
     File description: template internal EventBus round-trip request handler

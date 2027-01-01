@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260926101503_Add_KnowledgeBaseRetrievalConfig.cs
     File description: Entity Framework database migration implementation.

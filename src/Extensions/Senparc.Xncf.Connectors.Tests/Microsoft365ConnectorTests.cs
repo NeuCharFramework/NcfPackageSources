@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Microsoft365ConnectorTests.cs
     File description: Microsoft 365 connector action and local token-store tests

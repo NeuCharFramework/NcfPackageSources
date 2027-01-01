@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMiniProgramReleaseService.cs
     File description: Mini Program template, review and release workflows.
@@ -9,6 +9,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Preserve exact audit IDs and reject ambiguous approvals.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

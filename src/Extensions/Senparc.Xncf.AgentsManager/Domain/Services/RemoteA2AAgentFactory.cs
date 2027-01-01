@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: RemoteA2AAgentFactory.cs
     File description: domain services and business-process implementation
@@ -21,6 +21,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.1-preview.5 Respect A2A streaming capabilities in MAF turns.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 

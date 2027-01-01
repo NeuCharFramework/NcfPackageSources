@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AIFineTuningDatasetProposal.cs
     File description: Persistent Workspace-scoped Fine-Tuning Dataset Proposal

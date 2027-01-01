@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -54,6 +54,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Register commerce, meeting, logistics and cloud workflows.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -119,7 +122,7 @@ namespace Senparc.Xncf.WeixinManager
         public override string Uid => "EB84CB21-AC22-406E-0001-000000000001";
 
 
-        public override string Version => "1.1.2-preview.12";
+        public override string Version => "1.1.2-preview.17";
 
 
         public override string MenuName => RegisterText.MenuName;

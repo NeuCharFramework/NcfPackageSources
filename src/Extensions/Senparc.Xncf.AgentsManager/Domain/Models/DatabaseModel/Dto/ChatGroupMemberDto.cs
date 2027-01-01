@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ChatGroupMemberDto.cs
     File description: ChatGroupMemberDto related implementation

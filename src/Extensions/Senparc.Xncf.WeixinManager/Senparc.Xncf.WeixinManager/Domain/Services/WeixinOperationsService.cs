@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinOperationsService.cs
     File description: Application workflows for official-account operations.
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261231
     Change description: Submit mass messages through the tolerant gateway parser and persist WeChat failures.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

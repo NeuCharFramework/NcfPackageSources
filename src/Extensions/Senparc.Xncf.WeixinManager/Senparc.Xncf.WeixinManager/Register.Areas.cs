@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.Areas.cs
     File description: Registers the Senparc.Xncf.WeixinManager module services.
@@ -10,11 +10,14 @@
     Modified by: Senparc - 20261218
     Change description: v1.1.0-preview.8 Add Weixin menu and page navigation management.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
 ----------------------------------------------------------------*/
 
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.Areas.cs
     File description: Register.Areas related implementation

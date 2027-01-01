@@ -323,7 +323,7 @@ def append_or_insert_header(
         desc = guess_file_description(content, filename)
         header = (
             f"{BLOCK_START}\n\n"
-            f"    Copyright (C) 2026 Senparc\n\n"
+            f"    Copyright (C) 2027 Senparc\n\n"
             f"    File name: {filename}\n"
             f"    File description: {desc}\n\n"
             f"    Created by: {author} - {created}\n\n"

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowChangeSetTargetHandler.cs
     File description: Workflow target adapter for ChangeSet revision and rollback

@@ -4,7 +4,7 @@ Use the following format at the top of a target file:
 
 ```csharp
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: <actual file name>
     File description: <one-sentence description of the file responsibility>

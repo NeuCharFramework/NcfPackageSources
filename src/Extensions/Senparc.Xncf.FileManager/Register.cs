@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -33,6 +33,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.3-preview.4 Add contextual guidance to the FileManager admin page.
 
 ----------------------------------------------------------------*/
 
@@ -77,7 +80,7 @@ namespace Senparc.Xncf.FileManager
 
         public override string Uid => "BC7769FE-E094-4EAF-9B1F-D82670D1D691";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.3-preview.4";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

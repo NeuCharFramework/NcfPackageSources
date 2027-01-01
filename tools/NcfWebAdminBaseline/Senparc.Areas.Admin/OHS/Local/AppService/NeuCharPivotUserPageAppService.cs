@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharPivotUserPageAppService.cs
     File description: Draft-only ordinary-user Pivot page authoring API

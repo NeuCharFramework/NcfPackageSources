@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceCatalog.cs
     File description: aggregate Workspace usage by administrator and clear content within permission boundaries

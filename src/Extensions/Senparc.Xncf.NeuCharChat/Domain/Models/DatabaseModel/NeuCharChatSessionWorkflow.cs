@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatSessionWorkflow.cs
     File description: NeuCharChatSessionWorkflow.cs related implementation

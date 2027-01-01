@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowAiCreationRulesTests.cs
     File description: AI Workflow creation trigger and daily-schedule rules

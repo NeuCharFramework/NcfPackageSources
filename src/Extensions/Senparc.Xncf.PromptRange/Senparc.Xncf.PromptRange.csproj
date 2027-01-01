@@ -199,6 +199,8 @@
         4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
         [2026-12-31] v1.0.4-preview.5 Dependency update from Senparc.Xncf.AIKernel to 1.0.2-preview.4
         1. Kept project references compatible with the updated Senparc.Xncf.AIKernel contract.
+        [2027-01-02] v1.0.4-preview.5 Align the module-reported version with the package version.
+        1. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Debug-Dapr;Test;TemplateRelease;NcfDebugForPromptRange</Configurations>

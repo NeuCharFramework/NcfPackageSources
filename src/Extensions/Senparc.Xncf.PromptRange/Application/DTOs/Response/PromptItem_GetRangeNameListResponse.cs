@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: PromptItem_GetRangeNameListResponse.cs
     File description: PromptItem_GetRangeNameListResponse related implementation

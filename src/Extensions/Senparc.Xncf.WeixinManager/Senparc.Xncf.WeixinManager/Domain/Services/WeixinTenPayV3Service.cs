@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinTenPayV3Service.cs
     File description: Modern WeChat Pay API v3 merchant operations.

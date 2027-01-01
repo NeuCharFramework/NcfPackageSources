@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinMpCommerceServiceTests.cs
     File description: Offline checks for official-account card, invoice and merchant queries.
     Created by: Senparc - 20261231

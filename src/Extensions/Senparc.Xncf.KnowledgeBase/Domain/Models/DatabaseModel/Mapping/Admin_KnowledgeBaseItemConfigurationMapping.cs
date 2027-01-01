@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Admin_KnowledgeBaseItemConfigurationMapping.cs
     File description: Admin_KnowledgeBaseItemConfigurationMapping related implementation

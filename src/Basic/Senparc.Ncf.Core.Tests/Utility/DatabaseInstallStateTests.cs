@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DatabaseInstallStateTests.cs
     File description: Test for classification of exceptions in the initial installation of the database and schema upgrade

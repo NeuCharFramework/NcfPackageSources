@@ -38,7 +38,8 @@
         </div>
 
         <div class="customer-service-layout">
-            <aside class="customer-service-conversations">
+            <aside class="customer-service-conversations"
+                   :class="{ 'is-mobile-hidden': !mobileConversationList }">
                 <div class="customer-service-list-title">
                     <strong>@XR["CustomerService.Conversations"]</strong>
                     <el-tag size="mini">{{conversations.length}}</el-tag>
@@ -84,9 +85,15 @@
                 </el-empty>
             </aside>
 
-            <section class="customer-service-thread" v-loading="threadLoading">
+            <section class="customer-service-thread"
+                     :class="{ 'is-mobile-hidden': mobileConversationList || !selected }"
+                     v-loading="threadLoading">
                 <template v-if="selected">
                     <header class="customer-service-thread-head">
+                        <el-button class="customer-service-mobile-back" size="mini" icon="el-icon-arrow-left"
+                                   @@click="showConversationList">
+                            @XR["CustomerService.Conversations"]
+                        </el-button>
                         <div class="customer-service-thread-user">
                             <img v-if="selected.headImgUrl" :src="selected.headImgUrl" class="customer-service-avatar" alt="">
                             <div>
@@ -227,8 +234,8 @@
     @await Html.PartialAsync("_WeixinManagerPageStyles")
     <style>
         .customer-service-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center; }
-        .customer-service-toolbar > .el-input__inner { width:240px; }
-        .customer-service-layout { display:grid; grid-template-columns:300px minmax(0,1fr); min-height:640px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:8px; overflow:hidden; }
+        .customer-service-toolbar > .el-input__inner { width:240px; max-width:100%; }
+        .customer-service-layout { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:min(76vh,760px); min-height:480px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:8px; overflow:hidden; }
         .customer-service-conversations { border-right:1px solid var(--admin-border-color,#ebeef5); background:var(--admin-surface-subtle,#fafafa); overflow:auto; }
         .customer-service-list-title { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
         .customer-service-list-actions { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
@@ -242,7 +249,7 @@
         .customer-service-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; flex:none; }
         .customer-service-conversation-preview { margin:6px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#606266; }
         .customer-service-conversation small { color:#909399; }
-        .customer-service-thread { display:flex; flex-direction:column; min-width:0; background:var(--admin-surface,#fff); }
+        .customer-service-thread { display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--admin-surface,#fff); }
         .customer-service-thread-head { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px; border-bottom:1px solid var(--admin-border-color,#ebeef5); }
         .customer-service-thread-user { display:flex; gap:10px; align-items:center; min-width:0; }
         .customer-service-thread-head small { display:block; margin-top:5px; color:#909399; }
@@ -251,7 +258,7 @@
         .customer-service-sync-indicator { position:absolute; top:8px; right:12px; z-index:1; display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:12px; color:#606266; font-size:12px; white-space:nowrap; background:rgba(255,255,255,.92); box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .customer-service-window { margin:0; padding:8px 14px; font-size:12px; color:#606266; background:#f4f4f5; }
         .customer-service-window.closed { color:#e6a23c; background:#fdf6ec; }
-        .customer-service-messages { flex:1; padding:18px; overflow:auto; background:#f5f5f5; }
+        .customer-service-messages { flex:1; min-height:0; padding:18px; overflow:auto; background:#f5f5f5; }
         .customer-service-message { max-width:76%; margin-bottom:12px; }
         .customer-service-message.inbound { margin-right:auto; }
         .customer-service-message.outbound { margin-left:auto; text-align:right; }
@@ -263,9 +270,40 @@
         .customer-service-compose-types { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
         .customer-service-compose-row { display:flex; gap:10px; align-items:flex-end; }
         .customer-service-compose-row .el-textarea, .customer-service-compose-row .el-input { flex:1; }
+        .customer-service-mobile-back { display:none; }
         .customer-service-kf { margin-top:16px; }
         .kf-records { max-height:240px; overflow:auto; background:var(--admin-surface-subtle,#fafafa); padding:10px; }
-        @@media(max-width:800px) { .customer-service-layout { grid-template-columns:1fr; } .customer-service-conversations { max-height:320px; border-right:0; border-bottom:1px solid var(--admin-border-color,#ebeef5); } .customer-service-thread-head { align-items:flex-start; flex-direction:column; } }
+        @@media (min-width:801px) and (max-width:1100px) {
+            .customer-service-layout { grid-template-columns:minmax(210px,28%) minmax(0,1fr); }
+            .customer-service-list-actions { padding:10px; }
+            .customer-service-list-filters { flex-direction:column; }
+            .customer-service-thread-head { align-items:flex-start; flex-direction:column; }
+            .customer-service-thread-actions { width:100%; }
+        }
+        @@media (max-width:800px) {
+            .customer-service-toolbar { align-items:stretch; }
+            .customer-service-toolbar > .el-input__inner { width:100%; }
+            .customer-service-toolbar > .weixin-account-actions { flex:1 1 100%; }
+            .customer-service-toolbar > .el-button { flex:1 1 auto; }
+            .customer-service-layout { grid-template-columns:minmax(0,1fr); height:min(76vh,720px); min-height:400px; }
+            .customer-service-layout > .is-mobile-hidden { display:none !important; }
+            .customer-service-conversations { min-width:0; border-right:0; }
+            .customer-service-list-actions { padding:10px; }
+            .customer-service-list-filters { flex-direction:column; }
+            .customer-service-thread-head { align-items:stretch; flex-direction:column; gap:8px; padding:10px; }
+            .customer-service-mobile-back { display:inline-flex; align-self:flex-start; }
+            .customer-service-thread-user strong { display:block; overflow-wrap:anywhere; }
+            .customer-service-thread-user small { overflow-wrap:anywhere; }
+            .customer-service-thread-actions { flex-wrap:wrap; width:100%; }
+            .customer-service-thread-actions .el-select { flex:1; min-width:0; }
+            .customer-service-messages { padding:12px; }
+            .customer-service-message { max-width:92%; }
+            .customer-service-compose { padding:10px; }
+            .customer-service-compose-row { flex-wrap:wrap; }
+            .customer-service-compose-row .el-textarea,
+            .customer-service-compose-row .el-input { flex:1 1 100%; min-width:0; }
+            .customer-service-compose-row > .el-button { flex:1 1 auto; }
+        }
     </style>
 }
 
@@ -286,6 +324,7 @@
                 conversations: [],
                 messages: [],
                 selected: null,
+                mobileConversationList: true,
                 syncing: false,
                 draft: '',
                 messageType: 'text',
@@ -396,9 +435,11 @@
                 },
                 selectConversation(conversation) {
                     this.selected = conversation;
+                    this.mobileConversationList = false;
                     this.messages = [];
                     this.loadThread(conversation);
                 },
+                showConversationList() { this.mobileConversationList = true; },
                 assigneeName(id) {
                     const user = this.assignees.find(item => item.id === id);
                     return user ? user.displayName : '';

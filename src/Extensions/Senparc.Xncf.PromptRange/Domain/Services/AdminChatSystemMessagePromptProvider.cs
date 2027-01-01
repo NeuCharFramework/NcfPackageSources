@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminChatSystemMessagePromptProvider.cs
     File description: PromptRange provider for the default AdminChat system prompt

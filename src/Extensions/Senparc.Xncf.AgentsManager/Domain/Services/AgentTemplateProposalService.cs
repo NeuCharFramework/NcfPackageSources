@@ -1,7 +1,7 @@
 /*----------------------------------------------------------------
 
 using static Senparc.Xncf.AgentsManager.Domain.Services.AgentTemplateProposalProtection;
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AgentTemplateProposalService.cs
     File description: AgentTemplate Proposal-first ChangeSet service

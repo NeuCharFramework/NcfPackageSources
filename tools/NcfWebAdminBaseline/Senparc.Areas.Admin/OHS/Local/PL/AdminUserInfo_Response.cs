@@ -1,5 +1,5 @@
 ﻿/*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminUserInfo_Response.cs
     File description: AdminUserInfo_Response related implementation

@@ -284,6 +284,8 @@
         4. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
         5. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
         [2026-12-31] v1.0.2-preview.4 Restore date formatting when rendering token monitor rows.
+        [2027-01-02] v1.0.2-preview.4 Align the module-reported version with the package version.
+        1. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <PackageIcon>icon.jpg</PackageIcon>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>

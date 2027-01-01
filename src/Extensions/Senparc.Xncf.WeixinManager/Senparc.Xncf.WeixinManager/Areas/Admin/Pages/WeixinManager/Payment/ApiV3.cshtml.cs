@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ApiV3.cshtml.cs
     File description: Administrative modern WeChat Pay API v3 operations.

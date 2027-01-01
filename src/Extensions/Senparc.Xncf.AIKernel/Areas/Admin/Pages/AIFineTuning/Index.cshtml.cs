@@ -1,11 +1,11 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
-    File description: Index.cshtml related definitions and implementation
+    File description: Local fine-tuning administration page.
 
-    Created by: Senparc - 20261009
+    Created by: Senparc - 20261002
 
     Modified by: Senparc - 20261103
     Change description: v0.17.0 enhance Agent Studio, group configuration, and task management interactions
@@ -13,26 +13,8 @@
     Modified by: Senparc - 20261119
     Change description: v0.17.4 Localized AI fine-tuning and monitoring surfaces
 
-----------------------------------------------------------------*/
-
-/*----------------------------------------------------------------
-
-    Copyright (C) 2026 Senparc
-
-
-    File: Index.cshtml.cs
-
-    Description: Local fine-tuning administration page.
-
-    Created: Senparc - 20261002
-
-
     Modified by: Senparc - 20261009
-
     Change description: v0.16.4 Updated module behavior and related support.
-
-
-
 
     Modified by: Senparc - 20261127
     Change description: v0.17.4.2 Improve source documentation, headers, and module metadata consistency.

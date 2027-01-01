@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Index.cshtml related implementation
@@ -23,7 +23,7 @@
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20270102
-    Change description: Log blacklist AJAX exceptions for diagnostics.
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

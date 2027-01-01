@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260918101511_Add_NeuCharFunctionProvitAccess.cs
     File description: database migration and model snapshot

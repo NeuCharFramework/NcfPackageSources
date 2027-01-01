@@ -198,6 +198,10 @@
         [2027-01-01] v1.1.2-preview.15 Clear payment query results when switching merchants and prevent account changes while queries are in flight.
         [2027-01-02] Avoid blocking the customer-service conversation while background polling syncs updates.
         [2027-01-02] Display the customer-service sync status as a floating overlay without shifting the conversation layout.
+        [2027-01-02] v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+        1. Clear payment results when merchants change and prevent account changes during active queries.
+        2. Keep customer-service conversations responsive and show sync progress without shifting the layout.
+        3. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

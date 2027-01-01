@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: PromptResult_RobotScoreRequest.cs
     File description: PromptResult_RobotScoreRequest related implementation

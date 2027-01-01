@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinArticleService.cs
     File description: Application service for official-account article workflows.
@@ -9,6 +9,9 @@
 
     Modified by: Senparc - 20261231
     Change description: Import remote drafts into the article editor and update existing WeChat drafts.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

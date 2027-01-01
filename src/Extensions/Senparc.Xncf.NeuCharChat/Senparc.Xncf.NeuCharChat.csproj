@@ -64,6 +64,9 @@
         [2026-12-31] v1.2.1-preview.10 Dependency update from Senparc.Xncf.AIKernel to 1.0.2-preview.4
         1. Kept project references compatible with the updated Senparc.Xncf.AIKernel contract.
         [2027-01-02] Refine responsive chat content width and user bubble alignment.
+        [2027-01-02] v1.2.1-preview.11 Refine responsive chat layout and align user messages.
+        1. Improve chat content width and user-message alignment across responsive layouts.
+        2. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <Configurations>Debug;Release;Test</Configurations>
     <NoWarn>$(NoWarn);MEAI001;MAAI001</NoWarn>

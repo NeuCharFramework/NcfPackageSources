@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LocalAppServiceBase.cs
     File description: LocalAppServiceBase.cs implementation and project behavior.

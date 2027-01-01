@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinOpenPlatformAuthorizer.cs
     File description: Stores an authorized Weixin Open Platform app and protected token state.

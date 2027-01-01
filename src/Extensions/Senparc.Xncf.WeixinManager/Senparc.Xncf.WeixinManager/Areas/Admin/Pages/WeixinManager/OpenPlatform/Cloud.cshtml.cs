@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: Cloud.cshtml.cs
     File description: Open Platform CloudBase query page.
     Created by: Senparc - 20261231
@@ -9,6 +9,10 @@
 
     Modified by: Senparc - 20270101
     Change description: v1.1.2-preview.13 Reload authorized Mini Programs when changing accounts.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;

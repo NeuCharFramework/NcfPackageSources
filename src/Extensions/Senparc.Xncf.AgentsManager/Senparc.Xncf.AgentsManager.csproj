@@ -260,6 +260,8 @@
         3. Preserve failed and cancelled remote workflow outcomes in ChatGroup turns.
         [2027-01-02] v1.1.1-preview.6 Avoid reloading the Agent list when navigating to an already loaded Agent.
         1. Process changed hash routes once and load selected Agent details without blocking on the sidebar list.
+        [2027-01-02] v1.1.1-preview.6 Align the module-reported version with the package version.
+        1. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminXscfModulePageModelBase.cs
     File description: AdminXscfModulePageModelBase related implementation

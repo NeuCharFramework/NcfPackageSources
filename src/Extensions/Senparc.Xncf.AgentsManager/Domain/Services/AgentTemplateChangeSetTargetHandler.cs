@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AgentTemplateChangeSetTargetHandler.cs
     File description: AgentTemplate ChangeSet promotion and rollback adapter

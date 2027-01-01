@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Senparc.Xncf.NeuCharChat related implementation
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261227
     Change description: v1.2.0-preview.9 Extend Senparc.Xncf.NeuCharChat capabilities and integration behavior.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.11 Refine responsive chat layout and align user messages.
 
 ----------------------------------------------------------------*/
 
@@ -56,7 +59,7 @@ public partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Name => "Senparc.Xncf.NeuCharChat";
     public override string Uid => "6A9C0A2B-AB1F-4C7D-9B0A-9E0C4A8F1B21";
-    public override string Version => "1.1.0-preview.6";
+    public override string Version => "1.2.1-preview.11";
     public override string MenuName => RegisterText.MenuName;
     public override string Icon => "fa fa-comments";
     public override string Description => RegisterText.Description;

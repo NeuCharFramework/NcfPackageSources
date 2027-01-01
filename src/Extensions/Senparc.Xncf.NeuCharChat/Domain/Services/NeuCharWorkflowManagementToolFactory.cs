@@ -1,9 +1,11 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowManagementToolFactory.cs
     File description: Approval-gated AI Workflow creation tools
+
+    Created by: Senparc - 20261119
 
     Modified by: Senparc - 20261119
     Change description: v0.12.29 Localized administration, chat, and workflow surfaces
@@ -19,6 +21,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.4 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.11 Refine responsive chat layout and align user messages.
 
 ----------------------------------------------------------------*/
 

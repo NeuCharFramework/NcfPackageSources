@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: MCPEndpointAppService.cs
     File description: MCPEndpointAppService related implementation
@@ -30,6 +30,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 

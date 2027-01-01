@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Related implementation.
@@ -47,7 +47,7 @@
     Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
 
     Modified by: Senparc - 20270102
-    Change description: Mark registered XNCF menus independently of page availability.
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
 
 ----------------------------------------------------------------*/
 

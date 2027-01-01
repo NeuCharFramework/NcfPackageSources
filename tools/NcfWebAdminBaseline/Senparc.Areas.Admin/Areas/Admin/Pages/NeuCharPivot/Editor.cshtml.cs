@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Editor.cshtml.cs
     File description: NeuCharPivot virtual page visual editor
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.2.1-preview.14 Bind editor operations to the loaded virtual page revision.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
 
 ----------------------------------------------------------------*/
 

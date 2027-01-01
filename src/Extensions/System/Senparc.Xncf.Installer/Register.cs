@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -21,6 +21,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.2-preview.3 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.8 Dependency update from Senparc.Xncf.Installer.Interface to 1.0.3-preview.4
 
 ----------------------------------------------------------------*/
 using Microsoft.AspNetCore.Builder;
@@ -62,7 +65,7 @@ namespace Senparc.Xncf.Installer
 
         public override string Uid => SiteConfig.SYSTEM_XNCF_MODULE_INSTALLER_UID;
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.1.2-preview.8";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: UserTag_WeixinUserConfigurationMapping.cs
     File description: UserTag_WeixinUserConfigurationMapping related implementation

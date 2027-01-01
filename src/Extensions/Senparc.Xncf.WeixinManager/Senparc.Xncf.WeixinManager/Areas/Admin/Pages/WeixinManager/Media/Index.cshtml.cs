@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Official-account media inventory administration.
@@ -15,7 +15,7 @@
     Change description: Compare local and remote media, and preview cached files.
 
     Modified by: Senparc - 20270102
-    Change description: Return cached media when remote inventory calls fail.
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

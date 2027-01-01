@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: CustomerTags.cshtml.cs
     File description: Administrative WeCom external-contact customer tags page model.

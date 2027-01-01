@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinOpenPlatformDiagnosticsService.cs
     File description: Read-only Open Platform authorized-app domain diagnostics.

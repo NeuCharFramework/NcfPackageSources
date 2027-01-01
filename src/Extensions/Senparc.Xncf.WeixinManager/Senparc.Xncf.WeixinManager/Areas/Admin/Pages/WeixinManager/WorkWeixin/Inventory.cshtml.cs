@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Inventory.cshtml.cs
     File description: Administrative WeCom member and contact inventory workflow.
@@ -9,6 +9,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Query visible departments through the audited directory service.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

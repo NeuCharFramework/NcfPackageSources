@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.44</Version>
-		<PackageReleaseNotes>[2027-01-02] Make split-divider glow strongest beside the center line, fading outward independently in each tab color.
+		<Version>1.2.1-preview.49</Version>
+		<PackageReleaseNotes>[2027-01-02] Reverse split-divider glow wings so they fade from transparent outer edges toward opaque center line with eased final stops.
+		    [2027-01-02] Set split-divider glow gradient stops to 95% opacity at 10%, 90% at 80%, and transparent at the edge.
+		    [2027-01-02] Animate fixed split-divider glow wings by opacity only, with a clear center gap for the persistent glowing drag line.
+		    [2027-01-02] Fade fixed-shape split-divider color wings in without scaling and keep a visible glowing gap around the center line.
+		    [2027-01-02] Animate each split-divider color wing outward from zero width while keeping the bright center line above it.
+		    [2027-01-02] Make split-divider glow strongest beside the center line, fading outward independently in each tab color.
 		    [2027-01-02] Extend split-divider glow to about 15% of viewport width with distinct left and right tab colors.
 		    [2027-01-02] Replace broad split-divider halos with a narrow center line glowing in both tab accent colors.
 		    [2027-01-02] Animate split-divider radial light outward from the divider line while keeping its source bright.
@@ -295,6 +300,13 @@
         1. Preserve open iframe documents and unsaved edits when the Admin tab limit evicts an older tab.
         2. Fix virtual page creation, draft revision tracking, review and published Function rendering.
         3. Keep live Admin iframe nodes outside Vue list reconciliation during tab eviction.
+        [2027-01-02] v1.2.1-preview.46 Improve Admin tab reordering and split-pane resizing.
+        1. Add side-by-side split panes with adjustable sizing while preserving tab navigation behavior.
+        2. Aligned the module-reported version with the package version.
+        [2027-01-02] v1.2.1-preview.47 Refine Admin split-tab visual feedback and parent-menu breadcrumbs.
+        1. Tune split-divider glow, split markers, and parent-menu breadcrumbs across Admin tab layouts.
+        [2027-01-02] v1.2.1-preview.49 Refine Admin split-divider glow opacity and gradient animation.
+        1. Fade the fixed color wings toward the center line while retaining a clear gap around its persistent glow.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

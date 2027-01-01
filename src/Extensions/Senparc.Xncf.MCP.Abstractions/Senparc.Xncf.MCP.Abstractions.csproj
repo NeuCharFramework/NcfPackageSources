@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.3</Version>
+    <Version>1.1.0-preview.4</Version>
     <AssemblyName>Senparc.Xncf.MCP.Abstractions</AssemblyName>
     <RootNamespace>Senparc.Xncf.MCP.Abstractions</RootNamespace>
     <LangVersion>10.0</LangVersion>
@@ -36,6 +36,8 @@
         1. Bumped package version for downstream compatibility with updated module references.
         [2026-12-27] v1.0.2-preview.3 Dependency update from Senparc.Ncf.Shared.Abstractions to 1.1.0-preview.4.
         1. Updated the package version for downstream compatibility with Senparc.Ncf.Shared.Abstractions 1.1.0-preview.4.
+        [2027-01-02] v1.1.0-preview.4 Add public contracts for the inbound NCF MCP gateway.
+        1. Define shared Chat and Workflow bridge contracts, including pending approval and session results.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

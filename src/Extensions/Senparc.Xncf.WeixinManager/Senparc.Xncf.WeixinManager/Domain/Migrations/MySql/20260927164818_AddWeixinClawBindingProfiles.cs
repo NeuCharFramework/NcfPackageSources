@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260927164818_AddWeixinClawBindingProfiles.cs
     File description: 20260927164818_AddWeixinClawBindingProfiles.cs implementation and project behavior.

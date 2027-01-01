@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicEngineExtension.cs
     File description: SenMapicEngineExtension related implementation
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261124
     Change description: v0.4.13 Integrated localization, tooling, and runtime improvements across the module.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
 

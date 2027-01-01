@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260926173552_AddWeixinClawMessageRecords.Designer.cs
     File description: 20260926173552_AddWeixinClawMessageRecords.Designer.cs implementation and project behavior.

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Draft.cshtml.cs
     File description: Handles Weixin draft administration requests.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261231
     Change description: Auto-load remote drafts and open an existing draft in the article editor.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

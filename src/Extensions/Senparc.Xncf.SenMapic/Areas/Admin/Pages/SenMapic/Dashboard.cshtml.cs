@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20270102
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Service;

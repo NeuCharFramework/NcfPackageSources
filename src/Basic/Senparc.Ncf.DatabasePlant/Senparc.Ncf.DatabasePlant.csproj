@@ -116,6 +116,8 @@
         1. Kept project references compatible with the updated Senparc.Ncf.Core contract.
         2. Updated referenced Senparc packages for compatibility with the current module integrations.
         [2027-01-01] Separate database providers from the base package while preserving all-provider migration builds for XNCF sources.
+        [2027-01-02] v1.0.2-preview.4 Separate database providers from the DatabasePlant base package.
+        1. Preserve all-provider migration builds for XNCF source projects.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

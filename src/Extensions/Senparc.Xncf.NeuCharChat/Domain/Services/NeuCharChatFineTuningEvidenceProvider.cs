@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatFineTuningEvidenceProvider.cs
     File description: Chat feedback to Fine-Tuning behavior evidence adapter

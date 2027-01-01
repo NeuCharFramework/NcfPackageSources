@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminUserInfo.cs
     File description: Provides admin user info behavior for the module.
@@ -14,7 +14,7 @@
 
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminUserInfo.cs
     File description: Related implementation.

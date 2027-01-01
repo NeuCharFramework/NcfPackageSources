@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DatabaseSampleIndex.cshtml.cs
     File description: DatabaseSampleIndex.cshtml related implementation

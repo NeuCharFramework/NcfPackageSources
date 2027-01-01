@@ -1,9 +1,11 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowCreationProvider.cs
     File description: Controlled AI-assisted Workflow creation boundary
+
+    Created by: Senparc - 20261119
 
     Modified by: Senparc - 20261119
     Change description: v0.4.7 Localized Workflow designer and runtime surfaces
@@ -13,6 +15,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: revert Senparc.AI version to 0.27.4 and enhance JSON action extraction
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 

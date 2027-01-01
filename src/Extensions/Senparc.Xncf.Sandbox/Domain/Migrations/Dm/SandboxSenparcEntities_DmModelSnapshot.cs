@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxSenparcEntities_DmModelSnapshot.cs
     File description: SandboxSenparcEntities_DmModelSnapshot.cs implementation and project behavior.

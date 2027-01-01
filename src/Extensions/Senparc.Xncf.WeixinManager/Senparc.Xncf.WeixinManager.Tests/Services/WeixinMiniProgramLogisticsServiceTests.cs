@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
     File name: WeixinMiniProgramLogisticsServiceTests.cs
     File description: Offline checks for Mini Program logistics queries.
     Created by: Senparc - 20261231

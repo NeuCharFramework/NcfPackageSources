@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -26,7 +26,7 @@
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20270102
-    Change description: v1.0.2-preview.7 Add a dedicated module dashboard and task-management navigation.
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.

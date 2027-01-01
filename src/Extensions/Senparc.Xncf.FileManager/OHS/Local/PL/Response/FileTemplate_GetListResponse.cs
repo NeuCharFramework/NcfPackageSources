@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FileTemplate_GetListResponse.cs
     File description: FileTemplate_GetListResponse related implementation

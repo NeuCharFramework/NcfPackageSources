@@ -68,6 +68,8 @@
         1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
         2. Aligned compatibility with Senparc.Xncf.AgentsManager 1.1.1-preview.5.
         [2027-01-01] Remove redundant DatabasePlant and Pomelo package references; use the source project dependency.
+        [2027-01-02] v1.0.5-preview.8 Remove redundant DatabasePlant and Pomelo package references.
+        1. Use the DatabasePlant source project dependency for database-provider integration.
 </PackageReleaseNotes>
     <Configurations>Debug;Release;Debug-Dapr;NcfDebugForPromptRange;ModifyPublish</Configurations>
   </PropertyGroup>

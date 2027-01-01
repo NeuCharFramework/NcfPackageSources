@@ -1,26 +1,14 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
 
-    File name: PromptShottingService.cs
-    File description: Provides p rompts hottings ervice functionality.
-
-    Created by: Senparc - 20261123
-
-    Modified by: Senparc - 20261124
-    Change description: v0.20.17 Improved PromptRange localization consistency and prompt tooling behavior.
-
-----------------------------------------------------------------*/
-
-/*----------------------------------------------------------------
-
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: PromptShottingService.cs
     File description: Save and execute AdminChat prompt shots through PromptRange
 
     Created by: Senparc - 20261122
 
-
+    Modified by: Senparc - 20261124
+    Change description: v0.20.17 Improved PromptRange localization consistency and prompt tooling behavior.
 
     Modified by: Senparc - 20261127
     Change description: v0.20.17.2 Improve source documentation, headers, and module metadata consistency.

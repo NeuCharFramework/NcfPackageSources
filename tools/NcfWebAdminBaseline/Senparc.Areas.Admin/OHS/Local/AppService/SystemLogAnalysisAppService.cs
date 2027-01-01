@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SystemLogAnalysisAppService.cs
     File description: Provides s ysteml oga nalysisa pps ervice functionality.

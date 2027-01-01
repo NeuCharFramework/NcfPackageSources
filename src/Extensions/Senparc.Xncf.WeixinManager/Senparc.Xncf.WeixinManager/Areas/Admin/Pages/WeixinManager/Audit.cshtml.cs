@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Audit.cshtml.cs
     File description: Handles Weixin Manager operation audit administration requests.

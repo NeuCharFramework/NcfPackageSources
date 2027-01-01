@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -67,6 +67,9 @@
     Modified by: Senparc - 20261227
     Change description: v1.1.0-preview.5 Extend Senparc.Xncf.AgentsManager capabilities and integration behavior.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
+
 ----------------------------------------------------------------*/
 
 using A2A.AspNetCore;
@@ -123,7 +126,7 @@ namespace Senparc.Xncf.AgentsManager
 
         public override string Uid => ModuleUid;
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.1.1-preview.6";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

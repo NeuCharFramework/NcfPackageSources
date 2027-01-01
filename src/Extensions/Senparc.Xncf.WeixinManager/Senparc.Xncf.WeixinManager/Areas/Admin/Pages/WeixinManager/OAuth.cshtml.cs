@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: OAuth.cshtml.cs
     File description: Handles Weixin OAuth administration requests.
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261224
     Change description: Add shared AJAX handlers for OAuth URL generation and code exchange.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 

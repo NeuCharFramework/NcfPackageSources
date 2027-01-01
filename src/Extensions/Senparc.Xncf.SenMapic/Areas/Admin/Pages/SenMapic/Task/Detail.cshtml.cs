@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Detail.cshtml.cs
     File description: Detail.cshtml related implementation
@@ -20,7 +20,7 @@
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
     Modified by: Senparc - 20270102
-    Change description: v1.0.2-preview.7 Load the crawl task entity on its details page.
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
 

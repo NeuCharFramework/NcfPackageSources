@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxNcfPreviewWorkloadService.cs
     File description: Related implementation.
@@ -21,6 +21,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.4 Generate provider-specific migrations in isolated preview sandboxes.
 
 ----------------------------------------------------------------*/
 

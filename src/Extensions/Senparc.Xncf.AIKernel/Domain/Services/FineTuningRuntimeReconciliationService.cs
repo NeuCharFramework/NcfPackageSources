@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningRuntimeReconciliationService.cs
     File description: Bounded Runtime registry consistency detection
