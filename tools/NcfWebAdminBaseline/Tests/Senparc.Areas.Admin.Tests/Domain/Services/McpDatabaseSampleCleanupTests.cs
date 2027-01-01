@@ -33,13 +33,16 @@ public class McpDatabaseSampleCleanupTests
         using var context = CreateContext(provider);
         var assembly = context.GetService<IMigrationsAssembly>();
         var migrations = assembly.Migrations.OrderBy(x => x.Key).ToArray();
-        Assert.AreEqual(3, migrations.Length);
-        Assert.IsTrue(migrations[0].Key.EndsWith("_Init", StringComparison.Ordinal));
-        Assert.IsTrue(migrations[1].Key.EndsWith("_Add_MCPEndpoint", StringComparison.Ordinal));
-        Assert.IsTrue(migrations[2].Key.EndsWith("_Remove_DatabaseSample", StringComparison.Ordinal));
+        var initialMigration = migrations.Single(x => x.Key.EndsWith("_Init", StringComparison.Ordinal));
+        var endpointMigration = migrations.Single(x => x.Key.EndsWith("_Add_MCPEndpoint", StringComparison.Ordinal));
+        var cleanupMigration = migrations.Single(x => x.Key.EndsWith("_Remove_DatabaseSample", StringComparison.Ordinal));
+        var inboundGatewayMigration = migrations.Single(x => x.Key.EndsWith("_Add_McpInboundGateway", StringComparison.Ordinal));
+        Assert.IsTrue(string.CompareOrdinal(initialMigration.Key, endpointMigration.Key) < 0);
+        Assert.IsTrue(string.CompareOrdinal(endpointMigration.Key, cleanupMigration.Key) < 0);
+        Assert.IsTrue(string.CompareOrdinal(cleanupMigration.Key, inboundGatewayMigration.Key) < 0);
 
-        var cleanup = assembly.CreateMigration(migrations[2].Value, context.Database.ProviderName!);
-        var previous = assembly.CreateMigration(migrations[1].Value, context.Database.ProviderName!);
+        var cleanup = assembly.CreateMigration(cleanupMigration.Value, context.Database.ProviderName!);
+        var previous = assembly.CreateMigration(endpointMigration.Value, context.Database.ProviderName!);
         Assert.AreEqual(1, cleanup.UpOperations.Count);
         var drop = cleanup.UpOperations.Single() as DropTableOperation;
         Assert.IsNotNull(drop);
@@ -49,29 +52,27 @@ public class McpDatabaseSampleCleanupTests
         Assert.IsNotNull(restore);
         Assert.AreEqual(ColorTable, restore.Name);
 
-        var initial = assembly.CreateMigration(migrations[0].Value, context.Database.ProviderName!);
+        var initial = assembly.CreateMigration(initialMigration.Value, context.Database.ProviderName!);
         var originalColor = initial.UpOperations.OfType<CreateTableOperation>().Single();
         CollectionAssert.AreEquivalent(
             originalColor.Columns.Select(ColumnSignature).ToArray(),
             restore.Columns.Select(ColumnSignature).ToArray());
 
         var snapshot = assembly.ModelSnapshot!.Model;
-        Assert.AreEqual(1, snapshot.GetEntityTypes().Count());
+        Assert.AreEqual(2, snapshot.GetEntityTypes().Count());
         Assert.AreEqual(1, cleanup.TargetModel.GetEntityTypes().Count());
         Assert.IsNull(snapshot.FindEntityType("Senparc.Xncf.MCP.Color"));
+        Assert.IsNotNull(snapshot.FindEntityType(EndpointEntity));
+        Assert.IsNotNull(snapshot.FindEntityType("Senparc.Xncf.MCP.Models.DatabaseModel.McpInboundGateway"));
         CollectionAssert.AreEqual(
             PropertySignatures(previous.TargetModel.FindEntityType(EndpointEntity)!),
             PropertySignatures(cleanup.TargetModel.FindEntityType(EndpointEntity)!));
-        CollectionAssert.AreEqual(
-            PropertySignatures(previous.TargetModel.FindEntityType(EndpointEntity)!),
-            PropertySignatures(snapshot.FindEntityType(EndpointEntity)!));
-
         var migrator = context.GetService<IMigrator>();
-        var sql = migrator.GenerateScript(migrations[1].Key, migrations[2].Key);
+        var sql = migrator.GenerateScript(endpointMigration.Key, cleanupMigration.Key);
         StringAssert.Contains(sql, ColorTable);
         StringAssert.Contains(sql.ToUpperInvariant(), "DROP TABLE");
         Assert.IsFalse(sql.Contains(EndpointTable, StringComparison.OrdinalIgnoreCase), sql);
-        var rollbackSql = migrator.GenerateScript(migrations[2].Key, migrations[1].Key);
+        var rollbackSql = migrator.GenerateScript(cleanupMigration.Key, endpointMigration.Key);
         StringAssert.Contains(rollbackSql, ColorTable);
         Assert.IsFalse(rollbackSql.Contains(EndpointTable, StringComparison.OrdinalIgnoreCase), rollbackSql);
     }

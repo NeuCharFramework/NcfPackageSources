@@ -569,6 +569,15 @@
   <data name="Function.XncfBuilder.Development.Status.Description" xml:space="preserve"><value>分離ワークスペース、差分、検証、Sandbox プレビュー、人的承認の状態を返します。</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Name" xml:space="preserve"><value>XNCF タスクの人的マージ承認を要求</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>現在の分離ワークスペースの差分を凍結し、管理者の承認を要求します。対象ソースには書き込みません。</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Name" xml:space="preserve"><value>Sandbox で XNCF データベース移行を生成</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Description" xml:space="preserve"><value>検証済み Sandbox プレビューコンテナー内でのみ dotnet ef を実行し、選択したプロバイダーの移行を生成してプレビューを再ビルドします。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.MigrationName" xml:space="preserve"><value>英数字とアンダースコアのみを使用する移行識別子。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.DatabaseProviders" xml:space="preserve"><value>現在のデータベースを含むプロバイダーを選択してください。移行は分離 Sandbox 内でのみ生成されます。</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Name" xml:space="preserve"><value>分離 XNCF の Git 状態を取得</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Description" xml:space="preserve"><value>この分離モジュールのローカルブランチ、コミット、ファイル変更のみを表示します。</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Name" xml:space="preserve"><value>分離 XNCF の変更をコミット</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Description" xml:space="preserve"><value>分離モジュールのローカル Git リポジトリに変更をコミットします。push や公開は行いません。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Git.CommitMessage" xml:space="preserve"><value>1～200 文字のコミットメッセージ。</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>分離 XNCF 開発タスクを破棄</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>関連する Sandbox プレビューを停止し、対象ソースを変更せずに分離ワークスペースを回収します。</value></data>
   <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>レビュー Artifact</value></data>

@@ -569,6 +569,15 @@
   <data name="Function.XncfBuilder.Development.Status.Description" xml:space="preserve"><value>Возвращает изолированное пространство, различия, проверку, предпросмотр Sandbox и состояние человеческого одобрения.</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Name" xml:space="preserve"><value>Запросить человеческое одобрение слияния</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Замораживает текущие различия изолированного пространства и запрашивает одобрение администратора. Целевой код не изменяется.</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Name" xml:space="preserve"><value>Создать миграции XNCF в Sandbox</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Description" xml:space="preserve"><value>Запускает dotnet ef только в проверенном контейнере Sandbox, создаёт миграции для выбранных провайдеров и повторно собирает предпросмотр.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.MigrationName" xml:space="preserve"><value>Идентификатор миграции, содержащий только буквы, цифры и подчёркивания.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.DatabaseProviders" xml:space="preserve"><value>Выберите провайдеры, включая активную базу данных; миграции создаются только в изолированном Sandbox.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Name" xml:space="preserve"><value>Показать состояние Git изолированного XNCF</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Description" xml:space="preserve"><value>Показать локальную ветку, коммит и изменения файлов только этого изолированного модуля.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Name" xml:space="preserve"><value>Зафиксировать изменения изолированного XNCF</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Description" xml:space="preserve"><value>Зафиксировать изменения в локальном Git-репозитории изолированного модуля; отправка и публикация не выполняются.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Git.CommitMessage" xml:space="preserve"><value>Сообщение коммита длиной от 1 до 200 символов.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Отбросить изолированную задачу разработки XNCF</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Останавливает связанный предпросмотр Sandbox и освобождает изолированное пространство без изменения целевого кода.</value></data>
   <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Артефакт проверки</value></data>

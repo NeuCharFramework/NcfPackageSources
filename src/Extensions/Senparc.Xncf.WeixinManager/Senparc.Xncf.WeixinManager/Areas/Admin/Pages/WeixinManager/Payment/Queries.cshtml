@@ -21,7 +21,8 @@
         </p>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item"
-                    :disabled="redPackLoading" @@change="redPackResult = null; billNo = ''">
+                    :disabled="redPackLoading || customsLoading || profitLoading"
+                    @@change="clearQueryResults">
                 <option v-if="!accountsConfigured" value="0">
                     @XR["Payment.NoMerchantAccounts"]
                 </option>
@@ -207,6 +208,11 @@
                 profitLoading: false
             },
             methods: {
+                clearQueryResults() {
+                    this.redPackResult = null;
+                    this.customsResult = null;
+                    this.profitResult = null;
+                },
                 queryRedPack(work) {
                     if (!this.accountId || this.redPackLoading) return;
                     this.redPackResult = null;

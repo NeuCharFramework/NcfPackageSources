@@ -27,6 +27,9 @@
 using Microsoft.Extensions.Options;
 using Senparc.Xncf.Sandbox.Abstractions;
 using Senparc.Xncf.Sandbox.Domain.Services.Runtime;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Senparc.Xncf.Sandbox.Domain.Services;
 
@@ -126,6 +129,113 @@ public sealed class SandboxNcfPreviewWorkloadService : IXncfSandboxPreviewServic
         };
     }
 
+    public async Task<IReadOnlyList<XncfSandboxMigrationArtifact>> GenerateMigrationsAsync(
+        XncfSandboxMigrationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ValidateRelativePath(request.SolutionRelativePath, nameof(request.SolutionRelativePath));
+        ValidateModuleName(request.ModuleProjectName);
+        ValidateIdentifier(request.MigrationContextBaseName, nameof(request.MigrationContextBaseName));
+        ValidateIdentifier(request.MigrationName, nameof(request.MigrationName));
+
+        var supportedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Dm", "MySql", "Oracle", "PostgreSQL", "SqlServer", "Sqlite"
+        };
+        var providers = request.DatabaseProviders
+            .Where(provider => !string.IsNullOrWhiteSpace(provider))
+            .Select(provider => provider.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(provider => provider, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (providers.Length == 0 || providers.Any(provider => !supportedProviders.Contains(provider)))
+        {
+            throw new ArgumentException("至少选择一个受支持的 NCF 数据库提供程序。", nameof(request.DatabaseProviders));
+        }
+
+        var solutionDirectory = Path.GetDirectoryName(request.SolutionRelativePath.Replace('\\', '/')) ?? string.Empty;
+        var workspaceRoot = Path.GetFullPath(Path.Combine("/workspace", solutionDirectory));
+        var moduleProjectFullPath = ResolveModuleProjectPath(workspaceRoot, request.ModuleProjectName);
+        var moduleProject = Path.GetRelativePath("/workspace", moduleProjectFullPath).Replace('\\', '/');
+        var moduleRoot = Path.GetDirectoryName(moduleProject)?.Replace('\\', '/') ?? string.Empty;
+        var webProject = CombineRelative(solutionDirectory, "Senparc.Web", "Senparc.Web.csproj");
+        var artifacts = new List<XncfSandboxMigrationArtifact>();
+        long totalBytes = 0;
+
+        foreach (var provider in providers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var migrationDirectory = CombineRelative(moduleRoot, "Domain", "Migrations", provider);
+            var priorFiles = await CaptureMigrationFilesAsync(
+                    request.SandboxSessionId,
+                    migrationDirectory,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            var contextName = request.MigrationContextBaseName + "_" + provider;
+            var command = BuildMigrationCommand(
+                request.MigrationName,
+                contextName,
+                moduleProject,
+                webProject,
+                CombineRelative("Domain", "Migrations", provider));
+            var result = await _orchestrator.ExecNcfPreviewCommandAsync(
+                    request.SandboxSessionId,
+                    command,
+                    solutionDirectory,
+                    timeoutSeconds: 600,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (result.ExitCode != 0)
+            {
+                var details = string.Join(
+                    Environment.NewLine,
+                    new[] { result.StdErr, result.StdOut }.Where(output => !string.IsNullOrWhiteSpace(output)));
+                throw new InvalidOperationException(
+                    $"Sandbox dotnet ef migrations add 失败（{provider}，退出码 {result.ExitCode}）：{Truncate(details, 3000)}");
+            }
+
+            var currentFiles = await CaptureMigrationFilesAsync(
+                    request.SandboxSessionId,
+                    migrationDirectory,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            var modulePrefix = moduleRoot.TrimEnd('/') + "/";
+            foreach (var file in currentFiles)
+            {
+                if (priorFiles.TryGetValue(file.Key, out var previousHash)
+                    && string.Equals(previousHash.Sha256, file.Value.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var relativePath = file.Key.StartsWith(modulePrefix, StringComparison.OrdinalIgnoreCase)
+                    ? file.Key[modulePrefix.Length..]
+                    : throw new InvalidOperationException("Sandbox 返回的迁移文件超出了目标模块目录。");
+                totalBytes += Encoding.UTF8.GetByteCount(file.Value.Content);
+                if (totalBytes > 8 * 1024 * 1024 || artifacts.Count >= 24)
+                {
+                    throw new InvalidOperationException("生成的迁移文件超过 Sandbox 返回大小或文件数上限。");
+                }
+
+                artifacts.Add(new XncfSandboxMigrationArtifact
+                {
+                    Provider = provider,
+                    RelativePath = relativePath,
+                    Content = file.Value.Content,
+                    Sha256 = file.Value.Sha256
+                });
+            }
+        }
+
+        if (artifacts.Count == 0)
+        {
+            throw new InvalidOperationException("EF Core 命令成功，但没有生成或更新 provider-specific migration 文件。");
+        }
+
+        return artifacts;
+    }
+
     /// <summary>
     /// Stops and destroys the Sandbox preview associated with a session.
     /// </summary>
@@ -165,6 +275,10 @@ public sealed class SandboxNcfPreviewWorkloadService : IXncfSandboxPreviewServic
             foreach (var directory in Directory.EnumerateDirectories(current))
             {
                 var info = new DirectoryInfo(directory);
+                if (string.Equals(info.Name, ".git", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
                 if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
                     throw new UnauthorizedAccessException("Sandbox 拒绝复制符号链接目录。");
@@ -225,4 +339,132 @@ public sealed class SandboxNcfPreviewWorkloadService : IXncfSandboxPreviewServic
             throw new ArgumentException("模块项目名称无效。", nameof(value));
         }
     }
+
+    private static string ResolveModuleProjectPath(string searchRoot, string moduleProjectName)
+    {
+        var excludedDirectories = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".git", "bin", "obj", "node_modules", ".ncf-preview-publish"
+        };
+        var pending = new Stack<string>();
+        pending.Push(searchRoot);
+        var matches = new List<string>(2);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            foreach (var directory in Directory.EnumerateDirectories(current))
+            {
+                var info = new DirectoryInfo(directory);
+                if (!excludedDirectories.Contains(info.Name)
+                    && !info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    pending.Push(info.FullName);
+                }
+            }
+
+            var projectFile = Path.Combine(current, moduleProjectName + ".csproj");
+            if (File.Exists(projectFile))
+            {
+                matches.Add(Path.GetFullPath(projectFile));
+                if (matches.Count > 1)
+                {
+                    throw new InvalidOperationException(
+                        $"Sandbox 工作区中找到多个 {moduleProjectName}.csproj，无法安全确定迁移目标。");
+                }
+            }
+        }
+
+        return matches.SingleOrDefault()
+            ?? throw new FileNotFoundException(
+                $"Sandbox 工作区中未找到模块项目 {moduleProjectName}.csproj。");
+    }
+
+    private async Task<Dictionary<string, (string Content, string Sha256)>> CaptureMigrationFilesAsync(
+            string sandboxSessionId,
+            string relativeDirectory,
+            CancellationToken cancellationToken)
+        {
+            IReadOnlyList<SandboxWorkspaceFileInfo> listedFiles;
+            try
+            {
+                listedFiles = await _orchestrator.ListNcfPreviewWorkspaceFilesAsync(
+                        sandboxSessionId,
+                        relativeDirectory,
+                        maxItems: 200,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return new Dictionary<string, (string Content, string Sha256)>(StringComparer.OrdinalIgnoreCase);
+            }
+            if (listedFiles.Count >= 200)
+            {
+                throw new InvalidOperationException("The selected provider migration folder exceeds the bounded file count.");
+            }
+            var result = new Dictionary<string, (string Content, string Sha256)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in listedFiles)
+            {
+                if (!Path.GetExtension(file.RelativePath).Equals(".cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var contentBytes = (await _orchestrator.ReadNcfPreviewWorkspaceFileAsync(
+                        sandboxSessionId,
+                        file.RelativePath,
+                        maxBytes: 2 * 1024 * 1024,
+                        cancellationToken)
+                    .ConfigureAwait(false)).Content;
+                var content = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true)
+                    .GetString(contentBytes);
+                var sha256 = Convert.ToHexString(SHA256.HashData(contentBytes)).ToLowerInvariant();
+                result[file.RelativePath.Replace('\\', '/')] = (content, sha256);
+            }
+            return result;
+        }
+
+        internal static string BuildMigrationCommand(
+            string migrationName,
+            string contextName,
+            string moduleProjectRelativePath,
+            string startupProjectRelativePath,
+            string outputDirectory)
+        {
+            ValidateIdentifier(migrationName, nameof(migrationName));
+            ValidateIdentifier(contextName, nameof(contextName));
+            ValidateRelativePath(moduleProjectRelativePath, nameof(moduleProjectRelativePath));
+            ValidateRelativePath(startupProjectRelativePath, nameof(startupProjectRelativePath));
+            ValidateRelativePath(outputDirectory, nameof(outputDirectory));
+            return string.Join(" ", new[]
+            {
+                "dotnet", "ef", "migrations", "add",
+                ShellQuote(migrationName),
+                "--context", ShellQuote(contextName),
+                "--project", ShellQuote(moduleProjectRelativePath),
+                "--startup-project", ShellQuote(startupProjectRelativePath),
+                "--output-dir", ShellQuote(outputDirectory)
+            });
+        }
+
+        private static void ValidateIdentifier(string value, string parameterName)
+        {
+            if (string.IsNullOrWhiteSpace(value)
+                || !Regex.IsMatch(value, "^[A-Za-z_][A-Za-z0-9_]{0,99}$", RegexOptions.CultureInvariant))
+            {
+                throw new ArgumentException("Only a simple .NET identifier is allowed.", parameterName);
+            }
+        }
+
+        private static string CombineRelative(params string[] parts) =>
+            string.Join("/", parts.Where(part => !string.IsNullOrWhiteSpace(part))
+                .Select(part => part.Replace('\\', '/').Trim('/')));
+
+        private static string ShellQuote(string value) =>
+            "'" + value.Replace("'", "'\"'\"'", StringComparison.Ordinal) + "'";
+
+        private static string Truncate(string value, int maxLength) =>
+            string.IsNullOrEmpty(value) || value.Length <= maxLength
+                ? value ?? string.Empty
+                : value[..maxLength];
 }

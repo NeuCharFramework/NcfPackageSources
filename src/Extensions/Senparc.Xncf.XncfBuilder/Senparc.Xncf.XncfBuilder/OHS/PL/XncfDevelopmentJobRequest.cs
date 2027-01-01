@@ -18,9 +18,14 @@
 
 ----------------------------------------------------------------*/
 
+using System;
 using Senparc.Ncf.XncfBase.FunctionRenders;
 using Senparc.Xncf.XncfBuilder.Domain.Services.Development;
+using Senparc.Ncf.Core.Models;
+using Senparc.Ncf.XncfBase;
+using Senparc.Ncf.XncfBase.Functions;
 using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
 
 namespace Senparc.Xncf.XncfBuilder.OHS.PL
 {
@@ -86,5 +91,49 @@ namespace Senparc.Xncf.XncfBuilder.OHS.PL
 
         [MaxLength(64)]
         public string ExpectedSha256 { get; set; }
+    }
+
+    public sealed class XncfDevelopmentMigrationsRequest : XncfDevelopmentJobIdRequest
+    {
+        [Required, MaxLength(100)]
+        [LocalizedDescription(typeof(XncfBuilderResource), "Parameter.XncfBuilder.Development.Migrations.MigrationName")]
+        public string MigrationName { get; set; }
+
+        [Required]
+        [LocalizedDescription(typeof(XncfBuilderResource), "Parameter.XncfBuilder.Development.Migrations.DatabaseProviders")]
+        [FunctionParameterUi(ParameterType.CheckBoxList, nameof(DatabaseProviderOptions))]
+        public string[] DatabaseProviders { get; set; } = Array.Empty<string>();
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public SelectionList DatabaseProviderOptions { get; set; } = new(
+            SelectionType.CheckBoxList,
+            new[]
+            {
+                new SelectionItem(MultipleDatabaseType.Sqlite.ToString(), "SQLite", "", false),
+                new SelectionItem(MultipleDatabaseType.SqlServer.ToString(), "SQL Server", "", false),
+                new SelectionItem(MultipleDatabaseType.MySql.ToString(), "MySQL", "", false),
+                new SelectionItem(MultipleDatabaseType.PostgreSQL.ToString(), "PostgreSQL", "", false),
+                new SelectionItem(MultipleDatabaseType.Oracle.ToString(), "Oracle", "", false),
+                new SelectionItem(MultipleDatabaseType.Dm.ToString(), "DM", "", false)
+            });
+
+        public override Task LoadData(IServiceProvider serviceProvider)
+        {
+            var currentProvider = DatabaseConfigurationFactory.Instance.Current.MultipleDatabaseType.ToString();
+            DatabaseProviders = new[] { currentProvider };
+            DatabaseProviderOptions.SelectedValues = DatabaseProviders;
+            foreach (var item in DatabaseProviderOptions.Items)
+            {
+                item.DefaultSelected = string.Equals(item.Value, currentProvider, StringComparison.OrdinalIgnoreCase);
+            }
+            return Task.CompletedTask;
+        }
+    }
+
+    public sealed class XncfDevelopmentGitCommitRequest : XncfDevelopmentJobIdRequest
+    {
+        [Required, MaxLength(200)]
+        [LocalizedDescription(typeof(XncfBuilderResource), "Parameter.XncfBuilder.Development.Git.CommitMessage")]
+        public string Message { get; set; }
     }
 }

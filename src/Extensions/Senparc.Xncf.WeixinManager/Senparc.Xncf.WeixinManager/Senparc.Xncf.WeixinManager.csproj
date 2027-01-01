@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.1.2-preview.14</Version>
+    <Version>1.1.2-preview.15</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -195,6 +195,7 @@
         3. Add read-only official-account card, invoice and merchant queries, WeCom meeting operations, Mini Program logistics queries, and Open Platform CloudBase and Cloud Run queries.
         [2027-01-01] v1.1.2-preview.13 Improve Open Platform account switching and add explicitly confirmed Mini Program delivery-order creation with server validation and audit privacy.
         [2027-01-01] v1.1.2-preview.14 Add explicitly confirmed Mini Program delivery-order cancellation; validate the order, provider and OpenID references without automatic retries.
+        [2027-01-01] v1.1.2-preview.15 Clear payment query results when switching merchants and prevent account changes while queries are in flight.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

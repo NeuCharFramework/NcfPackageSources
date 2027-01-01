@@ -13,7 +13,9 @@
     <div class="x_content">
         <div class="form-group">
             <label>@XR["Article.Account"]</label>
-            <select v-model.number="accountId" class="form-control" @@change="loadDrafts">
+            <select v-model.number="accountId" class="form-control"
+                    :disabled="loading || !!deletingId || !!editingId"
+                    @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
@@ -91,6 +93,10 @@
                 this.loadDrafts();
             },
             methods: {
+                changeAccount: function () {
+                    this.items = [];
+                    return this.loadDrafts();
+                },
             openAdminTab: function (url, title) {
                 var opener = null;
                 try {

@@ -569,6 +569,15 @@
   <data name="Function.XncfBuilder.Development.Status.Description" xml:space="preserve"><value>Return isolated workspace, diff, validation, Sandbox preview, and human approval status.</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Name" xml:space="preserve"><value>Request human merge approval</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Freeze the current isolated workspace diff and request administrator approval. The target source is not written.</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Name" xml:space="preserve"><value>Generate XNCF database migrations in Sandbox</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Description" xml:space="preserve"><value>Run dotnet ef only inside the validated Sandbox preview container, generate migrations for selected providers, and rebuild the preview.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.MigrationName" xml:space="preserve"><value>Migration identifier using only letters, digits, and underscores.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.DatabaseProviders" xml:space="preserve"><value>Select providers including the active database; migrations are generated only in the isolated Sandbox.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Name" xml:space="preserve"><value>Get isolated XNCF Git status</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Description" xml:space="preserve"><value>View the local branch, commit, and file changes for this isolated module only.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Name" xml:space="preserve"><value>Commit isolated XNCF changes</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Description" xml:space="preserve"><value>Commit changes in the isolated module's local Git repository; this does not push or publish.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Git.CommitMessage" xml:space="preserve"><value>A commit message containing 1 to 200 characters.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Discard isolated XNCF development job</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Stop the related Sandbox preview and reclaim the isolated workspace without modifying target source.</value></data>
   <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Review artifact</value></data>

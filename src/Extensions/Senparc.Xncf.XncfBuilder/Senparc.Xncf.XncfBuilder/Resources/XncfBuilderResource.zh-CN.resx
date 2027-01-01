@@ -549,6 +549,15 @@
   <data name="Function.XncfBuilder.Development.Status.Description" xml:space="preserve"><value>返回隔离工作区、差异、校验、Sandbox 预览和人工审批状态。</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Name" xml:space="preserve"><value>请求人工合入 XNCF 任务</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>冻结当前隔离工作区差异并请求管理员审批。此操作不会写入目标源码。</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Name" xml:space="preserve"><value>在 Sandbox 中生成 XNCF 数据库迁移</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Description" xml:space="preserve"><value>仅在已验证的 Sandbox 预览容器中执行 dotnet ef，生成所选数据库提供程序的迁移，并重新构建预览。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.MigrationName" xml:space="preserve"><value>迁移标识符仅可包含字母、数字和下划线。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.DatabaseProviders" xml:space="preserve"><value>选择包含当前运行数据库的提供程序；迁移只会在隔离 Sandbox 中生成。</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Name" xml:space="preserve"><value>查看隔离 XNCF Git 状态</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Description" xml:space="preserve"><value>查看当前隔离模块专属的本地分支、提交和文件变更。</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Name" xml:space="preserve"><value>提交隔离 XNCF 更改</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Description" xml:space="preserve"><value>将隔离模块中的更改提交到本地 Git 仓库；不会推送或发布。</value></data>
+  <data name="Parameter.XncfBuilder.Development.Git.CommitMessage" xml:space="preserve"><value>1 到 200 个字符的提交说明。</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>丢弃隔离 XNCF 开发任务</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>停止对应 Sandbox 预览并回收隔离工作区；不会修改目标源码。</value></data>
   <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>查看审查 Artifact</value></data>

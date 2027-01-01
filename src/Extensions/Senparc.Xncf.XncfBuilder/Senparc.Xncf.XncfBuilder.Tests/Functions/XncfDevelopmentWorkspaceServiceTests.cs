@@ -53,9 +53,27 @@ namespace Senparc.Xncf.XncfBuilder.Tests.Functions
                 XncfWorkspaceFileService.ValidateWritableCodeFile("appsettings.json"));
             Assert.ThrowsException<UnauthorizedAccessException>(() =>
                 XncfWorkspaceFileService.ValidateWritableCodeFile("Directory.Build.props"));
+            Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                XncfWorkspaceFileService.ValidateWritableCodeFile("Domain/Migrations/Sqlite/20270101000000_Manual.cs"));
 
             XncfWorkspaceFileService.ValidateWritableCodeFile(Path.Combine("Domain", "Sample.cs"));
             XncfWorkspaceFileService.ValidateWritableCodeFile(Path.Combine("Areas", "Admin", "Index.cshtml"));
+        }
+
+        [TestMethod]
+        public void ValidateGeneratedMigrationFile_ShouldAllowOnlyProviderMigrationSources()
+        {
+            XncfWorkspaceFileService.ValidateGeneratedMigrationFile(
+                "Domain/Migrations/Sqlite/20270101000000_AddRecord.cs");
+            XncfWorkspaceFileService.ValidateGeneratedMigrationFile(
+                "Domain/Migrations/SqlServer/ModuleSenparcEntities_SqlServerModelSnapshot.cs");
+
+            Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                XncfWorkspaceFileService.ValidateGeneratedMigrationFile(
+                    "Domain/Migrations/../../Senparc.Web/Program.cs"));
+            Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                XncfWorkspaceFileService.ValidateGeneratedMigrationFile(
+                    "Domain/Migrations/Unsupported/20270101000000_AddRecord.cs"));
         }
 
         [TestMethod]

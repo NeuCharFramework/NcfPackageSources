@@ -33,6 +33,10 @@ public interface IXncfSandboxPreviewService
         XncfSandboxPreviewRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<XncfSandboxMigrationArtifact>> GenerateMigrationsAsync(
+        XncfSandboxMigrationRequest request,
+        CancellationToken cancellationToken = default);
+
     Task StopAsync(string sandboxSessionId, CancellationToken cancellationToken = default);
 }
 
@@ -57,4 +61,22 @@ public sealed class XncfSandboxPreviewInfo
     public SandboxSessionStatus Status { get; init; }
     public string? AccessUrl { get; init; }
     public string? StatusMessage { get; init; }
+}
+
+public sealed class XncfSandboxMigrationRequest
+{
+    public string SandboxSessionId { get; init; } = string.Empty;
+    public string SolutionRelativePath { get; init; } = string.Empty;
+    public string ModuleProjectName { get; init; } = string.Empty;
+    public string MigrationContextBaseName { get; init; } = string.Empty;
+    public string MigrationName { get; init; } = string.Empty;
+    public IReadOnlyList<string> DatabaseProviders { get; init; } = Array.Empty<string>();
+}
+
+public sealed class XncfSandboxMigrationArtifact
+{
+    public string Provider { get; init; } = string.Empty;
+    public string RelativePath { get; init; } = string.Empty;
+    public string Content { get; init; } = string.Empty;
+    public string Sha256 { get; init; } = string.Empty;
 }

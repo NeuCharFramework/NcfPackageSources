@@ -25,7 +25,9 @@
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
-            <select v-model.number="accountId" class="el-input__inner filter-item" @@change="changeAccount">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="loading || uploading || uploadingTemporary"
+                    @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@account.AppId)</option>
@@ -186,7 +188,13 @@
                     if (state === 'different') return '#E6A23C';
                     return '#909399';
                 },
-                changeAccount() { this.page = 1; this.loadData(); },
+                changeAccount() {
+                    this.page = 1;
+                    this.items = [];
+                    this.counts = { image: 0, voice: 0, video: 0, thumb: 0, news: 0 };
+                    this.total = 0;
+                    this.loadData();
+                },
                 changeMediaType() { this.page = 1; this.loadData(); },
                 changePage(page) { this.page = page; this.loadData(); },
                 changePageSize(size) { this.pageSize = size; this.page = 1; this.loadData(); },
