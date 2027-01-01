@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.34</Version>
-		<PackageReleaseNotes>[2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
+		<Version>1.2.1-preview.36</Version>
+		<PackageReleaseNotes>[2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
+		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.
+		    [2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
 		    [2027-01-02] Show the account dropdown arrow upward by default and downward while open.
 		    [2027-01-02] Replace duplicate split-tab icons with a single midpoint-colored vertical beam above the divider.
 		    [2027-01-02] Delay sticky parent-menu display until 80 percent of its title scrolls above the viewport.

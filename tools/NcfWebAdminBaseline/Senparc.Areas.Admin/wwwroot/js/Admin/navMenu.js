@@ -58,17 +58,22 @@ function openNavMenuAncestors(indexes) {
     if (!indexes || !indexes.length) {
         return;
     }
-    var menus = document.querySelectorAll('.el-aside-index .el-menu');
-    for (var i = 0; i < menus.length; i += 1) {
-        var menu = menus[i].__vue__;
-        if (!menu || typeof menu.open !== 'function') {
-            continue;
+    Vue.nextTick(function () {
+        var menus = document.querySelectorAll('.el-aside-index .el-menu');
+        for (var i = 0; i < menus.length; i += 1) {
+            var menu = menus[i].__vue__;
+            if (!menu || typeof menu.open !== 'function') {
+                continue;
+            }
+            indexes.forEach(function (index) {
+                var key = String(index);
+                if (menu.items && Object.prototype.hasOwnProperty.call(menu.items, key)) {
+                    menu.open(key);
+                }
+            });
+            break;
         }
-        indexes.forEach(function (index) {
-            menu.open(String(index));
-        });
-        break;
-    }
+    });
 }
 
 function findRenderedMenuItem(index) {

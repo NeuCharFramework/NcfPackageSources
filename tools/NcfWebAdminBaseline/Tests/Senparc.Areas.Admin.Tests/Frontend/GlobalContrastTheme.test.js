@@ -58,3 +58,45 @@ test('global contrast pass covers representative legacy inline styles', function
     assert.match(theme, /\[style\*="color:#606266" i\]/);
     assert.match(theme, /\[style\*="color:#909399" i\]/);
 });
+
+test('dark theme keeps alerts and notifications readable across admin pages', function () {
+    const theme = fs.readFileSync(themePath, 'utf8');
+
+    for (const selector of [
+        '.el-alert',
+        '.el-alert--info',
+        '.el-alert--success',
+        '.el-alert--warning',
+        '.el-alert--error',
+        '.alert-info',
+        '.el-alert__title',
+        '.el-notification',
+        '.el-message'
+    ]) {
+        assert.ok(theme.includes(selector), `Expected global dark style for ${selector}`);
+    }
+
+    assert.match(theme, /\.el-alert--info[\s\S]*background-color: #203a59 !important/);
+    assert.match(theme, /\.el-alert--warning[\s\S]*background-color: #49391f !important/);
+});
+
+test('dark theme covers the customer-service chat and AgentsManager legacy surfaces', function () {
+    const theme = fs.readFileSync(themePath, 'utf8');
+
+    for (const selector of [
+        '.customer-service-messages',
+        '.customer-service-message-body',
+        '.customer-service-window',
+        '.agentsManager-rootTabs',
+        '.sidebar-container',
+        '.agent-cardBox',
+        '.agentDetails-main',
+        '.agent-statistics-wrap',
+        '.taskrecord-listWrap-item'
+    ]) {
+        assert.ok(theme.includes(selector), `Expected dark surface style for ${selector}`);
+    }
+
+    assert.match(theme, /\.customer-service-messages[\s\S]*background-color: var\(--admin-bg\) !important/);
+    assert.match(theme, /\.agentsManager-rootTabs[\s\S]*background-color: var\(--admin-bg\) !important/);
+});

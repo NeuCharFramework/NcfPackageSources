@@ -144,13 +144,11 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         const bounds = beam.getBoundingClientRect();
         const tab = beam.parentElement;
         const tabBounds = tab.getBoundingClientRect();
-        const accentBand = getComputedStyle(tab, '::before');
-        const accentBandTop = tabBounds.top + parseFloat(accentBand.top);
         return {
             anchoredToLeftTab: tab.classList.contains('is-split-left'),
             width: bounds.width,
             height: bounds.height,
-            clearOfAccentBand: bounds.bottom < accentBandTop,
+            startsAtAccentBand: Math.abs(bounds.bottom - tabBounds.top) < 1,
             midpointGlow: getComputedStyle(beam, '::before').backgroundImage,
             verticalBeam: getComputedStyle(beam, '::after').backgroundImage,
             midpointUsesTabColors: !getComputedStyle(beam, '::before').backgroundImage.includes('128, 132, 180'),
@@ -160,7 +158,7 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     assert.equal(splitBeam.anchoredToLeftTab, true);
     assert.equal(splitBeam.width, 14);
     assert.equal(splitBeam.height, 18);
-    assert.equal(splitBeam.clearOfAccentBand, true);
+    assert.equal(splitBeam.startsAtAccentBand, true);
     assert.match(splitBeam.midpointGlow, /radial-gradient/);
     assert.match(splitBeam.verticalBeam, /linear-gradient/);
     assert.equal(splitBeam.midpointUsesTabColors, true);
@@ -179,6 +177,12 @@ test('overflow opens one document without reloading surviving Admin frames', asy
             expectedRightColor: rightTab.accentColor,
             leftAnimation: leftGlow.animationDuration,
             rightAnimation: rightGlow.animationDuration,
+            leftFillMode: leftGlow.animationFillMode,
+            rightFillMode: rightGlow.animationFillMode,
+            leftOrigin: leftGlow.right,
+            rightOrigin: rightGlow.left,
+            leftBlur: leftGlow.filter,
+            rightBlur: rightGlow.filter,
             leftHeight: parseFloat(leftGlow.height),
             expectedHeight: Math.max(320, Math.min(window.innerHeight * 0.88, 900)),
             leftGradient: leftGlow.backgroundImage,
@@ -187,8 +191,14 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     });
     assert.equal(splitGlow.leftColor, splitGlow.expectedLeftColor);
     assert.equal(splitGlow.rightColor, splitGlow.expectedRightColor);
-    assert.equal(splitGlow.leftAnimation, '26s');
-    assert.equal(splitGlow.rightAnimation, '26s');
+    assert.equal(splitGlow.leftAnimation, '3.5s');
+    assert.equal(splitGlow.rightAnimation, '3.5s');
+    assert.equal(splitGlow.leftFillMode, 'forwards');
+    assert.equal(splitGlow.rightFillMode, 'forwards');
+    assert.equal(splitGlow.leftOrigin, '50%');
+    assert.equal(splitGlow.rightOrigin, '50%');
+    assert.equal(splitGlow.leftBlur, 'blur(18px)');
+    assert.equal(splitGlow.rightBlur, 'blur(18px)');
     assert.ok(Math.abs(splitGlow.leftHeight - splitGlow.expectedHeight) < 1);
     assert.ok(Math.abs(splitGlow.rightHeight - splitGlow.expectedHeight) < 1);
     assert.match(splitGlow.leftGradient, /radial-gradient/);

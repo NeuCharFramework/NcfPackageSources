@@ -2,8 +2,8 @@
     name: 'sidebar-item',
     template: `         <!--最里面一层-->
                       <template v-if="!hasChildren">
-                            <el-menu-item :index="item.index"
-                                          :data-menu-index="item.index"
+                            <el-menu-item :index="menuIndex"
+                                          :data-menu-index="menuIndex"
                                           :class="{'admin-nav-xncf-module': item.isXncfModule}"
                                           :style="xncfModuleStyle"
                                           @click="link(item)">
@@ -16,8 +16,8 @@
                         </template>
                         <!--递归-->
                         <el-submenu v-else
-                                    :index="item.index"
-                                    :data-menu-index="item.index"
+                                    :index="menuIndex"
+                                    :data-menu-index="menuIndex"
                                     :class="{'is-admin-nav-enterable': canEnter, 'admin-nav-xncf-module': item.isXncfModule}"
                                     :style="xncfModuleStyle">
                             <template slot='title'>
@@ -67,6 +67,11 @@
     computed: {
         hasChildren() {
             return !!(this.item && this.item.children && this.item.children.length);
+        },
+        menuIndex() {
+            return this.item && this.item.index !== undefined && this.item.index !== null
+                ? this.item.index
+                : this.item && this.item.id;
         },
         canEnter() {
             return this.hasChildren && this.drilldown && !this.navMenuSearching;

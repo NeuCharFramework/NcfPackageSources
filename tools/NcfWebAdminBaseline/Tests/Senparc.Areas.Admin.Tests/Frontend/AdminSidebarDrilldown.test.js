@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const test = require('node:test');
+const navMenu = require('../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminNavMenu.js');
 
 const componentsPath = path.resolve(
     __dirname,
@@ -21,6 +23,102 @@ const moduleColorPath = path.resolve(
 const navMenuScriptPath = path.resolve(
     __dirname,
     '../../../Senparc.Areas.Admin/wwwroot/js/Admin/navMenu.js');
+
+test('sidebar menu indexes fall back to IDs when legacy menu entries omit indexes', function () {
+    let sidebarItem;
+    vm.runInNewContext(fs.readFileSync(componentsPath, 'utf8'), {
+        Vue: {
+            component(name, options) {
+                if (name === 'sidebar-item') {
+                    sidebarItem = options;
+                }
+            }
+        },
+        Store: {},
+        window: {},
+        console
+    });
+
+    assert.equal(sidebarItem.computed.menuIndex.call({ item: { id: 'legacy-menu' } }), 'legacy-menu');
+    assert.equal(sidebarItem.computed.menuIndex.call({ item: { id: 'menu-id', index: 'menu-index' } }), 'menu-index');
+    assert.match(sidebarItem.template, /<el-menu-item :index="menuIndex"\s+:data-menu-index="menuIndex"/);
+    assert.match(sidebarItem.template, /<el-submenu v-else\s+:index="menuIndex"\s+:data-menu-index="menuIndex"/);
+});
+
+test('tab activation opens only registered ancestor menu entries after Vue updates', function () {
+    const pendingTicks = [];
+    const opened = [];
+    const menu = {
+        items: {},
+        open(index) {
+            opened.push(index);
+            return this.items[index].indexPath;
+        }
+    };
+    const store = {
+        state: {
+            navMenu: {
+                navMenuList: [{
+                    id: 'folder',
+                    children: [{
+                        id: 'nested',
+                        children: [{ id: 'page', url: '/Admin/Page', children: [] }]
+                    }]
+                }],
+                openedMenus: [],
+                navigationPath: []
+            },
+            adminTabs: {
+                tabs: [{ id: 'page-tab', menuIndex: 'page', url: '/Admin/Page' }],
+                activeId: 'page-tab'
+            }
+        },
+        commit(name, value) {
+            if (name === 'setNavigationPath') {
+                this.state.navMenu.navigationPath = value;
+            } else if (name === 'changeOpenedMenus') {
+                this.state.navMenu.openedMenus = value;
+            }
+        }
+    };
+    const window = {
+        NCF_ADMIN_TABS_TEXT: {},
+        NcfAdminNavMenu: navMenu,
+        top: {},
+        location: { search: '' },
+        sessionStorage: { getItem() { return null; }, setItem() {} },
+        addEventListener() {},
+        requestAnimationFrame() {}
+    };
+    const document = {
+        readyState: 'loading',
+        body: { classList: { contains() { return false; } } },
+        addEventListener() {},
+        querySelectorAll(selector) {
+            return selector === '.el-aside-index .el-menu' ? [{ __vue__: menu }] : [];
+        },
+        querySelector() { return null; }
+    };
+    const context = {
+        window,
+        document,
+        Vue: {
+            prototype: {},
+            nextTick(callback) { pendingTicks.push(callback); }
+        },
+        Store: store,
+        NCF_ADMIN_NAV_STORAGE_KEYS: { openedMenus: 'openedMenus', scrollTop: 'scrollTop' },
+        service: { get() { return new Promise(() => {}); } },
+        console
+    };
+
+    vm.runInNewContext(fs.readFileSync(navMenuScriptPath, 'utf8'), context);
+    assert.doesNotThrow(() => window.ncfSyncAdminMenuSelection('page', '/Admin/Page'));
+    menu.items = { folder: { indexPath: ['folder'] } };
+    pendingTicks.forEach(callback => callback());
+
+    assert.deepEqual(opened, ['folder']);
+});
 
 test('sidebar folders preserve preview expansion and keep a separate drill action', function () {
     const script = fs.readFileSync(componentsPath, 'utf8');

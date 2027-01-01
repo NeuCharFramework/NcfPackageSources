@@ -748,7 +748,7 @@ html.ncf-admin-embedded .admin-voice-nav {
     min-height: 320px;
     border-radius: 50%;
     content: "";
-    filter: blur(24px);
+    filter: blur(18px);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-50%) scale(.72, .78);
@@ -788,35 +788,20 @@ html.ncf-admin-embedded .admin-voice-nav {
 .admin-tab-split-divider:hover::after,
 .admin-tab-split-divider:focus-visible::before,
 .admin-tab-split-divider:focus-visible::after {
-    animation: admin-tab-split-glow-breathe 26s linear infinite;
+    animation: admin-tab-split-glow-breathe 3.5s ease-in-out forwards;
 }
 
 @keyframes admin-tab-split-glow-breathe {
-    0% {
+    from {
         opacity: .12;
-        filter: blur(14px);
+        filter: blur(8px);
         transform: translateY(-50%) scale(.72, .78);
-        animation-timing-function: ease-in-out;
     }
 
-    30.77% {
+    to {
         opacity: .78;
-        filter: blur(30px);
+        filter: blur(18px);
         transform: translateY(-50%) scale(1, 1.18);
-    }
-
-    50% {
-        opacity: .78;
-        filter: blur(30px);
-        transform: translateY(-50%) scale(1, 1.18);
-        animation-timing-function: ease-in-out;
-    }
-
-    80.77%,
-    100% {
-        opacity: .12;
-        filter: blur(14px);
-        transform: translateY(-50%) scale(.72, .78);
     }
 }
 
@@ -1289,7 +1274,7 @@ html.ncf-admin-tab-split-resizing * {
 .admin-page-tab-split-beam {
     position: absolute;
     z-index: 20;
-    top: -27px;
+    top: -21px;
     left: 100%;
     width: 14px;
     height: 18px;

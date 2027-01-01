@@ -10,6 +10,9 @@
     --admin-link: #409eff;
     --admin-input-bg: #fff;
     --admin-code-bg: #1e1e1e;
+    --admin-border-color: var(--admin-border);
+    --admin-surface-subtle: var(--admin-surface-muted);
+    --admin-surface-active: #ecf5ff;
     --admin-menu-bg: #304156;
     --admin-menu-text: #bfcbd9;
     --admin-menu-active-text: #fff;
@@ -30,6 +33,7 @@ html[data-admin-theme="dark"] {
     --admin-link: #8ab8ff;
     --admin-input-bg: #172131;
     --admin-code-bg: #0b1220;
+    --admin-surface-active: #2a3950;
     --admin-menu-bg: #111a2b;
     --admin-menu-text: #cbd5e1;
     --admin-menu-active-text: #fff;
@@ -3995,4 +3999,305 @@ html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
     .table-striped tbody tr:nth-of-type(even) th
 ) {
     background-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert,
+    .alert
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert--info,
+    .alert-info
+) {
+    color: #d8e8ff !important;
+    background-color: #203a59 !important;
+    border-color: #466d9e !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert--success,
+    .alert-success
+) {
+    color: #b9f2ce !important;
+    background-color: #214535 !important;
+    border-color: #428b61 !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert--warning,
+    .alert-warning
+) {
+    color: #ffe0a3 !important;
+    background-color: #49391f !important;
+    border-color: #8a642d !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert--error,
+    .alert-danger
+) {
+    color: #ffb5bd !important;
+    background-color: #482d38 !important;
+    border-color: #884653 !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-alert__title,
+    .el-alert__description,
+    .el-alert__icon
+) {
+    color: inherit !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) :where(
+    .el-notification,
+    .el-message
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) .el-notification__title {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-layout {
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .customer-service-conversations,
+    .customer-service-thread
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] :where(
+    .customer-service-conversations,
+    .customer-service-list-title,
+    .customer-service-list-actions,
+    .customer-service-conversation,
+    .customer-service-thread-head,
+    .customer-service-compose
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-list-actions,
+html[data-admin-theme="dark"] .customer-service-conversation.active,
+html[data-admin-theme="dark"] .customer-service-conversation:hover {
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-conversation {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-conversation-preview,
+html[data-admin-theme="dark"] .customer-service-conversation small,
+html[data-admin-theme="dark"] .customer-service-thread-head small,
+html[data-admin-theme="dark"] .customer-service-sync-indicator {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-window {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-window.closed {
+    color: #f2bd68 !important;
+    background-color: #49391f !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-messages {
+    background-color: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-message-meta {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-message-body {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .customer-service-message.outbound .customer-service-message-body {
+    color: #173018 !important;
+    background-color: #95ec69 !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .sidebar-container,
+    .agentDetails-head,
+    .agentDetails-main,
+    .agentDetails-statistics,
+    .agent-statistics-toolbar,
+    .agent-statistics-summary__item,
+    .agent-cardBox,
+    .taskrecord-listWrap-item,
+    .taskrecord-listWrap-item-content,
+    .task-main,
+    .task-info,
+    .taskmain-members-usage,
+    .usage-card,
+    .agentParameters-head,
+    .function-binding-summary,
+    .function-binding-option,
+    .mcp-endpoints-container,
+    .participant-quick-info__description,
+    .tool-approval-arguments,
+    .tool-approval-arguments__title,
+    .task-policy-summary dl,
+    .task-policy-summary dd
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .agent-container,
+    .group-container,
+    .agentDetails-container,
+    .agent-statistics-wrap
+) {
+    color: var(--admin-text) !important;
+    background-color: var(--admin-bg) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .el-tabs__nav-wrap,
+    .agent-statistics-summary,
+    .groupInfoRow-info,
+    .function-binding-empty,
+    .task-policy-summary dt,
+    .tool-approval-arguments__title
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs .el-tabs__item {
+    color: var(--admin-text-secondary) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs .el-tabs__item:hover {
+    color: var(--admin-link) !important;
+    background-color: #25324a !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs .el-tabs__item.is-active {
+    color: var(--admin-link) !important;
+    background: linear-gradient(180deg, #253650 0%, #1f2937 100%) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .sidebar-titleRow-title,
+    .sidebar-agentitem,
+    .agentCard-upperHalfbox .upperHalfbox_describe_title,
+    .agentDetails-head .itemBox > .label,
+    .agentDetails-head .itemBox > .value,
+    .agentDetails-head-item1 .name,
+    .groupInfoRow .groupInfoRow-name,
+    .groupInfoRow-info .itembox,
+    .customGroupTreeNode .groupTreeNodeText,
+    .task-header1,
+    .task-header2,
+    .taskrecord-item-meta-top > .name,
+    .taskrecord-listWrap-item-content,
+    .taskmain-members-listWrap-item > .name,
+    .taskmain-member-action__name,
+    .participant-quick-info,
+    .participant-quick-info__description,
+    .agent-statistics-toolbar__title,
+    .agent-statistics-summary__item > strong,
+    .task-policy-summary__title,
+    .task-policy-summary dd,
+    .function-binding-summary__copy strong,
+    .function-binding-option__name,
+    .tool-approval-arguments__title
+) {
+    color: var(--admin-text) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .agentDetails-head-item1 > .avatarBox,
+    .agentCard-upperHalfbox > .avatarBox,
+    .groupInfoRow-info .avatarBox,
+    .groupInfoRow-info .more-avatars,
+    .taskrecord-item-meta-top > .avatarBox,
+    .taskmain-members-listWrap-item > .avatarBox,
+    .taskmain-member-action__avatar
+) {
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .agent-statistics-toolbar__hint,
+    .agent-statistics-summary__item > span,
+    .agent-statistics-summary__note > strong,
+    .usage-card > .label,
+    .participant-quick-info__description,
+    .function-binding-option__meta,
+    .function-binding-option__description
+) {
+    color: var(--admin-muted) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .agentDetails-head,
+    .agentDetails-statistics,
+    .agentDetails-main,
+    .groupInfoRow-info,
+    .task-main,
+    .task-info,
+    .taskrecord-listWrap-item,
+    .taskrecord-listWrap-item-content,
+    .taskmain-members-usage,
+    .function-binding-summary,
+    .function-binding-option,
+    .function-binding-empty,
+    .mcp-endpoints-container,
+    .participant-quick-info__description,
+    .tool-approval-arguments,
+    .task-policy-summary dl,
+    .task-policy-summary dt,
+    .task-policy-summary dd
+) {
+    border-color: var(--admin-border-soft) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs .taskrecord-listWrap-item-streaming {
+    background-image:
+        linear-gradient(var(--admin-surface), var(--admin-surface)),
+        linear-gradient(120deg, #ff4d4f, #ffa940, #fadb14, #73d13d, #36cfc9, #4096ff, #9254de, #f759ab, #ff4d4f) !important;
+}
+
+html[data-admin-theme="dark"] .agentsManager-rootTabs :where(
+    .sidebar-container,
+    .agent-container,
+    .agentDetails-main,
+    .group-container,
+    .task-main
+) ::-webkit-scrollbar-track,
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) ::-webkit-scrollbar-track,
+html[data-admin-theme="dark"] body:not(.ncf-admin-login) ::-webkit-scrollbar-button {
+    background-color: var(--admin-surface-muted) !important;
 }
