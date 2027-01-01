@@ -50,6 +50,7 @@ var Store = new Vuex.Store({
     state: {
         pageSrc: '1',
         resourceCodes: [],
+        accountMenuVisible: false,
         adminTabs: {
             enabled: false,
             shellId: '',
@@ -200,6 +201,10 @@ var Store = new Vuex.Store({
         },
         saveResourceCodes(state, data) {
             state.resourceCodes = data;
+        },
+
+        setAccountMenuVisible(state, data) {
+            state.accountMenuVisible = data;
         },
 
         changeIsCollapse(state,data) {

@@ -1,8 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.25</Version>
-		<PackageReleaseNotes>[2027-01-02] Center and deduplicate tab breadcrumbs; show both split-pane paths outward from the divider.
+		<Version>1.2.1-preview.34</Version>
+		<PackageReleaseNotes>[2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
+		    [2027-01-02] Show the account dropdown arrow upward by default and downward while open.
+		    [2027-01-02] Replace duplicate split-tab icons with a single midpoint-colored vertical beam above the divider.
+		    [2027-01-02] Delay sticky parent-menu display until 80 percent of its title scrolls above the viewport.
+		    [2027-01-02] Move account and help controls into a fixed sidebar footer and shorten the menu search placeholder.
+		    [2027-01-02] Add a two-color, two-second breathing radial glow around the split resize divider.
+		    [2027-01-02] Show split markers on both tabs and lower them away from the split color transition.
+		    [2027-01-02] Reserve space above maximized Admin tabs so the breadcrumb label remains visible.
+		    [2027-01-02] Remove breadcrumb borders, fade accent backgrounds at the sides, and omit the extension-module container from tab paths.
+		    [2027-01-02] Center and deduplicate tab breadcrumbs; show both split-pane paths outward from the divider.
 		    [2027-01-02] Preserve square inner corners and split-marker stacking on selected tab groups.
 		    [2027-01-02] Show smooth parent-menu breadcrumbs above Admin tabs on hover and for the active tab.
 		    [2027-01-02] Keep Admin split-tab popovers above the pane divider.

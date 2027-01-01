@@ -111,7 +111,7 @@
                                   @@mousedown.native="unlockNavMenuSearch"
                                   @@touchstart.native="unlockNavMenuSearch"
                                   @@focus="unlockNavMenuSearch"
-                                  placeholder="@AR["Admin.Nav.SearchPlaceholder"]">
+                                  placeholder="@AR["Admin.Nav.Search"]">
                         </el-input>
                     </div>
                     <div v-if="!Store.state.navMenu.isCollapse && Store.state.navMenu.navigationPath.length"
@@ -137,7 +137,7 @@
                             </button>
                         </div>
                     </div>
-                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : (Store.state.navMenu.navigationPath.length ? 'calc(100vh - 166px)' : 'calc(100vh - 122px)')}">
+                    <el-scrollbar wrap-class="scrollbar-wrapper">
                         <el-menu :key="Store.getters.navMenuRenderKey"
                                  :default-active="Store.state.navMenu.activeMenu"
                                  :default-openeds="Store.getters.effectiveNavMenuOpeneds"
@@ -161,6 +161,28 @@
                             </div>
                         </el-menu>
                     </el-scrollbar>
+                    <div class="admin-nav-footer" :class="{ 'is-collapsed': Store.state.navMenu.isCollapse }">
+                        <el-dropdown class="admin-nav-account"
+                                     trigger="click"
+                                     @@visible-change="Store.commit('setAccountMenuVisible', $event)">
+                            <span class="el-dropdown-link"
+                                  aria-label="@AR["Admin.Layout.Account"]"
+                                  title="@AR["Admin.Layout.Account"]">
+                                <i class="el-icon-user" aria-hidden="true"></i>
+                                <span v-show="!Store.state.navMenu.isCollapse">@AR["Admin.Layout.Account"]</span>
+                                <i v-show="!Store.state.navMenu.isCollapse"
+                                   :class="Store.state.accountMenuVisible ? 'el-icon-arrow-down el-icon--right' : 'el-icon-arrow-up el-icon--right'"
+                                   aria-hidden="true"></i>
+                            </span>
+                            <el-dropdown-menu slot="dropdown" class="header-account-dropdown">
+                                <el-dropdown-item disabled>@AR["Admin.Layout.CurrentAccount", currentAccountName]</el-dropdown-item>
+                                <el-dropdown-item divided>
+                                    <a class="header-account-action" asp-page="/Login" asp-page-handler="Logout">@AR["Admin.Logout.Title"]</a>
+                                </el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                        <ncf-doc-help class="admin-nav-help" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
+                    </div>
                 </el-aside>
                 <el-container class="admin-workspace">
                     <el-header class="admin-header">
@@ -339,9 +361,8 @@
                                         <i class="el-icon-close"></i>
                                     </button>
                                     <span v-if="tab.id === Store.state.adminTabs.splitLeftId"
-                                          class="admin-page-tab-split-mark"
+                                          class="admin-page-tab-split-beam"
                                           aria-hidden="true">
-                                        <i class="el-icon-s-operation"></i>
                                     </span>
                                 </div>
                             </div>
@@ -354,22 +375,6 @@
                                     @@click="ncfScrollAdminTabs(1)">
                                 <i class="el-icon-arrow-right"></i>
                             </button>
-                        </div>
-                        <div class="header-tools">
-                            <div class="header-account">
-                                <el-dropdown trigger="click">
-                                    <span class="el-dropdown-link">
-                                        @AR["Admin.Layout.Account"]<i class="el-icon-arrow-down el-icon--right"></i>
-                                    </span>
-                                    <el-dropdown-menu slot="dropdown" class="header-account-dropdown">
-                                        <el-dropdown-item disabled>@AR["Admin.Layout.CurrentAccount", currentAccountName]</el-dropdown-item>
-                                        <el-dropdown-item divided>
-                                            <a class="header-account-action" asp-page="/Login" asp-page-handler="Logout">@AR["Admin.Logout.Title"]</a>
-                                        </el-dropdown-item>
-                                    </el-dropdown-menu>
-                                </el-dropdown>
-                            </div>
-                            <ncf-doc-help class="ncf-doc-help-header" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
                         </div>
                         <div v-if="Store.state.adminTabs.contextMenu.visible && Store.getters.adminTabContextTab"
                              class="admin-page-tab-context-menu"
@@ -423,7 +428,11 @@
                              aria-valuemin="24"
                              aria-valuemax="76"
                              tabindex="0"
-                             :style="{ left: Store.state.adminTabs.splitRatio + '%' }"
+                             :style="{
+                                 left: Store.state.adminTabs.splitRatio + '%',
+                                 '--admin-tab-split-left-color': ncfAdminTabAccentColor(Store.state.adminTabs.splitLeftId),
+                                 '--admin-tab-split-right-color': ncfAdminTabAccentColor(Store.state.adminTabs.splitRightId)
+                             }"
                              @@pointerdown.stop.prevent="ncfStartAdminTabSplitResize($event)"
                              @@keydown.stop.prevent="ncfNudgeAdminTabSplit($event)">
                             <span></span>

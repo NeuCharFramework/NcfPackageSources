@@ -88,7 +88,7 @@ test('sidebar pins ancestors from the exposed row below the stack and clips to t
     assert.match(script, /var visibleTop = viewport\.top \+ stickyHeight/);
     assert.match(script, /document\.elementFromPoint\(scanX\[xIndex\], y\)/);
     assert.match(script, /hit\.closest\('\.el-submenu__title, \.el-menu-item'\)/);
-    assert.match(script, /titleRect\.top \+ titleRect\.height \* 0\.8 <= visibleTop &&\s*submenuRect\.bottom > visibleTop/);
+    assert.match(script, /titleRect\.top \+ titleRect\.height \* 0\.8 <= viewport\.top &&\s*submenuRect\.bottom > visibleTop/);
     assert.match(script, /while \(submenu && scrollWrap\.contains\(submenu\)\)/);
     assert.match(script, /ancestors\.push\(title\)/);
     assert.match(script, /ancestors\.reverse\(\)/);

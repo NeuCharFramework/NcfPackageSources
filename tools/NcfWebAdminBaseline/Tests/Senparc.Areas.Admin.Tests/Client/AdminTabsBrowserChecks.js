@@ -139,7 +139,60 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     });
     await page.locator(`.admin-page-tab[data-tab-id="${splitIds.splitTargetId}"]`).click({ button: 'right' });
     await page.getByRole('menuitem', { name: '在左右分栏中打开' }).click();
-    await page.waitForFunction(() => document.querySelector('.admin-page-tab-split-mark') !== null);
+    await page.waitForFunction(() => document.querySelectorAll('.admin-page-tab-split-beam').length === 1);
+    const splitBeam = await page.locator('.admin-page-tab-split-beam').evaluate(beam => {
+        const bounds = beam.getBoundingClientRect();
+        const tab = beam.parentElement;
+        const tabBounds = tab.getBoundingClientRect();
+        const accentBand = getComputedStyle(tab, '::before');
+        const accentBandTop = tabBounds.top + parseFloat(accentBand.top);
+        return {
+            anchoredToLeftTab: tab.classList.contains('is-split-left'),
+            width: bounds.width,
+            height: bounds.height,
+            clearOfAccentBand: bounds.bottom < accentBandTop,
+            midpointGlow: getComputedStyle(beam, '::before').backgroundImage,
+            verticalBeam: getComputedStyle(beam, '::after').backgroundImage,
+            midpointUsesTabColors: !getComputedStyle(beam, '::before').backgroundImage.includes('128, 132, 180'),
+            beamWidth: getComputedStyle(beam, '::after').width
+        };
+    });
+    assert.equal(splitBeam.anchoredToLeftTab, true);
+    assert.equal(splitBeam.width, 14);
+    assert.equal(splitBeam.height, 18);
+    assert.equal(splitBeam.clearOfAccentBand, true);
+    assert.match(splitBeam.midpointGlow, /radial-gradient/);
+    assert.match(splitBeam.verticalBeam, /linear-gradient/);
+    assert.equal(splitBeam.midpointUsesTabColors, true);
+    assert.equal(splitBeam.beamWidth, '2px');
+    await page.locator('.admin-tab-split-divider').hover();
+    const splitGlow = await page.locator('.admin-tab-split-divider').evaluate(divider => {
+        const state = Store.state.adminTabs;
+        const leftTab = state.tabs.find(tab => tab.id === state.splitLeftId);
+        const rightTab = state.tabs.find(tab => tab.id === state.splitRightId);
+        const leftGlow = getComputedStyle(divider, '::before');
+        const rightGlow = getComputedStyle(divider, '::after');
+        return {
+            leftColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-left-color').trim(),
+            rightColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-right-color').trim(),
+            expectedLeftColor: leftTab.accentColor,
+            expectedRightColor: rightTab.accentColor,
+            leftAnimation: leftGlow.animationDuration,
+            rightAnimation: rightGlow.animationDuration,
+            leftHeight: parseFloat(leftGlow.height),
+            expectedHeight: Math.max(320, Math.min(window.innerHeight * 0.88, 900)),
+            leftGradient: leftGlow.backgroundImage,
+            rightGradient: rightGlow.backgroundImage
+        };
+    });
+    assert.equal(splitGlow.leftColor, splitGlow.expectedLeftColor);
+    assert.equal(splitGlow.rightColor, splitGlow.expectedRightColor);
+    assert.equal(splitGlow.leftAnimation, '26s');
+    assert.equal(splitGlow.rightAnimation, '26s');
+    assert.ok(Math.abs(splitGlow.leftHeight - splitGlow.expectedHeight) < 1);
+    assert.ok(Math.abs(splitGlow.rightHeight - splitGlow.expectedHeight) < 1);
+    assert.match(splitGlow.leftGradient, /radial-gradient/);
+    assert.match(splitGlow.rightGradient, /radial-gradient/);
     assert.deepEqual(await page.evaluate(() => {
         const state = Store.state.adminTabs;
         return {

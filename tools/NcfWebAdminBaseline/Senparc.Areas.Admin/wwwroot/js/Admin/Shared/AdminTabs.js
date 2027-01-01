@@ -1234,7 +1234,14 @@
                         var parentItems = chain.slice(0, -1);
                         var moduleIndex = moduleNode ? parentItems.indexOf(moduleNode) : -1;
                         var menuPath = parentItems.slice(moduleIndex >= 0 ? moduleIndex + 1 : 0)
-                            .map(function (parentItem) { return parentItem && parentItem.menuName || ''; })
+                            .filter(function (parentItem) {
+                                if (!parentItem) return false;
+                                var menuId = String(parentItem.id || '').trim();
+                                var builtInMenuId = menuId.slice(menuId.lastIndexOf('-') + 1);
+                                var menuName = String(parentItem.menuName || '').trim();
+                                return builtInMenuId !== '2' && menuName !== '扩展模块';
+                            })
+                            .map(function (parentItem) { return parentItem.menuName || ''; })
                             .filter(function (name) { return !!name; });
                         if (moduleName) {
                             menuPath.unshift(moduleName);
@@ -2457,6 +2464,10 @@
             var partnerId = group.leftId === id ? group.rightId : group.leftId;
             var partner = state.tabs.find(function (tab) { return tab.id === partnerId; });
             return partner && partner.accentColor || '#c0c4cc';
+        };
+        root.Vue.prototype.ncfAdminTabAccentColor = function (id) {
+            var tab = snapshot().tabs.find(function (item) { return item.id === id; });
+            return tab && tab.accentColor || '#667eea';
         };
         root.Vue.prototype.ncfAdminTabSplitGroup = function (id) {
             return splitGroupForTab(snapshot(), id);

@@ -161,7 +161,7 @@ function stickyAncestorTitles(scrollWrap, stickyHeight) {
         if (title && submenu.classList.contains('is-opened')) {
             var titleRect = title.getBoundingClientRect();
             var submenuRect = submenu.getBoundingClientRect();
-            if (titleRect.top + titleRect.height * 0.8 <= visibleTop &&
+            if (titleRect.top + titleRect.height * 0.8 <= viewport.top &&
                 submenuRect.bottom > visibleTop) {
                 ancestors.push(title);
             }

@@ -437,6 +437,40 @@ test('首页标签会保留从 XNCF 模块到上级菜单的面包屑路径', fu
         ['素材库', '文档管理']);
 });
 
+test('XNCF 标签路径省略扩展模块容器并保留公众号层级', function () {
+    const url = '/Admin/WeixinManager/Archive?uid=weixin';
+    const state = tabs.openTab(initial(), url, '统一用户档案', null, 20, shellHref).state;
+    const applied = tabs.applyMenuTitles(state, [{
+        id: 'weixin-module',
+        menuName: '微信管理',
+        moduleName: '微信管理',
+        url: '/Admin/XncfModule/Start?uid=weixin',
+        children: [{
+            id: 'built-in-menu-2',
+            menuName: '扩展模块',
+            url: '',
+            children: [{
+                id: 'weixin-platform-hub',
+                menuName: '微信平台中心',
+                url: '',
+                children: [{
+                    id: 'official-accounts',
+                    menuName: '公众号',
+                    url: '',
+                    children: [{
+                        id: 'user-archive',
+                        menuName: '统一用户档案',
+                        url: url,
+                        children: []
+                    }]
+                }]
+            }]
+        }]
+    }], shellHref);
+
+    assert.deepEqual(applied.activeTab.menuPath, ['微信管理', '微信平台中心', '公众号']);
+});
+
 test('XNCF 标签会携带模块名称、注册页面和稳定的 UID 颜色', function () {
     const state = tabs.openTab(initial(), '/Admin/Sandbox/Index?uid=sandbox', 'Sandbox panel', null, 20, shellHref).state;
     const applied = tabs.applyMenuTitles(state, [
