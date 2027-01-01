@@ -11,7 +11,11 @@
             <span>@XR["MiniProgram.Logistics"]</span>
             <ncf-doc-help topic="weixin.miniprogram"></ncf-doc-help>
         </div>
-        <el-alert type="info" :closable="false" show-icon title="@XR["MiniProgram.LogisticsHint"]"></el-alert>
+        <el-alert v-if="!isWrite" type="info" :closable="false" show-icon title="@XR["MiniProgram.LogisticsHint"]"></el-alert>
+        <el-alert v-else-if="isCreateOrder" type="warning" :closable="false" show-icon
+                  title="@XR["MiniProgram.LogisticsWriteWarning"]"></el-alert>
+        <el-alert v-else type="warning" :closable="false" show-icon
+                  title="@XR["MiniProgram.LogisticsCancelWarning"]"></el-alert>
         <div class="logistics-toolbar">
             <select v-model.number="accountId" class="el-input__inner">
                 @foreach (var account in Model.Accounts)
@@ -37,8 +41,38 @@
                       placeholder="@XR["MiniProgram.LogisticsCode"]"></el-input>
             <el-input v-if="needsExtra" v-model.trim="extra" maxlength="128"
                       placeholder="@XR["MiniProgram.LogisticsExtra"]"></el-input>
-            <el-button type="primary" :loading="loading" :disabled="!canQuery" @@click="submit">
-                @XR["MiniProgram.LogisticsQuery"]
+            <section v-if="isCreateOrder" class="logistics-order">
+                <el-input v-model.trim="order.orderId" maxlength="128" placeholder="@XR["MiniProgram.LogisticsOrderId"]"></el-input>
+                <el-input v-model.trim="order.openId" maxlength="128" placeholder="@XR["MiniProgram.LogisticsOpenId"]"></el-input>
+                <el-input v-model.trim="order.deliveryId" maxlength="128" placeholder="@XR["MiniProgram.LogisticsDeliveryId"]"></el-input>
+                <el-input v-model.trim="order.businessId" maxlength="128" placeholder="@XR["MiniProgram.LogisticsBusinessId"]"></el-input>
+                <el-input v-model.trim="order.sender.name" maxlength="64" placeholder="@XR["MiniProgram.LogisticsSenderName"]"></el-input>
+                <el-input v-model.trim="order.sender.mobile" maxlength="32" placeholder="@XR["MiniProgram.LogisticsSenderMobile"]"></el-input>
+                <el-input v-model.trim="order.sender.province" maxlength="32" placeholder="@XR["MiniProgram.LogisticsSenderProvince"]"></el-input>
+                <el-input v-model.trim="order.sender.city" maxlength="32" placeholder="@XR["MiniProgram.LogisticsSenderCity"]"></el-input>
+                <el-input v-model.trim="order.sender.area" maxlength="32" placeholder="@XR["MiniProgram.LogisticsSenderArea"]"></el-input>
+                <el-input v-model.trim="order.sender.address" maxlength="128" placeholder="@XR["MiniProgram.LogisticsSenderAddress"]"></el-input>
+                <el-input v-model.trim="order.receiver.name" maxlength="64" placeholder="@XR["MiniProgram.LogisticsReceiverName"]"></el-input>
+                <el-input v-model.trim="order.receiver.mobile" maxlength="32" placeholder="@XR["MiniProgram.LogisticsReceiverMobile"]"></el-input>
+                <el-input v-model.trim="order.receiver.province" maxlength="32" placeholder="@XR["MiniProgram.LogisticsReceiverProvince"]"></el-input>
+                <el-input v-model.trim="order.receiver.city" maxlength="32" placeholder="@XR["MiniProgram.LogisticsReceiverCity"]"></el-input>
+                <el-input v-model.trim="order.receiver.area" maxlength="32" placeholder="@XR["MiniProgram.LogisticsReceiverArea"]"></el-input>
+                <el-input v-model.trim="order.receiver.address" maxlength="128" placeholder="@XR["MiniProgram.LogisticsReceiverAddress"]"></el-input>
+                <el-input v-model.trim="order.goodsName" maxlength="128" placeholder="@XR["MiniProgram.LogisticsGoodsName"]"></el-input>
+                <span class="logistics-number-label">@XR["MiniProgram.LogisticsGoodsCount"]</span>
+                <el-input-number v-model="order.goodsCount" :min="1" :max="1000"
+                                 aria-label="@XR["MiniProgram.LogisticsGoodsCount"]"></el-input-number>
+                <span class="logistics-number-label">@XR["MiniProgram.LogisticsWeight"]</span>
+                <el-input-number v-model="order.weight" :min="0" :max="100000" :precision="3"
+                                 aria-label="@XR["MiniProgram.LogisticsWeight"]"></el-input-number>
+                <el-input v-model.trim="order.remark" maxlength="128" placeholder="@XR["MiniProgram.LogisticsRemark"]"></el-input>
+            </section>
+            <el-input v-if="isWrite" v-model.trim="confirmation" maxlength="128"
+                      :placeholder="ncfST('MiniProgram.LogisticsConfirmation') + ': ' + confirmationTarget"></el-input>
+            <el-button type="primary" :loading="loading"
+                       :disabled="!canQuery || (isWrite && confirmation !== confirmationTarget)" @@click="submit">
+                {{isCreateOrder ? '@XR["MiniProgram.LogisticsCreateOrder"]' :
+                    (isWrite ? '@XR["MiniProgram.LogisticsCancelOrder"]' : '@XR["MiniProgram.LogisticsQuery"]')}}
             </el-button>
         </div>
         <el-alert v-if="!accountsConfigured" type="warning" :closable="false" show-icon
@@ -53,6 +87,9 @@
     <style>
         .logistics-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
         .logistics-toolbar > .el-input__inner, .logistics-toolbar > .el-input { width:220px; }
+        .logistics-order { display:flex; flex-wrap:wrap; gap:8px; width:100%; }
+        .logistics-order > .el-input { width:220px; }
+        .logistics-number-label { align-self:center; font-size:13px; }
         .logistics-result { margin-top:14px; padding:14px; white-space:pre-wrap; background:#f5f7fa; border-radius:4px; }
     </style>
 }
@@ -61,7 +98,7 @@
     @await Html.PartialAsync("~/Areas/Admin/Pages/Shared/_WeixinManagerLocalizationScripts.cshtml")
     <script>
         const operations = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-            Model.Operations.Select(item => new { item.Name, item.Reference, item.Code, item.Extra })));
+            Model.Operations.Select(item => new { item.Name, item.Reference, item.Code, item.Extra, item.IsWrite })));
         new Vue({
             el: '#weixin-mini-logistics',
             data: {
@@ -71,6 +108,13 @@
                 reference: '',
                 code: '',
                 extra: '',
+                confirmation: '',
+                order: {
+                    orderId: '', openId: '', deliveryId: '', businessId: '',
+                    sender: { name: '', mobile: '', province: '', city: '', area: '', address: '' },
+                    receiver: { name: '', mobile: '', province: '', city: '', area: '', address: '' },
+                    goodsName: '', goodsCount: 1, weight: 0, remark: ''
+                },
                 loading: false,
                 result: null,
                 lastError: ''
@@ -80,26 +124,43 @@
                 needsReference() { return !!this.current.Reference; },
                 needsCode() { return !!this.current.Code; },
                 needsExtra() { return !!this.current.Extra; },
+                isWrite() { return !!this.current.IsWrite; },
+                isCreateOrder() { return this.current.Name === 'CreateOrder'; },
+                confirmationTarget() { return this.isCreateOrder ? this.order.orderId : this.reference; },
                 canQuery() {
                     return !!this.accountId && !!this.operation
                         && (!this.needsReference || !!this.reference)
                         && (!this.needsCode || !!this.code)
-                        && (!this.needsExtra || !!this.extra);
+                        && (!this.needsExtra || !!this.extra)
+                        && (!this.isCreateOrder || (!!this.order.orderId && !!this.order.openId
+                            && !!this.order.deliveryId && !!this.order.businessId));
                 }
             },
             methods: {
-                resetFields() { this.reference = ''; this.code = ''; this.extra = ''; this.result = null; this.lastError = ''; },
+                resetFields() {
+                    this.reference = ''; this.code = ''; this.extra = ''; this.result = null;
+                    this.lastError = ''; this.confirmation = '';
+                    this.order = {
+                        orderId: '', openId: '', deliveryId: '', businessId: '',
+                        sender: { name: '', mobile: '', province: '', city: '', area: '', address: '' },
+                        receiver: { name: '', mobile: '', province: '', city: '', area: '', address: '' },
+                        goodsName: '', goodsCount: 1, weight: 0, remark: ''
+                    };
+                },
                 submit() {
-                    if (!this.canQuery || this.loading) return;
+                    if (!this.canQuery || this.loading || (this.isWrite && this.confirmation !== this.confirmationTarget)) return;
                     this.loading = true;
                     this.lastError = '';
                     this.result = null;
-                    service.post('@Url.Page("Logistics")?handler=QueryAjax&uid=@Model.Uid', {
+                    return service.post('@Url.Page("Logistics")?handler=QueryAjax&uid=@Model.Uid', {
                         accountId: Number(this.accountId),
                         operation: this.operation,
                         reference: this.needsReference ? this.reference : null,
                         code: this.needsCode ? this.code : null,
-                        extra: this.needsExtra ? this.extra : null
+                        extra: this.needsExtra ? this.extra : null,
+                        order: this.isCreateOrder ? this.order : null,
+                        confirmed: this.isWrite,
+                        confirmation: this.isWrite ? this.confirmation : null
                     }, { customAlert: false }).then(response => {
                         const body = response.data || {};
                         if (!body.success) throw new Error(body.msg || ncfST('MiniProgram.LogisticsFailed'));

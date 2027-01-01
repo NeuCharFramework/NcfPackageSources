@@ -13,7 +13,7 @@
         </div>
         <el-alert type="info" :closable="false" show-icon title="@XR["OpenPlatform.CloudHint"]"></el-alert>
         <div class="cloud-toolbar">
-            <select v-model.number="accountId" class="el-input__inner">
+            <select v-model.number="accountId" class="el-input__inner" :disabled="loading" @@change="changeAccount">
                 @foreach (var account in Model.Accounts)
                 {
                     <option value="@account.Id">@account.Name (@(account.ComponentAppId ?? account.WeixinAppId))</option>
@@ -25,11 +25,11 @@
                 ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
-            <select v-model.number="authorizerId" class="el-input__inner">
-                @foreach (var item in Model.Authorizers)
-                {
-                    <option value="@item.Id">@(item.NickName ?? item.AuthorizerAppId)</option>
-                }
+            <select v-model.number="authorizerId" class="el-input__inner" :disabled="loading || !authorizers.length"
+                    @@change="resetFields">
+                <option v-for="item in authorizers" :key="item.id" :value="item.id">
+                    {{item.nickName || item.authorizerAppId}}
+                </option>
             </select>
             <select v-model="operation" class="el-input__inner" @@change="resetFields">
                 @foreach (var item in Model.Operations)
@@ -71,11 +71,18 @@
             data: {
                 accountId: @Model.AccountId,
                 authorizerId: @Model.AuthorizerId,
+                authorizers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Authorizers.Select(item => new
+                {
+                    id = item.Id,
+                    authorizerAppId = item.AuthorizerAppId,
+                    nickName = item.NickName
+                }))),
                 accountsConfigured: @(Model.Accounts.Count > 0 ? "true" : "false"),
                 operation: 'Environments',
                 env: '',
                 name: '',
                 loading: false,
+                authorizerRequest: 0,
                 result: null,
                 lastError: ''
             },
@@ -90,6 +97,34 @@
                 }
             },
             methods: {
+                async changeAccount() {
+                    const request = ++this.authorizerRequest;
+                    this.authorizerId = 0;
+                    this.result = null;
+                    this.lastError = '';
+                    if (!this.accountId) {
+                        this.authorizers = [];
+                        return;
+                    }
+                    this.loading = true;
+                    try {
+                        const url = '@Url.Page("Cloud")?handler=AuthorizersAjax&uid=@Model.Uid&accountId='
+                            + encodeURIComponent(this.accountId);
+                        const response = await service.get(url, { customAlert: false });
+                        if (request !== this.authorizerRequest) return;
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(ncfST('OpenPlatform.CloudFailed'));
+                        this.authorizers = body.data.items || [];
+                        this.authorizerId = this.authorizers.length ? this.authorizers[0].id : 0;
+                    } catch (error) {
+                        if (request === this.authorizerRequest) {
+                            this.authorizers = [];
+                            this.lastError = ncfST('OpenPlatform.CloudFailed');
+                        }
+                    } finally {
+                        if (request === this.authorizerRequest) this.loading = false;
+                    }
+                },
                 resetFields() { this.env = ''; this.name = ''; this.result = null; this.lastError = ''; },
                 submit() {
                     if (!this.canQuery || this.loading) return;

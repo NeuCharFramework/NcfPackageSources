@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Senparc.Xncf.WeixinManager.Domain.Capabilities;
@@ -72,6 +73,14 @@ public class WeixinCapabilityCatalogTests
     [TestMethod]
     public void SummaryMatchesStatusDrillDownAcrossPlatforms()
     {
+        var expectedPartial = new Dictionary<WeixinPlatformKind, int>
+        {
+            [WeixinPlatformKind.OfficialAccount] = 30,
+            [WeixinPlatformKind.MiniProgram] = 10,
+            [WeixinPlatformKind.Payment] = 2,
+            [WeixinPlatformKind.WorkWeixin] = 10,
+            [WeixinPlatformKind.OpenPlatform] = 10
+        };
         foreach (var summary in WeixinCapabilityCatalog.Summarize())
         {
             int Count(WeixinImplementationStatus status) =>
@@ -81,6 +90,7 @@ public class WeixinCapabilityCatalogTests
             Assert.AreEqual(Count(WeixinImplementationStatus.Planned), summary.Planned);
             Assert.AreEqual(Count(WeixinImplementationStatus.Implemented), summary.Delivered);
             Assert.AreEqual(Count(WeixinImplementationStatus.SdkGap), summary.Gaps);
+            Assert.AreEqual(expectedPartial[summary.Platform], summary.Partial);
         }
     }
 

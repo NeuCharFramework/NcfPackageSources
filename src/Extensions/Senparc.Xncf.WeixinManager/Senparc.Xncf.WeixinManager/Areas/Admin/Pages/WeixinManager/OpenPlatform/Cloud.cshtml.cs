@@ -6,6 +6,9 @@
 
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Add the Open Platform cloud query page.
+
+    Modified by: Senparc - 20270101
+    Change description: v1.1.2-preview.13 Reload authorized Mini Programs when changing accounts.
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -64,6 +67,26 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatfor
             AuthorizerId = Authorizers.Any(z => z.Id == authorizerId)
                 ? authorizerId
                 : Authorizers.FirstOrDefault()?.Id ?? 0;
+        }
+
+        public async Task<IActionResult> OnGetAuthorizersAjaxAsync(int accountId)
+        {
+            if (accountId <= 0) return Ok(new { }, false, WeixinManagerResource.Get("OpenPlatform.CloudInvalid"));
+            var account = await _accounts.GetObjectAsync(
+                    item => item.Id == accountId && item.PlatformType == PlatformType.Open && item.Enabled)
+                .ConfigureAwait(false);
+            if (account == null) return Ok(new { }, false, WeixinManagerResource.Get("OpenPlatform.CloudInvalid"));
+
+            var authorizers = await _authorizers.GetEnabledPageAsync(accountId, 1, 100).ConfigureAwait(false);
+            return Ok(new
+            {
+                items = authorizers.Select(item => new
+                {
+                    id = item.Id,
+                    authorizerAppId = item.AuthorizerAppId,
+                    nickName = item.NickName
+                }).ToArray()
+            });
         }
 
         public async Task<IActionResult> OnPostQueryAjaxAsync([FromBody] OpenPlatformCloudQuery request)

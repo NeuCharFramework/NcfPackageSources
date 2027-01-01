@@ -72,8 +72,14 @@ public class SystemConfigLoggingTests
         }
     }
 
-    private sealed class TestContext(DbContextOptions options) : SenparcEntitiesDbContextBase(options, null!)
+    private sealed class TestContext : SenparcEntitiesDbContextBase
     {
+        public TestContext(DbContextOptions options)
+            : base(options, null!)
+        {
+            _enableMultiTenant = false;
+        }
+
         public DbSet<SystemConfig> SystemConfigs => Set<SystemConfig>();
     }
 

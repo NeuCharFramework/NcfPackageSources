@@ -33,10 +33,10 @@ public sealed class DevIdentityBindingTests
     [TestMethod]
     public void Model_DeclaresUniqueIdentityAndAdminTenantIndexes()
     {
-        var options = new DbContextOptionsBuilder<AdminSenparcEntities>()
+        var options = new DbContextOptionsBuilder<AdminSenparcEntities_Sqlite>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString("N"))
             .Options;
-        using var context = new AdminSenparcEntities(options);
+        using var context = new AdminSenparcEntities_Sqlite(options);
         var entityType = context.Model.FindEntityType(typeof(DevIdentityBinding));
 
         Assert.IsNotNull(entityType);

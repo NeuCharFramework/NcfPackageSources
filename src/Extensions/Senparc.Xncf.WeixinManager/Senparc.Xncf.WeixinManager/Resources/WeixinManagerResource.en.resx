@@ -1196,21 +1196,46 @@
   <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>Capacity</value></data>
   <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>Page cursor</value></data>
   <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>No enabled WeCom account is configured.</value></data>
-  <data name="Hub.Logistics" xml:space="preserve"><value>Logistics queries</value></data>
-  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Read-only Mini Program delivery, carrier and waybill status queries.</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>Mini Program logistics</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Query delivery information or create an order after explicit confirmation.</value></data>
   <data name="Hub.Cloud" xml:space="preserve"><value>Cloud queries</value></data>
   <data name="Hub.CloudHint" xml:space="preserve"><value>Read-only CloudBase environment, function and collection queries for an authorized Mini Program.</value></data>
   <data name="MiniProgram.Logistics" xml:space="preserve"><value>Mini Program logistics queries</value></data>
-  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>This page only calls read-only logistics APIs. It does not create orders, cancel waybills or charge fees. Waybill numbers are masked.</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>Logistics queries are read-only. Creating an order submits recipient and sender details to WeChat and the delivery provider and cannot be undone. Waybill numbers are masked.</value></data>
+  <data name="MiniProgram.LogisticsWriteWarning" xml:space="preserve"><value>Creating a logistics order submits names, phone numbers and addresses to WeChat and the delivery provider and cannot be undone. Verify the account and all details, then type the exact order ID to submit. This page will not automatically retry.</value></data>
+  <data name="MiniProgram.LogisticsCancelWarning" xml:space="preserve"><value>Cancellation sends a request to the WeChat delivery provider and may disrupt shipping; this page cannot reverse it. Check the order status and account, then type the exact merchant order ID to confirm. This page will not automatically retry.</value></data>
+  <data name="MiniProgram.LogisticsCreateOrder" xml:space="preserve"><value>Create delivery order</value></data>
+  <data name="MiniProgram.LogisticsCancelOrder" xml:space="preserve"><value>Cancel delivery order</value></data>
+  <data name="MiniProgram.LogisticsConfirmation" xml:space="preserve"><value>Type order ID to confirm</value></data>
+  <data name="MiniProgram.LogisticsOrderId" xml:space="preserve"><value>Merchant order ID</value></data>
+  <data name="MiniProgram.LogisticsOpenId" xml:space="preserve"><value>User OpenID</value></data>
+  <data name="MiniProgram.LogisticsDeliveryId" xml:space="preserve"><value>Delivery provider ID</value></data>
+  <data name="MiniProgram.LogisticsBusinessId" xml:space="preserve"><value>Delivery business ID</value></data>
+  <data name="MiniProgram.LogisticsSenderName" xml:space="preserve"><value>Sender name</value></data>
+  <data name="MiniProgram.LogisticsSenderMobile" xml:space="preserve"><value>Sender mobile</value></data>
+  <data name="MiniProgram.LogisticsSenderProvince" xml:space="preserve"><value>Sender province</value></data>
+  <data name="MiniProgram.LogisticsSenderCity" xml:space="preserve"><value>Sender city</value></data>
+  <data name="MiniProgram.LogisticsSenderArea" xml:space="preserve"><value>Sender district</value></data>
+  <data name="MiniProgram.LogisticsSenderAddress" xml:space="preserve"><value>Sender address</value></data>
+  <data name="MiniProgram.LogisticsReceiverName" xml:space="preserve"><value>Recipient name</value></data>
+  <data name="MiniProgram.LogisticsReceiverMobile" xml:space="preserve"><value>Recipient mobile</value></data>
+  <data name="MiniProgram.LogisticsReceiverProvince" xml:space="preserve"><value>Recipient province</value></data>
+  <data name="MiniProgram.LogisticsReceiverCity" xml:space="preserve"><value>Recipient city</value></data>
+  <data name="MiniProgram.LogisticsReceiverArea" xml:space="preserve"><value>Recipient district</value></data>
+  <data name="MiniProgram.LogisticsReceiverAddress" xml:space="preserve"><value>Recipient address</value></data>
+  <data name="MiniProgram.LogisticsGoodsName" xml:space="preserve"><value>Goods name</value></data>
+  <data name="MiniProgram.LogisticsGoodsCount" xml:space="preserve"><value>Goods count</value></data>
+  <data name="MiniProgram.LogisticsWeight" xml:space="preserve"><value>Weight (kg)</value></data>
+  <data name="MiniProgram.LogisticsRemark" xml:space="preserve"><value>Order note (optional)</value></data>
   <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>Query</value></data>
   <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>Primary reference</value></data>
   <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>Secondary reference</value></data>
   <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>Third reference</value></data>
   <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>Logistics query failed</value></data>
-  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>The logistics query parameters are incomplete.</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>Logistics operation parameters are incomplete or order confirmation is missing.</value></data>
   <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>No enabled Mini Program account is configured.</value></data>
   <data name="OpenPlatform.Cloud" xml:space="preserve"><value>Open Platform cloud queries</value></data>
-  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>This page only reads environments, function lists and collection counts. It does not create environments, invoke functions or return secrets.</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>This page only reads environments, function lists and collection counts. It does not create environments, invoke functions or return secrets. Changing accounts reloads that account's authorized Mini Programs.</value></data>
   <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>Query</value></data>
   <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>Cloud environment ID</value></data>
   <data name="OpenPlatform.CloudName" xml:space="preserve"><value>Function name</value></data>

@@ -14,7 +14,7 @@
 - Provides `WeixinService`, `XncfMpMessageHandler`, and template base types for module integrations.
 - Uses Senparc.Weixin APIs and NCF's multi-database context conventions.
 
-## Platform coverage (1.1.2-preview.12)
+## Platform coverage (1.1.2-preview.14)
 
 Open `/Admin/WeixinManager/Capabilities` to browse the local SDK class inventory.
 Select a platform name to open its workspace or a status count to clear other filters
@@ -22,11 +22,11 @@ and inspect that platform/status from page one. Filtering does not call WeChat.
 
 | Platform | Partial / catalogued classes | Available workflows | Examples not covered |
 | --- | ---: | --- | --- |
-| Official Account | 27 / 39 | Articles, menus, audiences, QR codes, templates, OAuth, semantic queries, cards, invoices, merchant lookups | Remaining high-risk write APIs |
-| Mini Program | 9 / 44 | Diagnostics, links, subscriptions, analytics, logistics queries; delegated review and release via Open Platform | Delivery order creation |
+| Official Account | 30 / 39 | Articles, menus, audiences, QR codes, templates, OAuth, semantic queries, cards, invoices, merchant lookups | Remaining high-risk write APIs |
+| Mini Program | 10 / 44 | Diagnostics, links, subscriptions, analytics, logistics queries, and explicitly confirmed delivery-order creation/cancellation; delegated review and release via Open Platform | Other not-yet-covered Mini Program APIs and delivery operations |
 | WeChat Pay | 2 / 5 | Merchant diagnostics, orders, refunds, bills, APIv3 base payments, gated red-packet queries | Fund sending |
 | WeCom | 10 / 59 | Directory, external contact lookup, customer tags, messaging, media, customer service, meetings and rooms | Remaining OA-style write APIs |
-| Open Platform | 9 / 32 | Component authorization, code templates, domain and ICP lookup, delegated Mini Program lifecycle, CloudBase and Cloud Run queries | Cloud resource mutation |
+| Open Platform | 10 / 32 | Component authorization, code templates, domain and ICP lookup, delegated Mini Program lifecycle, CloudBase and Cloud Run queries | Cloud resource mutation |
 
 The baseline is an SDK XML snapshot supplemented by the referenced `SemanticApi` and
 `BasePayApis` classes. Method totals are not delivered-operation counts or account
@@ -45,6 +45,17 @@ Two account-scoped queries are available on demand to module administrators:
 The queries record audit actions `template.list` and `work.recipients.departments`.
 Neither runs on page load. Both extend existing partially covered SDK classes; they
 do not increase the catalog denominator (177 snapshot classes plus two supplements).
+
+Mini Program logistics order creation and cancellation are separate, explicitly selected
+write operations. Both require the operator to type the exact merchant order ID again before submission.
+Creation validates sender/recipient details and cargo fields on the server; cancellation
+also requires the order, provider and OpenID references. Both validate account-bound IDs
+on the server and record only the action/outcome in the audit trail
+(not names, phone numbers or addresses).
+The UI blocks duplicate clicks and the service does not retry provider requests; creation
+masks the returned waybill number. The merchant order ID is sent unchanged for
+provider-side correlation; after an ambiguous network failure, check the provider before
+manually submitting again.
 
 Review IDs are sent to the browser as strings, including IDs above JavaScript's
 safe integer range. Gray and full releases require the same approved review on a

@@ -1195,21 +1195,46 @@
   <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>容纳人数</value></data>
   <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>分页游标</value></data>
   <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>尚未配置启用的企业微信账号。</value></data>
-  <data name="Hub.Logistics" xml:space="preserve"><value>物流查询</value></data>
-  <data name="Hub.LogisticsHint" xml:space="preserve"><value>只读查询小程序即时配送、快递公司和运单状态。</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>小程序物流</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>查询配送信息或在明确确认后创建物流订单。</value></data>
   <data name="Hub.Cloud" xml:space="preserve"><value>云开发查询</value></data>
   <data name="Hub.CloudHint" xml:space="preserve"><value>只读查询授权小程序的云环境、函数和集合。</value></data>
   <data name="MiniProgram.Logistics" xml:space="preserve"><value>小程序物流查询</value></data>
-  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>本页只调用只读物流接口，不会下单、取消运单或扣费。运单号会脱敏显示。</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>物流查询只读。创建订单会调用微信物流接口并提交寄收件人信息；请核对账号和资料，创建操作不可撤回。运单号会脱敏显示。</value></data>
+  <data name="MiniProgram.LogisticsWriteWarning" xml:space="preserve"><value>创建物流订单会提交收寄件人姓名、手机号和地址至微信及配送服务商，且操作不可撤回。先确认账号和全部信息，再输入完整订单号以提交；本页不会自动重试。</value></data>
+  <data name="MiniProgram.LogisticsCancelWarning" xml:space="preserve"><value>取消操作会向微信配送服务商提交请求，可能影响配送且无法从本页撤销。先检查订单状态和账号，再输入完整商户订单号确认；本页不会自动重试。</value></data>
+  <data name="MiniProgram.LogisticsCreateOrder" xml:space="preserve"><value>创建物流订单</value></data>
+  <data name="MiniProgram.LogisticsCancelOrder" xml:space="preserve"><value>取消物流订单</value></data>
+  <data name="MiniProgram.LogisticsConfirmation" xml:space="preserve"><value>输入订单号确认</value></data>
+  <data name="MiniProgram.LogisticsOrderId" xml:space="preserve"><value>商户订单号</value></data>
+  <data name="MiniProgram.LogisticsOpenId" xml:space="preserve"><value>用户 OpenID</value></data>
+  <data name="MiniProgram.LogisticsDeliveryId" xml:space="preserve"><value>配送公司 ID</value></data>
+  <data name="MiniProgram.LogisticsBusinessId" xml:space="preserve"><value>配送业务 ID</value></data>
+  <data name="MiniProgram.LogisticsSenderName" xml:space="preserve"><value>寄件人姓名</value></data>
+  <data name="MiniProgram.LogisticsSenderMobile" xml:space="preserve"><value>寄件人手机号</value></data>
+  <data name="MiniProgram.LogisticsSenderProvince" xml:space="preserve"><value>寄件省份</value></data>
+  <data name="MiniProgram.LogisticsSenderCity" xml:space="preserve"><value>寄件城市</value></data>
+  <data name="MiniProgram.LogisticsSenderArea" xml:space="preserve"><value>寄件区县</value></data>
+  <data name="MiniProgram.LogisticsSenderAddress" xml:space="preserve"><value>寄件详细地址</value></data>
+  <data name="MiniProgram.LogisticsReceiverName" xml:space="preserve"><value>收件人姓名</value></data>
+  <data name="MiniProgram.LogisticsReceiverMobile" xml:space="preserve"><value>收件人手机号</value></data>
+  <data name="MiniProgram.LogisticsReceiverProvince" xml:space="preserve"><value>收件省份</value></data>
+  <data name="MiniProgram.LogisticsReceiverCity" xml:space="preserve"><value>收件城市</value></data>
+  <data name="MiniProgram.LogisticsReceiverArea" xml:space="preserve"><value>收件区县</value></data>
+  <data name="MiniProgram.LogisticsReceiverAddress" xml:space="preserve"><value>收件详细地址</value></data>
+  <data name="MiniProgram.LogisticsGoodsName" xml:space="preserve"><value>货物名称</value></data>
+  <data name="MiniProgram.LogisticsGoodsCount" xml:space="preserve"><value>货物数量</value></data>
+  <data name="MiniProgram.LogisticsWeight" xml:space="preserve"><value>货物重量（千克）</value></data>
+  <data name="MiniProgram.LogisticsRemark" xml:space="preserve"><value>订单备注（可选）</value></data>
   <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>查询</value></data>
   <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>主编号</value></data>
   <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>附加编号</value></data>
   <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>第三编号</value></data>
   <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>物流查询失败</value></data>
-  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>物流查询参数不完整。</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>物流操作参数不完整，或订单创建未完成二次确认。</value></data>
   <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>尚未配置启用的小程序账号。</value></data>
   <data name="OpenPlatform.Cloud" xml:space="preserve"><value>开放平台云开发查询</value></data>
-  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>本页只读取云环境、函数列表和集合统计，不会创建环境、调用函数或返回密钥。</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>本页只读取云环境、函数列表和集合统计，不会创建环境、调用函数或返回密钥；切换账号后会重新加载该账号的授权小程序。</value></data>
   <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>查询</value></data>
   <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>云环境 ID</value></data>
   <data name="OpenPlatform.CloudName" xml:space="preserve"><value>函数名称</value></data>
