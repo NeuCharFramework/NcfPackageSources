@@ -90,8 +90,11 @@
             </el-card>
 
             <el-card class="manual-results-card">
-                <div slot="header">@XR["Manual.Results"]</div>
-                <el-table :data="items" stripe v-loading="running" style="width: 100%">
+                <div slot="header" class="manual-results-header">
+                    <span>@XR["Manual.Results"]</span>
+                    <el-tag v-if="running" type="info" effect="plain">{{ runStatusText }}</el-tag>
+                </div>
+                <el-table :data="items" stripe max-height="480" style="width: 100%">
                     <el-table-column prop="url" label="URL" min-width="280" show-overflow-tooltip>
                         <template slot-scope="scope">
                             <a :href="scope.row.url" target="_blank" rel="noopener noreferrer">{{ scope.row.url }}</a>
@@ -126,12 +129,37 @@
 
 @section scripts {
     @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        window.senMapicManualTranslations = {
+            "SenMapic.Manual.TotalPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalPages"].Value)),
+            "SenMapic.Manual.SuccessPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SuccessPages"].Value)),
+            "SenMapic.Manual.FailedPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.FailedPages"].Value)),
+            "SenMapic.Manual.AverageResponse": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.AverageResponse"].Value)),
+            "SenMapic.Manual.TotalSize": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalSize"].Value)),
+            "SenMapic.Manual.Elapsed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Elapsed"].Value)),
+            "SenMapic.Manual.SavedTask": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedTask"].Value)),
+            "SenMapic.Manual.SavedHtmlFiles": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedHtmlFiles"].Value)),
+            "SenMapic.Manual.StatusRunning": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusRunning"].Value)),
+            "SenMapic.Manual.StatusCompleted": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusCompleted"].Value)),
+            "SenMapic.Manual.StatusFailed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusFailed"].Value)),
+            "SenMapic.Manual.InvalidUrl": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.InvalidUrl"].Value)),
+            "SenMapic.Manual.Completed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Completed"].Value)),
+            "SenMapic.Manual.Failed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Failed"].Value)),
+            "SenMapic.Validation.EnterTaskName": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Validation.EnterTaskName"].Value))
+        };
+    </script>
     <script src="~/js/SenMapic/manual-crawl.js"></script>
     <style>
         .senmapic-manual .manual-form-card,
         .senmapic-manual .manual-chart-card,
         .senmapic-manual .manual-results-card {
             margin-bottom: 18px;
+        }
+
+        .senmapic-manual .manual-results-header {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
         }
 
         .senmapic-manual .manual-statistics {

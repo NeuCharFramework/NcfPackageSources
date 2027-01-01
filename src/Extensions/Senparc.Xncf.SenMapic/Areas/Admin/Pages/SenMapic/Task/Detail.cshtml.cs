@@ -72,7 +72,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
             {
                 return NotFound();
             }
-            return new JsonResult(task);
+            return new JsonResult(new { success = true, data = task });
         }
 
         /// <summary>
@@ -97,8 +97,12 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
 
             return new JsonResult(new
             {
-                total = result.TotalCount,
-                items = result.Skip((page - 1) * pageSize).Take(pageSize).ToList()
+                success = true,
+                data = new
+                {
+                    total = result.TotalCount,
+                    items = result.Skip((page - 1) * pageSize).Take(pageSize).ToList()
+                }
             });
         }
 
@@ -122,7 +126,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
                 failedUrls = items.Count(x => x.StatusCode >= 400 || !string.IsNullOrEmpty(x.ErrorMessage)),
                 domains = items.Select(x => new Uri(x.Url).Host).Distinct().ToList()
             };
-            return new JsonResult(stats);
+            return new JsonResult(new { success = true, data = stats });
         }
     }
 }

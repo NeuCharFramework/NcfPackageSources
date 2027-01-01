@@ -750,28 +750,28 @@ html.ncf-admin-embedded .admin-voice-nav {
 }
 
 .admin-tab-split-divider::before {
-    right: calc(50% + 2px);
+    right: calc(50% - 1px);
     background: linear-gradient(to right,
         transparent 0%,
         color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 5%, transparent) 10%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 30%, transparent) 36%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 65%, transparent) 64%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 95%, transparent) 90%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 98.75%, transparent) 96%,
-        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 99.7%, transparent) 99%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 75%, transparent) 90%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 85%, transparent) 95%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 94%, transparent) 97%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 98.5%, transparent) 99%,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 99.75%, transparent) 99.7%,
         var(--admin-tab-split-left-color, #667eea) 100%);
 }
 
 .admin-tab-split-divider::after {
-    left: calc(50% + 2px);
+    left: calc(50% - 1px);
     background: linear-gradient(to left,
         transparent 0%,
         color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 5%, transparent) 10%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 30%, transparent) 36%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 65%, transparent) 64%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 95%, transparent) 90%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 98.75%, transparent) 96%,
-        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 99.7%, transparent) 99%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 75%, transparent) 90%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 85%, transparent) 95%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 94%, transparent) 97%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 98.5%, transparent) 99%,
+        color-mix(in srgb, var(--admin-tab-split-right-color, #667eea) 99.75%, transparent) 99.7%,
         var(--admin-tab-split-right-color, #667eea) 100%);
 }
 

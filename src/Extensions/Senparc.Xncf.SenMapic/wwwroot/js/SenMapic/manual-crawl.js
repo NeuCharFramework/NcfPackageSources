@@ -47,28 +47,32 @@ new Vue({
         },
         summaryCards() {
             return [
-                { label: ncfT('SenMapic.Manual.TotalPages'), value: this.items.length },
-                { label: ncfT('SenMapic.Manual.SuccessPages'), value: this.successCount },
-                { label: ncfT('SenMapic.Manual.FailedPages'), value: this.failedCount },
-                { label: ncfT('SenMapic.Manual.AverageResponse'), value: this.formatMilliseconds(this.averageResponseMilliseconds) },
-                { label: ncfT('SenMapic.Manual.TotalSize'), value: this.formatBytes(this.totalBytes) },
-                { label: ncfT('SenMapic.Manual.Elapsed'), value: this.formatMilliseconds(this.elapsedMilliseconds) }
+                { label: this.translate('SenMapic.Manual.TotalPages'), value: this.items.length },
+                { label: this.translate('SenMapic.Manual.SuccessPages'), value: this.successCount },
+                { label: this.translate('SenMapic.Manual.FailedPages'), value: this.failedCount },
+                { label: this.translate('SenMapic.Manual.AverageResponse'), value: this.formatMilliseconds(this.averageResponseMilliseconds) },
+                { label: this.translate('SenMapic.Manual.TotalSize'), value: this.formatBytes(this.totalBytes) },
+                { label: this.translate('SenMapic.Manual.Elapsed'), value: this.formatMilliseconds(this.elapsedMilliseconds) }
             ]
         },
         saveTaskText() {
-            return ncfT('SenMapic.Manual.SavedTask')
+            return this.translate('SenMapic.Manual.SavedTask')
         },
         saveHtmlText() {
-            return ncfT('SenMapic.Manual.SavedHtmlFiles')
+            return this.translate('SenMapic.Manual.SavedHtmlFiles')
         },
         runStatusText() {
             const key = this.runStatus === 'Completed'
                 ? 'SenMapic.Manual.StatusCompleted'
                 : (this.runStatus === 'Failed' ? 'SenMapic.Manual.StatusFailed' : 'SenMapic.Manual.StatusRunning')
-            return ncfT(key)
+            return this.translate(key)
         }
     },
     methods: {
+        translate(key) {
+            const translations = window.senMapicManualTranslations || {}
+            return translations[key] || ncfT(key)
+        },
         isSuccess(statusCode) {
             return statusCode >= 200 && statusCode < 400
         },
@@ -103,11 +107,11 @@ new Vue({
         async runCrawl() {
             if (this.running) return
             if (!this.form.startUrl) {
-                this.$message.warning(ncfT('SenMapic.Manual.InvalidUrl'))
+                this.$message.warning(this.translate('SenMapic.Manual.InvalidUrl'))
                 return
             }
             if (this.form.saveTask && !this.form.name.trim()) {
-                this.$message.warning(ncfT('SenMapic.Validation.EnterTaskName'))
+                this.$message.warning(this.translate('SenMapic.Validation.EnterTaskName'))
                 return
             }
 
@@ -152,14 +156,14 @@ new Vue({
                 const response = await crawlRequest
                 if (requestError) throw requestError
                 this.applyProgress(response.data)
-                this.$message.success(ncfT('SenMapic.Manual.Completed'))
+                this.$message.success(this.translate('SenMapic.Manual.Completed'))
             } catch (error) {
                 const responseData = error.response?.data
                 if (responseData?.status) this.runStatus = responseData.status
                 if (responseData?.items) this.items = responseData.items
                 const message = responseData?.message
                     || responseData?.errorMessage
-                    || `${ncfT('SenMapic.Manual.Failed')}${error.response?.status ? ` (HTTP ${error.response.status})` : ''}`
+                    || `${this.translate('SenMapic.Manual.Failed')}${error.response?.status ? ` (HTTP ${error.response.status})` : ''}`
                 this.$message.error(message)
             } finally {
                 this.running = false

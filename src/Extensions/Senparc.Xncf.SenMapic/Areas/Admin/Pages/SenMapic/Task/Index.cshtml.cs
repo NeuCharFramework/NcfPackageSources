@@ -65,7 +65,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         public async Task<IActionResult> OnGetListAsync()
         {
             var tasks = await _taskService.GetObjectListAsync(0, 0, z => true,z=>z.Id, Ncf.Core.Enums.OrderingType.Ascending);
-            return new JsonResult(tasks);
+            return new JsonResult(new { success = true, data = tasks });
         }
 
         /// <summary>

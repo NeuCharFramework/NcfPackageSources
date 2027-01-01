@@ -83,5 +83,13 @@
 
 @section scripts{
     @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        window.senMapicTaskStatusLabels = {
+            "-1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Error"].Value)),
+            "0": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Waiting"].Value)),
+            "1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Running"].Value)),
+            "2": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Completed"].Value))
+        };
+    </script>
     <script src="~/js/SenMapic/task.js"></script>
 }

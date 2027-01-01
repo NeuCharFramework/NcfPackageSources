@@ -204,6 +204,10 @@ test('overflow opens one document without reloading surviving Admin frames', asy
             rightWingZIndex: rightWing.zIndex,
             leftWingInnerEdge: parseFloat(leftWing.right),
             rightWingInnerEdge: parseFloat(rightWing.left),
+            leftWingEdgeX: dividerBounds.width - parseFloat(leftWing.right),
+            rightWingEdgeX: parseFloat(rightWing.left),
+            lineLeftX: lineBounds.left - dividerBounds.left,
+            lineRightX: lineBounds.right - dividerBounds.left,
             dividerCenter: dividerBounds.width / 2,
             lineZIndex: lineStyle.zIndex,
             viewportWidth: window.innerWidth,
@@ -222,14 +226,14 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     assert.notEqual(splitGlow.shadow, 'none');
     assert.match(splitGlow.leftWingGradient, /linear-gradient\((?:to right|90deg)/);
     assert.match(splitGlow.rightWingGradient, /linear-gradient\((?:to left|270deg)/);
-    for (const stop of ['0%', '10%', '36%', '64%', '90%', '96%', '99%', '100%']) {
+    for (const stop of ['0%', '10%', '90%', '95%', '97%', '99%', '99.7%', '100%']) {
         assert.ok(splitGlow.leftWingGradient.includes(stop), `Left glow must include the ${stop} stop.`);
         assert.ok(splitGlow.rightWingGradient.includes(stop), `Right glow must include the ${stop} stop.`);
     }
     assert.match(splitGlow.leftWingGradient, /rgba\(0, 0, 0, 0\) 0%, .*\/ 0\.05\) 10%/);
     assert.match(splitGlow.rightWingGradient, /rgba\(0, 0, 0, 0\) 0%, .*\/ 0\.05\) 10%/);
-    assert.match(splitGlow.leftWingGradient, /\/ 0\.95\) 90%, .*\/ 0\.9875\) 96%, .*\/ 0\.997\) 99%, rgb\(/);
-    assert.match(splitGlow.rightWingGradient, /\/ 0\.95\) 90%, .*\/ 0\.9875\) 96%, .*\/ 0\.997\) 99%, rgb\(/);
+    assert.match(splitGlow.leftWingGradient, /\/ 0\.75\) 90%, .*\/ 0\.85\) 95%, .*\/ 0\.94\) 97%, .*\/ 0\.985\) 99%, .*\/ 0\.9975\) 99\.7%, rgb\(/);
+    assert.match(splitGlow.rightWingGradient, /\/ 0\.75\) 90%, .*\/ 0\.85\) 95%, .*\/ 0\.94\) 97%, .*\/ 0\.985\) 99%, .*\/ 0\.9975\) 99\.7%, rgb\(/);
     assert.equal(splitGlow.leftWingOpacity, '1');
     assert.equal(splitGlow.rightWingOpacity, '1');
     assert.equal(splitGlow.leftWingAnimation, 'admin-tab-split-divider-wing-glow');
@@ -242,8 +246,8 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     assert.ok(parseInt(splitGlow.lineZIndex, 10) > parseInt(splitGlow.rightWingZIndex, 10));
     assert.ok(Math.abs(splitGlow.leftWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
     assert.ok(Math.abs(splitGlow.rightWingWidth / splitGlow.viewportWidth - 0.075) < 0.001);
-    assert.ok(splitGlow.leftWingInnerEdge > splitGlow.dividerCenter + splitGlow.lineWidth / 2);
-    assert.ok(splitGlow.rightWingInnerEdge > splitGlow.dividerCenter + splitGlow.lineWidth / 2);
+    assert.ok(Math.abs(splitGlow.leftWingEdgeX - splitGlow.lineRightX) < 1);
+    assert.ok(Math.abs(splitGlow.rightWingEdgeX - splitGlow.lineLeftX) < 1);
     assert.equal(splitGlow.lineWidth, 2);
     assert.ok(Math.abs(splitGlow.lineCenterX - splitGlow.dividerCenterX) < 1);
     assert.deepEqual(await page.evaluate(() => {

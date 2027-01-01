@@ -45,13 +45,14 @@ new Vue({
                 '1': ncfT('SenMapic.Status.Running'),
                 '2': ncfT('SenMapic.Status.Completed')
             }
-            return statusMap[status]
+            const localizedStatuses = window.senMapicTaskStatusLabels || {}
+            return localizedStatuses[String(status)] || statusMap[String(status)] || ncfT('SenMapic.Status.Unknown')
         },
         async getList() {
             this.loading = true
             try {
                 const res = await service.get('/Admin/SenMapic/Task/Index?handler=List')
-                this.tableData = res.data
+                this.tableData = res.data.data
             } catch (error) {
                 this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTasksFailed'))
             } finally {

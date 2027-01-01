@@ -16,22 +16,78 @@
     </div>
 
     <div class="admin-site-content">
-        <div class="task-info">
-            <el-descriptions title="@XR["Task.Information"]" :column="2" border>
-                <el-descriptions-item label="@XR["Task.Name"]">{{ task.name }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Common.Status"]">
-                    <el-tag :type="getStatusType(task.status)">{{getStatusText(task.status)}}</el-tag>
-                </el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.StartUrl"]">{{ task.startUrl }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.MaxThreads"]">{{ task.maxThread }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.MaxDepth"]">{{ task.maxDeep }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.MaxPages"]">{{ task.maxPageCount }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.StartTime"]">{{ task.startTime }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.EndTime"]">{{ task.endTime }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.CrawledPages"]">{{ task.crawledPages }}</el-descriptions-item>
-                <el-descriptions-item label="@XR["Task.ErrorMessage"]">{{ task.errorMessage }}</el-descriptions-item>
-            </el-descriptions>
-        </div>
+        <el-card class="task-info-card">
+            <div slot="header">@XR["Task.Information"]</div>
+            <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.Name"]</span>
+                        <span>{{ task.name || '-' }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Common.Status"]</span>
+                        <el-tag :type="getStatusType(task.status)">{{ getStatusText(task.status) }}</el-tag>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.CrawledPages"]</span>
+                        <span>{{ task.crawledPages || 0 }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.StartUrl"]</span>
+                        <a v-if="task.startUrl" :href="task.startUrl" target="_blank" rel="noopener noreferrer">{{ task.startUrl }}</a>
+                        <span v-else>-</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.MaxThreads"]</span>
+                        <span>{{ task.maxThread }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.MaxCrawlMinutes"]</span>
+                        <span>{{ task.maxBuildMinutes }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.MaxDepth"]</span>
+                        <span>{{ task.maxDeep }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.MaxPages"]</span>
+                        <span>{{ task.maxPageCount }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.StartTime"]</span>
+                        <span>{{ formatDateTime(task.startTime) }}</span>
+                    </div>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="8">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Task.EndTime"]</span>
+                        <span>{{ formatDateTime(task.endTime) }}</span>
+                    </div>
+                </el-col>
+                <el-col v-if="task.errorMessage" :xs="24">
+                    <div class="task-info-field task-info-error">
+                        <span class="task-info-label">@XR["Task.ErrorMessage"]</span>
+                        <span>{{ task.errorMessage }}</span>
+                    </div>
+                </el-col>
+            </el-row>
+        </el-card>
 
         <div class="url-stats" style="margin-top: 20px;">
             <el-card>
@@ -97,5 +153,44 @@
 
 @section scripts{
     @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        window.senMapicTaskStatusLabels = {
+            "-1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Error"].Value)),
+            "0": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Waiting"].Value)),
+            "1": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Running"].Value)),
+            "2": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Status.Completed"].Value))
+        };
+    </script>
     <script src="~/js/SenMapic/task-detail.js"></script>
+    <style>
+        .task-info-card,
+        .url-stats,
+        .url-list {
+            margin-top: 20px;
+        }
+
+        .task-info-field {
+            align-items: flex-start;
+            display: flex;
+            gap: 12px;
+            line-height: 1.5;
+            min-height: 42px;
+            padding: 8px 0;
+        }
+
+        .task-info-label {
+            color: #909399;
+            flex: 0 0 130px;
+        }
+
+        .task-info-field > span:last-child,
+        .task-info-field > a {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .task-info-error {
+            color: #f56c6c;
+        }
+    </style>
 }

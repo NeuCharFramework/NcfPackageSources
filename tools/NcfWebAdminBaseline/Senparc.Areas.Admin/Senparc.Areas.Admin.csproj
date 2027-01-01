@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.49</Version>
-		<PackageReleaseNotes>[2027-01-02] Reverse split-divider glow wings so they fade from transparent outer edges toward opaque center line with eased final stops.
+		<Version>1.2.1-preview.52</Version>
+		<PackageReleaseNotes>[2027-01-02] Remove split-divider dark bands by keeping glow opacity monotonic from 75% to full near the center.
+		    [2027-01-02] Overlap split-divider color wings beneath the glowing drag line to remove hairline gaps.
+		    [2027-01-02] Tune split-divider glow opacity to 75% at 90%, 15% at 95%, then ease to full opacity at the center.
+		    [2027-01-02] Reverse split-divider glow wings so they fade from transparent outer edges toward opaque center line with eased final stops.
 		    [2027-01-02] Set split-divider glow gradient stops to 95% opacity at 10%, 90% at 80%, and transparent at the edge.
 		    [2027-01-02] Animate fixed split-divider glow wings by opacity only, with a clear center gap for the persistent glowing drag line.
 		    [2027-01-02] Fade fixed-shape split-divider color wings in without scaling and keep a visible glowing gap around the center line.

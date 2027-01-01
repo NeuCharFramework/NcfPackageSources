@@ -30,7 +30,7 @@ new Vue({
         async loadTask(id) {
             try {
                 const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Task&id=${id}`);
-                this.task = res.data;
+                this.task = res.data.data;
             } catch (error) {
                 this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTaskFailed'));
             }
@@ -38,8 +38,8 @@ new Vue({
         async loadStats(id) {
             try {
                 const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=Stats&id=${id}`);
-                this.stats = res.data;
-                this.domains = res.data.domains;
+                this.stats = res.data.data;
+                this.domains = res.data.data.domains;
                 if (this.domains.length > 0) {
                     this.activeTab = this.domains[0];
                     this.loadUrlList();
@@ -53,8 +53,8 @@ new Vue({
             try {
                 const id = this.getTaskId();
                 const res = await service.get(`/Admin/SenMapic/Task/Detail?handler=UrlList&id=${id}&domain=${this.activeTab}&page=${this.currentPage}&pageSize=${this.pageSize}`);
-                this.urlList = res.data.items;
-                this.total = res.data.total;
+                this.urlList = res.data.data.items;
+                this.total = res.data.data.total;
             } catch (error) {
                 this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTaskFailed'));
             } finally {
@@ -89,7 +89,13 @@ new Vue({
                 '1': ncfT('SenMapic.Status.Running'),
                 '2': ncfT('SenMapic.Status.Completed')
             };
-            return map[status] || ncfT('SenMapic.Status.Unknown');
+            const localizedStatuses = window.senMapicTaskStatusLabels || {};
+            return localizedStatuses[String(status)] || map[String(status)] || ncfT('SenMapic.Status.Unknown');
+        },
+        formatDateTime(value) {
+            if (!value) return '-';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
         },
         getHttpStatusType(code) {
             if (code >= 200 && code < 300) return 'success';
