@@ -771,6 +771,26 @@
                             <span class="message-role">@AR["NeuCharChat.RoleAssistant"]</span>
                             <span class="live-run-status">{{ liveStatusText || (chatMode === 'simple' ? '正在生成回答…' : (chatMode === 'execute' ? '正在执行任务…' : '正在规划任务…')) }}</span>
                         </div>
+                        <div v-if="getFinalizedLiveAssistantOutputs().length" class="live-confirmed-outputs">
+                            <div v-for="(event, index) in getFinalizedLiveAssistantOutputs()" :key="`confirmed-output-${event.sequence}`">
+                                <button v-if="index > 0" type="button" class="chat-response-segment-divider"
+                                        :aria-label="ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1)"
+                                        :title="ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1)"
+                                        @@click.stop="openTrajectory(liveTrajectoryId, event.sequence)">
+                                    <span aria-hidden="true"></span>
+                                    <span>{{ ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1) }}</span>
+                                    <span aria-hidden="true"></span>
+                                </button>
+                                <div class="live-confirmed-output">
+                                    <div class="message-text live-confirmed-output-text" v-html="formatMessageContent(event.content)"></div>
+                                    <button type="button" class="live-confirmed-output-trace"
+                                            @@click.stop="openTrajectory(liveTrajectoryId, event.sequence)">
+                                        <i class="fa fa-list-ol" aria-hidden="true"></i>
+                                        {{ ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1) }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <div class="message-text live-generation-text" v-if="liveThinkingText || liveAssistantText">
                             <div v-if="liveThinkingText" class="live-thinking-preview">
                                 <div class="live-thinking-label">
@@ -780,7 +800,7 @@
                             </div>
                             <div v-if="liveAssistantText" ref="liveAnswerPreview" class="live-answer-preview" v-html="formatMessageContent(liveAssistantText)"></div>
                         </div>
-                        <div class="message-text" v-else>
+                        <div v-else-if="getFinalizedLiveAssistantOutputs().length === 0" class="message-text">
                             <span class="typing-indicator">
                                 <span></span><span></span><span></span>
                             </span>

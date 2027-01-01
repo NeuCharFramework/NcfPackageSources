@@ -10,39 +10,17 @@
                                   </template>
                             </el-menu-item>
                         </template>
-                        <!--可下钻目录：与顶部面包屑一致，仅展示同级项，通过 > 进入下一层-->
-                        <el-menu-item v-else-if="showDrillFolder"
-                                      :index="item.index"
-                                      :data-menu-index="item.index"
-                                      class="admin-nav-drill-folder"
-                                      @click.native="openChildren(item)">
-                              <template slot='title'>
-                                  <span class="admin-nav-submenu-row">
-                                      <span class="admin-nav-submenu-main">
-                                          <i v-if="item.icon" :class="''+item.icon"></i>
-                                          <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                          <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
-                                      </span>
-                                      <span class="admin-nav-submenu-actions">
-                                          <button type="button"
-                                                  class="admin-nav-submenu-enter"
-                                                  :aria-label="ncfAdminNavEnterLabel"
-                                                  :title="ncfAdminNavEnterLabel"
-                                                  @click.stop="openChildren(item)">
-                                              <i class="el-icon-arrow-right"></i>
-                                          </button>
-                                      </span>
-                                  </span>
-                              </template>
-                        </el-menu-item>
                         <!--递归-->
                         <el-submenu v-else
                                     :index="item.index"
                                     :data-menu-index="item.index"
-                                    :class="{'is-admin-nav-enterable': canEnter}">
+                                    :class="{'is-admin-nav-enterable': canEnter, 'admin-nav-xncf-module': item.isXncfModule}"
+                                    :style="xncfModuleStyle">
                             <template slot='title'>
                                 <span class="admin-nav-submenu-row">
-                                    <span class="admin-nav-submenu-main">
+                                    <span class="admin-nav-submenu-main"
+                                          :class="{'is-admin-nav-drillable': canEnter}"
+                                          @click="handleSubmenuMainClick">
                                         <i v-if="item.icon" :class="''+item.icon"></i>
                                         <i v-if="!item.icon" class="el-icon-s-help"></i>
                                         <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
@@ -87,16 +65,33 @@
             return !!(this.item && this.item.children && this.item.children.length);
         },
         canEnter() {
-            return this.hasChildren && this.drilldown;
+            return this.hasChildren && this.drilldown && !this.navMenuSearching;
         },
         navMenuSearching() {
             return Store.getters.isNavMenuSearching;
         },
-        showDrillFolder() {
-            return this.hasChildren && this.canEnter && !this.navMenuSearching;
+        xncfModuleStyle() {
+            if (!this.item || !this.item.isXncfModule) {
+                return null;
+            }
+
+            const colors = ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#fb923c', '#4ade80'];
+            const key = String(this.item.moduleUid || this.item.id || this.item.index || this.item.menuName || '');
+            let hash = 0;
+            for (let index = 0; index < key.length; index += 1) {
+                hash = ((hash << 5) - hash + key.charCodeAt(index)) | 0;
+            }
+            return { '--admin-nav-xncf-color': colors[(hash >>> 0) % colors.length] };
         }
     },
     methods: {
+        handleSubmenuMainClick(event) {
+            if (!this.canEnter) {
+                return;
+            }
+            event.stopPropagation();
+            this.openChildren(this.item);
+        },
         link(item) {
             if (!item.url) return;
             console.debug('[NCF][AdminTabs] 菜单打开', item.menuName, item.url);

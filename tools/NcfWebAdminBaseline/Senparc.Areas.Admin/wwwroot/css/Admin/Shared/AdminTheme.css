@@ -1411,6 +1411,7 @@ html[data-admin-theme="dark"] .admin-chat-container :where(
     .live-run-panel,
     .live-answer-preview,
     .live-thinking-preview,
+    .live-confirmed-output,
     .chat-inline-settings,
     .chat-advanced-settings,
     .chat-inline-settings-panel,
@@ -1917,7 +1918,9 @@ html[data-admin-theme="dark"] .admin-chat-container :where(
     .chat-memory-system-divider,
     .chat-memory-token-meter,
     .trajectory-detail-head,
-    .live-trajectory-event-title
+    .live-trajectory-event-title,
+    .live-confirmed-output-trace,
+    .chat-response-segment-divider
 ) {
     color: var(--chat-text-secondary) !important;
     border-color: var(--chat-border) !important;

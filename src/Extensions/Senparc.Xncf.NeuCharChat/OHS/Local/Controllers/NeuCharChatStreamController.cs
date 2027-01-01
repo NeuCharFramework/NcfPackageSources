@@ -52,6 +52,9 @@
     Modified by: Senparc - 20261213
     Change description: Identify reconnecting runs and expose their owner-scoped outcomes.
 
+    Modified by: Senparc - 20270102
+    Change description: Exclude completed assistant phases from reconnecting live drafts.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -445,6 +448,17 @@ public sealed class NeuCharChatStreamController : ControllerBase
                     state =>
                     {
                         if (liveEvent.TrajectoryId > 0) state.TrajectoryId = liveEvent.TrajectoryId;
+                        if (string.Equals(
+                            liveEvent.TrajectoryEvent?.EventType,
+                            "assistant.text",
+                            StringComparison.Ordinal)
+                            && string.Equals(
+                                state.AssistantText,
+                                liveEvent.TrajectoryEvent.Content,
+                                StringComparison.Ordinal))
+                        {
+                            state.AssistantText = "";
+                        }
                         state.StatusText = "正在处理任务…";
                     });
             case "async-action":

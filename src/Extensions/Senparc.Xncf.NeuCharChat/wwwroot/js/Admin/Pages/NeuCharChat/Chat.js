@@ -3132,6 +3132,16 @@ var chatApp = new Vue({
       }[eventType] || eventType || '执行事件';
     },
 
+    getFinalizedLiveAssistantOutputs() {
+      return (this.liveTrajectoryEvents || [])
+        .filter(event => event
+          && Number(event.id) > 0
+          && String(event.eventType || '').toLowerCase() === 'assistant.text'
+          && typeof event.content === 'string'
+          && event.content.length > 0)
+        .sort((left, right) => Number(left.sequence) - Number(right.sequence));
+    },
+
     getAssistantOutputSegments(message) {
       if (!message || Number(message.roleType) !== 1 || !message.trajectoryId
         || !Number(message.trajectorySequence)) return [];
@@ -4744,13 +4754,16 @@ var chatApp = new Vue({
       if (eventName === 'trajectory-event') {
         if (payload && payload.trajectoryId) write('liveTrajectoryId', payload.trajectoryId);
         if (payload && payload.trajectoryEvent) {
-          this.upsertLiveTrajectoryEvent(payload.trajectoryEvent, sessionId);
-          const eventType = payload.trajectoryEvent.eventType || '';
+          const event = payload.trajectoryEvent;
+          this.upsertLiveTrajectoryEvent(event, sessionId);
+          const eventType = event.eventType || '';
           if (eventType === 'assistant.text') {
+            if (read('liveAssistantText') === event.content) write('liveAssistantText', '');
             this.updateActiveTask({
-              preview: payload.trajectoryEvent.content || payload.text || '',
+              preview: event.content || payload.text || '',
               status: '生成中'
             }, sessionId);
+            this.scrollLivePreviewToBottom(sessionId);
           }
           write('liveStatusText', {
             'tool.call': '正在调用工具…',
@@ -4804,6 +4817,9 @@ var chatApp = new Vue({
           payload.trajectoryEvents = read('liveTrajectoryEvents').slice();
           payload.pendingApprovals = read('livePendingApprovals').slice();
           messages.push(payload);
+          write('liveTrajectoryEvents', []);
+          write('liveAssistantText', '');
+          write('liveThinkingText', '');
           const action = this.messageActionAttachments(payload)[0];
           if (action && Number(sessionId) === Number(this.currentSessionId)) {
             this.openAgentTaskPreview(action);
@@ -4841,7 +4857,10 @@ var chatApp = new Vue({
         const itemKey = item.correlationId || `${item.eventType || 'event'}-${item.sequence || 0}`;
         return itemKey === key;
       });
-      if (index >= 0) events.splice(index, 1, event);
+      if (index >= 0) {
+        if (Number(events[index].id) > 0 && !(Number(event.id) > 0)) return;
+        events.splice(index, 1, event);
+      }
       else events.push(event);
     },
 
