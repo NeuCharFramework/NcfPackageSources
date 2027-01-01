@@ -133,6 +133,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
         public IEnumerable<string> TotalDomains { get { return _urls; } }
         public Dictionary<string, UrlData> TotalUrls { get; private set; }
+        public event Action<UrlData> UrlCrawled;
         public double TotalPageSizeKB { get; private set; }
         public DateTime? UpdateDate { get; set; }
         public string Priority { get; set; }
@@ -460,6 +461,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 if (!this._currentUrls.ContainsKey(urlData.Url))
                 {
                     this._currentUrls.Add(urlData.Url.ToUpper(), urlData);
+                    UrlCrawled?.Invoke(urlData);
                 }
 
                 if (!urlData.Url.IsNullOrEmpty() && urlData.Url != avaliableUrl)

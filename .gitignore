@@ -147,3 +147,4 @@ __pycache__/
 tools/NcfSimulatedSite/
 tools/NcfWebAdminBaseline/Senparc.Web/App_Data/Connectors/*
 tools/NcfWebAdminBaseline/Senparc.Web/App_Data/WeixinManager/*
+tools/NcfWebAdminBaseline/Senparc.Web/App_Data/SenMapic/*

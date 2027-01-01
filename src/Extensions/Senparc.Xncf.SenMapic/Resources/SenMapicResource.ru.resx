@@ -315,5 +315,11 @@
   <data name="Manual.Failed" xml:space="preserve"><value>Ошибка обхода</value></data>
   <data name="Manual.InvalidUrl" xml:space="preserve"><value>Введите корректный URL HTTP или HTTPS</value></data>
   <data name="Manual.InvalidSettings" xml:space="preserve"><value>Параметры обхода неверны или превышают допустимые ограничения</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>Недопустимый идентификатор сеанса обхода</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>Сеанс не найден; запустите обход ещё раз</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>Сеанс уже существует; запустите обход ещё раз</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Выполняется обход; результаты обновляются по мере сбора страниц</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Обход завершён</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Ошибка обхода</value></data>
 
 </root>

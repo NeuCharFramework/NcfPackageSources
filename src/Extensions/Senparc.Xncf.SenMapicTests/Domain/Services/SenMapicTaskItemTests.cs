@@ -1,7 +1,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Senparc.Xncf.SenMapic;
+using Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic;
 using Senparc.Xncf.SenMapic.Domain.SiteMap;
 using System;
+using System.Text.Json;
 
 namespace Senparc.Xncf.SenMapicTests.Domain.Services
 {
@@ -37,6 +39,38 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
             Assert.IsNull(item.Html);
             Assert.IsNull(item.TitleHtml);
             Assert.IsNull(item.MarkDownHtmlContent);
+        }
+
+        [TestMethod]
+        public void ManualCrawlProgress_ExposesItemsBeforeCompletion()
+        {
+            var progress = new ManualCrawlProgress(Guid.NewGuid().ToString("N"));
+            var urlData = new UrlData(
+                "https://example.com/",
+                0,
+                "<html><title>Example</title></html>",
+                "<title>Example</title>",
+                200,
+                1.5,
+                null,
+                125,
+                null);
+
+            progress.AddItem(urlData);
+
+            var running = JsonSerializer.SerializeToElement(
+                progress.ToResponse(),
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            Assert.AreEqual("Running", running.GetProperty("status").GetString());
+            Assert.AreEqual("https://example.com/", running.GetProperty("items")[0].GetProperty("url").GetString());
+
+            progress.Complete();
+
+            var completed = JsonSerializer.SerializeToElement(
+                progress.ToResponse(),
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            Assert.AreEqual("Completed", completed.GetProperty("status").GetString());
+            Assert.AreEqual(1, completed.GetProperty("items").GetArrayLength());
         }
     }
 }

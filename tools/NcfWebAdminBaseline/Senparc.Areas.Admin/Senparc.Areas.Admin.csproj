@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.36</Version>
-		<PackageReleaseNotes>[2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
+		<Version>1.2.1-preview.38</Version>
+		<PackageReleaseNotes>[2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
+		    [2027-01-02] Clip each split-divider glow to a one-sided half-ellipse with the straight edge aligned to its light source.
+		    [2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
 		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.
 		    [2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
 		    [2027-01-02] Show the account dropdown arrow upward by default and downward while open.

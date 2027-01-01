@@ -315,5 +315,11 @@
   <data name="Manual.Failed" xml:space="preserve"><value>Échec de l’exploration</value></data>
   <data name="Manual.InvalidUrl" xml:space="preserve"><value>Saisissez une URL HTTP ou HTTPS valide</value></data>
   <data name="Manual.InvalidSettings" xml:space="preserve"><value>Les paramètres sont invalides ou dépassent les limites autorisées</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>L’identifiant de session est invalide</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>Session introuvable ; veuillez recommencer</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>Cette session existe déjà ; veuillez recommencer</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Exploration en cours ; les résultats évoluent à chaque page</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Exploration terminée</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Échec de l’exploration</value></data>
 
 </root>

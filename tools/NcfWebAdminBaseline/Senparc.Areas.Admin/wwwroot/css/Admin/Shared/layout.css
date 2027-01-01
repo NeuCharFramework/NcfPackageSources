@@ -746,24 +746,26 @@ html.ncf-admin-embedded .admin-voice-nav {
     max-width: 320px;
     height: min(88vh, 900px);
     min-height: 320px;
-    border-radius: 50%;
     content: "";
-    filter: blur(18px);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-50%) scale(.72, .78);
     transition: opacity .25s ease;
-    will-change: opacity, transform, filter;
+    will-change: opacity, transform;
 }
 
 .admin-tab-split-divider::before {
     right: 50%;
-    background: radial-gradient(ellipse at 100% 50%, var(--admin-tab-split-left-color, #667eea) 0%, transparent 76%);
+    clip-path: ellipse(100% 50% at 100% 50%);
+    background: linear-gradient(to left, var(--admin-tab-split-left-color, #667eea) 0%,
+        var(--admin-tab-split-left-color, #667eea) 14%, transparent 100%);
 }
 
 .admin-tab-split-divider::after {
     left: 50%;
-    background: radial-gradient(ellipse at 0% 50%, var(--admin-tab-split-right-color, #667eea) 0%, transparent 76%);
+    clip-path: ellipse(100% 50% at 0% 50%);
+    background: linear-gradient(to right, var(--admin-tab-split-right-color, #667eea) 0%,
+        var(--admin-tab-split-right-color, #667eea) 14%, transparent 100%);
 }
 
 .admin-tab-split-divider > span {
@@ -781,7 +783,9 @@ html.ncf-admin-embedded .admin-voice-nav {
 .admin-tab-split-divider:focus > span {
     background: linear-gradient(90deg, var(--admin-tab-split-left-color, #667eea),
         var(--admin-tab-split-right-color, #667eea));
-    box-shadow: none;
+    box-shadow: 0 0 8px color-mix(in srgb,
+        color-mix(in srgb, var(--admin-tab-split-left-color, #667eea) 50%,
+            var(--admin-tab-split-right-color, #667eea)) 40%, transparent);
 }
 
 .admin-tab-split-divider:hover::before,
@@ -794,13 +798,11 @@ html.ncf-admin-embedded .admin-voice-nav {
 @keyframes admin-tab-split-glow-breathe {
     from {
         opacity: .12;
-        filter: blur(8px);
-        transform: translateY(-50%) scale(.72, .78);
+        transform: translateY(-50%) scale(1, .78);
     }
 
     to {
         opacity: .78;
-        filter: blur(18px);
         transform: translateY(-50%) scale(1, 1.18);
     }
 }

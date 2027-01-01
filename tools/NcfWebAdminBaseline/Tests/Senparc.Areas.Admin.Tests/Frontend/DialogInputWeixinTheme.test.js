@@ -31,6 +31,8 @@ test('dark theme covers all input variants and Weixin legacy controls', function
         '.el-input__inner',
         '.el-textarea__inner',
         '.el-input-number .el-input__inner',
+        '.el-input-number__decrease',
+        '.el-input-number__increase',
         '.form-control',
         '.weixin-manager-page .form-control',
         '#weixin-dashboard-app .wxmanager-item',
@@ -44,6 +46,8 @@ test('dark theme covers all input variants and Weixin legacy controls', function
     }
 
     assert.match(theme, /\.el-input__inner[\s\S]*background-color: var\(--admin-input-bg\) !important/);
+    assert.match(theme, /\.el-input-number__decrease,[\s\S]*\.el-input-number__increase[\s\S]*background-color: var\(--admin-input-bg\) !important/);
+    assert.match(theme, /\.el-input-number__increase\.is-disabled[\s\S]*background-color: var\(--admin-surface-muted\) !important/);
     assert.match(theme, /\.form-control[\s\S]*background-color: var\(--admin-input-bg\) !important/);
     assert.match(theme, /\.admin-content \.weixin-manager-page \.form-control[\s\S]*color: var\(--admin-text\) !important/);
     assert.match(theme, /#weixin-dashboard-app \.wxmanager-item[\s\S]*background-color: var\(--admin-surface\) !important/);

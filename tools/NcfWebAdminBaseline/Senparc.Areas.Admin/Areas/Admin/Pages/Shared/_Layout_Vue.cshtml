@@ -360,7 +360,7 @@
                                             @@click="ncfCloseAdminTab(tab.id)">
                                         <i class="el-icon-close"></i>
                                     </button>
-                                    <span v-if="tab.id === Store.state.adminTabs.splitLeftId"
+                                    <span v-if="ncfAdminTabSplitSide(tab.id) === 'is-split-left'"
                                           class="admin-page-tab-split-beam"
                                           aria-hidden="true">
                                     </span>

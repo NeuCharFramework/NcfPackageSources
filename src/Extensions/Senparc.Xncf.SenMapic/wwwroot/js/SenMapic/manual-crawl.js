@@ -5,6 +5,7 @@ new Vue({
             running: false,
             chartReady: false,
             hasRun: false,
+            runStatus: '',
             items: [],
             elapsedMilliseconds: 0,
             savedTaskId: null,
@@ -59,6 +60,12 @@ new Vue({
         },
         saveHtmlText() {
             return ncfT('SenMapic.Manual.SavedHtmlFiles')
+        },
+        runStatusText() {
+            const key = this.runStatus === 'Completed'
+                ? 'SenMapic.Manual.StatusCompleted'
+                : (this.runStatus === 'Failed' ? 'SenMapic.Manual.StatusFailed' : 'SenMapic.Manual.StatusRunning')
+            return ncfT(key)
         }
     },
     methods: {
@@ -79,6 +86,20 @@ new Vue({
                 ? `${Math.max(1, responseTime / this.maxChartResponseTime * 100)}%`
                 : '0%'
         },
+        applyProgress(progress) {
+            this.hasRun = true
+            this.runStatus = progress.status || this.runStatus
+            this.items = progress.items || []
+            this.elapsedMilliseconds = progress.elapsedMilliseconds || 0
+            this.savedTaskId = progress.taskId
+            this.savedHtmlDirectory = progress.savedHtmlDirectory
+            this.chartReady = false
+            if (this.items.length) {
+                this.$nextTick(() => {
+                    window.setTimeout(() => { this.chartReady = true }, 50)
+                })
+            }
+        },
         async runCrawl() {
             if (this.running) return
             if (!this.form.startUrl) {
@@ -93,24 +114,49 @@ new Vue({
             this.running = true
             this.chartReady = false
             this.hasRun = false
+            this.runStatus = 'Running'
             this.items = []
             this.savedTaskId = null
             this.savedHtmlDirectory = null
+            this.elapsedMilliseconds = 0
+            const runId = window.crypto?.randomUUID
+                ? window.crypto.randomUUID()
+                : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+                    const random = Math.random() * 16 | 0
+                    return (character === 'x' ? random : (random & 0x3 | 0x8)).toString(16)
+                })
+            this.hasRun = true
+            let requestFinished = false
+            let requestError = null
+            const crawlRequest = service.post('/Admin/SenMapic/Index?handler=Crawl', { ...this.form, runId })
+                .then(response => response)
+                .catch(error => {
+                    requestError = error
+                    return null
+                })
+                .finally(() => { requestFinished = true })
             try {
-                const response = await service.post('/Admin/SenMapic/Index?handler=Crawl', this.form)
-                this.hasRun = true
-                this.items = response.data.items || []
-                this.elapsedMilliseconds = response.data.elapsedMilliseconds || 0
-                this.savedTaskId = response.data.taskId
-                this.savedHtmlDirectory = response.data.savedHtmlDirectory
-                if (this.items.length) {
-                    this.$nextTick(() => {
-                        window.setTimeout(() => { this.chartReady = true }, 50)
-                    })
+                while (!requestFinished) {
+                    await new Promise(resolve => window.setTimeout(resolve, 1500))
+                    if (requestFinished) break
+                    try {
+                        const progress = await service.get(`/Admin/SenMapic/Index?handler=Progress&runId=${encodeURIComponent(runId)}`)
+                        this.applyProgress(progress.data)
+                        if (progress.data.status === 'Failed') break
+                    } catch (pollError) {
+                        if (pollError.response?.status !== 404) {
+                            console.warn('Unable to refresh SenMapic crawl progress.', pollError)
+                        }
+                    }
                 }
+                const response = await crawlRequest
+                if (requestError) throw requestError
+                this.applyProgress(response.data)
                 this.$message.success(ncfT('SenMapic.Manual.Completed'))
             } catch (error) {
                 const responseData = error.response?.data
+                if (responseData?.status) this.runStatus = responseData.status
+                if (responseData?.items) this.items = responseData.items
                 const message = responseData?.message
                     || responseData?.errorMessage
                     || `${ncfT('SenMapic.Manual.Failed')}${error.response?.status ? ` (HTTP ${error.response.status})` : ''}`

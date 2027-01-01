@@ -315,5 +315,11 @@
   <data name="Manual.Failed" xml:space="preserve"><value>クロールに失敗しました</value></data>
   <data name="Manual.InvalidUrl" xml:space="preserve"><value>有効な HTTP または HTTPS URL を入力してください</value></data>
   <data name="Manual.InvalidSettings" xml:space="preserve"><value>クロール設定が無効か、許可された上限を超えています</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>クロールセッション ID が無効です</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>セッションが見つかりません。もう一度開始してください</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>このセッションは既に存在します。もう一度開始してください</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>クロール中です。ページ取得ごとに結果を更新します</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>クロールが完了しました</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>クロールに失敗しました</value></data>
 
 </root>

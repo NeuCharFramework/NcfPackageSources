@@ -31,6 +31,7 @@ test('customer service desk can start a chat with any synced follower', () => {
 test('background customer service polling refreshes without blocking the conversation thread', () => {
     const page = readPage('CustomerService/Index.cshtml');
     assert.match(page, /v-if="syncing"[^>]*role="status"[\s\S]*CustomerService\.Syncing/);
+    assert.match(page, /\.customer-service-sync-indicator\s*\{[^}]*position:\s*absolute/);
     assert.match(page, /if \(silent && \(this\.syncing \|\| this\.loading\)\) return Promise\.resolve\(\)/);
     assert.match(page, /else this\.syncing = true/);
     assert.match(page, /return this\.loadThread\(this\.selected,\s*silent\)/);

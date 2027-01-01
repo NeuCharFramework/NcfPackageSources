@@ -57,6 +57,14 @@
             </el-form>
         </el-card>
 
+        <el-alert v-if="hasRun"
+                  :title="runStatusText"
+                  :type="runStatus === 'Failed' ? 'error' : (runStatus === 'Completed' ? 'success' : 'info')"
+                  :closable="false"
+                  show-icon
+                  class="manual-run-status">
+        </el-alert>
+
         <template v-if="hasRun">
             <el-row :gutter="16" class="manual-statistics">
                 <el-col :xs="12" :sm="8" :md="4" v-for="stat in summaryCards" :key="stat.label">

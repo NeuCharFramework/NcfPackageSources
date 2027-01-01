@@ -3243,6 +3243,34 @@ html[data-admin-theme="dark"] body :where(
 }
 
 html[data-admin-theme="dark"] body :where(
+    .el-input-number__decrease,
+    .el-input-number__increase
+) {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input-number__decrease:hover:not(.is-disabled),
+    .el-input-number__increase:hover:not(.is-disabled)
+) {
+    color: var(--admin-link) !important;
+    background-color: var(--admin-surface-muted) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
+    .el-input-number__decrease.is-disabled,
+    .el-input-number__increase.is-disabled,
+    .el-input-number.is-disabled .el-input-number__decrease,
+    .el-input-number.is-disabled .el-input-number__increase
+) {
+    color: var(--admin-muted) !important;
+    background-color: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] body :where(
     .el-input__inner:hover,
     .el-textarea__inner:hover,
     input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):hover,

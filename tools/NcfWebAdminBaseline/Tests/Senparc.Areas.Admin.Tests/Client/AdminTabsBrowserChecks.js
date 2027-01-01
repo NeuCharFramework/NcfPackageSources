@@ -170,6 +170,8 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         const rightTab = state.tabs.find(tab => tab.id === state.splitRightId);
         const leftGlow = getComputedStyle(divider, '::before');
         const rightGlow = getComputedStyle(divider, '::after');
+        const dividerBounds = divider.getBoundingClientRect();
+        const sourceX = dividerBounds.left + dividerBounds.width / 2;
         return {
             leftColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-left-color').trim(),
             rightColor: getComputedStyle(divider).getPropertyValue('--admin-tab-split-right-color').trim(),
@@ -179,10 +181,15 @@ test('overflow opens one document without reloading surviving Admin frames', asy
             rightAnimation: rightGlow.animationDuration,
             leftFillMode: leftGlow.animationFillMode,
             rightFillMode: rightGlow.animationFillMode,
-            leftOrigin: leftGlow.right,
-            rightOrigin: rightGlow.left,
-            leftBlur: leftGlow.filter,
-            rightBlur: rightGlow.filter,
+            leftFlatEdgeX: dividerBounds.left + dividerBounds.width - parseFloat(leftGlow.right),
+            rightFlatEdgeX: dividerBounds.left + parseFloat(rightGlow.left),
+            sourceX: sourceX,
+            leftClip: leftGlow.clipPath,
+            rightClip: rightGlow.clipPath,
+            leftFilter: leftGlow.filter,
+            rightFilter: rightGlow.filter,
+            leftRadius: leftGlow.borderRadius,
+            rightRadius: rightGlow.borderRadius,
             leftHeight: parseFloat(leftGlow.height),
             expectedHeight: Math.max(320, Math.min(window.innerHeight * 0.88, 900)),
             leftGradient: leftGlow.backgroundImage,
@@ -195,14 +202,20 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     assert.equal(splitGlow.rightAnimation, '3.5s');
     assert.equal(splitGlow.leftFillMode, 'forwards');
     assert.equal(splitGlow.rightFillMode, 'forwards');
-    assert.equal(splitGlow.leftOrigin, '50%');
-    assert.equal(splitGlow.rightOrigin, '50%');
-    assert.equal(splitGlow.leftBlur, 'blur(18px)');
-    assert.equal(splitGlow.rightBlur, 'blur(18px)');
+    assert.ok(Math.abs(splitGlow.leftFlatEdgeX - splitGlow.sourceX) < 1);
+    assert.ok(Math.abs(splitGlow.rightFlatEdgeX - splitGlow.sourceX) < 1);
+    assert.equal(splitGlow.leftClip, 'ellipse(100% 50% at 100% 50%)');
+    assert.equal(splitGlow.rightClip, 'ellipse(100% 50% at 0% 50%)');
+    assert.equal(splitGlow.leftFilter, 'none');
+    assert.equal(splitGlow.rightFilter, 'none');
+    assert.equal(splitGlow.leftRadius, '0px');
+    assert.equal(splitGlow.rightRadius, '0px');
     assert.ok(Math.abs(splitGlow.leftHeight - splitGlow.expectedHeight) < 1);
     assert.ok(Math.abs(splitGlow.rightHeight - splitGlow.expectedHeight) < 1);
-    assert.match(splitGlow.leftGradient, /radial-gradient/);
-    assert.match(splitGlow.rightGradient, /radial-gradient/);
+    assert.match(splitGlow.leftGradient, /linear-gradient\(to left/);
+    assert.match(splitGlow.rightGradient, /linear-gradient\(to right/);
+    assert.match(splitGlow.leftGradient, /rgba\(0, 0, 0, 0\) 100%\)$/);
+    assert.match(splitGlow.rightGradient, /rgba\(0, 0, 0, 0\) 100%\)$/);
     assert.deepEqual(await page.evaluate(() => {
         const state = Store.state.adminTabs;
         return {
@@ -269,4 +282,29 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         return JSON.parse(sessionStorage.getItem('ncf.admin.pageTabs')).splitGroups
             .find(group => group.fixedId === Store.state.adminTabs.splitPinnedId).ratio;
     }), ratioAfter);
+
+    await page.evaluate(() => {
+        const state = Store.state.adminTabs;
+        const groupedIds = new Set(state.splitGroups.flatMap(group => [group.leftId, group.rightId]));
+        const tabs = state.tabs;
+        const secondGroupIndex = tabs.findIndex((tab, index) => index < tabs.length - 1
+            && !tab.isShell
+            && !groupedIds.has(tab.id)
+            && !tabs[index + 1].isShell
+            && !groupedIds.has(tabs[index + 1].id));
+        if (secondGroupIndex < 0) throw new Error('Expected two ungrouped adjacent tabs for the second split group.');
+        state.splitGroups.push({
+            leftId: tabs[secondGroupIndex].id,
+            rightId: tabs[secondGroupIndex + 1].id,
+            fixedId: '',
+            ratio: 50
+        });
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.admin-page-tab-split-beam').length
+        === Store.state.adminTabs.splitGroups.length);
+    assert.deepEqual(await page.evaluate(() => {
+        return [...document.querySelectorAll('.admin-page-tab-split-beam')]
+            .map(beam => beam.closest('.admin-page-tab').dataset.tabId)
+            .sort();
+    }), await page.evaluate(() => Store.state.adminTabs.splitGroups.map(group => group.leftId).sort()));
 });

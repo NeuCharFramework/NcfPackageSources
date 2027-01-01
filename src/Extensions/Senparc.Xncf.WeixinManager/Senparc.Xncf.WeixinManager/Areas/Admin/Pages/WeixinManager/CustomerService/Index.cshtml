@@ -96,9 +96,6 @@
                             </div>
                         </div>
                         <div class="customer-service-thread-actions">
-                            <span v-if="syncing" class="customer-service-sync-indicator" role="status">
-                                <i class="el-icon-loading"></i>{{ ncfST('CustomerService.Syncing') }}
-                            </span>
                             <el-select v-model.number="selected.assignedAdminUserId" size="mini"
                                        @@change="assignConversation" style="width: 160px">
                                 <el-option :label="ncfST('CustomerService.Unassigned')" :value="0"></el-option>
@@ -113,6 +110,9 @@
                         {{ selected.canSendCustomMessage ? ncfST('CustomerService.WindowHint') : ncfST('CustomerService.WindowClosed') }}
                     </p>
                     <div class="customer-service-messages">
+                        <span v-if="syncing" class="customer-service-sync-indicator" role="status">
+                            <i class="el-icon-loading"></i>{{ ncfST('CustomerService.Syncing') }}
+                        </span>
                         <div v-for="message in messages" :key="message.id"
                              class="customer-service-message"
                              :class="message.direction === 'outbound' ? 'outbound' : 'inbound'">
@@ -247,7 +247,8 @@
         .customer-service-thread-user { display:flex; gap:10px; align-items:center; min-width:0; }
         .customer-service-thread-head small { display:block; margin-top:5px; color:#909399; }
         .customer-service-thread-actions { display:flex; gap:8px; align-items:center; }
-        .customer-service-sync-indicator { display:inline-flex; align-items:center; gap:5px; color:#909399; font-size:12px; white-space:nowrap; }
+        .customer-service-messages { position:relative; }
+        .customer-service-sync-indicator { position:absolute; top:8px; right:12px; z-index:1; display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:12px; color:#606266; font-size:12px; white-space:nowrap; background:rgba(255,255,255,.92); box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .customer-service-window { margin:0; padding:8px 14px; font-size:12px; color:#606266; background:#f4f4f5; }
         .customer-service-window.closed { color:#e6a23c; background:#fdf6ec; }
         .customer-service-messages { flex:1; padding:18px; overflow:auto; background:#f5f5f5; }

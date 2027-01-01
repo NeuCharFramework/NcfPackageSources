@@ -315,5 +315,11 @@
   <data name="Manual.Failed" xml:space="preserve"><value>Error en el rastreo</value></data>
   <data name="Manual.InvalidUrl" xml:space="preserve"><value>Introduce una URL HTTP o HTTPS válida</value></data>
   <data name="Manual.InvalidSettings" xml:space="preserve"><value>La configuración no es válida o supera los límites permitidos</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>El identificador de sesión de rastreo no es válido</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>No se encontró la sesión; vuelve a iniciar el rastreo</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>La sesión ya existe; vuelve a iniciar el rastreo</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Rastreando; los resultados se actualizan al recopilar páginas</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Rastreo completado</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Error en el rastreo</value></data>
 
 </root>

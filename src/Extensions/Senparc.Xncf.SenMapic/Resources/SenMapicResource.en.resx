@@ -315,5 +315,11 @@
   <data name="Manual.Failed" xml:space="preserve"><value>Crawl failed</value></data>
   <data name="Manual.InvalidUrl" xml:space="preserve"><value>Enter a valid HTTP or HTTPS URL</value></data>
   <data name="Manual.InvalidSettings" xml:space="preserve"><value>Crawl settings are invalid or exceed the allowed limits</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>The crawl session identifier is invalid</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>Crawl session not found; please start again</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>This crawl session already exists; please start again</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Crawling; results update as pages are collected</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Crawl completed</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Crawl failed</value></data>
 
 </root>
