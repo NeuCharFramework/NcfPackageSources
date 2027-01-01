@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.14</Version>
-		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
+		<Version>1.2.1-preview.16</Version>
+		<PackageReleaseNotes>[2027-01-02] Keep scrolled-out parent menu levels visible in the Admin sidebar.
+		    [2027-01-02] Improve Admin tabs with reorder, side-by-side split panes, and adjustable split sizing.
+		    [2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
 		    [2026-07-05] v0.0.3 Updated module behavior and related support.

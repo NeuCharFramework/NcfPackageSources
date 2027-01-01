@@ -6,6 +6,11 @@
 (function (root) {
     'use strict';
 
+    var moduleColor = root.NcfAdminModuleColor;
+    if (!moduleColor && typeof module !== 'undefined' && module.exports) {
+        moduleColor = require('./AdminModuleColor.js');
+    }
+
     var MAX_ADMIN_TABS = 16;
     var MAX_PINNED_TABS = 3;
     var STORAGE_KEY = 'ncf.admin.pageTabs';
@@ -235,40 +240,8 @@
         return { state: current, changed: changed };
     }
 
-    function hashSegment(value, seed) {
-        var hash = (2166136261 ^ seed) >>> 0;
-        for (var index = 0; index < value.length; index += 1) {
-            hash ^= value.charCodeAt(index);
-            hash = Math.imul(hash, 16777619) >>> 0;
-        }
-        return hash >>> 0;
-    }
-
-    function rotateHash(value, bits) {
-        return ((value << bits) | (value >>> (32 - bits))) >>> 0;
-    }
-
     function accentColorFromUid(uid) {
-        var value = String(uid || '').trim().toLowerCase();
-        if (!value) {
-            return '#c0c4cc';
-        }
-
-        // Mix each GUID segment independently. This prevents modules with a shared
-        // prefix from receiving nearly identical hues when their tail differs.
-        var segments = value.split('-').filter(Boolean);
-        var mixed = 0;
-        segments.forEach(function (segment, index) {
-            var segmentHash = hashSegment(segment, (0x9e3779b9 * (index + 1)) >>> 0);
-            mixed ^= rotateHash(segmentHash, (index * 7 + 3) % 32);
-        });
-        mixed ^= rotateHash(hashSegment(value.slice(-12), 0xa5a5a5a5), 11);
-        mixed >>>= 0;
-
-        var hue = Math.floor((mixed % 360 + 360) % 360);
-        var saturation = 54 + ((mixed >>> 8) % 12);
-        var lightness = 48 + ((mixed >>> 16) % 8);
-        return 'hsl(' + hue + ' ' + saturation + '% ' + lightness + '%)';
+        return moduleColor.fromUid(uid) || '#c0c4cc';
     }
 
     function cloneModuleLinks(links) {
@@ -288,6 +261,10 @@
             activeId: state.activeId,
             maximized: !!state.maximized,
             maximizedTabId: state.maximizedTabId || '',
+            splitLeftId: state.splitLeftId || '',
+            splitRightId: state.splitRightId || '',
+            splitPinnedId: state.splitPinnedId || '',
+            splitRatio: normalizeSplitRatio(state.splitRatio),
             tabs: (state.tabs || []).map(function (tab) {
                 return {
                     id: tab.id,
@@ -313,6 +290,78 @@
                 };
             })
         };
+    }
+
+    function normalizeSplitRatio(value) {
+        if (value === undefined || value === null || value === '') {
+            return 50;
+        }
+        var ratio = Number(value);
+        return isFinite(ratio) ? Math.min(76, Math.max(24, ratio)) : 50;
+    }
+
+    function clearSplit(state) {
+        state.splitLeftId = '';
+        state.splitRightId = '';
+        state.splitPinnedId = '';
+        return state;
+    }
+
+    function arrangeSplitTabs(state) {
+        var left = state.tabs.find(function (tab) { return tab.id === state.splitLeftId; });
+        var right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
+        if (!left || !right || left.isShell || right.isShell || left.id === right.id) {
+            return clearSplit(state);
+        }
+        if (state.splitPinnedId &&
+            state.splitPinnedId !== left.id && state.splitPinnedId !== right.id) {
+            state.splitPinnedId = '';
+        }
+        if (state.splitPinnedId) {
+            if (state.splitPinnedId === right.id) {
+                state.splitLeftId = right.id;
+                state.splitRightId = left.id;
+            }
+        } else if (left.pinned !== right.pinned) {
+            if (right.pinned) {
+                state.splitLeftId = right.id;
+                state.splitRightId = left.id;
+            }
+        }
+        right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
+        var rightIndex = state.tabs.indexOf(right);
+        state.tabs.splice(rightIndex, 1);
+        var leftIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitLeftId; });
+        state.tabs.splice(leftIndex + 1, 0, right);
+        return state;
+    }
+
+    function applySplit(state, leftId, rightId, pinnedId) {
+        state.splitLeftId = leftId;
+        state.splitRightId = rightId;
+        state.splitPinnedId = pinnedId || '';
+        state.tabs.forEach(function (tab) {
+            if (tab.id === leftId || tab.id === rightId) {
+                tab.loaded = true;
+            }
+        });
+        return arrangeSplitTabs(state);
+    }
+
+    function routeOpenedTab(state, id) {
+        if (id === state.shellId) {
+            clearSplit(state);
+            state.activeId = id;
+            return state;
+        }
+        if (state.splitPinnedId && id !== state.splitPinnedId) {
+            var fixedId = state.splitPinnedId;
+            applySplit(state, fixedId, id, fixedId);
+        } else if (id !== state.splitLeftId && id !== state.splitRightId) {
+            clearSplit(state);
+        }
+        state.activeId = id;
+        return state;
     }
 
     function normalizePinnedTabs(tabs) {
@@ -508,14 +557,18 @@
             }
         });
 
-        return {
+        return arrangeSplitTabs({
             enabled: true,
             shellId: shell.id,
             activeId: activeId,
             maximized: false,
             maximizedTabId: '',
+            splitLeftId: settings.splitLeftId || '',
+            splitRightId: settings.splitRightId || '',
+            splitPinnedId: settings.splitPinnedId || '',
+            splitRatio: normalizeSplitRatio(settings.splitRatio),
             tabs: pinHomeTab(normalizePinnedTabs(trimTabs(tabs, activeId, shell.id)))
-        };
+        });
     }
 
     function openTab(state, rawUrl, title, menuIndex, now, baseHref) {
@@ -559,7 +612,7 @@
             if (!existing.isShell) {
                 existing.loaded = true;
             }
-            current.activeId = existing.id;
+            routeOpenedTab(current, existing.id);
             return { state: current, handled: true, tab: existing };
         }
 
@@ -585,7 +638,7 @@
             loaded: true
         });
         current.tabs.push(created);
-        current.activeId = created.id;
+        routeOpenedTab(current, created.id);
         current.tabs = pinHomeTab(normalizePinnedTabs(
             trimTabs(current.tabs, current.activeId, current.shellId)));
         var active = null;
@@ -611,7 +664,117 @@
         if (!found) {
             return current;
         }
-        current.activeId = found.id;
+        if (found.isShell) {
+            clearSplit(current);
+            current.activeId = found.id;
+        } else if (current.splitPinnedId && found.id !== current.splitPinnedId) {
+            applySplit(current, current.splitPinnedId, found.id, current.splitPinnedId);
+            current.activeId = found.id;
+        } else if (found.id === current.splitLeftId || found.id === current.splitRightId) {
+            current.activeId = found.id;
+        } else {
+            clearSplit(current);
+            current.activeId = found.id;
+        }
+        return current;
+    }
+
+    function splitTabs(state, id) {
+        var current = cloneState(state);
+        var target = current.tabs.find(function (tab) { return tab.id === id; });
+        if (!target || target.isShell) {
+            return { state: current, changed: false };
+        }
+        if (current.splitPinnedId && id !== current.splitPinnedId) {
+            applySplit(current, current.splitPinnedId, id, current.splitPinnedId);
+            current.activeId = id;
+            return { state: current, changed: true };
+        }
+        if (id === current.splitLeftId || id === current.splitRightId) {
+            current.activeId = id;
+            return { state: current, changed: false };
+        }
+        var partner = current.tabs.find(function (tab) {
+            return !tab.isShell && tab.id === current.activeId && tab.id !== id;
+        });
+        if (!partner) {
+            for (var index = current.tabs.length - 1; index >= 0; index -= 1) {
+                if (!current.tabs[index].isShell && current.tabs[index].id !== id) {
+                    partner = current.tabs[index];
+                    break;
+                }
+            }
+        }
+        if (!partner) {
+            return { state: current, changed: false };
+        }
+        var left = partner;
+        var right = target;
+        if (target.pinned && !partner.pinned) {
+            left = target;
+            right = partner;
+        }
+        applySplit(current, left.id, right.id, '');
+        current.activeId = target.id;
+        return { state: current, changed: true };
+    }
+
+    function toggleSplitPinned(state, id) {
+        var current = cloneState(state);
+        if (id !== current.splitLeftId && id !== current.splitRightId) {
+            return { state: current, changed: false, pinned: false };
+        }
+        if (current.splitPinnedId === id) {
+            current.splitPinnedId = '';
+            return { state: current, changed: true, pinned: false };
+        }
+        if (id === current.splitRightId) {
+            var leftId = current.splitLeftId;
+            current.splitLeftId = current.splitRightId;
+            current.splitRightId = leftId;
+        }
+        current.splitPinnedId = id;
+        arrangeSplitTabs(current);
+        return { state: current, changed: true, pinned: true };
+    }
+
+    function exitSplit(state) {
+        var current = cloneState(state);
+        clearSplit(current);
+        return current;
+    }
+
+    function reorderTab(state, sourceId, targetId, after) {
+        var current = cloneState(state);
+        if (sourceId === targetId) {
+            return current;
+        }
+        var source = current.tabs.find(function (tab) { return tab.id === sourceId; });
+        var target = current.tabs.find(function (tab) { return tab.id === targetId; });
+        var splitHasPinnedTab = current.tabs.some(function (tab) {
+            return (tab.id === current.splitLeftId || tab.id === current.splitRightId) && tab.pinned;
+        });
+        function inPinnedDisplayGroup(tab) {
+            return tab.pinned || (splitHasPinnedTab &&
+                (tab.id === current.splitLeftId || tab.id === current.splitRightId));
+        }
+        if (!source || !target || source.isShell || target.isShell ||
+            inPinnedDisplayGroup(source) !== inPinnedDisplayGroup(target)) {
+            return current;
+        }
+        var movingIds = [source.id];
+        if (source.id === current.splitLeftId || source.id === current.splitRightId) {
+            movingIds = [current.splitLeftId, current.splitRightId];
+        }
+        if (movingIds.indexOf(target.id) >= 0) {
+            return current;
+        }
+        var moving = current.tabs.filter(function (tab) { return movingIds.indexOf(tab.id) >= 0; });
+        current.tabs = current.tabs.filter(function (tab) { return movingIds.indexOf(tab.id) < 0; });
+        var targetIndex = current.tabs.findIndex(function (tab) { return tab.id === target.id; });
+        var insertAt = targetIndex + (after ? 1 : 0);
+        current.tabs.splice.apply(current.tabs, [insertAt, 0].concat(moving));
+        current.tabs = pinHomeTab(current.tabs);
         return current;
     }
 
@@ -631,6 +794,9 @@
         }
         var closingActive = current.activeId === id;
         var closingMaximized = current.maximizedTabId === id;
+        if (id === current.splitLeftId || id === current.splitRightId) {
+            clearSplit(current);
+        }
         current.tabs.splice(index, 1);
         if (closingMaximized) {
             current.maximized = false;
@@ -663,6 +829,10 @@
         current.tabs = current.tabs.filter(function (tab) {
             return tab.isShell || tab.pinned || tab.id === target.id;
         });
+        if (!current.tabs.some(function (tab) { return tab.id === current.splitLeftId; }) ||
+            !current.tabs.some(function (tab) { return tab.id === current.splitRightId; })) {
+            clearSplit(current);
+        }
         current.activeId = target.id;
         current.tabs.forEach(function (tab) {
             if (tab.id === current.activeId && !tab.isShell) {
@@ -674,6 +844,10 @@
         })) {
             current.maximized = false;
             current.maximizedTabId = '';
+        }
+        if (!current.tabs.some(function (tab) { return tab.id === current.splitLeftId; }) ||
+            !current.tabs.some(function (tab) { return tab.id === current.splitRightId; })) {
+            clearSplit(current);
         }
         return current;
     }
@@ -698,6 +872,7 @@
             }
         }
         target.pinned = !target.pinned;
+        arrangeSplitTabs(current);
         return {
             state: current,
             changed: true,
@@ -986,10 +1161,14 @@
             var parsed = JSON.parse(root.sessionStorage.getItem(STORAGE_KEY) || '');
             return {
                 activeId: parsed && parsed.activeId || '',
+                splitLeftId: parsed && parsed.splitLeftId || '',
+                splitRightId: parsed && parsed.splitRightId || '',
+                splitPinnedId: parsed && parsed.splitPinnedId || '',
+                splitRatio: normalizeSplitRatio(parsed && parsed.splitRatio),
                 tabs: parsed && Array.isArray(parsed.tabs) ? parsed.tabs : []
             };
         } catch (error) {
-            return { activeId: '', tabs: [] };
+            return { activeId: '', splitLeftId: '', splitRightId: '', splitPinnedId: '', splitRatio: 50, tabs: [] };
         }
     }
 
@@ -997,6 +1176,10 @@
         try {
             root.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
                 activeId: state.activeId,
+                splitLeftId: state.splitLeftId || '',
+                splitRightId: state.splitRightId || '',
+                splitPinnedId: state.splitPinnedId || '',
+                splitRatio: normalizeSplitRatio(state.splitRatio),
                 tabs: (state.tabs || []).map(function (tab) {
                     return {
                         id: tab.id,
@@ -1034,6 +1217,10 @@
         current.activeId = next.activeId || '';
         current.maximized = !!next.maximized;
         current.maximizedTabId = next.maximizedTabId || '';
+        current.splitLeftId = next.splitLeftId || '';
+        current.splitRightId = next.splitRightId || '';
+        current.splitPinnedId = next.splitPinnedId || '';
+        current.splitRatio = normalizeSplitRatio(next.splitRatio);
         var ordered = [];
         (next.tabs || []).forEach(function (tab) {
             var found = null;
@@ -1468,6 +1655,10 @@
             shellHref: locationHref,
             storedTabs: stored.tabs,
             activeId: stored.activeId,
+            splitLeftId: stored.splitLeftId,
+            splitRightId: stored.splitRightId,
+            splitPinnedId: stored.splitPinnedId,
+            splitRatio: stored.splitRatio,
             openUrl: currentUrl.searchParams.get('ncfOpen') || hashPage,
             homeTitle: textOf('home', '首页'),
             untitledTitle: textOf('untitled', '未命名页面'),
@@ -1567,6 +1758,99 @@
 
         root.ncfActivateAdminTab = function (id) {
             publish(activateTab(snapshot(), id), 'activate');
+        };
+
+        root.ncfCanSplitAdminTab = function (id) {
+            var current = snapshot();
+            return current.tabs.some(function (tab) {
+                return !tab.isShell && tab.id !== id;
+            });
+        };
+
+        root.ncfToggleAdminTabSplit = function (id) {
+            var current = snapshot();
+            var result;
+            if (id === current.splitLeftId || id === current.splitRightId) {
+                result = { state: exitSplit(current), changed: true };
+            } else {
+                result = splitTabs(current, id);
+            }
+            root.ncfCloseAdminTabContextMenu();
+            if (!result.changed) {
+                return false;
+            }
+            publish(result.state, result.state.splitLeftId ? 'split' : 'unsplit');
+            return true;
+        };
+
+        root.ncfToggleAdminTabSplitPinned = function (id) {
+            var result = toggleSplitPinned(snapshot(), id);
+            root.ncfCloseAdminTabContextMenu();
+            if (!result.changed) {
+                return false;
+            }
+            publish(result.state, result.pinned ? 'split-pin' : 'split-unpin');
+            return true;
+        };
+
+        root.ncfReorderAdminTab = function (sourceId, targetId, after) {
+            var current = snapshot();
+            var next = reorderTab(current, sourceId, targetId, after);
+            if (next.tabs.every(function (tab, index) {
+                return tab.id === current.tabs[index].id;
+            })) {
+                return false;
+            }
+            publish(next, 'reorder');
+            return true;
+        };
+
+        root.ncfStartAdminTabSplitResize = function (event) {
+            var current = snapshot();
+            if (!event || !current.splitLeftId || !current.splitRightId) {
+                return;
+            }
+            event.preventDefault();
+            var area = event.currentTarget.closest('.admin-content');
+            if (!area) {
+                return;
+            }
+            var rect = area.getBoundingClientRect();
+            if (!rect.width) {
+                return;
+            }
+            var pointerId = event.pointerId;
+            function resize(moveEvent) {
+                if (pointerId !== undefined && moveEvent.pointerId !== pointerId) {
+                    return;
+                }
+                var ratio = (moveEvent.clientX - rect.left) / rect.width * 100;
+                root.Store.state.adminTabs.splitRatio = normalizeSplitRatio(ratio);
+            }
+            function finish(endEvent) {
+                if (pointerId !== undefined && endEvent.pointerId !== pointerId) {
+                    return;
+                }
+                root.document.removeEventListener('pointermove', resize);
+                root.document.removeEventListener('pointerup', finish);
+                root.document.removeEventListener('pointercancel', finish);
+                root.document.documentElement.classList.remove('ncf-admin-tab-split-resizing');
+                writeStorage(snapshot());
+            }
+            root.document.documentElement.classList.add('ncf-admin-tab-split-resizing');
+            root.document.addEventListener('pointermove', resize);
+            root.document.addEventListener('pointerup', finish);
+            root.document.addEventListener('pointercancel', finish);
+        };
+
+        root.ncfNudgeAdminTabSplit = function (event) {
+            if (!event || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) {
+                return;
+            }
+            var tabsState = root.Store.state.adminTabs;
+            tabsState.splitRatio = normalizeSplitRatio(
+                tabsState.splitRatio + (event.key === 'ArrowLeft' ? -2 : 2));
+            writeStorage(snapshot());
         };
 
         root.ncfRefreshAdminTab = function (id) {
@@ -1787,7 +2071,8 @@
     // iframe within the same parent destroys its document and unsaved edits.
     function syncAdminFrames(host, binding) {
         var tabs = binding.value;
-        var activeId = root.Store.state.adminTabs.activeId;
+        var state = root.Store.state.adminTabs;
+        var activeId = state.activeId;
         var frames = new Map();
         Array.from(host.children).forEach(function (frame) {
             var id = frame.dataset.tabId;
@@ -1808,7 +2093,11 @@
                 });
             }
             if (frame.title !== tab.title) frame.title = tab.title;
-            frame.style.display = tab.id === activeId ? '' : 'none';
+            var splitLeft = tab.id === state.splitLeftId;
+            var splitRight = tab.id === state.splitRightId;
+            frame.classList.toggle('is-split-left', splitLeft);
+            frame.classList.toggle('is-split-right', splitRight);
+            frame.style.display = tab.id === activeId || splitLeft || splitRight ? '' : 'none';
             if (frame.getAttribute('src') !== tab.frameUrl) frame.setAttribute('src', tab.frameUrl);
             if (!frame.parentNode) host.appendChild(frame);
         });
@@ -1821,6 +2110,83 @@
         root.Vue.prototype.ncfActivateAdminTab = function (id) {
             if (typeof root.ncfActivateAdminTab === 'function') {
                 root.ncfActivateAdminTab(id);
+            }
+        };
+        root.Vue.prototype.ncfCanSplitAdminTab = function (id) {
+            return typeof root.ncfCanSplitAdminTab === 'function' && root.ncfCanSplitAdminTab(id);
+        };
+        root.Vue.prototype.ncfToggleAdminTabSplit = function (id) {
+            if (typeof root.ncfToggleAdminTabSplit === 'function') {
+                root.ncfToggleAdminTabSplit(id);
+            }
+        };
+        root.Vue.prototype.ncfToggleAdminTabSplitPinned = function (id) {
+            if (typeof root.ncfToggleAdminTabSplitPinned === 'function') {
+                root.ncfToggleAdminTabSplitPinned(id);
+            }
+        };
+        root.Vue.prototype.ncfAdminTabAccentSecondaryColor = function (id) {
+            var state = snapshot();
+            if (id === state.splitLeftId) {
+                var right = state.tabs.find(function (tab) { return tab.id === state.splitRightId; });
+                return right && right.accentColor || '#c0c4cc';
+            }
+            if (id === state.splitRightId) {
+                var left = state.tabs.find(function (tab) { return tab.id === state.splitLeftId; });
+                return left && left.accentColor || '#c0c4cc';
+            }
+            return '#c0c4cc';
+        };
+        root.Vue.prototype.ncfStartAdminTabSplitResize = function (event) {
+            if (typeof root.ncfStartAdminTabSplitResize === 'function') {
+                root.ncfStartAdminTabSplitResize(event);
+            }
+        };
+        root.Vue.prototype.ncfNudgeAdminTabSplit = function (event) {
+            if (typeof root.ncfNudgeAdminTabSplit === 'function') {
+                root.ncfNudgeAdminTabSplit(event);
+            }
+        };
+        root.Vue.prototype.ncfStartAdminTabDrag = function (id, event) {
+            if (!event || !event.dataTransfer) {
+                return;
+            }
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', id);
+            event.currentTarget.classList.add('is-dragging');
+        };
+        root.Vue.prototype.ncfDropAdminTab = function (id, event) {
+            if (!event || !event.dataTransfer) {
+                return;
+            }
+            event.preventDefault();
+            var sourceId = event.dataTransfer.getData('text/plain');
+            var bounds = event.currentTarget.getBoundingClientRect();
+            var after = event.clientX > bounds.left + bounds.width / 2;
+            if (sourceId && typeof root.ncfReorderAdminTab === 'function') {
+                root.ncfReorderAdminTab(sourceId, id, after);
+            }
+            root.document.querySelectorAll('.admin-page-tab.is-dragging, .admin-page-tab.is-drop-target')
+                .forEach(function (item) {
+                    item.classList.remove('is-dragging', 'is-drop-target');
+                });
+        };
+        root.Vue.prototype.ncfClearAdminTabDrag = function (event) {
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.remove('is-dragging');
+            }
+            if (root.document) {
+                root.document.querySelectorAll('.admin-page-tab.is-drop-target').forEach(function (item) {
+                    item.classList.remove('is-drop-target');
+                });
+            }
+        };
+        root.Vue.prototype.ncfAdminTabDragOver = function (event) {
+            if (event) {
+                event.preventDefault();
+                if (event.currentTarget) {
+                    event.currentTarget.classList.add('is-drop-target');
+                }
             }
         };
         root.Vue.prototype.ncfRefreshActiveAdminTab = function () {
@@ -1862,6 +2228,11 @@
             return typeof root.ncfCanCloseOtherAdminTabs === 'function'
                 && root.ncfCanCloseOtherAdminTabs(id);
         };
+        root.Vue.prototype.ncfReorderAdminTab = function (sourceId, targetId, after) {
+            if (typeof root.ncfReorderAdminTab === 'function') {
+                root.ncfReorderAdminTab(sourceId, targetId, after);
+            }
+        };
         root.Vue.directive('admin-frames', { inserted: syncAdminFrames, update: syncAdminFrames });
         root.Vue.prototype.ncfAuxCloseAdminTab = function (id, event) {
             if (!event || event.button !== 1 || typeof root.ncfCloseAdminTab !== 'function') {
@@ -1885,6 +2256,11 @@
         root.Vue.prototype.ncfAdminTabPinLabel = textOf('pin', '固定');
         root.Vue.prototype.ncfAdminTabUnpinLabel = textOf('unpin', '取消固定');
         root.Vue.prototype.ncfAdminTabMaxPinnedLabel = textOf('maxPinned', '最多只能固定 3 个标签');
+        root.Vue.prototype.ncfAdminTabSplitLabel = textOf('split', '在左右分栏中打开');
+        root.Vue.prototype.ncfAdminTabUnsplitLabel = textOf('unsplit', '退出分栏');
+        root.Vue.prototype.ncfAdminTabPinSplitLabel = textOf('pinSplit', '固定此分栏');
+        root.Vue.prototype.ncfAdminTabUnpinSplitLabel = textOf('unpinSplit', '取消固定此分栏');
+        root.Vue.prototype.ncfAdminTabSplitResizeLabel = textOf('splitResize', '拖动调整分栏宽度（左右方向键）');
         if (root.Vue.mixin) {
             root.Vue.mixin({
                 mounted: function () {
@@ -1913,6 +2289,10 @@
         createInitialState: createInitialState,
         openTab: openTab,
         activateTab: activateTab,
+        splitTabs: splitTabs,
+        toggleSplitPinned: toggleSplitPinned,
+        exitSplit: exitSplit,
+        reorderTab: reorderTab,
         closeTab: closeTab,
         closeOtherTabs: closeOtherTabs,
         toggleTabPinned: toggleTabPinned,

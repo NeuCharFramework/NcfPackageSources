@@ -52,6 +52,7 @@ var AgentsAppMethodsManage = {
       this.invalidateTaskDetailRequest('agentTask')
       this.agentDetailsTabsActiveName = 'first'
       this.agentDetailsGroupList = []
+      this.$set(this.listLoaded, 'agentGroup', false)
       this.agentDetailsGroupShowType = '1'
       this.agentDetailsGroupIndex = 0
       this.agentDetailsGroupDetails = ''
@@ -63,6 +64,7 @@ var AgentsAppMethodsManage = {
       this.agentDetailsGroupDetailsTaskDetails = ''
       this.agentDetailsTaskIndex = 0
       this.agentDetailsTaskList = []
+      this.$set(this.listLoaded, 'agentTask', false)
       this.agentDetailsTaskDetails = ''
       this.agentDetailsTaskHistoryList = []
       this.agentDetailsTaskMemberList = []
@@ -540,6 +542,7 @@ var AgentsAppMethodsManage = {
       this.scrollbarTaskIndex = ''
       // clear detail data
       this.taskDetails = ''
+      this.$set(this.detailsLoaded, 'task', false)
       this.taskSelection = []
       this.taskHistoryList = []
       this.taskMemberList = []
@@ -598,6 +601,7 @@ var AgentsAppMethodsManage = {
         this.scrollbarTaskIndex = index ?? ''
         // clear detail data
         this.taskDetails = ''
+        this.$set(this.detailsLoaded, 'task', false)
         this.taskHistoryList = []
         this.taskMemberList = []
         this.taskMemberfilter = ''

@@ -96,7 +96,9 @@ li {
 }
 
 .admin-footer-tools {
+    flex: 0 0 auto;
     gap: 4px;
+    white-space: nowrap;
 }
 
 .admin-footer-copyright {
@@ -164,6 +166,7 @@ li {
 .admin-footer-action {
     position: relative;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 4px;
     height: 26px;
@@ -173,6 +176,7 @@ li {
     border: 1px solid transparent;
     border-radius: 4px;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .admin-footer-action:hover,
@@ -198,6 +202,7 @@ li {
 }
 
 .admin-footer-time {
+    flex: 0 0 auto;
     margin-left: 4px;
     padding-left: 9px;
     color: inherit;
@@ -709,6 +714,57 @@ html.ncf-admin-embedded .admin-voice-nav {
     background: #fff;
 }
 
+.admin-tab-frame.is-split-left {
+    right: auto;
+    width: calc(var(--admin-tab-split-ratio, 50%) - 4px);
+}
+
+.admin-tab-frame.is-split-right {
+    left: calc(var(--admin-tab-split-ratio, 50%) + 4px);
+    width: calc(100% - var(--admin-tab-split-ratio, 50%) - 4px);
+}
+
+.admin-tab-split-divider {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    margin-left: -6px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.admin-tab-split-divider > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5px;
+    width: 2px;
+    background: rgba(91, 112, 145, .26);
+    transition: background .15s ease, box-shadow .15s ease;
+}
+
+.admin-tab-split-divider:hover > span,
+.admin-tab-split-divider:focus > span {
+    background: #667eea;
+    box-shadow: 0 0 10px rgba(102, 126, 234, .52);
+}
+
+.admin-tab-split-divider:focus {
+    outline: none;
+}
+
+.admin-tab-split-divider:focus-visible > span {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, .22), 0 0 10px rgba(102, 126, 234, .52);
+}
+
+html.ncf-admin-tab-split-resizing,
+html.ncf-admin-tab-split-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
+
 .ncf-admin-tabbed {
     --ncf-tab-chrome: 96px; /* 隐藏的顶栏 60px + 底栏 36px */
 }
@@ -890,6 +946,8 @@ html.ncf-admin-embedded .admin-voice-nav {
     gap: 6px;
     height: 100%;
     min-width: 0;
+    padding-top: 14px;
+    box-sizing: border-box;
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -904,8 +962,11 @@ html.ncf-admin-embedded .admin-voice-nav {
     flex: 0 0 auto;
     align-items: flex-end;
     gap: 6px;
+    height: 100%;
     min-width: 0;
     max-width: 100%;
+    padding-top: 14px;
+    box-sizing: border-box;
     overflow: hidden;
 }
 
@@ -942,6 +1003,7 @@ html.ncf-admin-embedded .admin-voice-nav {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
+    position: relative;
     max-width: 180px;
     height: 34px;
     color: #606266;
@@ -951,15 +1013,93 @@ html.ncf-admin-embedded .admin-voice-nav {
     border-bottom-color: #e4e7ed;
     border-radius: 8px 8px 0 0;
     box-sizing: border-box;
+    cursor: grab;
+}
+
+.admin-page-tab:active {
+    cursor: grabbing;
 }
 
 .admin-page-tab.is-active {
-    position: relative;
     z-index: 1;
+    height: 36px;
+    transform: translateY(-2px);
     color: #303133;
     background: #fff;
     border-bottom-color: #fff;
-    box-shadow: inset 0 2px 0 var(--admin-tab-accent, #667eea);
+    box-shadow: 0 -4px 14px rgba(102, 126, 234, .32), inset 0 2px 0 var(--admin-tab-accent, #667eea);
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+
+@supports (color: color-mix(in srgb, red, transparent)) {
+    .admin-page-tab.is-active {
+        box-shadow: 0 -5px 18px color-mix(in srgb, var(--admin-tab-accent, #667eea) 48%, transparent),
+            inset 0 2px 0 var(--admin-tab-accent, #667eea);
+    }
+}
+
+.admin-page-tab.is-split-left {
+    margin-right: -6px;
+    border-top-color: transparent;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.admin-page-tab.is-split-right {
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.admin-page-tab.is-split-left::before,
+.admin-page-tab.is-split-right::before {
+    position: absolute;
+    top: -3px;
+    right: -1px;
+    left: -1px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--admin-tab-accent, #667eea), var(--admin-tab-accent-secondary, #c0c4cc));
+    border-radius: 4px 4px 0 0;
+    content: "";
+    pointer-events: none;
+}
+
+.admin-page-tab.is-split-right::before {
+    background: linear-gradient(90deg, var(--admin-tab-accent-secondary, #c0c4cc), var(--admin-tab-accent, #667eea));
+}
+
+.admin-page-tab.is-dragging {
+    opacity: .48;
+}
+
+.admin-page-tab.is-drop-target:not(.is-dragging) {
+    outline: 2px solid rgba(102, 126, 234, .48);
+    outline-offset: 2px;
+}
+
+.admin-page-tab-split-mark {
+    position: absolute;
+    z-index: 4;
+    top: -12px;
+    right: -8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--admin-tab-accent, #667eea);
+    background: #fff;
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 50%;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--admin-tab-accent, #667eea) 55%, transparent);
+    font-size: 11px;
+    pointer-events: none;
+}
+
+@supports not (color: color-mix(in srgb, red, transparent)) {
+    .admin-page-tab-split-mark {
+        box-shadow: 0 0 8px rgba(102, 126, 234, .5);
+    }
 }
 
 .admin-page-tab-main,
@@ -1282,6 +1422,7 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
 }
 
 .admin-content.is-tab-frame {
+    position: relative;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -1464,6 +1605,12 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     height: 100vh;
 }
 
+@media (max-width: 1600px) {
+    .admin-footer-preference-label {
+        display: none;
+    }
+}
+
 @media (max-width: 900px) {
     .admin-footer-copyright {
         max-width: 55%;
@@ -1473,10 +1620,6 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
     .admin-footer-preferences {
         gap: 6px;
         padding-right: 6px;
-    }
-
-    .admin-footer-preference-label {
-        display: none;
     }
 
     .admin-footer-select {
@@ -1527,6 +1670,32 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
 .el-scrollbar__wrap {
     overflow-x: hidden !important;
     margin-bottom: 0px !important;
+}
+
+.admin-nav-sticky-ancestors {
+    position: absolute;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(38, 54, 79, .98);
+    box-shadow: 0 8px 18px rgba(8, 18, 35, .28);
+}
+
+.admin-nav-sticky-ancestor {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+.admin-nav-sticky-ancestor > .el-submenu__title {
+    box-sizing: border-box;
+    width: calc(100% - 8px);
+    margin: 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .el-menu {
@@ -1990,6 +2159,21 @@ body.ncf-admin-tab-context-open .admin-page-tab-popover {
 }
 
 .el-aside-index .admin-nav-xncf-module > .el-submenu__title::before {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    background: var(--admin-nav-xncf-color, #667eea);
+    border-radius: 0 3px 3px 0;
+    content: "";
+}
+
+.el-aside-index .el-menu-item.admin-nav-xncf-module {
+    position: relative;
+}
+
+.el-aside-index .el-menu-item.admin-nav-xncf-module::before {
     position: absolute;
     top: 10px;
     bottom: 10px;

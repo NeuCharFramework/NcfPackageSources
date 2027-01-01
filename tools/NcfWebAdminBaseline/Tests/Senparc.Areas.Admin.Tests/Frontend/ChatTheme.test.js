@@ -19,6 +19,7 @@ test('shared dark theme includes Chat rail and neutral surface coverage', functi
         '.trajectory-dialog',
         '.live-confirmed-output',
         '.live-confirmed-output-trace',
+        '.trajectory-output-segment-badge',
         '.chat-entrance-card',
         '.module-selector-list-pane',
         '.selector-module-row',

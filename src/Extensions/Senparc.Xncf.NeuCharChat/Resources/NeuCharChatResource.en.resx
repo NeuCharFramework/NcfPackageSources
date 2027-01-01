@@ -1651,6 +1651,9 @@
   <data name="NeuCharChat.ResponseSegment.Jump" xml:space="preserve"><value>Output {0} · View trace</value></data>
   <data name="NeuCharChat.ResponseSegment.Final" xml:space="preserve"><value>Final output · View trace</value></data>
   <data name="NeuCharChat.ResponseSegment.Confirmed" xml:space="preserve"><value>Completed output {0} · View trace</value></data>
+  <data name="NeuCharChat.ResponseSegment.Expand" xml:space="preserve"><value>Show {0} earlier outputs</value></data>
+  <data name="NeuCharChat.ResponseSegment.Collapse" xml:space="preserve"><value>Hide {0} earlier outputs</value></data>
+  <data name="NeuCharChat.ResponseSegment.TraceNumber" xml:space="preserve"><value>Output segment {0}</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Range 256–1000000; model limits apply</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken must be an integer from 256 to 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ navigate · Tab/Enter select · 1–9 quick select</value></data>

@@ -167,6 +167,11 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>返回来源：</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>当前页面</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>在左右分栏中打开</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>退出分栏</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>固定此分栏</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>取消固定此分栏</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>拖动调整分栏宽度（左右方向键）</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>向左查看标签</value>
   </data>

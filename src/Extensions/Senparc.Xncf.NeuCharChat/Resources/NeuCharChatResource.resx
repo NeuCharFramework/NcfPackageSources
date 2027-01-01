@@ -1694,6 +1694,9 @@
   <data name="NeuCharChat.ResponseSegment.Jump" xml:space="preserve"><value>第 {0} 段输出 · 查看轨迹</value></data>
   <data name="NeuCharChat.ResponseSegment.Final" xml:space="preserve"><value>最终输出 · 查看轨迹</value></data>
   <data name="NeuCharChat.ResponseSegment.Confirmed" xml:space="preserve"><value>已完成输出 {0} · 查看轨迹</value></data>
+  <data name="NeuCharChat.ResponseSegment.Expand" xml:space="preserve"><value>展开前面 {0} 段输出</value></data>
+  <data name="NeuCharChat.ResponseSegment.Collapse" xml:space="preserve"><value>收起前面 {0} 段输出</value></data>
+  <data name="NeuCharChat.ResponseSegment.TraceNumber" xml:space="preserve"><value>第 {0} 段输出</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>范围 256–1000000，受模型限制</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken 必须是 256 到 1000000 之间的整数。</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ 导航 · Tab/Enter 选择 · 1–9 快速选择</value></data>

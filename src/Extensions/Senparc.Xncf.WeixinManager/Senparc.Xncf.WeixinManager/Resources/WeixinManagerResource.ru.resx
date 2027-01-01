@@ -1010,7 +1010,9 @@
   <data name="Media.SyncDifferent" xml:space="preserve"><value>Есть отличия</value></data>
   <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>Только онлайн</value></data>
   <data name="Media.SyncLocalOnly" xml:space="preserve"><value>Только локально</value></data>
-  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>Элементы только локально показываются, если удалённых материалов не больше 200.</value></data>
+  <data name="Media.SyncLocalCached" xml:space="preserve"><value>Локальный кэш (удалённый статус неизвестен)</value></data>
+  <data name="Media.RemoteUnavailable" xml:space="preserve"><value>API Weixin недоступен. Показаны сохранённые локально материалы; файлы без кэша нельзя просмотреть.</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>Чтобы сократить вызовы API, подтверждённые локальные элементы отображаются, только если весь удалённый список помещается на одну страницу.</value></data>
   <data name="Media.UpdatedAt" xml:space="preserve"><value>Обновлено</value></data>
   <data name="Media.Actions" xml:space="preserve"><value>Действия</value></data>
   <data name="Media.Delete" xml:space="preserve"><value>Удалить</value></data>

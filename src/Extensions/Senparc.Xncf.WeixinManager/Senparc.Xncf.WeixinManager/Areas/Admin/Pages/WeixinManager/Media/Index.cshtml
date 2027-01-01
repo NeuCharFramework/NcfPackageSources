@@ -46,6 +46,9 @@
             </el-button>
             <input ref="upload" type="file" accept="image/bmp,image/gif,image/jpeg,image/png" style="display:none" @@change="uploadFile" />
         </div>
+        <el-alert v-if="!remoteAvailable" type="warning" :closable="false" show-icon
+                  :title="ncfST('Media.RemoteUnavailable')" :description="remoteError"
+                  style="margin-bottom: 12px;"></el-alert>
         <el-alert type="info" :closable="false" show-icon :title="ncfST('Media.TemporaryHint')" style="margin-bottom: 12px;"></el-alert>
         <div class="filter-container">
             <select v-model="temporaryType" class="el-input__inner filter-item">
@@ -94,7 +97,7 @@
             </el-table-column>
             <el-table-column :label="ncfST('Media.Actions')" width="100">
                 <template slot-scope="scope">
-                    <el-button size="mini" type="danger" :disabled="scope.row.syncState === 'local-only'" @@click="deleteMedia(scope.row)">{{ ncfST('Media.Delete') }}</el-button>
+                    <el-button size="mini" type="danger" :disabled="scope.row.syncState === 'local-only' || scope.row.syncState === 'local-fallback'" @@click="deleteMedia(scope.row)">{{ ncfST('Media.Delete') }}</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -139,13 +142,17 @@
                 temporaryType: 'image',
                 temporaryMediaId: '',
                 temporaryUploadedId: '',
-                localOnlyIncluded: true
+                localOnlyIncluded: true,
+                remoteAvailable: true,
+                remoteError: ''
             },
             created() { this.loadData(); },
             methods: {
                 loadData() {
                     if (!this.accountId) return;
                     this.loading = true;
+                    this.remoteAvailable = true;
+                    this.remoteError = '';
                     const query = '?handler=Ajax&uid=@Model.Uid&accountId='
                         + encodeURIComponent(this.accountId)
                         + '&mediaType=' + encodeURIComponent(this.mediaType)
@@ -158,6 +165,8 @@
                             this.counts = body.counts || this.counts;
                             this.total = body.total || 0;
                             this.localOnlyIncluded = body.localOnlyIncluded !== false;
+                            this.remoteAvailable = body.remoteAvailable !== false;
+                            this.remoteError = body.remoteError || '';
                         })
                         .finally(() => { this.loading = false; });
                 },
@@ -176,6 +185,7 @@
                     if (state === 'different') return ncfST('Media.SyncDifferent');
                     if (state === 'remote-only') return ncfST('Media.SyncRemoteOnly');
                     if (state === 'local-only') return ncfST('Media.SyncLocalOnly');
+                    if (state === 'local-fallback') return ncfST('Media.SyncLocalCached');
                     return state || '';
                 },
                 syncIcon(state) {

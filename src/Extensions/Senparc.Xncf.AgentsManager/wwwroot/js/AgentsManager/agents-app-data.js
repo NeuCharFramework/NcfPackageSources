@@ -99,6 +99,32 @@ var AgentsAppData = {
         }
       ],
       agentList: [],
+      listLoading: {
+        agent: false,
+        group: false,
+        task: false,
+        agentGroup: false,
+        agentTask: false,
+        groupTask: false,
+        agentGroupTask: false
+      },
+      listLoaded: {
+        agent: false,
+        group: false,
+        task: false,
+        agentGroup: false,
+        agentTask: false,
+        groupTask: false,
+        agentGroupTask: false
+      },
+      detailsLoading: {
+        agent: false,
+        group: false
+      },
+      detailsLoaded: {
+        agent: false,
+        task: false
+      },
       remoteAgentQueryList: {
         pageIndex: 0,
         pageSize: 0,

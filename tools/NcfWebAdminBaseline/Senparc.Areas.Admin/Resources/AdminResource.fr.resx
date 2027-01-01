@@ -167,6 +167,11 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>Retour à la source :</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>Page actuelle</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>Ouvrir côte à côte</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>Quitter la vue fractionnée</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Fixer ce volet</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Détacher ce volet</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Redimensionner les volets (flèches gauche/droite)</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Onglets vers la gauche</value>
   </data>

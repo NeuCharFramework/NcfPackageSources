@@ -958,7 +958,9 @@
   <data name="Media.SyncDifferent" xml:space="preserve"><value>有差异</value></data>
   <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>仅线上</value></data>
   <data name="Media.SyncLocalOnly" xml:space="preserve"><value>仅本地</value></data>
-  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>当前素材数量较多，仅本地项会在素材总数不超过 200 时显示。</value></data>
+  <data name="Media.SyncLocalCached" xml:space="preserve"><value>本地缓存（线上状态未知）</value></data>
+  <data name="Media.RemoteUnavailable" xml:space="preserve"><value>微信接口暂不可用，当前显示本地已保存的素材；未缓存的文件无法预览。</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>为减少接口调用，只有线上素材总数不超过当前页时才显示已确认的仅本地项。</value></data>
   <data name="Media.UpdatedAt" xml:space="preserve"><value>更新时间</value></data>
   <data name="Media.Actions" xml:space="preserve"><value>操作</value></data>
   <data name="Media.Delete" xml:space="preserve"><value>删除</value></data>

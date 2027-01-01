@@ -2,7 +2,11 @@
     name: 'sidebar-item',
     template: `         <!--最里面一层-->
                       <template v-if="!hasChildren">
-                            <el-menu-item :index="item.index" :data-menu-index="item.index" @click="link(item)">
+                            <el-menu-item :index="item.index"
+                                          :data-menu-index="item.index"
+                                          :class="{'admin-nav-xncf-module': item.isXncfModule}"
+                                          :style="xncfModuleStyle"
+                                          @click="link(item)">
                                   <template slot='title'>
                                         <i v-if="item.icon" :class="''+item.icon"></i>
                                         <i v-if="!item.icon" class="el-icon-s-help"></i>
@@ -71,17 +75,11 @@
             return Store.getters.isNavMenuSearching;
         },
         xncfModuleStyle() {
-            if (!this.item || !this.item.isXncfModule) {
+            if (!this.item || (!this.item.isXncfModule && !this.item.moduleUid)) {
                 return null;
             }
-
-            const colors = ['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#fb923c', '#4ade80'];
-            const key = String(this.item.moduleUid || this.item.id || this.item.index || this.item.menuName || '');
-            let hash = 0;
-            for (let index = 0; index < key.length; index += 1) {
-                hash = ((hash << 5) - hash + key.charCodeAt(index)) | 0;
-            }
-            return { '--admin-nav-xncf-color': colors[(hash >>> 0) % colors.length] };
+            const color = window.NcfAdminModuleColor.fromUid(this.item.moduleUid);
+            return color ? { '--admin-nav-xncf-color': color } : null;
         }
     },
     methods: {

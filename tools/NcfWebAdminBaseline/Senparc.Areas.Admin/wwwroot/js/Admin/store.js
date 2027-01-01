@@ -57,6 +57,10 @@ var Store = new Vuex.Store({
             tabs: [],
             maximized: false,
             maximizedTabId: '',
+            splitLeftId: '',
+            splitRightId: '',
+            splitPinnedId: '',
+            splitRatio: 50,
             contextMenu: {
                 visible: false,
                 x: 0,
@@ -134,16 +138,26 @@ var Store = new Vuex.Store({
             if (!state.adminTabs || !state.adminTabs.enabled) {
                 return [];
             }
+            var splitHasPinnedTab = state.adminTabs.tabs.some(function (tab) {
+                return (tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId)
+                    && tab.pinned;
+            });
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.isShell && tab.pinned;
+                var isSplitMember = tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId;
+                return !tab.isShell && (tab.pinned || (splitHasPinnedTab && isSplitMember));
             });
         },
         adminScrollableTabs: function (state) {
             if (!state.adminTabs || !state.adminTabs.enabled) {
                 return [];
             }
+            var splitHasPinnedTab = state.adminTabs.tabs.some(function (tab) {
+                return (tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId)
+                    && tab.pinned;
+            });
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.pinned;
+                var isSplitMember = tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId;
+                return !tab.pinned && !(splitHasPinnedTab && isSplitMember);
             });
         },
         adminTabContextTab: function (state) {
@@ -153,6 +167,10 @@ var Store = new Vuex.Store({
             return state.adminTabs.tabs.find(function (tab) {
                 return tab.id === state.adminTabs.contextMenu.tabId;
             }) || null;
+        },
+        adminTabContextInSplit: function (state) {
+            var tabId = state.adminTabs.contextMenu.tabId;
+            return tabId === state.adminTabs.splitLeftId || tabId === state.adminTabs.splitRightId;
         },
         navMenuRenderKey: function (state) {
             var keyword = String(state.navMenu.searchKeyword || '').trim();

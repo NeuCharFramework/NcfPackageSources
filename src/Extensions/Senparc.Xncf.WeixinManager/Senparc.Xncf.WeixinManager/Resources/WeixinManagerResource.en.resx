@@ -959,7 +959,9 @@
   <data name="Media.SyncDifferent" xml:space="preserve"><value>Different</value></data>
   <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>Online only</value></data>
   <data name="Media.SyncLocalOnly" xml:space="preserve"><value>Local only</value></data>
-  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>Local-only items are listed when the remote total is 200 or fewer.</value></data>
+  <data name="Media.SyncLocalCached" xml:space="preserve"><value>Local cache (remote status unknown)</value></data>
+  <data name="Media.RemoteUnavailable" xml:space="preserve"><value>The Weixin API is unavailable. Showing locally saved media; files that have not been cached cannot be previewed.</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>To reduce API calls, confirmed local-only items are shown only when the remote total fits on one page.</value></data>
   <data name="Media.UpdatedAt" xml:space="preserve"><value>Updated at</value></data>
   <data name="Media.Actions" xml:space="preserve"><value>Actions</value></data>
   <data name="Media.Delete" xml:space="preserve"><value>Delete</value></data>

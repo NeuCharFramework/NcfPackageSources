@@ -75,7 +75,9 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     await page.goto('http://admin.test/Admin/Index?ncfShell=1');
     for (const file of ['Senparc.Web/wwwroot/lib/vue/vue.js', 'Senparc.Web/wwwroot/lib/vuex.js',
         'Senparc.Web/wwwroot/lib/element-ui_2.13.2/element.js',
-        'Senparc.Areas.Admin/wwwroot/js/Admin/store.js', 'Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminTabs.js']) {
+        'Senparc.Areas.Admin/wwwroot/js/Admin/store.js',
+        'Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminModuleColor.js',
+        'Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminTabs.js']) {
         await page.addScriptTag({ path: path.join(site, file) });
     }
     const limit = await page.evaluate(() => {
@@ -123,4 +125,64 @@ test('overflow opens one document without reloading surviving Admin frames', asy
     await page.waitForFunction(() => frameLoads.length > 0);
     assert.deepEqual(await page.evaluate(() => frameLoads), ['/admin/page2/index']);
     assert.equal(await page.frameLocator('iframe:visible').locator('input').inputValue(), '');
+
+    const splitIds = await page.evaluate(() => {
+        const state = Store.state.adminTabs;
+        const unselected = state.tabs.filter(tab => !tab.isShell && tab.id !== state.activeId);
+        window.splitFrameDocs = new Map([...document.querySelectorAll('iframe.admin-tab-frame')]
+            .map(frame => [frame.dataset.tabId, frame.contentDocument]));
+        return {
+            activeId: state.activeId,
+            splitTargetId: unselected[unselected.length - 1].id,
+            otherId: unselected[unselected.length - 2].id
+        };
+    });
+    await page.locator(`.admin-page-tab[data-tab-id="${splitIds.splitTargetId}"]`).click({ button: 'right' });
+    await page.getByRole('menuitem', { name: '在左右分栏中打开' }).click();
+    await page.waitForFunction(() => document.querySelector('.admin-page-tab-split-mark') !== null);
+    assert.deepEqual(await page.evaluate(() => {
+        const state = Store.state.adminTabs;
+        return {
+            activeId: state.activeId,
+            pair: [state.splitLeftId, state.splitRightId].sort(),
+            shown: [...document.querySelectorAll('iframe.admin-tab-frame')]
+                .filter(frame => frame.style.display !== 'none')
+                .map(frame => frame.dataset.tabId)
+                .sort(),
+            reloaded: [...document.querySelectorAll('iframe.admin-tab-frame')]
+                .filter(frame => splitFrameDocs.has(frame.dataset.tabId)
+                    && splitFrameDocs.get(frame.dataset.tabId) !== frame.contentDocument)
+                .map(frame => frame.dataset.tabId)
+        };
+    }), {
+        activeId: splitIds.splitTargetId,
+        pair: [splitIds.activeId, splitIds.splitTargetId].sort(),
+        shown: [splitIds.activeId, splitIds.splitTargetId].sort(),
+        reloaded: []
+    });
+
+    await page.locator(`.admin-page-tab[data-tab-id="${splitIds.otherId}"] .admin-page-tab-main`).click();
+    await page.waitForFunction(() => !Store.state.adminTabs.splitLeftId);
+    await page.locator(`.admin-page-tab[data-tab-id="${splitIds.splitTargetId}"]`).click({ button: 'right' });
+    await page.getByRole('menuitem', { name: '在左右分栏中打开' }).click();
+    await page.waitForFunction(() => document.querySelector('.admin-page-tab-split-mark') !== null);
+    const fixedTabId = await page.evaluate(() => Store.state.adminTabs.splitLeftId);
+    await page.locator(`.admin-page-tab[data-tab-id="${fixedTabId}"]`).click({ button: 'right' });
+    await page.getByRole('menuitem', { name: '固定此分栏' }).click();
+    await page.evaluate(() => window.ncfOpenAdminPage('/Admin/TabFeatureCheck/Index', 'Feature check'));
+    await page.waitForFunction(() => document.querySelector(
+        'iframe[data-tab-id="/admin/tabfeaturecheck/index"]')?.contentDocument.body?.id === 'ready');
+    const ratioBefore = await page.evaluate(() => Store.state.adminTabs.splitRatio);
+    await page.locator('.admin-tab-split-divider').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => Store.state.adminTabs.splitRatio), ratioBefore + 2);
+    assert.deepEqual(await page.evaluate(() => ({
+        fixed: Store.state.adminTabs.splitPinnedId,
+        left: Store.state.adminTabs.splitLeftId,
+        right: Store.state.adminTabs.splitRightId
+    })), {
+        fixed: fixedTabId,
+        left: fixedTabId,
+        right: '/admin/tabfeaturecheck/index'
+    });
 });

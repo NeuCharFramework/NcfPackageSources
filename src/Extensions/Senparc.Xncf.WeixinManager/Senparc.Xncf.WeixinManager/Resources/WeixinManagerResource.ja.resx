@@ -1010,7 +1010,9 @@
   <data name="Media.SyncDifferent" xml:space="preserve"><value>差分あり</value></data>
   <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>オンラインのみ</value></data>
   <data name="Media.SyncLocalOnly" xml:space="preserve"><value>ローカルのみ</value></data>
-  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>リモート件数が 200 以下のときだけ、ローカルのみの項目を表示します。</value></data>
+  <data name="Media.SyncLocalCached" xml:space="preserve"><value>ローカルキャッシュ（オンライン状態不明）</value></data>
+  <data name="Media.RemoteUnavailable" xml:space="preserve"><value>Weixin API を利用できません。ローカル保存済みの素材を表示します。未キャッシュのファイルはプレビューできません。</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>API 呼び出しを減らすため、オンライン素材が1ページ以内の場合のみ、ローカルのみと確認できた項目を表示します。</value></data>
   <data name="Media.UpdatedAt" xml:space="preserve"><value>更新日時</value></data>
   <data name="Media.Actions" xml:space="preserve"><value>操作</value></data>
   <data name="Media.Delete" xml:space="preserve"><value>削除</value></data>

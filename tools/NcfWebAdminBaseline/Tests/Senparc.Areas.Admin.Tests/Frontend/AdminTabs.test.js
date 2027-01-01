@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const tabs = require('../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminTabs.js');
+const moduleColor = require('../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminModuleColor.js');
 
 const origin = 'http://ncf.local';
 const shellHref = origin + '/Admin/Index?ncfShell=1';
@@ -82,6 +83,108 @@ test('关闭当前标签后切到相邻标签，最后一个标签不能关闭',
     assert.equal(closed.tabs.some(function (tab) { return tab.id === '/admin/role/index'; }), false);
     const only = tabs.closeTab(initial(), '/admin/index');
     assert.equal(only.tabs.length, 1);
+});
+
+test('分栏会保留两个已加载的页面，并在普通标签切换时退出分栏', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    const split = tabs.splitTabs(state, '/admin/second/index').state;
+    assert.equal(split.splitLeftId, '/admin/third/index');
+    assert.equal(split.splitRightId, '/admin/second/index');
+    assert.equal(split.tabs.find(function (tab) { return tab.id === split.splitLeftId; }).loaded, true);
+    assert.equal(split.tabs.find(function (tab) { return tab.id === split.splitRightId; }).loaded, true);
+    assert.deepEqual(split.tabs.slice(2).map(function (tab) { return tab.id; }), [
+        '/admin/third/index',
+        '/admin/second/index'
+    ]);
+
+    const switched = tabs.activateTab(split, '/admin/first/index');
+    assert.equal(switched.activeId, '/admin/first/index');
+    assert.equal(switched.splitLeftId, '');
+    assert.equal(switched.splitRightId, '');
+});
+
+test('固定分栏后激活或打开其他标签会替换非固定侧，且固定侧始终在左侧', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    state = tabs.splitTabs(state, '/admin/second/index').state;
+    const pinned = tabs.toggleSplitPinned(state, state.splitRightId);
+    state = pinned.state;
+    assert.equal(pinned.pinned, true);
+    assert.equal(state.splitPinnedId, '/admin/second/index');
+    assert.equal(state.splitLeftId, '/admin/second/index');
+
+    state = tabs.activateTab(state, '/admin/first/index');
+    assert.equal(state.splitLeftId, '/admin/second/index');
+    assert.equal(state.splitRightId, '/admin/first/index');
+
+    state = tabs.openTab(state, '/Admin/Fourth/Index', '第四个', 4, 50, shellHref).state;
+    assert.equal(state.splitLeftId, '/admin/second/index');
+    assert.equal(state.splitRightId, '/admin/fourth/index');
+    assert.equal(state.activeId, '/admin/fourth/index');
+});
+
+test('分栏比例持久化时有边界，退出分栏会清除固定侧', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+    state = tabs.toggleSplitPinned(state, state.splitLeftId).state;
+    state.splitRatio = 99;
+
+    const restored = initial({
+        storedTabs: state.tabs.filter(function (tab) { return !tab.isShell; }),
+        activeId: state.activeId,
+        splitLeftId: state.splitLeftId,
+        splitRightId: state.splitRightId,
+        splitPinnedId: state.splitPinnedId,
+        splitRatio: state.splitRatio
+    });
+    assert.equal(restored.splitRatio, 76);
+    const exited = tabs.exitSplit(restored);
+    assert.equal(exited.splitPinnedId, '');
+    assert.equal(exited.splitLeftId, '');
+    assert.equal(exited.splitRightId, '');
+});
+
+test('不同固定状态的分栏标签在显示顺序中仍保持相邻', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/first/index').state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+
+    const leftIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitLeftId; });
+    const rightIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitRightId; });
+    assert.equal(state.tabs[leftIndex].pinned, true);
+    assert.equal(state.tabs[rightIndex].pinned, false);
+    assert.equal(rightIndex, leftIndex + 1);
+});
+
+test('拖动排序只影响同一分组，分栏标签作为一组移动', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    let reordered = tabs.reorderTab(state, '/admin/first/index', '/admin/third/index', true);
+    assert.deepEqual(reordered.tabs.map(function (tab) { return tab.id; }), [
+        '/admin/index',
+        '/admin/second/index',
+        '/admin/third/index',
+        '/admin/first/index'
+    ]);
+
+    state = tabs.splitTabs(state, '/admin/second/index').state;
+    reordered = tabs.reorderTab(state, state.splitLeftId, '/admin/first/index', true);
+    const ids = reordered.tabs.map(function (tab) { return tab.id; });
+    assert.equal(ids.indexOf(reordered.splitRightId), ids.indexOf(reordered.splitLeftId) + 1);
 });
 
 test('首页在标签状态中保持第一，并且不能关闭', function () {
@@ -179,7 +282,7 @@ test('XNCF 标签会携带模块名称、注册页面和稳定的 UID 颜色', f
     assert.equal(tab.moduleLinks.length, 3);
     assert.equal(tab.moduleLinks.some(function (link) { return link.title === 'Environment setup'; }), true);
     assert.equal(tab.accentColor, tabs.accentColorFromUid('sandbox'));
-    assert.match(tab.accentColor, /^hsl\(/);
+    assert.equal(tab.accentColor, moduleColor.fromUid('sandbox'));
 });
 
 test('iframe Element 通知会转发到顶层 Shell', function () {
@@ -214,10 +317,17 @@ test('独立页面通知在没有 Shell 时保持原行为', function () {
     assert.deepEqual(received, [{ message: '本地提醒' }]);
 });
 
-test('UID 配色会混合 GUID 各段，避免相同前缀导致颜色过于接近', function () {
+test('侧栏与顶部标签使用相同的模块 UID 色板', function () {
+    const uid = 'sandbox';
+    assert.equal(tabs.accentColorFromUid(uid), moduleColor.fromUid(uid));
+    assert.equal(tabs.accentColorFromUid(''), '#c0c4cc');
+});
+
+test('相同 UID 始终使用相同模块色，不同 UID 可落入不同色板颜色', function () {
     const prefix = '11111111-2222-3333-4444-';
-    const first = tabs.accentColorFromUid(prefix + '000000000001');
-    const second = tabs.accentColorFromUid(prefix + 'ffffffffffff');
+    const first = moduleColor.fromUid(prefix + '000000000001');
+    const second = moduleColor.fromUid(prefix + 'ffffffffffff');
+    assert.equal(first, moduleColor.fromUid(prefix + '000000000001'));
     assert.notEqual(first, second);
 });
 

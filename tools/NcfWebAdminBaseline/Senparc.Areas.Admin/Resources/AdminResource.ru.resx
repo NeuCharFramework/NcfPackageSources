@@ -167,6 +167,11 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>Вернуться к источнику:</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>Текущая страница</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>Открыть рядом</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>Выйти из режима разделения</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Закрепить эту панель</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Открепить эту панель</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Изменить ширину панелей (стрелки влево/вправо)</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Прокрутить вкладки влево</value>
   </data>

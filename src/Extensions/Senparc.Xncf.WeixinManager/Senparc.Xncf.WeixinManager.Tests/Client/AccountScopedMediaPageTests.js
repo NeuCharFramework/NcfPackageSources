@@ -57,6 +57,32 @@ test('switching Official Account media clears old account data before loading th
     assert.equal(model.items[0].mediaId, 'new-account-media');
 });
 
+test('media page displays locally cached items when the remote inventory is unavailable', async () => {
+    const { page, model, pending } = createPageModel(
+        '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Media/Index.cshtml',
+        'Index');
+
+    const load = model.loadData();
+    pending[0].resolve({
+        data: {
+            data: {
+                items: [{ mediaId: 'cached-media', syncState: 'local-fallback' }],
+                counts: { image: 1 },
+                total: 1,
+                remoteAvailable: false,
+                remoteError: 'quota exhausted'
+            }
+        }
+    });
+    await load;
+
+    assert.equal(model.items[0].mediaId, 'cached-media');
+    assert.equal(model.remoteAvailable, false);
+    assert.equal(model.remoteError, 'quota exhausted');
+    assert.match(page, /Media\.RemoteUnavailable/);
+    assert.match(page, /syncState === 'local-fallback'/);
+});
+
 test('switching Official Account drafts hides previous account items before loading', async () => {
     const { page, model, pending } = createPageModel(
         '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/Draft.cshtml',

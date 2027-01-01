@@ -845,6 +845,32 @@ var chatApp = new Vue({
       ? this.$el.querySelector('.admin-chat-container[v-cloak]')
       : null;
     if (chatRoot) chatRoot.removeAttribute('v-cloak');
+    const messagesContainer = this.$refs.messagesContainer;
+    if (messagesContainer) {
+      this.richPreviewLoadHandler = event => {
+        const frame = event.target;
+        if (frame && frame.matches && frame.matches('.chat-rich-preview-frame')) {
+          this.resizeRichPreviewFrame(frame);
+        }
+      };
+      messagesContainer.addEventListener('load', this.richPreviewLoadHandler, true);
+      if (typeof ResizeObserver === 'function') {
+        this.richPreviewResizeObserver = new ResizeObserver(entries => {
+          entries.forEach(entry => {
+            const previewDocument = entry.target.ownerDocument;
+            const frame = previewDocument && previewDocument.defaultView
+              ? previewDocument.defaultView.frameElement
+              : null;
+            if (frame) this.resizeRichPreviewFrame(frame);
+          });
+        });
+      }
+      this.richPreviewViewportResizeHandler = () => {
+        messagesContainer.querySelectorAll('.chat-rich-preview-frame')
+          .forEach(frame => this.resizeRichPreviewFrame(frame));
+      };
+      window.addEventListener('resize', this.richPreviewViewportResizeHandler);
+    }
     this.chatCommandResizeHandler = () => {
       if (this.chatCommandMenuOpen) this.positionSlashCommandPopover(this.chatCommandSuggestionsFor);
     };
@@ -950,6 +976,13 @@ var chatApp = new Vue({
     clearTimeout(this.messageRailCloseTimer);
     clearTimeout(this.historySearchTimer);
     clearTimeout(this.historySearchFlashTimer);
+    if (this.richPreviewLoadHandler && this.$refs.messagesContainer) {
+      this.$refs.messagesContainer.removeEventListener('load', this.richPreviewLoadHandler, true);
+    }
+    if (this.richPreviewViewportResizeHandler) {
+      window.removeEventListener('resize', this.richPreviewViewportResizeHandler);
+    }
+    if (this.richPreviewResizeObserver) this.richPreviewResizeObserver.disconnect();
     this.workspacePreviewResizeObserver.disconnect();
     Object.keys(this.sessionRuns).forEach((id) => {
       const controller = this.sessionRuns[id] && this.sessionRuns[id].controller;
@@ -3132,6 +3165,15 @@ var chatApp = new Vue({
       }[eventType] || eventType || '执行事件';
     },
 
+    trajectoryOutputSegmentNumber(event) {
+      if (!event || !Array.isArray(this.selectedTrajectoryEvents)) return 0;
+      return this.selectedTrajectoryEvents
+        .filter(item => item
+          && String(item.eventType || '').toLowerCase() === 'assistant.text'
+          && Number(item.sequence) <= Number(event.sequence))
+        .length;
+    },
+
     getFinalizedLiveAssistantOutputs() {
       return (this.liveTrajectoryEvents || [])
         .filter(event => event
@@ -3179,6 +3221,18 @@ var chatApp = new Vue({
       if (segments.length < 2) return [];
       const combinedContent = segments.map(segment => segment.content).join('\n\n').trim();
       return combinedContent === String(message.content || '').trim() ? segments : [];
+    },
+
+    displayedAssistantOutputSegments(message) {
+      const segments = this.getAssistantOutputSegments(message);
+      return segments.length > 1 && !message.outputSegmentsExpanded
+        ? [segments[segments.length - 1]]
+        : segments;
+    },
+
+    toggleAssistantOutputSegments(message) {
+      if (!message) return;
+      this.$set(message, 'outputSegmentsExpanded', !message.outputSegmentsExpanded);
     },
 
     canResumeMessage(message) {
@@ -6129,7 +6183,7 @@ var chatApp = new Vue({
       const safeKind = isSvg ? 'svg' : 'html';
       const documentHtml = `<!doctype html><html><head><meta charset="utf-8">`
         + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">`
-        + `<style>html,body{margin:0;width:100%;min-height:100%;box-sizing:border-box;background:#fff;color:#303133;font:14px/1.6 system-ui,sans-serif}body{padding:16px;overflow:auto}svg{max-width:100%;height:auto}img,video,canvas{max-width:100%}</style></head><body>${sanitized}</body></html>`;
+        + `<style>html,body{margin:0;width:100%;box-sizing:border-box;background:#fff;color:#303133;font:14px/1.6 system-ui,sans-serif}body{padding:16px;overflow:auto}svg{max-width:100%;height:auto}img,video,canvas{max-width:100%}</style></head><body>${sanitized}</body></html>`;
       const encodedSource = encodeURIComponent(sourceText);
       const encodedSrcdoc = this.escapeHtmlAttribute(documentHtml);
       const previewLabel = this.escapeHtmlText(ncfT('NeuCharChat.PromptPreview.Preview'));
@@ -6143,9 +6197,22 @@ var chatApp = new Vue({
         + `<button type="button" data-rich-action="toggle" aria-pressed="false"><i class="el-icon-view" aria-hidden="true"></i>${sourceLabel}</button>`
         + `<button type="button" data-rich-action="download"><i class="el-icon-download" aria-hidden="true"></i>${downloadLabel}</button>`
         + '</div></div>'
-        + `<iframe class="chat-rich-preview-frame" title="${title}" sandbox="" referrerpolicy="no-referrer" srcdoc="${encodedSrcdoc}"></iframe>`
+        + `<iframe class="chat-rich-preview-frame" title="${title}" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="${encodedSrcdoc}"></iframe>`
         + `<pre class="chat-rich-preview-source" hidden><code>${this.escapeHtmlText(sourceText)}</code></pre>`
         + '</section>';
+    },
+    resizeRichPreviewFrame(frame) {
+      const previewDocument = frame && frame.contentDocument;
+      if (!previewDocument || !previewDocument.body || !previewDocument.documentElement) return;
+
+      const maxHeight = Math.max(1, Math.floor(window.innerHeight * 0.67));
+      const contentHeight = Math.ceil(Math.max(
+        previewDocument.body.scrollHeight,
+        previewDocument.documentElement.scrollHeight));
+      frame.style.height = `${Math.min(maxHeight, Math.max(Math.min(260, maxHeight), contentHeight))}px`;
+      if (this.richPreviewResizeObserver) {
+        this.richPreviewResizeObserver.observe(previewDocument.body);
+      }
     },
     escapeHtmlText(value) {
       return String(value || '')

@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261231
 
+    Modified by: Senparc - 20270102
+    Change description: Avoid collection-parameter queries for single-user blacklist updates.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -181,19 +184,35 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
             var selectedIds = (userIds ?? Array.Empty<int>()).Where(id => id > 0).Distinct().ToArray();
             var selectedOpenIds = new List<string>();
+            List<WeixinUser> selectedUsers = null;
             if (selectedIds.Length > 0)
             {
-                var idBatch = selectedIds;
-                var users = await _users.GetFullListAsync(
-                        user => user.MpAccountId == accountId && idBatch.Contains(user.Id))
-                    .ConfigureAwait(false);
-                if (users.Count != selectedIds.Length)
+                if (selectedIds.Length == 1)
+                {
+                    var selectedId = selectedIds[0];
+                    var user = await _users.GetObjectAsync(
+                            item => item.MpAccountId == accountId && item.Id == selectedId,
+                            items => items.Include(item => item.UserTags_WeixinUsers))
+                        .ConfigureAwait(false);
+                    selectedUsers = user == null ? new List<WeixinUser>() : new List<WeixinUser> { user };
+                }
+                else
+                {
+                    var idBatch = selectedIds;
+                    selectedUsers = (await _users.GetFullListAsync(
+                            user => user.MpAccountId == accountId && idBatch.Contains(user.Id),
+                            users => users.Include(item => item.UserTags_WeixinUsers),
+                            null)
+                        .ConfigureAwait(false)).ToList();
+                }
+
+                if (selectedUsers.Count != selectedIds.Length)
                 {
                     throw new InvalidOperationException(WeixinManagerResource.Get(
                         "User.LoadFailed", "User selection changed."));
                 }
 
-                selectedOpenIds.AddRange(users.Select(user => user.OpenId));
+                selectedOpenIds.AddRange(selectedUsers.Select(user => user.OpenId));
             }
 
             if (openIds != null)
@@ -214,11 +233,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
 
             var openIdBatch = normalized.ToArray();
-            var localUsers = await _users.GetFullListAsync(
-                    user => user.MpAccountId == accountId && openIdBatch.Contains(user.OpenId),
-                    user => user.Include(item => item.UserTags_WeixinUsers),
-                    null)
-                .ConfigureAwait(false);
+            var localUsers = openIds == null && selectedUsers != null
+                ? selectedUsers
+                : (await _users.GetFullListAsync(
+                        user => user.MpAccountId == accountId && openIdBatch.Contains(user.OpenId),
+                        user => user.Include(item => item.UserTags_WeixinUsers),
+                        null)
+                    .ConfigureAwait(false)).ToList();
             foreach (var user in localUsers)
             {
                 user.SetBlacklisted(!remove);

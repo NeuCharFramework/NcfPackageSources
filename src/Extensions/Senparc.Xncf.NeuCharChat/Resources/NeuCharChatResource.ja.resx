@@ -1649,6 +1649,9 @@
   <data name="NeuCharChat.ResponseSegment.Jump" xml:space="preserve"><value>出力 {0} · 軌跡を表示</value></data>
   <data name="NeuCharChat.ResponseSegment.Final" xml:space="preserve"><value>最終出力 · 軌跡を表示</value></data>
   <data name="NeuCharChat.ResponseSegment.Confirmed" xml:space="preserve"><value>完了した出力 {0} · 軌跡を表示</value></data>
+  <data name="NeuCharChat.ResponseSegment.Expand" xml:space="preserve"><value>前の出力 {0} 件を表示</value></data>
+  <data name="NeuCharChat.ResponseSegment.Collapse" xml:space="preserve"><value>前の出力 {0} 件を非表示</value></data>
+  <data name="NeuCharChat.ResponseSegment.TraceNumber" xml:space="preserve"><value>出力 {0}</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>範囲 256–1000000（モデルの制限が適用されます）</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken は 256 から 1000000 の整数にしてください。</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ 移動 · Tab/Enter 選択 · 1–9 クイック選択</value></data>

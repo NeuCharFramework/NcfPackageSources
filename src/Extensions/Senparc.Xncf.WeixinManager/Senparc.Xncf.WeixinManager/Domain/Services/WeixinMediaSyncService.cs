@@ -7,6 +7,9 @@
 
     Created by: Senparc - 20261231
 
+    Modified by: Senparc - 20270102
+    Change description: Avoid redundant remote page scans and show cached media when the API is unavailable.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -23,6 +26,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 {
     public sealed record WeixinMediaSyncPageResult(
         bool Success,
+        bool RemoteAvailable,
         string MediaType,
         int Page,
         int PageSize,
@@ -82,32 +86,34 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         {
             var remote = await _inventory.ListAsync(
                 accountId, mediaType, page, pageSize, operatorName).ConfigureAwait(false);
+            var localAssets = await LoadLocalAssetsAsync(accountId).ConfigureAwait(false);
+            var localSnapshots = localAssets.Select(ToSnapshot).ToList();
             if (!remote.Success)
             {
-                return new WeixinMediaSyncPageResult(
-                    false, remote.MediaType, remote.Page, remote.PageSize, remote.TotalCount,
-                    remote.HasMore, false, remote.Counts, Array.Empty<WeixinMediaComparedItem>(),
-                    remote.ErrorCode, remote.ErrorMessage);
+                return CreateLocalFallbackResult(
+                    remote.MediaType,
+                    remote.Page,
+                    remote.PageSize,
+                    localSnapshots,
+                    GetLocalCounts(localAssets),
+                    remote.ErrorCode,
+                    remote.ErrorMessage);
             }
 
-            var localAssets = await LoadLocalAssetsAsync(accountId, remote.MediaType)
-                .ConfigureAwait(false);
-            var localSnapshots = localAssets.Select(ToSnapshot).ToList();
-            var includeLocalOnly = remote.TotalCount <= FullCompareLimit && page == 1;
-            HashSet<string> knownRemoteIds = null;
-            if (includeLocalOnly)
-            {
-                knownRemoteIds = await CollectRemoteMediaIdsAsync(
-                    accountId, remote, operatorName).ConfigureAwait(false);
-            }
+            var localTypes = LocalTypesFor(remote.MediaType);
+            localSnapshots = localSnapshots
+                .Where(z => localTypes.Contains(z.MediaType))
+                .ToList();
+            var includeLocalOnly = remote.TotalCount <= remote.PageSize && page == 1;
 
             var compared = WeixinMediaSyncComparer.ComparePage(
-                remote.Items, localSnapshots, knownRemoteIds, includeLocalOnly);
+                remote.Items, localSnapshots, null, includeLocalOnly);
 
             await PersistRemoteMetadataAsync(accountId, remote.Items, localAssets)
                 .ConfigureAwait(false);
 
             return new WeixinMediaSyncPageResult(
+                true,
                 true,
                 remote.MediaType,
                 remote.Page,
@@ -119,6 +125,52 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 compared,
                 null,
                 null);
+        }
+
+        internal static WeixinMediaSyncPageResult CreateLocalFallbackResult(
+            string mediaType,
+            int page,
+            int pageSize,
+            IReadOnlyList<WeixinMediaLocalSnapshot> localSnapshots,
+            WeixinMediaCounts counts,
+            string errorCode,
+            string errorMessage)
+        {
+            WeixinMediaInventoryService.GetOffset(page, pageSize);
+            var localTypes = LocalTypesFor(mediaType);
+            var matchingItems = (localSnapshots ?? Array.Empty<WeixinMediaLocalSnapshot>())
+                .Where(z => localTypes.Contains(z.MediaType))
+                .OrderBy(z => z.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(z => z.LocalId)
+                .ToList();
+            var pageItems = matchingItems
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(z => new WeixinMediaComparedItem(
+                    z.MediaId,
+                    z.MediaType,
+                    z.Name,
+                    z.Url,
+                    0,
+                    WeixinMediaSyncStates.LocalFallback,
+                    z.LocalId,
+                    z.HasLocalFile,
+                    WeixinMediaSyncComparer.RequiresLocalFile(z.MediaType) && z.HasLocalFile))
+                .ToList();
+
+            return new WeixinMediaSyncPageResult(
+                true,
+                false,
+                mediaType,
+                page,
+                pageSize,
+                matchingItems.Count,
+                (long)page * pageSize < matchingItems.Count,
+                false,
+                counts,
+                pageItems,
+                errorCode,
+                errorMessage);
         }
 
         public async Task<WeixinMediaPreviewResult> GetPreviewAsync(
@@ -302,52 +354,21 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             }
         }
 
-        private async Task<HashSet<string>> CollectRemoteMediaIdsAsync(
-            int accountId,
-            WeixinMediaInventoryResult firstPage,
-            string operatorName)
-        {
-            var ids = new HashSet<string>(
-                firstPage.Items.Select(z => z.MediaId).Where(z => !string.IsNullOrWhiteSpace(z)),
-                StringComparer.Ordinal);
-            var total = firstPage.TotalCount;
-            var pageSize = WeixinMediaInventoryService.MaximumPageSize;
-            var pages = (int)Math.Ceiling(total / (double)pageSize);
-            for (var page = 1; page <= pages; page++)
-            {
-                if (page == firstPage.Page)
-                {
-                    continue;
-                }
-
-                var next = await _inventory.ListAsync(
-                    accountId, firstPage.MediaType, page, pageSize, operatorName)
-                    .ConfigureAwait(false);
-                if (!next.Success)
-                {
-                    break;
-                }
-
-                foreach (var item in next.Items)
-                {
-                    if (!string.IsNullOrWhiteSpace(item.MediaId))
-                    {
-                        ids.Add(item.MediaId);
-                    }
-                }
-            }
-
-            return ids;
-        }
-
-        private async Task<List<WeixinMediaAsset>> LoadLocalAssetsAsync(int accountId, string mediaType)
-        {
-            var types = LocalTypesFor(mediaType);
-            return (await _assets.GetFullListAsync(
+        private async Task<List<WeixinMediaAsset>> LoadLocalAssetsAsync(int accountId)
+            => (await _assets.GetFullListAsync(
                     z => z.MpAccountId == accountId && z.Status == "active")
                 .ConfigureAwait(false))
-                .Where(z => types.Contains(z.MediaType))
                 .ToList();
+
+        private static WeixinMediaCounts GetLocalCounts(IReadOnlyList<WeixinMediaAsset> assets)
+        {
+            var localAssets = assets ?? Array.Empty<WeixinMediaAsset>();
+            return new WeixinMediaCounts(
+                localAssets.Count(z => LocalTypesFor("image").Contains(z.MediaType)),
+                localAssets.Count(z => LocalTypesFor("voice").Contains(z.MediaType)),
+                localAssets.Count(z => LocalTypesFor("video").Contains(z.MediaType)),
+                localAssets.Count(z => LocalTypesFor("thumb").Contains(z.MediaType)),
+                localAssets.Count(z => LocalTypesFor("news").Contains(z.MediaType)));
         }
 
         private async Task<WeixinMediaAsset> FindLocalAsync(int accountId, string mediaId)

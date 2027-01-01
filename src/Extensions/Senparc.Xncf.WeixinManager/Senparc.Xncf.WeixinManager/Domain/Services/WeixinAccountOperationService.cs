@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261231
     Change description: v1.1.2-preview.12 Add audited, account-scoped API quota queries.
 
+    Modified by: Senparc - 20270102
+    Change description: Include the Weixin permanent-media read endpoints in quota diagnostics.
+
 ----------------------------------------------------------------*/
 
 using Senparc.CO2NET.Trace;
@@ -49,7 +52,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         internal static IReadOnlyList<string> QuotaPaths(PlatformType platform) => platform switch
         {
             PlatformType.MP => ["/cgi-bin/user/get", "/cgi-bin/user/info", "/cgi-bin/menu/get",
-                "/cgi-bin/message/template/send", "/cgi-bin/draft/batchget", "/cgi-bin/material/batchget_material"],
+                "/cgi-bin/message/template/send", "/cgi-bin/draft/batchget", "/cgi-bin/material/batchget_material",
+                "/cgi-bin/material/get_material", "/cgi-bin/material/get_materialcount"],
             PlatformType.WxOpen => ["/cgi-bin/message/subscribe/send", "/wxa/generate_urllink",
                 "/wxa/generatescheme", "/wxa/getwxacodeunlimit", "/wxa/business/getuserphonenumber"],
             PlatformType.Open => ["/cgi-bin/component/api_create_preauthcode", "/cgi-bin/component/api_query_auth",

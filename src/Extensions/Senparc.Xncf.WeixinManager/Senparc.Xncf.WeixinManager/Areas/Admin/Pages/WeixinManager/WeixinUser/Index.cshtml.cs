@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: Log blacklist AJAX exceptions for diagnostics.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -404,6 +407,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                SenparcTrace.BaseExceptionLog(ex);
                 return Ok(new { }, false, ex.Message);
             }
         }
@@ -417,6 +421,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.WeixinManager
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                SenparcTrace.BaseExceptionLog(ex);
                 return Ok(new { }, false, ex.Message);
             }
         }

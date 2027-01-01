@@ -21,6 +21,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         public const string Different = "different";
         public const string RemoteOnly = "remote-only";
         public const string LocalOnly = "local-only";
+        public const string LocalFallback = "local-fallback";
     }
 
     public sealed record WeixinMediaLocalSnapshot(

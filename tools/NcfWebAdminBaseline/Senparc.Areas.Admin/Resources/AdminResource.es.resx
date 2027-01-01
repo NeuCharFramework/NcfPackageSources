@@ -167,6 +167,11 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>Volver al origen:</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>Página actual</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>Abrir en paneles laterales</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>Salir de la vista dividida</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Fijar este panel</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Desfijar este panel</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Redimensionar paneles (teclas de flecha izquierda/derecha)</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Desplazar pestañas a la izquierda</value>
   </data>

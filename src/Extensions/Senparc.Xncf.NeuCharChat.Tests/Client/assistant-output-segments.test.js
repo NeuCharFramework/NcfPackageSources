@@ -58,3 +58,68 @@ test('does not split when trajectory output does not exactly match the saved rep
 
   assert.equal(getAssistantOutputSegments([message], message).length, 0);
 });
+
+test('completed messages show only the final segment until earlier outputs are expanded', () => {
+  let options;
+  const context = {
+    window: { ChatLauncherMixin: {} },
+    Vue: function (value) { options = value; },
+    console
+  };
+  vm.runInNewContext(source, context);
+
+  const message = {
+    id: 4,
+    roleType: 1,
+    trajectoryId: 12,
+    trajectorySequence: 6,
+    content: 'First phase\n\nFinal phase',
+    trajectoryEvents: [
+      { sequence: 2, eventType: 'assistant.text', content: 'First phase' },
+      { sequence: 5, eventType: 'assistant.text', content: 'Final phase' }
+    ]
+  };
+  const app = {
+    messageList: [message],
+    $set(target, key, value) { target[key] = value; },
+    ...options.methods
+  };
+
+  assert.deepEqual(Array.from(app.displayedAssistantOutputSegments(message), segment => segment.content), [
+    'Final phase'
+  ]);
+  app.toggleAssistantOutputSegments(message);
+  assert.deepEqual(Array.from(app.displayedAssistantOutputSegments(message), segment => segment.content), [
+    'First phase',
+    'Final phase'
+  ]);
+  app.toggleAssistantOutputSegments(message);
+  assert.deepEqual(Array.from(app.displayedAssistantOutputSegments(message), segment => segment.content), [
+    'Final phase'
+  ]);
+});
+
+test('trajectory output segment numbers ignore non-output events', () => {
+  let options;
+  const context = {
+    window: { ChatLauncherMixin: {} },
+    Vue: function (value) { options = value; },
+    console
+  };
+  vm.runInNewContext(source, context);
+
+  const app = {
+    selectedTrajectoryEvents: [
+      { sequence: 1, eventType: 'request' },
+      { sequence: 2, eventType: 'assistant.text' },
+      { sequence: 3, eventType: 'tool.call' },
+      { sequence: 5, eventType: 'assistant.text' },
+      { sequence: 6, eventType: 'TextReasoningContent' },
+      { sequence: 8, eventType: 'assistant.text' }
+    ],
+    ...options.methods
+  };
+
+  assert.equal(app.trajectoryOutputSegmentNumber({ sequence: 5 }), 2);
+  assert.equal(app.trajectoryOutputSegmentNumber({ sequence: 8 }), 3);
+});

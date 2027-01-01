@@ -174,6 +174,9 @@ public class WeixinAccountOperationServiceTests
         var mp = WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.MP);
         var mini = WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.WxOpen);
         Assert.IsFalse(mp.Intersect(mini).Any());
+        CollectionAssert.IsSubsetOf(
+            new[] { "/cgi-bin/material/get_material", "/cgi-bin/material/get_materialcount" },
+            mp.ToArray());
         Assert.IsFalse(WeixinAccountOperationService.QuotaPaths(Senparc.Weixin.PlatformType.Work).Any());
         var path = mp.First();
         Assert.AreEqual(0, WeixinAccountOperationService.ReadQuota(path, 0, 10, 10, 0).Remaining);

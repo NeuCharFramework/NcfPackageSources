@@ -9,6 +9,18 @@ const componentsPath = path.resolve(
 const layoutCssPath = path.resolve(
     __dirname,
     '../../../Senparc.Areas.Admin/wwwroot/css/Admin/Shared/layout.css');
+const menuPageModelPath = path.resolve(
+    __dirname,
+    '../../../Senparc.Areas.Admin/Areas/Admin/Pages/Index.cshtml.cs');
+const modernSkinPath = path.resolve(
+    __dirname,
+    '../../../Senparc.Areas.Admin/wwwroot/css/Admin/Shared/AdminModernSkin.css');
+const moduleColorPath = path.resolve(
+    __dirname,
+    '../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminModuleColor.js');
+const navMenuScriptPath = path.resolve(
+    __dirname,
+    '../../../Senparc.Areas.Admin/wwwroot/js/Admin/navMenu.js');
 
 test('sidebar folders preserve preview expansion and keep a separate drill action', function () {
     const script = fs.readFileSync(componentsPath, 'utf8');
@@ -36,9 +48,49 @@ test('layout css keeps submenu actions spaced and reveals the preview control on
 test('XNCF module roots receive a stable color marker from their module UID', function () {
     const script = fs.readFileSync(componentsPath, 'utf8');
     const css = fs.readFileSync(layoutCssPath, 'utf8');
+    const menuPageModel = fs.readFileSync(menuPageModelPath, 'utf8');
+    const tabsScript = fs.readFileSync(
+        path.resolve(__dirname, '../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminTabs.js'),
+        'utf8');
+    const colorScript = fs.readFileSync(moduleColorPath, 'utf8');
 
     assert.match(script, /'admin-nav-xncf-module': item\.isXncfModule/);
-    assert.match(script, /this\.item\.moduleUid/);
+    assert.match(script, /window\.NcfAdminModuleColor\.fromUid\(this\.item\.moduleUid\)/);
     assert.match(script, /--admin-nav-xncf-color/);
+    assert.match(tabsScript, /moduleColor\.fromUid\(uid\)/);
+    assert.match(colorScript, /var colors = \['#60a5fa', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#fb923c', '#4ade80'\]/);
     assert.match(css, /\.admin-nav-xncf-module > \.el-submenu__title::before/);
+    assert.match(menuPageModel, /if \(xncfRegister != null\)\s*\{\s*xncfModuleMetadata\[item\.Id\] = \(item\.MenuName, xncfRegister\.Uid\);/);
+});
+
+test('XNCF modules without child pages retain direct navigation and display the module color marker', function () {
+    const script = fs.readFileSync(componentsPath, 'utf8');
+    const css = fs.readFileSync(layoutCssPath, 'utf8');
+
+    assert.match(script, /<el-menu-item[\s\S]*?'admin-nav-xncf-module': item\.isXncfModule[\s\S]*?@click="link\(item\)"/);
+    assert.match(css, /\.el-menu-item\.admin-nav-xncf-module::before/);
+});
+
+test('active module menu blends its module accent into purple, with purple fallback', function () {
+    const skin = fs.readFileSync(modernSkinPath, 'utf8');
+
+    assert.match(skin, /\.el-menu-item\.is-active\s*\{[\s\S]*linear-gradient\(135deg, var\(--admin-nav-xncf-color, #667eea\), rgba\(118, 75, 162, \.92\)\)/);
+});
+
+test('sidebar pins every scrolled-out ancestor of the first visible menu row', function () {
+    const script = fs.readFileSync(navMenuScriptPath, 'utf8');
+    const css = fs.readFileSync(layoutCssPath, 'utf8');
+    const darkTheme = fs.readFileSync(
+        path.resolve(__dirname, '../../../Senparc.Areas.Admin/wwwroot/css/Admin/Shared/AdminTheme.css'),
+        'utf8');
+
+    assert.match(script, /function stickyAncestorTitles\(scrollWrap\)/);
+    assert.match(script, /while \(submenu && scrollWrap\.contains\(submenu\)\)/);
+    assert.match(script, /ancestors\.push\(title\)/);
+    assert.match(script, /ancestors\.reverse\(\)/);
+    assert.match(script, /function updateStickyNavAncestors\(scrollWrap\)/);
+    assert.match(script, /new MutationObserver/);
+    assert.match(css, /\.admin-nav-sticky-ancestors\s*\{[\s\S]*position:\s*absolute/);
+    assert.match(css, /\.admin-nav-sticky-ancestor\s*>\s*\.el-submenu__title/);
+    assert.match(darkTheme, /html\[data-admin-theme="dark"\] \.admin-nav-sticky-ancestors/);
 });

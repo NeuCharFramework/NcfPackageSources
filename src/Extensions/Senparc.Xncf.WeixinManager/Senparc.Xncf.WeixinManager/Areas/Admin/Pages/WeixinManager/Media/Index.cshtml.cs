@@ -14,6 +14,9 @@
     Modified by: Senparc - 20261231
     Change description: Compare local and remote media, and preview cached files.
 
+    Modified by: Senparc - 20270102
+    Change description: Return cached media when remote inventory calls fail.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -88,6 +91,8 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Media
                     pageSize = result.PageSize,
                     total = result.TotalCount,
                     hasMore = result.HasMore,
+                    remoteAvailable = result.RemoteAvailable,
+                    remoteError = result.ErrorMessage,
                     localOnlyIncluded = result.LocalOnlyIncluded,
                     counts = new
                     {

@@ -167,6 +167,11 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>Back to source:</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>Current page</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>Open side by side</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>Exit split view</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Keep this pane fixed</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Unfix this pane</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Resize split view (left/right arrow keys)</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Scroll tabs left</value>
   </data>

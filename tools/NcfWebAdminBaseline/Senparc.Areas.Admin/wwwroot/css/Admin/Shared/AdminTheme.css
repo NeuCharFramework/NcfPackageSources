@@ -91,6 +91,11 @@ html[data-admin-theme="dark"] .el-aside-index {
     box-shadow: 8px 0 24px rgba(0, 0, 0, .24);
 }
 
+html[data-admin-theme="dark"] .admin-nav-sticky-ancestors {
+    background: rgba(27, 43, 69, .99);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .36);
+}
+
 html[data-admin-theme="dark"] .el-menu-item,
 html[data-admin-theme="dark"] .el-submenu__title {
     color: var(--admin-menu-text) !important;
@@ -134,6 +139,27 @@ html[data-admin-theme="dark"] .admin-page-tab.is-active {
     color: var(--admin-text) !important;
     background: var(--admin-surface) !important;
     border-bottom-color: var(--admin-surface) !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab.is-split-left,
+html[data-admin-theme="dark"] .admin-page-tab.is-split-right {
+    border-top-color: transparent !important;
+}
+
+html[data-admin-theme="dark"] .admin-page-tab-split-mark {
+    color: var(--admin-text) !important;
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-tab-split-divider > span {
+    background: rgba(183, 199, 222, .32);
+}
+
+html[data-admin-theme="dark"] .admin-tab-split-divider:hover > span,
+html[data-admin-theme="dark"] .admin-tab-split-divider:focus > span {
+    background: var(--admin-link);
+    box-shadow: 0 0 10px rgba(138, 184, 255, .62);
 }
 
 html[data-admin-theme="dark"] .admin-page-tab-main:hover,
@@ -1412,6 +1438,7 @@ html[data-admin-theme="dark"] .admin-chat-container :where(
     .live-answer-preview,
     .live-thinking-preview,
     .live-confirmed-output,
+    .chat-response-collapse-toggle,
     .chat-inline-settings,
     .chat-advanced-settings,
     .chat-inline-settings-panel,
@@ -1920,10 +1947,16 @@ html[data-admin-theme="dark"] .admin-chat-container :where(
     .trajectory-detail-head,
     .live-trajectory-event-title,
     .live-confirmed-output-trace,
-    .chat-response-segment-divider
+    .chat-response-segment-divider,
+    .trajectory-output-segment-badge,
+    .chat-response-collapse-toggle
 ) {
     color: var(--chat-text-secondary) !important;
     border-color: var(--chat-border) !important;
+}
+
+html[data-admin-theme="dark"] .admin-chat-container .trajectory-output-segment-badge {
+    background: var(--chat-surface-muted);
 }
 
 /* NeuCharPivot uses several independent page-specific style sheets. Keep
