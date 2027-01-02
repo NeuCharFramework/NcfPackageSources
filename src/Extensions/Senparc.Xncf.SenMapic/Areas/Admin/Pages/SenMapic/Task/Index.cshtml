@@ -6,7 +6,7 @@
 }
 
 @await Html.PartialAsync("_DocHelpStandalone", "crawler.tasks")
-<div class="admin-site">
+<div class="admin-site senmapic-task-page">
     <div class="admin-site-header">
         <el-breadcrumb separator="/">
             <el-breadcrumb-item>@XR["Area.Home"]</el-breadcrumb-item>
@@ -15,27 +15,35 @@
     </div>
 
     <div class="admin-site-content">
-        <div class="admin-site-content-header">
-            <el-button type="primary" size="small" @@click="handleAdd">@XR["Task.Create"]</el-button>
+        <div class="task-page-heading">
+            <h1>@XR["Task.Management"]</h1>
+            <div class="task-page-actions">
+                <el-button type="danger" plain icon="el-icon-delete" :disabled="selectedTasks.length === 0" @@click="handleDeleteSelected">
+                    @XR["Task.DeleteSelected"]<span v-if="selectedTasks.length"> ({{ selectedTasks.length }})</span>
+                </el-button>
+                <el-button type="primary" icon="el-icon-plus" @@click="handleAdd">@XR["Task.Create"]</el-button>
+            </div>
         </div>
 
-        <div class="admin-site-content-body">
-            <el-table :data="tableData" style="width: 100%" v-loading="loading">
-                <el-table-column prop="name" label="@XR["Task.Name"]" width="180"></el-table-column>
-                <el-table-column prop="startUrl" label="@XR["Task.StartUrl"]" width="280"></el-table-column>
-                <el-table-column prop="maxThread" label="@XR["Task.MaxThreads"]" width="120"></el-table-column>
-                <el-table-column prop="maxBuildMinutes" label="@XR["Task.MaxCrawlMinutes"]" width="160"></el-table-column>
-                <el-table-column prop="maxDeep" label="@XR["Task.MaxDepth"]" width="120"></el-table-column>
-                <el-table-column prop="maxPageCount" label="@XR["Task.MaxPages"]" width="120"></el-table-column>
-                <el-table-column prop="crawledPages" label="@XR["Task.CrawledPages"]" width="140"></el-table-column>
+        <div class="task-table-card">
+            <el-table ref="taskTable" :data="pagedTasks" row-key="id" stripe border style="width: 100%"
+                      v-loading="loading" @@selection-change="handleSelectionChange">
+                <el-table-column type="selection" width="52" fixed="left" :selectable="isTaskSelectable" reserve-selection></el-table-column>
+                <el-table-column prop="name" label="@XR["Task.Name"]" width="180" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="startUrl" label="@XR["Task.StartUrl"]" min-width="260" show-overflow-tooltip></el-table-column>
+                <el-table-column prop="maxThread" label="@XR["Task.MaxThreads"]" width="120" align="center"></el-table-column>
+                <el-table-column prop="maxBuildMinutes" label="@XR["Task.MaxCrawlMinutes"]" width="160" align="center"></el-table-column>
+                <el-table-column prop="maxDeep" label="@XR["Task.MaxDepth"]" width="120" align="center"></el-table-column>
+                <el-table-column prop="maxPageCount" label="@XR["Task.MaxPages"]" width="120" align="center"></el-table-column>
+                <el-table-column prop="crawledPages" label="@XR["Task.CrawledPages"]" width="140" align="center"></el-table-column>
                 <el-table-column prop="startTime" label="@XR["Task.StartTime"]" min-width="170"></el-table-column>
                 <el-table-column prop="endTime" label="@XR["Task.EndTime"]" min-width="170"></el-table-column>
-                <el-table-column prop="status" label="@XR["Common.Status"]" width="120">
+                <el-table-column prop="status" label="@XR["Common.Status"]" width="120" align="center">
                     <template slot-scope="scope">
                         <el-tag :type="getStatusType(scope.row.status)">{{getStatusText(scope.row.status)}}</el-tag>
                     </template>
                 </el-table-column>
-                <el-table-column label="@XR["Common.Actions"]" width="290">
+                <el-table-column label="@XR["Common.Actions"]" width="270" fixed="right" align="center" class-name="task-actions-column">
                     <template slot-scope="scope">
                         <el-button size="mini" type="info" icon="el-icon-view" @@click="handleDetail(scope.row)">@XR["Task.Detail"]</el-button>
                         <el-button size="mini" type="primary" @@click="handleStart(scope.row)"
@@ -46,6 +54,18 @@
                 </el-table-column>
             </el-table>
             <el-empty v-if="!loading && tableData.length === 0" :description="'@XR["Task.NoTasks"]'"></el-empty>
+            <div v-if="tableData.length" class="task-pagination">
+                <el-pagination
+                    background
+                    :current-page.sync="currentPage"
+                    :page-size.sync="pageSize"
+                    :page-sizes="[10, 20, 50, 100]"
+                    :total="tableData.length"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    @@current-change="handleCurrentChange"
+                    @@size-change="handleSizeChange">
+                </el-pagination>
+            </div>
         </div>
     </div>
 
@@ -97,4 +117,90 @@
         };
     </script>
     <script src="~/js/SenMapic/task.js"></script>
+    <style>
+        .senmapic-task-page .admin-site-header {
+            padding-bottom: 10px;
+        }
+
+        .senmapic-task-page .task-page-heading {
+            align-items: center;
+            border-bottom: 1px solid var(--admin-border, #ebeef5);
+            display: flex;
+            gap: 16px;
+            justify-content: space-between;
+            margin: 2px 0 18px;
+            padding: 0 0 16px;
+        }
+
+        .senmapic-task-page .task-page-heading h1 {
+            color: var(--admin-text, #303133);
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.35;
+            margin: 0;
+        }
+
+        .senmapic-task-page .task-page-actions {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .senmapic-task-page .task-table-card {
+            background: var(--admin-surface, #fff);
+            border: 1px solid var(--admin-border, #ebeef5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .senmapic-task-page .task-table-card > .el-table {
+            border: 0;
+        }
+
+        .senmapic-task-page .task-pagination {
+            background: var(--admin-surface, #fff);
+            border-top: 1px solid var(--admin-border, #ebeef5);
+            bottom: 0;
+            display: flex;
+            justify-content: flex-end;
+            padding: 12px 16px;
+            position: sticky;
+            z-index: 3;
+        }
+
+        .senmapic-task-page .task-pagination .el-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: flex-end;
+        }
+
+        .senmapic-task-page .task-actions-column .cell {
+            white-space: nowrap;
+        }
+
+        .senmapic-task-page .task-actions-column .el-button + .el-button {
+            margin-left: 4px;
+        }
+
+        @@media (max-width: 640px) {
+            .senmapic-task-page .task-page-heading {
+                align-items: flex-start;
+            }
+
+            .senmapic-task-page .task-page-actions {
+                justify-content: flex-end;
+            }
+
+            .senmapic-task-page .task-page-heading h1 {
+                font-size: 19px;
+            }
+
+            .senmapic-task-page .task-pagination,
+            .senmapic-task-page .task-pagination .el-pagination {
+                justify-content: center;
+            }
+        }
+    </style>
 }

@@ -249,6 +249,11 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>Удалить эту задачу?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Удалить выбранные</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>Задача, результаты обхода и сохранённые страницы в App_Data будут удалены без возможности восстановления. Продолжить?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>Выбранные задачи, результаты обхода и связанные страницы в App_Data будут удалены без возможности восстановления. Продолжить?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Выберите от 1 до 100 задач, которые можно удалить.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>Выбранная задача не найдена или уже удалена. Обновите список и повторите попытку.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Удалено успешно</value>
   </data>

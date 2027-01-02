@@ -249,6 +249,11 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>¿Eliminar esta tarea?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Eliminar seleccionadas</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>Esta tarea, sus resultados y los archivos guardados en App_Data se eliminarán permanentemente y no se podrán recuperar. ¿Continuar?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>Las tareas seleccionadas, sus resultados y los archivos asociados de App_Data se eliminarán permanentemente y no se podrán recuperar. ¿Continuar?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Seleccione entre 1 y 100 tareas que se puedan eliminar.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>No se encontró una tarea seleccionada o ya se eliminó. Actualice la lista e inténtelo de nuevo.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Eliminado correctamente</value>
   </data>

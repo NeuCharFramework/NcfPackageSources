@@ -249,6 +249,11 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>このタスクを削除しますか？</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>選択項目を削除</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>このタスク、クロール結果、および App_Data に保存されたページファイルは完全に削除され、復元できません。続行しますか？</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>選択したタスク、クロール結果、および App_Data 内の関連ページファイルは完全に削除され、復元できません。続行しますか？</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>削除可能なタスクを 1～100 件選択してください。</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>選択したタスクが見つからないか、すでに削除されています。リストを更新して再試行してください。</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>削除しました</value>
   </data>

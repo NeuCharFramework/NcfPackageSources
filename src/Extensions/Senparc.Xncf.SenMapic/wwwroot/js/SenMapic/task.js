@@ -4,6 +4,9 @@ new Vue({
         return {
             loading: false,
             tableData: [],
+            selectedTasks: [],
+            currentPage: 1,
+            pageSize: 20,
             dialogVisible: false,
             dialogTitle: '',
             form: {
@@ -24,6 +27,12 @@ new Vue({
                     { required: true, message: ncfT('SenMapic.Validation.EnterStartUrl'), trigger: 'blur' }
                 ]
             }
+        }
+    },
+    computed: {
+        pagedTasks() {
+            const start = (this.currentPage - 1) * this.pageSize
+            return this.tableData.slice(start, start + this.pageSize)
         }
     },
     created() {
@@ -56,6 +65,9 @@ new Vue({
             try {
                 const res = await service.get('/Admin/SenMapic/Task/Index?handler=List')
                 this.tableData = res.data.data
+                this.selectedTasks = []
+                this.currentPage = Math.min(this.currentPage, Math.max(1, Math.ceil(this.tableData.length / this.pageSize)))
+                this.$nextTick(() => this.$refs.taskTable?.clearSelection())
             } catch (error) {
                 this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.LoadTasksFailed'))
             } finally {
@@ -75,6 +87,19 @@ new Vue({
                 saveHtmlToAppData: false,
                 startImmediately: false
             }
+        },
+        handleCurrentChange(page) {
+            this.currentPage = page
+        },
+        handleSizeChange(size) {
+            this.pageSize = size
+            this.currentPage = 1
+        },
+        handleSelectionChange(selection) {
+            this.selectedTasks = selection
+        },
+        isTaskSelectable(row) {
+            return row.status !== 1
         },
         async handleSubmit() {
             this.$refs.form.validate(async (valid) => {
@@ -109,14 +134,38 @@ new Vue({
         },
         async handleDelete(row) {
             try {
-                await this.$confirm(ncfT('SenMapic.Message.ConfirmDeleteTask'), ncfT('SenMapic.Common.Prompt'), {
+                await this.$confirm(ncfT('SenMapic.Message.ConfirmDeleteTaskWithFiles'), ncfT('SenMapic.Common.Prompt'), {
                     type: 'warning'
                 })
                 await service.post(`/Admin/SenMapic/Task/Index?handler=Delete&id=${row.id}`)
                 this.$message.success(ncfT('SenMapic.Message.DeleteSucceeded'))
                 this.getList()
             } catch (error) {
-                if (error !== 'cancel') {
+                if (error !== 'cancel' && error !== 'close') {
+                    this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.DeleteFailed'))
+                }
+            }
+        },
+        async handleDeleteSelected() {
+            const ids = this.selectedTasks.map(task => task.id)
+            if (!ids.length) return
+            if (ids.length > 100) {
+                this.$message.warning(ncfT('SenMapic.Message.InvalidTaskSelection'))
+                return
+            }
+
+            try {
+                await this.$confirm(
+                    `${ncfT('SenMapic.Message.ConfirmDeleteSelectedTasksWithFiles')} (${ids.length})`,
+                    ncfT('SenMapic.Common.Prompt'),
+                    { type: 'warning', confirmButtonText: ncfT('SenMapic.Task.DeleteSelected') }
+                )
+                await service.post('/Admin/SenMapic/Task/Index?handler=DeleteSelected', { ids })
+                this.$message.success(ncfT('SenMapic.Message.DeleteSucceeded'))
+                this.$refs.taskTable.clearSelection()
+                await this.getList()
+            } catch (error) {
+                if (error !== 'cancel' && error !== 'close') {
                     this.$message.error(error.response?.data?.message || ncfT('SenMapic.Message.DeleteFailed'))
                 }
             }

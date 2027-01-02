@@ -16,6 +16,9 @@
     Modified by: Senparc - 20270102
     Change description: Capture bounded, owner-scoped manual crawl content for Chat analysis.
 
+    Modified by: Senparc - 20270102
+    Change description: Store saved manual-task pages in the task-owned App_Data directory.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -136,7 +139,6 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                 return StatusCode(409, new { message = SenMapicResource.Get("Manual.DuplicateRun") });
             }
 
-            var saveDirectory = Path.Combine(_environment.ContentRootPath, "App_Data", "SenMapic", "ManualCrawls", runId);
             SenMapicTask task = null;
             var adminId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
 
@@ -152,7 +154,8 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                         request.MaxBuildMinutes,
                         request.MaxDeep,
                         request.MaxPageCount,
-                        startImmediately: false);
+                        startImmediately: false,
+                        saveHtmlToAppData: request.SaveHtml);
                     await _taskService.BeginManualTaskAsync(task);
                     progress.SetTaskId(task.Id);
                 }
@@ -176,6 +179,10 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
 
                 if (request.SaveHtml)
                 {
+                    var relativeHtmlDirectory = task == null
+                        ? Path.Combine("App_Data", "SenMapic", "ManualCrawls", runId)
+                        : Path.Combine("App_Data", "SenMapic", "Tasks", task.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    var saveDirectory = Path.Combine(_environment.ContentRootPath, relativeHtmlDirectory);
                     Directory.CreateDirectory(saveDirectory);
                     foreach (var item in results.Values.Where(item => !string.IsNullOrEmpty(item.Html)))
                     {
@@ -184,10 +191,10 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                             Path.Combine(saveDirectory, fileName),
                             item.Html,
                             new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-                        progress.SetSavedHtmlPath(item.Url, Path.Combine("App_Data", "SenMapic", "ManualCrawls", runId, fileName)
+                        progress.SetSavedHtmlPath(item.Url, Path.Combine(relativeHtmlDirectory, fileName)
                             .Replace(Path.DirectorySeparatorChar, '/'));
                     }
-                    progress.SetSavedHtmlDirectory(Path.Combine("App_Data", "SenMapic", "ManualCrawls", runId)
+                    progress.SetSavedHtmlDirectory(relativeHtmlDirectory
                         .Replace(Path.DirectorySeparatorChar, '/'));
                 }
 

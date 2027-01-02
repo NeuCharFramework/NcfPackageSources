@@ -249,6 +249,11 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>Delete this task?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>This task, its crawl results, and saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>The selected tasks, crawl results, and associated saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Select between 1 and 100 tasks that can be deleted.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>A selected task was not found or has already been deleted. Refresh the list and try again.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Deleted successfully</value>
   </data>

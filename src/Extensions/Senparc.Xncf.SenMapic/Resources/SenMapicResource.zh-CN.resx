@@ -249,6 +249,11 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>确认删除该任务？</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>批量删除</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>该任务、采集结果及 App_Data 下保存的网页文件都会被永久删除，无法恢复。是否继续？</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>所选任务、采集结果及 App_Data 下对应的网页文件都会被永久删除，无法恢复。是否继续？</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>请选择 1 到 100 个可删除的任务。</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>所选任务不存在或已被删除，请刷新列表后重试。</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>删除成功</value>
   </data>
