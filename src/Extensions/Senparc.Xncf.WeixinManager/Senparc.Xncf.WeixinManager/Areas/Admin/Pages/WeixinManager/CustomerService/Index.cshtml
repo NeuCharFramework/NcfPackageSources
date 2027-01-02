@@ -47,7 +47,10 @@
                           :description="ncfST('CustomerService.CallbackAvailableHandlers') + ': ' + (registeredMessageHandlerNames.join(', ') || '-')"
                           style="margin-bottom:12px;"></el-alert>
                 <el-alert v-else type="success" :closable="false" show-icon
-                          :title="ncfST('CustomerService.CallbackReady')"
+                          :title="callbackReadyTitle()"
+                          style="margin-bottom:12px;"></el-alert>
+                <el-alert type="info" :closable="false" show-icon
+                          :title="ncfST('CustomerService.CallbackBuiltInInfo')"
                           style="margin-bottom:12px;"></el-alert>
                 <div class="customer-service-callback-url">
                     <el-input :value="callbackUrl" readonly>
@@ -366,6 +369,7 @@
                 registeredMessageHandlerNames: @Html.Raw(JsonSerializer.Serialize(
                     Model.RegisteredMessageHandlerNames,
                     new JsonSerializerOptions(JsonSerializerDefaults.Web))),
+                builtInMessageHandlerAvailable: @Model.BuiltInMessageHandlerAvailable.ToString().ToLowerInvariant(),
                 pendingOpenId: @Html.Raw(JsonSerializer.Serialize(Model.InitialOpenId ?? string.Empty)),
                 status: 'open',
                 keyword: '',
@@ -407,7 +411,16 @@
                 },
                 selectedHandlerRegistered() {
                     const account = this.selectedAccount();
-                    return !!account && this.registeredMessageHandlerNames.includes(account.name);
+                    return !!account && (
+                        this.registeredMessageHandlerNames.includes(account.name)
+                        || this.builtInMessageHandlerAvailable
+                    );
+                },
+                callbackReadyTitle() {
+                    const account = this.selectedAccount();
+                    return account && this.registeredMessageHandlerNames.includes(account.name)
+                        ? ncfST('CustomerService.CallbackCustomHandlerReady')
+                        : ncfST('CustomerService.CallbackBuiltInHandlerReady');
                 },
                 callbackUrl() {
                     const account = this.selectedAccount();

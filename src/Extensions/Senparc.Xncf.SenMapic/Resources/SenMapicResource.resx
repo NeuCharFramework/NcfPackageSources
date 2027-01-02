@@ -368,5 +368,16 @@
   <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>查看发现的页面、响应时间、页面大小和汇总统计。</value></data>
   <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>管理任务</value></data>
   <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>保存爬取记录，查看任务详情，并在需要时暂停或停止。</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>分析 SenMapic 爬取结果</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>选择已完成任务或手动爬取会话，并输入分析问题</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>已保存任务</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>选择已完成或已停止的爬取任务</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>手动爬取</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>选择当前管理员会话中的已完成手动爬取</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>分析问题</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>针对已爬取页面提问</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>总结网站主题和关键信息，并引用证据网址</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>分析爬取内容</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>压缩并检索已完成 SenMapic 爬取内容，供 AI 分析和引用页面网址。</value></data>
 
 </root>

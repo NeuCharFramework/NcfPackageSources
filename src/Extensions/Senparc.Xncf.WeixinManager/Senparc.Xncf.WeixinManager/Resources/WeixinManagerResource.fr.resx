@@ -496,16 +496,19 @@
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
   <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>Configuration et test des messages entrants</value></data>
   <data name="CustomerService.CallbackReady" xml:space="preserve"><value>Le nom de ce compte correspond à un MessageHandler enregistré.</value></data>
+  <data name="CustomerService.CallbackBuiltInHandlerReady" xml:space="preserve"><value>Le MessageHandler intégré recevra les messages de ce compte.</value></data>
+  <data name="CustomerService.CallbackCustomHandlerReady" xml:space="preserve"><value>Ce nom correspond à un MessageHandler personnalisé, qui sera prioritaire.</value></data>
+  <data name="CustomerService.CallbackBuiltInInfo" xml:space="preserve"><value>Le gestionnaire intégré lit automatiquement Token et EncodingAESKey du compte sélectionné. Il enregistre les clics de menu, événements et messages texte, image, vocal, vidéo, localisation, lien et fichier. Il est utilisé sans gestionnaire personnalisé correspondant ; le texte non reconnu n'utilise l'IA que si PromptRangeCode est configuré.</value></data>
   <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>Le nom du compte ne correspond à aucun MessageHandler enregistré. Cette URL ne recevra pas de messages ; vérifiez la configuration.</value></data>
   <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>Noms des MessageHandler enregistrés</value></data>
   <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>Copier l’URL</value></data>
   <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>URL de rappel copiée</value></data>
   <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>Copie impossible. Sélectionnez et copiez l’URL manuellement.</value></data>
-  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Collez l’URL dans WeChat Official Account Platform, sous Settings and Development → Basic Configuration → Server Configuration. Le Token et l’EncodingAESKey doivent correspondre au compte NCF et le serveur doit être accessible publiquement en HTTPS.</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Collez l’URL dans WeChat Official Account Platform, sous Settings and Development → Basic Configuration → Server Configuration. NCF lit automatiquement le Token et l’EncodingAESKey de ce compte ; saisissez les mêmes valeurs dans WeChat. Le serveur doit être accessible publiquement en HTTPS.</value></data>
   <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>Ouvrir les paramètres du compte</value></data>
   <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>Enregistrez et validez la vérification WeChat. Ouvrir cette URL dans un navigateur ne constitue pas un test ; WeChat la vérifie avec une requête signée.</value></data>
   <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>Depuis un compte WeChat abonné, envoyez le texte NCF_RECEIVE_TEST. Attendez l’actualisation automatique ou cliquez sur Actualiser ; la conversation et le message entrant doivent apparaître ici.</value></data>
-  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Avant le test, créez et activez un flux de mot-clé NCF_RECEIVE_TEST avec uniquement l’action Marquer comme traité. Les messages sans correspondance peuvent continuer vers le gestionnaire IA par défaut.</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Avant le test, créez et activez un flux de mot-clé NCF_RECEIVE_TEST avec uniquement l’action Marquer comme traité. Le texte non reconnu n’est envoyé à l’IA que si PromptRangeCode est configuré pour ce compte ; sinon, il est enregistré sans réponse automatique.</value></data>
   <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>Configurez et activez d’abord un compte officiel pour générer une URL de réception.</value></data>
   <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>Ouvrir Message Handler pour configurer le flux de test</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>

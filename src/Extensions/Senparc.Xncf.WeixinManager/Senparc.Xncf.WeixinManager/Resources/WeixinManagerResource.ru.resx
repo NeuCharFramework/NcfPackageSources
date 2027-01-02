@@ -496,16 +496,19 @@
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
   <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>Настройка и проверка входящих сообщений</value></data>
   <data name="CustomerService.CallbackReady" xml:space="preserve"><value>Имя этой учётной записи совпадает с зарегистрированным MessageHandler.</value></data>
+  <data name="CustomerService.CallbackBuiltInHandlerReady" xml:space="preserve"><value>Входящие сообщения будет принимать встроенный MessageHandler.</value></data>
+  <data name="CustomerService.CallbackCustomHandlerReady" xml:space="preserve"><value>Имя совпадает с пользовательским MessageHandler, который имеет приоритет.</value></data>
+  <data name="CustomerService.CallbackBuiltInInfo" xml:space="preserve"><value>Встроенный обработчик автоматически читает Token и EncodingAESKey выбранной учётной записи. Он сохраняет нажатия меню, события и текстовые, графические, голосовые, видео-, геолокационные сообщения, ссылки и файлы. Он используется, если пользовательский обработчик не совпал; текст передаётся ИИ только при настроенном PromptRangeCode.</value></data>
   <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>Имя учётной записи не совпадает с зарегистрированным MessageHandler. Этот URL не будет принимать сообщения; проверьте настройки.</value></data>
   <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>Зарегистрированные имена MessageHandler</value></data>
   <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>Скопировать URL</value></data>
   <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>URL обратного вызова скопирован</value></data>
   <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>Не удалось скопировать. Выделите URL и скопируйте вручную.</value></data>
-  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Вставьте URL в WeChat Official Account Platform: Settings and Development → Basic Configuration → Server Configuration. Token и EncodingAESKey должны совпадать с настройками NCF; сервер должен быть доступен из интернета по HTTPS.</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Вставьте URL в WeChat Official Account Platform: Settings and Development → Basic Configuration → Server Configuration. NCF автоматически читает Token и EncodingAESKey этой учётной записи; укажите в WeChat те же значения. Сервер должен быть доступен из интернета по HTTPS.</value></data>
   <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>Открыть настройки аккаунта</value></data>
   <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>Сохраните настройки и пройдите проверку WeChat. Открытие URL в браузере не является тестом: WeChat проверяет его подписанным запросом.</value></data>
   <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>С аккаунта WeChat, подписанного на эту страницу, отправьте текст NCF_RECEIVE_TEST. Дождитесь автообновления или нажмите «Обновить»; здесь должны появиться диалог и входящее сообщение.</value></data>
-  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Перед тестом создайте и включите в Message Handler правило для ключевого слова NCF_RECEIVE_TEST только с действием «Отметить обработанным». Несовпавшие сообщения могут передаваться обработчику AI по умолчанию.</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Перед тестом создайте и включите в Message Handler правило для ключевого слова NCF_RECEIVE_TEST только с действием «Отметить обработанным». Несовпавший текст передаётся ИИ только при настроенном для этой учётной записи PromptRangeCode; иначе сообщение сохраняется без автоматического ответа.</value></data>
   <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>Сначала настройте и включите официальный аккаунт, чтобы получить URL для входящих сообщений.</value></data>
   <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>Открыть Message Handler для настройки тестового правила</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>

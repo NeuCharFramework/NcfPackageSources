@@ -14,6 +14,9 @@
     Change description: v0.4.13 Updated module behavior, localization metadata, and English source comments
 
     Modified by: Senparc - 20270102
+    Change description: Persist manual crawl text without duplicating its raw HTML.
+
+    Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
@@ -52,7 +55,7 @@ namespace Senparc.Xncf.SenMapic
 
         public SenMapicTaskItem() { }
 
-        public SenMapicTaskItem(SenMapicTask task, UrlData urlData, bool includeHtml = true)
+        public SenMapicTaskItem(SenMapicTask task, UrlData urlData, bool includeHtml = true, bool includeRawHtml = true)
         {
             TaskId = task.Id;
             Url = urlData.Url;
@@ -62,7 +65,7 @@ namespace Senparc.Xncf.SenMapic
             PageSize = (long)Math.Round(urlData.SizeKB * 1024);
             Title = urlData.Title;
             ResponseMillionSeconds = urlData.ResponseMillionSeconds;
-            Html = includeHtml ? urlData.Html : null;
+            Html = includeHtml && includeRawHtml ? urlData.Html : null;
             Result = urlData.Result;
             TitleHtml = includeHtml ? urlData.TitleHtml : null;
             MarkDownHtmlContent = includeHtml ? urlData.MarkDownHtmlContent : null;

@@ -28,6 +28,9 @@
     Modified by: Senparc - 20270102
     Change description: Keep crawl-task persistence aligned with partial stopped results.
 
+    Modified by: Senparc - 20270102
+    Change description: Allow manual tasks to persist extracted text without source HTML.
+
 ----------------------------------------------------------------*/
 
 using Senparc.CO2NET.Extensions;
@@ -79,7 +82,11 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="task">The parent crawl task.</param>
         /// <param name="urlDatas">Collected URL data keyed by URL.</param>
         /// <returns>A task that completes after all items are saved.</returns>
-        public async Task SaveTaskItemsAsync(SenMapicTask task, Dictionary<string, UrlData> urlDatas, bool includeHtml = true)
+        public async Task SaveTaskItemsAsync(
+            SenMapicTask task,
+            Dictionary<string, UrlData> urlDatas,
+            bool includeHtml = true,
+            bool includeRawHtml = true)
         {
             var itemList = new List<SenMapicTaskItem>();
             foreach (var urlData in urlDatas)
@@ -89,7 +96,7 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                     throw new InvalidOperationException($"Crawl result for URL '{urlData.Key}' is null and cannot be saved.");
                 }
 
-                var taskItem = new SenMapicTaskItem(task, urlData.Value, includeHtml);
+                var taskItem = new SenMapicTaskItem(task, urlData.Value, includeHtml, includeRawHtml);
                 itemList.Add(taskItem);
             }
             if (itemList.Count > 0)

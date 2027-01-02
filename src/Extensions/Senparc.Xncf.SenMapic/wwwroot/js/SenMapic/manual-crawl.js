@@ -111,6 +111,17 @@ new Vue({
             this.savedTaskId = progress.taskId
             this.savedHtmlDirectory = progress.savedHtmlDirectory
             this.activeRunId = progress.runId || this.activeRunId
+            if (progress.status === 'Completed' || progress.status === 'Stopped') {
+                const target = progress.taskId
+                    ? `--taskId=${progress.taskId}`
+                    : `--runId=${progress.runId}`
+                window.NCF_ADMIN_FOOTER_AI_INITIAL_MESSAGE =
+                    `/analyze-senmapic ${target} Analyze the crawled site's main topics, key pages, repeated patterns, and notable findings; cite source URLs.`
+                if (window.NCF_ADMIN_FOOTER_INITIAL_STATE) {
+                    window.NCF_ADMIN_FOOTER_INITIAL_STATE.footerAiInitialMessage =
+                        window.NCF_ADMIN_FOOTER_AI_INITIAL_MESSAGE
+                }
+            }
             this.chartReady = false
             if (this.items.length) {
                 this.$nextTick(() => {

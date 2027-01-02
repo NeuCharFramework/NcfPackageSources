@@ -369,4 +369,15 @@
  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Просматривайте найденные страницы, время ответа, размер и общую статистику.</value></data>
  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Управляйте задачами</value></data>
  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Сохраняйте результаты, просматривайте сведения и при необходимости приостанавливайте или останавливайте обход.</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Анализ обхода SenMapic</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Выберите завершённую задачу или ручной обход и задайте вопрос</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Сохранённая задача</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Выберите завершённую или остановленную задачу</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Ручной обход</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Выберите завершённый ручной обход из текущего сеанса</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Вопрос для анализа</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Задайте вопрос о найденных страницах</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Кратко опишите сайт и приведите URL источников</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Анализ содержимого обхода</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Сжимает завершённый обход SenMapic для анализа ИИ и указывает URL источников.</value></data>
 </root>

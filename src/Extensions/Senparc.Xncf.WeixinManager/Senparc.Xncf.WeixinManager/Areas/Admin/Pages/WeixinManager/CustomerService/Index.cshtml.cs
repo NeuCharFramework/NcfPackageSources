@@ -13,6 +13,9 @@
     Modified by: Senparc - 20270102
     Change description: Expose registered MessageHandler names for customer-service callback setup.
 
+    Modified by: Senparc - 20270102
+    Change description: Advertise built-in callback fallback availability to the customer-service page.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
@@ -43,6 +46,7 @@ public sealed class IndexModel : Senparc.Xncf.WeixinManager.Domain.Models.VD.Adm
     public IReadOnlyList<MpAccount> Accounts { get; private set; } = Array.Empty<MpAccount>();
     public IReadOnlyList<AdminAssigneeInfo> Assignees { get; private set; } = Array.Empty<AdminAssigneeInfo>();
     public IReadOnlyList<string> RegisteredMessageHandlerNames { get; private set; } = Array.Empty<string>();
+    public bool BuiltInMessageHandlerAvailable => true;
     public int AccountId { get; private set; }
     public string InitialOpenId { get; private set; }
 

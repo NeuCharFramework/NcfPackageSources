@@ -13,6 +13,9 @@
     Modified by: Senparc - 20270102
     Change description: Add manual crawl pause, resume, stop, and partial-result persistence.
 
+    Modified by: Senparc - 20270102
+    Change description: Capture bounded, owner-scoped manual crawl content for Chat analysis.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +34,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Senparc.Ncf.Core.WorkContext.Provider;
 
 namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
 {
@@ -41,17 +45,20 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
         private readonly IWebHostEnvironment _environment;
         private readonly SenMapicTaskService _taskService;
         private readonly ILogger<IndexModel> _logger;
+        private readonly IAdminWorkContextProvider _adminWorkContextProvider;
 
         public IndexModel(
             Lazy<XncfModuleService> xncfModuleService,
             IServiceProvider serviceProvider,
             IWebHostEnvironment environment,
             SenMapicTaskService taskService,
+            IAdminWorkContextProvider adminWorkContextProvider,
             ILogger<IndexModel> logger) : base(xncfModuleService)
         {
             _serviceProvider = serviceProvider;
             _environment = environment;
             _taskService = taskService;
+            _adminWorkContextProvider = adminWorkContextProvider;
             _logger = logger;
         }
 
@@ -131,9 +138,11 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
 
             var saveDirectory = Path.Combine(_environment.ContentRootPath, "App_Data", "SenMapic", "ManualCrawls", runId);
             SenMapicTask task = null;
+            var adminId = _adminWorkContextProvider.GetAdminWorkContext().AdminUserId;
 
             try
             {
+                SenMapicManualCrawlContentStore.Start(runId, adminId);
                 if (request.SaveTask)
                 {
                     task = await _taskService.CreateTaskAsync(
@@ -157,6 +166,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                     maxPageCount: request.MaxPageCount);
                 progress.SetEngine(engine);
                 engine.UrlCrawled += progress.AddItem;
+                engine.UrlCrawled += item => SenMapicManualCrawlContentStore.AddItem(runId, item);
                 if (task != null)
                 {
                     var taskLiveProgress = SenMapicTaskLiveProgressStore.Start(task.Id, engine);
@@ -186,6 +196,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                     await _taskService.CompleteManualTaskAsync(task, results, engine.IsStopRequested);
                 }
 
+                SenMapicManualCrawlContentStore.Complete(runId);
                 progress.Complete(engine.IsStopRequested);
                 return new JsonResult(progress.ToResponse());
             }
@@ -218,6 +229,7 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic
                 if (run.Value.IsFinished && run.Value.CreatedAtUtc < expiration)
                 {
                     ManualCrawlRuns.TryRemove(run.Key, out _);
+                    SenMapicManualCrawlContentStore.Remove(run.Key);
                 }
             }
         }

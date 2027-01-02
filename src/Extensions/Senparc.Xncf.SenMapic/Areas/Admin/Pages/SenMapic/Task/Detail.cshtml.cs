@@ -25,6 +25,9 @@
     Modified by: Senparc - 20270102
     Change description: Expose pause, resume, and stop controls for running crawl tasks.
 
+    Modified by: Senparc - 20270102
+    Change description: Prefill Admin Chat with a crawl-analysis command for finished tasks.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -60,8 +63,14 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
         /// Handles the initial task-detail page request. Detail data is loaded
         /// through the JSON handlers on this model.
         /// </summary>
-        public void OnGet()
+        public async System.Threading.Tasks.Task OnGetAsync(int id)
         {
+            var task = await _taskService.GetObjectAsync(item => item.Id == id);
+            if (task?.Status is SenMapicTaskStatus.Completed or SenMapicTaskStatus.Stopped)
+            {
+                ViewData["AdminFooterAiInitialMessage"] =
+                    $"/analyze-senmapic --taskId={task.Id} Analyze the crawled site's main topics, key pages, repeated patterns, and notable findings; cite source URLs.";
+            }
         }
 
         /// <summary>

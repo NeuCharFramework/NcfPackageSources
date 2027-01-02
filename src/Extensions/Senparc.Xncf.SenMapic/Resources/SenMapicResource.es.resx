@@ -369,4 +369,15 @@
  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consulta páginas descubiertas, tiempos de respuesta, tamaños y estadísticas.</value></data>
  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Administra las tareas</value></data>
  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Guarda los registros, consulta detalles y pausa o detén el rastreo cuando sea necesario.</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analizar rastreo SenMapic</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Elige una tarea o un rastreo manual completado y formula una pregunta</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Tarea guardada</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Selecciona una tarea completada o detenida</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Rastreo manual</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Selecciona un rastreo manual completado de tu sesión</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Pregunta de análisis</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Pregunta sobre las páginas rastreadas</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Resume el sitio y cita las URL de evidencia</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analizar contenido rastreado</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Comprime el rastreo SenMapic completado para su análisis por IA con las URL de origen.</value></data>
 </root>

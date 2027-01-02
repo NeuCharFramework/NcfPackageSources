@@ -369,4 +369,15 @@
  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>検出ページ、応答時間、サイズ、集計統計を確認します。</value></data>
  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>タスクを管理</value></data>
  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>結果を保存して詳細を確認し、必要に応じて一時停止または停止します。</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>SenMapic クロールを分析</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>完了したタスクまたは手動クロールを選択して質問します</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>保存済みタスク</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>完了または停止したクロールタスクを選択</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>手動クロール</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>現在の管理者セッションから完了済み手動クロールを選択</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>分析の質問</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>取得したページについて質問</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>サイトを要約し、根拠となるURLを引用</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>クロール内容を分析</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>完了したSenMapicクロールを圧縮し、出典URLとともにAI分析へ渡します。</value></data>
 </root>

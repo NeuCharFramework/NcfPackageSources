@@ -368,5 +368,16 @@
   <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Review discovered pages, response times, sizes, and aggregate statistics.</value></data>
   <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Manage tasks</value></data>
   <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Save crawl records, inspect details, and pause or stop when needed.</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analyze SenMapic crawl</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Select a completed task or manual crawl and ask a question</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Saved task</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Select a completed or stopped crawl task</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Manual crawl</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Select a completed manual crawl from this administrator's session</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Analysis question</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Ask about the crawled pages</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Summarize the site and cite evidence URLs</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analyze crawl content</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Compress completed SenMapic crawl content for AI analysis with source page URLs.</value></data>
 
 </root>

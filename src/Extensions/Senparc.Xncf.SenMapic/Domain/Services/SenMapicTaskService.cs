@@ -28,6 +28,9 @@
     Modified by: Senparc - 20270102
     Change description: Persist stopped-task state after saving all completed crawl results.
 
+    Modified by: Senparc - 20270102
+    Change description: Retain manual crawl text for later AI analysis without storing raw HTML.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -173,7 +176,11 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="results">The URL results returned by the crawler.</param>
         public async Task CompleteManualTaskAsync(SenMapicTask task, Dictionary<string, UrlData> results, bool stopped = false)
         {
-            await _senMapicTaskIitemService.SaveTaskItemsAsync(task, results, includeHtml: false);
+            await _senMapicTaskIitemService.SaveTaskItemsAsync(
+                task,
+                results,
+                includeHtml: true,
+                includeRawHtml: false);
             await SaveTaskStateAsync(task, t =>
             {
                 t.SetCrawledPages(results.Count);

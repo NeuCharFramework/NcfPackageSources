@@ -369,4 +369,15 @@
  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consultez les pages détectées, les temps de réponse, les tailles et les statistiques.</value></data>
  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Gérer les tâches</value></data>
  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Enregistrez les résultats, consultez les détails et mettez en pause ou arrêtez si nécessaire.</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analyser un crawl SenMapic</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Choisissez une tâche ou un crawl manuel terminé et posez une question</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Tâche enregistrée</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Choisissez une tâche terminée ou arrêtée</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Crawl manuel</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Choisissez un crawl manuel terminé de votre session</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Question d’analyse</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Posez une question sur les pages explorées</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Résumez le site et citez les URL sources</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analyser le contenu exploré</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Compresse un crawl SenMapic terminé pour l’analyse IA avec les URL des pages sources.</value></data>
 </root>

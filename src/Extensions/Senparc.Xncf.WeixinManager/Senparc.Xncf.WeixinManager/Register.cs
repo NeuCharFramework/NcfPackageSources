@@ -56,7 +56,7 @@
     Change description: v1.1.2-preview.12 Register commerce, meeting, logistics and cloud workflows.
 
     Modified by: Senparc - 20270102
-    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+    Change description: v1.1.2-preview.19 Register built-in official-account callback handling.
 
 ----------------------------------------------------------------*/
 
@@ -122,7 +122,7 @@ namespace Senparc.Xncf.WeixinManager
         public override string Uid => "EB84CB21-AC22-406E-0001-000000000001";
 
 
-        public override string Version => "1.1.2-preview.17";
+        public override string Version => "1.1.2-preview.19";
 
 
         public override string MenuName => RegisterText.MenuName;

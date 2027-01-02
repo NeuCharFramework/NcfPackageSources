@@ -40,6 +40,12 @@
     Modified by: Senparc - 20270102
     Change description: Update SenMapic runtime controls, task status, and dashboard experience.
 
+    Modified by: Senparc - 20270102
+    Change description: Register SenMapic Admin Chat analysis functions and option providers.
+
+    Modified by: Senparc - 20270102
+    Change description: Align the installed module version with the Chat analysis release.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -81,7 +87,7 @@ namespace Senparc.Xncf.SenMapic
 
         public override string Uid => "8D02B05B-7FBE-461F-9F8F-43BE0CE6EFE9";
 
-        public override string Version => "1.0.2-preview.10";//the version number is required
+        public override string Version => "1.0.2-preview.13";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -138,6 +144,7 @@ namespace Senparc.Xncf.SenMapic
             services.AddScoped<ColorAppService>();
             services.AddScoped<SenMapicTaskService>();
             services.AddScoped<SenMapicTaskItemService>();
+            AddChatToolServices(services);
 
             services.AddAutoMapper(z =>
             {
