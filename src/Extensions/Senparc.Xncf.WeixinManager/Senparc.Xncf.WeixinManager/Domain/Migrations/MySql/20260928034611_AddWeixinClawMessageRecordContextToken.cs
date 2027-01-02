@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260928034611_AddWeixinClawMessageRecordContextToken.cs
     File description: 20260928034611_AddWeixinClawMessageRecordContextToken.cs implementation and project behavior.

@@ -12,6 +12,7 @@ const page = fs.readFileSync(pagePath, 'utf8');
 const script = page.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
     .replace(/authorizers:\s*@Html\.Raw\([\s\S]*?\)\),\s*pageIndex:/,
         'authorizers: [], pageIndex:')
+    .replace(/accounts: @Html\.Raw\([^\n]+\),/, 'accounts: [],')
     .replace(/@Model\.[A-Za-z]+/g, '1')
     .replace(/@Url\.Page\("Authorization"\)/g, '/Admin/WeixinManager/OpenPlatform/Authorization');
 

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260817074825_Add_AgentTemplate_ModelBinding.cs
     File description: AgentTemplate model-binding database migration

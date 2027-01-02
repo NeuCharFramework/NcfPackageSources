@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Template_XncfNameResource.cs
     File description: Template_XncfNameResource related implementation

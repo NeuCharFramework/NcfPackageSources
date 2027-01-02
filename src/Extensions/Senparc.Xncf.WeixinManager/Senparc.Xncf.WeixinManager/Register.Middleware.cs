@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.Middleware.cs
     File description: Register.Middleware related implementation
@@ -22,6 +22,9 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: Add the account-name fallback route for the built-in production MessageHandler.
+
 ----------------------------------------------------------------*/
 
 using System;
@@ -42,8 +45,10 @@ using Senparc.NeuChar.Middlewares;
 using Senparc.Weixin.Entities;
 using Senparc.Weixin.Exceptions;
 using Senparc.Weixin.MP.Entities.Request;
+using Senparc.Weixin.MP.MessageHandlers.Middleware;
 using Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto;
 using Senparc.Xncf.WeixinManager.Domain.Services;
+using Senparc.Xncf.WeixinManager.MessageHandler;
 
 namespace Senparc.Xncf.WeixinManager
 {
@@ -144,11 +149,6 @@ namespace Senparc.Xncf.WeixinManager
 
                 SenparcTrace.SendCustomLog("Senparc.Xncf.WeixinManager 搜索 MessageHandler", $"搜索到 {messageHandlerTypes.Count()} 个");
 
-                if (messageHandlerTypes == null || messageHandlerTypes.Count() == 0)
-                {
-                    return app;
-                }
-
                 Func<IServiceProvider, MpAccountDto> mpAccountDtoFunc = serviceProvider =>
                 {
                     var httpCotextAssessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
@@ -190,48 +190,7 @@ namespace Senparc.Xncf.WeixinManager
                         var mpUrl = new PathString($"/WeixinMp/{mpMessageHandlerName}");
 
 
-                        Action<MessageHandlerMiddlewareOptions<ISenparcWeixinSettingForMP>> optionsAction = options =>
-                        {
-
-
-                            #region Legacy section
-
-
-                            options.AccountSettingFunc = context =>
-                            {
-                                var mpAccountDto = mpAccountDtoFunc(context.RequestServices);
-                                var mpAccountService = context.RequestServices.GetRequiredService<MpAccountService>();
-                                var mpAccount = mpAccountService.GetAccount(mpAccountDto.Id);
-                                var credentials = mpAccountService.GetCredentials(mpAccount);
-
-                                var senparcWeixinSetting = new SenparcWeixinSetting();
-                                senparcWeixinSetting.WeixinAppId = credentials.AppId;
-                                senparcWeixinSetting.WeixinAppSecret = credentials.AppSecret;
-                                senparcWeixinSetting.Token = credentials.Token;
-                                senparcWeixinSetting.EncodingAESKey = credentials.EncodingAESKey;
-                                return senparcWeixinSetting;
-
-                            };
-
-
-
-
-                            //Config.SenparcWeixinSetting["<Your SenparcWeixinSetting's name filled with Token, AppId and EncodingAESKey>"]; 
-
-
-
-                            #endregion
-
-
-                            options.DefaultMessageHandlerAsyncEvent = DefaultMessageHandlerAsyncEvent.SelfSynicMethod;
-
-
-                            options.AggregateExceptionCatch = ex =>
-                            {
-
-                                return false;
-                            };
-                        };
+                        var optionsAction = CreateMessageHandlerOptions(mpAccountDtoFunc);
 
 
                         var messageHandlerMiddlewareExType = typeof(Senparc.Weixin.MP.MessageHandlers.Middleware.MessageHandlerMiddlewareExtension);
@@ -293,6 +252,29 @@ namespace Senparc.Xncf.WeixinManager
                     }
                 }
 
+                var builtInAccountResolver = new Func<IServiceProvider, MpAccountDto>(serviceProvider =>
+                {
+                    var account = mpAccountDtoFunc(serviceProvider);
+                    var httpContext = serviceProvider.GetRequiredService<IHttpContextAccessor>().HttpContext;
+                    var routeName = httpContext?.Request.Path.Value?.Trim('/');
+                    if (string.IsNullOrWhiteSpace(routeName) ||
+                        !string.Equals(routeName, account?.Name, StringComparison.Ordinal))
+                    {
+                        throw new WeixinException(WeixinManagerResource.Get(
+                            "Error.InvalidId",
+                            "The callback path does not match the selected official account."));
+                    }
+
+                    return account;
+                });
+                var builtInHandler = BuildMessageHandlerFunc<WechatAiContext>(
+                    builtInAccountResolver,
+                    typeof(BuiltInMpMessageHandler));
+                app.UseMessageHandlerForMp<WechatAiContext>(
+                    new PathString("/WeixinMp"),
+                    builtInHandler,
+                    CreateMessageHandlerOptions(builtInAccountResolver));
+
                 return app;
 
             }
@@ -302,6 +284,31 @@ namespace Senparc.Xncf.WeixinManager
                 SenparcTrace.BaseExceptionLog(ex);
                 throw;
             }
+        }
+
+        private static Action<MessageHandlerMiddlewareOptions<ISenparcWeixinSettingForMP>>
+            CreateMessageHandlerOptions(Func<IServiceProvider, MpAccountDto> mpAccountDtoFunc)
+        {
+            return options =>
+            {
+                options.AccountSettingFunc = context =>
+                {
+                    var mpAccountDto = mpAccountDtoFunc(context.RequestServices);
+                    var mpAccountService = context.RequestServices.GetRequiredService<MpAccountService>();
+                    var mpAccount = mpAccountService.GetAccount(mpAccountDto.Id);
+                    var credentials = mpAccountService.GetCredentials(mpAccount);
+
+                    return new SenparcWeixinSetting
+                    {
+                        WeixinAppId = credentials.AppId,
+                        WeixinAppSecret = credentials.AppSecret,
+                        Token = credentials.Token,
+                        EncodingAESKey = credentials.EncodingAESKey
+                    };
+                };
+                options.DefaultMessageHandlerAsyncEvent = DefaultMessageHandlerAsyncEvent.SelfSynicMethod;
+                options.AggregateExceptionCatch = _ => false;
+            };
         }
 
         #endregion

@@ -1,15 +1,22 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinArticleService.cs
     File description: Application service for official-account article workflows.
 
     Created by: Senparc - 20261224
 
+    Modified by: Senparc - 20261231
+    Change description: Import remote drafts into the article editor and update existing WeChat drafts.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Http;
+using Senparc.CO2NET.Trace;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Service;
 using Senparc.Weixin;
@@ -40,6 +47,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
         private readonly ServiceBase<WeixinArticlePublishRecord> _publishRecords;
         private readonly WeixinAuditLogService _audit;
         private readonly WeixinOfficialAccountGateway _gateway;
+        private readonly WeixinMediaSyncService _mediaSync;
 
         public WeixinArticleService(
             MpAccountService accounts,
@@ -48,7 +56,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             ServiceBase<WeixinMediaAsset> assets,
             ServiceBase<WeixinArticlePublishRecord> publishRecords,
             WeixinAuditLogService audit,
-            WeixinOfficialAccountGateway gateway)
+            WeixinOfficialAccountGateway gateway,
+            WeixinMediaSyncService mediaSync)
         {
             _accounts = accounts;
             _articles = articles;
@@ -57,6 +66,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             _publishRecords = publishRecords;
             _audit = audit;
             _gateway = gateway;
+            _mediaSync = mediaSync;
         }
 
         public async Task<WeixinArticlePageResult> SearchAsync(int accountId, int pageIndex, int pageSize, string keyword)
@@ -138,6 +148,78 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 if (dto != null) result.Add(dto);
             }
             return result;
+        }
+
+        /// <summary>
+        /// Opens a remote WeChat draft in the local article editor.
+        /// Existing local articles with the same media_id are reused; otherwise the
+        /// remote draft is imported as a local article group.
+        /// </summary>
+        public async Task<int> OpenRemoteDraftAsync(int accountId, string mediaId, string operatorName)
+        {
+            if (string.IsNullOrWhiteSpace(mediaId))
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Mp.Draft.MediaIdRequired", "Draft parameters are incomplete."));
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            var normalizedMediaId = mediaId.Trim();
+            var existing = (await _articles.GetFullListAsync(
+                z => z.MpAccountId == accountId && z.RemoteMediaId == normalizedMediaId,
+                z => z.SortOrder,
+                OrderingType.Ascending).ConfigureAwait(false)).FirstOrDefault();
+            if (existing != null)
+            {
+                SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                    $"reuse local article {existing.Id} for media {normalizedMediaId}");
+                return existing.Id;
+            }
+
+            var remoteArticles = await _gateway.GetDraftAsync(account, normalizedMediaId).ConfigureAwait(false);
+            if (remoteArticles == null || remoteArticles.Count == 0)
+            {
+                throw new InvalidOperationException(WeixinManagerResource.Get(
+                    "Mp.Draft.ImportEmpty", "The WeChat draft has no editable articles."));
+            }
+            if (remoteArticles.Count > 8)
+            {
+                throw new InvalidOperationException("一次微信图文草稿最多包含 8 篇文章。");
+            }
+
+            var groupKey = Guid.NewGuid().ToString("N");
+            WeixinArticle first = null;
+            for (var index = 0; index < remoteArticles.Count; index++)
+            {
+                var remote = remoteArticles[index];
+                var saved = await SaveAsync(new WeixinArticleEditDto
+                {
+                    AccountId = accountId,
+                    GroupKey = groupKey,
+                    SortOrder = index,
+                    Title = string.IsNullOrWhiteSpace(remote.Title)
+                        ? WeixinManagerResource.Get("Article.Untitled", "Untitled")
+                        : remote.Title,
+                    Author = remote.Author,
+                    Digest = remote.Digest,
+                    ContentSourceUrl = remote.ContentSourceUrl,
+                    ContentHtml = string.IsNullOrWhiteSpace(remote.Content) ? "<p></p>" : remote.Content,
+                    CoverMediaId = remote.ThumbMediaId,
+                    ChangeNote = WeixinManagerResource.Get(
+                        "Mp.Draft.ImportedChangeNote", "Imported from WeChat draft.")
+                }, operatorName).ConfigureAwait(false);
+                saved.MarkDraftSynced(normalizedMediaId);
+                await _articles.SaveObjectAsync(saved).ConfigureAwait(false);
+                first ??= saved;
+            }
+
+            await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
+                "article.draft.import", true, $"media:{normalizedMediaId};article:{first.Id}")
+                .ConfigureAwait(false);
+            SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                $"imported media {normalizedMediaId} as article {first.Id} count={remoteArticles.Count}");
+            return first.Id;
         }
 
         public async Task<WeixinArticle> SaveAsync(WeixinArticleEditDto dto, string operatorName)
@@ -225,6 +307,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     result.Value,
                     true);
                 await _assets.SaveObjectAsync(asset).ConfigureAwait(false);
+                await _mediaSync.CacheUploadedFileAsync(asset, temporaryPath).ConfigureAwait(false);
                 await _audit.RecordAsync(accountId, PlatformType.MP, null,
                     "article.image.upload", true, $"asset:{asset.Id}").ConfigureAwait(false);
                 return asset;
@@ -289,6 +372,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     result.RemoteUrl,
                     false);
                 await _assets.SaveObjectAsync(asset).ConfigureAwait(false);
+                await _mediaSync.CacheUploadedFileAsync(asset, temporaryPath).ConfigureAwait(false);
                 return asset;
             }
             finally
@@ -355,7 +439,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             await _publishRecords.SaveObjectAsync(record).ConfigureAwait(false);
             try
             {
-                var result = await _gateway.SaveDraftAsync(account, drafts.ToArray()).ConfigureAwait(false);
+                var remoteMediaId = WeixinDraftSyncRules.ResolveRemoteMediaId(
+                    groupArticles.Select(item => item.RemoteMediaId));
+                var result = await SaveOrUpdateRemoteDraftAsync(account, remoteMediaId, drafts)
+                    .ConfigureAwait(false);
                 if (!result.Success)
                 {
                     record.MarkFailed(result.ErrorCode, result.ErrorMessage ?? "微信未返回草稿 media_id。");
@@ -364,13 +451,24 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 }
 
                 record.MarkSucceeded(result.Value);
-                version.MarkRemoteDraft();
-                article.MarkDraftSynced(result.Value);
+                foreach (var groupArticle in groupArticles)
+                {
+                    var groupVersion = await _versions.GetObjectAsync(
+                        z => z.WeixinArticleId == groupArticle.Id && z.VersionNo == groupArticle.CurrentVersionNo)
+                        .ConfigureAwait(false);
+                    if (groupVersion != null)
+                    {
+                        groupVersion.MarkRemoteDraft();
+                        await _versions.SaveObjectAsync(groupVersion).ConfigureAwait(false);
+                    }
+                    groupArticle.MarkDraftSynced(result.Value);
+                    await _articles.SaveObjectAsync(groupArticle).ConfigureAwait(false);
+                }
                 await _publishRecords.SaveObjectAsync(record).ConfigureAwait(false);
-                await _versions.SaveObjectAsync(version).ConfigureAwait(false);
-                await _articles.SaveObjectAsync(article).ConfigureAwait(false);
                 await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
                     "article.draft.save", true, $"article:{article.Id};media:{result.Value}").ConfigureAwait(false);
+                SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                    $"saved article {article.Id} to media {result.Value}");
                 return record;
             }
             catch (Exception ex)
@@ -429,6 +527,52 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     "article.publish.submit", false, ex.GetType().Name).ConfigureAwait(false);
                 throw;
             }
+        }
+
+        private async Task<WeixinGatewayResult> SaveOrUpdateRemoteDraftAsync(
+            MpAccount account, string remoteMediaId, IReadOnlyList<DraftModel> drafts)
+        {
+            if (WeixinDraftSyncRules.ShouldUpdateExistingDraft(remoteMediaId))
+            {
+                IReadOnlyList<WeixinRemoteDraftArticle> remoteArticles;
+                try
+                {
+                    remoteArticles = await _gateway.GetDraftAsync(account, remoteMediaId).ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                        $"read media {remoteMediaId} failed, adding a new draft: {ex.Message}");
+                    remoteArticles = Array.Empty<WeixinRemoteDraftArticle>();
+                }
+                if (remoteArticles.Count == drafts.Count)
+                {
+                    WeixinGatewayResult lastResult = null;
+                    for (var index = 0; index < drafts.Count; index++)
+                    {
+                        lastResult = await _gateway.UpdateDraftAsync(
+                            account, remoteMediaId, index, drafts[index]).ConfigureAwait(false);
+                        if (!lastResult.Success)
+                        {
+                            SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                                $"update media {remoteMediaId} index {index} failed: {lastResult.ErrorMessage}");
+                            break;
+                        }
+                    }
+
+                    if (lastResult?.Success == true)
+                    {
+                        return new WeixinGatewayResult(true, remoteMediaId, "0", lastResult.ErrorMessage);
+                    }
+                }
+                else
+                {
+                    SenparcTrace.SendCustomLog("WeixinManager.Draft",
+                        $"media {remoteMediaId} article count changed from {remoteArticles.Count} to {drafts.Count}; adding a new draft");
+                }
+            }
+
+            return await _gateway.SaveDraftAsync(account, drafts.ToArray()).ConfigureAwait(false);
         }
 
         private static WeixinArticleListDto ToListDto(WeixinArticle item)

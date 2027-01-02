@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: OllamaModelCapabilityService.cs
     File description: Provides o llamam odelc apabilitys ervice functionality.

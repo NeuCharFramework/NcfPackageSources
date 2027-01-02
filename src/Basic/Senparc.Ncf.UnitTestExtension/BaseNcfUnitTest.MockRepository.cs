@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: BaseNcfUnitTest.MockRepository.cs
     File description: Historical mock-repository experiments retained for source compatibility.

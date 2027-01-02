@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: PromptItem_ExportRequest.cs
     File description: PromptItem_ExportRequest related implementation

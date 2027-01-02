@@ -1,21 +1,18 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.OpenPlatform.CodeTemplatesModel
 @{
-    ViewData["Title"] = "Open Platform Code Templates";
+    ViewData["Title"] = XR["OpenPlatform.CodeTemplatesTitle"];
     Layout = "_Layout_Vue";
 }
 
 <div id="weixin-open-platform-code-templates" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span><i class="fa fa-code"></i> Open Platform Code Templates</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <span><i class="fa fa-code"></i> @XR["OpenPlatform.CodeTemplatesTitle"]</span>
+            <ncf-doc-help topic="weixin.openplatform"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
-                  title="Only the component access token is used. Secrets and tokens are never sent to the browser."></el-alert>
-        <p class="weixin-manager-muted">
-            The component VerifyTicket must have been received from the verified callback. Add and delete operations are audited.
-        </p>
+                  title="@XR["OpenPlatform.CodeTemplatesHint"]"></el-alert>
         <el-form label-width="180px" class="weixin-open-platform-form">
             <el-form-item label="Open Platform account">
                 <el-select v-model="accountId" filterable @@change="changeAccount">
@@ -30,13 +27,13 @@
                 @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
                 @if (Model.Accounts.Count == 0)
                 {
-                    <p class="weixin-manager-muted">Configure an enabled Open Platform account first.</p>
+                    <p class="weixin-manager-muted">@XR["OpenPlatform.NoAccount"]</p>
                 }
             </el-form-item>
             <el-form-item>
                 <el-button type="primary" :loading="loading" :disabled="!accountId"
                            @@click="loadTemplates()">
-                    <i class="el-icon-refresh"></i> Refresh templates
+                    <i class="el-icon-refresh"></i> @XR["OpenPlatform.RefreshTemplates"]
                 </el-button>
             </el-form-item>
         </el-form>

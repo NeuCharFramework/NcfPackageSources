@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261003081902_Add_FineTuningWorkers.Designer.cs
     File description: AIKernel database fine-tuning Worker migration model

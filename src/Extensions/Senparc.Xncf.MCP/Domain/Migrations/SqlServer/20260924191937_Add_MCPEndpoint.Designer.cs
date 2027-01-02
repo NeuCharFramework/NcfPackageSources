@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260924191937_Add_MCPEndpoint.Designer.cs
     File description: 20260924191937_Add_MCPEndpoint.Designer.cs implementation and project behavior.

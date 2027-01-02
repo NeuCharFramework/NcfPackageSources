@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinUserDto.cs
     File description: WeixinUserDto related implementation
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -87,6 +90,10 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Dto
         /// Gets or sets the administrator remark.
         /// </summary>
         public string Remark { get; set; }
+        /// <summary>
+        /// Gets or sets whether the follower is on the official-account blacklist.
+        /// </summary>
+        public bool IsBlacklisted { get; set; }
         /// <summary>
         /// Gets or sets the Weixin group identifier.
         /// </summary>

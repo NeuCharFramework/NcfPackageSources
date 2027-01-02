@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceAgentConnectionPool.cs
     File description: reuse long-lived Agent connections by Workspace

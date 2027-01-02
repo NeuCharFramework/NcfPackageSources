@@ -707,7 +707,7 @@ var app = new Vue({
 
       chartInstance2.on('click', params => {
         if (params.componentType === 'series') {
-          openAdminPage(`/Admin/SenparcTrace/DateLog?date=${this.todayDate}`);
+          this.openTodayLogPage(params.name || (params.data && params.data.name));
         }
       });
 
@@ -724,6 +724,15 @@ var app = new Vue({
       this.xncfOpeningList = Array.isArray(data) ? data : [];
     },
 
+    openTodayLogPage(traceType) {
+      const date = this.todayDate || '';
+      let url = '/Admin/SenparcTrace/DateLog?date=' + encodeURIComponent(date);
+      if (traceType) {
+        url += '&traceType=' + encodeURIComponent(traceType);
+      }
+      console.debug('[NCF][AdminHome] Open today log page', url);
+      openAdminPage(url);
+    },
     navigateTo(uid) {
       openAdminPage('/Admin/XncfModule/Start/?uid=' + uid);
     },

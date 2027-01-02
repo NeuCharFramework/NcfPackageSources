@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -27,6 +27,24 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.9 Inject localized manual-crawl UI labels into the page.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.10 Make queued crawl collection thread-safe before task persistence.
+
+    Modified by: Senparc - 20270102
+    Change description: Update SenMapic runtime controls, task status, and dashboard experience.
+
+    Modified by: Senparc - 20270102
+    Change description: Register SenMapic Admin Chat analysis functions and option providers.
+
+    Modified by: Senparc - 20270102
+    Change description: Align the installed module version with the Chat analysis release.
 
 ----------------------------------------------------------------*/
 
@@ -69,7 +87,7 @@ namespace Senparc.Xncf.SenMapic
 
         public override string Uid => "8D02B05B-7FBE-461F-9F8F-43BE0CE6EFE9";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.2-preview.15";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 
@@ -126,6 +144,7 @@ namespace Senparc.Xncf.SenMapic
             services.AddScoped<ColorAppService>();
             services.AddScoped<SenMapicTaskService>();
             services.AddScoped<SenMapicTaskItemService>();
+            AddChatToolServices(services);
 
             services.AddAutoMapper(z =>
             {

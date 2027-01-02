@@ -167,6 +167,15 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>Back to source:</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>Current page</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>Open side by side</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>Exit split view</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>Keep this pane fixed</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>Unfix this pane</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>Resize split view (left/right arrow keys)</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>Keep the left pane fixed</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>Keep the right pane fixed</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>Unfix split pane</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>Exit split view</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>Scroll tabs left</value>
   </data>
@@ -1754,4 +1763,11 @@
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>Independent approval is required before publishing.</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>Published after independent review.</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>Could not transfer the chat draft. Try again; the original window is unchanged.</value></data>
+  <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>A newer revision exists. Copy your local JSON, then refresh and compare before saving.</value></data>
+  <data name="Beginner.AdminUsers" xml:space="preserve"><value>This page manages administrators who can sign in. After creating an account, grant a role, or the menu may stay hidden.</value></data>
+  <data name="Beginner.Roles" xml:space="preserve"><value>Roles decide which menus and actions an administrator can use. After adding a menu, return here and grant it.</value></data>
+  <data name="Beginner.Menus" xml:space="preserve"><value>Saving a menu does not show it to everyone. Open role management and grant the new menu to the intended role.</value></data>
+  <data name="Beginner.Logs" xml:space="preserve"><value>Open one date to see its log details. Use the time and exception summary for diagnosis, and do not send the whole log to outside people.</value></data>
+  <data name="Beginner.Modules" xml:space="preserve"><value>Installing a module only adds it to the system. Enable it before its menu appears. The publish switch controls whether the module exposes its capability.</value></data>
+  <data name="Beginner.WeixinIntegration" xml:space="preserve"><value>This page binds the current administrator to a personal Weixin account for Workflow queries. Official Account work belongs in Weixin management. Do not enter an AppId here.</value></data>
 </root>

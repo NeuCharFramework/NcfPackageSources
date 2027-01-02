@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.ChatTool.cs
     File description: AdminChat command registration for XNCF module management.

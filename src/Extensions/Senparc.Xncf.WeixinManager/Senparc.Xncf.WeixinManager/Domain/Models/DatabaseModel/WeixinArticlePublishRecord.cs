@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinArticlePublishRecord.cs
     File description: Records remote article draft and publish operations.
 
     Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20270102
+    Change description: Track asynchronous article publish completion callbacks.
 
 ----------------------------------------------------------------*/
 
@@ -78,6 +81,15 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
             RemotePublishId = remotePublishId?.Trim();
             ErrorCode = null;
             ErrorMessage = null;
+            SetUpdateTime();
+        }
+
+        public void MarkCompleted(bool succeeded, string errorCode = null, string errorMessage = null)
+        {
+            Status = succeeded ? "succeeded" : "failed";
+            ErrorCode = succeeded ? null : errorCode?.Trim();
+            ErrorMessage = succeeded ? null : errorMessage?.Trim();
+            CompletedAt = DateTime.UtcNow;
             SetUpdateTime();
         }
 

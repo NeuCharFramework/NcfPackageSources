@@ -65,6 +65,19 @@ test('embedded Admin documents reuse the parent menu instead of requesting it', 
     assert.match(voiceNavigation, /if \(window\.top !== window\) \{\s*return Promise\.resolve\(currentMenus\(\)\);/);
 });
 
+test('embedded admin pages without navMenu.js can still delegate menu refresh to the shell', function () {
+    const layout = fs.readFileSync(
+        path.join(admin, 'Areas/Admin/Pages/Shared/_Layout_Vue.cshtml'),
+        'utf8');
+    const globalScript = fs.readFileSync(
+        path.join(admin, 'wwwroot/js/Admin/global.js'),
+        'utf8');
+
+    assert.match(layout, /<script src="~\/js\/Admin\/global\.js" asp-append-version="true"><\/script>/);
+    assert.match(globalScript, /window\.ncfRefreshAdminMenu = function/);
+    assert.match(globalScript, /window\.top\.ncfRefreshAdminMenu/);
+});
+
 test('Chat content keeps Vue templates hidden until its app mounts', function () {
     const chatPage = fs.readFileSync(
         path.resolve(

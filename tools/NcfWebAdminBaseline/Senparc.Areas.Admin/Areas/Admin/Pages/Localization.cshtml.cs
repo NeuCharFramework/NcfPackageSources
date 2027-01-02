@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Localization.cshtml.cs
     File description: Cached Admin frontend localization asset endpoint

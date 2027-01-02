@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260928054714_AddWeixinClawMessageRecordRunId.cs
     File description: 20260928054714_AddWeixinClawMessageRecordRunId.cs implementation and project behavior.

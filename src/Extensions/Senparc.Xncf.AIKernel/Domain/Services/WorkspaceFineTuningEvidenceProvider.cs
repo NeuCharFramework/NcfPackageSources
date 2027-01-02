@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceFineTuningEvidenceProvider.cs
     File description: Read-only Workspace evidence capture for Dataset Proposals

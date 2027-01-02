@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Edit.cshtml.cs
     File description: Official-account article editor administration.
 
     Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -99,6 +102,9 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
                     type = z.MediaType,
                     mediaId = z.RemoteMediaId,
                     url = z.RemoteUrl,
+                    localId = z.Id,
+                    previewUrl = $"/Admin/WeixinManager/Media?handler=Preview&uid={Uid}&accountId={accountId}&localId={z.Id}"
+                        + (string.IsNullOrWhiteSpace(z.RemoteMediaId) ? string.Empty : "&mediaId=" + Uri.EscapeDataString(z.RemoteMediaId)),
                     contentType = z.ContentType
                 }).ToList()
             });
@@ -210,6 +216,10 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Article
                 });
             }
             catch (InvalidOperationException ex)
+            {
+                return Ok(new { recordId = 0 }, false, ex.Message);
+            }
+            catch (Exception ex)
             {
                 return Ok(new { recordId = 0 }, false, ex.Message);
             }

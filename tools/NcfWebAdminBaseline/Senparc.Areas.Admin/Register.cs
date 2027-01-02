@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -97,6 +97,15 @@
     Modified by: Senparc - 20261227
     Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.49 Align the registered Admin module version with the package version.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.52 Refine Admin split-divider glow opacity and wing layering.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Authentication;
@@ -179,7 +188,7 @@ namespace Senparc.Areas.Admin
 
         public override string Uid => ModuleUid;// "00000000-0000-0001-0001-000000000001";
 
-        public override string Version => "1.0.0-preview.1";
+        public override string Version => "1.2.1-preview.52";
 
         public override string MenuName => RegisterText.MenuName;
 

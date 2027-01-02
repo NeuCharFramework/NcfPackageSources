@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -33,6 +33,9 @@
 
     Modified by: Senparc - 20261206
     Change description: v1.1.0-preview.5 refactor inventory item handling and improve error reporting in package generation
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.7 Dependency update from Senparc.Xncf.SystemCore to 1.0.3-preview.4
 
 ----------------------------------------------------------------*/
 
@@ -73,7 +76,7 @@ namespace Senparc.Xncf.XncfModuleManager
         public override string Uid => SiteConfig.SYSTEM_XNCF_MODULE_XNCF_MODULE_MANAGER_UID;// "00000000-0000-0000-0000-000000000004";
 
         /// <inheritdoc />
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.1.2-preview.7";//the version number is required
 
         /// <inheritdoc />
         public override string MenuName => RegisterText.MenuName;

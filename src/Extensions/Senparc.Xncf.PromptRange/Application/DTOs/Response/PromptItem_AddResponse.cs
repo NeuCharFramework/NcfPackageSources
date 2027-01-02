@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: PromptItem_AddResponse.cs
     File description: PromptItem_AddResponse related implementation

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LlModel_GetPageResponse.cs
     File description: LlModel_GetPageResponse related implementation

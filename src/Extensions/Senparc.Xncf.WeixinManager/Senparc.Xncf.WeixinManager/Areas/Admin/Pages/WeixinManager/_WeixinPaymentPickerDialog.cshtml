@@ -1,0 +1,34 @@
+<style>
+    .weixin-picker-toolbar { display:flex; gap:8px; margin-bottom:12px; }
+    .weixin-picker-toolbar .el-input, .weixin-picker-toolbar .el-select { flex:1; }
+</style>
+<el-dialog :title="ncfST('Picker.PaymentTitle')" :visible.sync="paymentPickerVisible" width="820px" append-to-body>
+    <div class="weixin-picker-toolbar">
+        <el-input v-model="paymentPickerKeyword" size="small" clearable
+                  :placeholder="ncfST('Picker.PaymentSearch')"
+                  @@keyup.enter.native="searchPaymentPicker" @@clear="searchPaymentPicker"></el-input>
+        <el-button size="small" type="primary" :loading="paymentPickerLoading" @@click="searchPaymentPicker">
+            {{ ncfST('User.Search') }}
+        </el-button>
+    </div>
+    <el-table :data="paymentPickerItems" border v-loading="paymentPickerLoading">
+        <el-table-column prop="outTradeNo" :label="ncfST('Payment.OutTradeNo')" min-width="150"></el-table-column>
+        <el-table-column prop="transactionId" :label="ncfST('Payment.TransactionId')" min-width="170"></el-table-column>
+        <el-table-column prop="outRefundNo" :label="ncfST('Payment.OutRefundNo')" min-width="140"></el-table-column>
+        <el-table-column prop="refundId" :label="ncfST('Payment.RefundId')" min-width="140"></el-table-column>
+        <el-table-column prop="state" :label="ncfST('Audit.Result')" width="100"></el-table-column>
+        <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="90">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="choosePaymentPickerItem(scope.row)">
+                    {{ ncfST('Picker.Use') }}
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="total, prev, pager, next"
+                   :total="paymentPickerTotal"
+                   :page-size="paymentPickerPageSize"
+                   :current-page.sync="paymentPickerPage"
+                   @@current-change="loadPaymentPicker"></el-pagination>
+    <el-empty v-if="!paymentPickerLoading && !paymentPickerItems.length" :description="ncfST('Picker.PaymentEmpty')"></el-empty>
+</el-dialog>

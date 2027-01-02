@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.0-preview.5</Version>
+    <Version>1.1.1-preview.6</Version>
     <AssemblyName>Senparc.Xncf.MCP</AssemblyName>
     <RootNamespace>Senparc.Xncf.MCP</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -129,6 +129,10 @@
         3. Updated referenced Senparc packages for compatibility with the current module integrations.
         4. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
         5. Refined affected module integration behavior while preserving the existing public contract.
+        [2026-12-31] v1.1.1-preview.6 Dependency update from Senparc.Xncf.AIKernel to 1.0.2-preview.4
+        1. Kept project references compatible with the updated Senparc.Xncf.AIKernel contract.
+        [2027-01-02] v1.1.1-preview.6 Align the module-reported version with the package version.
+        1. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

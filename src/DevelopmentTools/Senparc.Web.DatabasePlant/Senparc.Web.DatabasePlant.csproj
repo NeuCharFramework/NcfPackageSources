@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 
-		<Version>1.0.4-preview.6</Version>
+		<Version>1.0.5-preview.7</Version>
 		<PackageReleaseNotes>[2026-07-04] v0.0.1 Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
 		    1. Dependency update from Senparc.Xncf.XncfBuilder to 0.36.2-preview1
 		    [2026-07-05] v0.0.2 Dependency update from Senparc.Xncf.AgentsManager to 0.11.1-preview3
@@ -64,6 +64,9 @@
 		    [2026-12-27] v1.0.4-preview.6 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.9
 		    1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
 		    2. Updated functional behavior and package compatibility for the current module changes.
+		    [2026-12-31] v1.0.5-preview.7 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.14
+		    1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
+		    2. Aligned compatibility with Senparc.Xncf.AIKernel 1.0.2-preview.4 and Senparc.Xncf.AgentsManager 1.1.1-preview.5.
 </PackageReleaseNotes>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>

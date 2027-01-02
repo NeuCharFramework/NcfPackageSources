@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -27,6 +27,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -63,7 +66,7 @@ namespace Senparc.Xncf.AIAgentsHub
 
         public override string Uid => "49EFBD38-B093-46B1-9297-31FF8E6E8B29";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.4-preview.6";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

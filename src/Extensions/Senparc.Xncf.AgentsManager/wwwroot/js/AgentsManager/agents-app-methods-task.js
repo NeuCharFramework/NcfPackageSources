@@ -32,6 +32,21 @@ var AgentsAppMethodsTask = {
     },
     // get task data
     async gettaskListData(listType, id, page = 0, options = {}) {
+      const loadingKey = ['task', 'agentTask', 'groupTask', 'agentGroupTask'].includes(listType)
+        ? listType
+        : null
+      if (!loadingKey) {
+        return this.loadTaskListData(listType, id, page, options)
+      }
+      this.$set(this.listLoading, loadingKey, true)
+      try {
+        return await this.loadTaskListData(listType, id, page, options)
+      } finally {
+        this.$set(this.listLoading, loadingKey, false)
+      }
+    },
+
+    async loadTaskListData(listType, id, page = 0, options = {}) {
       const opts = options || {}
       const preferLatest = !!opts.preferLatest
       const focusChatGroupIdRaw = opts.focusChatGroupId
@@ -158,6 +173,7 @@ var AgentsAppMethodsTask = {
               if (needRetryLatestTask && !hasLatestCandidate(handleTaskData)) {
                 return
               }
+              this.$set(this.listLoaded, 'task', true)
 
               if (handleTaskData && handleTaskData.length) {
                 const taskDetail = pickTaskForView(handleTaskData, this.taskDetails?.id)
@@ -176,6 +192,7 @@ var AgentsAppMethodsTask = {
               if (needRetryLatestTask && !hasLatestCandidate(handleTaskData)) {
                 return
               }
+              this.$set(this.listLoaded, 'agentTask', true)
 
               if (handleTaskData && handleTaskData.length) {
                 const taskDetail = pickTaskForView(handleTaskData, this.agentDetailsTaskDetails?.id)
@@ -426,6 +443,9 @@ var AgentsAppMethodsTask = {
       }
       const requestToken = this.beginTaskDetailRequest(detailType)
       if (!detailsOn) {
+        if (detailType === 'task') {
+          this.$set(this.detailsLoaded, 'task', false)
+        }
         this.clearHistoryTimer()
         this.$set(this.taskConversationLoading, detailType, true)
         if (this.isTerminalTaskStatus(detail?.status)
@@ -459,6 +479,9 @@ var AgentsAppMethodsTask = {
           taskDetail = Object.assign({}, detail, taskDetail)
         }
         this.setCurrentTaskDetailByType(detailType, taskDetail)
+        if (detailType === 'task') {
+          this.$set(this.detailsLoaded, 'task', true)
+        }
 
         if (!detailsOn && taskDetail) {
           this.setHistoryListByType(detailType, [])

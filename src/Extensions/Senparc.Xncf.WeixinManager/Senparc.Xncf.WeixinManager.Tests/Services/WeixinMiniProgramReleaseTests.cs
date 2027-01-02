@@ -9,6 +9,26 @@ namespace Senparc.Xncf.WeixinManager.Tests.Services;
 public class WeixinMiniProgramReleaseTests
 {
     [TestMethod]
+    public void LargeAuditIdSurvivesBrowserRoundTripAsText()
+    {
+        var review = JObject.Parse("{\"auditid\":9007199254740993,\"status\":0}");
+        WeixinMiniProgramReleaseService.NormalizeAuditId(review);
+        Assert.AreEqual(JTokenType.String, review["auditid"].Type);
+        Assert.AreEqual("9007199254740993", review.Value<string>("auditid"));
+        WeixinMiniProgramReleaseService.RequireApproval(review, "9007199254740993");
+    }
+
+    [DataTestMethod]
+    [DataRow("{\"auditid\":42,\"status\":false}", "42")]
+    [DataRow("{\"auditid\":42,\"status\":0.1}", "42")]
+    [DataRow("{\"auditid\":true,\"status\":0}", "True")]
+    public void MalformedReviewDoesNotAuthorizeProductionRelease(string json, string id)
+    {
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            WeixinMiniProgramReleaseService.RequireApproval(JObject.Parse(json), id));
+    }
+
+    [TestMethod]
     public void ReleaseRequiresTheSameApprovedReview()
     {
         var review = new JObject { ["auditid"] = "42", ["status"] = 0 };

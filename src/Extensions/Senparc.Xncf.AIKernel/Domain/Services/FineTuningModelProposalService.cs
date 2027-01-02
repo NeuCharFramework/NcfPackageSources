@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningModelProposalService.cs
     File description: Owner-scoped Fine-Tuning Model Proposal persistence

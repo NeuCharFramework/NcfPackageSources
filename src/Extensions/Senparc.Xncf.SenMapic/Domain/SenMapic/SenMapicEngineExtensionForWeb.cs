@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicEngineExtensionForWeb.cs
     File description: SenMapicEngineExtensionForWeb related implementation
@@ -24,6 +24,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: Pass cancellation tokens through requests and transient retry delays.
 
 ----------------------------------------------------------------*/
 
@@ -114,7 +117,9 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <returns>The final response and request timing values.</returns>
         /// <exception cref="InvalidOperationException">Thrown when the URL or redirect target is not allowed.</exception>
         /// <exception cref="HttpRequestException">Thrown when retry limits or public-address validation fail.</exception>
-        public async Task<(HttpResponseMessage response,DateTime requestStartTime,DateTime requestEndTime)> RequestPage(string url)
+        public async Task<(HttpResponseMessage response,DateTime requestStartTime,DateTime requestEndTime)> RequestPage(
+            string url,
+            CancellationToken cancellationToken)
         {
             if (!IsAvailableUrl(url))
             {
@@ -141,7 +146,10 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     request.Headers.TryAddWithoutValidation("Upgrade-Insecure-Requests", "1");
                     request.Headers.TryAddWithoutValidation("Accept-Charset", "utf-8");
 
-                    webResponse = await SafeHttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+                    webResponse = await SafeHttpClient.SendAsync(
+                        request,
+                        HttpCompletionOption.ResponseHeadersRead,
+                        cancellationToken);
                     if (!IsTransientResponse(webResponse.StatusCode) || retryCount == MaxTransientRetries)
                     {
                         break;
@@ -155,7 +163,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                             $"The server requested a retry delay of {retryDelay.TotalSeconds:0} seconds, which exceeds the crawler limit.");
                     }
 
-                    await Task.Delay(retryDelay);
+                    await Task.Delay(retryDelay, cancellationToken);
                 }
 
                 if (!((int)webResponse.StatusCode >= 300 && (int)webResponse.StatusCode <= 399)

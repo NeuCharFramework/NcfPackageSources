@@ -15,6 +15,7 @@
     <div class="admin-role">
         <div class="filter-container">
             <ncf-doc-help topic="weixin.users"></ncf-doc-help>
+            <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.UsersSync')" style="margin-bottom:8px;"></el-alert>
             <el-select v-model="selectedMpAccountId" filterable :disabled="fetchLoading || isLoading || addLoading || deleting"
                        @@change="switchAccount" size="small">
                 <el-option :value="0" label="@XR["User.AllUsers"]"></el-option>
@@ -41,6 +42,11 @@
                 <option value="">{{ ncfST('User.AllTags') }}</option>
                 <option v-for="tag in userTags" :value="tag.id">{{ tag.name }} ({{ tag.count }})</option>
             </select>
+            <select v-model="filters.blacklisted" class="el-input__inner filter-item" @@change="search">
+                <option value="">{{ ncfST('Blacklist.AllStatus') }}</option>
+                <option value="1">{{ ncfST('Blacklist.Blacklisted') }}</option>
+                <option value="0">{{ ncfST('Blacklist.NotBlacklisted') }}</option>
+            </select>
             <el-button size="small" type="primary" class="filter-item" icon="el-icon-search" :loading="fetchLoading" @@click="search">{{ ncfST('User.Search') }}</el-button>
             <template v-if="mpAccountDto">
                 <el-button size="small" class="filter-item" type="primary" icon="el-icon-plus" :loading="addLoading" @@click="addUser('add')">{{ ncfST('Frontend.WeixinManager.AddNewFollowers') }}</el-button>
@@ -55,6 +61,18 @@
                            :disabled="!multipleSelection.length" @@click="openBatchTag(true)">
                     {{ ncfST('User.RemoveTag') }}
                 </el-button>
+                <el-button size="small" class="filter-item" type="danger" :disabled="!multipleSelection.length"
+                           :loading="blacklistSaving" @@click="applyBlacklist(false)">
+                    {{ ncfST('Blacklist.Add') }}
+                </el-button>
+                <el-button size="small" class="filter-item" type="warning" :disabled="!multipleSelection.length"
+                           :loading="blacklistSaving" @@click="applyBlacklist(true)">
+                    {{ ncfST('Blacklist.Remove') }}
+                </el-button>
+                <el-button size="small" class="filter-item" :loading="blacklistSyncing" @@click="syncBlacklist">
+                    {{ ncfST('Blacklist.Sync') }}
+                </el-button>
+                <a class="el-button el-button--small filter-item" :href="blacklistPageUrl">{{ ncfST('Blacklist.Manage') }}</a>
                 <span><small>{{ ncfST('Frontend.WeixinManager.NoteIfThereAreManyUsersThisMayTakeAVeryLong') }}</small></span>
             </template>
         </div>
@@ -102,6 +120,13 @@
                     <span v-if="scope.row.subscribe != 1">{{ ncfST('Frontend.WeixinManager.NotFollowing') }}</span>
                 </template>
             </el-table-column>
+            <el-table-column align="center" width="100" :label="ncfST('Blacklist.Status')">
+                <template slot-scope="scope">
+                    <el-tag size="mini" :type="scope.row.isBlacklisted ? 'danger' : 'info'">
+                        {{ scope.row.isBlacklisted ? ncfST('Blacklist.Blacklisted') : ncfST('Blacklist.NotBlacklisted') }}
+                    </el-tag>
+                </template>
+            </el-table-column>
             <el-table-column align="center"
                              :label="ncfST('Frontend.WeixinManager.Tags')">
                 <template slot-scope="scope">
@@ -128,9 +153,10 @@
                     {{scope.row.accountName}} #{{scope.row.mpAccountId}}
                 </template>
             </el-table-column>
-            <el-table-column :label="ncfST('OpenPlatform.Operations')" align="center" width="125" fixed="right">
+            <el-table-column :label="ncfST('OpenPlatform.Operations')" align="center" width="180" fixed="right">
                 <template slot-scope="scope">
                     <el-button type="text" @@click="openProfile(scope.row)">{{ ncfST('User.Profile') }}</el-button>
+                    <el-button type="text" @@click="openCustomerService(scope.row)">{{ ncfST('CustomerService.SendMessage') }}</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -148,12 +174,21 @@
             <h3>{{ profile.nickName }} · {{ profile.accountName }} #{{ profile.mpAccountId }}</h3>
             <p>{{ ncfST(profile.subscribe === 1 ? 'UnifiedUser.Subscribed' : 'UnifiedUser.Unsubscribed') }} ·
                 {{ ncfST('Frontend.WeixinManager.FollowSource') }}: {{ profile.subscribe_Scene || '—' }} ·
-                {{ ncfST('Frontend.WeixinManager.AddedTime') }}: {{ formaTableTime(profile.addTime) }}</p>
+                {{ ncfST('Frontend.WeixinManager.AddedTime') }}: {{ formaTableTime(profile.addTime) }} ·
+                {{ ncfST('Blacklist.Status') }}: {{ profile.isBlacklisted ? ncfST('Blacklist.Blacklisted') : ncfST('Blacklist.NotBlacklisted') }}</p>
+            <p>
+                <el-button size="mini" :loading="profileSaving" @@click="refreshRemoteProfile">{{ ncfST('User.RefreshRemote') }}</el-button>
+                <el-button size="mini" type="danger" :loading="blacklistSaving" @@click="applyProfileBlacklist(false)">{{ ncfST('Blacklist.Add') }}</el-button>
+                <el-button size="mini" type="warning" :loading="blacklistSaving" @@click="applyProfileBlacklist(true)">{{ ncfST('Blacklist.Remove') }}</el-button>
+            </p>
             <p>{{ ncfST('UnifiedUser.Region') }}: {{ [profile.country, profile.province, profile.city].filter(Boolean).join(' / ') || '—' }} ·
                 {{ ncfST('Frontend.WeixinManager.Group') }}: {{ profile.groupid }} ·
                 {{ ncfST(profile.sex === 1 ? 'Frontend.WeixinManager.Male' : profile.sex === 2 ? 'Frontend.WeixinManager.Female' : 'Frontend.WeixinManager.Unknown') }}</p>
             <p style="overflow-wrap:anywhere">OpenID: {{ profile.openId }} · UnionId: {{ profile.unionId || ncfST('UnifiedUser.NotLinked') }}</p>
-            <p><a :href="`/Admin/WeixinManager/UnifiedUser?uid=@Model.Uid&userId=${profile.id}`" target="_blank" rel="noopener">{{ ncfST('UnifiedUser.Title') }}</a></p>
+            <p>
+                <a :href="`/Admin/WeixinManager/UnifiedUser?uid=@Model.Uid&userId=${profile.id}`" target="_blank" rel="noopener">{{ ncfST('UnifiedUser.Title') }}</a>
+                · <el-button type="text" @@click="openCustomerService(profile)">{{ ncfST('CustomerService.SendMessage') }}</el-button>
+            </p>
             <el-form label-position="top">
                 <el-form-item :label="ncfST('User.InternalNote')">
                     <el-input maxlength="300" show-word-limit v-model="profile.adminRemark" :disabled="profileSaving">
@@ -252,8 +287,11 @@
                 filters: {
                     keyword: '',
                     subscribe: '',
-                    tagId: ''
+                    tagId: '',
+                    blacklisted: ''
                 },
+                blacklistSaving: false,
+                blacklistSyncing: false,
                 tableData: [],
                 associationFallback: false,
                 deleting: false,
@@ -288,13 +326,22 @@
                 fetchLoading: false
             },
             mounted() {
-                const userId = Number(new URLSearchParams(window.location.search).get('userId'));
+                const params = new URLSearchParams(window.location.search);
+                const userId = Number(params.get('userId'));
                 if (userId > 0 && this.selectedMpAccountId) this.openProfile({ id: userId, mpAccountId: this.selectedMpAccountId });
+                if (params.get('tags') === '1' && this.selectedMpAccountId) this.openTagManager();
             },
             created() {
                 this.selectedMpAccountId = this.getMpAccountId();
                 this.fetchData();
                 this.uid = resizeUrl().uid;
+            },
+            computed: {
+                blacklistPageUrl() {
+                    const mpId = this.getMpAccountId();
+                    return '/Admin/WeixinManager/Blacklist?uid=' + encodeURIComponent(this.uid || '')
+                        + (mpId ? '&mpId=' + encodeURIComponent(mpId) : '');
+                }
             },
             methods: {
                 getMpAccountId: function () {
@@ -319,7 +366,8 @@
                     const query = `@Url.Page("Index")?handler=Ajax&uid=@Model.Uid&pageIndex=${this.searchData.pageIndex}&pageSize=${this.searchData.pageSize}&mpId=${mpId}`
                         + `&keyword=${encodeURIComponent(this.filters.keyword || '')}`
                         + `&subscribe=${encodeURIComponent(this.filters.subscribe || '')}`
-                        + `&tagId=${encodeURIComponent(this.filters.tagId || '')}`;
+                        + `&tagId=${encodeURIComponent(this.filters.tagId || '')}`
+                        + `&blacklisted=${encodeURIComponent(this.filters.blacklisted || '')}`;
                     return service.get(query, { customAlert: true }).then(res => {
                         var body = res.data || {};
                         if (!body.success) throw new Error(body.msg || ncfST('User.LoadFailed'));
@@ -351,6 +399,13 @@
                     this.profile = null;
                     this.channel = 'inbox';
                     return this.loadHistory(1);
+                },
+                openCustomerService(row) {
+                    if (!row || !row.openId) return;
+                    const accountId = row.mpAccountId || this.selectedMpAccountId;
+                    window.location.href = '/Admin/WeixinManager/CustomerService?uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(accountId || 0)
+                        + '&openId=' + encodeURIComponent(row.openId);
                 },
                 loadHistory(page) {
                     const request = ++this.profileRequest;
@@ -423,6 +478,90 @@
                 },
                 handleSelectionChange(val) {
                     this.multipleSelection = val;
+                },
+                async applyBlacklist(remove) {
+                    if (!this.multipleSelection.length) {
+                        this.$message.warning(ncfST('Blacklist.NoSelected'));
+                        return;
+                    }
+                    return this.submitBlacklist(remove, this.multipleSelection.map(item => item.id));
+                },
+                async applyProfileBlacklist(remove) {
+                    if (!this.profile) return;
+                    return this.submitBlacklist(remove, [this.profile.id], true);
+                },
+                async submitBlacklist(remove, userIds, refreshProfile) {
+                    const mpId = refreshProfile && this.profile
+                        ? this.profile.mpAccountId
+                        : (this.getMpAccountId() || (this.multipleSelection[0] && this.multipleSelection[0].mpAccountId) || 0);
+                    if (!mpId) {
+                        this.$message.warning(ncfST('Blacklist.SelectAccount'));
+                        return;
+                    }
+                    try {
+                        await this.$confirm(ncfST(remove ? 'Blacklist.RemoveConfirm' : 'Blacklist.AddConfirm'),
+                            ncfST('Blacklist.Title'), { type: 'warning' });
+                    } catch (error) {
+                        return;
+                    }
+                    this.blacklistSaving = true;
+                    try {
+                        const form = new FormData();
+                        form.append('mpId', mpId);
+                        form.append('remove', remove);
+                        (userIds || []).forEach(id => form.append('userIds', id));
+                        const { data } = await service.post('@Url.Page("Index")?handler=BlacklistAjax&uid=@Model.Uid', form, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('Blacklist.OperationFailed'));
+                        this.$message.success(ncfST(remove ? 'Blacklist.Removed' : 'Blacklist.Added', (data.data && data.data.count) || userIds.length));
+                        await this.fetchData();
+                        if (refreshProfile && this.profile) {
+                            this.profile.isBlacklisted = !remove;
+                        }
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Blacklist.OperationFailed'));
+                    } finally {
+                        this.blacklistSaving = false;
+                    }
+                },
+                syncBlacklist() {
+                    if (this.blacklistSyncing) return;
+                    const mpId = this.getMpAccountId();
+                    if (!mpId) {
+                        this.$message.warning(ncfST('Blacklist.SelectAccount'));
+                        return;
+                    }
+                    this.blacklistSyncing = true;
+                    this.syncSummary = '';
+                    return service.post(`@Url.Page("Index")?handler=SyncBlacklistAjax&uid=@Model.Uid&mpId=${mpId}`, null, { customAlert: true })
+                        .then(res => {
+                            const body = res.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Blacklist.LoadFailed'));
+                            const stats = body.data || {};
+                            this.syncError = false;
+                            this.syncSummary = ncfST('Blacklist.Synced', stats.remoteCount || 0, stats.marked || 0, stats.cleared || 0, stats.missingLocal || 0);
+                            return this.search();
+                        }).catch(error => {
+                            this.syncError = true;
+                            this.syncSummary = error.message || ncfST('Blacklist.LoadFailed');
+                        }).finally(() => { this.blacklistSyncing = false; });
+                },
+                async refreshRemoteProfile() {
+                    if (!this.profile || this.profileSaving) return;
+                    this.profileSaving = true;
+                    try {
+                        const form = new FormData();
+                        form.append('mpId', this.profile.mpAccountId);
+                        form.append('userId', this.profile.id);
+                        const { data } = await service.post('@Url.Page("Index")?handler=RefreshProfileAjax&uid=@Model.Uid', form, { customAlert: true });
+                        if (!data.success) throw new Error(data.msg || ncfST('User.LoadFailed'));
+                        this.profile = Object.assign({}, this.profile, data.data || {});
+                        this.$message.success(ncfST('User.RemoteProfileUpdated'));
+                        await this.fetchData();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('User.LoadFailed'));
+                    } finally {
+                        this.profileSaving = false;
+                    }
                 },
                 openTagManager: function () {
                     this.tagManagerVisible = true;

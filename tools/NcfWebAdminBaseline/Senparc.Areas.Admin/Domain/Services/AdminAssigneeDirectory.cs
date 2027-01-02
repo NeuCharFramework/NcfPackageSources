@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminAssigneeDirectory.cs
     File description: Exposes tenant-scoped administrator assignees to modules

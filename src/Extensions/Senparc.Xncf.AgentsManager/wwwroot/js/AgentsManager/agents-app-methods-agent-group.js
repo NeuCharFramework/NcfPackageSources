@@ -7,6 +7,9 @@
 var AgentsAppMethodsAgentGroup = {
     // get agent data
     async getAgentListData(listType, page = 0) {
+      if (listType === 'agent') {
+        this.$set(this.listLoading, 'agent', true)
+      }
       const queryList = {}
       if (listType === 'agent') {
         this.agentQueryList.pageIndex = page ?? 1
@@ -23,6 +26,7 @@ var AgentsAppMethodsAgentGroup = {
           if (data.success) {
             const agentData = data?.data?.list ?? []
             if (listType === 'agent') {
+              this.$set(this.listLoaded, 'agent', true)
               this.$set(this, 'agentList', agentData)
               const agentDetail = this.agentDetails?.agentTemplateDto ?? {}
               // get details 
@@ -66,10 +70,24 @@ var AgentsAppMethodsAgentGroup = {
         }).catch((err) => {
           console.log('err', err)
           this.isGetGroupAgent = false
+        }).finally(() => {
+          if (listType === 'agent') {
+            this.$set(this.listLoading, 'agent', false)
+          }
         })
     },
 
     async getAgentDetailData(id, detail = {}) {
+      this.$set(this.detailsLoading, 'agent', true)
+      this.$set(this.detailsLoaded, 'agent', false)
+      try {
+        return await this.loadAgentDetailData(id, detail)
+      } finally {
+        this.$set(this.detailsLoading, 'agent', false)
+      }
+    },
+
+    async loadAgentDetailData(id, detail = {}) {
       let taskList = []
       let groupList = []
       if (this.tabsActiveName === 'first') {
@@ -117,6 +135,7 @@ var AgentsAppMethodsAgentGroup = {
             }
 
             this.$set(this, 'agentDetails', agentDetail)
+            this.$set(this.detailsLoaded, 'agent', true)
             // this.agentDetails = agentDetail
           } else {
             app.$message({
@@ -129,6 +148,19 @@ var AgentsAppMethodsAgentGroup = {
     },
     // get group data
     async getGroupListData(listType, id, page = 0) {
+      const loadingKey = listType === 'group' ? 'group' : (listType === 'agentGroup' ? 'agentGroup' : null)
+      if (!loadingKey) {
+        return this.loadGroupListData(listType, id, page)
+      }
+      this.$set(this.listLoading, loadingKey, true)
+      try {
+        return await this.loadGroupListData(listType, id, page)
+      } finally {
+        this.$set(this.listLoading, loadingKey, false)
+      }
+    },
+
+    async loadGroupListData(listType, id, page = 0) {
       const queryList = {}
       if (listType === 'group') {
         this.groupQueryList.pageIndex = page ?? 1
@@ -187,6 +219,7 @@ var AgentsAppMethodsAgentGroup = {
               // }]
               this.groupSelection = []
               this.$set(this, 'groupList', handleGroupData)
+              this.$set(this.listLoaded, 'group', true)
               const groupDetail = this.groupDetails?.chatGroupDto ?? {}
               // get details 
               if (this.groupShowType === '2' && groupDetail.id) {
@@ -195,6 +228,7 @@ var AgentsAppMethodsAgentGroup = {
             }
             if (listType === 'agentGroup') {
               this.$set(this, 'agentDetailsGroupList', handleGroupData)
+              this.$set(this.listLoaded, 'agentGroup', true)
               const groupDetail = handleGroupData[this.agentDetailsGroupIndex]
               // get details
               if (groupDetail && groupDetail.id) {
@@ -212,7 +246,9 @@ var AgentsAppMethodsAgentGroup = {
     },
 
     async getGroupDetailData(detailType, id, detail = {}) {
-      await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupItem?id=${id}`)
+      this.$set(this.detailsLoading, 'group', true)
+      try {
+        await serviceAM.post(`/api/Senparc.Xncf.AgentsManager/ChatGroupAppService/Xncf.AgentsManager_ChatGroupAppService.GetChatGroupItem?id=${id}`)
         .then(res => {
           const data = res?.data ?? {}
           if (data.success) {
@@ -239,6 +275,9 @@ var AgentsAppMethodsAgentGroup = {
             })
           }
         })
+      } finally {
+        this.$set(this.detailsLoading, 'group', false)
+      }
     },
 };
 

@@ -1,0 +1,170 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin.MeetingsModel
+@{
+    ViewData["Title"] = XR["WorkWeixin.Meetings"].Value;
+    Layout = "_Layout_Vue";
+}
+
+<div id="weixin-work-meetings" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span><i class="fa fa-calendar"></i> @XR["WorkWeixin.Meetings"]</span>
+            <ncf-doc-help topic="weixin.work"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon title="@XR["WorkWeixin.MeetingsHint"]"></el-alert>
+        <div class="filter-container meeting-toolbar">
+            <select v-model.number="accountId" class="el-input__inner filter-item">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.WeixinCorpId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/Settings?uid={Model.Uid}&new=true&platform=WorkWeixin";
+                ViewData["WeixinAccountActionsNewUrl"] = ViewData["WeixinAccountActionsSettingsUrl"];
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Length > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <select v-model="action" class="el-input__inner">
+                <option v-for="item in actions" :key="item" :value="item">{{ item }}</option>
+            </select>
+        </div>
+        <el-alert v-if="!accounts.length" type="warning" show-icon :closable="false"
+                  title="@XR["WorkWeixin.MeetingNoAccounts"]"></el-alert>
+        <el-form label-width="140px" class="meeting-form">
+            <el-form-item :label="ncfST('WorkWeixin.MeetingUserId')">
+                <el-input v-model.trim="userId" maxlength="128"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingId')">
+                <el-input v-model.trim="meetingId" maxlength="128"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingRoomId')">
+                <el-input v-model.trim="roomId" maxlength="32"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingBookingId')">
+                <el-input v-model.trim="bookingId" maxlength="128"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingScheduleId')">
+                <el-input v-model.trim="scheduleId" maxlength="128"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingTitle')">
+                <el-input v-model.trim="title" maxlength="128"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingInvitees')">
+                <el-input v-model.trim="invitees" maxlength="13000"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingStart')">
+                <el-input v-model.number="start" type="number"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingEnd')">
+                <el-input v-model.number="end" type="number"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingCity')">
+                <el-input v-model.trim="city" maxlength="30"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingBuilding')">
+                <el-input v-model.trim="building" maxlength="30"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingFloor')">
+                <el-input v-model.trim="floor" maxlength="30"></el-input>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingCapacity')">
+                <el-input-number v-model="capacity" :min="1" :max="100000"></el-input-number>
+            </el-form-item>
+            <el-form-item :label="ncfST('WorkWeixin.MeetingCursor')">
+                <el-input v-model.trim="cursor" maxlength="4096"></el-input>
+            </el-form-item>
+            <el-form-item v-if="isWrite">
+                <el-checkbox v-model="confirmed">@XR["WorkWeixin.MeetingConfirm"]</el-checkbox>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" :loading="loading" :disabled="!canExecute" @@click="submit">
+                    @XR["WorkWeixin.MeetingExecute"]
+                </el-button>
+            </el-form-item>
+        </el-form>
+        <el-alert v-if="error" type="error" show-icon :closable="false" :title="error"></el-alert>
+        <pre v-if="result" class="meeting-result">{{ JSON.stringify(result, null, 2) }}</pre>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .meeting-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0; }
+        .meeting-toolbar > .el-input__inner { width:240px; }
+        .meeting-form { max-width:720px; margin-top:12px; }
+        .meeting-result { margin-top:14px; padding:14px; white-space:pre-wrap; background:#f5f7fa; border-radius:4px; }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("~/Areas/Admin/Pages/Shared/_WeixinManagerLocalizationScripts.cshtml")
+    <script>
+        new Vue({
+            el: '#weixin-work-meetings',
+            data: {
+                accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts.Select(z => z.Id))),
+                accountId: @Model.AccountId,
+                actions: ['list','detail','create','update','cancel','invitees','replaceInvitees','live','attendance','waiting','waitHistory','quality','rooms','addRoom','updateRoom','deleteRoom','bookings','bookingByMeeting','bookingDetail','book','bookByMeeting','bookBySchedule','cancelBooking'],
+                writes: ['create','update','cancel','replaceInvitees','addRoom','updateRoom','deleteRoom','book','bookByMeeting','bookBySchedule','cancelBooking'],
+                action: 'rooms',
+                userId: '',
+                meetingId: '',
+                roomId: '',
+                bookingId: '',
+                scheduleId: '',
+                title: '',
+                invitees: '',
+                start: 0,
+                end: 0,
+                city: '',
+                building: '',
+                floor: '',
+                capacity: 1,
+                cursor: '',
+                confirmed: false,
+                loading: false,
+                result: null,
+                error: ''
+            },
+            computed: {
+                isWrite() { return this.writes.indexOf(this.action) >= 0; },
+                canExecute() { return !!this.accountId && !!this.action && (!this.isWrite || this.confirmed); }
+            },
+            methods: {
+                submit() {
+                    if (!this.canExecute || this.loading) return;
+                    this.loading = true;
+                    this.error = '';
+                    this.result = null;
+                    service.post('@Url.Page("Meetings")?handler=ExecuteAjax&uid=@Model.Uid', {
+                        accountId: Number(this.accountId),
+                        action: this.action,
+                        confirmed: this.confirmed,
+                        userId: this.userId || null,
+                        meetingId: this.meetingId || null,
+                        roomId: this.roomId || null,
+                        bookingId: this.bookingId || null,
+                        scheduleId: this.scheduleId || null,
+                        title: this.title || null,
+                        invitees: this.invitees || null,
+                        start: Number(this.start) || 0,
+                        end: Number(this.end) || 0,
+                        city: this.city || null,
+                        building: this.building || null,
+                        floor: this.floor || null,
+                        capacity: Number(this.capacity) || 0,
+                        cursor: this.cursor || null
+                    }, { customAlert: false }).then(response => {
+                        const body = response.data || {};
+                        if (!body.success) throw new Error(body.msg || ncfST('WorkWeixin.MeetingFailed'));
+                        this.result = body.data || {};
+                    }).catch(err => {
+                        this.error = err.message || ncfST('WorkWeixin.MeetingFailed');
+                    }).finally(() => { this.loading = false; this.confirmed = false; });
+                }
+            }
+        });
+    </script>
+}

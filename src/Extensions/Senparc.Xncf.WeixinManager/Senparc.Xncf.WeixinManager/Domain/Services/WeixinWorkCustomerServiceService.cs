@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinWorkCustomerServiceService.cs
     File description: WeCom customer-service account, session and message workflows.

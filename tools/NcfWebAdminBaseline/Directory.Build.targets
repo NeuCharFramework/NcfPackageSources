@@ -1,0 +1,31 @@
+<Project>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' And $([System.String]::Copy('$(MSBuildProjectName)').Contains('Senparc.Xncf.'))">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.Dm/Senparc.Ncf.Database.Dm.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.InMemory/Senparc.Ncf.Database.InMemory.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.MySql/Senparc.Ncf.Database.MySql.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.MySql.Backup/Senparc.Ncf.Database.MySql.Backcup.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.Oracle/Senparc.Ncf.Database.Oracle.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.PostgreSQL/Senparc.Ncf.Database.PostgreSQL.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.SqlServer/Senparc.Ncf.Database.SqlServer.csproj">
+    </ProjectReference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../src/Basic/Senparc.Ncf.Database.Sqlite/Senparc.Ncf.Database.Sqlite.csproj">
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' And '$(MSBuildProjectName)' == 'Template_OrgName.Xncf.Template_XncfName'">
+    <PackageReference Include="Senparc.Ncf.Database.Dm" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.InMemory" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.MySql" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.MySql.Backup" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.Oracle" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.PostgreSQL" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.SqlServer" Version="1.0.2-preview.3" PrivateAssets="all" />
+    <PackageReference Include="Senparc.Ncf.Database.Sqlite" Version="1.0.2-preview.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

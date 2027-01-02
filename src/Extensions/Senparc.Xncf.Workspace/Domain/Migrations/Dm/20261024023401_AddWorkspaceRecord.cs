@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261024023401_AddWorkspaceRecord.cs
     File description: 20261024023401_AddWorkspaceRecord related definitions and implementation

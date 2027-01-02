@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawAdminBindingRepository.cs
     File description: WeixinClawAdminBindingRepository.cs implementation and project behavior.

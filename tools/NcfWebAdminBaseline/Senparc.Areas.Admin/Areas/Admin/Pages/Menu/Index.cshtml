@@ -12,8 +12,10 @@
 }
 <div>
     <div class="admin-role">
+        <el-alert type="info" :closable="false" show-icon title="@AR["Beginner.Menus"]" style="margin-bottom:12px;"></el-alert>
         <div class="filter-container">
             <el-button class="filter-item" type="primary" icon="el-icon-plus" @@click="handleEdit('','','add')">@AR["Menu.增加菜单"]</el-button>
+            <ncf-doc-help topic="admin.menus"></ncf-doc-help>
             <el-button class="filter-item" :type="configMode ? 'warning' : 'default'" icon="el-icon-rank" @@click="toggleConfigMode">
                 {{ configMode ? ncfT('Menu.ConfigModeExit') : ncfT('Menu.ConfigMode') }}
             </el-button>

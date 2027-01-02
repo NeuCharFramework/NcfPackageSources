@@ -33,8 +33,8 @@ public class NeuCharChatFunctionToolFactoryTests
                 7,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WorkflowCreationCapabilities(
-                new[] { "manual" },
-                new[] { "manual-trigger", "console", "neubell", "end" },
+                new[] { "manual", "interval" },
+                new[] { "manual-trigger", "interval-trigger", "console", "neubell", "end" },
                 Array.Empty<WorkflowCreationFunctionDescriptor>(),
                 30,
                 60));
@@ -58,7 +58,8 @@ public class NeuCharChatFunctionToolFactoryTests
         var validationResult = await validateTool.InvokeAsync(new AIFunctionArguments
         {
             ["name"] = "FromChat",
-            ["triggerType"] = "manual",
+            ["triggerType"] = "interval",
+            ["triggerConfigJson"] = "{\"scheduleMode\":\"daily\",\"dailyHour\":9,\"dailyMinute\":0,\"timeZone\":\"Asia/Shanghai\"}",
             ["graphJson"] = "{\"nodes\":[],\"edges\":[]}",
             ["enabled"] = true
         });
@@ -68,7 +69,8 @@ public class NeuCharChatFunctionToolFactoryTests
             7,
             It.Is<WorkflowCreationRequest>(request =>
                 request.Name == "FromChat"
-                && request.TriggerType == "manual"
+                && request.TriggerType == "interval"
+                && request.TriggerConfigJson!.Contains("Asia/Shanghai")
                 && request.Enabled),
             It.IsAny<CancellationToken>()), Times.Once);
         provider.Verify(value => value.CreateAsync(

@@ -1,0 +1,254 @@
+@page
+@model Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.IndexModel
+@{
+    ViewData["Title"] = XR["Manual.Title"];
+    Layout = "_Layout_Vue";
+}
+
+<div class="admin-site senmapic-manual">
+    <div class="admin-site-header">
+        <el-breadcrumb separator="/">
+            <el-breadcrumb-item>@XR["Area.Home"]</el-breadcrumb-item>
+            <el-breadcrumb-item>@XR["Manual.Title"]</el-breadcrumb-item>
+        </el-breadcrumb>
+    </div>
+
+    <div class="admin-site-content">
+        <el-card class="manual-form-card">
+            <div slot="header">@XR["Manual.Settings"]</div>
+            <el-form :model="form" label-width="190px" @@submit.native.prevent="runCrawl">
+                <el-form-item label="@XR["Task.Name"]">
+                    <el-input v-model="form.name" maxlength="100"></el-input>
+                </el-form-item>
+                <el-form-item label="@XR["Task.StartUrl"]">
+                    <el-input v-model.trim="form.startUrl" placeholder="https://example.com"></el-input>
+                </el-form-item>
+                <el-row :gutter="20">
+                    <el-col :xs="24" :sm="12">
+                        <el-form-item label="@XR["Task.MaxThreads"]">
+                            <el-input-number v-model="form.maxThread" :min="1" :max="10"></el-input-number>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :xs="24" :sm="12">
+                        <el-form-item label="@XR["Task.MaxCrawlMinutes"]">
+                            <el-input-number v-model="form.maxBuildMinutes" :min="1" :max="60"></el-input-number>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :xs="24" :sm="12">
+                        <el-form-item label="@XR["Task.MaxDepth"]">
+                            <el-input-number v-model="form.maxDeep" :min="0" :max="10"></el-input-number>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :xs="24" :sm="12">
+                        <el-form-item label="@XR["Task.MaxPages"]">
+                            <el-input-number v-model="form.maxPageCount" :min="1" :max="1000"></el-input-number>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+                <el-form-item>
+                    <el-checkbox v-model="form.saveTask">@XR["Manual.SaveTask"]</el-checkbox>
+                    <el-checkbox v-model="form.saveHtml">@XR["Manual.SaveHtml"]</el-checkbox>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" icon="el-icon-search" :loading="running" @@click="runCrawl">
+                        {{ running ? '@XR["Manual.Running"]' : '@XR["Manual.Start"]' }}
+                    </el-button>
+                    <el-button v-if="running && !isStopping" :disabled="controlBusy" @@click="controlCrawl(isPaused ? 'resume' : 'pause')">
+                        {{ isPaused ? '@XR["Task.Resume"]' : '@XR["Task.Pause"]' }}
+                    </el-button>
+                    <el-button v-if="running && !isStopping" type="danger" plain :disabled="controlBusy" @@click="controlCrawl('stop')">
+                        @XR["Task.Stop"]
+                    </el-button>
+                    <el-tag v-if="isStopping" type="warning">@XR["Task.Stopping"]</el-tag>
+                </el-form-item>
+            </el-form>
+        </el-card>
+
+        <el-alert v-if="hasRun"
+                  :title="runStatusText"
+                  :type="runStatus === 'Failed' ? 'error' : (runStatus === 'Completed' ? 'success' : 'info')"
+                  :closable="false"
+                  show-icon
+                  class="manual-run-status">
+        </el-alert>
+
+        <template v-if="hasRun">
+            <el-row :gutter="16" class="manual-statistics">
+                <el-col :xs="12" :sm="8" :md="4" v-for="stat in summaryCards" :key="stat.label">
+                    <el-card class="manual-stat-card">
+                        <div class="manual-stat-value">{{ stat.value }}</div>
+                        <div class="manual-stat-label">{{ stat.label }}</div>
+                    </el-card>
+                </el-col>
+            </el-row>
+
+            <el-card class="manual-chart-card">
+                <div slot="header">@XR["Manual.ResponseChart"]</div>
+                <div class="manual-chart" role="img" aria-label="@XR["Manual.ResponseChart"]">
+                    <div class="manual-chart-row" v-for="(item, index) in chartItems" :key="item.url">
+                        <a class="manual-chart-url" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.title || item.url }}</a>
+                        <div class="manual-chart-track">
+                            <div class="manual-chart-bar" :class="{ 'is-failed': !isSuccess(item.statusCode) }"
+                                 :style="{ width: barWidth(item.responseTimeMilliseconds), transitionDelay: (index * 35) + 'ms' }"></div>
+                        </div>
+                        <span class="manual-chart-value">{{ formatMilliseconds(item.responseTimeMilliseconds) }}</span>
+                    </div>
+                </div>
+            </el-card>
+
+            <el-card class="manual-results-card">
+                <div slot="header" class="manual-results-header">
+                    <span>@XR["Manual.Results"]</span>
+                    <el-tag v-if="running" type="info" effect="plain">{{ runStatusText }}</el-tag>
+                </div>
+                <el-table :data="items" stripe max-height="480" style="width: 100%">
+                    <el-table-column prop="url" label="URL" min-width="280" show-overflow-tooltip>
+                        <template slot-scope="scope">
+                            <a :href="scope.row.url" target="_blank" rel="noopener noreferrer">{{ scope.row.url }}</a>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="title" label="@XR["Common.Title"]" min-width="180" show-overflow-tooltip></el-table-column>
+                    <el-table-column prop="statusCode" label="@XR["Task.StatusCode"]" width="110">
+                        <template slot-scope="scope">
+                            <el-tag :type="isSuccess(scope.row.statusCode) ? 'success' : 'danger'">{{ scope.row.statusCode }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="responseTimeMilliseconds" label="@XR["Manual.ResponseTime"]" width="130">
+                        <template slot-scope="scope">{{ formatMilliseconds(scope.row.responseTimeMilliseconds) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="crawlDurationMilliseconds" label="@XR["Manual.CrawlDuration"]" width="130">
+                        <template slot-scope="scope">{{ formatMilliseconds(scope.row.crawlDurationMilliseconds) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="sizeBytes" label="@XR["Manual.PageSize"]" width="120">
+                        <template slot-scope="scope">{{ formatBytes(scope.row.sizeBytes) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="depth" label="@XR["Task.Depth"]" width="80"></el-table-column>
+                    <el-table-column v-if="savedHtmlDirectory" prop="savedHtmlPath" label="@XR["Manual.SavedHtml"]" min-width="220" show-overflow-tooltip></el-table-column>
+                </el-table>
+                <div v-if="savedTaskId || savedHtmlDirectory" class="manual-save-info">
+                    <span v-if="savedTaskId">{{ saveTaskText }} #{{ savedTaskId }}</span>
+                    <span v-if="savedHtmlDirectory">{{ saveHtmlText }}: {{ savedHtmlDirectory }}</span>
+                </div>
+            </el-card>
+        </template>
+    </div>
+</div>
+
+@section scripts {
+    @await Html.PartialAsync("_LocalizationScripts")
+    <script>
+        window.senMapicManualTranslations = {
+            "SenMapic.Manual.TotalPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalPages"].Value)),
+            "SenMapic.Manual.SuccessPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SuccessPages"].Value)),
+            "SenMapic.Manual.FailedPages": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.FailedPages"].Value)),
+            "SenMapic.Manual.AverageResponse": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.AverageResponse"].Value)),
+            "SenMapic.Manual.TotalSize": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.TotalSize"].Value)),
+            "SenMapic.Manual.Elapsed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Elapsed"].Value)),
+            "SenMapic.Manual.SavedTask": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedTask"].Value)),
+            "SenMapic.Manual.SavedHtmlFiles": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.SavedHtmlFiles"].Value)),
+            "SenMapic.Manual.StatusRunning": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusRunning"].Value)),
+            "SenMapic.Manual.StatusPaused": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusPaused"].Value)),
+            "SenMapic.Manual.StatusStopping": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusStopping"].Value)),
+            "SenMapic.Manual.StatusCompleted": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusCompleted"].Value)),
+            "SenMapic.Manual.StatusStopped": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusStopped"].Value)),
+            "SenMapic.Manual.StatusFailed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.StatusFailed"].Value)),
+            "SenMapic.Manual.InvalidUrl": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.InvalidUrl"].Value)),
+            "SenMapic.Manual.Completed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Completed"].Value)),
+            "SenMapic.Manual.Stopped": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Stopped"].Value)),
+            "SenMapic.Manual.Failed": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Manual.Failed"].Value)),
+            "SenMapic.Task.ControlSent": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ControlSent"].Value)),
+            "SenMapic.Task.ConfirmStop": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Task.ConfirmStop"].Value)),
+            "SenMapic.Validation.EnterTaskName": @Html.Raw(System.Text.Json.JsonSerializer.Serialize(XR["Validation.EnterTaskName"].Value))
+        };
+    </script>
+    <script src="~/js/SenMapic/manual-crawl.js"></script>
+    <style>
+        .senmapic-manual .manual-form-card,
+        .senmapic-manual .manual-chart-card,
+        .senmapic-manual .manual-results-card {
+            margin-bottom: 18px;
+        }
+
+        .senmapic-manual .manual-results-header {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .senmapic-manual .manual-statistics {
+            margin-bottom: 4px;
+        }
+
+        .senmapic-manual .manual-stat-card {
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .senmapic-manual .manual-stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .senmapic-manual .manual-stat-label {
+            color: #909399;
+            font-size: 13px;
+        }
+
+        .senmapic-manual .manual-chart-row {
+            align-items: center;
+            display: grid;
+            gap: 12px;
+            grid-template-columns: minmax(120px, 30%) 1fr 72px;
+            margin: 10px 0;
+        }
+
+        .senmapic-manual .manual-chart-url {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .senmapic-manual .manual-chart-track {
+            background: #ebeef5;
+            border-radius: 5px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .senmapic-manual .manual-chart-bar {
+            background: #409eff;
+            border-radius: 5px;
+            height: 100%;
+            min-width: 2px;
+            transition: width 700ms cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .senmapic-manual .manual-chart-bar.is-failed {
+            background: #f56c6c;
+        }
+
+        .senmapic-manual .manual-chart-value {
+            color: #606266;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .senmapic-manual .manual-save-info {
+            color: #606266;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        @@media (max-width: 640px) {
+            .senmapic-manual .manual-chart-row {
+                gap: 6px;
+                grid-template-columns: minmax(90px, 35%) 1fr 56px;
+                font-size: 12px;
+            }
+        }
+    </style>
+}

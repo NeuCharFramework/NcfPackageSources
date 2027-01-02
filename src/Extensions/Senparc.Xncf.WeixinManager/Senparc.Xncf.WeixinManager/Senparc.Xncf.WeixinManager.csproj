@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <!--<RazorLangVersion>3.0</RazorLangVersion>-->
-    <Version>1.1.1-preview.11</Version>
+    <Version>1.1.2-preview.20</Version>
     <!--<GenerateProgramFile>false</GenerateProgramFile>-->
     <!--https://github.com/domaindrivendev/Swashbuckle.AspNetCore/issues/1511#issuecomment-696682962-->
     <OpenApiGenerateDocumentsOnBuild>false</OpenApiGenerateDocumentsOnBuild>
@@ -27,7 +27,10 @@
     <ProjectUrl>https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</ProjectUrl>
     <PackageProjectUrl>https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</PackageProjectUrl>
     <PackageIconUrl>http://sdk.weixin.senparc.com/Images/logo-square-ncf.jpg</PackageIconUrl>
-    <PackageReleaseNotes>[2024-09-13] v0.16.4-preview1 upgrade
+    <PackageReleaseNotes>[2027-01-02] v1.1.2-preview.20 Fix customer-service callback URL rendering and harmonize callback styles in dark mode.
+        [2027-01-02] v1.1.2-preview.19 Add built-in Weixin MessageHandler routes, callback persistence, and account credential resolution.
+        [2027-01-02] v1.1.2-preview.18 Add customer-service inbound MessageHandler callback setup, validation, and testing guidance.
+        [2024-09-13] v0.16.4-preview1 upgrade
         [2024-10-09] v0.16.5-preview1 Updated module behavior and related support.
         [2024-12-07] v0.16.6-preview1 Updated module behavior and related support.
         [2025-01-10] v0.17.0-preview1 Updated module behavior and related support.
@@ -188,6 +191,20 @@
         [2026-12-28] Improve platform navigation, follower profiles, Mini Program subscription templates, approval checks and WeCom recipients. Add merchant-scoped payment history (AddPaymentRecordHistory migration).
         [2026-12-28] v1.1.1-preview.10 Preserve WeChat publish task IDs returned as JSON numbers; requires Senparc.Weixin.MP 16.26.3.
         [2026-12-28] v1.1.1-preview.11 Handle numeric semantic result codes; requires Senparc.Weixin.MP 16.26.4.
+        [2026-12-31] Accept numeric WeChat publish_id values when submitting official-account publish tasks, and document that the action only submits a publish job.
+        [2026-12-31] v1.1.2-preview.12 Expand five-platform Weixin workspaces and account diagnostics.
+        1. Add five-platform coverage drill-down, audited official-account template and WeCom department lookups, and preserve Mini Program approval IDs.
+        2. Add account-scoped API quota diagnostics.
+        3. Add read-only official-account card, invoice and merchant queries, WeCom meeting operations, Mini Program logistics queries, and Open Platform CloudBase and Cloud Run queries.
+        [2027-01-01] v1.1.2-preview.13 Improve Open Platform account switching and add explicitly confirmed Mini Program delivery-order creation with server validation and audit privacy.
+        [2027-01-01] v1.1.2-preview.14 Add explicitly confirmed Mini Program delivery-order cancellation; validate the order, provider and OpenID references without automatic retries.
+        [2027-01-01] v1.1.2-preview.15 Clear payment query results when switching merchants and prevent account changes while queries are in flight.
+        [2027-01-02] Avoid blocking the customer-service conversation while background polling syncs updates.
+        [2027-01-02] Display the customer-service sync status as a floating overlay without shifting the conversation layout.
+        [2027-01-02] v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+        1. Clear payment results when merchants change and prevent account changes during active queries.
+        2. Keep customer-service conversations responsive and show sync progress without shifting the layout.
+        3. Aligned the module-reported version with the package version.
 </PackageReleaseNotes>
     <RepositoryUrl> https://github.com/NeuCharFramework/Senparc.Xncf.WeixinManager</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

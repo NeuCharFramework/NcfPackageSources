@@ -634,14 +634,14 @@
   <data name="AiCreation.ModuleUnavailable" xml:space="preserve"><value>NeuChar Workflow は有効になっていません。</value></data>
   <data name="AiCreation.NameRequired" xml:space="preserve"><value>Workflow 名が必要です。</value></data>
   <data name="AiCreation.MetadataTooLarge" xml:space="preserve"><value>Workflow 名または説明が許可されたサイズを超えています。</value></data>
-  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>AI 作成 Workflow は現在、手動トリガーのみ対応します。</value></data>
+  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>AI 作成 Workflow は手動トリガーまたは毎日定時トリガーに対応します。</value></data>
   <data name="AiCreation.GraphTooLarge" xml:space="preserve"><value>Workflow グラフが空であるか、許可されたサイズを超えています。</value></data>
   <data name="AiCreation.SensitiveConfig" xml:space="preserve"><value>AI Workflow 作成では資格情報や外部復元シークレットを指定できません。</value></data>
   <data name="AiCreation.GraphLimit" xml:space="preserve"><value>AI 作成 Workflow はノード 30 個、接続 60 本までです。</value></data>
-  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>グラフには手動トリガーを 1 つだけ含める必要があります。</value></data>
+  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>グラフには要求したトリガー種別に一致するトリガーを 1 つだけ含める必要があります。</value></data>
   <data name="AiCreation.EndRequired" xml:space="preserve"><value>グラフには終了ノードを 1 つだけ含める必要があります。</value></data>
   <data name="AiCreation.NodeNotAllowed" xml:space="preserve"><value>このノード種別は AI 作成 Workflow では許可されていません。</value></data>
-  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>AI 作成 Workflow のすべてのノードは手動トリガーから接続されている必要があります。</value></data>
+  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>AI 作成 Workflow のすべてのノードはトリガーから接続されている必要があります。</value></data>
   <data name="AiCreation.FunctionReferenceRequired" xml:space="preserve"><value>Function ノードには moduleUid と functionKey が必要です。</value></data>
   <data name="AiCreation.FunctionNotFound" xml:space="preserve"><value>指定された Function が存在しません。</value></data>
   <data name="AiCreation.FunctionModuleUnavailable" xml:space="preserve"><value>Function のモジュールが有効になっていません。</value></data>
@@ -953,4 +953,5 @@
   <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>毎日の時刻</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>タイムゾーン</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Asia/Shanghai などの IANA タイムゾーン名を使用します。</value></data>
+  <data name="AiCreation.TriggerRequired" xml:space="preserve"><value>グラフには要求したトリガー種別に一致するトリガーを 1 つだけ含める必要があります。</value></data>
 </root>

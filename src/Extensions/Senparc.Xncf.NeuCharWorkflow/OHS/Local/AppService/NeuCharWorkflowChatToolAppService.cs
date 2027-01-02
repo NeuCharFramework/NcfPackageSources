@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowChatToolAppService.cs
     File description: Provides n euc harw orkflowc hatt oola pps ervice functionality.

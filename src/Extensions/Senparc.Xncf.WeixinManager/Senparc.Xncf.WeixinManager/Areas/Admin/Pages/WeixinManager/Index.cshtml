@@ -330,7 +330,7 @@
             </div>
         </div>
         <p class="weixin-dashboard-intro">
-            {{ ncfST('PlatformHub.Hint') }}
+            {{ ncfST('Beginner.FirstRun') }}
         </p>
         <div class="weixin-dashboard-actions" role="group" :aria-label="ncfST('AccountActions.Label')">
             <a class="el-button el-button--primary el-button--small" :href="`/Admin/WeixinManager/MpAccount?uid=${uid}`">
@@ -412,7 +412,11 @@
             <span>{{ count.mpAccountDtos.length }} {{ ncfST('Frontend.WeixinManager.OfficialAccountCount') }}</span>
         </div>
         <el-alert v-if="!count.mpAccountDtos.length && !refreshing" class="weixin-dashboard-empty" type="info" show-icon :closable="false"
-                  :title="ncfST('AccountActions.Empty')"></el-alert>
+                  :title="ncfST('AccountActions.Empty')">
+            <a class="el-button el-button--primary el-button--small" :href="`/Admin/WeixinManager/MpAccount?uid=${uid}`">
+                {{ ncfST('Beginner.AddFirstAccount') }}
+            </a>
+        </el-alert>
         <el-collapse v-else v-model="activeNames" class="weixin-dashboard-accounts">
             <el-collapse-item v-for="(item,index) in count.mpAccountDtos" :key="item.id" :name="String(index)" class="weixin-dashboard-account">
                 <template slot="title">
@@ -444,7 +448,7 @@
                                 <h4><i class="fa fa-users" aria-hidden="true"></i>@XR["Area.WeixinManager.UsersAndAuthorization"]</h4>
                                 <ul class="weixin-dashboard-account-links">
                                     <li><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}`"><i class="fa fa-user" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.ViewUsers"]</span></a></li>
-                                    <li><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}`"><i class="fa fa-tags" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.ViewTags"]</span></a></li>
+                                    <li><a :href="`/Admin/WeixinManager/WeixinUser?uid=${uid}&mpid=${item.id}&tags=1`"><i class="fa fa-tags" aria-hidden="true"></i><span>@XR["Frontend.WeixinManager.ViewTags"]</span></a></li>
                                     <li><a :href="`/Admin/WeixinManager/OAuth?uid=${uid}&accountId=${item.id}`"><i class="fa fa-sign-in" aria-hidden="true"></i><span>@XR["Area.WeixinManager.OAuth"]</span></a></li>
                                     <li><a :href="`/Admin/WeixinManager/CustomerService?uid=${uid}&accountId=${item.id}`"><i class="fa fa-comments" aria-hidden="true"></i><span>@XR["CustomerService.Title"]</span></a></li>
                                 </ul>

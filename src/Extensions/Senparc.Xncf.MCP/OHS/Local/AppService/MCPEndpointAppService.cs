@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: MCPEndpointAppService.cs
     File description: MCPEndpointAppService related implementation
@@ -30,6 +30,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Expand MCP endpoint gateway, credentials, and tool invocation support.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -80,14 +83,63 @@ namespace Senparc.Xncf.MCP.OHS.Local.AppService
         [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
         public async Task<AppResponseBase<List<PublishedMcpServerDto>>> GetPublishedServers()
         {
-            return await this.GetResponseAsync<List<PublishedMcpServerDto>>((response, logger) =>
+            return await this.GetResponseAsync<List<PublishedMcpServerDto>>(async (response, logger) =>
             {
                 var context = GetRequiredService<IHttpContextAccessor>().HttpContext
                     ?? throw new NcfExceptionBase("无法获取当前请求，不能生成本站 MCP 服务地址");
                 var servers = GetRequiredService<PublishedMcpServerService>().GetPublishedServers(context.Request);
+                var inbound = await GetRequiredService<McpInboundGatewayService>().GetStatusAsync().ConfigureAwait(false);
+                if (!inbound.Enabled)
+                {
+                    servers.RemoveAll(server =>
+                        server.Route.Contains("/" + McpInboundGatewayAccess.Route, StringComparison.OrdinalIgnoreCase));
+                }
                 logger.Append(McpResource.Format("MCP.Server.CountPublished", "获取了 {0} 个本站发布的 MCP 服务", servers.Count));
-                return Task.FromResult(servers);
+                return servers;
             });
+        }
+
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+        public async Task<AppResponseBase<McpInboundGatewayStatus>> GetInboundGateway()
+        {
+            return await this.GetResponseAsync<McpInboundGatewayStatus>(async (response, logger) =>
+            {
+                var status = await GetRequiredService<McpInboundGatewayService>().GetStatusAsync().ConfigureAwait(false);
+                logger.Append("读取 NCF 系统 MCP 入口状态");
+                return status;
+            });
+        }
+
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+        public async Task<AppResponseBase<McpInboundGatewayEnableResult>> EnableInboundGateway()
+        {
+            return await this.GetResponseAsync<McpInboundGatewayEnableResult>(async (response, logger) =>
+            {
+                var adminUserId = GetCurrentAdminUserId();
+                var result = await GetRequiredService<McpInboundGatewayService>()
+                    .EnableAsync(adminUserId)
+                    .ConfigureAwait(false);
+                logger.Append("已开启 NCF 系统 MCP 入口");
+                return result;
+            });
+        }
+
+        [ApiBind(ApiRequestMethod = ApiRequestMethod.Post)]
+        public async Task<AppResponseBase<McpInboundGatewayStatus>> DisableInboundGateway()
+        {
+            return await this.GetResponseAsync<McpInboundGatewayStatus>(async (response, logger) =>
+            {
+                var status = await GetRequiredService<McpInboundGatewayService>().DisableAsync().ConfigureAwait(false);
+                logger.Append("已关闭 NCF 系统 MCP 入口");
+                return status;
+            });
+        }
+
+        private int GetCurrentAdminUserId()
+        {
+            var context = GetRequiredService<IHttpContextAccessor>().HttpContext;
+            var value = context?.User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(value, out var adminUserId) ? adminUserId : 0;
         }
 
         /// <summary>

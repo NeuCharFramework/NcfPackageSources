@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DevIdentityBinding.cs
     File description: Stores an explicit dev identity to local administrator binding.

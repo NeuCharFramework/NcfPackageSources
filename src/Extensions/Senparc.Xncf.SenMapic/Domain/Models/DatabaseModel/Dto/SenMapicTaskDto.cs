@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicTaskDto.cs
     File description: SenMapicTaskDto related implementation
@@ -38,6 +38,7 @@ namespace Senparc.Xncf.SenMapic.Models.DatabaseModel.Dto
         public int MaxDeep { get; set; }
         public int MaxPageCount { get; set; }
         public bool StartImmediately { get; set; }
+        public bool SaveHtmlToAppData { get; set; }
 
     }
 } 

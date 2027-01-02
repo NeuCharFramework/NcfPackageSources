@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LoopingChangeSetEvidenceRepository.cs
     File description: Looping ChangeSet evidence repository

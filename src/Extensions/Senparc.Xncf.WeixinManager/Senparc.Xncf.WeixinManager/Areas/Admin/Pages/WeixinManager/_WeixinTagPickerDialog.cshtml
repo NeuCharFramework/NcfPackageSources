@@ -1,0 +1,15 @@
+<el-dialog :title="ncfST('Picker.TagTitle')" :visible.sync="tagPickerVisible" width="520px" append-to-body>
+    <el-table :data="tagPickerItems" border v-loading="tagPickerLoading">
+        <el-table-column prop="name" :label="ncfST('Picker.TagTitle')" min-width="160"></el-table-column>
+        <el-table-column prop="tagId" :label="ncfST('Operations.TagId')" width="100"></el-table-column>
+        <el-table-column prop="count" :label="ncfST('Picker.TagCount')" width="90"></el-table-column>
+        <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="90">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="chooseTagPickerItem(scope.row)">
+                    {{ ncfST('Picker.Use') }}
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-empty v-if="!tagPickerLoading && !tagPickerItems.length" :description="ncfST('Picker.TagEmpty')"></el-empty>
+</el-dialog>

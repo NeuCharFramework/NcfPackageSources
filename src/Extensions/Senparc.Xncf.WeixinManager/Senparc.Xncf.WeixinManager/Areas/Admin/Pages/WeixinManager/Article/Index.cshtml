@@ -17,6 +17,7 @@
             <span>@XR["Article.ListTitle"]</span>
             <ncf-doc-help topic="weixin.articles"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.Articles')" style="margin-bottom:12px;"></el-alert>
         <div class="filter-container">
             <select v-model.number="accountId" class="el-input__inner filter-item" @@change="fetchData">
                 @foreach (var account in Model.Accounts)
@@ -37,6 +38,9 @@
             </el-button>
             <el-button size="small" type="primary" class="filter-item" icon="el-icon-plus" @@click="createArticle">
                 {{ ncfST('Article.New') }}
+            </el-button>
+            <el-button size="small" class="filter-item" icon="el-icon-tickets" @@click="openPublishRecords">
+                {{ ncfST('Article.OpenPublishRecords') }}
             </el-button>
         </div>
 
@@ -106,6 +110,10 @@
                 },
                 createArticle() {
                     window.location.href = '@Url.Page("Edit")?uid=' + encodeURIComponent(this.uid)
+                        + '&accountId=' + encodeURIComponent(this.accountId);
+                },
+                openPublishRecords() {
+                    window.location.href = '@Url.Page("PublishRecords")?uid=' + encodeURIComponent(this.uid)
                         + '&accountId=' + encodeURIComponent(this.accountId);
                 },
                 editArticle(row) {

@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Pages Crawled</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>No saved crawl tasks</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Error Message</value>
   </data>
@@ -246,11 +249,25 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>Delete this task?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>This task, its crawl results, and saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>The selected tasks, crawl results, and associated saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Select between 1 and 100 tasks that can be deleted.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>A selected task was not found or has already been deleted. Refresh the list and try again.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Deleted successfully</value>
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Deletion failed</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>This task is not waiting and cannot be started.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>A running task cannot be deleted.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Failed to load task details</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Exception-throw test, parameters passed: {0} {1}</value>
@@ -291,5 +308,82 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Crawl web-page information; defaults to 20 pages when omitted and is limited to 100 pages per call</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Manual Crawl</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Crawl Settings</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Start Crawl</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Crawling…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Save task and crawl results</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Save page files under App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Store original HTML under App_Data/SenMapic/Tasks/{task ID}. Extracted text remains available to Chat analysis.</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Page response times (top 20)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Crawl Results</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Response Time</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Crawl Duration</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Page Size</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Saved Page</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Total Pages</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Successful</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Failed</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Average Response</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Total Size</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Total Elapsed</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Saved task</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Page files saved to</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Crawl completed</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Crawl failed</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Enter a valid HTTP or HTTPS URL</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>Crawl settings are invalid or exceed the allowed limits</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>The crawl session identifier is invalid</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>Crawl session not found; please start again</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>This crawl session already exists; please start again</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Crawling; results update as pages are collected</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Crawl completed</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Crawl failed</value></data>
+  <data name="Manual.StatusPaused" xml:space="preserve"><value>Crawl paused. Resume or stop it.</value></data>
+  <data name="Manual.StatusStopping" xml:space="preserve"><value>Stopping; completed pages will be kept.</value></data>
+  <data name="Manual.StatusStopped" xml:space="preserve"><value>Crawl stopped. Completed pages were kept.</value></data>
+  <data name="Manual.Stopped" xml:space="preserve"><value>Crawl stopped. Completed pages were kept.</value></data>
+  <data name="Manual.ControlUnavailable" xml:space="preserve"><value>This crawl can no longer be controlled.</value></data>
+  <data name="Status.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Task.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Task.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Task.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Task.Stopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="Task.ControlSent" xml:space="preserve"><value>Control request sent.</value></data>
+  <data name="Task.ConfirmStop" xml:space="preserve"><value>Stop this crawl? Completed pages will be saved.</value></data>
+  <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Recent tasks</value></data>
+  <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Review recent crawls and their progress</value></data>
+  <data name="Dashboard.ViewAll" xml:space="preserve"><value>View all</value></data>
+  <data name="Dashboard.NoTasks" xml:space="preserve"><value>No crawl tasks yet. Start a manual crawl or create a task.</value></data>
+  <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>Task status</value></data>
+  <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>Current state of all saved tasks</value></data>
+  <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Total tasks</value></data>
+  <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Statistics refresh every 15 seconds</value></data>
+  <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Module guide</value></data>
+  <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>From URL to a useful site map</value></data>
+  <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configure a site and crawl limits, watch results live, and manage saved tasks.</value></data>
+  <data name="Dashboard.RunningTasks" xml:space="preserve"><value>Running</value></data>
+  <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Completed</value></data>
+  <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Pages crawled</value></data>
+  <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Failed</value></data>
+  <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configure a crawl</value></data>
+  <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Enter a starting URL and set concurrency, depth, and page limits.</value></data>
+  <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Watch results live</value></data>
+  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Review discovered pages, response times, sizes, and aggregate statistics.</value></data>
+  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Manage tasks</value></data>
+  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Save crawl records, inspect details, and pause or stop when needed.</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analyze SenMapic crawl</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Select a completed task or manual crawl and ask a question</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Saved task</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Select a completed or stopped crawl task</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Manual crawl</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Select a completed manual crawl from this administrator's session</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Analysis question</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Ask about the crawled pages</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Summarize the site and cite evidence URLs</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analyze crawl content</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Compress completed SenMapic crawl content for AI analysis with source page URLs.</value></data>
 
 </root>

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceOfficePreviewBuilder.cs
     File description: Safe server-side Office preview rendering

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: FineTuningCanaryService.cs
     File description: Owner-scoped durable inference Canary evidence

@@ -79,6 +79,7 @@
     <script src="~/js/Admin/Shared/AdminFrameHeight.js" asp-append-version="true"></script>
 </head>
 <body class="@(isEmbedded ? "ncf-admin-embedded" : null) @(isTabFrame ? "ncf-admin-tabbed" : null)">
+    <script src="~/js/Admin/Shared/AdminModuleColor.js" asp-append-version="true"></script>
     @if (loadEmbeddedAdminTabs)
     {
     <div id="app" @(!isEmbedded ? "v-cloak" : null) :class="{ 'ncf-admin-tab-maximized': Store.state.adminTabs.maximized }">
@@ -110,7 +111,7 @@
                                   @@mousedown.native="unlockNavMenuSearch"
                                   @@touchstart.native="unlockNavMenuSearch"
                                   @@focus="unlockNavMenuSearch"
-                                  placeholder="@AR["Admin.Nav.SearchPlaceholder"]">
+                                  placeholder="@AR["Admin.Nav.Search"]">
                         </el-input>
                     </div>
                     <div v-if="!Store.state.navMenu.isCollapse && Store.state.navMenu.navigationPath.length"
@@ -136,7 +137,7 @@
                             </button>
                         </div>
                     </div>
-                    <el-scrollbar wrap-class="scrollbar-wrapper" :style="{'height': Store.state.navMenu.isCollapse ? 'calc(100vh - 80px)' : (Store.state.navMenu.navigationPath.length ? 'calc(100vh - 166px)' : 'calc(100vh - 122px)')}">
+                    <el-scrollbar wrap-class="scrollbar-wrapper">
                         <el-menu :key="Store.getters.navMenuRenderKey"
                                  :default-active="Store.state.navMenu.activeMenu"
                                  :default-openeds="Store.getters.effectiveNavMenuOpeneds"
@@ -160,6 +161,28 @@
                             </div>
                         </el-menu>
                     </el-scrollbar>
+                    <div class="admin-nav-footer" :class="{ 'is-collapsed': Store.state.navMenu.isCollapse }">
+                        <el-dropdown class="admin-nav-account"
+                                     trigger="click"
+                                     @@visible-change="Store.commit('setAccountMenuVisible', $event)">
+                            <span class="el-dropdown-link"
+                                  aria-label="@AR["Admin.Layout.Account"]"
+                                  title="@AR["Admin.Layout.Account"]">
+                                <i class="el-icon-user" aria-hidden="true"></i>
+                                <span v-show="!Store.state.navMenu.isCollapse">@AR["Admin.Layout.Account"]</span>
+                                <i v-show="!Store.state.navMenu.isCollapse"
+                                   :class="Store.state.accountMenuVisible ? 'el-icon-arrow-down el-icon--right' : 'el-icon-arrow-up el-icon--right'"
+                                   aria-hidden="true"></i>
+                            </span>
+                            <el-dropdown-menu slot="dropdown" class="header-account-dropdown">
+                                <el-dropdown-item disabled>@AR["Admin.Layout.CurrentAccount", currentAccountName]</el-dropdown-item>
+                                <el-dropdown-item divided>
+                                    <a class="header-account-action" asp-page="/Login" asp-page-handler="Logout">@AR["Admin.Logout.Title"]</a>
+                                </el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                        <ncf-doc-help class="admin-nav-help" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
+                    </div>
                 </el-aside>
                 <el-container class="admin-workspace">
                     <el-header class="admin-header">
@@ -174,14 +197,15 @@
                                 @RenderSection("breadcrumbs", false)
                             </el-breadcrumb>
                         </div>
-                        <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled">
+                        <div class="admin-page-tabs" role="tablist" aria-label="@AR["Admin.Tabs.List"]" v-if="Store.state.adminTabs.enabled"
+                             @@mouseleave="Store.state.adminTabs.hoveredTabId = ''">
                             <button type="button" class="admin-page-tabs-arrow"
                                     :title="ncfAdminTabRefreshLabel" :aria-label="ncfAdminTabRefreshLabel"
                                     @@click="ncfRefreshActiveAdminTab">
                                 <i class="el-icon-refresh"></i>
                             </button>
                             <button type="button"
-                                    class="admin-page-tabs-arrow"
+                                    class="admin-page-tabs-arrow admin-page-tabs-scroll-left"
                                     v-show="Store.state.adminTabs.canScrollLeft || Store.state.adminTabs.canScrollRight"
                                     :disabled="!Store.state.adminTabs.canScrollLeft"
                                     :aria-label="ncfAdminTabScrollLeftLabel"
@@ -195,18 +219,48 @@
                                 <div v-for="tab in tabGroup"
                                      :key="tab.id"
                                      class="admin-page-tab"
-                                     :class="{ 'is-active': tab.id === Store.state.adminTabs.activeId }"
-                                     :style="{ '--admin-tab-accent': tab.accentColor || '#c0c4cc' }"
+                                     :data-tab-id="tab.id"
+                                     :class="[{
+                                         'is-active': tab.id === Store.state.adminTabs.activeId
+                                             || ncfAdminTabSplitMemberActive(tab.id),
+                                         'is-crumb-visible': ncfAdminTabCrumbVisible(tab.id),
+                                         'is-split-active': ncfAdminTabSplitMemberActive(tab.id)
+                                     }, ncfAdminTabSplitSide(tab.id)]"
+                                     :style="{
+                                         '--admin-tab-accent': tab.accentColor || '#c0c4cc',
+                                         '--admin-tab-accent-secondary': ncfAdminTabAccentSecondaryColor(tab.id)
+                                     }"
+                                     :draggable="!tab.isShell"
+                                     @@mouseenter="Store.state.adminTabs.hoveredTabId = tab.id"
+                                     @@dragstart.stop="ncfStartAdminTabDrag(tab.id, $event)"
+                                     @@dragover.stop="ncfAdminTabDragOver($event)"
+                                     @@drop.stop="ncfDropAdminTab(tab.id, $event)"
+                                     @@dragend="ncfClearAdminTabDrag($event)"
                                      @@dblclick.stop="ncfToggleAdminTabMaximized(tab.id)"
                                      @@contextmenu.stop.prevent="ncfOpenAdminTabContextMenu(tab.id, $event)">
-                                    <el-popover v-if="!tab.isShell && tab.moduleName"
+                                    <transition name="admin-page-tab-crumb">
+                                        <div v-if="tab.menuPath && tab.menuPath.length"
+                                             v-show="ncfAdminTabCrumbVisible(tab.id)"
+                                             class="admin-page-tab-crumb"
+                                             :title="tab.menuPath.join(' / ')"
+                                             :aria-label="tab.menuPath.join(' / ')"
+                                             role="note">
+                                            <span v-for="(segment, segmentIndex) in tab.menuPath"
+                                                  :key="segmentIndex"
+                                                  class="admin-page-tab-crumb-segment">
+                                                <i v-if="segmentIndex" class="el-icon-arrow-right"></i>
+                                                <span>{{ segment }}</span>
+                                            </span>
+                                        </div>
+                                    </transition>
+                                    <el-popover v-if="!tab.isShell && (tab.moduleName || ncfAdminTabSplitGroup(tab.id))"
                                                 placement="bottom-start"
                                                 trigger="hover"
                                                 width="280"
                                                 popper-class="admin-page-tab-popover"
                                                 :open-delay="180">
                                         <div class="admin-page-tab-popover-content">
-                                            <div class="admin-page-tab-popover-heading">
+                                            <div v-if="tab.moduleName" class="admin-page-tab-popover-heading">
                                                 <span class="admin-page-tab-module-dot"
                                                       :style="{ backgroundColor: tab.accentColor || '#c0c4cc' }"></span>
                                                 <div>
@@ -247,6 +301,31 @@
                                                     <span>{{ link.title }}</span>
                                                 </button>
                                             </div>
+                                            <div v-if="ncfAdminTabSplitGroup(tab.id)"
+                                                 class="admin-page-tab-split-actions">
+                                                <div class="admin-page-tab-split-actions-title">
+                                                    <i class="el-icon-s-operation"></i>
+                                                    <strong>{{ ncfAdminTabSplitLabel }}</strong>
+                                                </div>
+                                                <button type="button"
+                                                        :class="{ 'is-fixed': ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).leftId) }"
+                                                        @@click.stop="ncfToggleAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).leftId)">
+                                                    <i :class="ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).leftId) ? 'el-icon-unlock' : 'el-icon-lock'"></i>
+                                                    <span>{{ ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).leftId) ? ncfAdminTabSplitUnpinLabel : ncfAdminTabSplitFixLeftLabel }}</span>
+                                                </button>
+                                                <button type="button"
+                                                        :class="{ 'is-fixed': ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).rightId) }"
+                                                        @@click.stop="ncfToggleAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).rightId)">
+                                                    <i :class="ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).rightId) ? 'el-icon-unlock' : 'el-icon-lock'"></i>
+                                                    <span>{{ ncfAdminTabSplitPinned(ncfAdminTabSplitGroup(tab.id).rightId) ? ncfAdminTabSplitUnpinLabel : ncfAdminTabSplitFixRightLabel }}</span>
+                                                </button>
+                                                <button type="button"
+                                                        class="is-danger"
+                                                        @@click.stop="ncfDissolveAdminTabSplit(tab.id)">
+                                                    <i class="el-icon-close"></i>
+                                                    <span>{{ ncfAdminTabSplitDissolveLabel }}</span>
+                                                </button>
+                                            </div>
                                         </div>
                                         <button slot="reference"
                                                 type="button"
@@ -281,10 +360,14 @@
                                             @@click="ncfCloseAdminTab(tab.id)">
                                         <i class="el-icon-close"></i>
                                     </button>
+                                    <span v-if="ncfAdminTabSplitSide(tab.id) === 'is-split-left'"
+                                          class="admin-page-tab-split-beam"
+                                          aria-hidden="true">
+                                    </span>
                                 </div>
                             </div>
                             <button type="button"
-                                    class="admin-page-tabs-arrow"
+                                    class="admin-page-tabs-arrow admin-page-tabs-scroll-right"
                                     v-show="Store.state.adminTabs.canScrollLeft || Store.state.adminTabs.canScrollRight"
                                     :disabled="!Store.state.adminTabs.canScrollRight"
                                     :aria-label="ncfAdminTabScrollRightLabel"
@@ -292,22 +375,6 @@
                                     @@click="ncfScrollAdminTabs(1)">
                                 <i class="el-icon-arrow-right"></i>
                             </button>
-                        </div>
-                        <div class="header-tools">
-                            <div class="header-account">
-                                <el-dropdown trigger="click">
-                                    <span class="el-dropdown-link">
-                                        @AR["Admin.Layout.Account"]<i class="el-icon-arrow-down el-icon--right"></i>
-                                    </span>
-                                    <el-dropdown-menu slot="dropdown" class="header-account-dropdown">
-                                        <el-dropdown-item disabled>@AR["Admin.Layout.CurrentAccount", currentAccountName]</el-dropdown-item>
-                                        <el-dropdown-item divided>
-                                            <a class="header-account-action" asp-page="/Login" asp-page-handler="Logout">@AR["Admin.Logout.Title"]</a>
-                                        </el-dropdown-item>
-                                    </el-dropdown-menu>
-                                </el-dropdown>
-                            </div>
-                            <ncf-doc-help class="ncf-doc-help-header" page-path="@Context.Request.Path" topic="@ViewData["DocHelp"]"></ncf-doc-help>
                         </div>
                         <div v-if="Store.state.adminTabs.contextMenu.visible && Store.getters.adminTabContextTab"
                              class="admin-page-tab-context-menu"
@@ -336,19 +403,39 @@
                                 <i :class="Store.getters.adminTabContextTab.pinned ? 'el-icon-unlock' : 'el-icon-lock'"></i>
                                 <span>{{ Store.getters.adminTabContextTab.pinned ? ncfAdminTabUnpinLabel : ncfAdminTabPinLabel }}</span>
                             </button>
+                            <button v-if="!Store.getters.adminTabContextTab.isShell && !Store.getters.adminTabContextInSplit"
+                                    type="button"
+                                    role="menuitem"
+                                    :disabled="!ncfCanSplitAdminTab(Store.state.adminTabs.contextMenu.tabId)"
+                                    @@click="ncfToggleAdminTabSplit(Store.state.adminTabs.contextMenu.tabId)">
+                                <i class="el-icon-s-operation"></i>
+                                <span>{{ ncfAdminTabSplitLabel }}</span>
+                            </button>
                         </div>
                     </el-header>
-                    <el-main class="admin-content" :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }">
-                        <div class="admin-tab-frames" v-show="Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId">
-                            <iframe v-for="tab in Store.getters.adminIframeTabs"
-                                    v-if="tab.loaded"
-                                    v-show="tab.id === Store.state.adminTabs.activeId"
-                                    :key="tab.id"
-                                    class="admin-tab-frame"
-                                    :data-tab-id="tab.id"
-                                    :src="tab.frameUrl"
-                                    :title="tab.title"
-                                    @@load="ncfAdminTabFrameLoad(tab, $event)"></iframe>
+                    <el-main class="admin-content"
+                             :class="{ 'is-tab-frame': Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId }"
+                             :style="{ '--admin-tab-split-ratio': Store.state.adminTabs.splitRatio + '%' }">
+                        <div class="admin-tab-frames"
+                             v-admin-frames="Store.getters.adminIframeTabs"
+                             v-show="Store.state.adminTabs.enabled && Store.state.adminTabs.activeId !== Store.state.adminTabs.shellId"></div>
+                        <div v-if="Store.state.adminTabs.splitActive && Store.state.adminTabs.splitLeftId && Store.state.adminTabs.splitRightId"
+                             class="admin-tab-split-divider"
+                             role="separator"
+                             aria-orientation="vertical"
+                             :aria-label="ncfAdminTabSplitResizeLabel"
+                             :aria-valuenow="Math.round(Store.state.adminTabs.splitRatio)"
+                             aria-valuemin="24"
+                             aria-valuemax="76"
+                             tabindex="0"
+                             :style="{
+                                 left: Store.state.adminTabs.splitRatio + '%',
+                                 '--admin-tab-split-left-color': ncfAdminTabAccentColor(Store.state.adminTabs.splitLeftId),
+                                 '--admin-tab-split-right-color': ncfAdminTabAccentColor(Store.state.adminTabs.splitRightId)
+                             }"
+                             @@pointerdown.stop.prevent="ncfStartAdminTabSplitResize($event)"
+                             @@keydown.stop.prevent="ncfNudgeAdminTabSplit($event)">
+                            <span></span>
                         </div>
                         <div class="ifram-wrapper ncf-admin-page-pending" @(!isEmbedded ? null : "v-cloak") v-show="!Store.state.adminTabs.enabled || Store.state.adminTabs.activeId === Store.state.adminTabs.shellId">
                             @RenderBody()
@@ -607,6 +694,15 @@
             pin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Pin"].Value)),
             unpin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Unpin"].Value)),
             maxPinned: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.MaxPinned"].Value)),
+            split: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Split"].Value)),
+            unsplit: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Unsplit"].Value)),
+            pinSplit: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.PinSplit"].Value)),
+            unpinSplit: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.UnpinSplit"].Value)),
+            splitResize: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.SplitResize"].Value)),
+            splitFixLeft: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.SplitFixLeft"].Value)),
+            splitFixRight: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.SplitFixRight"].Value)),
+            splitUnpin: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.SplitUnpin"].Value)),
+            splitDissolve: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.SplitDissolve"].Value)),
             refresh: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.Refresh"].Value)),
             chatHandoffFailed: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Chat.HandoffFailed"].Value)),
             scrollLeft: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AR["Admin.Tabs.ScrollLeft"].Value)),

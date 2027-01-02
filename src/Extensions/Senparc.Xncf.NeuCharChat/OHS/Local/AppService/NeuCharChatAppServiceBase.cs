@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatAppServiceBase.cs
     File description: Senparc.Xncf.NeuCharChat.OHS.Local.AppService related implementation

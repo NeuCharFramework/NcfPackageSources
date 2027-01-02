@@ -4,6 +4,7 @@ using Senparc.Xncf.SenMapic.Domain.SiteMap;
 using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
 using Senparc.Xncf.SenMapic;
+using System;
 
 namespace Senparc.Xncf.SenMapicTests.Domain.Services
 {
@@ -18,6 +19,24 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
 
         }
 
+        [TestMethod]
+        public async Task SaveTaskItemsAsync_NullResult_ReportsTheOffendingUrl()
+        {
+            const string invalidUrl = "https://example.com/null-result";
+            var task = new SenMapicTask("manual", "https://example.com", 1, 1, 0, 1);
+            var results = new Dictionary<string, UrlData> { [invalidUrl] = null! };
+            var service = _serviceProvider.GetRequiredService<SenMapicTaskItemService>();
+
+            try
+            {
+                await service.SaveTaskItemsAsync(task, results, includeHtml: false);
+                Assert.Fail("A null crawl result must be rejected before persistence.");
+            }
+            catch (InvalidOperationException exception)
+            {
+                StringAssert.Contains(exception.Message, invalidUrl);
+            }
+        }
 
 
         [TestMethod]
@@ -114,6 +133,25 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
             Assert.AreEqual(name, result.Name);
             Assert.AreEqual(startUrl, result.StartUrl);
             Assert.AreEqual(SenMapicTaskStatus.Waiting, result.Status);
+        }
+
+        [TestMethod]
+        public async Task CreateTaskAsync_WithAppDataStorage_StoresTheOptionOnTheTask()
+        {
+            var task = await _senMapicTaskService.CreateTaskAsync(
+                "AppData task",
+                "https://example.com",
+                1,
+                1,
+                0,
+                1,
+                startImmediately: false,
+                saveHtmlToAppData: true);
+
+            Assert.IsTrue(task.SaveHtmlToAppData);
+            var savedTask = await _senMapicTaskService.GetObjectAsync(item => item.Id == task.Id);
+            Assert.IsNotNull(savedTask);
+            Assert.IsTrue(savedTask.SaveHtmlToAppData);
         }
 
         [TestMethod]

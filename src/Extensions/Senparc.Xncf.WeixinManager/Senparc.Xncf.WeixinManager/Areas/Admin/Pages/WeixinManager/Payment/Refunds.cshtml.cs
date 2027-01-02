@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Refunds.cshtml.cs
     File description: Administrative WeChat Pay refund request and query operations.

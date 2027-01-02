@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Senparc.Xncf.Accounts.Areas.Account.Pages related implementation

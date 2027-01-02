@@ -634,14 +634,14 @@
   <data name="AiCreation.ModuleUnavailable" xml:space="preserve"><value>NeuChar Workflow не включён.</value></data>
   <data name="AiCreation.NameRequired" xml:space="preserve"><value>Требуется имя Workflow.</value></data>
   <data name="AiCreation.MetadataTooLarge" xml:space="preserve"><value>Имя или описание Workflow превышает допустимый размер.</value></data>
-  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>Workflow, созданные ИИ, сейчас поддерживают только ручной триггер.</value></data>
+  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>Workflow, созданные ИИ, поддерживают ручной триггер или ежедневный триггер в фиксированное время.</value></data>
   <data name="AiCreation.GraphTooLarge" xml:space="preserve"><value>Граф Workflow пуст или превышает допустимый размер.</value></data>
   <data name="AiCreation.SensitiveConfig" xml:space="preserve"><value>Создание Workflow с помощью ИИ не может передавать учётные данные или секреты внешнего восстановления.</value></data>
   <data name="AiCreation.GraphLimit" xml:space="preserve"><value>Workflow, созданные ИИ, ограничены 30 узлами и 60 соединениями.</value></data>
-  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>Граф должен содержать ровно один ручной триггер.</value></data>
+  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>Граф должен содержать ровно один триггер, соответствующий запрошенному типу.</value></data>
   <data name="AiCreation.EndRequired" xml:space="preserve"><value>Граф должен содержать ровно один конечный узел.</value></data>
   <data name="AiCreation.NodeNotAllowed" xml:space="preserve"><value>Этот тип узла запрещён для Workflow, созданных ИИ.</value></data>
-  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>Каждый узел Workflow, созданного ИИ, должен быть соединён с ручным триггером.</value></data>
+  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>Каждый узел Workflow, созданного ИИ, должен быть соединён с триггером.</value></data>
   <data name="AiCreation.FunctionReferenceRequired" xml:space="preserve"><value>Узел Function должен указать moduleUid и functionKey.</value></data>
   <data name="AiCreation.FunctionNotFound" xml:space="preserve"><value>Запрошенная Function не существует.</value></data>
   <data name="AiCreation.FunctionModuleUnavailable" xml:space="preserve"><value>Модуль Function не включён.</value></data>
@@ -953,4 +953,5 @@
   <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>Ежедневное время</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>Часовой пояс</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Используйте имя IANA, например Asia/Shanghai.</value></data>
+  <data name="AiCreation.TriggerRequired" xml:space="preserve"><value>Граф должен содержать ровно один триггер, соответствующий запрошенному типу.</value></data>
 </root>

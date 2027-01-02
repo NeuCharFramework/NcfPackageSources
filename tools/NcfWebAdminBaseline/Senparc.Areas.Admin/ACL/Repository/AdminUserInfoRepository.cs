@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AdminUserInfoRepository.cs
     File description: Senparc.Areas.Admin.ACL related implementation

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicTaskItemService.cs
     File description: SenMapicTaskItemService related implementation
@@ -18,6 +18,18 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+    Modified by: Senparc - 20270102
+    Change description: Report invalid null crawl results with their URL key during task persistence.
+
+    Modified by: Senparc - 20270102
+    Change description: Keep crawl-task persistence aligned with partial stopped results.
+
+    Modified by: Senparc - 20270102
+    Change description: Allow manual tasks to persist extracted text without source HTML.
 
 ----------------------------------------------------------------*/
 
@@ -70,15 +82,27 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="task">The parent crawl task.</param>
         /// <param name="urlDatas">Collected URL data keyed by URL.</param>
         /// <returns>A task that completes after all items are saved.</returns>
-        public async Task SaveTaskItemsAsync(SenMapicTask task, Dictionary<string, UrlData> urlDatas)
+        public async Task SaveTaskItemsAsync(
+            SenMapicTask task,
+            Dictionary<string, UrlData> urlDatas,
+            bool includeHtml = true,
+            bool includeRawHtml = true)
         {
             var itemList = new List<SenMapicTaskItem>();
             foreach (var urlData in urlDatas)
             {
-                var taskItem = new SenMapicTaskItem(task, urlData.Value);
+                if (urlData.Value == null)
+                {
+                    throw new InvalidOperationException($"Crawl result for URL '{urlData.Key}' is null and cannot be saved.");
+                }
+
+                var taskItem = new SenMapicTaskItem(task, urlData.Value, includeHtml, includeRawHtml);
                 itemList.Add(taskItem);
             }
-            await base.SaveObjectListAsync(itemList);
+            if (itemList.Count > 0)
+            {
+                await base.SaveObjectListAsync(itemList);
+            }
         }
 
     }

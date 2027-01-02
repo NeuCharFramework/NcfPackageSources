@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260803132757_Add_KnowledgeBaseLifecycle.Designer.cs
     File description: Entity Framework database migration metadata definition.

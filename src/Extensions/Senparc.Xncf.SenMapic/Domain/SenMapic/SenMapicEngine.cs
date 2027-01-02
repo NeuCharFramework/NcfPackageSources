@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicEngine.cs
     File description: SenMapicEngine related implementation
@@ -22,8 +22,18 @@
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+    Modified by: Senparc - 20270102
+    Change description: Make crawl result collection thread-safe and wait for every queued request.
+
+    Modified by: Senparc - 20270102
+    Change description: Bound response-body reads and add cancellable crawl scheduling controls.
+
 ----------------------------------------------------------------*/
 
+using System.Collections.Concurrent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,6 +42,7 @@ using System.Net;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 {
@@ -68,71 +79,28 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
         private IEnumerable<string> _urls;
         private string _currentUrl;
-        private bool _currentUrlBuildStop;
         private string _currentOriginalFullDomain;
         private string _currentDomain;
         private string _currentProtocol;
-        private int _currentDeep;
         private int _currentPageCount;
-        private Dictionary<string, AvailableUrl> _currentAvaliableUrlTemp;
-        private Dictionary<string, UrlData> _currentUrls;
+        private ConcurrentDictionary<string, AvailableUrl> _currentAvaliableUrlTemp;
+        private ConcurrentDictionary<string, UrlData> _currentUrls;
         private int _maxDeep = 5;
         private int _maxPageCount = 500;
         private List<UrlPathCollection> _urlPath;//path
         private int _requestPageCount = 0;
         private int _currentRequestReservationCount;
         private long _requestPageTicks = 0;
-        private int _threadInUsing = 0;
+        private readonly CancellationTokenSource _stopCancellation = new();
+        private readonly ManualResetEventSlim _resumeSignal = new(initialState: true);
+        private int _stopRequested;
 
-        /// <summary>
-        /// Gets or sets the number of crawler threads currently processing pages.
-        /// Access is synchronized by <see cref="syncLock"/>.
-        /// </summary>
-        private int threadInUsing
-        {
-            set
-            {
-                lock (syncLock)
-                {
-                    _threadInUsing = value;
-                }
-            }
-            get
-            {
-                lock (syncLock)
-                {
-                    return _threadInUsing;
-                }
-            }
-        }
-
-        private object syncLock = new object();
-
-        //private SenMapicSemaphore _semaphorePool;
-        //private int _semaphorePoolPreviousCount;
-        //private int semaphorePoolPreviousCount
-        //{
-        //    get
-        //    {
-        //        lock (syncLock)
-        //        {
-        //            return _semaphorePoolPreviousCount;
-        //        }
-        //    }
-        //    set
-        //    {
-        //        lock (syncLock)
-        //        {
-        //            _semaphorePoolPreviousCount = value;
-        //        }
-        //    }
-        //}
-
-        private int _remainDomainCount;
-        int _remainUrlCount = 0;
+        public bool IsPaused => !_resumeSignal.IsSet && !IsStopRequested;
+        public bool IsStopRequested => Volatile.Read(ref _stopRequested) != 0;
 
         public IEnumerable<string> TotalDomains { get { return _urls; } }
         public Dictionary<string, UrlData> TotalUrls { get; private set; }
+        public event Action<UrlData> UrlCrawled;
         public double TotalPageSizeKB { get; private set; }
         public DateTime? UpdateDate { get; set; }
         public string Priority { get; set; }
@@ -183,7 +151,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 _maxThread = maxThread;
             }
 
-            if (maxDeep > 0)
+            if (maxDeep >= 0)
             {
                 MaxDeep = maxDeep;
             }
@@ -193,16 +161,47 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 MaxPageCount = maxPageCount;
             }
 
-            _currentAvaliableUrlTemp = new Dictionary<string, AvailableUrl>(StringComparer.OrdinalIgnoreCase);
-            _currentUrls = new Dictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
+            _currentAvaliableUrlTemp = new ConcurrentDictionary<string, AvailableUrl>(StringComparer.OrdinalIgnoreCase);
+            _currentUrls = new ConcurrentDictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
             _urlPath = new List<UrlPathCollection>();
             TotalUrls = new Dictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
             FilterOmitWords = this.GetFilterOmitWords(filterOmitWords == null ? new List<string>() : filterOmitWords);
             //TotalUrlDataCollection = new Dictionary<string, Dictionary<string, UrlData>>();
             _urls = urls.Distinct();
-            _remainDomainCount = _urls.Count();
-
             MaxBuildMinutesForSingleSite = maxBuildMinutesForSingleSite;
+        }
+
+        public void Pause()
+        {
+            if (!IsStopRequested)
+            {
+                _resumeSignal.Reset();
+            }
+        }
+
+        public void Resume()
+        {
+            _resumeSignal.Set();
+        }
+
+        public void Stop()
+        {
+            Interlocked.Exchange(ref _stopRequested, 1);
+            _resumeSignal.Set();
+            _stopCancellation.Cancel();
+        }
+
+        private bool WaitUntilResumed()
+        {
+            while (!IsStopRequested)
+            {
+                if (_resumeSignal.Wait(TimeSpan.FromMilliseconds(250)))
+                {
+                    return !IsStopRequested;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -217,6 +216,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
             foreach (var url in _urls)
             {
+                if (IsStopRequested)
+                {
+                    break;
+                }
+
                 try
                 {
                     DateTime dt1 = DateTime.Now;
@@ -233,15 +237,13 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     {
                         throw new Exception("Please provide a valid URL.");
                     }
-                    _currentUrlBuildStop = false;
                     _currentProtocol = this.GetProtocol(_currentUrl);
                     _currentOriginalFullDomain = this.GetFullDomain(_currentUrl);
-                    _currentDeep = -1;
                     _currentPageCount = 0;
                     _currentRequestReservationCount = 0;
 
-                    _currentAvaliableUrlTemp = new Dictionary<string, AvailableUrl>(StringComparer.OrdinalIgnoreCase);
-                    _currentUrls = new Dictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
+                    _currentAvaliableUrlTemp = new ConcurrentDictionary<string, AvailableUrl>(StringComparer.OrdinalIgnoreCase);
+                    _currentUrls = new ConcurrentDictionary<string, UrlData>(StringComparer.OrdinalIgnoreCase);
                     ResetUrlPath(_currentUrl);
                     CurrentSiteStartTime = DateTime.Now;
 
@@ -269,10 +271,6 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     SenparcTrace.BaseExceptionLog(ex);
                     throw;
                 }
-                finally
-                {
-                    _remainDomainCount--;
-                }
             }
 
             //ReachMaxPages = TotalUrls.Count >= this._maxPageCount;
@@ -291,8 +289,6 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         }
 
 
-        private static ManualResetEvent allDoneSL = new ManualResetEvent(false);
-
         /// <summary>
         /// Schedules crawl work layer by layer beginning at the supplied home URL and stops
         /// when depth, page, or build-stop conditions are met.
@@ -301,25 +297,14 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         private void SearchWebSite(string homeUrl)
         {
             homeUrl = this.RemoveUrlEndingSlash(homeUrl);
-            this._currentAvaliableUrlTemp.Add(homeUrl, new AvailableUrl(homeUrl, "", 0, "",AvailableUrlStatus.UnStart));
-
-            WaitCallback waitCallback = new WaitCallback(async (url) => await this.CrawlUrlEventHandler(url));//WaitCallback
-
+            this._currentAvaliableUrlTemp.TryAdd(homeUrl, new AvailableUrl(homeUrl, "", 0, "",AvailableUrlStatus.UnStart));
 
             for (int deep = 0; deep <= this._maxDeep; deep++)
             {
-                if (threadInUsing > 0)
-                {
-
-                        SenparcTrace.SendCustomLog("Sitemap", $"Sitemap multithreading failed. Active threads: {threadInUsing}, depth: {deep}, URL: {homeUrl}");
-                }
-
-                if (this._currentUrls.Count >= this._maxPageCount || this._currentUrlBuildStop)
+                if (this._currentUrls.Count >= this._maxPageCount || IsStopRequested)
                 {
                     break;
                 }
-
-                _currentDeep = deep;
 
                 var thisLayerUrls = this._currentAvaliableUrlTemp.Where(z => z.Value.Deep == deep && z.Value.Status == AvailableUrlStatus.UnStart).Select(z => z.Value.Url).ToList();
                 if (thisLayerUrls.Count == 0)
@@ -327,78 +312,27 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     break;
                 }
 
-
-                _remainUrlCount = 0;
-                int urlIndex = 0;
-                foreach (var url in thisLayerUrls)
+                for (var index = 0; index < thisLayerUrls.Count; index += _maxThread)
                 {
-                    if (this._currentUrls.Count >= this._maxPageCount || this._currentUrlBuildStop)
+                    if (!WaitUntilResumed() || this._currentUrls.Count >= this._maxPageCount)
                     {
                         break;
                     }
 
-                    #region Legacy section
-                    try
+                    var batch = thisLayerUrls
+                        .Skip(index)
+                        .Take(_maxThread)
+                        .Select(url => CrawlUrlEventHandler(url, deep))
+                        .ToArray();
+                    if (batch.Length > 0)
                     {
-                        int tryQueue = 0;
-                        while (tryQueue < 3)
-                        {
-                            bool queueSuccess = ThreadPool.QueueUserWorkItem(waitCallback, url);
-                            if (queueSuccess)
-                            {
-                                //_remainUrlCount++;
-                                threadInUsing++;
-                                break;
-                            }
-                            else
-                            {
-                                tryQueue++;
-                            }
-                        }
+                        Task.WhenAll(batch).GetAwaiter().GetResult();
                     }
-                    catch (Exception e)
+                    if (IsStopRequested)
                     {
-                        var ex = new Exception($"Sitemap multithreading failed. Active threads: {threadInUsing}, depth: {deep}, URL: {homeUrl}", e);
-                        SenparcTrace.BaseExceptionLog(ex);
+                        break;
                     }
-
-                    #region Legacy section
-
-
-
-                    double waitMinutesPerUrl = 1;
-                    double totalWaitMinutes = _maxThread * waitMinutesPerUrl;
-
-                    DateTime dtStartWait = DateTime.Now;
-                    bool firstWait = true;
-                    while (threadInUsing >= _maxThread || (threadInUsing > 0 && urlIndex == thisLayerUrls.Count - 1) /*|| _remainUrlCount > 0*/ || firstWait)
-                    {
-                        if (firstWait)
-                        {
-                            firstWait = false;
-                        }
-
-                        if ((DateTime.Now - dtStartWait).TotalMinutes > totalWaitMinutes)
-                        {
-                            var ex = new Exception($"Sitemap thread timed out and was skipped. Home URL: {homeUrl}; waited: {totalWaitMinutes} minutes; active threads: {threadInUsing}; maximum threads: {_maxThread}; URLs at this level: {thisLayerUrls.Count}; remaining URLs: {_remainUrlCount}");
-                            SenparcTrace.BaseExceptionLog(ex);
-                            break;
-                        }
-
-                        Thread.Sleep(200);
-                    }
-                    #endregion
-                    #endregion
-
-                    #region Legacy section
-
-                    #endregion
-
-                    urlIndex++;
                 }
-
-
-                Thread.Sleep(500);
             }
         }
 
@@ -407,21 +341,18 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// in the current site's URL collections.
         /// </summary>
         /// <param name="url">The queued URL object supplied by the thread-pool callback.</param>
-        private async Task CrawlUrlEventHandler(object url)
+        private async Task CrawlUrlEventHandler(string url, int deep)
         {
             //bool threadStarted = false;
             string synDataID = Guid.NewGuid().ToString();
             try
             {
-                _remainUrlCount++;
+                if (!WaitUntilResumed())
+                {
+                    return;
+                }
 
-
-
-                //threadStarted = true;
-                //threadInUsing++;
-
-
-                string avaliableUrl = url as string;
+                string avaliableUrl = url;
                 AvailableUrl currentAvaliableUrl = this._currentAvaliableUrlTemp[avaliableUrl];
 
                 string parentUrl = currentAvaliableUrl.ParentUrl;
@@ -440,7 +371,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 try
                 {
                     currentAvaliableUrl.StartBuildTime = DateTime.Now;
-                    urlData = await this.CrawlUrl(avaliableUrl, parentUrl, _currentDeep, false, currentAvaliableUrl.LinkText);
+                    urlData = await this.CrawlUrl(avaliableUrl, parentUrl, deep, false, currentAvaliableUrl.LinkText);
+                }
+                catch (OperationCanceledException) when (IsStopRequested)
+                {
+                    return;
                 }
                 catch (Exception e)
                 {
@@ -457,9 +392,9 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 urlData.ParentUrl = parentUrl;
 
-                if (!this._currentUrls.ContainsKey(urlData.Url))
+                if (this._currentUrls.TryAdd(urlData.Url, urlData))
                 {
-                    this._currentUrls.Add(urlData.Url.ToUpper(), urlData);
+                    UrlCrawled?.Invoke(urlData);
                 }
 
                 if (!urlData.Url.IsNullOrEmpty() && urlData.Url != avaliableUrl)
@@ -468,7 +403,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 }
 
                 #region Legacy section
-                if (_currentDeep < this._maxDeep)
+                if (deep < this._maxDeep)
                 {
 
                     MatchCollection aTags = Regex.Matches(urlData.Html, urlPattern);
@@ -481,10 +416,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                         if (!newUrl.IsNullOrEmpty())
                         {
 
-                            if (!this._currentAvaliableUrlTemp.ContainsKey(newUrl))
-                            {
-                                this._currentAvaliableUrlTemp.Add(newUrl, new AvailableUrl(newUrl, urlData.Url/*currentUrl*/, _currentDeep + 1, linkText, AvailableUrlStatus.UnStart));
-                            }
+                            this._currentAvaliableUrlTemp.TryAdd(newUrl, new AvailableUrl(newUrl, urlData.Url/*currentUrl*/, deep + 1, linkText, AvailableUrlStatus.UnStart));
                         }
                         else
                         {
@@ -505,11 +437,6 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
 
                 //if (threadStarted)
-                {
-                    threadInUsing--;
-                }
-                _remainUrlCount--;
-
                 SenMapicSynData synData = SenMapicSynData.Instance;
                 synData.CurrentCrawlingUrlList.Remove(synDataID);
                 //allDoneSL.Set();

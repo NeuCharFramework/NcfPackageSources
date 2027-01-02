@@ -50,13 +50,21 @@ var Store = new Vuex.Store({
     state: {
         pageSrc: '1',
         resourceCodes: [],
+        accountMenuVisible: false,
         adminTabs: {
             enabled: false,
             shellId: '',
             activeId: '',
+            hoveredTabId: '',
             tabs: [],
             maximized: false,
             maximizedTabId: '',
+            splitLeftId: '',
+            splitRightId: '',
+            splitPinnedId: '',
+            splitRatio: 50,
+            splitActive: false,
+            splitGroups: [],
             contextMenu: {
                 visible: false,
                 x: 0,
@@ -127,23 +135,33 @@ var Store = new Vuex.Store({
                 return [];
             }
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.isShell;
+                return !tab.isShell && tab.loaded;
             });
         },
         adminPinnedTabs: function (state) {
             if (!state.adminTabs || !state.adminTabs.enabled) {
                 return [];
             }
+            var splitHasPinnedTab = state.adminTabs.tabs.some(function (tab) {
+                return (tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId)
+                    && tab.pinned;
+            });
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.isShell && tab.pinned;
+                var isSplitMember = tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId;
+                return !tab.isShell && (tab.pinned || (splitHasPinnedTab && isSplitMember));
             });
         },
         adminScrollableTabs: function (state) {
             if (!state.adminTabs || !state.adminTabs.enabled) {
                 return [];
             }
+            var splitHasPinnedTab = state.adminTabs.tabs.some(function (tab) {
+                return (tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId)
+                    && tab.pinned;
+            });
             return state.adminTabs.tabs.filter(function (tab) {
-                return !tab.pinned;
+                var isSplitMember = tab.id === state.adminTabs.splitLeftId || tab.id === state.adminTabs.splitRightId;
+                return !tab.pinned && !(splitHasPinnedTab && isSplitMember);
             });
         },
         adminTabContextTab: function (state) {
@@ -152,6 +170,18 @@ var Store = new Vuex.Store({
             }
             return state.adminTabs.tabs.find(function (tab) {
                 return tab.id === state.adminTabs.contextMenu.tabId;
+            }) || null;
+        },
+        adminTabContextInSplit: function (state) {
+            var tabId = state.adminTabs.contextMenu.tabId;
+            return state.adminTabs.splitGroups.some(function (group) {
+                return group.leftId === tabId || group.rightId === tabId;
+            });
+        },
+        adminTabContextSplitGroup: function (state) {
+            var tabId = state.adminTabs.contextMenu.tabId;
+            return state.adminTabs.splitGroups.find(function (group) {
+                return group.leftId === tabId || group.rightId === tabId;
             }) || null;
         },
         navMenuRenderKey: function (state) {
@@ -171,6 +201,10 @@ var Store = new Vuex.Store({
         },
         saveResourceCodes(state, data) {
             state.resourceCodes = data;
+        },
+
+        setAccountMenuVisible(state, data) {
+            state.accountMenuVisible = data;
         },
 
         changeIsCollapse(state,data) {

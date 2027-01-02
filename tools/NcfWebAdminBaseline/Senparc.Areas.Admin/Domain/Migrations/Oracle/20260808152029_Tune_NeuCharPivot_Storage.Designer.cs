@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260808152029_Tune_NeuCharPivot_Storage.Designer.cs
     File description: database migration and model snapshot

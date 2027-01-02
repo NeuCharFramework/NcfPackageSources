@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const tabs = require('../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminTabs.js');
+const moduleColor = require('../../../Senparc.Areas.Admin/wwwroot/js/Admin/Shared/AdminModuleColor.js');
 
 const origin = 'http://ncf.local';
 const shellHref = origin + '/Admin/Index?ncfShell=1';
@@ -84,6 +85,239 @@ test('关闭当前标签后切到相邻标签，最后一个标签不能关闭',
     assert.equal(only.tabs.length, 1);
 });
 
+test('分栏会保留两个已加载的页面，并在普通标签切换时退出分栏', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    const split = tabs.splitTabs(state, '/admin/second/index').state;
+    assert.equal(split.splitLeftId, '/admin/third/index');
+    assert.equal(split.splitRightId, '/admin/second/index');
+    assert.equal(split.tabs.find(function (tab) { return tab.id === split.splitLeftId; }).loaded, true);
+    assert.equal(split.tabs.find(function (tab) { return tab.id === split.splitRightId; }).loaded, true);
+    assert.deepEqual(split.tabs.slice(2).map(function (tab) { return tab.id; }), [
+        '/admin/third/index',
+        '/admin/second/index'
+    ]);
+
+    const switched = tabs.activateTab(split, '/admin/first/index');
+    assert.equal(switched.activeId, '/admin/first/index');
+    assert.equal(switched.splitLeftId, '/admin/third/index');
+    assert.equal(switched.splitRightId, '/admin/second/index');
+    assert.equal(switched.splitActive, false);
+    const restored = tabs.activateTab(switched, split.splitLeftId);
+    assert.equal(restored.splitActive, true);
+    assert.equal(restored.splitLeftId, split.splitLeftId);
+    assert.equal(restored.splitRightId, split.splitRightId);
+});
+
+test('固定右侧分栏后激活或打开其他标签会替换左侧，不改变固定方向', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    state = tabs.splitTabs(state, '/admin/second/index').state;
+    const pinned = tabs.toggleSplitPinned(state, state.splitRightId);
+    state = pinned.state;
+    assert.equal(pinned.pinned, true);
+    assert.equal(state.splitPinnedId, '/admin/second/index');
+    assert.equal(state.splitLeftId, '/admin/third/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
+
+    state = tabs.activateTab(state, '/admin/first/index');
+    assert.equal(state.splitLeftId, '/admin/first/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
+
+    state = tabs.openTab(state, '/Admin/Fourth/Index', '第四个', 4, 50, shellHref).state;
+    assert.equal(state.splitLeftId, '/admin/fourth/index');
+    assert.equal(state.splitRightId, '/admin/second/index');
+    assert.equal(state.activeId, '/admin/fourth/index');
+});
+
+test('分栏组合固定会同时固定两个标签，分栏前固定任意一项会固定整个组合', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/first/index').state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+
+    let members = state.tabs.filter(function (tab) {
+        return tab.id === state.splitLeftId || tab.id === state.splitRightId;
+    });
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [true, true]);
+
+    const unpinned = tabs.toggleTabPinned(state, state.splitRightId);
+    members = unpinned.state.tabs.filter(function (tab) {
+        return tab.id === unpinned.state.splitLeftId || tab.id === unpinned.state.splitRightId;
+    });
+    assert.equal(unpinned.pinned, false);
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [false, false]);
+
+    const pinned = tabs.toggleTabPinned(unpinned.state, unpinned.state.splitLeftId);
+    members = pinned.state.tabs.filter(function (tab) {
+        return tab.id === pinned.state.splitLeftId || tab.id === pinned.state.splitRightId;
+    });
+    assert.equal(pinned.pinned, true);
+    assert.deepEqual(members.map(function (tab) { return tab.pinned; }), [true, true]);
+});
+
+test('多个分栏组合会保留为独立标签，点击任一成员可恢复对应组合', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstGroup = { leftId: state.splitLeftId, rightId: state.splitRightId };
+
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.equal(state.splitActive, false);
+    state = tabs.activateTab(state, '/admin/pair4/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+    assert.equal(state.splitGroups.length, 2);
+
+    state = tabs.activateTab(state, firstGroup.leftId);
+    assert.equal(state.splitActive, true);
+    assert.deepEqual([state.splitLeftId, state.splitRightId], [firstGroup.leftId, firstGroup.rightId]);
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.deepEqual([state.splitLeftId, state.splitRightId].sort(), [
+        '/admin/pair3/index',
+        '/admin/pair4/index'
+    ]);
+});
+
+test('调整分栏比例会保存到当前组合并在重新进入时恢复', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstGroup = { leftId: state.splitLeftId, rightId: state.splitRightId };
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+
+    state = tabs.activateTab(state, firstGroup.leftId);
+    tabs.setSplitRatio(state, 63);
+    assert.equal(state.splitGroups.find(function (group) {
+        return group.leftId === firstGroup.leftId && group.rightId === firstGroup.rightId;
+    }).ratio, 63);
+
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.activateTab(state, firstGroup.leftId);
+    assert.equal(state.splitRatio, 63);
+});
+
+test('活动分栏显示两侧面包屑，悬停组合外标签时只显示该标签', function () {
+    const state = {
+        activeId: 'left',
+        splitActive: true,
+        splitLeftId: 'left',
+        splitRightId: 'right',
+        hoveredTabId: ''
+    };
+
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'other'), false);
+
+    state.hoveredTabId = 'right';
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), true);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), true);
+
+    state.hoveredTabId = 'other';
+    assert.equal(tabs.isTabCrumbVisible(state, 'left'), false);
+    assert.equal(tabs.isTabCrumbVisible(state, 'right'), false);
+    assert.equal(tabs.isTabCrumbVisible(state, 'other'), true);
+});
+
+test('已有固定分栏时点击另一个分栏组合会切换到该组合，不替换它的成员', function () {
+    let state = initial();
+    for (let i = 1; i <= 4; i++) {
+        state = tabs.openTab(state, '/Admin/Pair' + i + '/Index', '页面' + i, i, 20 + i, shellHref).state;
+    }
+    state = tabs.activateTab(state, '/admin/pair2/index');
+    state = tabs.splitTabs(state, '/admin/pair1/index').state;
+    const firstLeft = state.splitLeftId;
+    const firstRight = state.splitRightId;
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    state = tabs.activateTab(state, '/admin/pair4/index');
+    state = tabs.splitTabs(state, '/admin/pair4/index').state;
+    assert.equal(state.splitGroups.length, 2);
+
+    state = tabs.toggleSplitPinned(state, firstLeft).state;
+    state = tabs.activateTab(state, firstLeft);
+    assert.equal(state.splitLeftId, firstLeft);
+    assert.equal(state.splitRightId, firstRight);
+    assert.equal(state.splitPinnedId, firstLeft);
+    state = tabs.activateTab(state, '/admin/pair3/index');
+    assert.deepEqual([state.splitLeftId, state.splitRightId].sort(), [
+        '/admin/pair3/index',
+        '/admin/pair4/index'
+    ]);
+    assert.equal(state.splitPinnedId, '');
+});
+
+test('分栏比例持久化时有边界，退出分栏会清除固定侧', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+    state = tabs.toggleSplitPinned(state, state.splitLeftId).state;
+    state.splitRatio = 99;
+
+    const restored = initial({
+        storedTabs: state.tabs.filter(function (tab) { return !tab.isShell; }),
+        activeId: state.activeId,
+        splitLeftId: state.splitLeftId,
+        splitRightId: state.splitRightId,
+        splitPinnedId: state.splitPinnedId,
+        splitRatio: state.splitRatio
+    });
+    assert.equal(restored.splitRatio, 76);
+    const exited = tabs.exitSplit(restored);
+    assert.equal(exited.splitPinnedId, '');
+    assert.equal(exited.splitLeftId, '');
+    assert.equal(exited.splitRightId, '');
+});
+
+test('不同固定状态的分栏标签在显示顺序中仍保持相邻', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.toggleTabPinned(state, '/admin/first/index').state;
+    state = tabs.splitTabs(state, '/admin/first/index').state;
+
+    const leftIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitLeftId; });
+    const rightIndex = state.tabs.findIndex(function (tab) { return tab.id === state.splitRightId; });
+    assert.equal(state.tabs[leftIndex].pinned, true);
+    assert.equal(state.tabs[rightIndex].pinned, true);
+    assert.equal(rightIndex, leftIndex + 1);
+});
+
+test('拖动排序只影响同一分组，分栏标签作为一组移动', function () {
+    let state = initial();
+    state = tabs.openTab(state, '/Admin/First/Index', '第一个', 1, 20, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Second/Index', '第二个', 2, 30, shellHref).state;
+    state = tabs.openTab(state, '/Admin/Third/Index', '第三个', 3, 40, shellHref).state;
+
+    let reordered = tabs.reorderTab(state, '/admin/first/index', '/admin/third/index', true);
+    assert.deepEqual(reordered.tabs.map(function (tab) { return tab.id; }), [
+        '/admin/index',
+        '/admin/second/index',
+        '/admin/third/index',
+        '/admin/first/index'
+    ]);
+
+    state = tabs.splitTabs(state, '/admin/second/index').state;
+    reordered = tabs.reorderTab(state, state.splitLeftId, '/admin/first/index', true);
+    const ids = reordered.tabs.map(function (tab) { return tab.id; });
+    assert.equal(ids.indexOf(reordered.splitRightId), ids.indexOf(reordered.splitLeftId) + 1);
+});
+
 test('首页在标签状态中保持第一，并且不能关闭', function () {
     let state = initial();
     state = tabs.openTab(state, '/Admin/Menu/Index', '菜单', 1, 20, shellHref).state;
@@ -159,6 +393,84 @@ test('菜单名称会回填到相同地址的标签', function () {
     assert.equal(applied.activeTab.menuIndex, '9');
 });
 
+test('首页标签会保留从 XNCF 模块到上级菜单的面包屑路径', function () {
+    const url = '/Admin/XncfModule/Home?uid=media';
+    const state = tabs.openTab(initial(), url, '首页', null, 20, shellHref).state;
+    const applied = tabs.applyMenuTitles(state, [
+        {
+            id: 'module-media',
+            menuName: '素材库',
+            url: '/Admin/XncfModule/Start?uid=media',
+            children: [{
+                id: 'document-management',
+                menuName: '文档管理',
+                url: '',
+                children: [{
+                    id: 'duplicate-module-label',
+                    menuName: '素材库',
+                    url: '',
+                    children: [{
+                        id: 'media-home',
+                        menuName: '首页',
+                        url: url,
+                        children: []
+                    }]
+                }]
+            }]
+        }
+    ], shellHref);
+
+    assert.equal(applied.activeTab.title, '首页');
+    assert.deepEqual(applied.activeTab.menuPath, ['素材库', '文档管理']);
+
+    const restored = initial({
+        storedTabs: [{
+            url: url,
+            title: '首页',
+            moduleName: '素材库',
+            moduleUid: 'media',
+            menuPath: applied.activeTab.menuPath
+        }],
+        openUrl: url
+    });
+    assert.deepEqual(restored.tabs.find(function (tab) { return !tab.isShell; }).menuPath,
+        ['素材库', '文档管理']);
+});
+
+test('XNCF 标签路径省略扩展模块容器并保留公众号层级', function () {
+    const url = '/Admin/WeixinManager/Archive?uid=weixin';
+    const state = tabs.openTab(initial(), url, '统一用户档案', null, 20, shellHref).state;
+    const applied = tabs.applyMenuTitles(state, [{
+        id: 'weixin-module',
+        menuName: '微信管理',
+        moduleName: '微信管理',
+        url: '/Admin/XncfModule/Start?uid=weixin',
+        children: [{
+            id: 'built-in-menu-2',
+            menuName: '扩展模块',
+            url: '',
+            children: [{
+                id: 'weixin-platform-hub',
+                menuName: '微信平台中心',
+                url: '',
+                children: [{
+                    id: 'official-accounts',
+                    menuName: '公众号',
+                    url: '',
+                    children: [{
+                        id: 'user-archive',
+                        menuName: '统一用户档案',
+                        url: url,
+                        children: []
+                    }]
+                }]
+            }]
+        }]
+    }], shellHref);
+
+    assert.deepEqual(applied.activeTab.menuPath, ['微信管理', '微信平台中心', '公众号']);
+});
+
 test('XNCF 标签会携带模块名称、注册页面和稳定的 UID 颜色', function () {
     const state = tabs.openTab(initial(), '/Admin/Sandbox/Index?uid=sandbox', 'Sandbox panel', null, 20, shellHref).state;
     const applied = tabs.applyMenuTitles(state, [
@@ -179,7 +491,7 @@ test('XNCF 标签会携带模块名称、注册页面和稳定的 UID 颜色', f
     assert.equal(tab.moduleLinks.length, 3);
     assert.equal(tab.moduleLinks.some(function (link) { return link.title === 'Environment setup'; }), true);
     assert.equal(tab.accentColor, tabs.accentColorFromUid('sandbox'));
-    assert.match(tab.accentColor, /^hsl\(/);
+    assert.equal(tab.accentColor, moduleColor.fromUid('sandbox'));
 });
 
 test('iframe Element 通知会转发到顶层 Shell', function () {
@@ -214,10 +526,17 @@ test('独立页面通知在没有 Shell 时保持原行为', function () {
     assert.deepEqual(received, [{ message: '本地提醒' }]);
 });
 
-test('UID 配色会混合 GUID 各段，避免相同前缀导致颜色过于接近', function () {
+test('侧栏与顶部标签使用相同的模块 UID 色板', function () {
+    const uid = 'sandbox';
+    assert.equal(tabs.accentColorFromUid(uid), moduleColor.fromUid(uid));
+    assert.equal(tabs.accentColorFromUid(''), '#c0c4cc');
+});
+
+test('相同 UID 始终使用相同模块色，不同 UID 可落入不同色板颜色', function () {
     const prefix = '11111111-2222-3333-4444-';
-    const first = tabs.accentColorFromUid(prefix + '000000000001');
-    const second = tabs.accentColorFromUid(prefix + 'ffffffffffff');
+    const first = moduleColor.fromUid(prefix + '000000000001');
+    const second = moduleColor.fromUid(prefix + 'ffffffffffff');
+    assert.equal(first, moduleColor.fromUid(prefix + '000000000001'));
     assert.notEqual(first, second);
 });
 
@@ -336,7 +655,7 @@ test('当前页面写进外壳锚点，复制后能打开同一页', function ()
     const restored = initial({
         openUrl: tabs.pageUrlFromLocationHash('#/Admin/NeuCharChat/Chat?mode=1#session-15')
     });
-    assert.equal(restored.activeId, '/admin/adminchat/chat?mode=1');
+    assert.equal(restored.activeId, '/admin/neucharchat/chat?mode=1');
     const chat = restored.tabs.find(function (tab) { return tab.id === restored.activeId; });
     assert.equal(chat.url, '/Admin/NeuCharChat/Chat?mode=1#session-15');
     assert.equal(chat.frameUrl.includes('#session-15'), true);
@@ -347,7 +666,7 @@ test('iframe 内部的查询和锚点写回外壳地址，并且仍是同一个�
     state.tabs.forEach(function (tab) {
         if (!tab.isShell) tab.loaded = true;
     });
-    const chatBefore = state.tabs.find(function (tab) { return tab.id === '/admin/adminchat/chat'; });
+    const chatBefore = state.tabs.find(function (tab) { return tab.id === '/admin/neucharchat/chat'; });
     const live = 'http://localhost:5080/Admin/NeuCharChat/Chat?embedded=1&ncfTab=1&sessionId=15&mode=1#session-15';
     const result = tabs.rememberTabAddress(state, live, live);
     assert.equal(result.changed, true);
@@ -360,12 +679,12 @@ test('iframe 内部的查询和锚点写回外壳地址，并且仍是同一个�
 test('刷新时带会话锚点会回到原来的 AdminChat 标签', function () {
     const restored = initial({
         storedTabs: [{ url: '/Admin/NeuCharChat/Chat', title: 'Admin Chat', address: '/Admin/NeuCharChat/Chat' }],
-        activeId: '/admin/adminchat/chat',
+        activeId: '/admin/neucharchat/chat',
         openUrl: '/Admin/NeuCharChat/Chat?mode=1&sessionId=15#session-15'
     });
     const chats = restored.tabs.filter(function (tab) { return !tab.isShell; });
     assert.equal(chats.length, 1);
-    assert.equal(chats[0].id, '/admin/adminchat/chat');
+    assert.equal(chats[0].id, '/admin/neucharchat/chat');
     assert.equal(restored.activeId, chats[0].id);
     assert.equal(chats[0].frameUrl.includes('sessionId=15'), true);
     assert.equal(chats[0].frameUrl.includes('#session-15'), true);

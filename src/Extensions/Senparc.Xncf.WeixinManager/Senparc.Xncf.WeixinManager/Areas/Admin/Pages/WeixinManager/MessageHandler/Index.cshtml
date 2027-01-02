@@ -18,6 +18,7 @@
             <span>@XR["MessageHandler.Title"]</span>
             <ncf-doc-help topic="weixin.message-handler"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.MessageHandler')" style="margin-bottom:12px;"></el-alert>
         <div class="message-handler-toolbar">
             <select v-model.number="accountId" class="el-input__inner" @@change="load">
                 @foreach (var account in Model.Accounts)

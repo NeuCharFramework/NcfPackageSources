@@ -6,6 +6,7 @@
 
 - Manages crawl tasks, task items, URL collections, filters, strategies, and crawl status.
 - Provides task and task-item services with DTOs for administrative workflows.
+- Provides a manual crawl page with configurable limits, response metrics, an animated chart, optional task persistence, and optional page-file storage under `App_Data`.
 - Includes sitemap/report helpers and provider-specific EF Core contexts.
 - Exposes models for URL metadata and source-specific crawl results.
 

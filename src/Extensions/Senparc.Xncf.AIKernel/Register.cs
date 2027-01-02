@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -52,6 +52,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.4 Align the module-reported version with the package version.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Enums;
@@ -102,7 +105,7 @@ namespace Senparc.Xncf.AIKernel
 
         public override string Uid => "796D12D8-580B-40F3-A6E8-A5D9D2EABB69";
 
-        public override string Version => "1.0.0-preview.1";//the version number is required
+        public override string Version => "1.0.2-preview.4";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

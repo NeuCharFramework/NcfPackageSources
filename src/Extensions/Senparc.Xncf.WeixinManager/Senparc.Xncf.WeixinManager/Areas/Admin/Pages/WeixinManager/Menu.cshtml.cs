@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Menu.cshtml.cs
     File description: Handles Weixin custom menu administration requests.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261224
     Change description: Use the shared AJAX flow for menu load, save, and delete operations.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -146,6 +149,72 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             catch (InvalidOperationException ex)
             {
                 return Ok(new { version = 0 }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnGetConditionalMenusAjaxAsync(int accountId)
+        {
+            try
+            {
+                return Ok(new { items = await _menuService.GetConditionalMenusAsync(accountId).ConfigureAwait(false) });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { items = Array.Empty<object>() }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostCreateConditionalAjaxAsync([FromBody] ConditionalMenuRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("Menu.ConditionalFailed", "Failed to create the personalized menu."));
+            }
+
+            try
+            {
+                var matchRule = WeixinConditionalMenuRules.RequireMatchRule(
+                    request.TagId, request.Sex, request.Country, request.Province, request.City,
+                    request.ClientPlatformType, request.Language);
+                var menuId = await _menuService.CreateConditionalMenuAsync(
+                    request.AccountId, request.MenuJson, matchRule, User?.Identity?.Name).ConfigureAwait(false);
+                return Ok(new { menuId });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnPostDeleteConditionalAjaxAsync([FromBody] ConditionalMenuRequest request)
+        {
+            if (request == null || request.AccountId <= 0)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("Menu.ConditionalFailed", "Failed to delete the personalized menu."));
+            }
+
+            try
+            {
+                await _menuService.DeleteConditionalMenuAsync(
+                    request.AccountId, request.MenuId, User?.Identity?.Name).ConfigureAwait(false);
+                return Ok(new { deleted = true });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
+            }
+        }
+
+        public async Task<IActionResult> OnGetTryMatchAjaxAsync(int accountId, string userId)
+        {
+            try
+            {
+                return Ok(await _menuService.TryMatchMenuAsync(accountId, userId, User?.Identity?.Name)
+                    .ConfigureAwait(false));
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { }, false, ex.Message);
             }
         }
 
@@ -422,9 +491,21 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
             public int AccountId { get; set; }
         }
 
-        public sealed class MenuSaveRequest : MenuAccountRequest
+        public class MenuSaveRequest : MenuAccountRequest
         {
             public string MenuJson { get; set; }
+        }
+
+        public sealed class ConditionalMenuRequest : MenuSaveRequest
+        {
+            public string MenuId { get; set; }
+            public string TagId { get; set; }
+            public string Sex { get; set; }
+            public string Country { get; set; }
+            public string Province { get; set; }
+            public string City { get; set; }
+            public string ClientPlatformType { get; set; }
+            public string Language { get; set; }
         }
     }
 }

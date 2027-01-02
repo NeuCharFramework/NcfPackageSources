@@ -168,6 +168,8 @@ new Vue({
         },
         handleScroll() {
             if (!this.hasMore || this.loading || this.loadingMore || !window || !document) return;
+            // A hidden tab can report scrollHeight === innerHeight regardless of its content.
+            if (window.frameElement && !window.frameElement.getClientRects().length) return;
             const documentElement = document.documentElement;
             const scrollTop = window.pageYOffset || documentElement.scrollTop || 0;
             const distanceToBottom = documentElement.scrollHeight - (scrollTop + window.innerHeight);

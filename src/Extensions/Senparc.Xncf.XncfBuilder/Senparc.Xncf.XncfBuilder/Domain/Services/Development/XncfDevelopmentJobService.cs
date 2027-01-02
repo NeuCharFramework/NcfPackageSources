@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: XncfDevelopmentJobService.cs
     File description: Related implementation.
@@ -24,6 +24,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Applied standardized copyright headers, XML documentation, and localization metadata across touch...
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.5 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -91,6 +94,14 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             RequestTenantInfo? ambientTenant = null)
         {
             ArgumentNullException.ThrowIfNull(options);
+            if (options.OwnerAdminUserId <= 0)
+            {
+                throw new InvalidOperationException("只有已认证的管理员才能创建 XNCF 开发任务。");
+            }
+            if (string.IsNullOrWhiteSpace(options.CurrentDatabaseProvider))
+            {
+                throw new InvalidOperationException("无法确定当前数据库提供程序；拒绝创建缺少数据库约束的 XNCF 开发任务。");
+            }
             var targetSolution = ValidateSolutionPath(options.SolutionFilePath);
             var moduleName = ResolveModuleProjectName(options);
             var now = DateTimeOffset.UtcNow;
@@ -145,6 +156,16 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     snapshot.TargetModuleFingerprint = XncfPreviewService.ComputeSourceFingerprint(targetModule);
                 }
 
+                var workspaceModule = XncfWorkspaceFileService.ResolveModuleDirectory(
+                    workspace.WorkspaceSolutionFilePath,
+                    moduleName);
+                var gitBranch = "xncfdev-" + jobId["xncfdev-".Length..];
+                await XncfDevelopmentWorkspaceGitService.InitializeAsync(
+                        workspaceModule,
+                        gitBranch,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
                 var diff = XncfDevelopmentWorkspaceService.BuildModuleDiff(
                     targetSolution,
                     workspace.WorkspaceSolutionFilePath,
@@ -158,7 +179,9 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     : "现有模块已复制到隔离工作区；可由 AI 或开发者仅修改模块代码文件。";
                 snapshot.UpdatedAt = DateTimeOffset.UtcNow;
                 await _stateStore.SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
-                return ToInfo(snapshot);
+                return ToInfo(
+                    snapshot,
+                    XncfDevelopmentPromptBuilder.Build(moduleName, options.CurrentDatabaseProvider));
             }
             catch (Exception ex)
             {
@@ -243,6 +266,49 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     result.IsNewFile,
                     result.PreviousSha256,
                     result.Sha256);
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task<XncfDevelopmentGitStatus> GetGitStatusAsync(
+            string jobId,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null)
+        {
+            return await RunLockedAsync(jobId, ambientTenant, async snapshot =>
+            {
+                EnsureWorkspaceAvailable(snapshot);
+                EnsureGitEnabledStage(snapshot);
+                var moduleDirectory = XncfWorkspaceFileService.ResolveModuleDirectory(
+                    snapshot.WorkspaceSolutionFilePath,
+                    snapshot.ModuleProjectName);
+                return await XncfDevelopmentWorkspaceGitService.GetStatusAsync(
+                        moduleDirectory,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task<XncfDevelopmentGitCommit> CommitGitChangesAsync(
+            string jobId,
+            string message,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null)
+        {
+            return await RunLockedAsync(jobId, ambientTenant, async snapshot =>
+            {
+                EnsureWorkspaceAvailable(snapshot);
+                EnsureGitEnabledStage(snapshot);
+                var moduleDirectory = XncfWorkspaceFileService.ResolveModuleDirectory(
+                    snapshot.WorkspaceSolutionFilePath,
+                    snapshot.ModuleProjectName);
+                var commit = await XncfDevelopmentWorkspaceGitService.CommitAsync(
+                        moduleDirectory,
+                        message,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                await RefreshDiffAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                return commit;
             }, cancellationToken).ConfigureAwait(false);
         }
 
@@ -387,6 +453,176 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         }
 
         /// <summary>
+        /// Generates provider-specific migration files through dotnet-ef inside the validated
+        /// Sandbox container, imports only those generated files, then rebuilds and restarts the
+        /// preview from the updated isolated workspace.
+        /// </summary>
+        public async Task<XncfDevelopmentJobInfo> GenerateMigrationsAsync(
+            string jobId,
+            XncfDevelopmentMigrationOptions options,
+            int actingAdminUserId,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            return await RunLockedAsync(jobId, ambientTenant, async snapshot =>
+            {
+                if (actingAdminUserId <= 0 || actingAdminUserId != snapshot.OwnerAdminUserId)
+                {
+                    throw new UnauthorizedAccessException("只有创建该开发任务的管理员可以请求生成迁移。");
+                }
+                if (snapshot.Stage != XncfDevelopmentJobStage.ReadyForReview
+                    || string.IsNullOrWhiteSpace(snapshot.SandboxSessionId))
+                {
+                    throw new InvalidOperationException("请先完成结构校验并启动 Sandbox 预览，再生成数据库迁移。");
+                }
+
+                var migrationName = options.MigrationName?.Trim();
+                if (string.IsNullOrWhiteSpace(migrationName)
+                    || !System.Text.RegularExpressions.Regex.IsMatch(
+                        migrationName,
+                        "^[A-Za-z_][A-Za-z0-9_]{0,99}$",
+                        System.Text.RegularExpressions.RegexOptions.CultureInvariant))
+                {
+                    throw new ArgumentException("迁移名称必须是简单的 .NET 标识符。", nameof(options.MigrationName));
+                }
+
+                var supportedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    "Dm", "MySql", "Oracle", "PostgreSQL", "SqlServer", "Sqlite"
+                };
+                var providers = options.DatabaseProviders
+                    .Where(provider => !string.IsNullOrWhiteSpace(provider))
+                    .Select(provider => provider.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                if (providers.Length == 0
+                    || providers.Any(provider => !supportedProviders.Contains(provider))
+                    || !providers.Contains(options.CurrentDatabaseProvider, StringComparer.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException(
+                        "必须包含当前数据库提供程序，并且只能选择 NCF 支持的数据库提供程序。",
+                        nameof(options.DatabaseProviders));
+                }
+
+                EnsureWorkspaceAvailable(snapshot);
+                var moduleDirectory = XncfWorkspaceFileService.ResolveModuleDirectory(
+                    snapshot.WorkspaceSolutionFilePath,
+                    snapshot.ModuleProjectName);
+                var contextBaseName = ResolveMigrationContextBaseName(moduleDirectory);
+                ValidateMigrationContexts(moduleDirectory, contextBaseName, providers);
+                var workspaceSolutionRelativePath = Path.GetRelativePath(
+                    snapshot.WorkspaceRootPath,
+                    snapshot.WorkspaceSolutionFilePath);
+                var sandbox = _serviceProvider.GetService<IXncfSandboxPreviewService>()
+                    ?? throw new InvalidOperationException("XNCF 迁移生成需要已启用的 Sandbox 服务。");
+
+                snapshot.Stage = XncfDevelopmentJobStage.Validating;
+                snapshot.StatusMessage = "正在通过受限 Sandbox dotnet-ef 工作流生成数据库迁移。";
+                snapshot.ErrorMessage = null;
+                await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    var generatedFiles = await sandbox.GenerateMigrationsAsync(
+                            new XncfSandboxMigrationRequest
+                            {
+                                SandboxSessionId = snapshot.SandboxSessionId,
+                                SolutionRelativePath = workspaceSolutionRelativePath,
+                                ModuleProjectName = snapshot.ModuleProjectName,
+                                MigrationContextBaseName = contextBaseName,
+                                MigrationName = migrationName,
+                                DatabaseProviders = providers
+                            },
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                    var importedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var artifact in generatedFiles)
+                    {
+                        XncfWorkspaceFileService.ValidateGeneratedMigrationFile(artifact.RelativePath);
+                        var normalizedPath = artifact.RelativePath.Replace('\\', '/');
+                        if (!importedPaths.Add(normalizedPath))
+                        {
+                            throw new InvalidOperationException($"Sandbox 返回了重复迁移文件：{normalizedPath}");
+                        }
+
+                        var bytes = Encoding.UTF8.GetBytes(artifact.Content);
+                        var contentHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))
+                            .ToLowerInvariant();
+                        if (!string.Equals(contentHash, artifact.Sha256, StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new InvalidOperationException($"Sandbox 迁移文件哈希不匹配：{normalizedPath}");
+                        }
+
+                        var destination = XncfWorkspaceFileService.ResolveFilePath(moduleDirectory, normalizedPath);
+                        var expectedHash = File.Exists(destination)
+                            ? XncfWorkspaceFileService.ComputeFileSha256(destination)
+                            : null;
+                        await XncfWorkspaceFileService.WriteGeneratedMigrationTextAtomicAsync(
+                                moduleDirectory,
+                                normalizedPath,
+                                artifact.Content,
+                                expectedHash,
+                                cancellationToken)
+                            .ConfigureAwait(false);
+                    }
+
+                    await sandbox.StopAsync(snapshot.SandboxSessionId, cancellationToken).ConfigureAwait(false);
+                    snapshot.SandboxSessionId = null;
+                    snapshot.PreviewUrl = null;
+                    await RefreshDiffAsync(snapshot, cancellationToken).ConfigureAwait(false);
+
+                    var preview = await sandbox.StartAsync(
+                            new XncfSandboxPreviewRequest
+                            {
+                                SourceWorkspacePath = snapshot.WorkspaceRootPath,
+                                SolutionRelativePath = workspaceSolutionRelativePath,
+                                ModuleProjectName = snapshot.ModuleProjectName,
+                                OwnerUserId = snapshot.OwnerAdminUserId,
+                                AllowDependencyRestoreNetwork = true
+                            },
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                    snapshot.SandboxSessionId = preview.SandboxSessionId;
+                    snapshot.PreviewUrl = preview.AccessUrl;
+                    snapshot.Stage = XncfDevelopmentJobStage.ReadyForReview;
+                    snapshot.ValidationSummary =
+                        $"Sandbox dotnet-ef generated {importedPaths.Count} migration source file(s) for {string.Join(", ", providers)}; the updated module rebuilt and passed preview startup.";
+                    snapshot.StatusMessage = preview.StatusMessage
+                        ?? "数据库迁移已由 Sandbox dotnet-ef 生成，更新后的模块已重新构建并通过预览启动。";
+                    await AddChangeSetEvidenceAsync(
+                        snapshot,
+                        "migration",
+                        "passed",
+                        snapshot.ValidationSummary,
+                        snapshot.WorkspaceModuleFingerprint,
+                        "XncfDevelopmentJob.DotNetEfMigrations",
+                        cancellationToken).ConfigureAwait(false);
+                    await AddChangeSetEvidenceAsync(
+                        snapshot,
+                        "preview",
+                        "passed",
+                        "The module rebuilt and started in Sandbox after EF migration generation.",
+                        snapshot.WorkspaceModuleFingerprint,
+                        "XncfDevelopmentJob.PostMigrationPreview",
+                        cancellationToken).ConfigureAwait(false);
+                    await SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+                    return ToInfo(snapshot);
+                }
+                catch (Exception ex)
+                {
+                    if (!string.IsNullOrWhiteSpace(snapshot.SandboxSessionId))
+                    {
+                        await sandbox.StopAsync(snapshot.SandboxSessionId, CancellationToken.None).ConfigureAwait(false);
+                        snapshot.SandboxSessionId = null;
+                        snapshot.PreviewUrl = null;
+                    }
+                    await MarkFailedAsync(snapshot, ex, cancellationToken).ConfigureAwait(false);
+                    throw;
+                }
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Recomputes the isolated diff and changes a validated job into the human-approval state.
         /// </summary>
         /// <param name="jobId">The development job identifier.</param>
@@ -440,6 +676,10 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 if (snapshot.Stage != XncfDevelopmentJobStage.AwaitingHumanApproval)
                 {
                     throw new InvalidOperationException("该任务尚未进入人工合入审批阶段。");
+                }
+                if (approverAdminUserId <= 0 || approverAdminUserId == snapshot.OwnerAdminUserId)
+                {
+                    throw new InvalidOperationException("合入必须由创建任务之外的另一位管理员独立批准。");
                 }
 
                 var expectedConfirmation = "APPLY " + snapshot.ModuleProjectName;
@@ -547,7 +787,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                     ambientTenant?.MatchSuccess == true ? ambientTenant.Id : 0,
                     cancellationToken)
                 .ConfigureAwait(false);
-            return jobs.Select(ToInfo).ToArray();
+            return jobs.Select(job => ToInfo(job)).ToArray();
         }
 
         /// <summary>
@@ -719,56 +959,113 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     /// <param name="includeProjectFile">Whether the project file is included.</param>
     /// <returns>Allowed mergeable file paths.</returns>
     private static IEnumerable<string> EnumerateMergeableFiles(string moduleDirectory, bool includeProjectFile)
+    {
+        var pending = new Stack<string>();
+        pending.Push(moduleDirectory);
+        while (pending.Count > 0)
         {
-            var pending = new Stack<string>();
-            pending.Push(moduleDirectory);
-            while (pending.Count > 0)
+            var current = pending.Pop();
+            foreach (var directory in Directory.EnumerateDirectories(current))
             {
-                var current = pending.Pop();
-                foreach (var directory in Directory.EnumerateDirectories(current))
+                var info = new DirectoryInfo(directory);
+                if (!info.Attributes.HasFlag(FileAttributes.ReparsePoint)
+                    && info.Name is not "bin" and not "obj" and not ".git")
                 {
-                    var info = new DirectoryInfo(directory);
-                    if (!info.Attributes.HasFlag(FileAttributes.ReparsePoint)
-                        && info.Name is not "bin" and not "obj" and not ".git")
-                    {
-                        pending.Push(info.FullName);
-                    }
+                    pending.Push(info.FullName);
+                }
+            }
+
+            foreach (var file in Directory.EnumerateFiles(current))
+            {
+                var info = new FileInfo(file);
+                if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                {
+                    throw new UnauthorizedAccessException("合入时拒绝模块内的符号链接文件。");
                 }
 
-                foreach (var file in Directory.EnumerateFiles(current))
+                if (includeProjectFile && info.Extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase))
                 {
-                    var info = new FileInfo(file);
-                    if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
-                    {
-                        throw new UnauthorizedAccessException("合入时拒绝模块内的符号链接文件。");
-                    }
+                    yield return info.FullName;
+                    continue;
+                }
 
-                    if (includeProjectFile && info.Extension.Equals(".csproj", StringComparison.OrdinalIgnoreCase))
-                    {
-                        yield return info.FullName;
-                        continue;
-                    }
+                var relativePath = Path.GetRelativePath(moduleDirectory, info.FullName);
+                if (IsGeneratedMigrationPath(relativePath))
+                {
+                    yield return info.FullName;
+                    continue;
+                }
 
-                    var isMergeable = true;
-                    try
-                    {
-                        XncfWorkspaceFileService.ValidateWritableCodeFile(
-                            Path.GetRelativePath(moduleDirectory, info.FullName));
-                    }
-                    catch (UnauthorizedAccessException)
-                    {
-                        // Ignore files that the AI tool could never have changed. Existing target
-                        // metadata and arbitrary binaries remain untouched on merge.
-                        isMergeable = false;
-                    }
+                var isMergeable = true;
+                try
+                {
+                    XncfWorkspaceFileService.ValidateWritableCodeFile(relativePath);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // Ignore files that the AI tool could never have changed. Existing target
+                    // metadata and arbitrary binaries remain untouched on merge.
+                    isMergeable = false;
+                }
 
-                    if (isMergeable)
-                    {
-                        yield return info.FullName;
-                    }
+                if (isMergeable)
+                {
+                    yield return info.FullName;
                 }
             }
         }
+    }
+
+    private static bool IsGeneratedMigrationPath(string relativePath)
+    {
+        try
+        {
+            XncfWorkspaceFileService.ValidateGeneratedMigrationFile(relativePath);
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static string ResolveMigrationContextBaseName(string moduleDirectory)
+    {
+        var databaseModelDirectory = Path.Combine(moduleDirectory, "Domain", "Models", "DatabaseModel");
+        var contextFiles = Directory.Exists(databaseModelDirectory)
+            ? Directory.GetFiles(databaseModelDirectory, "*SenparcEntities.cs", SearchOption.TopDirectoryOnly)
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .ToArray()
+            : Array.Empty<string>();
+        if (contextFiles.Length != 1)
+        {
+            throw new InvalidOperationException(
+                $"模块必须在 Domain/Models/DatabaseModel 中且仅包含一个 *SenparcEntities.cs 文件；当前找到 {contextFiles.Length} 个。");
+        }
+
+        return Path.GetFileNameWithoutExtension(contextFiles[0]);
+    }
+
+    private static void ValidateMigrationContexts(
+        string moduleDirectory,
+        string contextBaseName,
+        IEnumerable<string> providers)
+    {
+        var providerDirectory = Path.Combine(moduleDirectory, "Domain", "Models", "MultipleDatabase");
+        foreach (var provider in providers)
+        {
+            var contextFile = Path.Combine(providerDirectory, contextBaseName + "_" + provider + ".cs");
+            if (!File.Exists(contextFile))
+            {
+                throw new InvalidOperationException(
+                    $"模块未提供数据库 {provider} 的迁移 DbContext：{Path.GetRelativePath(moduleDirectory, contextFile)}");
+            }
+        }
+    }
 
     /// <summary>
     /// Ensures an existing module project file has not changed since the development snapshot.
@@ -778,7 +1075,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     /// <param name="moduleName">The module project name.</param>
     /// <exception cref="InvalidOperationException">Thrown when the target project differs or is missing.</exception>
     private static void EnsureProjectFileUnchanged(string targetModule, string workspaceModule, string moduleName)
-        {
+    {
             var fileName = moduleName + ".csproj";
             var targetProject = Path.Combine(targetModule, fileName);
             var workspaceProject = Path.Combine(workspaceModule, fileName);
@@ -1094,6 +1391,15 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             }
         }
 
+        private static void EnsureGitEnabledStage(XncfDevelopmentJobSnapshot snapshot)
+        {
+            if (snapshot.Stage is not XncfDevelopmentJobStage.ReadyForCode
+                and not XncfDevelopmentJobStage.ReadyForReview)
+            {
+                throw new InvalidOperationException("Git 操作仅允许在开发任务进入审批前执行。");
+            }
+        }
+
         /// <summary>
         /// Verifies that the preview host opts into the Sandbox path-base contract.
         /// </summary>
@@ -1117,7 +1423,9 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         /// </summary>
         /// <param name="snapshot">The internal snapshot.</param>
         /// <returns>The public job information.</returns>
-        private static XncfDevelopmentJobInfo ToInfo(XncfDevelopmentJobSnapshot snapshot)
+        private static XncfDevelopmentJobInfo ToInfo(
+            XncfDevelopmentJobSnapshot snapshot,
+            string developmentPrompt = null)
         {
             return new XncfDevelopmentJobInfo
             {
@@ -1142,6 +1450,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
                 PreviewSessionId = snapshot.PreviewSessionId,
                 SandboxSessionId = snapshot.SandboxSessionId,
                 PreviewUrl = snapshot.PreviewUrl,
+                DevelopmentPrompt = developmentPrompt,
                 CreatedAt = snapshot.CreatedAt,
                 UpdatedAt = snapshot.UpdatedAt,
                 CompletedAt = snapshot.CompletedAt,

@@ -251,6 +251,7 @@
                         </h3>
                         <div class="chat-header-actions">
                             <ncf-doc-help topic="admin.chat"></ncf-doc-help>
+                            <ncf-doc-help topic="admin.chat.daily-workflow"></ncf-doc-help>
                             <el-button
                                 size="mini"
                                 :type="isManageMode ? 'default' : 'primary'"
@@ -581,28 +582,54 @@
                                 <span>@AR["NeuCharChat.Copy"]</span>
                             </button>
                         </div>
-                        <div v-if="message.roleType === 1 && message.trajectoryId && !isManageMode" class="chat-process">
-                            <button type="button" class="chat-process-toggle"
-                                    :aria-expanded="!!message.timelineExpanded"
-                                    @@click="toggleMessageTimeline(message)">
-                                <i class="fa fa-check-circle-o" aria-hidden="true"></i>
-                                <span>{{ ncfT('NeuCharChat.Timeline.Process') }}</span>
-                                <small v-if="message.trajectoryEvents && message.trajectoryEvents.length">{{ message.trajectoryEvents.length }}</small>
-                                <i :class="message.timelineExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
-                            </button>
-                            <div v-if="message.timelineExpanded" class="chat-process-events" v-loading="message.timelineLoading">
-                                <button v-for="event in (message.trajectoryEvents || [])"
-                                        :key="event.id || event.correlationId || event.sequence"
-                                        type="button" class="chat-process-event"
-                                        @@click="openTrajectory(message.trajectoryId, event.sequence)">
-                                    <i class="fa fa-circle" aria-hidden="true"></i>
-                                    <strong>{{ trajectoryEventLabel(event.eventType) }}</strong>
-                                    <span v-if="event.name">{{ event.name }}</span>
-                                    <small v-if="event.content">{{ compactTaskText(event.content, 180) }}</small>
+                        <div v-if="message.roleType === 1 && message.trajectoryId && !isManageMode"
+                             :class="['chat-process-row', { 'is-expanded': message.timelineExpanded }]">
+                            <div class="chat-process">
+                                <button type="button" class="chat-process-toggle"
+                                        :aria-expanded="!!message.timelineExpanded"
+                                        @@click="toggleMessageTimeline(message)">
+                                    <i class="fa fa-check-circle-o" aria-hidden="true"></i>
+                                    <span>{{ ncfT('NeuCharChat.Timeline.Process') }}</span>
+                                    <small v-if="message.trajectoryEvents && message.trajectoryEvents.length">{{ message.trajectoryEvents.length }}</small>
+                                    <i :class="message.timelineExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
                                 </button>
+                                <div v-if="message.timelineExpanded" class="chat-process-events" v-loading="message.timelineLoading">
+                                    <button v-for="event in (message.trajectoryEvents || [])"
+                                            :key="event.id || event.correlationId || event.sequence"
+                                            type="button" class="chat-process-event"
+                                            @@click="openTrajectory(message.trajectoryId, event.sequence)">
+                                        <i class="fa fa-circle" aria-hidden="true"></i>
+                                        <strong>{{ trajectoryEventLabel(event.eventType) }}</strong>
+                                        <span v-if="event.name">{{ event.name }}</span>
+                                        <small v-if="event.content">{{ compactTaskText(event.content, 180) }}</small>
+                                    </button>
+                                </div>
+                            </div>
+                            <button v-if="getAssistantOutputSegments(message).length > 1"
+                                    type="button" class="chat-response-collapse-toggle"
+                                    :aria-expanded="String(!!message.outputSegmentsExpanded)"
+                                    @@click.stop="toggleAssistantOutputSegments(message)">
+                                <i :class="message.outputSegmentsExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'" aria-hidden="true"></i>
+                                {{ ncfT(message.outputSegmentsExpanded ? 'NeuCharChat.ResponseSegment.Collapse' : 'NeuCharChat.ResponseSegment.Expand', getAssistantOutputSegments(message).length - 1) }}
+                            </button>
+                        </div>
+                        <div v-if="getAssistantOutputSegments(message).length > 1" class="chat-response-segments">
+                            <div v-for="segment in displayedAssistantOutputSegments(message)" :key="segment.sequence" class="chat-response-segment">
+                                <button v-if="segment.index > 1" type="button" class="chat-response-segment-divider"
+                                        :aria-label="ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index)"
+                                        :title="ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index)"
+                                        @@click.stop="openTrajectory(message.trajectoryId, segment.sequence)">
+                                    <span aria-hidden="true"></span>
+                                    <span>{{ ncfT(segment.isFinal ? 'NeuCharChat.ResponseSegment.Final' : 'NeuCharChat.ResponseSegment.Jump', segment.index) }}</span>
+                                    <span aria-hidden="true"></span>
+                                </button>
+                                <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
+                                    class="message-text" :content="segment.content" :references="message.promptReferences"
+                                    :ai-score="promptReferenceAiScorer(message)"></prompt-reference-content>
+                                <div v-else class="message-text" v-html="formatMessageContent(segment.content)"></div>
                             </div>
                         </div>
-                        <prompt-reference-content v-if="message.promptReferences && message.promptReferences.length"
+                        <prompt-reference-content v-else-if="message.promptReferences && message.promptReferences.length"
                             class="message-text" :content="message.content" :references="message.promptReferences"
                             :ai-score="promptReferenceAiScorer(message)"></prompt-reference-content>
                         <div v-else class="message-text" v-html="formatMessageContent(message.content)"></div>
@@ -754,6 +781,26 @@
                             <span class="message-role">@AR["NeuCharChat.RoleAssistant"]</span>
                             <span class="live-run-status">{{ liveStatusText || (chatMode === 'simple' ? '正在生成回答…' : (chatMode === 'execute' ? '正在执行任务…' : '正在规划任务…')) }}</span>
                         </div>
+                        <div v-if="getFinalizedLiveAssistantOutputs().length" class="live-confirmed-outputs">
+                            <div v-for="(event, index) in getFinalizedLiveAssistantOutputs()" :key="`confirmed-output-${event.sequence}`">
+                                <button v-if="index > 0" type="button" class="chat-response-segment-divider"
+                                        :aria-label="ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1)"
+                                        :title="ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1)"
+                                        @@click.stop="openTrajectory(liveTrajectoryId, event.sequence)">
+                                    <span aria-hidden="true"></span>
+                                    <span>{{ ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1) }}</span>
+                                    <span aria-hidden="true"></span>
+                                </button>
+                                <div class="live-confirmed-output">
+                                    <div class="message-text live-confirmed-output-text" v-html="formatMessageContent(event.content)"></div>
+                                    <button type="button" class="live-confirmed-output-trace"
+                                            @@click.stop="openTrajectory(liveTrajectoryId, event.sequence)">
+                                        <i class="fa fa-list-ol" aria-hidden="true"></i>
+                                        {{ ncfT('NeuCharChat.ResponseSegment.Confirmed', index + 1) }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         <div class="message-text live-generation-text" v-if="liveThinkingText || liveAssistantText">
                             <div v-if="liveThinkingText" class="live-thinking-preview">
                                 <div class="live-thinking-label">
@@ -763,7 +810,7 @@
                             </div>
                             <div v-if="liveAssistantText" ref="liveAnswerPreview" class="live-answer-preview" v-html="formatMessageContent(liveAssistantText)"></div>
                         </div>
-                        <div class="message-text" v-else>
+                        <div v-else-if="getFinalizedLiveAssistantOutputs().length === 0" class="message-text">
                             <span class="typing-indicator">
                                 <span></span><span></span><span></span>
                             </span>
@@ -1045,6 +1092,7 @@
                                 <h3 class="chat-entrance-title">
                                     <i class="fa fa-magic"></i> @AR["Admin.Home.AiTitle"]
                                     <ncf-doc-help topic="admin.chat"></ncf-doc-help>
+                                    <ncf-doc-help topic="admin.chat.daily-workflow"></ncf-doc-help>
                                 </h3>
                                 <p class="chat-entrance-subtitle">@AR["NeuCharChat.NewSessionDescription"]</p>
                             </div>
@@ -1715,6 +1763,10 @@
                             @@click="selectReplayEvent(selectedTrajectoryEvents.indexOf(event))">
                             <div class="trajectory-event-title">
                                 <span>#{{ event.sequence }} {{ trajectoryEventLabel(event.eventType) }}</span>
+                                <small v-if="String(event.eventType || '').toLowerCase() === 'assistant.text'"
+                                       class="trajectory-output-segment-badge">
+                                    {{ ncfT('NeuCharChat.ResponseSegment.TraceNumber', trajectoryOutputSegmentNumber(event)) }}
+                                </small>
                                 <strong v-if="event.name">{{ event.name }}</strong>
                             </div>
                             <div class="trajectory-event-content" v-if="event.content">{{ event.content }}</div>

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Related implementation.
@@ -37,6 +37,9 @@
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
 
+    Modified by: Senparc - 20270102
+    Change description: v1.0.3-preview.4 Add localized guidance to the DesktopBridge admin page.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.Extensions.Configuration;
@@ -67,7 +70,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => ModuleUid;
 
-    public override string Version => "1.0.1-preview.2";
+    public override string Version => "1.0.3-preview.4";
 
     public override string MenuName => RegisterText.MenuName;
 

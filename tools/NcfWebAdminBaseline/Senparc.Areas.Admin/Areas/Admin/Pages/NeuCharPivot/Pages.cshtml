@@ -126,6 +126,7 @@
 </div>
 
 @section scripts {
+    <script src="~/js/Admin/Pages/NeuCharPivot/common.js" asp-append-version="true"></script>
     <script>
         new Vue({
             el: '#pivot-page-catalog',
@@ -223,11 +224,8 @@
                     this.creating = true;
                     return service.post('@Url.Page("/NeuCharPivot/Pages", "Create")', this.createForm, { customAlert: true })
                         .then(response => {
-                            const payload = response.data || {};
-                            const result = payload.data || payload;
-                            if (payload.success === false) {
-                                throw new Error(payload.errorMessage || '页面创建失败');
-                            }
+                            const result = window.NeuCharPivotUi.pagePayload(response.data, '页面创建失败');
+                            if (!result.editorUrl) throw new Error('页面创建失败');
                             this.createVisible = false;
                             this.showMessage('success', '页面已创建，请继续编辑并保存草稿。');
                             window.location.href = result.editorUrl;

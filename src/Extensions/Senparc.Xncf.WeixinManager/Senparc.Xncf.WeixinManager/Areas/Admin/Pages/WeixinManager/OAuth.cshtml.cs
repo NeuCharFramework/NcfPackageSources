@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: OAuth.cshtml.cs
     File description: Handles Weixin OAuth administration requests.
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261224
     Change description: Add shared AJAX handlers for OAuth URL generation and code exchange.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -33,6 +36,7 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
     public class OAuthModel : BaseAdminWeixinManagerModel
     {
         private readonly MpAccountService _accounts;
+        private readonly WeixinOfficialAccountGateway _gateway;
 
         [BindProperty] public int AccountId { get; set; }
         [BindProperty] public string RedirectUrl { get; set; }
@@ -43,9 +47,48 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager
         public OAuthUserInfo OAuthUser { get; private set; }
         public string Error { get; private set; }
 
-        public OAuthModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts) : base(xncfModuleService)
+        public OAuthModel(Lazy<XncfModuleService> xncfModuleService, MpAccountService accounts, WeixinOfficialAccountGateway gateway) : base(xncfModuleService)
         {
             _accounts = accounts;
+            _gateway = gateway;
+        }
+
+        public async Task<IActionResult> OnPostShortUrlAjaxAsync([FromBody] ShortUrlRequest request)
+        {
+            if (request == null || request.AccountId <= 0 || string.IsNullOrWhiteSpace(request.LongUrl))
+            {
+                return Ok(new { shortUrl = string.Empty }, false, WeixinManagerResource.Get("OAuth.LongUrlRequired", "Enter a long URL."));
+            }
+
+            var account = await _accounts.GetObjectAsync(z => z.Id == request.AccountId && z.Enabled);
+            if (account == null)
+            {
+                return Ok(new { shortUrl = string.Empty }, false, WeixinManagerResource.Format(
+                    "Account.ConfigurationNotFound",
+                    "Official account configuration was not found: {0}",
+                    request.AccountId));
+            }
+
+            try
+            {
+                var result = await _gateway.ShortenUrlAsync(account, request.LongUrl.Trim()).ConfigureAwait(false);
+                if (!result.Success)
+                {
+                    return Ok(new { shortUrl = string.Empty }, false, result.ErrorMessage ?? WeixinManagerResource.Get("OAuth.ShortUrlFailed", "Failed to shorten the URL."));
+                }
+
+                return Ok(new { shortUrl = result.Value });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { shortUrl = string.Empty }, false, ex.Message);
+            }
+        }
+
+        public sealed class ShortUrlRequest
+        {
+            public int AccountId { get; set; }
+            public string LongUrl { get; set; }
         }
 
         public async Task OnGetAsync(int accountId = 0)

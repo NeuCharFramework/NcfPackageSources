@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMenuService.cs
     File description: Versioned official-account menu workflow service.
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261224
     Change description: Align menu-name validation with Weixin byte and Han-character limits.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -59,6 +62,56 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
                 "menu.draft.save", true, $"version:{version.VersionNo}").ConfigureAwait(false);
             return version;
+        }
+
+        public async Task<IReadOnlyList<WeixinConditionalMenuItem>> GetConditionalMenusAsync(int accountId)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            return await _gateway.GetConditionalMenusAsync(account).ConfigureAwait(false);
+        }
+
+        public async Task<string> CreateConditionalMenuAsync(
+            int accountId,
+            string menuJson,
+            WeixinConditionalMenuMatchRule matchRule,
+            string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var normalized = NormalizeMenuJson(menuJson);
+            var result = await _gateway.CreateConditionalMenuAsync(
+                    account, Newtonsoft.Json.Linq.JObject.Parse(normalized), matchRule)
+                .ConfigureAwait(false);
+            await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
+                "menu.conditional.create", result.Success, result.Value, result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Menu.ConditionalFailed", "Failed to create the personalized menu."));
+            }
+
+            return result.Value;
+        }
+
+        public async Task DeleteConditionalMenuAsync(int accountId, string menuId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.DeleteConditionalMenuAsync(account, menuId).ConfigureAwait(false);
+            await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
+                "menu.conditional.delete", result.Success, menuId, result.ErrorCode).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                throw new InvalidOperationException(result.ErrorMessage ?? WeixinManagerResource.Get(
+                    "Menu.ConditionalFailed", "Failed to delete the personalized menu."));
+            }
+        }
+
+        public async Task<object> TryMatchMenuAsync(int accountId, string userId, string operatorName)
+        {
+            var account = await RequireAccountAsync(accountId).ConfigureAwait(false);
+            var result = await _gateway.TryMatchMenuAsync(account, userId).ConfigureAwait(false);
+            await _audit.RecordAsync(accountId, PlatformType.MP, operatorName,
+                "menu.conditional.match", true, userId).ConfigureAwait(false);
+            return result;
         }
 
         public async Task<IReadOnlyList<WeixinMenuVersion>> GetVersionsAsync(int accountId)
@@ -261,6 +314,13 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                     target[property.Name] = value;
                 }
             }
+        }
+
+        private async Task<MpAccount> RequireAccountAsync(int accountId)
+        {
+            var account = await _accounts.GetObjectAsync(z => z.Id == accountId).ConfigureAwait(false);
+            EnsureAccount(account);
+            return account;
         }
 
         private static void EnsureAccount(MpAccount account)

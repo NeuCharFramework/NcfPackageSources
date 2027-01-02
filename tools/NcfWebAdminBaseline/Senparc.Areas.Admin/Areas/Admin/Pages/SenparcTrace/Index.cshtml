@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="~/css/Admin/Pages/SenparcTrace/trace.css" />
 }
 
+<el-alert type="info" :closable="false" show-icon title="@AR["Beginner.Logs"]" style="margin-bottom:12px;"></el-alert>
+<ncf-doc-help topic="admin.logs"></ncf-doc-help>
 <el-card shadow="never" class="trace-date-card" v-loading="loading">
     <el-table :data="tableData"
               border

@@ -18,3 +18,23 @@ test('official account message URLs open outside the admin iframe', () => {
     assert.match(editPage,
         /href="\/WeixinMp\/@Model\.MpAccountDto\.Id" target="_blank" rel="noopener noreferrer"/);
 });
+
+test('official account diagnostics stay in per-account dialogs instead of page dumps', () => {
+    assert.match(indexPage, /openDiagnostics\(scope\.row\)/);
+    assert.match(indexPage, /diagnosticsDialog\.visible/);
+    assert.match(indexPage, /Account\.Diagnostics/);
+    assert.match(indexPage, /el-tab-pane/);
+    assert.match(indexPage, /callbackDnsRows/);
+    assert.match(indexPage, /callbackPingRows/);
+    assert.match(indexPage, /Account\.CallbackCheckActionPing/);
+    assert.match(indexPage, /CallbackIpsAjax/);
+    assert.match(indexPage, /ApiDomainIpsAjax/);
+    assert.match(indexPage, /CallbackCheckAjax/);
+    assert.match(indexPage, /ClearQuotaAjax/);
+    assert.doesNotMatch(indexPage, /JSON\.stringify\(callbackCheckResult/);
+    assert.doesNotMatch(indexPage, /callbackIps\.join\('\\n'\)/);
+    assert.doesNotMatch(indexPage, /width="520"/);
+    assert.match(indexPage, /weixin-account-actions \{[^}]*flex-wrap:nowrap/);
+    assert.match(indexPage, /width="320"/);
+    assert.match(indexPage, /weixin-account-appid/);
+});

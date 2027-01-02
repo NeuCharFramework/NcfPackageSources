@@ -899,8 +899,14 @@
         // 关闭和开启
         async updataState(state) {
             const id = this.data.xncfModule.id;
-            const res = await service.get(`/Admin/XncfModule/Start?handler=ChangeState&id=${id}&tostate=${state}`);
-            await window.ncfRefreshAdminMenu();
+            await service.get(`/Admin/XncfModule/Start?handler=ChangeState&id=${id}&tostate=${state}`);
+            try {
+                if (typeof window.ncfRefreshAdminMenu === 'function') {
+                    await window.ncfRefreshAdminMenu();
+                }
+            } catch (error) {
+                console.error('[NCF][XncfModule] Failed to refresh admin menu after state change', error);
+            }
             window.location.reload();
         },
         // 更新版本
@@ -912,9 +918,15 @@
         // 删除
         async handleDelete() {
             const id = this.data.xncfModule.id;
-            const res = await service.post(`/Admin/XncfModule/Start?handler=Delete&id=${id}`);
+            await service.post(`/Admin/XncfModule/Start?handler=Delete&id=${id}`);
             window.sessionStorage.setItem('setNavMenuActive', ncfT('Xncf.Title'));
-            await window.ncfRefreshAdminMenu();
+            try {
+                if (typeof window.ncfRefreshAdminMenu === 'function') {
+                    await window.ncfRefreshAdminMenu();
+                }
+            } catch (error) {
+                console.error('[NCF][XncfModule] Failed to refresh admin menu after delete', error);
+            }
             setTimeout(function () {
                 window.location.href = '/Admin/XncfModule/Index';
             }, 100);

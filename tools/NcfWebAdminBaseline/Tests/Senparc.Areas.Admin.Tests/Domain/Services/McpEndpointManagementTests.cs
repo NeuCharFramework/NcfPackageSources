@@ -72,6 +72,10 @@ public class McpEndpointManagementTests
         services.AddSingleton(new McpServerInfoCollection());
         services.AddSingleton<EndpointDataSource>(new DefaultEndpointDataSource(Array.Empty<Endpoint>()));
         services.AddSingleton<PublishedMcpServerService>();
+        services.AddScoped<McpInboundGatewayService>(sp =>
+            new McpInboundGatewayService(
+                new RepositoryBase<McpInboundGateway>(new TestDbData(_context)),
+                sp));
         _provider = services.BuildServiceProvider();
         var service = new MCPEndpointService(
             new RepositoryBase<MCPEndpoint>(new TestDbData(_context)), _provider);
@@ -380,12 +384,19 @@ public class McpEndpointManagementTests
     }
 
     [TestMethod]
-    public async Task GeneratedApis_AreAuthenticatedPostRoutesAndExecuteAllSevenOperations()
+    public async Task GeneratedApis_AreAuthenticatedPostRoutesAndExecuteAllTenOperations()
     {
         var type = typeof(MCPEndpointAppService);
         Assert.IsNotNull(type.GetCustomAttribute<ApiAuthorizeAttribute>());
         var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-        Assert.AreEqual(7, methods.Length);
+        CollectionAssert.AreEquivalent(
+            new[]
+            {
+                "GetPublishedServers", "GetInboundGateway", "EnableInboundGateway",
+                "DisableInboundGateway", "GetAllEndpoints", "GetEnabledEndpoints",
+                "SaveEndpoint", "DeleteEndpoint", "TestEndpoint", "TestConnection"
+            },
+            methods.Select(method => method.Name).ToArray());
         var bindings = new ApiBindInfoCollection();
         var category = type.Assembly.GetName().Name!;
         foreach (var method in methods)
@@ -398,7 +409,7 @@ public class McpEndpointManagementTests
         var group = bindings.GroupBy(z => z.Value.Category).Single();
         var engine = new WebApiEngine(options => { options.CopyCustomAttributes = true; });
         WebApiEngine.ApiAssemblyNames[group.Key] = "McpEndpointRegression_" + Guid.NewGuid().ToString("N");
-        Assert.AreEqual(7, await engine.BuildWebApi(group));
+        Assert.AreEqual(methods.Length, await engine.BuildWebApi(group));
         var assembly = engine.GetApiAssembly(group.Key);
         var controller = assembly.GetTypes().Single(z => typeof(ControllerBase).IsAssignableFrom(z));
         const string path = "/api/Senparc.Xncf.MCP/MCPEndpointAppService/Xncf.MCP_MCPEndpointAppService.";
@@ -470,6 +481,7 @@ public class McpEndpointManagementTests
     private sealed class EndpointTestContext : SenparcEntitiesDbContextBase
     {
         public DbSet<MCPEndpoint> Endpoints => Set<MCPEndpoint>();
+        public DbSet<McpInboundGateway> InboundGateways => Set<McpInboundGateway>();
 
         public EndpointTestContext(DbContextOptions options) : base(options, null!)
         {

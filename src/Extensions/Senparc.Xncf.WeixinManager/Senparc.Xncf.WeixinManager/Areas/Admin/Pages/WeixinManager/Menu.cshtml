@@ -81,7 +81,9 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span>@XR["Mp.Menu.Title"]</span>
+            <ncf-doc-help topic="weixin.menu"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.MenuHint')" style="margin-bottom:12px;"></el-alert>
 
         <div class="weixin-menu-toolbar">
             <select class="el-input__inner" v-model.number="accountId" @@change="loadVersions">
@@ -189,6 +191,7 @@
                             <el-form-item label="素材 media_id"
                                           v-if="['media_id', 'view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
                                 <el-input v-model="selected.media_id"></el-input>
+                                <el-button size="mini" @@click="openMediaPicker('menu')">{{ ncfST('Operations.SelectMedia') }}</el-button>
                             </el-form-item>
                             <el-form-item label="图文 article_id"
                                           v-if="['article_id', 'article_view_limited'].indexOf(selected.type) >= 0 && !selected.sub_button.length">
@@ -206,10 +209,43 @@
             </div>
             <el-input type="textarea" :rows="8" v-model="menuJson" class="weixin-menu-json"></el-input>
         </div>
+
+        <el-card shadow="never" style="margin-top:16px">
+            <div slot="header">{{ ncfST('Menu.Conditional') }}</div>
+            <div class="weixin-menu-toolbar">
+                <el-button size="small" type="primary" :loading="conditionalLoading" @@click="loadConditionalMenus">{{ ncfST('Menu.LoadConditional') }}</el-button>
+                <el-input v-model="conditionalForm.tagId" size="small" :placeholder="ncfST('Menu.TagId')" style="width:120px"></el-input>
+                <el-input v-model="conditionalForm.sex" size="small" :placeholder="ncfST('Menu.Sex')" style="width:90px"></el-input>
+                <el-input v-model="conditionalForm.country" size="small" :placeholder="ncfST('Menu.Country')" style="width:110px"></el-input>
+                <el-input v-model="conditionalForm.province" size="small" :placeholder="ncfST('Menu.Province')" style="width:110px"></el-input>
+                <el-input v-model="conditionalForm.city" size="small" :placeholder="ncfST('Menu.City')" style="width:110px"></el-input>
+                <el-input v-model="conditionalForm.clientPlatformType" size="small" :placeholder="ncfST('Menu.ClientPlatform')" style="width:120px"></el-input>
+                <el-input v-model="conditionalForm.language" size="small" :placeholder="ncfST('Menu.Language')" style="width:110px"></el-input>
+                <el-button size="small" type="primary" @@click="createConditionalMenu">{{ ncfST('Menu.CreateConditional') }}</el-button>
+                <el-input v-model="conditionalForm.userId" size="small" placeholder="OpenId" style="width:200px"></el-input>
+                <el-button size="small" @@click="tryMatchMenu">{{ ncfST('Menu.TryMatch') }}</el-button>
+            </div>
+            <el-table :data="conditionalMenus" border size="small">
+                <el-table-column prop="menuId" :label="ncfST('Menu.ConditionalId')" min-width="140"></el-table-column>
+                <el-table-column prop="buttonCount" :label="ncfST('Menu.ButtonCount')" width="90"></el-table-column>
+                <el-table-column prop="tagId" :label="ncfST('Menu.TagId')" width="90"></el-table-column>
+                <el-table-column prop="sex" :label="ncfST('Menu.Sex')" width="70"></el-table-column>
+                <el-table-column prop="city" :label="ncfST('Menu.City')" min-width="100"></el-table-column>
+                <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="100">
+                    <template slot-scope="scope">
+                        <el-button size="mini" type="danger" @@click="deleteConditionalMenu(scope.row)">{{ ncfST('Operations.Delete') }}</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+            <pre v-if="conditionalMatch" class="weixin-menu-json">{{ conditionalMatch }}</pre>
+        </el-card>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinMediaPickerDialog.cshtml")
 </div>
 
 @section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         (function () {
             var rawMenu = @Html.Raw(JsonConvert.SerializeObject(Model.MenuJson ?? "{}"));
@@ -271,7 +307,8 @@
 
             window.weixinMenuApp = new Vue({
                 el: '#weixin-menu-app',
-                data: {
+                data: Object.assign(window.WeixinPickerSupport.data(), {
+                    uid: '@Model.Uid',
                     menu: menu,
                     selected: menu.button[0] || null,
                     accountId: @Model.AccountId,
@@ -288,9 +325,13 @@
                     ],
                     versions: [],
                     selectedVersionId: 0,
+                    conditionalLoading: false,
+                    conditionalMenus: [],
+                    conditionalMatch: '',
+                    conditionalForm: { tagId: '', sex: '', country: '', province: '', city: '', clientPlatformType: '', language: '', userId: '' },
                     initialError: @Html.Raw(JsonConvert.SerializeObject(Model.Error ?? string.Empty)),
                     initialMessage: @Html.Raw(JsonConvert.SerializeObject(Model.Message ?? string.Empty))
-                },
+                }),
                 computed: {
                     menuJson: {
                         get: function () {
@@ -306,7 +347,7 @@
                         }
                     }
                 },
-                methods: {
+                methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                     loadMenu: function () {
                         var self = this;
                         self.loading = true;
@@ -435,6 +476,67 @@
                             }
                         }, this);
                     },
+                    loadConditionalMenus: function () {
+                        var self = this;
+                        self.conditionalLoading = true;
+                        return service.get('@Url.Page("Menu")?handler=ConditionalMenusAjax&uid=@Model.Uid&accountId=' + encodeURIComponent(self.accountId), { customAlert: true })
+                            .then(function (response) {
+                                var body = response.data || {};
+                                if (!body.success) throw new Error(body.msg || ncfST('Menu.LoadFailed'));
+                                self.conditionalMenus = (body.data && body.data.items) || [];
+                            }).catch(function (error) {
+                                self.$message.error(error.message || ncfST('Menu.LoadFailed'));
+                            }).finally(function () { self.conditionalLoading = false; });
+                    },
+                    createConditionalMenu: function () {
+                        var self = this;
+                        return service.post('@Url.Page("Menu")?handler=CreateConditionalAjax&uid=@Model.Uid', {
+                            accountId: self.accountId,
+                            menuJson: self.menuJson,
+                            tagId: self.conditionalForm.tagId,
+                            sex: self.conditionalForm.sex,
+                            country: self.conditionalForm.country,
+                            province: self.conditionalForm.province,
+                            city: self.conditionalForm.city,
+                            clientPlatformType: self.conditionalForm.clientPlatformType,
+                            language: self.conditionalForm.language
+                        }, { customAlert: true }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Menu.ConditionalFailed'));
+                            self.$message.success(ncfST('Menu.ConditionalCreated'));
+                            return self.loadConditionalMenus();
+                        }).catch(function (error) {
+                            self.$message.error(error.message || ncfST('Menu.ConditionalFailed'));
+                        });
+                    },
+                    deleteConditionalMenu: function (row) {
+                        var self = this;
+                        return self.$confirm(ncfST('Menu.DeleteConditionalConfirm'), ncfST('Menu.Conditional'), { type: 'warning' })
+                            .then(function () {
+                                return service.post('@Url.Page("Menu")?handler=DeleteConditionalAjax&uid=@Model.Uid', {
+                                    accountId: self.accountId,
+                                    menuId: row.menuId
+                                }, { customAlert: true });
+                            }).then(function (response) {
+                                var body = response.data || {};
+                                if (!body.success) throw new Error(body.msg || ncfST('Menu.ConditionalFailed'));
+                                return self.loadConditionalMenus();
+                            }).catch(function (error) {
+                                if (error !== 'cancel') self.$message.error(error.message || ncfST('Menu.ConditionalFailed'));
+                            });
+                    },
+                    tryMatchMenu: function () {
+                        var self = this;
+                        return service.get('@Url.Page("Menu")?handler=TryMatchAjax&uid=@Model.Uid&accountId='
+                            + encodeURIComponent(self.accountId) + '&userId=' + encodeURIComponent(self.conditionalForm.userId || ''),
+                            { customAlert: true }).then(function (response) {
+                            var body = response.data || {};
+                            if (!body.success) throw new Error(body.msg || ncfST('Menu.MatchFailed'));
+                            self.conditionalMatch = JSON.stringify(body.data, null, 2);
+                        }).catch(function (error) {
+                            self.$message.error(error.message || ncfST('Menu.MatchFailed'));
+                        });
+                    },
                     syncMenuJson: function () {
                         this.menu.button.forEach(function (button) {
                             if (button.sub_button && button.sub_button.length) {
@@ -444,7 +546,7 @@
                             }
                         });
                     }
-                },
+                }),
                 created: function () {
                     if (this.initialError) this.$message.error(this.initialError);
                     if (this.initialMessage) this.$message.success(this.initialMessage);

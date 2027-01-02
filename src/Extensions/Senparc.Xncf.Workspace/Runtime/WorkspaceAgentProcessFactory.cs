@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkspaceAgentProcessFactory.cs
     File description: create native or Docker Workspace Agent processes across platforms

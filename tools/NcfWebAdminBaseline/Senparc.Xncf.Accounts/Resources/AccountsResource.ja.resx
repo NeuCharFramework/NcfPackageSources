@@ -15,4 +15,5 @@
   <data name="Accounts.Register.MenuName" xml:space="preserve"><value>ユーザー管理</value></data>
   <data name="Accounts.Register.Description" xml:space="preserve"><value>登録ユーザー管理</value></data>
 
+  <data name="Accounts.BeginnerHint" xml:space="preserve"><value>This is the Accounts module placeholder home. You cannot create or query users here. Use Admin user management for administrators and tenant management for tenants.</value></data>
 </root>

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowNeuBellProvider.cs
     File description: Workflow notifications and task-based NeuBell consumption

@@ -1,0 +1,34 @@
+<style>
+    .weixin-picker-toolbar { display:flex; gap:8px; margin-bottom:12px; }
+    .weixin-picker-toolbar .el-input, .weixin-picker-toolbar .el-select { flex:1; }
+</style>
+<el-dialog :title="ncfST('Picker.ContactTitle')" :visible.sync="workContactPickerVisible" width="760px" append-to-body>
+    <div class="weixin-picker-toolbar">
+        <el-input :value="workContactPickerOwnerUserId" size="small" readonly
+                  :placeholder="ncfST('Picker.ContactOwnerHint')"></el-input>
+        <el-button size="small" @@click="openWorkMemberPicker('workContactOwner')">
+            {{ ncfST('Picker.SelectMember') }}
+        </el-button>
+        <el-input v-model="workContactPickerKeyword" size="small" clearable
+                  :placeholder="ncfST('Picker.ContactSearch')"
+                  @@keyup.enter.native="filterWorkContactPicker" @@clear="filterWorkContactPicker"></el-input>
+        <el-button size="small" type="primary" :loading="workContactPickerLoading"
+                   :disabled="!workContactPickerOwnerUserId" @@click="loadWorkContactPicker">
+            {{ ncfST('User.Search') }}
+        </el-button>
+    </div>
+    <el-table :data="workContactPickerVisibleItems" border v-loading="workContactPickerLoading">
+        <el-table-column prop="name" :label="ncfST('Picker.MemberName')" min-width="140"></el-table-column>
+        <el-table-column prop="remark" :label="ncfST('Picker.Remark')" min-width="120"></el-table-column>
+        <el-table-column prop="externalUserId" label="ExternalUserId" min-width="200"></el-table-column>
+        <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="90">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="chooseWorkContactPickerItem(scope.row)">
+                    {{ ncfST('Picker.Use') }}
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-empty v-if="!workContactPickerLoading && !workContactPickerVisibleItems.length"
+              :description="ncfST('Picker.ContactEmpty')"></el-empty>
+</el-dialog>

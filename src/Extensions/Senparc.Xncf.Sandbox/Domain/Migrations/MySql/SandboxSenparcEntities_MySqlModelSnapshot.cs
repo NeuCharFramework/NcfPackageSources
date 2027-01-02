@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxSenparcEntities_MySqlModelSnapshot.cs
     File description: SandboxSenparcEntities_MySqlModelSnapshot.cs implementation and project behavior.

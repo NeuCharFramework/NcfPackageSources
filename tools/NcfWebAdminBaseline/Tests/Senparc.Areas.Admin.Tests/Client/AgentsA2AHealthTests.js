@@ -26,6 +26,9 @@ const agentServicePath = path.resolve(
 const stylePath = path.resolve(
     __dirname,
     '../../../../../src/Extensions/Senparc.Xncf.AgentsManager/wwwroot/css/AgentsManager/index.css');
+const resourcePath = path.resolve(
+    __dirname,
+    '../../../../../src/Extensions/Senparc.Xncf.AgentsManager/Resources/AgentsManagerResource.resx');
 const scriptDir = path.dirname(scriptPath);
 
 const scriptFiles = [
@@ -53,6 +56,14 @@ const remoteResponseSource = fs.readFileSync(remoteResponsePath, 'utf8');
 const agentDtoSource = fs.readFileSync(agentDtoPath, 'utf8');
 const agentServiceSource = fs.readFileSync(agentServicePath, 'utf8');
 const styleSource = fs.readFileSync(stylePath, 'utf8');
+const translations = new Map([...fs.readFileSync(resourcePath, 'utf8')
+    .matchAll(/<data name="([^"]+)"[^>]*>\s*<value>([\s\S]*?)<\/value>/g)]
+    .map(([, key, value]) => [key, value
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAll('&amp;', '&')]));
 
 let capturedOptions = null;
 let capturedRequest = null;
@@ -109,6 +120,7 @@ const context = vm.createContext({
     Map,
     Set,
     URLSearchParams,
+    ncfST(key) { return translations.get(key) || key; },
     formatDate(value) { return `formatted:${value}`; }
 });
 context.window = context;
@@ -194,9 +206,9 @@ async function run() {
         responseMilliseconds: 800
     }];
     const quickInfo = viewModel.getParticipantQuickInfo('task', viewModel.taskMemberList[0]);
-    assert.strictEqual(quickInfo.kindText, '远程 A2A');
+    assert.strictEqual(quickInfo.kindText, 'A2A 远程');
     assert.strictEqual(quickInfo.statusText, '可用');
-    assert.strictEqual(quickInfo.currentUsageText, '1 条回复 · 50 Token');
+    assert.strictEqual(quickInfo.currentUsageText, '消息数: 1 · 总 Token: 50');
     assert.strictEqual(quickInfo.responseTimeText, '800ms');
 
     const humanParticipant = {
@@ -228,9 +240,11 @@ async function run() {
     const humanQuickInfo = viewModel.getParticipantQuickInfo('task', humanParticipant);
     assert.strictEqual(viewModel.taskHistoryList[0].fromParticipantKey, 'human:9',
         'A finalized stream message must retain the Human participant key.');
-    assert.strictEqual(humanQuickInfo.currentUsageText, '已输入 1 条文本',
+    assert.strictEqual(humanQuickInfo.currentUsageText,
+        `${translations.get('Frontend.AgentsManager.TotalMessages')}: 1`,
         'Human input should count as a task contribution without being treated as a model response.');
-    assert.strictEqual(humanQuickInfo.totalUsageText, '不产生模型 Token');
+    assert.strictEqual(humanQuickInfo.totalUsageText,
+        translations.get('Frontend.AgentsManager.HumanDoesNotCallAModelThisBindingPreservesTheSystemAgentAlternate'));
     assert.strictEqual(humanQuickInfo.canOpenEditor, false,
         'The system Human participant must not expose an editor.');
 
@@ -310,21 +324,22 @@ async function run() {
     assert.ok(page.includes("getParticipantQuickInfo('task', mitem)"), 'Task details should provide current task usage to quick info.');
     assert.ok(page.includes('@@edit-agent="openParticipantAgentEditor(mitem)"'),
         'Task member quick info should expose the new-window Agent editor action.');
-    assert.ok(page.includes("aitem.hasPublishedA2A ? '管理 A2A' : '发布 A2A'"),
+    assert.ok(page.includes("aitem.hasPublishedA2A ? ncfST('Frontend.AgentsManager.ManageATwoAPublishing') : ncfST('Frontend.AgentsManager.PublishAsATwoA')"),
         'Published local Agents should expose a management action.');
     assert.ok(page.includes('agentCard-a2aBadge'), 'Published local Agents should display a highlighted A2A badge.');
     assert.ok(page.includes('remoteParticipantAvailabilityText(participant)'),
         'Group-start participants should show A2A availability.');
-    assert.ok(page.includes('<el-radio-button label="stats">统计图</el-radio-button>'));
+    assert.ok(page.includes('<el-radio-button label="stats">{{ncfST(\'Frontend.AgentsManager.StatisticsChart\')}}</el-radio-button>'));
     assert.ok(page.includes('agent-statistics-grid'));
     assert.ok(page.includes('handleAgentStatisticTileClick(tile.agent)'));
     assert.ok(script.includes("Vue.component('participant-quick-action'"));
-    assert.ok(script.includes('Token 未由远端反馈'));
-    assert.ok(script.includes('已输入 ${this.formatUsageCount(usage.messageCount)} 条文本'));
+    assert.ok(script.includes("ncfST('Frontend.AgentsManager.TotalToken')"));
+    assert.ok(script.includes("ncfST('Frontend.AgentsManager.TotalMessages')"));
+    assert.ok(script.includes("ncfST('Frontend.AgentsManager.HumanDoesNotCallAModelThisBindingPreservesTheSystemAgentAlternate')"));
     assert.ok(script.includes('el-icon-top-right'));
     assert.ok(script.includes('buildParticipantEditorUrl'));
     assert.ok(script.includes('editorFormInitialSnapshots'));
-    assert.ok(script.includes('当前修改尚未保存，确认关闭？'));
+    assert.ok(script.includes("ncfST('Frontend.AgentsManager.UnsavedChangesExistCloseAnyway')"));
     assert.ok(styleSource.includes('.taskmain-member-action__name'));
     assert.ok(styleSource.includes('white-space: normal'));
     assert.ok(styleSource.includes('.agent-statistics-grid'));
@@ -333,7 +348,9 @@ async function run() {
     assert.ok(remoteResponseSource.includes('RemoteAgent_TestConnectionsRequest'));
     assert.ok(remoteResponseSource.includes('RemoteAgent_TestConnectionsResponse'));
     assert.ok(remoteServiceSource.includes('TestConnections'));
-    assert.ok(remoteServiceSource.includes('单项失败不会中止整批检测'));
+    assert.ok(remoteServiceSource.includes('result.Results.Add(await TestRemoteAgentConnectionAsync(remoteAgent));'));
+    assert.ok(remoteServiceSource.includes('private async Task<RemoteAgent_ConnectionTestResult> TestRemoteAgentConnectionAsync'));
+    assert.ok(remoteServiceSource.includes('catch (Exception ex)'));
     assert.ok(agentDtoSource.includes('HasPublishedA2A'));
     assert.ok(agentServiceSource.includes('PublishedA2AEnabled'));
 }

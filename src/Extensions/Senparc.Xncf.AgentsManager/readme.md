@@ -81,6 +81,8 @@ This policy is appropriate because it improves domain grounding without pretendi
 
 Use the **远程 A2A 智能体** entry on the Agent management page to register an Agent Card root URL or a `/.well-known/agent-card.json` URL, test card discovery, and add it to a ChatGroup alongside local agents. The current phase keeps the group owner and entry agent local; the remote agent participates in normal collaboration rounds.
 
+Card discovery alone does not test a conversation. For cards without `streaming: true` (including NCF's published agents), MAF uses `SendMessage` once per turn and converts the final reply to workflow updates. `Submitted` and `Working` responses are followed with `GetTask` every 500 ms within the same remote timeout. Streaming cards use `SendStreamingMessage` and must return a message or a completed task with displayable text. There is no automatic replay on failure. A failed, rejected, remotely canceled, empty, interrupted or interaction-required turn fails the mixed workflow; caller cancellation remains `Cancelled`. Local cancellation stops waiting but does not guarantee that the remote server stops processing.
+
 Remote authentication is deliberately reference-only. The database stores `AuthSecretKey`, never a token value. Configure the real secret in the deployment configuration, for example:
 
 ```json

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPaymentReadOnlyService.cs
     File description: Safe legacy WeChat Pay customs and profit-sharing queries.
@@ -10,8 +10,15 @@
     Modified by: Senparc - 20261227
     Change description: v1.1.0-preview.9 Expand WeixinManager platform administration and operational workflows.
 
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Add opt-in red packet record queries.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
 ----------------------------------------------------------------*/
 
+using Microsoft.Extensions.Configuration;
 using Senparc.Weixin;
 using Senparc.Weixin.TenPay.V3;
 using System;
@@ -26,7 +33,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
     /// through the validated payment configuration workflow and never returned to
     /// the caller.
     /// </summary>
-    public sealed class WeixinPaymentReadOnlyService
+    public sealed partial class WeixinPaymentReadOnlyService
     {
         private readonly WeixinPaymentOrderService _payments;
         private readonly WeixinAuditLogService _audit;
@@ -41,7 +48,9 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             IWeixinPaymentCustomsDeclarationSdk customsSdk = null,
             IWeixinPaymentProfitSharingSdk profitSharingSdk = null,
             IWeixinPaymentMerchantConfigurationSource configurationSource = null,
-            IWeixinPaymentAuditSink auditSink = null)
+            IWeixinPaymentAuditSink auditSink = null,
+            IWeixinPaymentRedPackSdk redPackSdk = null,
+            IConfiguration settings = null)
         {
             if (payments == null && configurationSource == null)
             {
@@ -59,6 +68,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             _profitSharingSdk = profitSharingSdk ?? new LegacyTenPayV3ProfitSharingSdk();
             _configurationSource = configurationSource;
             _auditSink = auditSink;
+            _redPackSdk = redPackSdk ?? new LegacyRedPackSdk();
+            RedPackQueriesEnabled = bool.TryParse(settings?[RedPackSetting], out var enabled) && enabled;
         }
 
         public async Task<WeixinPaymentCustomsDeclarationQueryResult>

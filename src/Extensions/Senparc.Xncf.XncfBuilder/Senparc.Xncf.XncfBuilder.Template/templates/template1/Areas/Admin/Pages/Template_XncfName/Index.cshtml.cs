@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Template_OrgName.Xncf.Template_XncfName.Areas.Template_XncfName.Pages related implementation

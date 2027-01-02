@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMediaAsset.cs
     File description: Stores media metadata used by official-account operations.
 
     Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -76,6 +79,54 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public void MarkFailed()
         {
             Status = "failed";
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        /// <summary>Marks the local record inactive after the remote material is deleted.</summary>
+        public void MarkInactive()
+        {
+            Status = "inactive";
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        /// <summary>Applies the latest remote metadata snapshot used by page-level comparison.</summary>
+        public void ApplyRemoteSnapshot(string name, string remoteUrl, string mediaType)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                Name = name.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(remoteUrl))
+            {
+                RemoteUrl = remoteUrl.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(mediaType))
+            {
+                MediaType = mediaType.Trim();
+            }
+            Status = "active";
+            LastSyncedAt = DateTime.UtcNow;
+            SetUpdateTime();
+        }
+
+        /// <summary>Records the local file cache created after upload or remote download.</summary>
+        public void AttachLocalFile(string storageKey, string fileName, string contentType, long size)
+        {
+            StorageKey = storageKey?.Trim();
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                FileName = fileName.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(contentType))
+            {
+                ContentType = contentType.Trim();
+            }
+            if (size > 0)
+            {
+                Size = size;
+            }
             LastSyncedAt = DateTime.UtcNow;
             SetUpdateTime();
         }

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261110164101_Add_AgentTemplate_ConnectorBindings.cs
     File description: database migration definition

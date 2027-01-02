@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AccountConfigurationMapping.cs
     File description: Senparc.Xncf.Accounts.Domain.Models related implementation

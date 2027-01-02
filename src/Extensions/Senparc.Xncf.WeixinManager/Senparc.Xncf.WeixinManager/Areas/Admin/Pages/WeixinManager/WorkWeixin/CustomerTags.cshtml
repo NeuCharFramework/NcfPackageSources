@@ -9,7 +9,7 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-tags"></i> 企业微信客户标签</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.work"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon
                   title="本页读取企业微信客户标签目录，并为指定外部联系人添加或移除标签；不会显示 Corp Secret 或 AccessToken，每次操作都会写入审计。"></el-alert>
@@ -119,10 +119,12 @@
                         <el-form-item label="跟进成员 UserId">
                             <el-input v-model.trim="ownerUserId"
                                       placeholder="库存页面中的成员 UserId"></el-input>
+                            <el-button size="mini" @@click="openWorkMemberPicker('ownerUserId')">{{ ncfST('Picker.SelectMember') }}</el-button>
                         </el-form-item>
                         <el-form-item label="外部联系人 UserId">
                             <el-input v-model.trim="externalUserId"
                                       placeholder="库存页面中的 ExternalUserId"></el-input>
+                            <el-button size="mini" @@click="openWorkContactPicker('externalUserId')">{{ ncfST('Picker.SelectContact') }}</el-button>
                         </el-form-item>
                         <el-form-item label="添加标签">
                             <el-checkbox-group v-model="addTagIds">
@@ -173,6 +175,8 @@
             </span>
         </el-dialog>
     </el-card>
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinWorkMemberPickerDialog.cshtml")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinWorkContactPickerDialog.cshtml")
 </div>
 
 @section HeaderContent {
@@ -193,10 +197,12 @@
 
 @section scripts {
     @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinPickerScripts.cshtml")
     <script>
         new Vue({
             el: '#weixin-work-customer-tags',
-            data: {
+            data: Object.assign(window.WeixinPickerSupport.data(), {
+                uid: '@Model.Uid',
                 accountId: @Model.AccountId,
                 accounts: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Accounts)),
                 groups: [],
@@ -217,7 +223,7 @@
                 loaded: false,
                 error: '',
                 loading: false
-            },
+            }),
             computed: {
                 allTags() {
                     return this.groups.reduce((result, group) => result.concat(group.tags || []), []);
@@ -237,7 +243,7 @@
             mounted() {
                 if (this.accountId) this.loadTags();
             },
-            methods: {
+            methods: Object.assign({}, window.WeixinPickerSupport.methods, {
                 request(url, options) {
                     this.loading = true;
                     this.error = '';
@@ -384,7 +390,7 @@
                         this.$message.success('客户标签更新完成。');
                     }).catch(() => {});
                 }
-            }
+            })
         });
     </script>
 }

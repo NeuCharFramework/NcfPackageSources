@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DateLog.cshtml.cs
     File description: Provides d atel og.cshtml functionality.

@@ -473,7 +473,7 @@
   <data name="Area.Capabilities" xml:space="preserve"><value>Capability Matrix</value></data>
   <data name="Area.TokenHealth" xml:space="preserve"><value>Token Health</value></data>
   <data name="Capability.Title" xml:space="preserve"><value>Senparc.Weixin Capability Matrix</value></data>
-  <data name="Capability.Hint" xml:space="preserve"><value>API classes exposed by the referenced Senparc.Weixin packages and how far this module covers them. Unsupported items are listed as gaps and are never simulated.</value></data>
+  <data name="Capability.Hint" xml:space="preserve"><value>Catálogo local, no permisos de cuenta. Seleccione una plataforma para abrir su panel o un recuento por estado para cambiar los filtros. Se cuentan métodos del SDK, no operaciones implementadas.</value></data>
   <data name="Capability.Platform" xml:space="preserve"><value>Platform</value></data>
   <data name="Capability.ApiClasses" xml:space="preserve"><value>API classes</value></data>
   <data name="Capability.Methods" xml:space="preserve"><value>Methods</value></data>
@@ -491,10 +491,26 @@
   <data name="Capability.PageInfo" xml:space="preserve"><value>Page {0} of {1} ({2} items)</value></data>
   <data name="Capability.Prev" xml:space="preserve"><value>Previous</value></data>
   <data name="Capability.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Capability.Note.TenPayV3" xml:space="preserve"><value>WeChat Pay APIv3 (orders, refunds, bills, profit sharing, coupons, service provider) is provided by the Senparc.Weixin.TenPayV3 package, which is not referenced. Not supported yet.</value></data>
   <data name="Platform.OfficialAccount" xml:space="preserve"><value>Official Account</value></data>
   <data name="Area.WeixinManager.Interaction" xml:space="preserve"><value>Interaction center</value></data>
   <data name="CustomerService.Title" xml:space="preserve"><value>Customer service</value></data>
+  <data name="CustomerService.CallbackTitle" xml:space="preserve"><value>Configuración y prueba de mensajes entrantes</value></data>
+  <data name="CustomerService.CallbackReady" xml:space="preserve"><value>El nombre de esta cuenta coincide con un MessageHandler registrado.</value></data>
+  <data name="CustomerService.CallbackBuiltInHandlerReady" xml:space="preserve"><value>El MessageHandler integrado recibirá los mensajes de esta cuenta.</value></data>
+  <data name="CustomerService.CallbackCustomHandlerReady" xml:space="preserve"><value>El nombre coincide con un MessageHandler personalizado, que tendrá prioridad.</value></data>
+  <data name="CustomerService.CallbackBuiltInInfo" xml:space="preserve"><value>El controlador integrado lee automáticamente Token y EncodingAESKey de la cuenta seleccionada. Guarda clics de menú, eventos y mensajes de texto, imagen, voz, vídeo, ubicación, enlace y archivo. Se usa si no coincide un controlador personalizado; el texto no coincidente solo usa IA si se configura PromptRangeCode.</value></data>
+  <data name="CustomerService.CallbackHandlerMismatch" xml:space="preserve"><value>El nombre de la cuenta no coincide con ningún MessageHandler registrado. Esta URL no recibirá mensajes; compruebe la configuración.</value></data>
+  <data name="CustomerService.CallbackAvailableHandlers" xml:space="preserve"><value>Nombres de MessageHandler registrados</value></data>
+  <data name="CustomerService.CallbackCopy" xml:space="preserve"><value>Copiar URL</value></data>
+  <data name="CustomerService.CallbackCopied" xml:space="preserve"><value>URL de callback copiada</value></data>
+  <data name="CustomerService.CallbackCopyFailed" xml:space="preserve"><value>No se pudo copiar. Seleccione y copie la URL manualmente.</value></data>
+  <data name="CustomerService.CallbackStepConfigure" xml:space="preserve"><value>Pegue la URL en WeChat Official Account Platform, en Settings and Development → Basic Configuration → Server Configuration. NCF lee automáticamente el Token y EncodingAESKey de esta cuenta; introduzca los mismos valores en WeChat. El servidor debe ser accesible públicamente mediante HTTPS.</value></data>
+  <data name="CustomerService.CallbackAccountSettings" xml:space="preserve"><value>Abrir configuración de cuenta</value></data>
+  <data name="CustomerService.CallbackStepVerify" xml:space="preserve"><value>Guarde y supere la verificación de WeChat. Abrir la URL en un navegador no es una prueba válida; WeChat verifica con una solicitud firmada.</value></data>
+  <data name="CustomerService.CallbackStepTest" xml:space="preserve"><value>Desde una cuenta de WeChat que siga esta cuenta, envíe el texto NCF_RECEIVE_TEST. Espere la actualización automática o pulse Actualizar; aquí deberían aparecer la conversación y el mensaje entrante.</value></data>
+  <data name="CustomerService.CallbackTestFlow" xml:space="preserve"><value>Antes de probar, cree y habilite un flujo de palabras clave NCF_RECEIVE_TEST con solo la acción Marcar como procesado. El texto sin coincidencia solo se envía a IA si esta cuenta tiene PromptRangeCode; de lo contrario, se guarda sin respuesta automática.</value></data>
+  <data name="CustomerService.CallbackNoAccount" xml:space="preserve"><value>Configure y habilite primero una cuenta oficial para generar una URL de recepción.</value></data>
+  <data name="CustomerService.CallbackOpenMessageHandler" xml:space="preserve"><value>Abrir Message Handler para configurar el flujo de prueba</value></data>
   <data name="CustomerService.Open" xml:space="preserve"><value>Open</value></data>
   <data name="CustomerService.Closed" xml:space="preserve"><value>Closed</value></data>
   <data name="CustomerService.All" xml:space="preserve"><value>All</value></data>
@@ -517,6 +533,7 @@
   <data name="CustomerService.Sent" xml:space="preserve"><value>Message sent.</value></data>
   <data name="CustomerService.SendFailed" xml:space="preserve"><value>Message sending failed.</value></data>
   <data name="CustomerService.LoadFailed" xml:space="preserve"><value>Failed to load customer service data.</value></data>
+  <data name="CustomerService.Syncing" xml:space="preserve"><value>Sincronizando...</value></data>
   <data name="MessageHandler.Title" xml:space="preserve"><value>Message handler</value></data>
   <data name="MessageHandler.New" xml:space="preserve"><value>New flow</value></data>
   <data name="MessageHandler.Edit" xml:space="preserve"><value>Edit flow</value></data>
@@ -793,7 +810,10 @@
   <data name="Risk.Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Risk.High" xml:space="preserve"><value>High</value></data>
   <data name="Token.Title" xml:space="preserve"><value>Token Health</value></data>
-  <data name="Token.Hint" xml:space="preserve"><value>Shows the cached state of each token and ticket for one account. This page only reads the local cache; token values are never displayed.</value></data>
+  <data name="Token.Hint" xml:space="preserve"><value>Los tokens están ocultos. Solo las consultas de conexión y cuota contactan con WeChat.</value></data>
+  <data name="Quota.Query" xml:space="preserve"><value>Consultar cuota de API</value></data>
+  <data name="Quota.Result" xml:space="preserve"><value>Límite diario / usado / restante</value></data>
+  <data name="Quota.Failed" xml:space="preserve"><value>Cuota no disponible. Compruebe la cuenta, las credenciales y los permisos de API.</value></data>
   <data name="Token.NoAccount" xml:space="preserve"><value>No Weixin account is configured yet.</value></data>
   <data name="Token.Error" xml:space="preserve"><value>Failed to read token state.</value></data>
   <data name="Token.Empty" xml:space="preserve"><value>No platform identifiers are configured for this account.</value></data>
@@ -927,6 +947,8 @@
   <data name="Article.MaterialEmpty" xml:space="preserve"><value>No available media.</value></data>
   <data name="Article.Publish" xml:space="preserve"><value>Submit publish task</value></data>
   <data name="Article.PublishSubmitted" xml:space="preserve"><value>Publish task submitted; final status comes from WeChat.</value></data>
+  <data name="Article.PublishHelp" xml:space="preserve"><value>Ayuda de publicación</value></data>
+  <data name="Article.PublishHint" xml:space="preserve"><value>Enviar la tarea de publicación manda el borrador de WeChat ya guardado a la API de publicación de la cuenta oficial actual. El éxito solo significa que WeChat aceptó la tarea; no se envía de forma masiva a los seguidores. Consulte el registro de publicación para el resultado final.</value></data>
   <data name="Mp.Draft.Refresh" xml:space="preserve"><value>Refresh drafts</value></data>
   <data name="Mp.Draft.OpenArticleEditor" xml:space="preserve"><value>Open article editor</value></data>
   <data name="Mp.Draft.EditorHint" xml:space="preserve"><value>Create and edit articles in the WYSIWYG article editor. It supports pasted images, cover uploads, local versions, and WeChat draft synchronization.</value></data>
@@ -999,6 +1021,22 @@
   <data name="Media.Empty" xml:space="preserve"><value>No media yet.</value></data>
   <data name="Media.Upload" xml:space="preserve"><value>Upload media</value></data>
   <data name="Media.UploadFailed" xml:space="preserve"><value>Media upload failed.</value></data>
+  <data name="Media.Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Media.PreviewLoading" xml:space="preserve"><value>Cargando vista previa</value></data>
+  <data name="Media.SyncHint" xml:space="preserve"><value>Esta página compara los registros locales con el material de WeChat por media_id. La vista previa lee primero el archivo local y, si falta, lo descarga y lo guarda.</value></data>
+  <data name="Media.SyncSynced" xml:space="preserve"><value>Sincronizado</value></data>
+  <data name="Media.SyncDifferent" xml:space="preserve"><value>Con diferencias</value></data>
+  <data name="Media.SyncRemoteOnly" xml:space="preserve"><value>Solo en línea</value></data>
+  <data name="Media.SyncLocalOnly" xml:space="preserve"><value>Solo local</value></data>
+  <data name="Media.SyncLocalCached" xml:space="preserve"><value>Caché local (estado remoto desconocido)</value></data>
+  <data name="Media.RemoteUnavailable" xml:space="preserve"><value>La API de Weixin no está disponible. Se muestran los medios guardados localmente; los archivos sin caché no se pueden previsualizar.</value></data>
+  <data name="Media.LocalOnlyHint" xml:space="preserve"><value>Para reducir las llamadas a la API, los elementos confirmados solo locales se muestran únicamente cuando el total remoto cabe en una página.</value></data>
+  <data name="Media.UpdatedAt" xml:space="preserve"><value>Actualizado</value></data>
+  <data name="Media.Actions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Media.Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Media.DeleteTitle" xml:space="preserve"><value>Confirmar eliminación</value></data>
+  <data name="Media.DeleteConfirm" xml:space="preserve"><value>Esto eliminará de forma permanente el material de la cuenta oficial. ¿Continuar?</value></data>
+  <data name="Media.DeleteFailed" xml:space="preserve"><value>No se pudo eliminar el material.</value></data>
   <data name="Operations.LoadFailed" xml:space="preserve"><value>Failed to load operations data.</value></data>
   <data name="Operations.RuleSaveFailed" xml:space="preserve"><value>Failed to save the rule.</value></data>
   <data name="Operations.TemplateSendFailed" xml:space="preserve"><value>Failed to send the template message.</value></data>
@@ -1135,4 +1173,362 @@
   <data name="MiniProgram.Install" xml:space="preserve"><value>Instalar plantilla</value></data>
   <data name="MiniProgram.NoTemplates" xml:space="preserve"><value>Elige una plantilla de la biblioteca.</value></data>
   <data name="MiniProgram.FieldsMissing" xml:space="preserve"><value>No se reconocen los campos. Actualiza y revisa la plantilla en WeChat.</value></data>
+  <data name="Capability.LoadFailed" xml:space="preserve"><value>No se pudo cargar la matriz de funciones. Inténtelo de nuevo.</value></data>
+  <data name="Operations.QueryTemplates" xml:space="preserve"><value>Consultar plantillas de la cuenta</value></data>
+  <data name="WorkWeixin.QueryDepartments" xml:space="preserve"><value>Consultar departamentos visibles</value></data>
+  <data name="WorkWeixin.DirectoryFailed" xml:space="preserve"><value>No se pudieron cargar los departamentos. Revise la cuenta y los permisos del directorio.</value></data>
+  <data name="Pay.RedPackTitle" xml:space="preserve"><value>Registro de sobres rojos</value></data>
+  <data name="Pay.RedPackHint" xml:space="preserve"><value>Introduzca el número de pedido (1–32 letras o dígitos). Solo para comercios directos cuya contraseña P12 es el ID de comercio. No se envía dinero.</value></data>
+  <data name="Pay.RedPackPublic" xml:space="preserve"><value>Consultar sobre normal o grupal</value></data>
+  <data name="Pay.RedPackWork" xml:space="preserve"><value>Consultar sobre de WeCom</value></data>
+  <data name="Pay.RedPackStatus" xml:space="preserve"><value>Estado del sobre</value></data>
+  <data name="Pay.RedPackDisabled" xml:space="preserve"><value>Consultas desactivadas por defecto. Pida al administrador que active WeixinManager:Payment:EnableRedPackQueries.</value></data>
+  <data name="Hub.MpCommerce" xml:space="preserve"><value>Tarjetas y facturas</value></data>
+  <data name="Hub.MpCommerceHint" xml:space="preserve"><value>Consultas de solo lectura de tarjetas, facturas y estado comercial de la cuenta oficial.</value></data>
+  <data name="Hub.Meetings" xml:space="preserve"><value>Reuniones y salas</value></data>
+  <data name="Hub.MeetingsHint" xml:space="preserve"><value>Consulte reuniones y salas de WeCom. Las escrituras requieren confirmación.</value></data>
+  <data name="MpCommerce.Title" xml:space="preserve"><value>Tarjetas y facturas de la cuenta oficial</value></data>
+  <data name="MpCommerce.Hint" xml:space="preserve"><value>Esta página solo llama a API de solo lectura. No canjea tarjetas, no emite facturas ni cambia la configuración comercial. Los números se muestran enmascarados.</value></data>
+  <data name="MpCommerce.Query" xml:space="preserve"><value>Consultar</value></data>
+  <data name="MpCommerce.Reference" xml:space="preserve"><value>Referencia</value></data>
+  <data name="MpCommerce.Code" xml:space="preserve"><value>Código secundario o cifrado</value></data>
+  <data name="MpCommerce.Failed" xml:space="preserve"><value>La consulta falló</value></data>
+  <data name="MpCommerce.Invalid" xml:space="preserve"><value>Los parámetros de consulta están incompletos.</value></data>
+  <data name="MpCommerce.NoAccounts" xml:space="preserve"><value>No hay una cuenta oficial habilitada.</value></data>
+  <data name="WorkWeixin.Meetings" xml:space="preserve"><value>Reuniones y salas de WeCom</value></data>
+  <data name="WorkWeixin.MeetingsHint" xml:space="preserve"><value>Consulte reuniones y salas de la cuenta seleccionada. Crear, reprogramar, reservar y eliminar requieren confirmación. Los identificadores de miembros se enmascaran.</value></data>
+  <data name="WorkWeixin.MeetingFailed" xml:space="preserve"><value>La operación de reunión falló. Compruebe los permisos de la cuenta e inténtelo de nuevo.</value></data>
+  <data name="WorkWeixin.MeetingInvalid" xml:space="preserve"><value>Los parámetros de la reunión están incompletos o la escritura no se confirmó.</value></data>
+  <data name="WorkWeixin.MeetingConfirm" xml:space="preserve"><value>Confirmo esta operación de escritura</value></data>
+  <data name="WorkWeixin.MeetingExecute" xml:space="preserve"><value>Ejecutar</value></data>
+  <data name="WorkWeixin.MeetingUserId" xml:space="preserve"><value>UserId del miembro</value></data>
+  <data name="WorkWeixin.MeetingId" xml:space="preserve"><value>ID de reunión</value></data>
+  <data name="WorkWeixin.MeetingRoomId" xml:space="preserve"><value>ID de sala</value></data>
+  <data name="WorkWeixin.MeetingBookingId" xml:space="preserve"><value>ID de reserva</value></data>
+  <data name="WorkWeixin.MeetingScheduleId" xml:space="preserve"><value>ID de agenda</value></data>
+  <data name="WorkWeixin.MeetingTitle" xml:space="preserve"><value>Título</value></data>
+  <data name="WorkWeixin.MeetingInvitees" xml:space="preserve"><value>Invitados, separados por comas</value></data>
+  <data name="WorkWeixin.MeetingStart" xml:space="preserve"><value>Inicio (segundos Unix)</value></data>
+  <data name="WorkWeixin.MeetingEnd" xml:space="preserve"><value>Fin (segundos Unix)</value></data>
+  <data name="WorkWeixin.MeetingCity" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="WorkWeixin.MeetingBuilding" xml:space="preserve"><value>Edificio</value></data>
+  <data name="WorkWeixin.MeetingFloor" xml:space="preserve"><value>Planta</value></data>
+  <data name="WorkWeixin.MeetingCapacity" xml:space="preserve"><value>Capacidad</value></data>
+  <data name="WorkWeixin.MeetingCursor" xml:space="preserve"><value>Cursor de página</value></data>
+  <data name="WorkWeixin.MeetingNoAccounts" xml:space="preserve"><value>No hay una cuenta WeCom habilitada.</value></data>
+  <data name="Hub.Logistics" xml:space="preserve"><value>Consultas logísticas</value></data>
+  <data name="Hub.LogisticsHint" xml:space="preserve"><value>Consultas de solo lectura de entrega inmediata, transportistas y estado de guías del Mini Program.</value></data>
+  <data name="Hub.Cloud" xml:space="preserve"><value>Consultas de nube</value></data>
+  <data name="Hub.CloudHint" xml:space="preserve"><value>Consultas de solo lectura de entornos, funciones y colecciones CloudBase de un Mini Program autorizado.</value></data>
+  <data name="MiniProgram.Logistics" xml:space="preserve"><value>Consultas logísticas del Mini Program</value></data>
+  <data name="MiniProgram.LogisticsHint" xml:space="preserve"><value>Esta página solo llama a API logísticas de solo lectura. No crea pedidos, no cancela guías ni cobra tarifas. Los números de guía se enmascaran.</value></data>
+  <data name="MiniProgram.LogisticsQuery" xml:space="preserve"><value>Consultar</value></data>
+  <data name="MiniProgram.LogisticsReference" xml:space="preserve"><value>Referencia principal</value></data>
+  <data name="MiniProgram.LogisticsCode" xml:space="preserve"><value>Referencia secundaria</value></data>
+  <data name="MiniProgram.LogisticsExtra" xml:space="preserve"><value>Tercera referencia</value></data>
+  <data name="MiniProgram.LogisticsFailed" xml:space="preserve"><value>La consulta logística falló</value></data>
+  <data name="MiniProgram.LogisticsInvalid" xml:space="preserve"><value>Los parámetros de la consulta logística están incompletos.</value></data>
+  <data name="MiniProgram.LogisticsNoAccounts" xml:space="preserve"><value>No hay una cuenta de Mini Program habilitada.</value></data>
+  <data name="OpenPlatform.Cloud" xml:space="preserve"><value>Consultas de nube de Open Platform</value></data>
+  <data name="OpenPlatform.CloudHint" xml:space="preserve"><value>Esta página solo lee entornos, listas de funciones y recuentos de colecciones. No crea entornos, no invoca funciones ni devuelve secretos.</value></data>
+  <data name="OpenPlatform.CloudQuery" xml:space="preserve"><value>Consultar</value></data>
+  <data name="OpenPlatform.CloudEnv" xml:space="preserve"><value>ID del entorno de nube</value></data>
+  <data name="OpenPlatform.CloudName" xml:space="preserve"><value>Nombre de la función</value></data>
+  <data name="OpenPlatform.CloudFailed" xml:space="preserve"><value>La consulta de nube falló</value></data>
+  <data name="OpenPlatform.CloudInvalid" xml:space="preserve"><value>Los parámetros de la consulta de nube están incompletos.</value></data>
+  <data name="OpenPlatform.CloudNoAccounts" xml:space="preserve"><value>No hay una cuenta de Open Platform habilitada.</value></data>
+  <data name="Mp.Draft.Loading" xml:space="preserve"><value>Cargando borradores...</value></data>
+  <data name="Mp.Draft.LoadFailed" xml:space="preserve"><value>No se pudo actualizar la lista de borradores.</value></data>
+  <data name="Mp.Draft.DeleteConfirm" xml:space="preserve"><value>¿Eliminar este borrador?</value></data>
+  <data name="Mp.Draft.DeleteFailed" xml:space="preserve"><value>No se pudo eliminar el borrador.</value></data>
+  <data name="Mp.Draft.Deleted" xml:space="preserve"><value>Borrador eliminado.</value></data>
+  <data name="Mp.Draft.EditFailed" xml:space="preserve"><value>No se pudo abrir el editor del borrador.</value></data>
+  <data name="Mp.Draft.AccountMissing" xml:space="preserve"><value>No se encontró la cuenta oficial.</value></data>
+  <data name="Mp.Draft.MediaIdRequired" xml:space="preserve"><value>Los parámetros del borrador están incompletos.</value></data>
+  <data name="Mp.Draft.ImportEmpty" xml:space="preserve"><value>El borrador de WeChat no tiene artículos editables.</value></data>
+  <data name="Mp.Draft.ImportedChangeNote" xml:space="preserve"><value>Importado desde el borrador de WeChat.</value></data>
+  <data name="Operations.SelectMedia" xml:space="preserve"><value>Choose from media library</value></data>
+  <data name="Operations.MediaPickerHint" xml:space="preserve"><value>For article mass messages, choose a draft or news material. Image, voice, and video items are sent as that type.</value></data>
+  <data name="Operations.MediaEmpty" xml:space="preserve"><value>No drafts or media are available for mass messaging</value></data>
+  <data name="Operations.NameRequired" xml:space="preserve"><value>Enter a task name</value></data>
+  <data name="Operations.MediaIdRequired" xml:space="preserve"><value>Enter or select a media_id</value></data>
+  <data name="Operations.TagIdRequired" xml:space="preserve"><value>Enter or select a tag</value></data>
+  <data name="Operations.GroupSubmitted" xml:space="preserve"><value>The mass-message task was submitted</value></data>
+  <data name="Picker.SelectUser" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.SelectTag" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.UserTitle" xml:space="preserve"><value>Select user</value></data>
+  <data name="Picker.TagTitle" xml:space="preserve"><value>Select tag</value></data>
+  <data name="Picker.MediaTitle" xml:space="preserve"><value>Select media</value></data>
+  <data name="Picker.NickName" xml:space="preserve"><value>Nickname</value></data>
+  <data name="Picker.Remark" xml:space="preserve"><value>Remark</value></data>
+  <data name="Picker.Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Picker.UseSelected" xml:space="preserve"><value>Use selected users</value></data>
+  <data name="Picker.UserEmpty" xml:space="preserve"><value>No matching users. Sync followers or change the search.</value></data>
+  <data name="Picker.TagEmpty" xml:space="preserve"><value>No tags yet. Sync tags in user management first.</value></data>
+  <data name="Picker.TagCount" xml:space="preserve"><value>Users</value></data>
+  <data name="Picker.UserLoadFailed" xml:space="preserve"><value>Failed to load users</value></data>
+  <data name="Picker.TagLoadFailed" xml:space="preserve"><value>Failed to load tags</value></data>
+  <data name="Picker.SelectPayment" xml:space="preserve"><value>Seleccionar pago</value></data>
+  <data name="Picker.PaymentTitle" xml:space="preserve"><value>Seleccionar un registro de pago</value></data>
+  <data name="Picker.PaymentSearch" xml:space="preserve"><value>Número de pedido del comercio, de WeChat o de reembolso</value></data>
+  <data name="Picker.PaymentEmpty" xml:space="preserve"><value>No hay registros de pago locales coincidentes</value></data>
+  <data name="Picker.PaymentLoadFailed" xml:space="preserve"><value>No se pudieron cargar los registros de pago</value></data>
+  <data name="Picker.SelectMember" xml:space="preserve"><value>Seleccionar miembro</value></data>
+  <data name="Picker.MemberTitle" xml:space="preserve"><value>Seleccionar un miembro</value></data>
+  <data name="Picker.MemberSearch" xml:space="preserve"><value>Nombre, UserId, cargo o móvil</value></data>
+  <data name="Picker.MemberEmpty" xml:space="preserve"><value>No hay miembros coincidentes. Elija un departamento y cargue el directorio.</value></data>
+  <data name="Picker.MemberLoadFailed" xml:space="preserve"><value>No se pudieron cargar los miembros</value></data>
+  <data name="Picker.MemberName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Picker.MemberPosition" xml:space="preserve"><value>Cargo</value></data>
+  <data name="Picker.SelectContact" xml:space="preserve"><value>Seleccionar contacto</value></data>
+  <data name="Picker.ContactTitle" xml:space="preserve"><value>Seleccionar un contacto externo</value></data>
+  <data name="Picker.ContactSearch" xml:space="preserve"><value>Nombre, nota o ExternalUserId</value></data>
+  <data name="Picker.ContactEmpty" xml:space="preserve"><value>No hay contactos coincidentes. Elija primero un miembro de seguimiento.</value></data>
+  <data name="Picker.ContactLoadFailed" xml:space="preserve"><value>No se pudieron cargar los contactos</value></data>
+  <data name="Picker.ContactOwnerHint" xml:space="preserve"><value>Elija primero un miembro de seguimiento</value></data>
+  <data name="Picker.SelectDepartment" xml:space="preserve"><value>Seleccionar departamento</value></data>
+  <data name="Blacklist.Title" xml:space="preserve"><value>Lista negra</value></data>
+  <data name="Blacklist.TitleHint" xml:space="preserve"><value>Sincronizar, bloquear y desbloquear usuarios</value></data>
+  <data name="Blacklist.Sync" xml:space="preserve"><value>Sincronizar lista negra</value></data>
+  <data name="Blacklist.LoadRemote" xml:space="preserve"><value>Cargar lista negra de WeChat</value></data>
+  <data name="Blacklist.Add" xml:space="preserve"><value>Bloquear usuarios</value></data>
+  <data name="Blacklist.Remove" xml:space="preserve"><value>Desbloquear usuarios</value></data>
+  <data name="Blacklist.AddConfirm" xml:space="preserve"><value>Los usuarios bloqueados ya no podrán interactuar. ¿Continuar?</value></data>
+  <data name="Blacklist.RemoveConfirm" xml:space="preserve"><value>¿Desbloquear a los usuarios seleccionados?</value></data>
+  <data name="Blacklist.Empty" xml:space="preserve"><value>No hay usuarios en la lista negra</value></data>
+  <data name="Blacklist.OpenIdHint" xml:space="preserve"><value>Introduzca OpenId separados por líneas, comas o espacios</value></data>
+  <data name="Blacklist.Synced" xml:space="preserve"><value>Lista negra sincronizada: {0} en WeChat, {1} marcados, {2} limpiados, {3} ausentes.</value></data>
+  <data name="Blacklist.Added" xml:space="preserve"><value>Se bloquearon {0} usuarios</value></data>
+  <data name="Blacklist.Removed" xml:space="preserve"><value>Se desbloquearon {0} usuarios</value></data>
+  <data name="Blacklist.LoadFailed" xml:space="preserve"><value>No se pudo cargar la lista negra</value></data>
+  <data name="Blacklist.OperationFailed" xml:space="preserve"><value>La operación de lista negra falló</value></data>
+  <data name="Blacklist.CertifiedOnly" xml:space="preserve"><value>Las API de lista negra requieren una cuenta verificada. Cada solicitud admite hasta 20 usuarios y cada página hasta 1000 OpenId.</value></data>
+  <data name="Blacklist.NoSelected" xml:space="preserve"><value>Seleccione al menos un usuario o introduzca un OpenId</value></data>
+  <data name="Blacklist.OpenIdInvalid" xml:space="preserve"><value>El OpenId no es válido</value></data>
+  <data name="Blacklist.Status" xml:space="preserve"><value>Lista negra</value></data>
+  <data name="Blacklist.Blacklisted" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Blacklist.NotBlacklisted" xml:space="preserve"><value>No bloqueado</value></data>
+  <data name="Blacklist.AllStatus" xml:space="preserve"><value>Todos los estados de lista negra</value></data>
+  <data name="Blacklist.Manage" xml:space="preserve"><value>Gestionar lista negra</value></data>
+  <data name="Blacklist.LocalRecord" xml:space="preserve"><value>Perfil local</value></data>
+  <data name="Blacklist.LocalYes" xml:space="preserve"><value>Sincronizado</value></data>
+  <data name="Blacklist.LocalNo" xml:space="preserve"><value>Solo WeChat</value></data>
+  <data name="Blacklist.SelectAccount" xml:space="preserve"><value>Seleccione primero una cuenta oficial</value></data>
+  <data name="Hub.Blacklist" xml:space="preserve"><value>Lista negra</value></data>
+  <data name="Hub.BlacklistHint" xml:space="preserve"><value>Revisar y actualizar la lista negra</value></data>
+  <data name="User.RefreshRemote" xml:space="preserve"><value>Actualizar desde WeChat</value></data>
+  <data name="User.RemoteProfileUpdated" xml:space="preserve"><value>Perfil actualizado desde WeChat</value></data>
+  <data name="Kf.Title" xml:space="preserve"><value>Cuentas de atención de WeChat</value></data>
+  <data name="Kf.Refresh" xml:space="preserve"><value>Actualizar cuentas</value></data>
+  <data name="Kf.AccountHint" xml:space="preserve"><value>Cuenta con formato prefix@alias</value></data>
+  <data name="Kf.Account" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="Kf.AccountRequired" xml:space="preserve"><value>Introduzca una cuenta prefix@alias</value></data>
+  <data name="Kf.Nickname" xml:space="preserve"><value>Apodo</value></data>
+  <data name="Kf.NicknameInvalid" xml:space="preserve"><value>El apodo debe tener entre 1 y 12 caracteres</value></data>
+  <data name="Kf.Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Kf.PasswordRequired" xml:space="preserve"><value>Introduzca una contraseña</value></data>
+  <data name="Kf.Add" xml:space="preserve"><value>Añadir agente</value></data>
+  <data name="Kf.Update" xml:space="preserve"><value>Actualizar agente</value></data>
+  <data name="Kf.InviteWx" xml:space="preserve"><value>ID de WeChat a invitar</value></data>
+  <data name="Kf.Invite" xml:space="preserve"><value>Invitar</value></data>
+  <data name="Kf.InviteRequired" xml:space="preserve"><value>Introduzca el ID de WeChat</value></data>
+  <data name="Kf.Invited" xml:space="preserve"><value>Invitación enviada</value></data>
+  <data name="Kf.WorkerId" xml:space="preserve"><value>ID de agente</value></data>
+  <data name="Kf.Online" xml:space="preserve"><value>En línea</value></data>
+  <data name="Kf.Accepted" xml:space="preserve"><value>Chats activos</value></data>
+  <data name="Kf.Sessions" xml:space="preserve"><value>Sesiones</value></data>
+  <data name="Kf.Waiting" xml:space="preserve"><value>Sesiones en espera</value></data>
+  <data name="Kf.CreateSession" xml:space="preserve"><value>Crear sesión</value></data>
+  <data name="Kf.CloseSession" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="Kf.Records" xml:space="preserve"><value>Historial de chat</value></data>
+  <data name="Kf.Start" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Kf.End" xml:space="preserve"><value>Fin</value></data>
+  <data name="Kf.LoadRecords" xml:space="preserve"><value>Cargar historial</value></data>
+  <data name="Kf.RecordRange" xml:space="preserve"><value>El historial solo se puede consultar en un día</value></data>
+  <data name="Kf.Saved" xml:space="preserve"><value>Operación completada</value></data>
+  <data name="Kf.DeleteConfirm" xml:space="preserve"><value>Eliminar la cuenta no se puede deshacer. ¿Continuar?</value></data>
+  <data name="Kf.LoadFailed" xml:space="preserve"><value>No se pudieron cargar las cuentas</value></data>
+  <data name="Kf.OperationFailed" xml:space="preserve"><value>La operación falló</value></data>
+  <data name="Operations.Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Operations.PreviewOpenId" xml:space="preserve"><value>OpenId de vista previa</value></data>
+  <data name="Operations.PreviewRequired" xml:space="preserve"><value>Introduzca media_id y OpenId</value></data>
+  <data name="Operations.PreviewSent" xml:space="preserve"><value>Vista previa enviada</value></data>
+  <data name="Operations.LoadSpeed" xml:space="preserve"><value>Cargar velocidad</value></data>
+  <data name="Operations.SaveSpeed" xml:space="preserve"><value>Establecer velocidad</value></data>
+  <data name="Operations.SpeedSaved" xml:space="preserve"><value>Velocidad actualizada</value></data>
+  <data name="Operations.SpeedInvalid" xml:space="preserve"><value>La velocidad debe estar entre 0 y 4</value></data>
+  <data name="Operations.DeleteGroupConfirm" xml:space="preserve"><value>Eliminar el mensaje masivo puede ocultarlo. ¿Continuar?</value></data>
+  <data name="OAuth.LongUrl" xml:space="preserve"><value>URL larga</value></data>
+  <data name="OAuth.ShortUrl" xml:space="preserve"><value>URL corta</value></data>
+  <data name="OAuth.Shorten" xml:space="preserve"><value>Crear URL corta</value></data>
+  <data name="OAuth.LongUrlRequired" xml:space="preserve"><value>Introduzca una URL larga</value></data>
+  <data name="OAuth.ShortUrlFailed" xml:space="preserve"><value>No se pudo acortar la URL</value></data>
+  <data name="Kf.Messages" xml:space="preserve"><value>Mensajes de atención</value></data>
+  <data name="Kf.LoadMessages" xml:space="preserve"><value>Cargar mensajes</value></data>
+  <data name="Kf.MessageId" xml:space="preserve"><value>ID de mensaje inicial</value></data>
+  <data name="Operations.GroupTaskInvalid" xml:space="preserve"><value>Los parámetros de la tarea de envío masivo están incompletos.</value></data>
+  <data name="Operations.GroupTaskNotFound" xml:space="preserve"><value>No se encontró la tarea de envío masivo.</value></data>
+  <data name="Operations.DeleteGroupMissingId" xml:space="preserve"><value>Esta tarea no tiene un ID de mensaje de WeChat para eliminar.</value></data>
+  <data name="Operations.TemplateOpenIdRequired" xml:space="preserve"><value>Introduzca o seleccione el OpenId del destinatario</value></data>
+  <data name="Operations.TemplateIdRequired" xml:space="preserve"><value>Introduzca o seleccione un ID de plantilla</value></data>
+  <data name="Operations.TemplateFieldRequired" xml:space="preserve"><value>Complete todos los valores de los campos de la plantilla</value></data>
+  <data name="Operations.TemplateFieldsHint" xml:space="preserve"><value>Tras consultar las plantillas, se rellenan los campos del modelo seleccionado. Complete cada valor antes de enviar</value></data>
+  <data name="CustomerService.StartConversation" xml:space="preserve"><value>Iniciar conversación</value></data>
+  <data name="CustomerService.SearchConversation" xml:space="preserve"><value>Buscar apodo, nota u OpenId</value></data>
+  <data name="CustomerService.WindowHint" xml:space="preserve"><value>Los mensajes de atención no requieren una sesión de varios agentes. WeChat exige una interacción del usuario en 48 horas.</value></data>
+  <data name="CustomerService.WindowClosed" xml:space="preserve"><value>Este usuario no ha interactuado en las últimas 48 horas y el mensaje puede fallar. Use un mensaje de plantilla.</value></data>
+  <data name="CustomerService.SendMessage" xml:space="preserve"><value>Enviar mensaje</value></data>
+  <data name="CustomerService.Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="CustomerService.Image" xml:space="preserve"><value>Imagen</value></data>
+  <data name="CustomerService.Voice" xml:space="preserve"><value>Voz</value></data>
+  <data name="CustomerService.Video" xml:space="preserve"><value>Vídeo</value></data>
+  <data name="CustomerService.News" xml:space="preserve"><value>Artículo</value></data>
+  <data name="CustomerService.StartFailed" xml:space="preserve"><value>No se pudo iniciar la conversación</value></data>
+  <data name="CustomerService.KfAdvanced" xml:space="preserve"><value>Cuentas y sesiones de varios agentes</value></data>
+  <data name="CustomerService.EmptyHint" xml:space="preserve"><value>Aún no hay conversaciones. Pulse Iniciar conversación y elija un seguidor sincronizado.</value></data>
+  <data name="CustomerService.MessageRequired" xml:space="preserve"><value>Introduzca un mensaje de atención</value></data>
+  <data name="Operations.LoadRemoteAutoReply" xml:space="preserve"><value>Cargar respuesta automática de WeChat</value></data>
+  <data name="Operations.RemoteAutoReplySummary" xml:space="preserve"><value>WeChat tiene ahora {0} reglas de respuesta por palabra clave</value></data>
+  <data name="Operations.LoadIndustry" xml:space="preserve"><value>Cargar industria de plantillas</value></data>
+  <data name="Operations.SaveIndustry" xml:space="preserve"><value>Establecer industria de plantillas</value></data>
+  <data name="Operations.SaveIndustryConfirm" xml:space="preserve"><value>La industria de plantillas solo se puede cambiar una vez al mes. ¿Continuar?</value></data>
+  <data name="Operations.IndustrySaved" xml:space="preserve"><value>Industria de plantillas actualizada</value></data>
+  <data name="Operations.IndustryCurrent" xml:space="preserve"><value>Industria actual: {0}/{1}; secundaria: {2}/{3}</value></data>
+  <data name="Operations.TemplateShortId" xml:space="preserve"><value>ID de biblioteca, p. ej. TM00015</value></data>
+  <data name="Operations.AddTemplate" xml:space="preserve"><value>Añadir plantilla</value></data>
+  <data name="Operations.DeleteTemplate" xml:space="preserve"><value>Eliminar plantilla</value></data>
+  <data name="Operations.TemplateShortIdInvalid" xml:space="preserve"><value>Introduzca un ID de biblioteca como TM00015.</value></data>
+  <data name="Operations.IndustryInvalid" xml:space="preserve"><value>El código de industria debe estar entre 1 y 41.</value></data>
+  <data name="Operations.TemplateAdded" xml:space="preserve"><value>Plantilla añadida</value></data>
+  <data name="Operations.TemplateDeleted" xml:space="preserve"><value>Plantilla eliminada</value></data>
+  <data name="Operations.DeleteTemplateConfirm" xml:space="preserve"><value>Las plantillas eliminadas ya no podrán enviar mensajes. ¿Continuar?</value></data>
+  <data name="Kf.UploadHeadimg" xml:space="preserve"><value>Subir avatar del agente</value></data>
+  <data name="Kf.HeadimgInvalid" xml:space="preserve"><value>Suba un avatar JPG o PNG.</value></data>
+  <data name="Kf.HeadimgTooLarge" xml:space="preserve"><value>El avatar debe tener entre 1 byte y 2 MB.</value></data>
+  <data name="Kf.HeadimgSaved" xml:space="preserve"><value>Avatar del agente actualizado</value></data>
+  <data name="Kf.SessionState" xml:space="preserve"><value>Consultar estado de sesión</value></data>
+  <data name="Menu.Conditional" xml:space="preserve"><value>Menú personalizado</value></data>
+  <data name="Menu.LoadConditional" xml:space="preserve"><value>Cargar menús personalizados</value></data>
+  <data name="Menu.TagId" xml:space="preserve"><value>ID de etiqueta</value></data>
+  <data name="Menu.Sex" xml:space="preserve"><value>Sexo</value></data>
+  <data name="Menu.Country" xml:space="preserve"><value>País</value></data>
+  <data name="Menu.Province" xml:space="preserve"><value>Provincia</value></data>
+  <data name="Menu.City" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="Menu.ClientPlatform" xml:space="preserve"><value>SO del cliente</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Menu.CreateConditional" xml:space="preserve"><value>Crear menú personalizado con los botones actuales</value></data>
+  <data name="Menu.TryMatch" xml:space="preserve"><value>Probar coincidencia de menú</value></data>
+  <data name="Menu.ConditionalId" xml:space="preserve"><value>ID de menú</value></data>
+  <data name="Menu.ButtonCount" xml:space="preserve"><value>Botones</value></data>
+  <data name="Menu.MatchRuleRequired" xml:space="preserve"><value>Introduzca al menos una condición de coincidencia.</value></data>
+  <data name="Menu.ConditionalIdRequired" xml:space="preserve"><value>Introduzca el ID del menú personalizado.</value></data>
+  <data name="Menu.MatchUserRequired" xml:space="preserve"><value>Introduzca un OpenId o ID de WeChat para probar el menú.</value></data>
+  <data name="Menu.LoadFailed" xml:space="preserve"><value>No se pudo cargar el menú.</value></data>
+  <data name="Menu.MatchFailed" xml:space="preserve"><value>No se pudo coincidir el menú personalizado.</value></data>
+  <data name="Menu.ConditionalFailed" xml:space="preserve"><value>Falló la operación del menú personalizado.</value></data>
+  <data name="Menu.ConditionalCreated" xml:space="preserve"><value>Menú personalizado creado</value></data>
+  <data name="Menu.DeleteConditionalConfirm" xml:space="preserve"><value>Tras eliminarlo, los usuarios coincidentes verán el menú predeterminado. ¿Continuar?</value></data>
+  <data name="Account.CallbackIps" xml:space="preserve"><value>IP de callback de WeChat</value></data>
+  <data name="Account.CallbackIpsFailed" xml:space="preserve"><value>No se pudieron cargar las IP de callback.</value></data>
+  <data name="Account.ClearQuota" xml:space="preserve"><value>Borrar cuota de API</value></data>
+  <data name="Account.ClearQuotaConfirm" xml:space="preserve"><value>La cuota de API solo se puede borrar un número limitado de veces al mes. ¿Continuar?</value></data>
+  <data name="Account.ClearQuotaFailed" xml:space="preserve"><value>No se pudo borrar la cuota de API.</value></data>
+  <data name="Account.ClearQuotaDone" xml:space="preserve"><value>Cuota de API borrada</value></data>
+  <data name="Operations.SubscribeTitle" xml:space="preserve"><value>Avisos de suscripción</value></data>
+  <data name="Operations.SubscribeHint" xml:space="preserve"><value>Los avisos de suscripción requieren una cuenta de servicio certificada. El usuario debe suscribirse primero en WeChat. Elija de 2 a 5 palabras clave y una descripción de escena de hasta 15 caracteres.</value></data>
+  <data name="Operations.LoadSubscribeTemplates" xml:space="preserve"><value>Cargar plantillas de suscripción instaladas</value></data>
+  <data name="Operations.LoadSubscribeLibrary" xml:space="preserve"><value>Cargar biblioteca de plantillas de suscripción</value></data>
+  <data name="Operations.LoadSubscribeKeywords" xml:space="preserve"><value>Cargar palabras clave de la plantilla</value></data>
+  <data name="Operations.InstallSubscribe" xml:space="preserve"><value>Instalar plantilla de suscripción</value></data>
+  <data name="Operations.DeleteSubscribe" xml:space="preserve"><value>Eliminar plantilla de suscripción</value></data>
+  <data name="Operations.SendSubscribe" xml:space="preserve"><value>Enviar aviso de suscripción</value></data>
+  <data name="Operations.SubscribeScene" xml:space="preserve"><value>Descripción de la escena de servicio</value></data>
+  <data name="Operations.SubscribeTid" xml:space="preserve"><value>ID del título de plantilla pública</value></data>
+  <data name="Operations.SubscribePage" xml:space="preserve"><value>Página de salto</value></data>
+  <data name="Operations.SubscribeKeywordsInvalid" xml:space="preserve"><value>Seleccione de 2 a 5 palabras clave distintas.</value></data>
+  <data name="Operations.SubscribeSceneInvalid" xml:space="preserve"><value>Introduzca una descripción de escena de 1 a 15 caracteres.</value></data>
+  <data name="Operations.SubscribeTidRequired" xml:space="preserve"><value>Seleccione un título de plantilla pública.</value></data>
+  <data name="Operations.SubscribeCategoryRequired" xml:space="preserve"><value>Configure primero la categoría de servicio de la cuenta oficial.</value></data>
+  <data name="Operations.SubscribeInstalled" xml:space="preserve"><value>Plantilla de suscripción instalada</value></data>
+  <data name="Operations.SubscribeDeleted" xml:space="preserve"><value>Plantilla de suscripción eliminada</value></data>
+  <data name="Operations.SubscribeSent" xml:space="preserve"><value>Aviso de suscripción enviado</value></data>
+  <data name="Operations.SubscribeDeleteConfirm" xml:space="preserve"><value>Esta plantilla de suscripción no podrá usarse después de eliminarla. ¿Continuar?</value></data>
+  <data name="Media.UploadTemporary" xml:space="preserve"><value>Subir medio temporal</value></data>
+  <data name="Media.DownloadTemporary" xml:space="preserve"><value>Descargar medio temporal</value></data>
+  <data name="Media.TemporaryHint" xml:space="preserve"><value>Los medios temporales caducan a los 3 días y pueden usarse en mensajes de atención y envíos masivos. No aparecen en la lista de medios permanentes de arriba.</value></data>
+  <data name="Media.TemporaryMediaId" xml:space="preserve"><value>media_id temporal</value></data>
+  <data name="Media.TemporaryTypeInvalid" xml:space="preserve"><value>Elija image, voice, video o thumb.</value></data>
+  <data name="Media.TemporaryInvalid" xml:space="preserve"><value>El tipo o tamaño del medio temporal no está permitido.</value></data>
+  <data name="Media.TemporaryMediaIdRequired" xml:space="preserve"><value>Introduzca un media_id temporal.</value></data>
+  <data name="Media.TemporaryUploaded" xml:space="preserve"><value>Medio temporal subido</value></data>
+  <data name="Media.TemporaryDownloadFailed" xml:space="preserve"><value>No se pudo descargar el medio temporal.</value></data>
+  <data name="Account.ApiDomainIps" xml:space="preserve"><value>IP de dominio de API de WeChat</value></data>
+  <data name="Account.ApiDomainIpsFailed" xml:space="preserve"><value>No se pudieron cargar las IP de dominio de API.</value></data>
+  <data name="Account.CallbackCheck" xml:space="preserve"><value>Comprobar conectividad de callback</value></data>
+  <data name="Account.CallbackCheckInvalid" xml:space="preserve"><value>Elija una acción y un operador válidos para la comprobación.</value></data>
+  <data name="Account.CallbackCheckFailed" xml:space="preserve"><value>No se pudo comprobar la conectividad de callback.</value></data>
+  <data name="Account.CallbackCheckDone" xml:space="preserve"><value>Comprobación de conectividad de callback completada</value></data>
+  <data name="Account.CredentialsStatus" xml:space="preserve"><value>Credenciales</value></data>
+  <data name="Account.Diagnostics" xml:space="preserve"><value>Diagnóstico de acceso</value></data>
+  <data name="Account.DiagnosticsTitle" xml:space="preserve"><value>{0} · Diagnóstico de acceso</value></data>
+  <data name="Account.CallbackCheckAction" xml:space="preserve"><value>Acción de comprobación</value></data>
+  <data name="Account.CallbackCheckOperator" xml:space="preserve"><value>Operador</value></data>
+  <data name="Account.CallbackCheckActionAll" xml:space="preserve"><value>Todo</value></data>
+  <data name="Account.CallbackCheckActionDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="Account.CallbackCheckActionPing" xml:space="preserve"><value>Ping</value></data>
+  <data name="Account.CallbackCheckOperatorDefault" xml:space="preserve"><value>Predeterminado</value></data>
+  <data name="Account.CallbackCheckOperatorChinanet" xml:space="preserve"><value>ChinaNet</value></data>
+  <data name="Account.CallbackCheckOperatorUnicom" xml:space="preserve"><value>Unicom</value></data>
+  <data name="Account.CallbackCheckOperatorCap" xml:space="preserve"><value>CAP</value></data>
+  <data name="Account.CallbackDnsResults" xml:space="preserve"><value>Resultados DNS</value></data>
+  <data name="Account.CallbackPingResults" xml:space="preserve"><value>Resultados Ping</value></data>
+  <data name="Account.CallbackIp" xml:space="preserve"><value>IP</value></data>
+  <data name="Account.CallbackRealOperator" xml:space="preserve"><value>Operador real</value></data>
+  <data name="Account.CallbackFromOperator" xml:space="preserve"><value>Operador de origen</value></data>
+  <data name="Account.CallbackPackageLoss" xml:space="preserve"><value>Pérdida de paquetes</value></data>
+  <data name="Account.CallbackLatency" xml:space="preserve"><value>Latencia</value></data>
+  <data name="Account.CallbackIpsEmpty" xml:space="preserve"><value>Cargue para mostrar las IP de callback de WeChat</value></data>
+  <data name="Account.ApiDomainIpsEmpty" xml:space="preserve"><value>Cargue para mostrar las IP de dominio de API de WeChat</value></data>
+  <data name="Account.CallbackCheckEmpty" xml:space="preserve"><value>Elija una acción y un operador, luego inicie la comprobación</value></data>
+  <data name="Account.LoadCallbackIps" xml:space="preserve"><value>Cargar IP de callback</value></data>
+  <data name="Account.LoadApiDomainIps" xml:space="preserve"><value>Cargar IP de dominio de API</value></data>
+  <data name="Account.RunCallbackCheck" xml:space="preserve"><value>Iniciar comprobación</value></data>
+  <data name="Account.CopyList" xml:space="preserve"><value>Copiar lista</value></data>
+  <data name="Account.Copied" xml:space="preserve"><value>Copiado</value></data>
+  <data name="Account.CopyFailed" xml:space="preserve"><value>Error al copiar</value></data>
+  <data name="Account.ClearQuotaHint" xml:space="preserve"><value>La cuota de API solo se puede borrar un número limitado de veces al mes. Úselo solo cuando la cuota esté agotada.</value></data>
+  <data name="Account.CallbackCheckHint" xml:space="preserve"><value>WeChat ejecuta una comprobación DNS o Ping sobre la URL de callback de esta cuenta oficial.</value></data>
+  <data name="Beginner.FirstRun" xml:space="preserve"><value>First-time order: add an account in Official accounts, paste the server URL into the Weixin platform and verify it, confirm Token health, then sync followers. Do not mass-send or start customer service before these steps succeed.</value></data>
+  <data name="Beginner.AddFirstAccount" xml:space="preserve"><value>Add the first Official Account</value></data>
+  <data name="Beginner.AccountOnboarding" xml:space="preserve"><value>After saving an Official Account, copy the server URL to the Weixin platform, finish verification, then confirm the connection on Token health. PromptRangeCode can stay blank at first.</value></data>
+  <data name="Beginner.OpenTokenHealth" xml:space="preserve"><value>Check Token health</value></data>
+  <data name="Article.OpenPublishRecords" xml:space="preserve"><value>Publish records</value></data>
+  <data name="Beginner.SettingsPlatformHint" xml:space="preserve"><value>Choose the platform type first, then fill that type’s required fields. Daily Official Account work belongs in Official accounts. This page is mainly for Mini Program, WeCom, Open Platform and WeChat Pay.</value></data>
+  <data name="Beginner.OAuthHint" xml:space="preserve"><value>This page tests web authorization. It is not a chat window. Open the generated link in Weixin, then paste the callback code back here. A code works once; do not share it publicly.</value></data>
+  <data name="Beginner.CommentsHint" xml:space="preserve"><value>Enter the broadcast article msg_data_id before loading comments. Copy it from the Weixin platform broadcast record or the API response.</value></data>
+  <data name="Beginner.AnalyticsHint" xml:space="preserve"><value>Weixin analytics are delayed. Today’s numbers may not exist yet. Prefer yesterday and earlier dates.</value></data>
+  <data name="Semantic.Title" xml:space="preserve"><value>Official Account semantic query</value></data>
+  <data name="Analytics.Title" xml:space="preserve"><value>Official Account analytics</value></data>
+  <data name="Comments.Title" xml:space="preserve"><value>Official Account comments</value></data>
+  <data name="OpenPlatform.DiagnosticsTitle" xml:space="preserve"><value>Open Platform domain diagnostics</value></data>
+  <data name="Payment.QueriesTitle" xml:space="preserve"><value>WeChat Pay read-only queries</value></data>
+  <data name="Payment.QueriesHint" xml:space="preserve"><value>This page only queries WeChat Pay status. It does not charge, close or refund. Select an enabled merchant first. Amounts are in fen, not yuan.</value></data>
+  <data name="Beginner.MenuHint" xml:space="preserve"><value>First menu change: select the account, load the current menu, edit names and links, then publish. Do not publish before loading. The JSON box and conditional menus are advanced and can be ignored at first.</value></data>
+  <data name="Beginner.TokenHealthHint" xml:space="preserve"><value>After saving an Official Account, confirm it is enabled, then run the check. If it fails, verify AppId, AppSecret and the Weixin IP allow-list. Do not keep disabling and enabling the account.</value></data>
+  <data name="Beginner.CustomerService" xml:space="preserve"><value>Sync followers first, then start or wait for a conversation. Customer-service messages usually can be sent only inside the recent-interaction window. A successful send does not mean the user has read it.</value></data>
+  <data name="Beginner.Operations" xml:space="preserve"><value>For a new account, sync followers, then set auto-replies, and only then try mass messaging. A successful submit does not mean the message was delivered.</value></data>
+  <data name="Beginner.MessageHandler" xml:space="preserve"><value>This page is visual message routing. It is separate from the auto-replies on the operations page. Create one test flow and confirm it matches before enabling it.</value></data>
+  <data name="Beginner.UsersSync" xml:space="preserve"><value>Select one Official Account first. Use append for everyday new followers. Sync all followers refreshes a much wider set and can take longer.</value></data>
+  <data name="Beginner.Articles" xml:space="preserve"><value>After creating an article: save locally, save it to Weixin drafts, then submit the publish task. Submission is not a mass send. Check publish records for the final result.</value></data>
+  <data name="Beginner.Capabilities" xml:space="preserve"><value>This page shows API coverage for implementers. It is not the daily operations entry. Operators should return to the Official Account center or the platform center.</value></data>
+  <data name="MiniProgram.LinksTitle" xml:space="preserve"><value>Mini Program links</value></data>
+  <data name="MiniProgram.LinksHint" xml:space="preserve"><value>Generate links only for approved Mini Program pages. The AppSecret stays on the server and is not shown here.</value></data>
+  <data name="MiniProgram.GenerateLink" xml:space="preserve"><value>Generate link</value></data>
+  <data name="MiniProgram.AnalyticsTitle" xml:space="preserve"><value>Mini Program analytics</value></data>
+  <data name="MiniProgram.LoadAnalytics" xml:space="preserve"><value>Load analytics</value></data>
+  <data name="MiniProgram.AnalyticsEmpty" xml:space="preserve"><value>Configure and enable a Mini Program account before loading analytics.</value></data>
+  <data name="OpenPlatform.CodeTemplatesTitle" xml:space="preserve"><value>Open Platform code templates</value></data>
+  <data name="OpenPlatform.CodeTemplatesHint" xml:space="preserve"><value>Confirm the callback has received the component ticket, then refresh templates. Adding and deleting are audited. Secrets are not shown on this page.</value></data>
+  <data name="OpenPlatform.RefreshTemplates" xml:space="preserve"><value>Refresh templates</value></data>
+  <data name="OpenPlatform.NoAccount" xml:space="preserve"><value>Configure and enable an Open Platform account first.</value></data>
 </root>

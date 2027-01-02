@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260808175015_Add_NeuCharWorkflow_AutoSave_Versions.cs
     File description: database migration and model snapshot

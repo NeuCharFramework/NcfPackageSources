@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Microsoft365ConnectorService.cs
     File description: Web OAuth and Microsoft Graph operations for Microsoft 365 Connector

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: localized display metadata for XNCF registration
@@ -27,6 +27,9 @@
 
     Modified by: Senparc - 20261227
     Change description: v1.1.0-preview.5 Extend Senparc.Xncf.Connectors capabilities and integration behavior.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Dependency update from Senparc.Ncf.DatabasePlant to 1.0.2-preview.4
 
 ----------------------------------------------------------------*/
 
@@ -59,7 +62,7 @@ public sealed partial class Register : XncfRegisterBase, IXncfRegister
 
     public override string Uid => "C4E8A1D2-7B63-4F05-9A18-2D6E0B5C7F41";
 
-    public override string Version => "1.0.0-preview.2";
+    public override string Version => "1.1.1-preview.6";
 
     public override string MenuName => RegisterText.MenuName;
 

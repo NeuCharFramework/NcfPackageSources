@@ -2,28 +2,43 @@
     name: 'sidebar-item',
     template: `         <!--最里面一层-->
                       <template v-if="!hasChildren">
-                            <el-menu-item :index="item.index" :data-menu-index="item.index" @click="link(item)">
+                            <el-menu-item :index="menuIndex"
+                                          :data-menu-index="menuIndex"
+                                          :class="{'admin-nav-xncf-module': item.isXncfModule}"
+                                          :style="xncfModuleStyle"
+                                          @click="link(item)">
                                   <template slot='title'>
                                         <i v-if="item.icon" :class="''+item.icon"></i>
                                         <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                        <span>{{item.menuName}}</span>
+                                        <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
                                   </template>
                             </el-menu-item>
                         </template>
                         <!--递归-->
-                        <el-submenu v-else :index="item.index" :data-menu-index="item.index">
+                        <el-submenu v-else
+                                    :index="menuIndex"
+                                    :data-menu-index="menuIndex"
+                                    :class="{'is-admin-nav-enterable': canEnter, 'admin-nav-xncf-module': item.isXncfModule}"
+                                    :style="xncfModuleStyle">
                             <template slot='title'>
-                                <i v-if="item.icon" :class="''+item.icon"></i>
-                                <i v-if="!item.icon" class="el-icon-s-help"></i>
-                                <span class="admin-nav-submenu-label">{{item.menuName}}</span>
-                                <button v-if="canEnter"
-                                        type="button"
-                                        class="admin-nav-submenu-enter"
-                                        :aria-label="ncfAdminNavEnterLabel"
-                                        :title="ncfAdminNavEnterLabel"
-                                        @click.stop="openChildren(item)">
-                                    <i class="el-icon-arrow-right"></i>
-                                </button>
+                                <span class="admin-nav-submenu-row">
+                                    <span class="admin-nav-submenu-main"
+                                          :class="{'is-admin-nav-drillable': canEnter}"
+                                          @click="handleSubmenuMainClick">
+                                        <i v-if="item.icon" :class="''+item.icon"></i>
+                                        <i v-if="!item.icon" class="el-icon-s-help"></i>
+                                        <span class="admin-nav-submenu-label" :title="item.menuName">{{item.menuName}}</span>
+                                    </span>
+                                    <span v-if="canEnter" class="admin-nav-submenu-actions">
+                                        <button type="button"
+                                                class="admin-nav-submenu-enter"
+                                                :aria-label="ncfAdminNavEnterLabel"
+                                                :title="ncfAdminNavEnterLabel"
+                                                @click.stop="openChildren(item)">
+                                            <i class="el-icon-arrow-right"></i>
+                                        </button>
+                                    </span>
+                                </span>
                             </template>
                                 <sidebar-item
                                     v-for="child in item.children"
@@ -53,11 +68,33 @@
         hasChildren() {
             return !!(this.item && this.item.children && this.item.children.length);
         },
+        menuIndex() {
+            return this.item && this.item.index !== undefined && this.item.index !== null
+                ? this.item.index
+                : this.item && this.item.id;
+        },
         canEnter() {
-            return this.hasChildren && this.drilldown;
+            return this.hasChildren && this.drilldown && !this.navMenuSearching;
+        },
+        navMenuSearching() {
+            return Store.getters.isNavMenuSearching;
+        },
+        xncfModuleStyle() {
+            if (!this.item || (!this.item.isXncfModule && !this.item.moduleUid)) {
+                return null;
+            }
+            const color = window.NcfAdminModuleColor.fromUid(this.item.moduleUid);
+            return color ? { '--admin-nav-xncf-color': color } : null;
         }
     },
     methods: {
+        handleSubmenuMainClick(event) {
+            if (!this.canEnter) {
+                return;
+            }
+            event.stopPropagation();
+            this.openChildren(this.item);
+        },
         link(item) {
             if (!item.url) return;
             console.debug('[NCF][AdminTabs] 菜单打开', item.menuName, item.url);

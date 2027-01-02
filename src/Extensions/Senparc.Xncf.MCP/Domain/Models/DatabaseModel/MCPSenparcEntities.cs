@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: MCPSenparcEntities.cs
     File description: MCPSenparcEntities related implementation
@@ -16,6 +16,9 @@
     Modified by: Senparc - 20261119
     Change description: v0.5.14 Updated module behavior, localization metadata, and English source comments
 
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +26,7 @@ using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Database;
 using Senparc.Ncf.XncfBase.Database;
 using Senparc.Xncf.MCP.Models.DatabaseModel;
+using System;
 
 namespace Senparc.Xncf.MCP.Models
 {
@@ -34,11 +38,23 @@ namespace Senparc.Xncf.MCP.Models
 
         public DbSet<MCPEndpoint> MCPEndpoints { get; set; }
 
+        public DbSet<McpInboundGateway> McpInboundGateways { get; set; }
+
         //DOT REMOVE OR MODIFY THIS LINE - Entities Point
 
-
-        //protected override void OnModelCreating(ModelBuilder modelBuilder)
-        //{
-        //}
+        /// <summary>
+        /// Keeps Oracle tool-catalog JSON on CLOB so endpoint tests are not truncated.
+        /// </summary>
+        /// <param name="modelBuilder">The Entity Framework Core model builder.</param>
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            if (Database.ProviderName?.IndexOf("Oracle", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                modelBuilder.Entity<MCPEndpoint>()
+                    .Property(entity => entity.LastToolsJson)
+                    .HasColumnType("CLOB");
+            }
+        }
     }
 }

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: IXncfDevelopmentJobService.cs
     File description: Related implementation.
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.41.10 Localized XNCF Builder tools and template surfaces
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.5 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -55,6 +58,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
     public sealed class XncfDevelopmentCreateOptions
     {
         public int OwnerAdminUserId { get; init; }
+        public string CurrentDatabaseProvider { get; init; }
         public string SolutionFilePath { get; init; }
         public XncfDevelopmentJobMode Mode { get; init; }
         public string ModuleProjectName { get; init; }
@@ -71,6 +75,13 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         public bool IncludeWeb { get; init; }
         public bool IncludeWebApi { get; init; }
         public bool IncludeSample { get; init; }
+    }
+
+    public sealed class XncfDevelopmentMigrationOptions
+    {
+        public string MigrationName { get; init; }
+        public IReadOnlyCollection<string> DatabaseProviders { get; init; } = Array.Empty<string>();
+        public string CurrentDatabaseProvider { get; init; }
     }
 
     public sealed class XncfDevelopmentJobInfo
@@ -96,6 +107,7 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
         public string PreviewSessionId { get; init; }
         public string SandboxSessionId { get; init; }
         public string PreviewUrl { get; init; }
+        public string DevelopmentPrompt { get; init; }
         public DateTimeOffset CreatedAt { get; init; }
         public DateTimeOffset UpdatedAt { get; init; }
         public DateTimeOffset? CompletedAt { get; init; }
@@ -144,6 +156,17 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
             CancellationToken cancellationToken = default,
             RequestTenantInfo? ambientTenant = null);
 
+        Task<XncfDevelopmentGitStatus> GetGitStatusAsync(
+            string jobId,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null);
+
+        Task<XncfDevelopmentGitCommit> CommitGitChangesAsync(
+            string jobId,
+            string message,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null);
+
         Task<XncfDevelopmentJobInfo> ValidateAsync(
             string jobId,
             CancellationToken cancellationToken = default,
@@ -151,6 +174,13 @@ namespace Senparc.Xncf.XncfBuilder.Domain.Services.Development
 
         Task<XncfDevelopmentJobInfo> StartSandboxPreviewAsync(
             string jobId,
+            CancellationToken cancellationToken = default,
+            RequestTenantInfo? ambientTenant = null);
+
+        Task<XncfDevelopmentJobInfo> GenerateMigrationsAsync(
+            string jobId,
+            XncfDevelopmentMigrationOptions options,
+            int actingAdminUserId,
             CancellationToken cancellationToken = default,
             RequestTenantInfo? ambientTenant = null);
 

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ChatGroupService.cs
     File description: Related implementation.
@@ -81,6 +81,12 @@
 
     Modified by: Senparc - 20261215
     Change description: v1.0.2-preview.4 Refine ChatGroup task documentation and service behavior.
+
+    Modified by: Senparc - 20261231
+    Change description: v1.1.1-preview.5 Preserve remote workflow failures and cancellation.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.1-preview.6 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -434,6 +440,7 @@ public class ChatGroupService : ServiceBase<ChatGroup>
         ChatTask chatTask = null;
         ChatTaskService chatTaskService = null;
         string runningKey = null;
+        var hasRemoteParticipants = false;
         var preparedBuilds = new List<AgentTemplateRunnerBuildResult>();
 
         try
@@ -764,9 +771,10 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                     continue;
                 }
 
+                hasRemoteParticipants = true;
                 try
                 {
-                    var remoteAgent = await remoteA2AAgentFactory.CreateAsync(remoteMember.RemoteAgent);
+                    var remoteAgent = await remoteA2AAgentFactory.CreateAsync(remoteMember.RemoteAgent, cancellationToken);
                     runtimeContexts.Add(new AgentRuntimeContext
                     {
                         ParticipantKey = RemoteA2AAgentFactory.BuildParticipantKey(remoteMember.RemoteAgentId),
@@ -775,6 +783,10 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                         RemoteTimeoutSeconds = remoteMember.RemoteAgent.TimeoutSeconds,
                         Agent = remoteAgent
                     });
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
@@ -836,7 +848,6 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 .OrderByDescending(z => z.ParticipantKey == adminContext.ParticipantKey)
                 .ThenByDescending(z => z.ParticipantKey == enterContext.ParticipantKey)
                 .ToList();
-            var hasRemoteParticipants = multiAgentContexts.Any(z => z.IsRemote);
             var hasHumanParticipants = multiAgentContexts.Any(z => z.IsHumanParticipant);
             var effectiveContextSharingMode = ResolveContextSharingMode(
                 chatGroup.ContextSharingMode,
@@ -1605,6 +1616,23 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 await FlushActiveResponseAsync();
             }
 
+            if (hasRemoteParticipants)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+
+            async Task<ChatGroupRunResult> FailWorkflowAsync()
+            {
+                _humanInTheLoopRequestStore.CancelForTask(chatTask.Id);
+                await chatTaskService.SetStatus(ChatTask_Status.Failed, chatTask);
+                await _cache.RemoveFromCacheAsync(runningKey);
+                PublishStatusEvent(chatTask.Id, ChatTask_Status.Failed);
+                SenparcTrace.SendCustomLog(
+                    $"Agents 运行失败（组：{chatGroup.Name}）",
+                    logger.ToString());
+                return CreateRunResult(chatTask, chatGroup);
+            }
+
             if (state.ToolInvocationFailed)
             {
                 var failureNotice = $"系统提示：{state.WorkflowFailureReason}";
@@ -1616,27 +1644,18 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                     failureNotice,
                     null,
                     DateTime.Now);
-                _humanInTheLoopRequestStore.CancelForTask(chatTask.Id);
-                await chatTaskService.SetStatus(ChatTask_Status.Failed, chatTask);
-                await _cache.RemoveFromCacheAsync(runningKey);
-                PublishStatusEvent(chatTask.Id, ChatTask_Status.Failed);
-                SenparcTrace.SendCustomLog(
-                    $"Agents 运行失败（组：{chatGroup.Name}）",
-                    logger.ToString());
-                return CreateRunResult(chatTask, chatGroup);
+                return await FailWorkflowAsync();
             }
 
             if (state.RoundIndex == 0 || state.WorkflowFailed)
             {
                 if (hasRemoteParticipants || hasHumanParticipants)
                 {
-
-
                     var remoteFallbackNotice = state.WorkflowFailed
                         ? $"系统提示：混合 Agent 编排失败（{state.WorkflowFailureReason}），未执行顺序回退以避免跳过远程或 Human 参与者。"
                         : "系统提示：混合 Agent 编排未返回可展示内容，未执行顺序回退以避免跳过远程或 Human 参与者。";
                     logger.AppendLine($"[{chatGroup.Name}] {remoteFallbackNotice}");
-                    if (state.WorkflowFailed)
+                    if (state.WorkflowFailed || hasRemoteParticipants)
                     {
                         await PersistAgentResponseAsync(
                             Guid.NewGuid().ToString("n"),
@@ -1644,6 +1663,10 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                             remoteFallbackNotice,
                             null,
                             DateTime.Now);
+                    }
+                    if (hasRemoteParticipants)
+                    {
+                        return await FailWorkflowAsync();
                     }
                 }
                 else
@@ -1717,8 +1740,11 @@ public class ChatGroupService : ServiceBase<ChatGroup>
                 try
                 {
                     _humanInTheLoopRequestStore.CancelForTask(chatTask.Id);
-                    await chatTaskService.SetStatus(ChatTask_Status.Cancelled, chatTask);
-                    PublishStatusEvent(chatTask.Id, ChatTask_Status.Cancelled);
+                    var status = hasRemoteParticipants && !cancellationToken.IsCancellationRequested
+                        ? ChatTask_Status.Failed
+                        : ChatTask_Status.Cancelled;
+                    await chatTaskService.SetStatus(status, chatTask);
+                    PublishStatusEvent(chatTask.Id, status);
                 }
                 catch
                 {

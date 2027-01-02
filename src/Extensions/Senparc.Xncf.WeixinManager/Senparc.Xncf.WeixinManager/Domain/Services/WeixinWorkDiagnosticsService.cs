@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinWorkDiagnosticsService.cs
     File description: Read-only WeCom diagnostics and bounded member/contact operator workflow.

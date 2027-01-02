@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharChatWorkspaceAssetsController.cs
     File description: NeuCharChatWorkspaceAssetsController related definitions and implementation

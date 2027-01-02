@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Pages Crawled</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>No saved crawl tasks</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Error Message</value>
   </data>
@@ -246,11 +249,25 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>Delete this task?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>This task, its crawl results, and saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>The selected tasks, crawl results, and associated saved page files under App_Data will be permanently deleted and cannot be recovered. Continue?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Select between 1 and 100 tasks that can be deleted.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>A selected task was not found or has already been deleted. Refresh the list and try again.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Deleted successfully</value>
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Deletion failed</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>This task is not waiting and cannot be started.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>A running task cannot be deleted.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Failed to load task details</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>抛出异常测试，传输参数：{0} {1}</value>
@@ -291,5 +308,82 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>爬取网页信息；省略页数时默认抓取 20 页，单次最多抓取 100 页</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>手动爬取</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>爬取设置</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>开始爬取</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>正在爬取…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>保存任务及爬取结果</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>将网页文件保存到 App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>保存原始 HTML 到 App_Data/SenMapic/Tasks/{任务编号}；数据库中的文本结果仍可供 Chat 分析。</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>各网页响应时间（前 20 项）</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>爬取结果</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>响应时间</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>爬取耗时</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>网页大小</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>网页文件</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>网页总数</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>成功</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>失败</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>平均响应时间</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>数据总量</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>总耗时</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>已保存任务</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>网页文件目录</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>爬取完成</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>爬取失败</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>请输入有效的 HTTP 或 HTTPS 网址</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>爬取参数无效或超出允许范围</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>爬取会话标识无效</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>找不到该爬取会话，请重新开始</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>爬取会话已存在，请重新开始</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>正在爬取，结果会持续更新</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>爬取完成</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>爬取失败</value></data>
+  <data name="Manual.StatusPaused" xml:space="preserve"><value>爬取已暂停，可继续或停止</value></data>
+  <data name="Manual.StatusStopping" xml:space="preserve"><value>正在停止，已完成的页面会保留</value></data>
+  <data name="Manual.StatusStopped" xml:space="preserve"><value>爬取已停止，已完成的页面已保留</value></data>
+  <data name="Manual.Stopped" xml:space="preserve"><value>爬取已停止，已完成的页面已保留</value></data>
+  <data name="Manual.ControlUnavailable" xml:space="preserve"><value>此爬取任务当前无法控制</value></data>
+  <data name="Status.Stopped" xml:space="preserve"><value>已停止</value></data>
+  <data name="Task.Pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="Task.Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="Task.Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Task.Stopping" xml:space="preserve"><value>正在停止</value></data>
+  <data name="Task.ControlSent" xml:space="preserve"><value>已发送控制指令</value></data>
+  <data name="Task.ConfirmStop" xml:space="preserve"><value>停止爬取？已完成的页面将会保存。</value></data>
+  <data name="Dashboard.RecentTasks" xml:space="preserve"><value>最近任务</value></data>
+  <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>查看近期运行的爬取任务及其进度</value></data>
+  <data name="Dashboard.ViewAll" xml:space="preserve"><value>查看全部</value></data>
+  <data name="Dashboard.NoTasks" xml:space="preserve"><value>还没有爬取任务，开始一次手动爬取或新建任务吧</value></data>
+  <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>任务状态分布</value></data>
+  <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>所有已保存任务的当前状态</value></data>
+  <data name="Dashboard.TotalTasks" xml:space="preserve"><value>任务总数</value></data>
+  <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>统计信息每 15 秒自动刷新</value></data>
+  <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>模块指南</value></data>
+  <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>从网址到可用的站点地图</value></data>
+  <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>配置目标站点和爬取范围，实时观察结果，并管理已保存的任务。</value></data>
+  <data name="Dashboard.RunningTasks" xml:space="preserve"><value>运行中</value></data>
+  <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>已完成</value></data>
+  <data name="Dashboard.CrawledPages" xml:space="preserve"><value>已爬取页面</value></data>
+  <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>等待中</value></data>
+  <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>已停止</value></data>
+  <data name="Dashboard.FailedTasks" xml:space="preserve"><value>失败</value></data>
+  <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>配置爬取</value></data>
+  <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>输入起始网址，设定并发数、最大深度和页面数量。</value></data>
+  <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>实时查看结果</value></data>
+  <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>查看发现的页面、响应时间、页面大小和汇总统计。</value></data>
+  <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>管理任务</value></data>
+  <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>保存爬取记录，查看任务详情，并在需要时暂停或停止。</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>分析 SenMapic 爬取结果</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>选择已完成任务或手动爬取会话，并输入分析问题</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>已保存任务</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>选择已完成或已停止的爬取任务</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>手动爬取</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>选择当前管理员会话中的已完成手动爬取</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>分析问题</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>针对已爬取页面提问</value></data>
+  <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>总结网站主题和关键信息，并引用证据网址</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>分析爬取内容</value></data>
+  <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>压缩并检索已完成 SenMapic 爬取内容，供 AI 分析和引用页面网址。</value></data>
 
 </root>

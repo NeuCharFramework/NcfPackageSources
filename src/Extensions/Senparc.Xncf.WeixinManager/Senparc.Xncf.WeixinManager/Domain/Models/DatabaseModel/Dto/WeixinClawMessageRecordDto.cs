@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawMessageRecordDto.cs
     File description: WeixinClawMessageRecordDto.cs implementation and project behavior.

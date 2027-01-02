@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Setup.cshtml.cs
     File description: Senparc.Xncf.Sandbox.Areas.Sandbox.Pages related implementation

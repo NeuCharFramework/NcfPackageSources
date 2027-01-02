@@ -68,7 +68,7 @@
                         </el-popover>
                     </div>
                 </div>
-                <el-scrollbar class="sidebar-main-container" wrap-class="scrollbar-wrapper">
+                <el-scrollbar class="sidebar-main-container" wrap-class="scrollbar-wrapper" v-loading="listLoading.agent">
                     <template v-if="agentList&&agentList.length">
                         <div class="sidebar-agentitem text-ellipsis"
                             :class="{'sidebar-agentitem_active':scrollbarAgentIndex === ''}"
@@ -83,12 +83,12 @@
                             <el-tag v-if="item.pendingChangeSetId" type="warning" size="mini">{{ncfST('Frontend.AgentsManager.PendingApproval')}}</el-tag>
                         </div>
                     </template>
-                    <div v-else class="df-wn flex-ac flex-jc emptyData"
+                    <div v-else-if="listLoaded.agent" class="df-wn flex-ac flex-jc emptyData"
                         style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ncfST('Frontend.AgentsManager.NoData')}}</div>
                 </el-scrollbar>
             </div>
             @* Main content *@
-            <div class="main-container"
+            <div class="main-container" v-loading="detailsLoading.agent"
                 :class="[scrollbarAgentIndex === ''? 'agent-container':'agentDetails-container']">
                 @* Agent list *@
                 <template v-if="scrollbarAgentIndex === ''">
@@ -101,7 +101,7 @@
                         <el-button size="mini" type="warning" plain icon="el-icon-connection" style="margin-left:10px;"
                             @@click="openRemoteAgentManager">{{ncfST('Frontend.AgentsManager.ManageRemoteATwoAAgents')}}</el-button>
                     </div>
-                    <el-scrollbar v-if="agentListViewMode === 'panel'" class="sidebar-agent-container" wrap-class="scrollbar-wrapper">
+                    <el-scrollbar v-if="agentListViewMode === 'panel'" class="sidebar-agent-container" wrap-class="scrollbar-wrapper" v-loading="listLoading.agent">
                         <div ref="agentElListBox" class="agent-listWrap">
                             <div v-for="(aitem,aindex) in agentList" :key="aindex" class="agent-cardBox">
                                 <div class="agentCard-stateboxStack">
@@ -150,7 +150,7 @@
                             </div>
                             <div v-for="fitem in fillCardNum" :key="fitem" style="flex-grow: 1;flex-basis: 315px;">
                             </div>
-                            <div v-if="agentList.length === 0" class="df-wn flex-ac flex-jc emptyData"
+                            <div v-if="listLoaded.agent && agentList.length === 0" class="df-wn flex-ac flex-jc emptyData"
                                 style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ ncfST('Frontend.AgentsManager.NoData') }}</div>
                         </div>
 
@@ -186,7 +186,7 @@
                                 <strong>{{ncfST('Frontend.AgentsManager.InheritHILLevel')}}</strong>
                             </div>
                         </div>
-                        <el-scrollbar class="agent-statistics-scrollbar" wrap-class="scrollbar-wrapper">
+                        <el-scrollbar class="agent-statistics-scrollbar" wrap-class="scrollbar-wrapper" v-loading="listLoading.agent">
                             <div v-if="agentStatisticTiles.length" class="agent-statistics-grid">
                                 <button v-for="tile in agentStatisticTiles" :key="tile.agent.id" type="button"
                                     class="agent-statistics-tile" :class="{'is-disabled': !tile.agent.enable, 'is-a2a': tile.agent.hasPublishedA2A}"
@@ -199,7 +199,7 @@
                                     <span class="agent-statistics-tile__action"><i class="el-icon-edit" aria-hidden="true"></i> {{ ncfST('Frontend.AgentsManager.Edit') }}</span>
                                 </button>
                             </div>
-                            <div v-else class="agent-statistics-empty">{{ncfST('Frontend.AgentsManager.NoData')}}</div>
+                            <div v-else-if="listLoaded.agent" class="agent-statistics-empty">{{ncfST('Frontend.AgentsManager.NoData')}}</div>
                         </el-scrollbar>
                     </div>
                 </template>
@@ -314,7 +314,7 @@
                                                 @@change="handleFilterChange($event,'agentGroup')"></el-input>
                                         </div>
                                         <el-scrollbar class="sidebar-agentDetails-main-left"
-                                            wrap-class="scrollbar-wrapper">
+                                            wrap-class="scrollbar-wrapper" v-loading="listLoading.agentGroup">
                                             <template v-if="agentDetailsGroupList&&agentDetailsGroupList.length">
                                                 <div v-for="(item,index) in agentDetailsGroupList" :key="index"
                                                     class="sidebar-agentitem text-ellipsis"
@@ -324,7 +324,7 @@
                                                     {{ item.name }}
                                                 </div>
                                             </template>
-                                            <div v-else class="df-wn flex-ac flex-jc emptyData"
+                                            <div v-else-if="listLoaded.agentGroup" class="df-wn flex-ac flex-jc emptyData"
                                                 style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">
                                                 {{ ncfST('Frontend.AgentsManager.NoData') }}</div>
                                         </el-scrollbar>
@@ -338,7 +338,7 @@
                                                 @@change="handleFilterChange($event,'agentTask')"></el-input>
                                         </div>
                                         <el-scrollbar class="sidebar-agentDetails-main-left"
-                                            wrap-class="scrollbar-wrapper">
+                                            wrap-class="scrollbar-wrapper" v-loading="listLoading.agentTask">
                                             <template v-if="agentDetailsTaskList&&agentDetailsTaskList.length">
                                                 <div v-for="(item,index) in agentDetailsTaskList" :key="index"
                                                     class="sidebar-agentitem text-ellipsis"
@@ -347,7 +347,7 @@
                                                     {{ item.name }}
                                                 </div>
                                             </template>
-                                            <div v-else class="df-wn flex-ac flex-jc emptyData"
+                                            <div v-else-if="listLoaded.agentTask" class="df-wn flex-ac flex-jc emptyData"
                                                 style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">
                                                 {{ ncfST('Frontend.AgentsManager.NoData') }}</div>
                                         </el-scrollbar>
@@ -410,7 +410,7 @@
                                         </template>
                                     </div>
                                     <el-table ref="agentDetailsGroupTaskList" :data="agentDetailsGroupTaskList"
-                                        key="agentDetailsGroupTaskList" :height="`calc(100vh - 458px)`"
+                                        key="agentDetailsGroupTaskList" :height="`calc(100vh - 458px)`" v-loading="listLoading.agentGroupTask"
                                         style="width: 100%;" @@selection-change="handleAgentGroupTaskSelectionChange">
                                         <el-table-column type="selection" width="30"></el-table-column>
                                         <el-table-column prop="name" :label="ncfST('Frontend.AgentsManager.RunningTask')" min-width="170" show-overflow-tooltip>
@@ -773,7 +773,7 @@
                         </div>
                     </div>
                 </template>
-                <div v-else class="df-wn flex-ac flex-jc emptyData"
+                <div v-else-if="detailsLoaded.agent" class="df-wn flex-ac flex-jc emptyData"
                     style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ ncfST('Frontend.AgentsManager.NoData') }}</div>
             </div>
         </div>
@@ -821,7 +821,7 @@
                         </el-popover>
                     </div>
                 </div>
-                <el-scrollbar class="sidebar-main-container" wrap-class="scrollbar-wrapper">
+                <el-scrollbar class="sidebar-main-container" wrap-class="scrollbar-wrapper" v-loading="listLoading.group">
                     @* :indent="20" *@
                     @* <el-tree ref="groupElTree" :data="groupTreeData" :props="groupTreeDefaultProps"
                     default-expand-all node-key="id" :expand-on-click-node="false"
@@ -845,12 +845,12 @@
                         {{ item.name }}
                     </div>
                     </template>
-                    <div v-else class="df-wn flex-ac flex-jc emptyData"
+                    <div v-else-if="listLoaded.group" class="df-wn flex-ac flex-jc emptyData"
                         style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ ncfST('Frontend.AgentsManager.NoData') }}</div>
                 </el-scrollbar>
             </div>
             @* Main content *@
-            <div class="main-container group-container">
+            <div class="main-container group-container" v-loading="detailsLoading.group">
                 @* All groups *@
                 <template v-if="groupShowType === '1'">
                     <div class="df-wn flex-ac flex-js groupInfoRow">
@@ -862,7 +862,7 @@
                         </div>
                     </div>
                     @* 255 *@
-                    <el-table ref="groupList" :data="groupList" key="groupList" :height="`calc(100vh - 300px)`"
+                    <el-table ref="groupList" :data="groupList" key="groupList" :height="`calc(100vh - 300px)`" v-loading="listLoading.group"
                         style="width: 100%;" @@selection-change="handleGroupSelectionChange">
                         <el-table-column type="selection" width="30"></el-table-column>
                         <el-table-column prop="name" :label="ncfST('Frontend.AgentsManager.GroupName')" min-width="170" show-overflow-tooltip>
@@ -964,7 +964,7 @@
                             </div>
                         </template>
                     </div>
-                    <el-table ref="groupTaskList" :data="groupTaskList" key="groupTaskList"
+                    <el-table ref="groupTaskList" :data="groupTaskList" key="groupTaskList" v-loading="listLoading.groupTask"
                         :height="`calc(100vh - 345px)`" style="width: 100%;"
                         @@selection-change="handleGroupTaskSelectionChange">
                         <el-table-column type="selection" width="30"></el-table-column>
@@ -1221,7 +1221,7 @@
                         </el-popover>
                     </div>
                 </div>
-                <el-scrollbar class="sidebar-main-container sidebar-main-container-task" wrap-class="scrollbar-wrapper">
+                <el-scrollbar class="sidebar-main-container sidebar-main-container-task" wrap-class="scrollbar-wrapper" v-loading="listLoading.task">
                     <template v-if="taskList&&taskList.length">
                         <div class="sidebar-agentitem text-ellipsis"
                         :class="{'sidebar-agentitem_active':scrollbarTaskIndex === ''}" @@click="handleTaskViewAll">
@@ -1243,12 +1243,12 @@
                         </el-tooltip>
                     </div>
                     </template>
-                    <div v-else class="df-wn flex-ac flex-jc emptyData"
+                    <div v-else-if="listLoaded.task" class="df-wn flex-ac flex-jc emptyData"
                         style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ ncfST('Frontend.AgentsManager.NoData') }}</div>
                 </el-scrollbar>
             </div>
             @* Main content *@
-            <div class="main-container agent-container">
+            <div class="main-container agent-container" v-loading="isTaskConversationLoading('task')">
                 @* All tasks *@
                 <template v-if="scrollbarTaskIndex === ''">
                     <div class="df-wn flex-ac flex-js groupInfoRow">
@@ -1265,7 +1265,7 @@
                         </div>
                     </div>
                     @* 255 *@
-                    <el-table ref="taskList" :data="taskList" key="taskList" :height="`calc(100vh - 300px)`"
+                    <el-table ref="taskList" :data="taskList" key="taskList" :height="`calc(100vh - 300px)`" v-loading="listLoading.task"
                         style="width: 100%;" @@selection-change="handleTaskSelectionChange">
                         <el-table-column type="selection" width="30"></el-table-column>
                         <el-table-column prop="name" :label="ncfST('Frontend.AgentsManager.RunningTask')" min-width="170" show-overflow-tooltip>
@@ -1458,7 +1458,7 @@
                         </div>
                     </div>
                 </template>
-                <div v-else class="df-wn flex-ac flex-jc emptyData"
+                <div v-else-if="detailsLoaded.task" class="df-wn flex-ac flex-jc emptyData"
                     style="flex-grow: 1;font-size: 14px;color: #5e6d82;margin-top:150px;">{{ ncfST('Frontend.AgentsManager.NoData') }}</div>
             </div>
         </div>

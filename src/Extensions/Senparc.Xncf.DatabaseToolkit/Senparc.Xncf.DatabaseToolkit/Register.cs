@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -24,6 +24,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.3-preview.4 Dependency update from Senparc.Ncf.DatabasePlant to 1.0.2-preview.4
 
 ----------------------------------------------------------------*/
 
@@ -58,7 +61,7 @@ namespace Senparc.Xncf.DatabaseToolkit
         public override string Name => "Senparc.Xncf.DatabaseToolkit";
 
         public override string Uid => "3019CCBE-0739-43D5-9DED-027A0B26745E";
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.3-preview.4";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
         public override string Icon => "fa fa-database";

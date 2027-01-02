@@ -248,4 +248,16 @@
   <data name="Frontend.Mcp.SavedLeaveBlankToKeepTheExistingCredential" xml:space="preserve"><value>保存済み。現在の資格情報を維持するには空欄のままにしてください</value></data>
   <data name="MCP.Endpoint.BlockedAddress" xml:space="preserve"><value>MCP エンドポイントはループバック、プライベートネットワーク、クラウドメタデータのアドレスを指定できません。</value></data>
   <data name="MCP.Endpoint.InvalidAddress" xml:space="preserve"><value>MCP エンドポイントは有効な HTTP/HTTPS URL である必要があります。</value></data>
+  <data name="Frontend.Mcp.SystemInboundGateway" xml:space="preserve"><value>NCF システム MCP 入口</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayHint" xml:space="preserve"><value>このアドレスは既定で閉じられています。有効化すると、外部ツールが Bearer Token で Chat と対話できます。Token は直ちにコピーし、入口を閉じると無効になります。</value></data>
+  <data name="Frontend.Mcp.TokenHint" xml:space="preserve"><value>Token 末尾</value></data>
+  <data name="Frontend.Mcp.EnableSystemInboundGateway" xml:space="preserve"><value>システム MCP を有効化</value></data>
+  <data name="Frontend.Mcp.DisableSystemInboundGateway" xml:space="preserve"><value>システム MCP を無効化</value></data>
+  <data name="Frontend.Mcp.RotateSystemInboundToken" xml:space="preserve"><value>Token を更新</value></data>
+  <data name="Frontend.Mcp.CopySystemInboundTokenNow" xml:space="preserve"><value>Token を今すぐコピーして保管してください。再読み込み後は平文を再表示しません。</value></data>
+  <data name="Frontend.Mcp.FailedToReadSystemInboundGateway" xml:space="preserve"><value>システム MCP 入口の読み取りに失敗しました</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayEnabled" xml:space="preserve"><value>システム MCP を有効化しました</value></data>
+  <data name="Frontend.Mcp.FailedToEnableSystemInboundGateway" xml:space="preserve"><value>システム MCP の有効化に失敗しました</value></data>
+  <data name="Frontend.Mcp.SystemInboundGatewayDisabled" xml:space="preserve"><value>システム MCP を無効化しました</value></data>
+  <data name="Frontend.Mcp.FailedToDisableSystemInboundGateway" xml:space="preserve"><value>システム MCP の無効化に失敗しました</value></data>
 </root>

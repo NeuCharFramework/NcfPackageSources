@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPaymentNotificationServiceTests.cs
     File description: Legacy WeChat Pay XML notification verification tests.

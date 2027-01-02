@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Páginas rastreadas</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>No hay tareas de rastreo guardadas</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Mensaje de error</value>
   </data>
@@ -246,11 +249,25 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>¿Eliminar esta tarea?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Eliminar seleccionadas</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>Esta tarea, sus resultados y los archivos guardados en App_Data se eliminarán permanentemente y no se podrán recuperar. ¿Continuar?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>Las tareas seleccionadas, sus resultados y los archivos asociados de App_Data se eliminarán permanentemente y no se podrán recuperar. ¿Continuar?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Seleccione entre 1 y 100 tareas que se puedan eliminar.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>No se encontró una tarea seleccionada o ya se eliminó. Actualice la lista e inténtelo de nuevo.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Eliminado correctamente</value>
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Error al eliminar</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>La tarea no está en espera y no se puede iniciar.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>No se puede eliminar una tarea en ejecución.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Error al cargar los detalles de la tarea</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Prueba de lanzamiento de excepción, parámetros enviados: {0} {1}</value>
@@ -291,5 +308,82 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Extrae información web; usa 20 páginas por defecto y está limitado a 100 páginas por llamada</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Rastreo manual</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Configuración del rastreo</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Iniciar rastreo</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Rastreando…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Guardar tarea y resultados</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Guardar páginas en App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Guardar HTML original en App_Data/SenMapic/Tasks/{ID de tarea}. El texto extraído seguirá disponible para el análisis de Chat.</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Tiempo de respuesta (20 principales)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Resultados del rastreo</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Tiempo de respuesta</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Duración del rastreo</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Tamaño de página</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Página guardada</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Total de páginas</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Correctas</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Fallidas</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Respuesta media</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Tamaño total</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Tiempo total</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Tarea guardada</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Páginas guardadas en</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Rastreo completado</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Error en el rastreo</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Introduce una URL HTTP o HTTPS válida</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>La configuración no es válida o supera los límites permitidos</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>El identificador de sesión de rastreo no es válido</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>No se encontró la sesión; vuelve a iniciar el rastreo</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>La sesión ya existe; vuelve a iniciar el rastreo</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Rastreando; los resultados se actualizan al recopilar páginas</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Rastreo completado</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Error en el rastreo</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>Rastreo pausado. Puedes reanudarlo o detenerlo.</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>Deteniendo; se conservarán las páginas completadas.</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>Rastreo detenido. Se conservaron las páginas completadas.</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>Rastreo detenido. Se conservaron las páginas completadas.</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>Este rastreo ya no se puede controlar.</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>Detenido</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>Pausar</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>Reanudar</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>Detener</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>Deteniendo</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>Solicitud de control enviada.</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>¿Detener este rastreo? Se guardarán las páginas completadas.</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Tareas recientes</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Revisa los rastreos recientes y su progreso</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>Ver todas</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>Aún no hay tareas. Inicia un rastreo manual o crea una tarea.</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>Estado de las tareas</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>Estado actual de todas las tareas guardadas</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Total de tareas</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Las estadísticas se actualizan cada 15 segundos</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Guía del módulo</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>De una URL a un mapa del sitio útil</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configura el sitio y los límites, observa los resultados en vivo y administra las tareas guardadas.</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>En curso</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Completadas</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Páginas rastreadas</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>En espera</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Detenidas</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Fallidas</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configura un rastreo</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Introduce una URL inicial y define concurrencia, profundidad y límite de páginas.</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Observa los resultados</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consulta páginas descubiertas, tiempos de respuesta, tamaños y estadísticas.</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Administra las tareas</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Guarda los registros, consulta detalles y pausa o detén el rastreo cuando sea necesario.</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analizar rastreo SenMapic</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Elige una tarea o un rastreo manual completado y formula una pregunta</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Tarea guardada</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Selecciona una tarea completada o detenida</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Rastreo manual</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Selecciona un rastreo manual completado de tu sesión</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Pregunta de análisis</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Pregunta sobre las páginas rastreadas</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Resume el sitio y cita las URL de evidencia</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analizar contenido rastreado</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Comprime el rastreo SenMapic completado para su análisis por IA con las URL de origen.</value></data>
 </root>

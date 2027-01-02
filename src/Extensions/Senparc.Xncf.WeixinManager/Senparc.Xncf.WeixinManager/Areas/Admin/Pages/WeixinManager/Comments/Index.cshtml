@@ -1,22 +1,23 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Comments.IndexModel
 @{
-    ViewData["Title"] = "公众号评论管理";
+    ViewData["Title"] = XR["Comments.Title"];
     Layout = "_Layout_Vue";
 }
 
 @section breadcrumbs {
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
-    <el-breadcrumb-item>公众号评论管理</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Comments.Title"]</el-breadcrumb-item>
 }
 
 <div id="weixin-comments-app" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span>公众号评论管理</span>
+            <span>@XR["Comments.Title"]</span>
             <ncf-doc-help topic="weixin.comments"></ncf-doc-help>
         </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Beginner.CommentsHint')" style="margin-bottom:12px;"></el-alert>
         <div class="comments-toolbar">
             <select v-model.number="accountId" class="el-input__inner">
                 @foreach (var account in Model.Accounts)

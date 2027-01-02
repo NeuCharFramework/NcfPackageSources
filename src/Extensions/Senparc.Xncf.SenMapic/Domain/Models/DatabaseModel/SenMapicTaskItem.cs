@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicTaskItem.cs
     File description: SenMapicTaskItem related implementation
@@ -12,6 +12,12 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.4.13 Updated module behavior, localization metadata, and English source comments
+
+    Modified by: Senparc - 20270102
+    Change description: Persist manual crawl text without duplicating its raw HTML.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
 
@@ -49,19 +55,22 @@ namespace Senparc.Xncf.SenMapic
 
         public SenMapicTaskItem() { }
 
-        public SenMapicTaskItem(SenMapicTask task, UrlData urlData)
+        public SenMapicTaskItem(SenMapicTask task, UrlData urlData, bool includeHtml = true, bool includeRawHtml = true)
         {
             TaskId = task.Id;
             Url = urlData.Url;
             ParentUrl = urlData.ParentUrl;
             Deep = urlData.Deep;
+            CrawlTime = urlData.CrawlTime == default ? DateTime.UtcNow : urlData.CrawlTime;
+            PageSize = (long)Math.Round(urlData.SizeKB * 1024);
             Title = urlData.Title;
             ResponseMillionSeconds = urlData.ResponseMillionSeconds;
-            Html = urlData.Html;
+            Html = includeHtml && includeRawHtml ? urlData.Html : null;
             Result = urlData.Result;
-            TitleHtml = urlData.TitleHtml;
-            MarkDownHtmlContent = urlData.MarkDownHtmlContent;
+            TitleHtml = includeHtml ? urlData.TitleHtml : null;
+            MarkDownHtmlContent = includeHtml ? urlData.MarkDownHtmlContent : null;
             SizeKB = urlData.SizeKB;
+            StatusCode = urlData.Result;
         }
     }
 } 

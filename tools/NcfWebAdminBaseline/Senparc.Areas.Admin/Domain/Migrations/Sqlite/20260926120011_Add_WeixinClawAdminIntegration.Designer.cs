@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20260926120011_Add_WeixinClawAdminIntegration.Designer.cs
     File description: 20260926120011_Add_WeixinClawAdminIntegration.Designer.cs implementation and project behavior.

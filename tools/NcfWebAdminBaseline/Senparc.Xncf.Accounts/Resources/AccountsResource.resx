@@ -15,4 +15,5 @@
   <data name="Accounts.Register.MenuName" xml:space="preserve"><value>用户管理</value></data>
   <data name="Accounts.Register.Description" xml:space="preserve"><value>注册用户管理</value></data>
 
+  <data name="Accounts.BeginnerHint" xml:space="preserve"><value>这是业务账号模块的占位首页，不能在这里创建或查询用户。后台管理员请到管理员管理，租户请到租户管理。</value></data>
 </root>

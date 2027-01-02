@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowCreationChangeSetTargetHandler.cs
     File description: Proposal target handler for safe Workflow creation

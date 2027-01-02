@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -16,6 +17,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Senparc.Areas.Admin.ACL;
+using Senparc.Areas.Admin.Areas.Admin.Pages.NeuCharPivot;
 using Senparc.Areas.Admin.Domain.Models;
 using Senparc.Areas.Admin.Domain.Models.DatabaseModel;
 using Senparc.Areas.Admin.Domain.Cache;
@@ -30,6 +32,8 @@ using Senparc.Ncf.Core.Config;
 using Senparc.Ncf.Core.Models;
 using Senparc.Ncf.Core.Models.DataBaseModel;
 using Senparc.Ncf.Core.MultiTenant;
+using Senparc.Ncf.Core.WorkContext;
+using Senparc.Ncf.Core.WorkContext.Provider;
 using Senparc.Ncf.Database;
 using Senparc.Ncf.Repository;
 using Senparc.Ncf.Service;
@@ -47,6 +51,90 @@ namespace Senparc.Areas.Admin.Tests.Domain.Services;
 [DoNotParallelize]
 public class NeuCharPivotUserPageDraftHttpIntegrationTests
 {
+    [TestMethod]
+    public async Task VirtualEditor_RejectsStaleSavesAndPublishesOnlyTheApprovedRevision()
+    {
+        Senparc.Ncf.Core.Register.TryRegisterMiniCore();
+        var registers = XncfRegisterManager.RegisterList;
+        var functions = Senparc.Ncf.XncfBase.Register.FunctionRenderCollection;
+        var multiTenant = SiteConfig.SenparcCoreSetting.EnableMultiTenant;
+        try
+        {
+            SiteConfig.SenparcCoreSetting.EnableMultiTenant = true;
+            const string module = "module.test";
+            const string key = "module.test:overview";
+            var register = new Mock<IXncfRegister>();
+            register.SetupGet(item => item.Uid).Returns(module);
+            XncfRegisterManager.RegisterList = [register.Object];
+            Senparc.Ncf.XncfBase.Register.FunctionRenderCollection = new FunctionRenderCollection();
+            var tenant = Tenant(11);
+            await using var admin = new AdminSenparcEntities_Sqlite(
+                new DbContextOptionsBuilder<AdminSenparcEntities_Sqlite>()
+                    .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            await using var system = new SystemManagerSenparcEntities_Sqlite(
+                new DbContextOptionsBuilder<SystemManagerSenparcEntities_Sqlite>()
+                    .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            admin.SetMultiTenantEnable(true);
+            system.SetMultiTenantEnable(true);
+            admin.TenantInfo = system.TenantInfo = tenant;
+            EntitySetKeys.TryLoadSetInfo(typeof(AdminSenparcEntities_Sqlite));
+            EntitySetKeys.TryLoadSetInfo(typeof(SystemManagerSenparcEntities_Sqlite));
+            using var provider = new ServiceCollection().BuildServiceProvider();
+            var data = new TestDbData(admin);
+            var systemData = new TestDbData(system);
+            var pages = new NeuCharPivotPageService(new NeuCharPivotPageRepository(data),
+                new NeuCharPivotPageRevisionService(new NeuCharPivotPageRevisionRepository(data), provider), provider);
+            var target = new NeuCharPivotPageChangeSetTargetHandler(pages);
+            var evidence = new LoopingChangeSetEvidenceService(new LoopingChangeSetEvidenceRepository(systemData), provider);
+            var changes = new LoopingChangeSetService(new LoopingChangeSetRepository(systemData),
+                evidence, [target], [target], provider);
+            var work = new Mock<IAdminWorkContextProvider>();
+            work.Setup(item => item.GetAdminWorkContext()).Returns(new AdminWorkContext { AdminUserId = 42 });
+            var modules = new XncfModuleService(Mock.Of<IRepositoryBase<XncfModule>>(), provider);
+            var catalog = new NeuCharFunctionService(provider, modules);
+            var editor = new EditorModel(provider, new NeuCharPivotVirtualPageService(pages, tenant),
+                pages, new NeuCharPivotGlobalFunctionService(catalog, null!, null!), work.Object,
+                tenant, changes, evidence, new TestLocalizer())
+            {
+                PageContext = new PageContext { HttpContext = new DefaultHttpContext() }
+            };
+            static JsonElement Payload(IActionResult result)
+            {
+                Assert.IsInstanceOfType<OkObjectResult>(result);
+                return JsonSerializer.SerializeToElement(((OkObjectResult)result).Value, JsonSerializerOptions.Web)
+                    .GetProperty("data");
+            }
+
+            var initial = Payload(await editor.OnGetDefinitionAsync(module, key));
+            var request = new EditorModel.VirtualPageSaveRequest
+            {
+                PageKey = key,
+                DefinitionJson = initial.GetProperty("definitionJson").GetString()!,
+                ExpectedRevision = initial.GetProperty("revision").GetInt32()
+            };
+            var saved = Payload(await editor.OnPostSaveAsync(module, request)).GetProperty("data");
+            Assert.AreEqual(1, saved.GetProperty("revision").GetInt32());
+            Assert.AreEqual(409, ((ObjectResult)await editor.OnPostSaveAsync(module, request)).StatusCode);
+            Assert.AreEqual(1, await system.Set<LoopingChangeSet>().CountAsync());
+            var submitted = Payload(await editor.OnPostSubmitAsync(module, key, 1));
+            Assert.AreEqual("AwaitingApproval", submitted.GetProperty("status").GetString());
+            Assert.IsInstanceOfType<BadRequestObjectResult>(await editor.OnPostPublishAsync(module, key, 1));
+            var pending = await changes.GetForApprovalAsync(saved.GetProperty("changeSetId").GetGuid());
+            await changes.ApproveAsync(pending!, approverId: 84);
+            var approved = Payload(await editor.OnGetDefinitionAsync(module, key));
+            Assert.AreEqual("Approved", approved.GetProperty("status").GetString());
+            var published = Payload(await editor.OnPostPublishAsync(module, key, 1));
+            Assert.AreEqual("Promoted", published.GetProperty("status").GetString());
+            Assert.AreEqual(request.DefinitionJson, (await pages.GetPublishedAsync(key)).Revision.DefinitionJson);
+        }
+        finally
+        {
+            XncfRegisterManager.RegisterList = registers;
+            Senparc.Ncf.XncfBase.Register.FunctionRenderCollection = functions;
+            SiteConfig.SenparcCoreSetting.EnableMultiTenant = multiTenant;
+        }
+    }
+
     [TestMethod]
     public async Task UserDraftApi_CreatesNamespacedDraftAndValidationChangeSet()
     {

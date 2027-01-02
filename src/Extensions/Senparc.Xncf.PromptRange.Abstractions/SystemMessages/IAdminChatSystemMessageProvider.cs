@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: IAdminChatSystemMessageProvider.cs
     File description: Contract for the default AdminChat system prompt provider

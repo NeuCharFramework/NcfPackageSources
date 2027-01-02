@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: DatabaseAutoBackup_IsAutoBackupResponse.cs
     File description: DatabaseAutoBackup_IsAutoBackupResponse related implementation

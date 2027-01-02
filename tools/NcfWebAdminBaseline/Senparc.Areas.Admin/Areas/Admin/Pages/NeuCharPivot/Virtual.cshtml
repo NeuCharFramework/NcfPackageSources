@@ -27,7 +27,7 @@
     @Html.AntiForgeryToken()
     <header class="neuchar-page-header">
         <div>
-            <h2>{{title}}</h2>
+            <h2>{{title}} <ncf-doc-help topic="pivot.virtual-pages"></ncf-doc-help></h2>
             <p class="pivot-virtual-subtitle">XNCF 虚拟页面 · 权限由模块 Function 与 Admin 策略共同控制</p>
         </div>
         <div class="pivot-virtual-actions">
@@ -36,7 +36,8 @@
         </div>
     </header>
 
-    <el-alert v-if="!published && !loading"
+    <el-alert v-if="loadError" :title="loadError" type="error" show-icon :closable="false"></el-alert>
+    <el-alert v-else-if="!published && !loading"
               title="页面尚未发布"
               type="info"
               show-icon
@@ -55,5 +56,6 @@
 </div>
 
 @section scripts {
-    <script src="~/js/Admin/Pages/NeuCharPivot/Virtual.js"></script>
+    <script src="~/js/Admin/Pages/NeuCharPivot/common.js" asp-append-version="true"></script>
+    <script src="~/js/Admin/Pages/NeuCharPivot/Virtual.js" asp-append-version="true"></script>
 }

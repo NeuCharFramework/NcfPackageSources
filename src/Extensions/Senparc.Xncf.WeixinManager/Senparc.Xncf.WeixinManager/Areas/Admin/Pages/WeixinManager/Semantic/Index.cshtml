@@ -1,20 +1,20 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Semantic.IndexModel
 @{
-    ViewData["Title"] = "公众号语义查询";
+    ViewData["Title"] = XR["Semantic.Title"];
     Layout = "_Layout_Vue";
 }
 
 @section breadcrumbs {
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
     <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
-    <el-breadcrumb-item>公众号语义查询</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Semantic.Title"]</el-breadcrumb-item>
 }
 
 <div id="weixin-semantic-app" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span>公众号语义查询</span>
+            <span>@XR["Semantic.Title"]</span>
             <ncf-doc-help topic="weixin.semantic"></ncf-doc-help>
         </div>
         <el-alert type="info" :closable="false" show-icon

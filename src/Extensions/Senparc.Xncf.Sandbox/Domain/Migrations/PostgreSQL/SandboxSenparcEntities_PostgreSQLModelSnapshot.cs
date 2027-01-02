@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxSenparcEntities_PostgreSQLModelSnapshot.cs
     File description: SandboxSenparcEntities_PostgreSQLModelSnapshot.cs implementation and project behavior.

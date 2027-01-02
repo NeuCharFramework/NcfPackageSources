@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinUser.cs
     File description: WeixinUser related implementation
@@ -18,6 +18,12 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
+
+    Modified by: Senparc - 20270102
+    Change description: Update existing follower subscription state from verified MessageHandler events.
 
 ----------------------------------------------------------------*/
 
@@ -96,6 +102,26 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         public void SetFollowerRemark(string remark)
         {
             Remark = remark;
+            UpdateTime();
+        }
+
+        /// <summary>
+        /// Updates subscription state from a verified official-account callback.
+        /// </summary>
+        public void SetSubscribeStatus(bool subscribed)
+        {
+            Subscribe = subscribed ? 1 : 0;
+            UpdateTime();
+        }
+
+        /// <summary>
+        /// Gets whether Weixin currently lists this follower on the official-account blacklist.
+        /// </summary>
+        public bool IsBlacklisted { get; private set; }
+
+        public void SetBlacklisted(bool blacklisted)
+        {
+            IsBlacklisted = blacklisted;
             UpdateTime();
         }
         /// <summary>

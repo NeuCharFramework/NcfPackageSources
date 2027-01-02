@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Senparc. Created 20261002: local fine-tuning administration. */
+/* Copyright (C) 2027 Senparc. Created 20261002: local fine-tuning administration. */
 var app = new Vue({
     el: "#app",
     data() {

@@ -52,4 +52,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>Pending approval {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>Active sessions {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>Leaving the token empty on the desktop generates a pairing code valid for 5 minutes. Verify the pairing code and source address before approving; session tokens are valid for 24 hours, are not shown in the background, and can be revoked at any time.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

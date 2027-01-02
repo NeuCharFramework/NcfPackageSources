@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.11</Version>
-		<PackageReleaseNotes>[2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
+		<Version>1.2.1-preview.54</Version>
+		<PackageReleaseNotes>[2027-01-02] Place pinned tabs before the left-scroll arrow and keep the arrow beside the scrolling tabs.
+		    [2027-01-02] Fix dark theme dropdown divider colors.
+		    [2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.
 		    [2026-07-05] v0.0.3 Updated module behavior and related support.
@@ -256,6 +258,62 @@
             9. Refined affected module integration behavior while preserving the existing public contract.
         [2026-12-28] Allow administrator password updates when post-quantum runtime is unavailable
         [2026-12-30] Align Senparc.CO2NET dependencies with current NCF package versions.
+        [2026-12-31] v1.2.1-preview.14 Fix Admin tab eviction, virtual page drafts, and iframe reconciliation.
+        1. Preserve open iframe documents and unsaved edits when the Admin tab limit evicts an older tab.
+        2. Fix virtual page creation, draft revision tracking, review and published Function rendering.
+        3. Keep live Admin iframe nodes outside Vue list reconciliation during tab eviction.
+[2027-01-02] Remove split-divider dark bands by keeping glow opacity monotonic from 75% to full near the center.
+		    [2027-01-02] Overlap split-divider color wings beneath the glowing drag line to remove hairline gaps.
+		    [2027-01-02] Tune split-divider glow opacity to 75% at 90%, 15% at 95%, then ease to full opacity at the center.
+		    [2027-01-02] Reverse split-divider glow wings so they fade from transparent outer edges toward opaque center line with eased final stops.
+		    [2027-01-02] Set split-divider glow gradient stops to 95% opacity at 10%, 90% at 80%, and transparent at the edge.
+		    [2027-01-02] Animate fixed split-divider glow wings by opacity only, with a clear center gap for the persistent glowing drag line.
+		    [2027-01-02] Fade fixed-shape split-divider color wings in without scaling and keep a visible glowing gap around the center line.
+		    [2027-01-02] Animate each split-divider color wing outward from zero width while keeping the bright center line above it.
+		    [2027-01-02] Make split-divider glow strongest beside the center line, fading outward independently in each tab color.
+		    [2027-01-02] Extend split-divider glow to about 15% of viewport width with distinct left and right tab colors.
+		    [2027-01-02] Replace broad split-divider halos with a narrow center line glowing in both tab accent colors.
+		    [2027-01-02] Animate split-divider radial light outward from the divider line while keeping its source bright.
+		    [2027-01-02] Replace linear split-divider washes with source-centered radial half-ellipse light and a slower falloff.
+		    [2027-01-02] Keep split-divider light brighter near the source and use a gradual multi-stop fade toward the outer edge.
+		    [2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
+		    [2027-01-02] Clip each split-divider glow to a one-sided half-ellipse with the straight edge aligned to its light source.
+		    [2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
+		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.
+		    [2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
+		    [2027-01-02] Show a midpoint beam for every saved split group and let each divider glow fully fade outward from its source line.
+		    [2027-01-02] Clip each split-divider glow to a one-sided half-ellipse with the straight edge aligned to its light source.
+		    [2027-01-02] Keep split-divider light fully bright after its 3.5-second expansion and tighten the glow around its source line.
+		    [2027-01-02] Extend the centered split beam to start directly at the tab accent band without a faded gap.
+		    [2027-01-02] Lengthen split-divider glow expansion and contraction to eight seconds with five-second holds, and stretch its ellipse vertically.
+		    [2027-01-02] Show the account dropdown arrow upward by default and downward while open.
+		    [2027-01-02] Replace duplicate split-tab icons with a single midpoint-colored vertical beam above the divider.
+		    [2027-01-02] Delay sticky parent-menu display until 80 percent of its title scrolls above the viewport.
+		    [2027-01-02] Move account and help controls into a fixed sidebar footer and shorten the menu search placeholder.
+		    [2027-01-02] Add a two-color, two-second breathing radial glow around the split resize divider.
+		    [2027-01-02] Show split markers on both tabs and lower them away from the split color transition.
+		    [2027-01-02] Reserve space above maximized Admin tabs so the breadcrumb label remains visible.
+		    [2027-01-02] Remove breadcrumb borders, fade accent backgrounds at the sides, and omit the extension-module container from tab paths.
+		    [2027-01-02] Center and deduplicate tab breadcrumbs; show both split-pane paths outward from the divider.
+		    [2027-01-02] Preserve square inner corners and split-marker stacking on selected tab groups.
+		    [2027-01-02] Show smooth parent-menu breadcrumbs above Admin tabs on hover and for the active tab.
+		    [2027-01-02] Keep Admin split-tab popovers above the pane divider.
+		    [2027-01-02] Refine split-tab glow alignment, stacking, and color transition.
+		    [2027-01-02] Float sidebar parent menus after most of the title is scrolled out.
+		    [2027-01-02] Persist adjusted split ratios for each Admin tab group.
+		    [2027-01-02] Fix sidebar sticky ancestor timing and keep the overlay inside the scrollbar viewport.
+		    [2027-01-02] Preserve multiple split tab groups and support pane pinning and drag-safe resizing.
+		    [2027-01-02] Keep scrolled-out parent menu levels visible in the Admin sidebar.
+		    [2027-01-02] Improve Admin tabs with reorder, side-by-side split panes, and adjustable split sizing.
+        [2027-01-02] v1.2.1-preview.46 Improve Admin tab reordering and split-pane resizing.
+        1. Add side-by-side split panes with adjustable sizing while preserving tab navigation behavior.
+        2. Aligned the module-reported version with the package version.
+        [2027-01-02] v1.2.1-preview.47 Refine Admin split-tab visual feedback and parent-menu breadcrumbs.
+        1. Tune split-divider glow, split markers, and parent-menu breadcrumbs across Admin tab layouts.
+        [2027-01-02] v1.2.1-preview.49 Refine Admin split-divider glow opacity and gradient animation.
+        1. Fade the fixed color wings toward the center line while retaining a clear gap around its persistent glow.
+        [2027-01-02] v1.2.1-preview.52 Refine Admin split-divider glow opacity and wing layering.
+        1. Keep glow opacity monotonic toward the center line and overlap the colored wings beneath the drag line.
 </PackageReleaseNotes>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
 		<!--<RazorLangVersion>2.0</RazorLangVersion>-->

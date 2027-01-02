@@ -65,6 +65,35 @@ test('embedded page content is revealed only after its Vue root mounts', functio
     assert.doesNotMatch(layout, /embeddedAdminContent\.removeAttribute\('v-cloak'\)/);
 });
 
+test('account and help controls stay in the sidebar footer outside menu scrolling', function () {
+    const layout = fs.readFileSync(
+        path.join(adminRoot, 'Areas/Admin/Pages/Shared/_Layout_Vue.cshtml'),
+        'utf8');
+    const sidebarStart = layout.indexOf('<el-aside');
+    const sidebarEnd = layout.indexOf('</el-aside>', sidebarStart);
+    const sidebar = layout.slice(sidebarStart, sidebarEnd);
+    const scrollbarEnd = sidebar.indexOf('</el-scrollbar>');
+    const footerStart = sidebar.indexOf('class="admin-nav-footer"');
+    const headerStart = layout.indexOf('<el-header class="admin-header">');
+    const headerEnd = layout.indexOf('</el-header>', headerStart);
+    const header = layout.slice(headerStart, headerEnd);
+    const store = fs.readFileSync(
+        path.join(adminRoot, 'wwwroot/js/Admin/store.js'),
+        'utf8');
+
+    assert.ok(sidebarStart >= 0);
+    assert.ok(scrollbarEnd >= 0);
+    assert.ok(footerStart > scrollbarEnd);
+    assert.match(sidebar, /admin-nav-account[\s\S]*Admin\.Layout\.Account/);
+    assert.match(sidebar, /admin-nav-help[\s\S]*ncf-doc-help/);
+    assert.match(sidebar, /visible-change="Store\.commit\('setAccountMenuVisible', \$event\)"/);
+    assert.match(sidebar, /Store\.state\.accountMenuVisible \? 'el-icon-arrow-down[\s\S]*: 'el-icon-arrow-up/);
+    assert.match(store, /accountMenuVisible: false/);
+    assert.match(store, /setAccountMenuVisible\(state, data\)[\s\S]*state\.accountMenuVisible = data/);
+    assert.match(layout, /placeholder="@AR\["Admin\.Nav\.Search"\]"/);
+    assert.doesNotMatch(header, /header-account|ncf-doc-help-header/);
+});
+
 test('standalone help does not repeat Vue layout styles', function () {
     const partial = fs.readFileSync(
         path.join(adminRoot, 'Areas/Admin/Pages/Shared/_DocHelpStandalone.cshtml'),

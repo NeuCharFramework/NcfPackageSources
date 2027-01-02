@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinClawConversationDto.cs
     File description: WeixinClawConversationDto.cs implementation and project behavior.

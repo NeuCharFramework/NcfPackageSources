@@ -634,14 +634,14 @@
   <data name="AiCreation.ModuleUnavailable" xml:space="preserve"><value>NeuChar Workflow no está habilitado.</value></data>
   <data name="AiCreation.NameRequired" xml:space="preserve"><value>Se requiere un nombre de flujo de trabajo.</value></data>
   <data name="AiCreation.MetadataTooLarge" xml:space="preserve"><value>El nombre o la descripción del flujo de trabajo supera el tamaño permitido.</value></data>
-  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>Los flujos creados por IA solo admiten actualmente un activador manual.</value></data>
+  <data name="AiCreation.TriggerNotAllowed" xml:space="preserve"><value>Los flujos creados por IA admiten un activador manual o un activador diario a hora fija.</value></data>
   <data name="AiCreation.GraphTooLarge" xml:space="preserve"><value>El grafo del flujo está vacío o supera el tamaño permitido.</value></data>
   <data name="AiCreation.SensitiveConfig" xml:space="preserve"><value>La creación de flujos con IA no puede proporcionar credenciales ni secretos de reanudación externa.</value></data>
   <data name="AiCreation.GraphLimit" xml:space="preserve"><value>Los flujos creados por IA están limitados a 30 nodos y 60 conexiones.</value></data>
-  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>El grafo debe contener exactamente un activador manual.</value></data>
+  <data name="AiCreation.ManualTriggerRequired" xml:space="preserve"><value>El grafo debe contener exactamente un activador que coincida con el tipo solicitado.</value></data>
   <data name="AiCreation.EndRequired" xml:space="preserve"><value>El grafo debe contener exactamente un nodo final.</value></data>
   <data name="AiCreation.NodeNotAllowed" xml:space="preserve"><value>Este tipo de nodo no está permitido en flujos creados por IA.</value></data>
-  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>Cada nodo creado por IA debe estar conectado desde el activador manual.</value></data>
+  <data name="AiCreation.DisconnectedNode" xml:space="preserve"><value>Cada nodo creado por IA debe estar conectado desde el activador.</value></data>
   <data name="AiCreation.FunctionReferenceRequired" xml:space="preserve"><value>Un nodo Function debe especificar moduleUid y functionKey.</value></data>
   <data name="AiCreation.FunctionNotFound" xml:space="preserve"><value>La Function solicitada no existe.</value></data>
   <data name="AiCreation.FunctionModuleUnavailable" xml:space="preserve"><value>El módulo de la Function no está habilitado.</value></data>
@@ -953,4 +953,5 @@
   <data name="Frontend.NeuCharWorkflow.DailyTime" xml:space="preserve"><value>Hora diaria</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZone" xml:space="preserve"><value>Zona horaria</value></data>
   <data name="Frontend.NeuCharWorkflow.TimeZoneHelp" xml:space="preserve"><value>Use un nombre de zona IANA, por ejemplo Asia/Shanghai.</value></data>
+  <data name="AiCreation.TriggerRequired" xml:space="preserve"><value>El grafo debe contener exactamente un activador que coincida con el tipo solicitado.</value></data>
 </root>

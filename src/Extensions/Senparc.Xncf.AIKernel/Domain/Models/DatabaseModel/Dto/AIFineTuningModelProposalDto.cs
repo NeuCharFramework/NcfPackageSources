@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: AIFineTuningModelProposalDto.cs
     File description: Fine-Tuning Model Proposal API response contract

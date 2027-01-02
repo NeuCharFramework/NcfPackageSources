@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinSenparcEntities.cs
     File description: Provides weixin senparc entities behavior for the module.
@@ -14,7 +14,7 @@
 
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinSenparcEntities.cs
     File description: WeixinSenparcEntities related implementation

@@ -9,7 +9,7 @@
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
             <span><i class="fa fa-code-fork"></i> @XR["MiniProgram.ReleaseTitle"]</span>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.miniprogram"></ncf-doc-help>
         </div>
         <el-alert type="warning" :closable="false" show-icon
                   title="@XR["MiniProgram.ReleaseSafety"]"></el-alert>
@@ -209,8 +209,8 @@
                                 this.resetReview();
                             } else if (handler === 'AuditStatusAjax') {
                                 const states = ['Approved', 'Rejected', 'Pending', 'Withdrawn', 'Delayed'];
-                                this.approved = data.status === 0 && !!data.auditid;
-                                this.auditId = this.approved ? String(data.auditid) : '';
+                                this.approved = data.status === 0 && typeof data.auditid === 'string' && !!data.auditid.trim();
+                                this.auditId = this.approved ? data.auditid : '';
                                 this.resultType = this.approved ? 'success' : data.status === 1 ? 'error' : 'warning';
                                 this.result = [data.auditid, states[data.status] ? ncfST('MiniProgram.' + states[data.status]) : ncfST('MiniProgram.OperationFailed'), data.reason].filter(Boolean).join(' · ');
                             } else if (handler === 'SubmitAuditAjax' && data.auditid) {
@@ -271,7 +271,8 @@
                         if (error !== 'cancel' && error !== 'close') throw error;
                         return;
                     }
-                    if (!this.approved || this.auditId !== payload.auditId || this.authorizerId !== payload.authorizerId) return;
+                    if (!this.approved || this.auditId !== payload.auditId || this.authorizerId !== payload.authorizerId
+                        || this.accountId !== payload.accountId || (gray && Number(this.grayPercentage) !== payload.grayPercentage)) return;
                     return this.post(gray ? 'GrayStartAjax' : 'ReleaseAjax', payload,
                         ncfST(gray ? 'MiniProgram.GrayStarted' : 'MiniProgram.ReleaseSucceeded'));
                 },

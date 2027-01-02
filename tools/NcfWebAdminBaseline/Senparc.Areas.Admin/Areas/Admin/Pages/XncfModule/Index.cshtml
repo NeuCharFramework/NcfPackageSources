@@ -24,10 +24,12 @@
                 <el-popconfirm placement="top" :title="handlerTips" @@on-confirm="handleSwitch">
                     <el-button size="mini" type="danger" slot="reference">{{handlerText}}</el-button>
                 </el-popconfirm>
+                <ncf-doc-help topic="modules.manage"></ncf-doc-help>
                 <ncf-doc-help topic="modules.publish"></ncf-doc-help>
             </div>
         </el-header>
         <el-main>
+            <el-alert type="info" :closable="false" show-icon title="@AR["Beginner.Modules"]" style="margin-bottom:12px;"></el-alert>
             <el-tabs v-model="activeTab" type="border-card" class="demo-tabs" @@tab-click="handleTabClick">
                 <el-tab-pane name="new">
                     <template #label>

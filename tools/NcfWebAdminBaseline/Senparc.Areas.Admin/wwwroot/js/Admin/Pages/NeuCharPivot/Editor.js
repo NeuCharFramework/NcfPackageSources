@@ -2,6 +2,8 @@
     const root = document.getElementById('pivot-page-editor');
     if (!root || typeof Vue === 'undefined') return;
     const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    const { readPageResponse } = window.NeuCharPivotUi;
+    const matchesPage = key => typeof key === 'string' && key.toLowerCase() === root.dataset.pageKey.toLowerCase();
 
     new Vue({
         el: root,
@@ -11,6 +13,11 @@
             submitting: false,
             publishing: false,
             revision: 0,
+            ready: false,
+            invalidMessage: root.dataset.invalid,
+            savedDefinition: '',
+            status: '',
+            changeSetId: '',
             definition: {
                 pageKey: root.dataset.pageKey || '',
                 title: root.dataset.title || '',
@@ -38,6 +45,19 @@
             ]
         },
         computed: {
+            busy() { return this.loading || this.saving || this.submitting || this.publishing; },
+            dirty() { return this.ready && (this.invalidUserIds || this.serialized() !== this.savedDefinition); },
+            invalidUserIds() {
+                const ids = this.definition.access?.userIds;
+                return !Array.isArray(ids) || ids.some(id => !Number.isInteger(id) || id <= 0 || id > 2147483647);
+            },
+            canTransition() { return this.ready && !this.busy && !this.dirty && this.revision > 0; },
+            canSave() {
+                return this.ready && !this.busy && !this.invalidUserIds &&
+                    (this.dirty || !['AwaitingApproval', 'Approved', 'Promoted'].includes(this.status));
+            },
+            canSubmit() { return this.canTransition && ['Draft', 'Planned'].includes(this.status); },
+            canPublish() { return this.canTransition && this.status === 'Approved'; },
             nodes() { return this.definition.nodes || []; },
             selected() { return this.findNode(this.nodes, this.selectedId); },
             functionNodes() {
@@ -103,11 +123,12 @@
                     if (!this.definition.access) {
                         this.$set(this.definition, 'access', { roleCodes: [], permissionCodes: [], userIds: [] });
                     }
-                    const ids = String(value || '')
-                        .split(',')
-                        .map(item => Number(String(item).trim()))
-                        .filter(item => Number.isInteger(item) && item > 0);
-                    this.$set(this.definition.access, 'userIds', Array.from(new Set(ids)));
+                    const text = String(value || '').trim();
+                    const ids = text ? text.split(/[,，]/).map(item => {
+                        const id = item.trim();
+                        return /^\d+$/.test(id) && Number(id) <= 2147483647 ? Number(id) : id;
+                    }) : [];
+                    this.$set(this.definition.access, 'userIds', ids);
                 }
             },
             selectedFunctionParameters() {
@@ -134,14 +155,18 @@
                                 this.definition.parameters.push(binding.value);
                             }
                         });
-                    } catch (_) { /* preserve the last valid binding while typing */ }
+                    } catch (error) { this.showMessage('error', error.message); }
                 }
             },
             columnsText: {
                 get() { return JSON.stringify((this.selected && this.selected.columns) || [], null, 2); },
                 set(value) {
                     if (!this.selected) return;
-                    try { this.selected.columns = JSON.parse(value || '[]'); } catch (_) { /* wait for valid JSON */ }
+                    try {
+                        const columns = JSON.parse(value || '[]');
+                        if (!Array.isArray(columns)) throw new Error(root.dataset.invalid);
+                        this.selected.columns = columns;
+                    } catch (error) { this.showMessage('error', error.message); }
                 }
             }
         },
@@ -149,7 +174,18 @@
             this.load();
             this.loadFunctions();
         },
+        mounted() {
+            window.addEventListener('beforeunload', this.confirmLeave);
+        },
+        beforeDestroy() {
+            window.removeEventListener('beforeunload', this.confirmLeave);
+        },
         methods: {
+            confirmLeave(event) {
+                if (!this.dirty && !this.saving) return;
+                event.preventDefault();
+                event.returnValue = true;
+            },
             showMessage(type, message) {
                 const text = String(message || '');
                 const api = this.$message;
@@ -176,22 +212,25 @@
             },
             async load() {
                 this.loading = true;
+                this.ready = false;
                 try {
-                    const response = await fetch(root.dataset.definitionUrl, { credentials: 'same-origin' });
-                    const body = await response.json();
-                    const payload = body && body.data ? body.data : body;
-                    this.definition = JSON.parse((payload && payload.definitionJson) || '{}');
-                    this.definition.pageKey = this.definition.pageKey ||
-                        (payload && payload.pageKey) ||
-                        root.dataset.pageKey ||
-                        '';
-                    this.definition.title = this.definition.title ||
-                        (payload && payload.title) ||
-                        root.dataset.title ||
-                        '';
+                    const response = await fetch(root.dataset.definitionUrl, { credentials: 'same-origin', cache: 'no-store' });
+                    const payload = await readPageResponse(response, '页面定义加载失败');
+                    const definition = JSON.parse(payload.definitionJson);
+                    if (!matchesPage(definition?.pageKey) || !Array.isArray(definition.nodes) ||
+                        !Number.isSafeInteger(payload.revision) || payload.revision < 0) {
+                        throw new Error(root.dataset.invalid);
+                    }
+                    this.definition = definition;
+                    this.definition.title ||= payload.title || root.dataset.title;
                     this.normalizeDefinition();
                     this.definition.parameters = this.definition.parameters || [];
-                    this.revision = Number((payload && payload.revision) || 0);
+                    this.revision = payload.revision;
+                    this.status = payload.status || '';
+                    this.changeSetId = payload.changeSetId || '';
+                    this.selectedId = '';
+                    this.savedDefinition = this.serialized();
+                    this.ready = true;
                 } catch (error) {
                     this.showMessage('error', this.errorMessage(error, '页面定义加载失败'));
                 } finally { this.loading = false; }
@@ -199,8 +238,7 @@
             async loadFunctions() {
                 try {
                     const response = await fetch(root.dataset.functionsUrl, { credentials: 'same-origin' });
-                    const body = await response.json();
-                    const payload = body && body.data ? body.data : body;
+                    const payload = await readPageResponse(response, 'Function 目录加载失败');
                     this.functions = Array.isArray(payload)
                         ? payload
                         : (Array.isArray(payload.functions) ? payload.functions : []);
@@ -216,7 +254,7 @@
             },
             addFunction() {
                 const node = this.createNode('Function');
-                const first = this.functions[0];
+                const first = this.functionGroups[0]?.functions[0];
                 if (first) {
                     node.moduleUid = first.moduleUid;
                     node.functionKey = first.functionKey;
@@ -333,7 +371,21 @@
                 }
             },
             setSelectedId(value) {
-                if (this.selected) this.$set(this.selected, 'id', value);
+                const node = this.selected;
+                if (!node || node.id === value) return;
+                if (!value.trim() || this.findNode(this.nodes, value)) {
+                    this.showMessage('error', root.dataset.invalid);
+                    return;
+                }
+                if (node.type === 'Function') {
+                    this.collectNodes(this.nodes, item => {
+                        for (const key of ['functionNodeId', 'sourceNodeId']) {
+                            if (item.properties?.[key] === node.id) this.$set(item.properties, key, value);
+                        }
+                    });
+                }
+                this.$set(node, 'id', value);
+                this.selectedId = value;
             },
             setAccessCodes(name, value) {
                 if (!this.definition.access) {
@@ -382,7 +434,7 @@
             },
             ensureNodeVisible(id) {
                 this.$nextTick(() => {
-                    const element = document.querySelector('[data-node-id="' + id + '"]');
+                    const element = document.querySelector('[data-node-id="' + CSS.escape(id) + '"]');
                     if (element) element.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 });
             },
@@ -390,48 +442,54 @@
                 return JSON.stringify(this.definition, null, 2);
             },
             async save() {
+                if (!this.canSave) return;
                 this.saving = true;
                 try {
+                    const definitionJson = this.serialized();
                     const response = await fetch(root.dataset.saveUrl, {
                         method: 'POST',
                         credentials: 'same-origin',
                         headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
-                        body: JSON.stringify({ pageKey: this.definition.pageKey, definitionJson: this.serialized() })
+                        body: JSON.stringify({ pageKey: root.dataset.pageKey, definitionJson, expectedRevision: this.revision })
                     });
-                    const body = await response.json();
-                    const payload = body && body.data ? body.data : body;
-                    if (!response.ok || body.success === false) {
-                        throw new Error(body.errorMessage || body.msg || '保存失败');
+                    const payload = await readPageResponse(response, root.dataset.saveFailed);
+                    if (!Number.isSafeInteger(payload.revision) || payload.revision <= this.revision) {
+                        throw new Error(root.dataset.saveFailed);
                     }
-                    this.revision = Number(payload.revision || 0);
-                    if (!this.revision) throw new Error('保存成功但服务器未返回 revision，请刷新页面后重试。');
-                    this.showMessage('success', '草稿已保存，请提交 ChangeSet 审批。');
+                    this.revision = payload.revision;
+                    this.status = payload.status;
+                    this.changeSetId = payload.changeSetId;
+                    this.savedDefinition = definitionJson;
+                    this.showMessage('success', root.dataset.saved);
                 } catch (error) { this.showMessage('error', this.errorMessage(error, '保存失败')); }
                 finally { this.saving = false; }
             },
-            async transition(url, label, state) {
-                if (!this.revision) { this.showMessage('warning', '请先保存草稿。'); return; }
+            async transition(url, state, message) {
+                if (this.dirty) { this.showMessage('warning', root.dataset.saveFirst); return; }
+                if (state === 'submitting' ? !this.canSubmit : !this.canPublish) return;
                 this[state] = true;
                 try {
                     const response = await fetch(url + '&revision=' + encodeURIComponent(this.revision), {
                         method: 'POST', credentials: 'same-origin',
                         headers: { 'RequestVerificationToken': token }
                     });
-                    const body = await response.json();
-                    const payload = body && body.data ? body.data : body;
-                    if (!response.ok || body.success === false) {
-                        throw new Error(body.errorMessage || body.msg || label + '失败');
-                    }
-                    this.showMessage('success', payload.message || body.message || label + '成功');
-                } catch (error) { this.showMessage('error', this.errorMessage(error, label + '失败')); }
+                    const payload = await readPageResponse(response, root.dataset.failed);
+                    if (payload.success !== true || !payload.status) throw new Error(root.dataset.failed);
+                    this.status = payload.status;
+                    this.showMessage('success', payload.message || message);
+                } catch (error) { this.showMessage('error', this.errorMessage(error, root.dataset.failed)); }
                 finally { this[state] = false; }
             },
-            submit() { this.transition(root.dataset.submitUrl, '提交审批', 'submitting'); },
-            publish() { this.transition(root.dataset.publishUrl, '发布', 'publishing'); },
+            submit() { return this.transition(root.dataset.submitUrl, 'submitting', root.dataset.submitted); },
+            publish() { return this.transition(root.dataset.publishUrl, 'publishing', root.dataset.published); },
             importJson() {
                 try {
                     const parsed = JSON.parse(this.jsonText);
-                    if (!parsed.pageKey || !Array.isArray(parsed.nodes)) throw new Error('JSON 缺少 pageKey 或 nodes');
+                    if (!matchesPage(parsed.pageKey) || !Array.isArray(parsed.nodes) ||
+                        (parsed.access && ['roleCodes', 'permissionCodes', 'userIds'].some(key =>
+                            key in parsed.access && !Array.isArray(parsed.access[key])))) {
+                        throw new Error(root.dataset.invalid);
+                    }
                     this.definition = parsed;
                     this.normalizeDefinition();
                     this.showJson = false;

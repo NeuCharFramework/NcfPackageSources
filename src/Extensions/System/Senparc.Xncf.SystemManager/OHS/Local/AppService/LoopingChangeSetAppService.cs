@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LoopingChangeSetAppService.cs
     File description: Admin Proposal/ChangeSet application service

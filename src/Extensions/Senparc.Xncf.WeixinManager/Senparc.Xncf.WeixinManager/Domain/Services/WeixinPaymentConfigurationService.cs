@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPaymentConfigurationService.cs
     File description: Operator-facing WeChat Pay merchant configuration checks.

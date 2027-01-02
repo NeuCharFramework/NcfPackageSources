@@ -52,4 +52,5 @@
   <data name="Frontend.DesktopBridge.PendingApprovalValue" xml:space="preserve"><value>Aprobación pendiente {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.ActiveSessionsValue" xml:space="preserve"><value>Sesiones activas {0}</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
   <data name="Frontend.DesktopBridge.LeavingTheTokenEmptyOnTheDesktopGeneratesAPairingCodeValid" xml:space="preserve"><value>Si dejas vacío el token en el escritorio, se genera un código de emparejamiento válido durante 5 minutos. Verifica el código y la dirección de origen antes de aprobar; los tokens de sesión son válidos durante 24 horas, no se muestran en segundo plano y se pueden revocar en cualquier momento.</value><comment>Auto-completed for locale parity using the neutral fallback.</comment></data>
+  <data name="Frontend.DesktopBridge.Refresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

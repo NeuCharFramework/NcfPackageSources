@@ -1,8 +1,19 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.CapabilitiesModel
 @using Senparc.Xncf.WeixinManager.Domain.Capabilities
+@using System.Text.Json
 @{
     ViewData["Title"] = XR["Capability.Title"];
+    Dictionary<string, string> Labels<T>(string prefix) where T : struct, Enum
+    {
+        var labels = new Dictionary<string, string>();
+        foreach (var value in Enum.GetValues<T>())
+        {
+            var text = XR[prefix + "." + value].Value;
+            labels[value.ToString()] = labels[Convert.ToInt32(value).ToString()] = text;
+        }
+        return labels;
+    }
 }
 @await Html.PartialAsync("_DocHelpStandalone", "weixin.overview")
 @section HeaderContent {
@@ -12,6 +23,7 @@
 <div class="x_panel">
     <div class="x_title"><h2>@XR["Capability.Title"]</h2><div class="clearfix"></div></div>
     <div class="x_content">
+        <p class="text-muted">@XR["Beginner.Capabilities"]</p>
         <p class="text-muted">@XR["Capability.Hint"]</p>
         <table class="table table-bordered">
             <thead>
@@ -20,17 +32,32 @@
                     <th>@XR["Capability.ApiClasses"]</th>
                     <th>@XR["Capability.Methods"]</th>
                     <th>@XR["Capability.Delivered"]</th>
+                    <th>@XR["Status.Partial"]</th>
+                    <th>@XR["Status.Planned"]</th>
                     <th>@XR["Capability.Gaps"]</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="summary in summaries" :key="summary.platform">
-                    <td>{{summary.platform}}</td>
-                    <td>{{summary.apiClasses}}</td>
-                    <td>{{summary.methods}}</td>
-                    <td>{{summary.delivered}}</td>
-                    <td>{{summary.gaps}}</td>
-                </tr>
+                @foreach (var summary in Model.Summaries)
+                {
+                    <tr>
+                        <td><a href="@WeixinPlatformHubCatalog.BuildUrl(WeixinPlatformHubCatalog.Require(summary.Platform.ToString()), Model.Uid)">@XR["Platform." + summary.Platform]</a></td>
+                        <td>@summary.ApiClasses</td>
+                        <td>@summary.Methods</td>
+                        @foreach (var (state, count) in new[] {
+                            (WeixinImplementationStatus.Implemented, summary.Delivered),
+                            (WeixinImplementationStatus.Partial, summary.Partial),
+                            (WeixinImplementationStatus.Planned, summary.Planned),
+                            (WeixinImplementationStatus.SdkGap, summary.Gaps) })
+                        {
+                            <td>
+                                <button type="button" class="btn btn-link btn-sm" :disabled="loading || @count === 0"
+                                        aria-label="@XR["Platform." + summary.Platform] · @XR["Status." + state] · @count"
+                                        @@click="drillDown('@summary.Platform', '@state')">@count</button>
+                            </td>
+                        }
+                    </tr>
+                }
             </tbody>
         </table>
 
@@ -56,7 +83,7 @@
                     <option value="@p">@XR["Risk." + p]</option>
                 }
             </select>
-            <input v-model="keyword" class="form-control" placeholder="@XR["Capability.Keyword"]" />
+            <input v-model="keyword" class="form-control" placeholder="@XR["Capability.Keyword"]" @@keyup.enter="search" />
             <button type="button" class="btn btn-primary" :disabled="loading" @@click="search">
                 <i v-if="loading" class="el-icon-loading"></i>@XR["Capability.Search"]
             </button>
@@ -75,14 +102,17 @@
                 </thead>
                 <tbody>
                         <tr v-for="item in items" :key="item.apiClass + item.platform">
-                            <td>{{item.platform}}</td>
+                            <td>{{platformLabels[item.platform]}}</td>
                             <td>
                                 {{item.apiClass}}
                                 <div v-if="item.note" class="text-danger"><small>{{item.note}}</small></div>
                             </td>
                             <td>{{item.methodCount}}</td>
-                            <td>{{item.risk}}</td>
-                            <td>{{item.status}}</td>
+                            <td>{{riskLabels[item.risk]}}</td>
+                            <td>
+                                {{statusLabels[item.status]}}
+                                <a v-if="item.page" :href="workspaceUrl(item)" class="btn btn-link btn-sm">@XR["PlatformHub.Enter"]</a>
+                            </td>
                         </tr>
                 </tbody>
             </table>
@@ -102,7 +132,10 @@
         new Vue({
             el: '#weixin-capabilities-app',
             data: {
-                summaries: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Summaries, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
+                platformLabels: @Html.Raw(JsonSerializer.Serialize(Labels<WeixinPlatformKind>("Platform"))),
+                statusLabels: @Html.Raw(JsonSerializer.Serialize(Labels<WeixinImplementationStatus>("Status"))),
+                riskLabels: @Html.Raw(JsonSerializer.Serialize(Labels<WeixinRiskLevel>("Risk"))),
+                loadFailed: @Html.Raw(JsonSerializer.Serialize(XR["Capability.LoadFailed"].Value)),
                 items: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))),
                 platform: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Platform?.ToString() ?? "")),
                 status: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Status?.ToString() ?? "")),
@@ -114,11 +147,24 @@
                 loading: false
             },
             methods: {
+                workspaceUrl: function (item) {
+                    const uid = @Html.Raw(JsonSerializer.Serialize(Model.Uid));
+                    return '/Admin/WeixinManager/' + item.page + '?uid=' + encodeURIComponent(uid)
+                        + (item.page === 'TokenHealth' ? '&platform=' + encodeURIComponent(item.platform) : '');
+                },
+                drillDown: function (platform, status) {
+                    if (this.loading) return;
+                    this.platform = platform;
+                    this.status = status;
+                    this.risk = this.keyword = '';
+                    return this.search();
+                },
                 search: function () { return this.changePage(1); },
                 changePage: function (page) {
                     var self = this;
+                    if (self.loading) return;
                     self.loading = true;
-                    var query = '?handler=Ajax&uid=@Model.Uid&pageIndex=' + page
+                    var query = '?handler=Ajax&uid=' + encodeURIComponent(@Html.Raw(JsonSerializer.Serialize(Model.Uid))) + '&pageIndex=' + page
                         + '&platform=' + encodeURIComponent(self.platform || '')
                         + '&status=' + encodeURIComponent(self.status || '')
                         + '&risk=' + encodeURIComponent(self.risk || '')
@@ -126,14 +172,13 @@
                     return service.get('@Url.Page("Capabilities")' + query, { customAlert: true })
                         .then(function (response) {
                             var body = response.data || {};
-                            if (!body.success) throw new Error(body.msg || '加载能力矩阵失败。');
-                            self.summaries = body.data.summaries || [];
+                            if (!body.success) throw new Error(self.loadFailed);
                             self.items = body.data.items || [];
                             self.total = body.data.total || 0;
                             self.pageIndex = body.data.pageIndex || 1;
                             self.totalPages = body.data.totalPages || 1;
                         })
-                        .catch(function (error) { self.$message.error(error.message || '加载能力矩阵失败。'); })
+                        .catch(function () { self.items = []; self.$message.error(self.loadFailed); })
                         .finally(function () { self.loading = false; });
                 }
             }

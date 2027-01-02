@@ -64,7 +64,7 @@ body {
 }
 
 .el-menu-item.is-active {
-    background: linear-gradient(135deg, rgba(102, 126, 234, .92), rgba(118, 75, 162, .92)) !important;
+    background: linear-gradient(135deg, var(--admin-nav-xncf-color, #667eea), rgba(118, 75, 162, .92)) !important;
     box-shadow: 0 6px 16px rgba(31, 45, 61, .18);
     color: #fff !important;
 }

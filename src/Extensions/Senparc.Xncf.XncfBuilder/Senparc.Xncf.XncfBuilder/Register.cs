@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: module registration and initialization logic
@@ -42,6 +42,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Merge branch 'Developer' of https://github.com/NeuCharFramework/NcfPackageSources into Developer
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.4-preview.5 Align the module-reported version with the package version.
 
 ----------------------------------------------------------------*/
 
@@ -90,7 +93,7 @@ namespace Senparc.Xncf.XncfBuilder
 
         public override string Uid => "C2E1F87F-2DCE-4921-87CE-36923ED0D6EA";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.4-preview.5";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

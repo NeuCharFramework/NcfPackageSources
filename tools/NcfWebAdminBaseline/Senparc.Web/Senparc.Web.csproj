@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<!--<TargetFramework>net5.0</TargetFramework>-->
-		<Version>1.1.0-preview.7</Version>
+		<Version>1.1.1-preview.8</Version>
 		<PackageReleaseNotes>		    [2026-07-01] v0.21.5 Dependency update from Senparc.Xncf.AgentsManager to 0.11.0-preview2
 		    [2026-07-02] v0.21.5 Updated module behavior and related support.
 		    1. Updated module behavior and related support.
@@ -144,6 +144,9 @@
 		    3. Aligned the shared Senparc.AI AgentKernel package integration for compatible AI runtime builds.
 		    4. Synchronized user-facing localization resources across supported cultures while preserving placeholders.
 		    5. Refined affected module integration behavior while preserving the existing public contract.
+		    [2026-12-31] v1.1.1-preview.8 Dependency update from Senparc.Areas.Admin to 1.2.1-preview.14
+		    1. Kept project references compatible with the updated Senparc.Areas.Admin contract.
+		    2. Aligned compatibility with updated AgentsManager, WeixinManager, NeuCharWorkflow and AIKernel packages.
 </PackageReleaseNotes>
 		<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 		<TypeScriptToolsVersion>4.1</TypeScriptToolsVersion>

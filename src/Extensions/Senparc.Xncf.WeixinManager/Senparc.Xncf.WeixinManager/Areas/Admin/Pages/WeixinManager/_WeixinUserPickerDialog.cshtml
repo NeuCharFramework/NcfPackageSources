@@ -1,0 +1,33 @@
+<el-dialog :title="ncfST('Picker.UserTitle')" :visible.sync="userPickerVisible" width="720px" append-to-body>
+    <div class="weixin-picker-toolbar">
+        <el-input v-model="userPickerKeyword" size="small" clearable
+                  :placeholder="ncfST('User.FilterKeyword')"
+                  @@keyup.enter.native="searchUserPicker" @@clear="searchUserPicker"></el-input>
+        <el-button size="small" type="primary" :loading="userPickerLoading" @@click="searchUserPicker">
+            {{ ncfST('User.Search') }}
+        </el-button>
+    </div>
+    <el-table :data="userPickerItems" border v-loading="userPickerLoading" @@selection-change="onUserPickerSelectionChange">
+        <el-table-column v-if="userPickerMultiple" type="selection" width="45"></el-table-column>
+        <el-table-column prop="nickName" :label="ncfST('Picker.NickName')" min-width="120"></el-table-column>
+        <el-table-column prop="remark" :label="ncfST('Picker.Remark')" min-width="120"></el-table-column>
+        <el-table-column prop="openId" label="OpenId" min-width="220"></el-table-column>
+        <el-table-column v-if="!userPickerMultiple" :label="ncfST('Frontend.WeixinManager.Actions')" width="90">
+            <template slot-scope="scope">
+                <el-button size="mini" type="primary" @@click="chooseUserPickerItem(scope.row)">
+                    {{ ncfST('Picker.Use') }}
+                </el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+    <el-pagination layout="total, prev, pager, next"
+                   :total="userPickerTotal"
+                   :page-size="userPickerPageSize"
+                   :current-page.sync="userPickerPage"
+                   @@current-change="loadUserPicker"></el-pagination>
+    <el-empty v-if="!userPickerLoading && !userPickerItems.length" :description="ncfST('Picker.UserEmpty')"></el-empty>
+    <span slot="footer">
+        <el-button @@click="userPickerVisible=false">{{ ncfST('Operations.Cancel') }}</el-button>
+        <el-button v-if="userPickerMultiple" type="primary" @@click="confirmUserPicker">{{ ncfST('Picker.UseSelected') }}</el-button>
+    </span>
+</el-dialog>

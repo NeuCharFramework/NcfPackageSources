@@ -13,8 +13,10 @@
 }
 <div>
     <div class="admin-user-info">
+        <el-alert type="info" :closable="false" show-icon title="@AR["Beginner.AdminUsers"]" style="margin-bottom:12px;"></el-alert>
         <div class="filter-container">
             <el-button class="filter-item" v-has="['admin-add']" type="primary" icon="el-icon-plus" @@click="handleEdit">@AR["Common.增加"]</el-button>
+            <ncf-doc-help topic="admin.users"></ncf-doc-help>
         </div>
         <el-table :data="tableData"
                   border

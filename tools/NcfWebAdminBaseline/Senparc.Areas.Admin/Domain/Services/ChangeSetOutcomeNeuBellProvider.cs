@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: ChangeSetOutcomeNeuBellProvider.cs
     File description: Owner-targeted ChangeSet approval outcome notifications

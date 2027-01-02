@@ -1589,13 +1589,13 @@
   <data name="Frontend.Admin.ValueDevicePairingRequestsAreWaitingForReview" xml:space="preserve"><value>Hay {0} solicitudes de emparejamiento de dispositivos pendientes de revisión.</value></data>
   <data name="Frontend.Admin.ThereAreNoPendingDevicePairingRequests" xml:space="preserve"><value>No hay solicitudes de emparejamiento de dispositivos pendientes.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Capabilities.Description" xml:space="preserve"><value>Enumera los activadores, nodos y FunctionRender seguros disponibles para crear flujos de trabajo con IA. Llámalo antes de diseñar el grafo.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Valida un grafo de flujo seguro sin guardarlo. El grafo debe contener un activador manual y un nodo final.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Validate.Description" xml:space="preserve"><value>Valida un grafo de flujo seguro sin guardarlo. El grafo debe contener un activador coincidente y un nodo final.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Create.Description" xml:space="preserve"><value>Crea y puede activar un flujo de trabajo validado. Esta operación siempre requiere aprobación explícita del administrador.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Name" xml:space="preserve"><value>Nombre del flujo de trabajo, como máximo 200 caracteres.</value></data>
   <data name="NeuCharChat.WorkflowCreation.DescriptionField" xml:space="preserve"><value>Descripción opcional del flujo de trabajo.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>Los flujos creados por IA solo admiten actualmente un activador manual.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Trigger" xml:space="preserve"><value>Use manual para flujos lanzados por un operador, o interval con una programación diaria a hora fija.</value></data>
   <data name="NeuCharChat.WorkflowCreation.Graph" xml:space="preserve"><value>Grafo JSON con nodes y edges. Usa los tipos de nodo y referencias FunctionRender devueltos por workflow_get_creation_capabilities.</value></data>
-  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Activar después de crear. Los flujos manuales siguen requiriendo ejecución por parte de un operador.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.Enabled" xml:space="preserve"><value>Activar después de crear. Los flujos diarios se inician automáticamente a la hora configurada.</value></data>
   <data name="NeuCharChat.OllamaToolSupportRequired" xml:space="preserve"><value>El modelo Ollama {0} no admite llamadas a herramientas. Cambie al modo de chat Simple o seleccione un modelo que declare la capacidad tools.</value></data>
   <data name="NeuCharChat.PromptShotting" xml:space="preserve"><value>Prueba de prompt</value></data>
   <data name="NeuCharChat.PromptShotting.Range" xml:space="preserve"><value>Seleccionar campo</value></data>
@@ -1646,6 +1646,12 @@
   <data name="NeuCharChat.Command.AnalyzeSystemLogs.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Introduce una pregunta de análisis</value></data>
   <data name="NeuCharChat.Command.HelpHint" xml:space="preserve"><value>Mostrar comandos disponibles</value></data>
   <data name="NeuCharChat.Timeline.Process" xml:space="preserve"><value>Proceso de ejecución</value></data>
+  <data name="NeuCharChat.ResponseSegment.Jump" xml:space="preserve"><value>Salida {0} · Ver trayectoria</value></data>
+  <data name="NeuCharChat.ResponseSegment.Final" xml:space="preserve"><value>Salida final · Ver trayectoria</value></data>
+  <data name="NeuCharChat.ResponseSegment.Confirmed" xml:space="preserve"><value>Salida completada {0} · Ver trayectoria</value></data>
+  <data name="NeuCharChat.ResponseSegment.Expand" xml:space="preserve"><value>Mostrar las {0} salidas anteriores</value></data>
+  <data name="NeuCharChat.ResponseSegment.Collapse" xml:space="preserve"><value>Ocultar las {0} salidas anteriores</value></data>
+  <data name="NeuCharChat.ResponseSegment.TraceNumber" xml:space="preserve"><value>Salida {0}</value></data>
   <data name="NeuCharChat.Command.MaxTokenHint" xml:space="preserve"><value>Rango 256–1000000; sujeto al límite del modelo</value></data>
   <data name="NeuCharChat.Command.MaxTokenRangeError" xml:space="preserve"><value>maxtoken debe ser un entero entre 256 y 1000000.</value></data>
   <data name="NeuCharChat.Command.Shortcuts" xml:space="preserve"><value>↑↓ navegar · Tab/Enter elegir · 1–9 selección rápida</value></data>
@@ -1694,4 +1700,5 @@
   <data name="NeuCharChat.RunOutcomeUnknown" xml:space="preserve"><value>Se perdió la conexión y se desconoce el resultado. Revise la conversación y la trayectoria antes de reenviar; las herramientas podrían haberse ejecutado.</value></data>
   <data name="NeuCharChat.HandoffUploading" xml:space="preserve"><value>Espere a que termine la carga del archivo antes de cambiar de página.</value></data>
   <data name="NeuCharChat.HandoffFailed" xml:space="preserve"><value>No se pudo restaurar el borrador. Consulte la ventana original.</value></data>
+  <data name="NeuCharChat.WorkflowCreation.TriggerConfig" xml:space="preserve"><value>Obligatorio para activadores interval. Use {"scheduleMode":"daily","dailyHour":9,"dailyMinute":0,"timeZone":"Asia/Shanghai"}.</value></data>
 </root>

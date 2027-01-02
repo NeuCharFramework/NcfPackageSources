@@ -1,5 +1,5 @@
 /*----------------------------------------------------------------
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: KnowledgeBaseChatToolAppService.cs
     File description: Provides KnowledgeBase chat-tool integration and parameter options.

@@ -1,0 +1,237 @@
+@page
+@model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Blacklist.IndexModel
+@{
+    ViewData["Title"] = XR["Blacklist.Title"];
+    Layout = "_Layout_Vue";
+}
+
+@section breadcrumbs {
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.ExtensionModules"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Frontend.WeixinManager.WeixinManagement"]</el-breadcrumb-item>
+    <el-breadcrumb-item>@XR["Blacklist.Title"]</el-breadcrumb-item>
+}
+
+<div id="weixin-blacklist-app" v-cloak class="weixin-manager-page">
+    <el-card shadow="never">
+        <div slot="header" class="weixin-manager-card-header">
+            <span>@XR["Blacklist.Title"]</span>
+            <ncf-doc-help topic="weixin.blacklist"></ncf-doc-help>
+        </div>
+        <el-alert type="info" :closable="false" show-icon :title="ncfST('Blacklist.CertifiedOnly')" class="blacklist-alert"></el-alert>
+        <div class="blacklist-toolbar">
+            <select v-model.number="accountId" class="el-input__inner" @@change="reload">
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id">@account.Name (@account.AppId)</option>
+                }
+            </select>
+            @{
+                ViewData["WeixinAccountActionsSettingsUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsNewUrl"] = $"/Admin/WeixinManager/MpAccount?uid={Model.Uid}";
+                ViewData["WeixinAccountActionsHasAccounts"] = Model.Accounts.Count > 0;
+            }
+            @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
+            <el-input v-model="keyword" size="small" clearable :placeholder="ncfST('User.FilterKeyword')"
+                      @@keyup.enter.native="reload" @@clear="reload"></el-input>
+            <el-button size="small" type="primary" icon="el-icon-search" :loading="loading" @@click="reload">
+                {{ ncfST('User.Search') }}
+            </el-button>
+            <el-button size="small" type="primary" :loading="syncing" @@click="syncRemote">
+                {{ ncfST('Blacklist.Sync') }}
+            </el-button>
+            <el-button size="small" @@click="loadRemote">{{ ncfST('Blacklist.LoadRemote') }}</el-button>
+            <el-button size="small" type="danger" :disabled="!multipleSelection.length" :loading="saving" @@click="apply(false)">
+                {{ ncfST('Blacklist.Add') }}
+            </el-button>
+            <el-button size="small" type="warning" :disabled="!multipleSelection.length" :loading="saving" @@click="apply(true)">
+                {{ ncfST('Blacklist.Remove') }}
+            </el-button>
+            <a class="el-button el-button--small" :href="userPageUrl">{{ ncfST('Area.WeixinManager.Users') }}</a>
+        </div>
+        <el-form inline class="blacklist-add-form">
+            <el-input v-model="openIdText" type="textarea" :rows="2" :placeholder="ncfST('Blacklist.OpenIdHint')"></el-input>
+            <el-button size="small" type="danger" :loading="saving" @@click="applyOpenIds(false)">{{ ncfST('Blacklist.Add') }}</el-button>
+            <el-button size="small" type="warning" :loading="saving" @@click="applyOpenIds(true)">{{ ncfST('Blacklist.Remove') }}</el-button>
+        </el-form>
+        <el-alert v-if="summary" :type="summaryError ? 'error' : 'success'" :title="summary" show-icon :closable="false" class="blacklist-alert"></el-alert>
+        <el-table :data="items" border stripe v-loading="loading" @@selection-change="rows => multipleSelection = rows">
+            <el-table-column type="selection" width="42"></el-table-column>
+            <el-table-column prop="openId" label="OpenId" min-width="220"></el-table-column>
+            <el-table-column :label="ncfST('Frontend.WeixinManager.Nickname')" min-width="140">
+                <template slot-scope="scope">{{ scope.row.remark || scope.row.nickName || scope.row.openId }}</template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Frontend.WeixinManager.FollowStatus')" width="110">
+                <template slot-scope="scope">
+                    {{ scope.row.subscribe == 1 ? ncfST('Frontend.WeixinManager.Following') : ncfST('Frontend.WeixinManager.NotFollowing') }}
+                </template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Blacklist.LocalRecord')" width="110">
+                <template slot-scope="scope">
+                    {{ scope.row.localRecord ? ncfST('Blacklist.LocalYes') : ncfST('Blacklist.LocalNo') }}
+                </template>
+            </el-table-column>
+            <el-table-column :label="ncfST('Frontend.WeixinManager.Actions')" width="160">
+                <template slot-scope="scope">
+                    <el-button size="mini" type="warning" @@click="applyOne(scope.row, true)">{{ ncfST('Blacklist.Remove') }}</el-button>
+                </template>
+            </el-table-column>
+        </el-table>
+        <el-empty v-if="!loading && !items.length" :description="ncfST('Blacklist.Empty')"></el-empty>
+        <el-pagination v-if="!remoteView" layout="total,prev,pager,next" :total="total" :current-page="pageIndex"
+                       :page-size="pageSize" @@current-change="changePage"></el-pagination>
+    </el-card>
+</div>
+
+@section HeaderContent {
+    @await Html.PartialAsync("_WeixinManagerPageStyles")
+    <style>
+        .blacklist-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+        .blacklist-toolbar > .el-input__inner { width:240px; }
+        .blacklist-toolbar > .el-input { width:220px; }
+        .blacklist-add-form { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; margin-bottom:12px; }
+        .blacklist-add-form .el-textarea { width:min(520px, 100%); }
+        .blacklist-alert { margin-bottom:12px; }
+        @@media(max-width:800px) { .blacklist-toolbar > .el-input__inner, .blacklist-toolbar > .el-input, .blacklist-add-form .el-textarea { width:100%; } }
+    </style>
+}
+
+@section scripts {
+    @await Html.PartialAsync("_WeixinManagerLocalizationScripts")
+    <script>
+        new Vue({
+            el: '#weixin-blacklist-app',
+            data: {
+                accountId: @Model.AccountId,
+                keyword: '',
+                items: [],
+                total: 0,
+                pageIndex: 1,
+                pageSize: 20,
+                loading: false,
+                syncing: false,
+                saving: false,
+                remoteView: false,
+                multipleSelection: [],
+                openIdText: '',
+                summary: '',
+                summaryError: false,
+                uid: '@Model.Uid'
+            },
+            computed: {
+                userPageUrl() {
+                    return '/Admin/WeixinManager/WeixinUser?uid=' + encodeURIComponent(this.uid)
+                        + (this.accountId ? '&mpId=' + encodeURIComponent(this.accountId) : '');
+                }
+            },
+            created() { this.reload(); },
+            methods: {
+                check(response) {
+                    const body = (response && response.data) || response || {};
+                    if (!body.success) throw new Error(body.msg || ncfST('Blacklist.LoadFailed'));
+                    return body.data || {};
+                },
+                readError(error) {
+                    return (error && (error.message || error.msg || (error.data && error.data.msg)))
+                        || ncfST('Blacklist.LoadFailed');
+                },
+                reload() {
+                    this.pageIndex = 1;
+                    this.remoteView = false;
+                    return this.loadLocal();
+                },
+                changePage(page) {
+                    this.pageIndex = page;
+                    return this.loadLocal();
+                },
+                loadLocal() {
+                    if (!this.accountId) return Promise.resolve();
+                    this.loading = true;
+                    const query = '@Url.Page("Index")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&keyword=' + encodeURIComponent(this.keyword || '')
+                        + '&pageIndex=' + encodeURIComponent(this.pageIndex)
+                        + '&pageSize=' + encodeURIComponent(this.pageSize);
+                    return service.get(query, { customAlert: true }).then(response => {
+                        const data = this.check(response);
+                        this.items = data.items || [];
+                        this.total = data.total || 0;
+                    }).catch(error => {
+                        this.$message.error(this.readError(error));
+                    }).finally(() => { this.loading = false; });
+                },
+                loadRemote() {
+                    if (!this.accountId) return;
+                    this.loading = true;
+                    this.remoteView = true;
+                    const query = '@Url.Page("Index")?handler=ListAjax&uid=@Model.Uid'
+                        + '&accountId=' + encodeURIComponent(this.accountId)
+                        + '&keyword=' + encodeURIComponent(this.keyword || '')
+                        + '&remote=true';
+                    return service.get(query, { customAlert: true }).then(response => {
+                        const data = this.check(response);
+                        this.items = data.items || [];
+                        this.total = data.total || 0;
+                    }).catch(error => {
+                        this.$message.error(this.readError(error));
+                    }).finally(() => { this.loading = false; });
+                },
+                syncRemote() {
+                    if (!this.accountId || this.syncing) return;
+                    this.syncing = true;
+                    this.summary = '';
+                    const form = new FormData();
+                    form.append('accountId', this.accountId);
+                    return service.post('@Url.Page("Index")?handler=SyncAjax&uid=@Model.Uid', form, { customAlert: true })
+                        .then(response => {
+                            const data = this.check(response);
+                            this.summaryError = false;
+                            this.summary = ncfST('Blacklist.Synced', data.remoteCount || 0, data.marked || 0, data.cleared || 0, data.missingLocal || 0);
+                            return this.reload();
+                        }).catch(error => {
+                            this.summaryError = true;
+                            this.summary = error.message || ncfST('Blacklist.LoadFailed');
+                        }).finally(() => { this.syncing = false; });
+                },
+                apply(remove) {
+                    return this.submitApply(remove, this.multipleSelection.map(item => item.id).filter(id => id > 0),
+                        this.multipleSelection.filter(item => !item.id).map(item => item.openId).join('\n'));
+                },
+                applyOne(row, remove) {
+                    return this.submitApply(remove, row.id ? [row.id] : [], row.id ? '' : row.openId);
+                },
+                applyOpenIds(remove) {
+                    return this.submitApply(remove, [], this.openIdText);
+                },
+                async submitApply(remove, userIds, openIds) {
+                    if (!this.accountId || this.saving) return;
+                    if ((!userIds || !userIds.length) && !(openIds || '').trim()) {
+                        this.$message.warning(ncfST('Blacklist.NoSelected'));
+                        return;
+                    }
+                    try {
+                        await this.$confirm(ncfST(remove ? 'Blacklist.RemoveConfirm' : 'Blacklist.AddConfirm'),
+                            ncfST('Blacklist.Title'), { type: 'warning' });
+                    } catch (error) {
+                        return;
+                    }
+                    this.saving = true;
+                    const form = new FormData();
+                    form.append('accountId', this.accountId);
+                    form.append('remove', remove);
+                    form.append('openIds', openIds || '');
+                    (userIds || []).forEach(id => form.append('userIds', id));
+                    try {
+                        const data = this.check(await service.post('@Url.Page("Index")?handler=ApplyAjax&uid=@Model.Uid', form, { customAlert: true }));
+                        this.$message.success(ncfST(remove ? 'Blacklist.Removed' : 'Blacklist.Added', data.count || 0));
+                        this.openIdText = '';
+                        return this.remoteView ? this.loadRemote() : this.loadLocal();
+                    } catch (error) {
+                        this.$message.error(error.message || ncfST('Blacklist.OperationFailed'));
+                    } finally {
+                        this.saving = false;
+                    }
+                }
+            }
+        });
+    </script>
+}

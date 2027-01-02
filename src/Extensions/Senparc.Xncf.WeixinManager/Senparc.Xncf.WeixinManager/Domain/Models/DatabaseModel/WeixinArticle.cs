@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinArticle.cs
     File description: Stores an official-account article aggregate.
 
     Created by: Senparc - 20261224
+
+    Modified by: Senparc - 20270102
+    Change description: Apply asynchronous article publish completion callbacks to the current version.
 
 ----------------------------------------------------------------*/
 
@@ -108,6 +111,16 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel
         {
             RemotePublishId = remotePublishId?.Trim();
             Status = "publishing";
+            SetUpdateTime();
+        }
+
+        public void MarkPublishCompleted(bool succeeded)
+        {
+            Status = succeeded ? "published" : "remote-draft";
+            if (succeeded)
+            {
+                LastPublishedAt = DateTime.UtcNow;
+            }
             SetUpdateTime();
         }
     }

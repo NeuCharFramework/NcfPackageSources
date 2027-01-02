@@ -1,11 +1,17 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Inventory.cshtml.cs
     File description: Administrative WeCom member and contact inventory workflow.
 
     Created by: Senparc - 20261226
+
+    Modified by: Senparc - 20261231
+    Change description: v1.1.2-preview.12 Query visible departments through the audited directory service.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -47,6 +53,19 @@ namespace Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.WorkWeixin
             AccountId = Accounts.Any(z => z.Id == accountId)
                 ? accountId
                 : Accounts.FirstOrDefault()?.Id ?? 0;
+        }
+
+        public async Task<IActionResult> OnGetDepartmentsAjaxAsync(int accountId)
+        {
+            try
+            {
+                return Ok(await _work.GetRecipientsAsync(accountId, "departments", 0, User?.Identity?.Name)
+                    .ConfigureAwait(false));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return Ok(new { }, false, WeixinManagerResource.Get("WorkWeixin.DirectoryFailed"));
+            }
         }
 
         public async Task<IActionResult> OnGetMembersAjaxAsync(

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicEngineExtension.cs
     File description: SenMapicEngineExtension related implementation
@@ -18,6 +18,15 @@
 
     Modified by: Senparc - 20261124
     Change description: v0.4.13 Integrated localization, tooling, and runtime improvements across the module.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+    Modified by: Senparc - 20270102
+    Change description: Use concurrent crawl collections while worker requests are active.
+
+    Modified by: Senparc - 20270102
+    Change description: Cancel stalled response reads and preserve partial results when stopping.
 
 ----------------------------------------------------------------*/
 
@@ -325,7 +334,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <returns>A task whose result contains URL status and extracted content metadata.</returns>
         private async Task<UrlData> CrawlUrl(string url, string parentUrl, int deep, bool singleUrl, string linkText)
         {
-
+            var crawlStopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             UrlData urlData = null;
             HttpResponseMessage webResponse = null;
@@ -349,11 +358,9 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                     return null;
                 }
 
-                if (!this._currentAvaliableUrlTemp.ContainsKey(url))
-                {
-                    this._currentAvaliableUrlTemp.Add(url, new AvailableUrl(url, parentUrl, deep, linkText, AvailableUrlStatus.Started));
-                }
-                else if (this._currentAvaliableUrlTemp[url].Status != AvailableUrlStatus.UnStart)
+                var candidateUrl = new AvailableUrl(url, parentUrl, deep, linkText, AvailableUrlStatus.Started);
+                var currentUrl = this._currentAvaliableUrlTemp.GetOrAdd(url, candidateUrl);
+                if (!ReferenceEquals(candidateUrl, currentUrl) && currentUrl.Status != AvailableUrlStatus.UnStart)
                 {
                     return null;
                 }
@@ -364,7 +371,11 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 }
 
 
-                var responseResult = await RequestPage(url);
+                using var pageTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                using var requestCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                    _stopCancellation.Token,
+                    pageTimeout.Token);
+                var responseResult = await RequestPage(url, requestCancellation.Token);
                 webResponse = responseResult.response;
                 requestStartTime = responseResult.requestStartTime;
                 requestEndTime = responseResult.requestEndTime;
@@ -395,19 +406,20 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (webResponse.StatusCode != HttpStatusCode.OK)
                 {
-                    return new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, (int)TimeSpan.FromTicks(_requestPageTicks).TotalMilliseconds, linkText);
+                    urlData = new UrlData(url, deep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, (int)TimeSpan.FromTicks(_requestPageTicks).TotalMilliseconds, linkText);
+                    return urlData;
                 }
                 else if (!webResponse.Content.Headers.ContentType?.MediaType?.StartsWith("text") ?? true)
                 {
-                    return new UrlData(url, _currentDeep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, linkText);
+                    urlData = new UrlData(url, deep, "", "", (int)webResponse.StatusCode, webResponse.Content.Headers.ContentLength ?? 0, null, linkText);
+                    return urlData;
                 }
 
                 //DateTime dt1 = DateTime.Now;
 
 
                 string ce = webResponse.Content.Headers.ContentEncoding.FirstOrDefault();
-                Stream receiveStream = null;
-                receiveStream = SenMapicUtility.GetReceiveStream(ce, webResponse);
+                using var receiveStream = await SenMapicUtility.GetReceiveStreamAsync(ce, webResponse, requestCancellation.Token);
 
 
                 string contentType = webResponse.Content.Headers.ContentType?.MediaType;
@@ -422,8 +434,9 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
                 }
 
                 Encoding encode = GetEncodingTypeFormCharterSet(charterSet, true);
-                string htmlTotal = GetTrueEncodingHtml(receiveStream, ref encode) ?? "";
-                receiveStream.Dispose();
+                var htmlResult = await GetTrueEncodingHtmlAsync(receiveStream, encode, requestCancellation.Token);
+                encode = htmlResult.encoding;
+                string htmlTotal = htmlResult.html;
 
                 int htmlByteCount = htmlTotal.IsNullOrEmpty() ? 0 : encode.GetByteCount(htmlTotal); //System.Text.Encoding.Default.GetByteCount(htmlTotal);
                 string titleHtml = htmlTotal.Length > 1000 ? htmlTotal.Substring(0, 1000) : htmlTotal;
@@ -456,18 +469,22 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                     if (this._currentUrls.Count(z => z.Value.Result == 9) >= this._maxTimeoutTimes)
                     {
-                        this.StopBuild();
+                        this.Stop();
                     }
                 }
 
-                return new UrlData(url, deep, "", "", result, 0, null, linkText);
+                urlData = new UrlData(url, deep, "", "", result, 0, null, linkText);
+            }
+            catch (OperationCanceledException) when (IsStopRequested)
+            {
+                urlData = null;
             }
             catch (Exception e)
             {
                 var ex = new Exception($"SitemapDebug failed ({url})", e);
 
                 SenparcTrace.BaseExceptionLog(ex);
-                return new UrlData(url, deep, "", "", 0, 0, null, linkText);
+                urlData = new UrlData(url, deep, "", "", 0, 0, null, linkText);
             }
             finally
             {
@@ -478,6 +495,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (urlData != null)
                 {
+                    urlData.CrawlTime = requestStartTime != DateTime.MinValue ? requestStartTime : DateTime.UtcNow;
+                    urlData.CrawlDurationMilliseconds = crawlStopwatch.ElapsedMilliseconds;
                     TotalPageSizeKB += urlData.SizeKB;
 
                     int currentRequestMilliSeconds = (int)(requestEndTime - requestStartTime).TotalMilliseconds;
@@ -489,7 +508,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
 
                 if (!singleUrl && (DateTime.Now - this.CurrentSiteStartTime).TotalMinutes >= MaxBuildMinutesForSingleSite)
                 {
-                    this.StopBuild();
+                    this.Stop();
                     SenparcTrace.SendCustomLog("SiteMap", $"SitemapBuild timed out after {MaxBuildMinutesForSingleSite} minutes. Current URL: {url}");
                 }
             }
@@ -586,113 +605,20 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// <param name="receiveStream">The response stream to read.</param>
         /// <param name="encode">The initial encoding; receives a detected replacement when available.</param>
         /// <returns>The decoded HTML text.</returns>
-        private static string GetTrueEncodingHtml(Stream receiveStream, ref Encoding encode)
+        private static async Task<(byte[] bytes, string html, Encoding encoding)> GetTrueEncodingHtmlAsync(
+            Stream receiveStream,
+            Encoding encode,
+            CancellationToken cancellationToken)
         {
-            //encode = Encoding.GetEncoding("gb2312");
-            using (StreamReader sr = new StreamReader(receiveStream, encode))
+            var bytes = await SenMapicUtility.ReadAllBytesAsync(receiveStream, cancellationToken);
+            var initialHtml = encode.GetString(bytes, 0, Math.Min(bytes.Length, 4096));
+            var newCharSet = Regex.Match(initialHtml, charSetPttern, RegexOptions.IgnoreCase).Groups["charset"].Value;
+            var detectedEncoding = GetEncodingTypeFormCharterSet(newCharSet, false);
+            if (detectedEncoding != null)
             {
-                //string html = sr.ReadToEnd();
-
-                char[] readbuffer = new char[256];
-                int n = sr.Read(readbuffer, 0, 256);
-                //StringBuilder htmlSB = new StringBuilder();
-                string html = null;
-
-                int charCount = 0;
-                bool charterChecked = false;
-
-                List<char> cacheChar = new List<char>();
-                cacheChar.AddRange(readbuffer.Clone() as char[]);
-                while (n > 0)
-                {
-                    charCount += 256;
-                    string str = new string(readbuffer, 0, n);
-                    html += str;
-
-                    if (!charterChecked && charCount > 1000)
-                    {
-                        charterChecked = true;
-
-                        string newCharSet = Regex.Match(html, charSetPttern).Groups["charset"].Value;
-                        if (!newCharSet.IsNullOrEmpty())
-                        {
-                            Encoding newEncoding = GetEncodingTypeFormCharterSet(newCharSet, false);
-                            if (newEncoding != null)
-                            {
-                                if (newEncoding.WebName == encode.WebName)
-                                {
-                                    html += sr.ReadToEnd();
-                                    break;
-                                }
-                                else
-                                {
-
-                                    //byte[] newBytes = cacheChar.Select(z=> Convert.FromBase64CharArray(cacheChar.ToArray(), 0, cacheChar.Count);
-                                    byte[] newBytes = encode.GetBytes(html);
-                                    string previousHtml = newEncoding.GetString(newBytes, 0, html.Length);
-                                    encode = newEncoding;
-                                    using (StreamReader newSr = new StreamReader(receiveStream, encode))
-                                    {
-                                        html = previousHtml + newSr.ReadToEnd();
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    n = sr.Read(readbuffer, 0, 256);
-
-                    if (!charterChecked)
-                    {
-                        cacheChar.AddRange(readbuffer.Clone() as char[]);
-                    }
-                }
-
-                return html;
+                encode = detectedEncoding;
             }
-            #region Legacy section
-            //StringBuilder htmlSB = new StringBuilder();
-            //StreamReader sr = new StreamReader(receiveStream,encode);
-            ////List<byte[]> bufferList = new List<byte[]>();
-
-            ////byte[] readbufferByte = new byte[256];
-            //char[] readbuffer = new char[256];
-            //int n = sr.Read(readbuffer, 0, 256);
-            ////bufferList.Add(readbufferByte.Clone() as byte[]);
-            //while (n > 0)
-            //{
-            //    string str = new string(readbuffer, 0, n);
-            //    htmlSB.Append(str);
-            //    n = sr.Read(readbuffer, 0, 256);
-            //    //bufferList.Add(readbufferByte.Clone() as byte[]);
-            //}
-            //sr.Dispose();
-
-
-            ////StringBuilder sbTempHtml = new StringBuilder();
-            ////for (int i = 0; i < Math.Min(15, bufferList.Count); i++)
-            ////{
-            ////    sbTempHtml.Append(encode.GetString(bufferList[i]));
-            ////}
-
-            ////string tempHtml = sbTempHtml.ToString();
-            ////string pattern = @"(?i)\bcharset=(?<charset>[-a-zA-Z_0-9]+)";
-            ////string charterSet = Regex.Match(tempHtml, pattern).Groups["charset"].Value;
-            ////if (!charterSet.IsNullOrEmpty())
-            ////{
-            ////    Encoding finalEncoding = GetEncodingTypeFormCharterSet(charterSet);
-            ////    if (finalEncoding != null && finalEncoding != encode)
-            ////    {
-            ////    }
-            ////}
-
-            ////foreach (var item in bufferList)
-            ////{
-            ////}
-
-            //return htmlSB.ToString();
-            #endregion
+            return (bytes, encode.GetString(bytes), encode);
         }
 
         /// <summary>
@@ -700,8 +626,7 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         /// </summary>
         private void StopBuild()
         {
-            this._currentUrlBuildStop = true;
-            //this._currentAvaliableUrlTemp.Clear();
+            Stop();
         }
 
         /// <summary>

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicTask.cs
     File description: SenMapicTask related implementation
@@ -18,6 +18,15 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
+
+    Modified by: Senparc - 20270102
+    Change description: Persist the stopped lifecycle state for partially completed crawls.
+
+    Modified by: Senparc - 20270102
+    Change description: Persist the optional App_Data page-file setting on crawl tasks.
 
 ----------------------------------------------------------------*/
 
@@ -40,8 +49,10 @@ namespace Senparc.Xncf.SenMapic
         /// in progress
         /// </summary>
         Running = 1,
-        /// <summary>The task is waiting to start.</summary>
-        Completed = 2
+        /// <summary>The task completed normally.</summary>
+        Completed = 2,
+        /// <summary>The crawl was stopped before reaching its normal limits.</summary>
+        Stopped = 3
     }
 
     /// <summary>Stores bounded crawl settings, progress, lifecycle state, and errors.</summary>
@@ -68,6 +79,9 @@ namespace Senparc.Xncf.SenMapic
 
         /// <summary>Gets the maximum page count.</summary>
         public int MaxPageCount { get; private set; }
+
+        /// <summary>Gets whether crawled HTML pages are copied under App_Data.</summary>
+        public bool SaveHtmlToAppData { get; private set; }
 
         /// <summary>
         /// taskstatus
@@ -102,8 +116,8 @@ namespace Senparc.Xncf.SenMapic
         /// <param name="maxBuildMinutes">The maximum build duration.</param>
         /// <param name="maxDeep">The maximum crawl depth.</param>
         /// <param name="maxPageCount">The maximum pages to crawl.</param>
-        public SenMapicTask(string name, string startUrl, int maxThread = 4, int maxBuildMinutes = 10, 
-            int maxDeep = 5, int maxPageCount = 500)
+        public SenMapicTask(string name, string startUrl, int maxThread = 4, int maxBuildMinutes = 10,
+            int maxDeep = 5, int maxPageCount = 500, bool saveHtmlToAppData = false)
         {
             Name = name;
             StartUrl = startUrl;
@@ -111,6 +125,7 @@ namespace Senparc.Xncf.SenMapic
             MaxBuildMinutes = maxBuildMinutes;
             MaxDeep = maxDeep;
             MaxPageCount = maxPageCount;
+            SaveHtmlToAppData = saveHtmlToAppData;
             Status = SenMapicTaskStatus.Waiting;
             CrawledPages = 0;
         }
@@ -134,6 +149,15 @@ namespace Senparc.Xncf.SenMapic
         }
 
         /// <summary>
+        /// Marks the crawl as stopped and records its end time.
+        /// </summary>
+        public void Stop()
+        {
+            Status = SenMapicTaskStatus.Stopped;
+            EndTime = DateTime.Now;
+        }
+
+        /// <summary>
         /// Marks the crawl task as failed and stores its error message.
         /// </summary>
         /// <param name="message">The failure message.</param>
@@ -150,6 +174,15 @@ namespace Senparc.Xncf.SenMapic
         public void IncrementCrawledPages()
         {
             CrawledPages++;
+        }
+
+        /// <summary>
+        /// Sets the number of pages collected by the completed crawl.
+        /// </summary>
+        /// <param name="count">The number of URL results.</param>
+        public void SetCrawledPages(int count)
+        {
+            CrawledPages = count;
         }
     }
 }

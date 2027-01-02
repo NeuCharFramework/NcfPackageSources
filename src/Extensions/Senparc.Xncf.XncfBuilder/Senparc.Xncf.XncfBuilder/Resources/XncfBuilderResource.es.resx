@@ -569,6 +569,15 @@
   <data name="Function.XncfBuilder.Development.Status.Description" xml:space="preserve"><value>Devuelve el espacio aislado, las diferencias, la validación, la vista previa de Sandbox y el estado de aprobación humana.</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Name" xml:space="preserve"><value>Solicitar aprobación de integración humana</value></data>
   <data name="Function.XncfBuilder.Development.RequestMerge.Description" xml:space="preserve"><value>Congela las diferencias actuales del espacio aislado y solicita la aprobación del administrador. No se escribe en el código objetivo.</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Name" xml:space="preserve"><value>Generar migraciones XNCF en Sandbox</value></data>
+  <data name="Function.XncfBuilder.Development.Migrations.Description" xml:space="preserve"><value>Ejecuta dotnet ef únicamente dentro del contenedor Sandbox validado, genera migraciones para los proveedores seleccionados y vuelve a compilar la vista previa.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.MigrationName" xml:space="preserve"><value>Identificador de migración que solo usa letras, números y guiones bajos.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Migrations.DatabaseProviders" xml:space="preserve"><value>Seleccione proveedores que incluyan la base de datos activa; las migraciones solo se generan en Sandbox aislado.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Name" xml:space="preserve"><value>Ver estado Git del XNCF aislado</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Status.Description" xml:space="preserve"><value>Ver la rama, el commit y los cambios de archivos locales solo para este módulo aislado.</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Name" xml:space="preserve"><value>Confirmar cambios del XNCF aislado</value></data>
+  <data name="Function.XncfBuilder.Development.Git.Commit.Description" xml:space="preserve"><value>Confirma los cambios en el repositorio Git local del módulo aislado; no los envía ni publica.</value></data>
+  <data name="Parameter.XncfBuilder.Development.Git.CommitMessage" xml:space="preserve"><value>Mensaje de commit de entre 1 y 200 caracteres.</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Name" xml:space="preserve"><value>Descartar tarea de desarrollo XNCF aislada</value></data>
   <data name="Function.XncfBuilder.Development.Discard.Description" xml:space="preserve"><value>Detiene la vista previa de Sandbox relacionada y recupera el espacio aislado sin modificar el código objetivo.</value></data>
   <data name="Frontend.XncfBuilder.ReviewArtifact" xml:space="preserve"><value>Artifact de revisión</value></data>

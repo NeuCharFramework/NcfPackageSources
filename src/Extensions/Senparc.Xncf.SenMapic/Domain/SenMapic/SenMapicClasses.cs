@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SenMapicClasses.cs
     File description: SenMapicClasses related implementation
@@ -18,6 +18,9 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
 ----------------------------------------------------------------*/
 
@@ -235,6 +238,8 @@ namespace Senparc.Xncf.SenMapic.Domain.SiteMap
         public double SizeKB { get; set; }
         public string ParentUrl { get; set; }
         public int ResponseMillionSeconds { get; set; }
+        public DateTime CrawlTime { get; set; }
+        public long CrawlDurationMilliseconds { get; set; }
         public string LinkText { get; }
 
         //public DateTime CreateTime { get; set; }

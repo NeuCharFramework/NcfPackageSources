@@ -167,6 +167,15 @@
   </data>
   <data name="Admin.Tabs.BackToSource" xml:space="preserve"><value>返回来源：</value></data>
   <data name="Admin.Tabs.CurrentPage" xml:space="preserve"><value>当前页面</value></data>
+  <data name="Admin.Tabs.Split" xml:space="preserve"><value>在左右分栏中打开</value></data>
+  <data name="Admin.Tabs.Unsplit" xml:space="preserve"><value>退出分栏</value></data>
+  <data name="Admin.Tabs.PinSplit" xml:space="preserve"><value>固定此分栏</value></data>
+  <data name="Admin.Tabs.UnpinSplit" xml:space="preserve"><value>取消固定此分栏</value></data>
+  <data name="Admin.Tabs.SplitResize" xml:space="preserve"><value>拖动调整分栏宽度（左右方向键）</value></data>
+  <data name="Admin.Tabs.SplitFixLeft" xml:space="preserve"><value>固定左侧</value></data>
+  <data name="Admin.Tabs.SplitFixRight" xml:space="preserve"><value>固定右侧</value></data>
+  <data name="Admin.Tabs.SplitUnpin" xml:space="preserve"><value>取消固定分栏位置</value></data>
+  <data name="Admin.Tabs.SplitDissolve" xml:space="preserve"><value>解散分栏</value></data>
   <data name="Admin.Tabs.ScrollLeft" xml:space="preserve">
     <value>向左查看标签</value>
   </data>
@@ -1797,4 +1806,11 @@
   <data name="UserPivot.PublishApprovalRequired" xml:space="preserve"><value>必须先经过独立审批才能发布。</value></data>
   <data name="UserPivot.PublishedAfterReview" xml:space="preserve"><value>已在独立审批后发布。</value></data>
   <data name="Admin.Chat.HandoffFailed" xml:space="preserve"><value>无法转移对话草稿，请稍后重试；原窗口内容仍保留。</value></data>
+  <data name="Admin.PivotPage.Stale" xml:space="preserve"><value>页面已有新版本。请先复制本地 JSON，再刷新核对，避免覆盖其他修改。</value></data>
+  <data name="Beginner.AdminUsers" xml:space="preserve"><value>这里管理能登录后台的管理员。新建账号后，还要到角色管理授权，否则可能看不到菜单。</value></data>
+  <data name="Beginner.Roles" xml:space="preserve"><value>角色决定管理员能看到哪些菜单、能执行哪些操作。新增菜单后，还要回到这里勾选权限。</value></data>
+  <data name="Beginner.Menus" xml:space="preserve"><value>菜单保存后不会自动对所有人可见。请到角色管理，给对应角色勾选新菜单。</value></data>
+  <data name="Beginner.Logs" xml:space="preserve"><value>先点某一天进入日志详情。排障时看时间和异常摘要，不要把整份日志发给外部人员。</value></data>
+  <data name="Beginner.Modules" xml:space="preserve"><value>安装只是把模块装进系统。还要点启用，菜单才会出现。旁边的发布开关决定模块是否对外提供能力。</value></data>
+  <data name="Beginner.WeixinIntegration" xml:space="preserve"><value>这里把当前管理员和手机微信绑定，用来查询工作流。公众号运营请去微信管理，不要在这里填写 AppId。</value></data>
 </root>

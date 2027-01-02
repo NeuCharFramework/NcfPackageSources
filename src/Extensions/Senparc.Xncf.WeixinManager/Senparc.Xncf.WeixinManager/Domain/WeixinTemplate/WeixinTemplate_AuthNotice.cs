@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinTemplate_AuthNotice.cs
     File description: WeixinTemplate_AuthNotice related implementation

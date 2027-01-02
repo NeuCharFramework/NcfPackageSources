@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: TrainingDatasetCompiler.cs
     File description: Deterministic SFT, preference and trajectory dataset compiler

@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261104144924_Add_PromptCode_Scores.Designer.cs
     File description: PromptCode scoring design-time migration model

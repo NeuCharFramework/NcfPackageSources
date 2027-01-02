@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SmsPlatform_JunMei.cs
     File description: SmsPlatform_JunMei related implementation

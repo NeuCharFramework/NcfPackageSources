@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharPivotPublishedFunctionPolicyService.cs
     File description: Ordinary-user published Pivot Function preflight policy

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: SandboxOrchestrator.cs
     File description: Sandbox session orchestration, quotas, and TTL cleanup
@@ -39,6 +39,9 @@
 
     Modified by: Senparc - 20261125
     Change description: v0.4.4 Improved Sandbox setup, orchestration, and localized user feedback.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.4 Generate provider-specific migrations in isolated preview sandboxes.
 
 ----------------------------------------------------------------*/
 
@@ -573,6 +576,51 @@ public sealed class SandboxOrchestrator : IHostedService, IDisposable
         return result;
     }
 
+    internal async Task<SandboxExecResult> ExecNcfPreviewCommandAsync(
+        string sessionId,
+        string command,
+        string workingDirectory,
+        int timeoutSeconds,
+        CancellationToken cancellationToken)
+    {
+        using var scope = CreateTenantScope();
+        var sessionService = scope.ServiceProvider.GetRequiredService<SandboxSessionService>();
+        var context = await GetInteractiveControlContextAsync(
+                sessionService,
+                sessionId,
+                cancellationToken,
+                allowNcfPreviewControl: true)
+            .ConfigureAwait(false);
+        EnsureNcfPreviewContext(context);
+        var normalizedCommand = (command ?? string.Empty).Trim();
+        if (normalizedCommand.Length == 0
+            || normalizedCommand.Length > _quota.MaxInteractiveCommandCharacters)
+        {
+            throw new InvalidOperationException("The generated Sandbox command is empty or exceeds the configured limit.");
+        }
+
+        var timeout = Math.Clamp(timeoutSeconds, 1, 600);
+        var relativeDirectory = SandboxWorkspacePaths.NormalizeRelativePath(workingDirectory, allowEmpty: true);
+        var containerWorkingDirectory = SandboxWorkspacePaths.CombineContainerPath(
+            context.Template.WorkspaceMountPath,
+            relativeDirectory);
+        var result = await context.Runtime.ExecInteractiveAsync(
+                new SandboxInteractiveExecRequest
+                {
+                    SessionId = context.Entity.SessionId,
+                    RuntimeHandle = context.Entity.RuntimeHandle!,
+                    Command = normalizedCommand,
+                    WorkingDirectory = containerWorkingDirectory,
+                    Timeout = TimeSpan.FromSeconds(timeout),
+                    MaxOutputCharacters = _quota.MaxInteractiveOutputCharacters
+                },
+                cancellationToken)
+            .ConfigureAwait(false);
+        context.Entity.Touch();
+        await sessionService.SaveObjectAsync(context.Entity).ConfigureAwait(false);
+        return result;
+    }
+
     /// <summary>
     /// Uploads a byte-array workspace file through the stream-based upload path.
     /// </summary>
@@ -747,6 +795,87 @@ public sealed class SandboxOrchestrator : IHostedService, IDisposable
             File = ToWorkspaceFileInfo(workspace, target),
             Content = content
         };
+    }
+
+    internal async Task<SandboxWorkspaceFileContent> ReadNcfPreviewWorkspaceFileAsync(
+        string sessionId,
+        string relativePath,
+        long maxBytes,
+        CancellationToken cancellationToken)
+    {
+        using var scope = CreateTenantScope();
+        var sessionService = scope.ServiceProvider.GetRequiredService<SandboxSessionService>();
+        var context = await GetInteractiveControlContextAsync(
+                sessionService,
+                sessionId,
+                cancellationToken,
+                allowNcfPreviewControl: true)
+            .ConfigureAwait(false);
+        EnsureNcfPreviewContext(context);
+        var normalizedPath = SandboxWorkspacePaths.NormalizeRelativePath(relativePath);
+        var workspace = SandboxWorkspacePaths.GetSessionWorkspacePath(_workspaceRoot, context.Entity.SessionId);
+        var target = SandboxWorkspacePaths.CombineHostPath(workspace, normalizedPath);
+        EnsureWorkspacePathSafe(workspace, target);
+        if (!File.Exists(target))
+        {
+            throw new FileNotFoundException("The NCF preview workspace file does not exist.", normalizedPath);
+        }
+
+        var info = new FileInfo(target);
+        var limit = maxBytes <= 0 ? _quota.MaxWorkspaceReadBytes : Math.Min(maxBytes, _quota.MaxWorkspaceReadBytes);
+        if (info.Length > limit)
+        {
+            throw new InvalidOperationException($"The NCF preview workspace file exceeds the {limit}-byte read limit.");
+        }
+
+        var content = await File.ReadAllBytesAsync(target, cancellationToken).ConfigureAwait(false);
+        context.Entity.Touch();
+        await sessionService.SaveObjectAsync(context.Entity).ConfigureAwait(false);
+        return new SandboxWorkspaceFileContent
+        {
+            File = ToWorkspaceFileInfo(workspace, target),
+            Content = content
+        };
+    }
+
+    internal async Task<IReadOnlyList<SandboxWorkspaceFileInfo>> ListNcfPreviewWorkspaceFilesAsync(
+        string sessionId,
+        string relativeDirectory,
+        int maxItems,
+        CancellationToken cancellationToken)
+    {
+        using var scope = CreateTenantScope();
+        var sessionService = scope.ServiceProvider.GetRequiredService<SandboxSessionService>();
+        var context = await GetInteractiveControlContextAsync(
+                sessionService,
+                sessionId,
+                cancellationToken,
+                allowNcfPreviewControl: true)
+            .ConfigureAwait(false);
+        EnsureNcfPreviewContext(context);
+        var normalizedDirectory = SandboxWorkspacePaths.NormalizeRelativePath(
+            relativeDirectory,
+            allowEmpty: true);
+        var workspace = SandboxWorkspacePaths.GetSessionWorkspacePath(_workspaceRoot, context.Entity.SessionId);
+        var directory = normalizedDirectory.Length == 0
+            ? workspace
+            : SandboxWorkspacePaths.CombineHostPath(workspace, normalizedDirectory);
+        EnsureWorkspacePathSafe(workspace, directory);
+        if (!Directory.Exists(directory))
+        {
+            throw new DirectoryNotFoundException($"The NCF preview migration directory does not exist: {normalizedDirectory}");
+        }
+
+        var limit = Math.Clamp(maxItems, 1, _quota.MaxWorkspaceListItems);
+        var files = Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+            .Take(limit)
+            .Select(path => new FileInfo(path))
+            .Where(info => !info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            .Select(info => ToWorkspaceFileInfo(workspace, info.FullName))
+            .ToArray();
+        context.Entity.Touch();
+        await sessionService.SaveObjectAsync(context.Entity).ConfigureAwait(false);
+        return files;
     }
 
     /// <summary>
@@ -1134,7 +1263,8 @@ public sealed class SandboxOrchestrator : IHostedService, IDisposable
     private async Task<InteractiveControlContext> GetInteractiveControlContextAsync(
         SandboxSessionService sessionService,
         string sessionId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool allowNcfPreviewControl = false)
     {
         if (string.IsNullOrWhiteSpace(sessionId))
         {
@@ -1152,7 +1282,9 @@ public sealed class SandboxOrchestrator : IHostedService, IDisposable
 
         if (!SandboxTemplateCatalog.TryGet(entity.TemplateKey, out var template)
             || !template.Interactive
-            || !template.SupportsInteractiveControl)
+            || (!template.SupportsInteractiveControl
+                && !(allowNcfPreviewControl
+                     && string.Equals(entity.TemplateKey, SandboxTemplateKeys.NcfPreview, StringComparison.OrdinalIgnoreCase))))
         {
             throw new InvalidOperationException(
                 $"Template {entity.TemplateKey} does not support persistent Lab control.");
@@ -1160,6 +1292,14 @@ public sealed class SandboxOrchestrator : IHostedService, IDisposable
 
         var runtime = await ResolveRuntimeAsync(entity.RuntimeKind, cancellationToken).ConfigureAwait(false);
         return new InteractiveControlContext(entity, template, runtime);
+    }
+
+    private static void EnsureNcfPreviewContext(InteractiveControlContext context)
+    {
+        if (!string.Equals(context.Template.Key, SandboxTemplateKeys.NcfPreview, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("The restricted migration operation is available only in the NCF preview container.");
+        }
     }
 
     /// <summary>

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Register.cs
     File description: Register related implementation
@@ -27,6 +27,9 @@
 
     Modified by: Senparc - 20261204
     Change description: v1.0.1-preview.2 Improve source documentation, headers, and module metadata consistency.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.0.3-preview.4 Dependency update from Senparc.Ncf.DatabasePlant to 1.0.2-preview.4
 
 ----------------------------------------------------------------*/
 
@@ -69,7 +72,7 @@ namespace Senparc.Xncf.DynamicData
 
         public override string Uid => "9448D9BA-5DF5-4AF1-8419-1BAB85BE589E";
 
-        public override string Version => "1.0.1-preview.2";//the version number is required
+        public override string Version => "1.0.3-preview.4";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

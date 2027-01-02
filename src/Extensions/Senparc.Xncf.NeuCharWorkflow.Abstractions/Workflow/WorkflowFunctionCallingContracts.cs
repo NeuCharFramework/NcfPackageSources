@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WorkflowFunctionCallingContracts.cs
     File description: WorkflowFunctionCallingContracts.cs related implementation
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.3.2 Localized Workflow designer and runtime surfaces
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.0-preview.4 Add trigger configuration to workflow creation contracts.
 
 ----------------------------------------------------------------*/
 
@@ -86,7 +89,8 @@ public sealed record WorkflowCreationRequest(
     string? Description,
     string TriggerType,
     string GraphJson,
-    bool Enabled = true);
+    bool Enabled = true,
+    string? TriggerConfigJson = null);
 
 public sealed record WorkflowCreationCapabilities(
     IReadOnlyList<string> TriggerTypes,

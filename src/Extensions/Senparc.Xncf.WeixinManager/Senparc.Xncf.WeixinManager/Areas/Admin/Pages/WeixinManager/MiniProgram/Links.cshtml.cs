@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Links.cshtml.cs
     File description: Mini Program URL Link, URL Scheme, and Short Link page model.

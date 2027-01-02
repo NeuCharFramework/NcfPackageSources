@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharPivotGlobalFunctionService.cs
     File description: Related implementation.
@@ -28,6 +28,12 @@
 
     Modified by: Senparc - 20261129
     Change description: v1.0.0-preview.1 fix: align NeuChar dynamic API routes
+
+    Modified by: Senparc - 20261231
+    Change description: v1.2.1-preview.14 Share the authorized Function catalog with the virtual page editor.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
 
 ----------------------------------------------------------------*/
 
@@ -296,12 +302,20 @@ public sealed class NeuCharPivotGlobalFunctionService
     public async Task<IReadOnlySet<string>> GetAllowedPageFunctionKeysAsync(
         CancellationToken cancellationToken = default)
     {
+        var allowed = await GetAllowedPageFunctionsAsync(cancellationToken).ConfigureAwait(false);
+        return allowed.Select(item => $"{item.ModuleUid.Trim()}|{item.FunctionKey.Trim()}")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    internal async Task<IReadOnlyList<NeuCharFunctionDescriptor>> GetAllowedPageFunctionsAsync(
+        CancellationToken cancellationToken)
+    {
         var catalog = await _functionService.GetCatalogAsync(
                 moduleUid: null,
                 loadParameterOptions: false,
                 cancellationToken)
             .ConfigureAwait(false);
-        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var allowed = new List<NeuCharFunctionDescriptor>();
         foreach (var descriptor in catalog)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -314,7 +328,7 @@ public sealed class NeuCharPivotGlobalFunctionService
             var resolution = await ResolveDescriptorAsync(descriptor).ConfigureAwait(false);
             if (resolution.Success)
             {
-                allowed.Add($"{descriptor.ModuleUid.Trim()}|{descriptor.FunctionKey.Trim()}");
+                allowed.Add(descriptor);
             }
         }
         return allowed;

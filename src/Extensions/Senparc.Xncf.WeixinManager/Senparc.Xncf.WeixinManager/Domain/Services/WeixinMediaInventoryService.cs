@@ -1,11 +1,14 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinMediaInventoryService.cs
     File description: Official-account permanent media inventory workflow.
 
     Created by: Senparc - 20261227
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -73,7 +76,17 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
 
         Task<WxJsonResult> DeleteAsync(
             string accessTokenOrAppId, string mediaId, int timeOut);
+
+        Task<WeixinMediaDownloadResult> DownloadAsync(
+            string accessTokenOrAppId, string mediaId, int timeOut);
     }
+
+    public sealed record WeixinMediaDownloadResult(
+        bool Success,
+        byte[] Content,
+        string ContentType,
+        string ErrorCode,
+        string ErrorMessage);
 
     /// <summary>Calls only the permanent-media APIs supplied by Senparc.Weixin.MP.</summary>
     public sealed class SenparcWeixinMediaApiClient : IWeixinMediaApiClient
@@ -100,6 +113,52 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string accessTokenOrAppId, string mediaId, int timeOut)
             => MediaApi.DeleteForeverMediaAsync(
                 accessTokenOrAppId, mediaId, timeOut);
+
+        public async Task<WeixinMediaDownloadResult> DownloadAsync(
+            string accessTokenOrAppId, string mediaId, int timeOut)
+        {
+            await using var stream = new System.IO.MemoryStream();
+            await MediaApi.GetForeverMediaAsync(
+                accessTokenOrAppId, mediaId, stream, timeOut).ConfigureAwait(false);
+            var content = stream.ToArray();
+            if (content.Length == 0)
+            {
+                return new WeixinMediaDownloadResult(
+                    false, Array.Empty<byte>(), null, "MEDIA_API_EMPTY_RESPONSE",
+                    "微信永久素材下载未返回内容。");
+            }
+
+            if (content[0] == (byte)'{')
+            {
+                var json = System.Text.Encoding.UTF8.GetString(content);
+                try
+                {
+                    using var document = System.Text.Json.JsonDocument.Parse(json);
+                    var root = document.RootElement;
+                    var errorCode = root.TryGetProperty("errcode", out var errcode)
+                        ? errcode.ToString()
+                        : "MEDIA_API_JSON_RESPONSE";
+                    var errorMessage = root.TryGetProperty("errmsg", out var errmsg)
+                        ? errmsg.GetString()
+                        : "微信永久素材下载返回了错误信息。";
+                    return new WeixinMediaDownloadResult(
+                        false, Array.Empty<byte>(), null, errorCode, errorMessage);
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    return new WeixinMediaDownloadResult(
+                        false, Array.Empty<byte>(), null, "MEDIA_API_JSON_RESPONSE",
+                        "微信永久素材下载返回了无法识别的结果。");
+                }
+            }
+
+            return new WeixinMediaDownloadResult(
+                true,
+                content,
+                WeixinOfficialMediaStore.DetectContentType(content),
+                null,
+                null);
+        }
     }
 
     /// <summary>Allows inventory operations to persist account-scoped audit records.</summary>
@@ -231,7 +290,8 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
             string mediaType,
             int page,
             int pageSize,
-            string operatorName)
+            string operatorName,
+            bool includeCounts = true)
         {
             const string action = "official-account.media.inventory.list";
             string normalizedType;
@@ -252,27 +312,25 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 accountId, operatorName, action).ConfigureAwait(false);
             try
             {
-                var countResult = ToCountResult(
-                    await _api.CountAsync(account.AppId, DefaultTimeout).ConfigureAwait(false));
-                if (!countResult.Success)
+                var counts = UnknownCounts;
+                if (includeCounts)
                 {
-                    var countFailure = new WeixinMediaInventoryResult(
-                        false,
-                        normalizedType,
-                        page,
-                        pageSize,
-                        0,
-                        0,
-                        false,
-                        countResult.Counts,
-                        Array.Empty<WeixinMediaItem>(),
-                        countResult.ErrorCode,
-                        countResult.ErrorMessage);
-                    await RecordAsync(
-                        account, operatorName, action, false,
-                        $"type:{normalizedType};page:{page};page_size:{pageSize}",
-                        countResult.ErrorCode).ConfigureAwait(false);
-                    return countFailure;
+                    var countResult = ToCountResult(
+                        await _api.CountAsync(account.AppId, DefaultTimeout).ConfigureAwait(false));
+                    if (countResult.Success)
+                    {
+                        counts = countResult.Counts;
+                    }
+                    else
+                    {
+                        await RecordAsync(
+                            account,
+                            operatorName,
+                            "official-account.media.inventory.count",
+                            false,
+                            $"type:{normalizedType};page:{page};page_size:{pageSize}",
+                            countResult.ErrorCode).ConfigureAwait(false);
+                    }
                 }
 
                 var listResult = normalizedType == "news"
@@ -283,7 +341,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                         normalizedType,
                         page,
                         pageSize,
-                        countResult.Counts)
+                        counts)
                     : ToOthersInventoryResult(
                         await _api.ListOthersAsync(
                             account.AppId,
@@ -294,7 +352,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                         normalizedType,
                         page,
                         pageSize,
-                        countResult.Counts);
+                        counts);
 
                 await RecordAsync(
                     account,
@@ -495,7 +553,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 pageSize,
                 response.total_count,
                 response.item_count,
-                counts,
+                WithCurrentTypeCount(mediaType, response.total_count, counts),
                 items);
         }
 
@@ -542,8 +600,23 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 pageSize,
                 response.total_count,
                 response.item_count,
-                counts,
+                WithCurrentTypeCount(mediaType, response.total_count, counts),
                 items);
+        }
+
+        private static WeixinMediaCounts WithCurrentTypeCount(
+            string mediaType, int totalCount, WeixinMediaCounts counts)
+        {
+            totalCount = Math.Max(0, totalCount);
+            return mediaType switch
+            {
+                "image" => counts with { ImageCount = totalCount },
+                "voice" => counts with { VoiceCount = totalCount },
+                "video" => counts with { VideoCount = totalCount },
+                "thumb" => counts with { ThumbCount = totalCount },
+                "news" => counts with { NewsCount = totalCount },
+                _ => counts
+            };
         }
 
         private static WeixinMediaInventoryResult CreateInventoryResult(
@@ -674,5 +747,6 @@ namespace Senparc.Xncf.WeixinManager.Domain.Services
                 exception.GetType().Name);
 
         private static readonly WeixinMediaCounts EmptyCounts = new(0, 0, 0, -1, 0);
+        private static readonly WeixinMediaCounts UnknownCounts = new(-1, -1, -1, -1, -1);
     }
 }

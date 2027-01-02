@@ -43,6 +43,9 @@ var app = new Vue({
         this.loadModels();
     },
     methods: {
+        dateformatter(date) {
+            return new Date(date).toLocaleString();
+        },
         async refreshAll() {
             await Promise.all([this.loadStats(), this.getDataList()]);
         },

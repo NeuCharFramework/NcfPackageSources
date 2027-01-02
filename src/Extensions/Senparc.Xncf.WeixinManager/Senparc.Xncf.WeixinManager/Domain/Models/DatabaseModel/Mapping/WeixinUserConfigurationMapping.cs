@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinUserConfigurationMapping.cs
     File description: WeixinUserConfigurationMapping related implementation
@@ -12,6 +12,9 @@
 
     Modified by: Senparc - 20261119
     Change description: v0.25.1 Localized Weixin account and administration surfaces
+
+    Modified by: Senparc - 20270102
+    Change description: v1.1.2-preview.17 Improve payment queries and customer-service synchronization feedback.
 
 ----------------------------------------------------------------*/
 
@@ -36,6 +39,7 @@ namespace Senparc.Xncf.WeixinManager.Domain.Models.DatabaseModel.Mapping
                 .HasForeignKey(z => z.MpAccountId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName($"FK__{nameof(WeixinUser)}__{nameof(WeixinUser.MpAccountId)}");
+            builder.HasIndex(z => new { z.MpAccountId, z.IsBlacklisted });
         }
     }
 }

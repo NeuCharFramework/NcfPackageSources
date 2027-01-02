@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: LlmModel_ModifyRequest.cs
     File description: LlmModel_ModifyRequest related implementation

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: Index.cshtml.cs
     File description: Related implementation.
@@ -45,6 +45,9 @@
 
     Modified by: Senparc - 20261227
     Change description: v1.2.1-preview.9 Expand administration workflows and shared admin capabilities.
+
+    Modified by: Senparc - 20270102
+    Change description: v1.2.1-preview.47 Improve Admin tab reordering and split-pane resizing.
 
 ----------------------------------------------------------------*/
 
@@ -327,7 +330,6 @@ namespace Senparc.Areas.Admin.Pages
                     }
 
 
-                    xncfModuleMetadata[item.Id] = (item.MenuName, xncfRegister.Uid);
                     AddAreaMenuDtos(
                         areaPageMenuTree,
                         item.Id,
@@ -340,6 +342,11 @@ namespace Senparc.Areas.Admin.Pages
                 {
                     item.ParentId = null;
                     item.Id = (index++).ToString();
+                }
+
+                if (xncfRegister != null)
+                {
+                    xncfModuleMetadata[item.Id] = (item.MenuName, xncfRegister.Uid);
                 }
 
                 if (hideModuleManager && item.Id == "4")

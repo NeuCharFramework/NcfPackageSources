@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: NeuCharWorkflowAppService.cs
     File description: enhance workflow orchestration, replay, Webhook, and parallel execution

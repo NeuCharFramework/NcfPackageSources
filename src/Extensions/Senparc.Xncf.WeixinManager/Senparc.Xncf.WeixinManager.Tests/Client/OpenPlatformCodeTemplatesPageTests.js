@@ -10,6 +10,7 @@ const pagePath = path.resolve(__dirname,
     '../../Senparc.Xncf.WeixinManager/Areas/Admin/Pages/WeixinManager/OpenPlatform/CodeTemplates.cshtml');
 const page = fs.readFileSync(pagePath, 'utf8');
 const script = page.match(/<script>\s*([\s\S]*?)<\/script>/)[1]
+    .replace(/accounts: @Html\.Raw\([^\n]+\),/, 'accounts: [],')
     .replace(/@Model\.[A-Za-z]+/g, '1')
     .replace(/@Url\.Page\("CodeTemplates"\)/g, '/Admin/WeixinManager/OpenPlatform/CodeTemplates');
 

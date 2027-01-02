@@ -1,33 +1,34 @@
 @page
 @model Senparc.Xncf.WeixinManager.Areas.Admin.Pages.WeixinManager.Payment.QueriesModel
 @{
-    ViewData["Title"] = "WeChat Pay read-only queries";
+    ViewData["Title"] = XR["Payment.QueriesTitle"];
     Layout = "_Layout_Vue";
 }
 <div id="weixin-payment-queries" v-cloak class="weixin-manager-page">
     <el-card shadow="never">
         <div slot="header" class="weixin-manager-card-header">
-            <span>WeChat Pay read-only queries</span>
+            <span>@XR["Payment.QueriesTitle"]</span>
             <a class="el-button el-button--text" href="@Url.Page("Orders")?uid=@Model.Uid">
                 @XR["Payment.OrderManagement"]
             </a>
             <a class="el-button el-button--text" href="@Url.Page("Bills")?uid=@Model.Uid">
                 @XR["Payment.BillManagement"]
             </a>
-            <ncf-doc-help topic="weixin.platforms"></ncf-doc-help>
+            <ncf-doc-help topic="weixin.payment"></ncf-doc-help>
         </div>
         <p class="weixin-payment-hint">
-            These workflows only query provider state. Credentials are loaded from
-            the selected enabled merchant configuration and are never displayed.
+            @XR["Payment.QueriesHint"]
         </p>
         <div class="filter-container">
-            <select v-model.number="accountId" class="el-input__inner filter-item">
+            <select v-model.number="accountId" class="el-input__inner filter-item"
+                    :disabled="redPackLoading || customsLoading || profitLoading"
+                    @@change="clearQueryResults">
                 <option v-if="!accountsConfigured" value="0">
                     @XR["Payment.NoMerchantAccounts"]
                 </option>
                 @foreach (var account in Model.Accounts)
                 {
-                    <option value="@account.Id">@account.Name (@account.TenPayV3MchId)</option>
+                    <option value="@account.Id">@account.Name (#@account.Id)</option>
                 }
             </select>
             @{
@@ -37,6 +38,28 @@
             }
             @await Html.PartialAsync("~/Areas/Admin/Pages/WeixinManager/_WeixinAccountActions.cshtml")
         </div>
+        <el-card shadow="never" class="weixin-payment-result">
+            <div slot="header">@XR["Pay.RedPackTitle"]</div>
+            <p class="weixin-payment-operation-hint">@XR["Pay.RedPackHint"]</p>
+            @if (Model.RedPackQueriesEnabled)
+            {
+                <el-input v-model.trim="billNo" maxlength="32" :disabled="redPackLoading"
+                          @@input="redPackResult = null" class="weixin-payment-input"
+                          placeholder="@XR["Payment.OutTradeNo"]"></el-input>
+                <el-button type="primary" :disabled="!accountId || !billNo || redPackLoading"
+                           @@click="queryRedPack(false)">@XR["Pay.RedPackPublic"]</el-button>
+                <el-button :disabled="!accountId || !billNo || redPackLoading"
+                           @@click="queryRedPack(true)">@XR["Pay.RedPackWork"]</el-button>
+                <el-descriptions v-if="redPackResult" :column="2" border size="small" class="weixin-payment-result">
+                    <el-descriptions-item label="@XR["Pay.RedPackStatus"]">{{redPackResult.status}}</el-descriptions-item>
+                    <el-descriptions-item label="@XR["Payment.TotalFeeFen"]">{{redPackResult.amountFen}}</el-descriptions-item>
+                </el-descriptions>
+            }
+            else
+            {
+                <el-alert type="info" :closable="false" title="@XR["Pay.RedPackDisabled"]"></el-alert>
+            }
+        </el-card>
         <el-row :gutter="18" class="weixin-payment-operation-row">
             <el-col :span="12">
                 <el-card shadow="never">
@@ -169,6 +192,9 @@
             data: {
                 accountId: @Model.AccountId,
                 accountsConfigured: @(Model.Accounts.Length > 0 ? "true" : "false"),
+                billNo: '',
+                redPackResult: null,
+                redPackLoading: false,
                 customs: '',
                 customsTransactionId: '',
                 customsOutTradeNo: '',
@@ -182,6 +208,30 @@
                 profitLoading: false
             },
             methods: {
+                clearQueryResults() {
+                    this.redPackResult = null;
+                    this.customsResult = null;
+                    this.profitResult = null;
+                },
+                queryRedPack(work) {
+                    if (!this.accountId || this.redPackLoading) return;
+                    this.redPackResult = null;
+                    if (!/^[A-Za-z0-9]{1,32}$/.test(this.billNo)) {
+                        this.$message.error(ncfST('Pay.RedPackHint'));
+                        return;
+                    }
+                    this.redPackLoading = true;
+                    return service.post('@Url.Page("Queries")?handler=RedPackQueryAjax&uid=@Model.Uid', {
+                        accountId: this.accountId, billNo: this.billNo, work
+                    }, { customAlert: true })
+                        .then(response => {
+                            const body = response.data || {};
+                            if (!body.success) throw new Error();
+                            this.redPackResult = body.data;
+                        })
+                        .catch(() => this.$message.error(ncfST('Payment.OperationFailed')))
+                        .finally(() => { this.redPackLoading = false; });
+                },
                 queryCustoms() {
                     if (!this.accountId || this.customsLoading) return;
                     const identifiers = [

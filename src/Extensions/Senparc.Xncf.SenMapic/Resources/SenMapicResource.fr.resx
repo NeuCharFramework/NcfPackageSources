@@ -153,6 +153,9 @@
   <data name="Task.CrawledPages" xml:space="preserve">
     <value>Pages explorées</value>
   </data>
+  <data name="Task.NoTasks" xml:space="preserve">
+    <value>Aucune tâche d’exploration enregistrée</value>
+  </data>
   <data name="Task.ErrorMessage" xml:space="preserve">
     <value>Message d’erreur</value>
   </data>
@@ -246,11 +249,25 @@
   <data name="Message.ConfirmDeleteTask" xml:space="preserve">
     <value>Supprimer cette tâche ?</value>
   </data>
+  <data name="Task.DeleteSelected" xml:space="preserve"><value>Supprimer la sélection</value></data>
+  <data name="Message.ConfirmDeleteTaskWithFiles" xml:space="preserve"><value>Cette tâche, ses résultats et les fichiers enregistrés dans App_Data seront supprimés définitivement et ne pourront pas être récupérés. Continuer ?</value></data>
+  <data name="Message.ConfirmDeleteSelectedTasksWithFiles" xml:space="preserve"><value>Les tâches sélectionnées, leurs résultats et les fichiers associés dans App_Data seront supprimés définitivement et ne pourront pas être récupérés. Continuer ?</value></data>
+  <data name="Message.InvalidTaskSelection" xml:space="preserve"><value>Sélectionnez entre 1 et 100 tâches pouvant être supprimées.</value></data>
+  <data name="Message.TaskNotFound" xml:space="preserve"><value>Une tâche sélectionnée est introuvable ou a déjà été supprimée. Actualisez la liste puis réessayez.</value></data>
   <data name="Message.DeleteSucceeded" xml:space="preserve">
     <value>Suppression réussie</value>
   </data>
   <data name="Message.DeleteFailed" xml:space="preserve">
     <value>Échec de la suppression</value>
+  </data>
+  <data name="Message.TaskNotWaiting" xml:space="preserve">
+    <value>Cette tâche n’est pas en attente et ne peut pas démarrer.</value>
+  </data>
+  <data name="Message.TaskRunningCannotDelete" xml:space="preserve">
+    <value>Une tâche en cours d’exécution ne peut pas être supprimée.</value>
+  </data>
+  <data name="Message.LoadTaskFailed" xml:space="preserve">
+    <value>Échec du chargement des détails de la tâche</value>
   </data>
   <data name="Frontend.SenMapic.ExceptionThrowTestParametersPassedValueValue" xml:space="preserve">
     <value>Test de levée d'exception, paramètres transmis : {0} {1}</value>
@@ -291,5 +308,82 @@
   <data name="Function.SenMapic.Crawl.Description" xml:space="preserve">
     <value>Extrait des informations Web ; 20 pages par défaut, limité à 100 pages par appel</value>
   </data>
+  <data name="Manual.Title" xml:space="preserve"><value>Exploration manuelle</value></data>
+  <data name="Manual.Settings" xml:space="preserve"><value>Paramètres d’exploration</value></data>
+  <data name="Manual.Start" xml:space="preserve"><value>Démarrer l’exploration</value></data>
+  <data name="Manual.Running" xml:space="preserve"><value>Exploration en cours…</value></data>
+  <data name="Manual.SaveTask" xml:space="preserve"><value>Enregistrer la tâche et les résultats</value></data>
+  <data name="Manual.SaveHtml" xml:space="preserve"><value>Enregistrer les pages dans App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Enregistrer le HTML original dans App_Data/SenMapic/Tasks/{ID de tâche}. Le texte extrait reste disponible pour l’analyse Chat.</value></data>
+  <data name="Manual.ResponseChart" xml:space="preserve"><value>Temps de réponse (20 premières pages)</value></data>
+  <data name="Manual.Results" xml:space="preserve"><value>Résultats de l’exploration</value></data>
+  <data name="Manual.ResponseTime" xml:space="preserve"><value>Temps de réponse</value></data>
+  <data name="Manual.CrawlDuration" xml:space="preserve"><value>Durée d’exploration</value></data>
+  <data name="Manual.PageSize" xml:space="preserve"><value>Taille de page</value></data>
+  <data name="Manual.SavedHtml" xml:space="preserve"><value>Page enregistrée</value></data>
+  <data name="Manual.TotalPages" xml:space="preserve"><value>Pages au total</value></data>
+  <data name="Manual.SuccessPages" xml:space="preserve"><value>Réussies</value></data>
+  <data name="Manual.FailedPages" xml:space="preserve"><value>Échecs</value></data>
+  <data name="Manual.AverageResponse" xml:space="preserve"><value>Réponse moyenne</value></data>
+  <data name="Manual.TotalSize" xml:space="preserve"><value>Taille totale</value></data>
+  <data name="Manual.Elapsed" xml:space="preserve"><value>Durée totale</value></data>
+  <data name="Manual.SavedTask" xml:space="preserve"><value>Tâche enregistrée</value></data>
+  <data name="Manual.SavedHtmlFiles" xml:space="preserve"><value>Pages enregistrées dans</value></data>
+  <data name="Manual.Completed" xml:space="preserve"><value>Exploration terminée</value></data>
+  <data name="Manual.Failed" xml:space="preserve"><value>Échec de l’exploration</value></data>
+  <data name="Manual.InvalidUrl" xml:space="preserve"><value>Saisissez une URL HTTP ou HTTPS valide</value></data>
+  <data name="Manual.InvalidSettings" xml:space="preserve"><value>Les paramètres sont invalides ou dépassent les limites autorisées</value></data>
+  <data name="Manual.InvalidRunId" xml:space="preserve"><value>L’identifiant de session est invalide</value></data>
+  <data name="Manual.RunNotFound" xml:space="preserve"><value>Session introuvable ; veuillez recommencer</value></data>
+  <data name="Manual.DuplicateRun" xml:space="preserve"><value>Cette session existe déjà ; veuillez recommencer</value></data>
+  <data name="Manual.StatusRunning" xml:space="preserve"><value>Exploration en cours ; les résultats évoluent à chaque page</value></data>
+  <data name="Manual.StatusCompleted" xml:space="preserve"><value>Exploration terminée</value></data>
+  <data name="Manual.StatusFailed" xml:space="preserve"><value>Échec de l’exploration</value></data>
 
+ <data name="Manual.StatusPaused" xml:space="preserve"><value>Exploration en pause. Vous pouvez la reprendre ou l’arrêter.</value></data>
+ <data name="Manual.StatusStopping" xml:space="preserve"><value>Arrêt en cours ; les pages terminées seront conservées.</value></data>
+ <data name="Manual.StatusStopped" xml:space="preserve"><value>Exploration arrêtée. Les pages terminées ont été conservées.</value></data>
+ <data name="Manual.Stopped" xml:space="preserve"><value>Exploration arrêtée. Les pages terminées ont été conservées.</value></data>
+ <data name="Manual.ControlUnavailable" xml:space="preserve"><value>Cette exploration ne peut plus être contrôlée.</value></data>
+ <data name="Status.Stopped" xml:space="preserve"><value>Arrêtée</value></data>
+ <data name="Task.Pause" xml:space="preserve"><value>Mettre en pause</value></data>
+ <data name="Task.Resume" xml:space="preserve"><value>Reprendre</value></data>
+ <data name="Task.Stop" xml:space="preserve"><value>Arrêter</value></data>
+ <data name="Task.Stopping" xml:space="preserve"><value>Arrêt en cours</value></data>
+ <data name="Task.ControlSent" xml:space="preserve"><value>Demande de contrôle envoyée.</value></data>
+ <data name="Task.ConfirmStop" xml:space="preserve"><value>Arrêter cette exploration ? Les pages terminées seront enregistrées.</value></data>
+ <data name="Dashboard.RecentTasks" xml:space="preserve"><value>Tâches récentes</value></data>
+ <data name="Dashboard.RecentTasksDescription" xml:space="preserve"><value>Consultez les explorations récentes et leur progression</value></data>
+ <data name="Dashboard.ViewAll" xml:space="preserve"><value>Tout afficher</value></data>
+ <data name="Dashboard.NoTasks" xml:space="preserve"><value>Aucune tâche pour le moment. Lancez une exploration manuelle ou créez une tâche.</value></data>
+ <data name="Dashboard.TaskDistribution" xml:space="preserve"><value>État des tâches</value></data>
+ <data name="Dashboard.TaskDistributionDescription" xml:space="preserve"><value>État actuel de toutes les tâches enregistrées</value></data>
+ <data name="Dashboard.TotalTasks" xml:space="preserve"><value>Nombre total de tâches</value></data>
+ <data name="Dashboard.AutoRefresh" xml:space="preserve"><value>Actualisation des statistiques toutes les 15 secondes</value></data>
+ <data name="Dashboard.ModuleGuide" xml:space="preserve"><value>Guide du module</value></data>
+ <data name="Dashboard.WorkflowTitle" xml:space="preserve"><value>De l’URL à un plan de site exploitable</value></data>
+ <data name="Dashboard.WorkflowDescription" xml:space="preserve"><value>Configurez le site et les limites, suivez les résultats en direct et gérez les tâches enregistrées.</value></data>
+ <data name="Dashboard.RunningTasks" xml:space="preserve"><value>En cours</value></data>
+ <data name="Dashboard.CompletedTasks" xml:space="preserve"><value>Terminées</value></data>
+ <data name="Dashboard.CrawledPages" xml:space="preserve"><value>Pages explorées</value></data>
+ <data name="Dashboard.WaitingTasks" xml:space="preserve"><value>En attente</value></data>
+ <data name="Dashboard.StoppedTasks" xml:space="preserve"><value>Arrêtées</value></data>
+ <data name="Dashboard.FailedTasks" xml:space="preserve"><value>Échouées</value></data>
+ <data name="Dashboard.StepOneTitle" xml:space="preserve"><value>Configurer l’exploration</value></data>
+ <data name="Dashboard.StepOneDescription" xml:space="preserve"><value>Saisissez une URL de départ et définissez la concurrence, la profondeur et le nombre de pages.</value></data>
+ <data name="Dashboard.StepTwoTitle" xml:space="preserve"><value>Suivre les résultats</value></data>
+ <data name="Dashboard.StepTwoDescription" xml:space="preserve"><value>Consultez les pages détectées, les temps de réponse, les tailles et les statistiques.</value></data>
+ <data name="Dashboard.StepThreeTitle" xml:space="preserve"><value>Gérer les tâches</value></data>
+ <data name="Dashboard.StepThreeDescription" xml:space="preserve"><value>Enregistrez les résultats, consultez les détails et mettez en pause ou arrêtez si nécessaire.</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl" xml:space="preserve"><value>Analyser un crawl SenMapic</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawlHint" xml:space="preserve"><value>Choisissez une tâche ou un crawl manuel terminé et posez une question</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskId" xml:space="preserve"><value>Tâche enregistrée</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.TaskIdHint" xml:space="preserve"><value>Choisissez une tâche terminée ou arrêtée</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunId" xml:space="preserve"><value>Crawl manuel</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.RunIdHint" xml:space="preserve"><value>Choisissez un crawl manuel terminé de votre session</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.Question" xml:space="preserve"><value>Question d’analyse</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionHint" xml:space="preserve"><value>Posez une question sur les pages explorées</value></data>
+ <data name="AdminChat.Command.AnalyzeCrawl.Parameter.QuestionPlaceholder" xml:space="preserve"><value>Résumez le site et citez les URL sources</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawl" xml:space="preserve"><value>Analyser le contenu exploré</value></data>
+ <data name="AdminChat.Function.AnalyzeCrawlDescription" xml:space="preserve"><value>Compresse un crawl SenMapic terminé pour l’analyse IA avec les URL des pages sources.</value></data>
 </root>

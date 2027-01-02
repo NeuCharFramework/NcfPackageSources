@@ -58,17 +58,22 @@ function openNavMenuAncestors(indexes) {
     if (!indexes || !indexes.length) {
         return;
     }
-    var menus = document.querySelectorAll('.el-aside-index .el-menu');
-    for (var i = 0; i < menus.length; i += 1) {
-        var menu = menus[i].__vue__;
-        if (!menu || typeof menu.open !== 'function') {
-            continue;
+    Vue.nextTick(function () {
+        var menus = document.querySelectorAll('.el-aside-index .el-menu');
+        for (var i = 0; i < menus.length; i += 1) {
+            var menu = menus[i].__vue__;
+            if (!menu || typeof menu.open !== 'function') {
+                continue;
+            }
+            indexes.forEach(function (index) {
+                var key = String(index);
+                if (menu.items && Object.prototype.hasOwnProperty.call(menu.items, key)) {
+                    menu.open(key);
+                }
+            });
+            break;
         }
-        indexes.forEach(function (index) {
-            menu.open(String(index));
-        });
-        break;
-    }
+    });
 }
 
 function findRenderedMenuItem(index) {
@@ -125,6 +130,174 @@ function scrollNavMenuItemIntoView(index) {
                 scrollWrap.scrollTop = nextTop;
             }
         });
+    });
+}
+
+function stickyAncestorTitles(scrollWrap, stickyHeight) {
+    var viewport = scrollWrap.getBoundingClientRect();
+    var visibleTop = viewport.top + stickyHeight;
+    var menuRow = null;
+    var scanX = [
+        viewport.left + Math.min(24, Math.max(0, scrollWrap.clientWidth - 1)),
+        viewport.left + Math.min(72, Math.max(0, scrollWrap.clientWidth - 1)),
+        viewport.left + Math.max(0, scrollWrap.clientWidth / 2)
+    ];
+
+    for (var y = visibleTop + 1; y < viewport.bottom && !menuRow; y += 4) {
+        for (var xIndex = 0; xIndex < scanX.length && !menuRow; xIndex += 1) {
+            var hit = document.elementFromPoint(scanX[xIndex], y);
+            menuRow = hit && hit.closest
+                ? hit.closest('.el-submenu__title, .el-menu-item')
+                : null;
+        }
+    }
+
+    var ancestors = [];
+    var submenu = menuRow && menuRow.closest('.el-submenu');
+    while (submenu && scrollWrap.contains(submenu)) {
+        var title = null;
+        for (var childIndex = 0; childIndex < submenu.children.length; childIndex += 1) {
+            if (submenu.children[childIndex].classList.contains('el-submenu__title')) {
+                title = submenu.children[childIndex];
+                break;
+            }
+        }
+
+        if (title && submenu.classList.contains('is-opened')) {
+            var titleRect = title.getBoundingClientRect();
+            var submenuRect = submenu.getBoundingClientRect();
+            if (titleRect.top + titleRect.height * 0.8 <= viewport.top &&
+                submenuRect.bottom > visibleTop) {
+                ancestors.push(title);
+            }
+        }
+
+        submenu = submenu.parentElement
+            ? submenu.parentElement.closest('.el-submenu')
+            : null;
+    }
+
+    return ancestors.reverse();
+}
+
+function updateStickyNavAncestors(scrollWrap) {
+    var aside = scrollWrap.closest('.el-aside-index');
+    if (!aside) {
+        return;
+    }
+
+    var scrollbar = scrollWrap.parentElement;
+    var overlayHost = scrollbar && scrollbar.classList.contains('el-scrollbar')
+        ? scrollbar
+        : aside;
+    var overlay = overlayHost.querySelector('.admin-nav-sticky-ancestors');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'admin-nav-sticky-ancestors';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlayHost.appendChild(overlay);
+    }
+
+    var viewport = scrollWrap.getBoundingClientRect();
+    var hostRect = overlayHost.getBoundingClientRect();
+    overlay.style.top = (viewport.top - hostRect.top) + 'px';
+    overlay.style.left = (viewport.left - hostRect.left) + 'px';
+    overlay.style.width = Math.max(0, Math.min(
+        scrollWrap.clientWidth,
+        hostRect.right - viewport.left)) + 'px';
+
+    var stickyHeight = overlay.offsetHeight;
+    if (stickyHeight <= 0) {
+        var firstTitle = scrollWrap.querySelector('.el-submenu__title');
+        stickyHeight = firstTitle ? firstTitle.getBoundingClientRect().height : 44;
+    }
+
+    var ancestors = [];
+    var signature = '';
+    var seenSignatures = Object.create(null);
+    for (var pass = 0; pass <= scrollWrap.querySelectorAll('.el-submenu').length; pass += 1) {
+        ancestors = stickyAncestorTitles(scrollWrap, stickyHeight);
+        signature = ancestors.map(function (title) {
+            return [
+                title.parentElement.getAttribute('data-menu-index') || '',
+                title.textContent.trim(),
+                Math.round(title.getBoundingClientRect().height)
+            ].join(':');
+        }).join('|');
+
+        if (seenSignatures[signature]) {
+            break;
+        }
+        seenSignatures[signature] = true;
+
+        var nextStickyHeight = ancestors.reduce(function (height, title) {
+            var titleRect = title.getBoundingClientRect();
+            var computedStyle = window.getComputedStyle(title);
+            return height
+                + titleRect.height
+                + (parseFloat(computedStyle.marginTop) || 0)
+                + (parseFloat(computedStyle.marginBottom) || 0);
+        }, 0);
+        if (Math.abs(nextStickyHeight - stickyHeight) < 1) {
+            break;
+        }
+        stickyHeight = nextStickyHeight;
+    }
+
+    if (overlay._ncfNavStickySignature !== signature) {
+        overlay.textContent = '';
+        ancestors.forEach(function (sourceTitle) {
+            var sourceSubmenu = sourceTitle.parentElement;
+            var sourceRect = sourceTitle.getBoundingClientRect();
+            var computedStyle = window.getComputedStyle(sourceTitle);
+            var row = document.createElement('div');
+            var clone = sourceTitle.cloneNode(true);
+            row.className = 'admin-nav-sticky-ancestor';
+            row.style.height = (sourceRect.height
+                + (parseFloat(computedStyle.marginTop) || 0)
+                + (parseFloat(computedStyle.marginBottom) || 0)) + 'px';
+
+            if (sourceSubmenu.classList.contains('admin-nav-xncf-module')) {
+                row.classList.add('admin-nav-xncf-module');
+                var moduleColor = window.getComputedStyle(sourceSubmenu)
+                    .getPropertyValue('--admin-nav-xncf-color');
+                if (moduleColor) {
+                    row.style.setProperty('--admin-nav-xncf-color', moduleColor);
+                }
+            }
+
+            clone.removeAttribute('data-menu-index');
+            clone.style.margin = '0';
+            clone.style.height = sourceRect.height + 'px';
+            var arrow = clone.querySelector('.el-submenu__icon-arrow');
+            if (arrow) {
+                arrow.remove();
+            }
+            var actions = clone.querySelector('.admin-nav-submenu-actions');
+            if (actions) {
+                actions.remove();
+            }
+
+            row.appendChild(clone);
+            overlay.appendChild(row);
+        });
+        overlay._ncfNavStickySignature = signature;
+    }
+
+    overlay.style.display = ancestors.length ? 'flex' : 'none';
+}
+
+function scheduleStickyNavAncestors(scrollWrap) {
+    if (scrollWrap._ncfNavStickyUpdateScheduled) {
+        return;
+    }
+    scrollWrap._ncfNavStickyUpdateScheduled = true;
+    var schedule = window.requestAnimationFrame || function (callback) {
+        return window.setTimeout(callback, 0);
+    };
+    schedule(function () {
+        scrollWrap._ncfNavStickyUpdateScheduled = false;
+        updateStickyNavAncestors(scrollWrap);
     });
 }
 
@@ -235,10 +408,26 @@ function restoreNavMenuScroll() {
         } catch (e) {
 
         }
+        scheduleStickyNavAncestors(scrollWrap);
     };
 
     scrollWrap.addEventListener('scroll', saveScrollTop, { passive: true });
     window.addEventListener('pagehide', saveScrollTop);
+    window.addEventListener('resize', function () {
+        scheduleStickyNavAncestors(scrollWrap);
+    });
+    if (typeof MutationObserver !== 'undefined') {
+        scrollWrap._ncfNavStickyObserver = new MutationObserver(function () {
+            scheduleStickyNavAncestors(scrollWrap);
+        });
+        scrollWrap._ncfNavStickyObserver.observe(scrollWrap, {
+            attributes: true,
+            childList: true,
+            subtree: true,
+            attributeFilter: ['class', 'style']
+        });
+    }
+    scheduleStickyNavAncestors(scrollWrap);
     scrollWrap._ncfNavScrollPersistenceBound = true;
 }
 

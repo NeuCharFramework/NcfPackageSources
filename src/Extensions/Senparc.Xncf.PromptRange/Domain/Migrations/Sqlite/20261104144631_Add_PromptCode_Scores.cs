@@ -1,6 +1,6 @@
 ﻿/*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: 20261104144631_Add_PromptCode_Scores.cs
     File description: PromptCode scoring database migration

@@ -1,6 +1,6 @@
 /*----------------------------------------------------------------
 
-    Copyright (C) 2026 Senparc
+    Copyright (C) 2027 Senparc
 
     File name: WeixinPaymentOrderService.cs
     File description: Merchant order and refund operations for legacy WeChat Pay.
