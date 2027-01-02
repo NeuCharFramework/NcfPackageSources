@@ -309,6 +309,7 @@
   <data name="Manual.Running" xml:space="preserve"><value>Exploration en cours…</value></data>
   <data name="Manual.SaveTask" xml:space="preserve"><value>Enregistrer la tâche et les résultats</value></data>
   <data name="Manual.SaveHtml" xml:space="preserve"><value>Enregistrer les pages dans App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Enregistrer le HTML original dans App_Data/SenMapic/Tasks/{ID de tâche}. Le texte extrait reste disponible pour l’analyse Chat.</value></data>
   <data name="Manual.ResponseChart" xml:space="preserve"><value>Temps de réponse (20 premières pages)</value></data>
   <data name="Manual.Results" xml:space="preserve"><value>Résultats de l’exploration</value></data>
   <data name="Manual.ResponseTime" xml:space="preserve"><value>Temps de réponse</value></data>

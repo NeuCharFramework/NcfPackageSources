@@ -53,7 +53,7 @@
                           :title="ncfST('CustomerService.CallbackBuiltInInfo')"
                           style="margin-bottom:12px;"></el-alert>
                 <div class="customer-service-callback-url">
-                    <el-input :value="callbackUrl" readonly>
+                    <el-input :value="callbackUrl()" readonly>
                         <el-button slot="append" icon="el-icon-document-copy" @@click="copyCallbackUrl">
                             {{ ncfST('CustomerService.CallbackCopy') }}
                         </el-button>
@@ -280,6 +280,27 @@
         .customer-service-toolbar > .el-input__inner { width:240px; max-width:100%; }
         .customer-service-callback-card { margin-bottom:14px; }
         .customer-service-callback-url { max-width:100%; }
+        .customer-service-callback-card .el-alert {
+            color:var(--admin-text-secondary,#606266) !important;
+            background-color:var(--admin-surface-muted,#f8fafc) !important;
+            border:1px solid var(--admin-border,#e4e7ed) !important;
+        }
+        .customer-service-callback-card .el-alert__title,
+        .customer-service-callback-card .el-alert__description,
+        .customer-service-callback-card .el-alert__icon {
+            color:inherit !important;
+            background:transparent !important;
+        }
+        .customer-service-callback-url .el-input-group__append {
+            color:var(--admin-text-secondary,#606266);
+            background-color:var(--admin-surface-muted,#f8fafc) !important;
+            border-color:var(--admin-border,#e4e7ed) !important;
+        }
+        .customer-service-callback-url .el-input-group__append .el-button {
+            color:inherit;
+            background:transparent !important;
+            border-color:transparent !important;
+        }
         .customer-service-callback-steps { margin:12px 0 0; padding-left:22px; line-height:1.8; }
         .customer-service-test-flow-link { margin-top:10px; }
         .customer-service-layout { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:min(76vh,760px); min-height:480px; border:1px solid var(--admin-border-color,#ebeef5); border-radius:8px; overflow:hidden; }

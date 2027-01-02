@@ -116,6 +116,9 @@ namespace Senparc.Xncf.SenMapic.Domain.Migrations.SqlServer
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<bool>("SaveHtmlToAppData")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("StartTime")
                         .HasColumnType("datetime2");
 

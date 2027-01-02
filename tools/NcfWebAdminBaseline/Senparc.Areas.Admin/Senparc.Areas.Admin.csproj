@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
-		<Version>1.2.1-preview.53</Version>
-		<PackageReleaseNotes>[2027-01-02] Fix dark theme dropdown divider colors.
+		<Version>1.2.1-preview.54</Version>
+		<PackageReleaseNotes>[2027-01-02] Place pinned tabs before the left-scroll arrow and keep the arrow beside the scrolling tabs.
+		    [2027-01-02] Fix dark theme dropdown divider colors.
 		    [2026-07-02] v0.0.2 supportstreamingoutputimproveinteraction, improve AgentsManager frontendinterface
 		    1. Updated module behavior and related support.
 		    2. Updated module behavior and related support.

@@ -303,6 +303,7 @@
   <data name="Manual.Running" xml:space="preserve"><value>正在爬取…</value></data>
   <data name="Manual.SaveTask" xml:space="preserve"><value>保存任务及爬取结果</value></data>
   <data name="Manual.SaveHtml" xml:space="preserve"><value>将网页文件保存到 App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>保存原始 HTML 到 App_Data/SenMapic/Tasks/{任务编号}；数据库中的文本结果仍可供 Chat 分析。</value></data>
   <data name="Manual.ResponseChart" xml:space="preserve"><value>各网页响应时间（前 20 项）</value></data>
   <data name="Manual.Results" xml:space="preserve"><value>爬取结果</value></data>
   <data name="Manual.ResponseTime" xml:space="preserve"><value>响应时间</value></data>

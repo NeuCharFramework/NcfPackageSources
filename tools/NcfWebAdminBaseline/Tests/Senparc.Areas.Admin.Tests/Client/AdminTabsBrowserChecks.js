@@ -113,6 +113,19 @@ test('overflow opens one document without reloading surviving Admin frames', asy
         assert.deepEqual(requests, [url]);
         assert.deepEqual(await page.evaluate(() => frameLoads), [url.toLowerCase()]);
     }
+    const pinnedTabOrder = await page.evaluate(() => {
+        const pinned = document.querySelector('.admin-page-tabs-pinned .admin-page-tab');
+        const arrow = document.querySelector('.admin-page-tabs-scroll-left');
+        const activeArea = document.querySelector('.admin-page-tabs-scroller .admin-page-tab');
+        return {
+            pinnedRight: pinned.getBoundingClientRect().right,
+            arrowLeft: arrow.getBoundingClientRect().left,
+            arrowRight: arrow.getBoundingClientRect().right,
+            activeAreaLeft: activeArea.getBoundingClientRect().left
+        };
+    });
+    assert.ok(pinnedTabOrder.pinnedRight <= pinnedTabOrder.arrowLeft);
+    assert.ok(pinnedTabOrder.arrowRight <= pinnedTabOrder.activeAreaLeft);
     await page.evaluate(() => window.ncfActivateAdminTab('/admin/page2/index'));
     assert.equal(await page.frameLocator('iframe:visible').locator('input').inputValue(), 'draft');
     assert.equal(await page.locator('iframe').count(), limit - 1);

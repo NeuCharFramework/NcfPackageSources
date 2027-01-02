@@ -107,6 +107,9 @@ namespace Senparc.Xncf.SenMapic.Domain.Migrations.Sqlite
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("SaveHtmlToAppData")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("StartTime")
                         .HasColumnType("TEXT");
 

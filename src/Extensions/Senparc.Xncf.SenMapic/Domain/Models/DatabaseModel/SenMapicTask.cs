@@ -25,6 +25,9 @@
     Modified by: Senparc - 20270102
     Change description: Persist the stopped lifecycle state for partially completed crawls.
 
+    Modified by: Senparc - 20270102
+    Change description: Persist the optional App_Data page-file setting on crawl tasks.
+
 ----------------------------------------------------------------*/
 
 using Senparc.Ncf.Core.Models;
@@ -77,6 +80,9 @@ namespace Senparc.Xncf.SenMapic
         /// <summary>Gets the maximum page count.</summary>
         public int MaxPageCount { get; private set; }
 
+        /// <summary>Gets whether crawled HTML pages are copied under App_Data.</summary>
+        public bool SaveHtmlToAppData { get; private set; }
+
         /// <summary>
         /// taskstatus
         /// </summary>
@@ -110,8 +116,8 @@ namespace Senparc.Xncf.SenMapic
         /// <param name="maxBuildMinutes">The maximum build duration.</param>
         /// <param name="maxDeep">The maximum crawl depth.</param>
         /// <param name="maxPageCount">The maximum pages to crawl.</param>
-        public SenMapicTask(string name, string startUrl, int maxThread = 4, int maxBuildMinutes = 10, 
-            int maxDeep = 5, int maxPageCount = 500)
+        public SenMapicTask(string name, string startUrl, int maxThread = 4, int maxBuildMinutes = 10,
+            int maxDeep = 5, int maxPageCount = 500, bool saveHtmlToAppData = false)
         {
             Name = name;
             StartUrl = startUrl;
@@ -119,6 +125,7 @@ namespace Senparc.Xncf.SenMapic
             MaxBuildMinutes = maxBuildMinutes;
             MaxDeep = maxDeep;
             MaxPageCount = maxPageCount;
+            SaveHtmlToAppData = saveHtmlToAppData;
             Status = SenMapicTaskStatus.Waiting;
             CrawledPages = 0;
         }

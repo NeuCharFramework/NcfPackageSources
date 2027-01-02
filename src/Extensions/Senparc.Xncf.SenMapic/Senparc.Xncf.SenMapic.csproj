@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.0.2-preview.13</Version>
+    <Version>1.0.2-preview.14</Version>
     <AssemblyName>Senparc.Xncf.SenMapic</AssemblyName>
     <RootNamespace>Senparc.Xncf.SenMapic</RootNamespace>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
@@ -102,6 +102,7 @@
         [2027-01-02] v1.0.2-preview.11 Share live crawl progress with saved task details.
         [2027-01-02] v1.0.2-preview.12 Prevent stalled body reads, add pause/resume/stop with partial-result saving, and refresh the SenMapic dashboard.
         [2027-01-02] v1.0.2-preview.13 Add a SenMapic Chat Tool with compact crawl-content extraction, cross-page deduplication, and page-context analysis.
+        [2027-01-02] v1.0.2-preview.14 Allow saved task crawls to optionally write original HTML pages under App_Data.
 </PackageReleaseNotes>
     <RepositoryUrl>https://github.com/NeuCharFramework/NcfPackageSources</RepositoryUrl>
     <Configurations>Debug;Release;Test;TemplateRelease</Configurations>

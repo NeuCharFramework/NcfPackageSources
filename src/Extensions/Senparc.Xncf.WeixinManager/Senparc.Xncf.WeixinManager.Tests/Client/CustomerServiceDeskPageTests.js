@@ -39,6 +39,10 @@ test('customer service page shows the registered MessageHandler callback URL and
 
     assert.match(page, /ncf-doc-help topic="weixin\.customer-service"/);
     assert.match(page, /callbackUrl\(\)[\s\S]*?window\.location\.origin \+ '\/WeixinMp\/'[\s\S]*?encodeURIComponent\(account\.name\)[\s\S]*?parameter=/);
+    assert.match(page, /<el-input :value="callbackUrl\(\)" readonly>/);
+    assert.match(page, /\.customer-service-callback-card \.el-alert\s*\{[^}]*background-color:var\(--admin-surface-muted/);
+    assert.match(page, /\.customer-service-callback-url \.el-input-group__append\s*\{[^}]*background-color:var\(--admin-surface-muted/);
+    assert.match(page, /\.customer-service-callback-url \.el-input-group__append \.el-button\s*\{[^}]*background:transparent !important/);
     assert.match(page, /RegisteredMessageHandlerNames/);
     assert.match(page, /registeredMessageHandlerNames\.includes\(account\.name\)/);
     assert.match(model, /Register\.MpMessageHandlerNames\.Keys/);

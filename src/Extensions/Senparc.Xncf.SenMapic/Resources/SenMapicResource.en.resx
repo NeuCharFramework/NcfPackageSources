@@ -309,6 +309,7 @@
   <data name="Manual.Running" xml:space="preserve"><value>Crawling…</value></data>
   <data name="Manual.SaveTask" xml:space="preserve"><value>Save task and crawl results</value></data>
   <data name="Manual.SaveHtml" xml:space="preserve"><value>Save page files under App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Store original HTML under App_Data/SenMapic/Tasks/{task ID}. Extracted text remains available to Chat analysis.</value></data>
   <data name="Manual.ResponseChart" xml:space="preserve"><value>Page response times (top 20)</value></data>
   <data name="Manual.Results" xml:space="preserve"><value>Crawl Results</value></data>
   <data name="Manual.ResponseTime" xml:space="preserve"><value>Response Time</value></data>

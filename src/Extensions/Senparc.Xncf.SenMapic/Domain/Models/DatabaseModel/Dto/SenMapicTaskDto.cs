@@ -38,6 +38,7 @@ namespace Senparc.Xncf.SenMapic.Models.DatabaseModel.Dto
         public int MaxDeep { get; set; }
         public int MaxPageCount { get; set; }
         public bool StartImmediately { get; set; }
+        public bool SaveHtmlToAppData { get; set; }
 
     }
 } 

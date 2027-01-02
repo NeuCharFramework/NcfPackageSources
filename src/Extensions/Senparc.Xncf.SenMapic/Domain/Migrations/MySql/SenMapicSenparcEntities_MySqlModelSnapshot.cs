@@ -116,6 +116,9 @@ namespace Senparc.Xncf.SenMapic.Domain.Migrations.MySql
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)");
 
+                    b.Property<bool>("SaveHtmlToAppData")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTime?>("StartTime")
                         .HasColumnType("datetime(6)");
 

@@ -309,6 +309,7 @@
   <data name="Manual.Running" xml:space="preserve"><value>Выполняется обход…</value></data>
   <data name="Manual.SaveTask" xml:space="preserve"><value>Сохранить задачу и результаты</value></data>
   <data name="Manual.SaveHtml" xml:space="preserve"><value>Сохранять страницы в App_Data</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>Сохранять исходный HTML в App_Data/SenMapic/Tasks/{ID задачи}. Извлечённый текст останется доступен для анализа в чате.</value></data>
   <data name="Manual.ResponseChart" xml:space="preserve"><value>Время ответа страниц (первые 20)</value></data>
   <data name="Manual.Results" xml:space="preserve"><value>Результаты обхода</value></data>
   <data name="Manual.ResponseTime" xml:space="preserve"><value>Время ответа</value></data>

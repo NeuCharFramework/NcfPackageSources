@@ -31,8 +31,12 @@
     Modified by: Senparc - 20270102
     Change description: Retain manual crawl text for later AI analysis without storing raw HTML.
 
+    Modified by: Senparc - 20270102
+    Change description: Optionally save task crawl HTML files under App_Data.
+
 ----------------------------------------------------------------*/
 
+using Microsoft.Extensions.Hosting;
 using Senparc.Ncf.Core.Enums;
 using Senparc.Ncf.Repository;
 using Senparc.Ncf.Service;
@@ -42,12 +46,17 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
 using Senparc.Ncf.Core.Models;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace Senparc.Xncf.SenMapic.Domain.Services
 {
     public class SenMapicTaskService : ServiceBase<SenMapicTask>
     {
         private readonly SenMapicTaskItemService _senMapicTaskIitemService;
+        private readonly IHostEnvironment _hostEnvironment;
 
         /// <summary>
         /// Initializes task persistence and task-item persistence services.
@@ -55,11 +64,13 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="repo">The sitemap task repository.</param>
         /// <param name="serviceProvider">The dependency provider used by the base service.</param>
         /// <param name="senMapicTaskIitemService">The service used to persist crawl results.</param>
+        /// <param name="hostEnvironment">The application content root used for optional page files.</param>
         public SenMapicTaskService(IRepositoryBase<SenMapicTask> repo, IServiceProvider serviceProvider,
-            SenMapicTaskItemService senMapicTaskIitemService)
+            SenMapicTaskItemService senMapicTaskIitemService, IHostEnvironment hostEnvironment)
             : base(repo, serviceProvider)
         {
             this._senMapicTaskIitemService = senMapicTaskIitemService;
+            this._hostEnvironment = hostEnvironment;
         }
 
         /// <summary>
@@ -72,12 +83,14 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
         /// <param name="maxDeep">The maximum link depth.</param>
         /// <param name="maxPageCount">The maximum page count.</param>
         /// <param name="startImmediately">Whether to transition the task to running immediately.</param>
+        /// <param name="saveHtmlToAppData">Whether to store each crawled HTML page under App_Data.</param>
         /// <returns>The persisted task entity.</returns>
         public async Task<SenMapicTask> CreateTaskAsync(string name, string startUrl, 
-            int maxThread, int maxBuildMinutes, int maxDeep, int maxPageCount, bool startImmediately)
+            int maxThread, int maxBuildMinutes, int maxDeep, int maxPageCount, bool startImmediately,
+            bool saveHtmlToAppData = false)
         {
             var task = new SenMapicTask(name, startUrl, maxThread, 
-                maxBuildMinutes, maxDeep, maxPageCount);
+                maxBuildMinutes, maxDeep, maxPageCount, saveHtmlToAppData);
             await SaveObjectAsync(task);
             
             if (startImmediately)
@@ -135,6 +148,10 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                 try
                 {
                     var result = engine.Build();
+                    if (task.SaveHtmlToAppData)
+                    {
+                        await SaveTaskHtmlAsync(task.Id, result).ConfigureAwait(false);
+                    }
                     await _senMapicTaskIitemService.SaveTaskItemsAsync(task, result);
                     await SaveTaskStateAsync(task, t =>
                     {
@@ -158,6 +175,39 @@ namespace Senparc.Xncf.SenMapic.Domain.Services
                     SenMapicTaskLiveProgressStore.Remove(task.Id);
                 }
             });
+        }
+
+        private async Task SaveTaskHtmlAsync(int taskId, Dictionary<string, UrlData> results)
+        {
+            var directory = Path.Combine(
+                _hostEnvironment.ContentRootPath,
+                "App_Data",
+                "SenMapic",
+                "Tasks",
+                taskId.ToString());
+            Directory.CreateDirectory(directory);
+
+            var manifest = new List<object>();
+            foreach (var pair in results)
+            {
+                if (pair.Value == null || string.IsNullOrEmpty(pair.Value.Html))
+                {
+                    continue;
+                }
+
+                var url = pair.Value.Url ?? pair.Key;
+                var fileName = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url))).ToLowerInvariant() + ".html";
+                await File.WriteAllTextAsync(
+                    Path.Combine(directory, fileName),
+                    pair.Value.Html,
+                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)).ConfigureAwait(false);
+                manifest.Add(new { Url = url, FileName = fileName });
+            }
+
+            await File.WriteAllTextAsync(
+                Path.Combine(directory, "manifest.json"),
+                JsonSerializer.Serialize(manifest),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)).ConfigureAwait(false);
         }
 
         /// <summary>

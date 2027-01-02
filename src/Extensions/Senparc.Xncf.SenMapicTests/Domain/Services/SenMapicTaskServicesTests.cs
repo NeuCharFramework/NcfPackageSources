@@ -136,6 +136,25 @@ namespace Senparc.Xncf.SenMapicTests.Domain.Services
         }
 
         [TestMethod]
+        public async Task CreateTaskAsync_WithAppDataStorage_StoresTheOptionOnTheTask()
+        {
+            var task = await _senMapicTaskService.CreateTaskAsync(
+                "AppData task",
+                "https://example.com",
+                1,
+                1,
+                0,
+                1,
+                startImmediately: false,
+                saveHtmlToAppData: true);
+
+            Assert.IsTrue(task.SaveHtmlToAppData);
+            var savedTask = await _senMapicTaskService.GetObjectAsync(item => item.Id == task.Id);
+            Assert.IsNotNull(savedTask);
+            Assert.IsTrue(savedTask.SaveHtmlToAppData);
+        }
+
+        [TestMethod]
         public async Task CreateTaskAsync_WithMultipleUrls_CreatesMultipleTasks()
         {
             // Arrange

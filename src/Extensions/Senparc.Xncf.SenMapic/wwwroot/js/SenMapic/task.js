@@ -13,6 +13,7 @@ new Vue({
                 maxBuildMinutes: 10,
                 maxDeep: 5,
                 maxPageCount: 500,
+                saveHtmlToAppData: false,
                 startImmediately: false
             },
             rules: {
@@ -71,6 +72,7 @@ new Vue({
                 maxBuildMinutes: 10,
                 maxDeep: 5,
                 maxPageCount: 500,
+                saveHtmlToAppData: false,
                 startImmediately: false
             }
         },

@@ -205,7 +205,7 @@
                                 <i class="el-icon-refresh"></i>
                             </button>
                             <button type="button"
-                                    class="admin-page-tabs-arrow"
+                                    class="admin-page-tabs-arrow admin-page-tabs-scroll-left"
                                     v-show="Store.state.adminTabs.canScrollLeft || Store.state.adminTabs.canScrollRight"
                                     :disabled="!Store.state.adminTabs.canScrollLeft"
                                     :aria-label="ncfAdminTabScrollLeftLabel"
@@ -367,7 +367,7 @@
                                 </div>
                             </div>
                             <button type="button"
-                                    class="admin-page-tabs-arrow"
+                                    class="admin-page-tabs-arrow admin-page-tabs-scroll-right"
                                     v-show="Store.state.adminTabs.canScrollLeft || Store.state.adminTabs.canScrollRight"
                                     :disabled="!Store.state.adminTabs.canScrollRight"
                                     :aria-label="ncfAdminTabScrollRightLabel"

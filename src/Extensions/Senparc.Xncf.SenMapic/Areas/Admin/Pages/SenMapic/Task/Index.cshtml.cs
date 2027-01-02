@@ -22,6 +22,9 @@
     Modified by: Senparc - 20270102
     Change description: v1.0.2-preview.7 Add a module dashboard and make saved crawl-task management and details usable.
 
+    Modified by: Senparc - 20270102
+    Change description: Support saving task crawl pages under App_Data.
+
 ----------------------------------------------------------------*/
 
 using Microsoft.AspNetCore.Mvc;
@@ -88,7 +91,8 @@ namespace Senparc.Xncf.SenMapic.Areas.Admin.Pages.SenMapic.Task
 
             var task = await _taskService.CreateTaskAsync(
                 dto.Name, dto.StartUrl, dto.MaxThread,
-                dto.MaxBuildMinutes, dto.MaxDeep, dto.MaxPageCount, false);
+                dto.MaxBuildMinutes, dto.MaxDeep, dto.MaxPageCount, false,
+                dto.SaveHtmlToAppData);
 
             if (dto.StartImmediately)
             {

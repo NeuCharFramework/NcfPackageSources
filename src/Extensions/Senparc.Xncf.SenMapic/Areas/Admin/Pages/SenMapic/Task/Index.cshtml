@@ -70,6 +70,10 @@
             <el-form-item label="@XR["Task.MaxPages"]" prop="maxPageCount">
                 <el-input-number v-model="form.maxPageCount" :min="1" :max="1000"></el-input-number>
             </el-form-item>
+            <el-form-item label="@XR["Manual.SaveHtml"]">
+                <el-switch v-model="form.saveHtmlToAppData"></el-switch>
+                <div class="form-item-hint">@XR["Task.SaveHtmlToAppDataHint"]</div>
+            </el-form-item>
             <el-form-item label="@XR["Task.RunImmediately"]">
                 <el-switch v-model="form.startImmediately"></el-switch>
             </el-form-item>

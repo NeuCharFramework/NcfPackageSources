@@ -309,6 +309,7 @@
   <data name="Manual.Running" xml:space="preserve"><value>クロール中…</value></data>
   <data name="Manual.SaveTask" xml:space="preserve"><value>タスクと結果を保存</value></data>
   <data name="Manual.SaveHtml" xml:space="preserve"><value>ページを App_Data に保存</value></data>
+  <data name="Task.SaveHtmlToAppDataHint" xml:space="preserve"><value>元の HTML を App_Data/SenMapic/Tasks/{タスク ID} に保存します。抽出済みテキストは Chat 分析にも引き続き使用できます。</value></data>
   <data name="Manual.ResponseChart" xml:space="preserve"><value>ページ応答時間（上位 20 件）</value></data>
   <data name="Manual.Results" xml:space="preserve"><value>クロール結果</value></data>
   <data name="Manual.ResponseTime" xml:space="preserve"><value>応答時間</value></data>

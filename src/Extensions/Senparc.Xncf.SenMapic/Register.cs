@@ -87,7 +87,7 @@ namespace Senparc.Xncf.SenMapic
 
         public override string Uid => "8D02B05B-7FBE-461F-9F8F-43BE0CE6EFE9";
 
-        public override string Version => "1.0.2-preview.13";//the version number is required
+        public override string Version => "1.0.2-preview.14";//the version number is required
 
         public override string MenuName => RegisterText.MenuName;
 

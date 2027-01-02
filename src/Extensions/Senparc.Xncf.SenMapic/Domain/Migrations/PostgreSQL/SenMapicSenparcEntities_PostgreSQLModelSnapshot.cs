@@ -116,6 +116,9 @@ namespace Senparc.Xncf.SenMapic.Domain.Migrations.PostgreSQL
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<bool>("SaveHtmlToAppData")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("StartTime")
                         .HasColumnType("timestamp without time zone");
 

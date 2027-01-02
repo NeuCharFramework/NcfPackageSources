@@ -1017,6 +1017,7 @@ html.ncf-admin-tab-split-resizing * {
 .admin-page-tabs-scroller {
     display: flex;
     flex: 1 1 auto;
+    order: 3;
     align-items: flex-end;
     gap: 6px;
     height: 100%;
@@ -1035,6 +1036,7 @@ html.ncf-admin-tab-split-resizing * {
 .admin-page-tabs-pinned {
     display: flex;
     flex: 0 0 auto;
+    order: 1;
     align-items: flex-end;
     gap: 6px;
     height: 100%;
@@ -1043,6 +1045,14 @@ html.ncf-admin-tab-split-resizing * {
     padding-top: 14px;
     box-sizing: border-box;
     overflow: hidden;
+}
+
+.admin-page-tabs-scroll-left {
+    order: 2;
+}
+
+.admin-page-tabs-scroll-right {
+    order: 4;
 }
 
 .admin-page-tabs-arrow {

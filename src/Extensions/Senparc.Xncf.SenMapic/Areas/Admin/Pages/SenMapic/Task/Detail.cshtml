@@ -79,6 +79,12 @@
                         <span>{{ task.maxPageCount }}</span>
                     </div>
                 </el-col>
+                <el-col v-if="task.saveHtmlToAppData" :xs="24">
+                    <div class="task-info-field">
+                        <span class="task-info-label">@XR["Manual.SaveHtml"]</span>
+                        <span>App_Data/SenMapic/Tasks/{{ task.id }}</span>
+                    </div>
+                </el-col>
                 <el-col :xs="24" :sm="12" :md="8">
                     <div class="task-info-field">
                         <span class="task-info-label">@XR["Task.StartTime"]</span>
